@@ -167,12 +167,13 @@ public sealed class SiegeService(
             return (false, "Aguarde o cooldown de ataque.", 0, false);
         }
 
+        var random = new Random();
         var equippedWeapon = await db.Items.FirstOrDefaultAsync(
             i => i.CharacterId == attackerCharacterId && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
         var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
         if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
         {
-            weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel);
+            weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel, random);
         }
 
         var armorItems = await db.Items
@@ -184,7 +185,7 @@ public sealed class SiegeService(
 
         var attack = CombatFormulas.PhysicalAttack(attacker.Strength, weaponDamage);
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseTotal);
-        var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, new Random());
+        var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, random);
 
         var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damage, targetSession.ArenaShieldDefense);
         targetSession.ArenaShieldDefense = newShieldDefense;

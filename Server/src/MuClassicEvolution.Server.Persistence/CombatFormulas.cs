@@ -46,10 +46,16 @@ public static class CombatFormulas
     public const double ExcellentChance = 0.10;
     public const double ExcellentDamageBonus = 0.30;
 
-    /// <summary>Dano final de um ataque, já aplicando crítico (baseado em AGI) e excelente (independentes entre si).</summary>
+    /// <summary>
+    /// Dano final de um ataque, já aplicando crítico (baseado em AGI) e excelente (independentes
+    /// entre si). Decisão #41 (revisão da #25, Opção B): o multiplicador aleatório final de
+    /// 0,8-1,2× foi removido — a variância do golpe agora vem só do sorteio MinDamage-MaxDamage
+    /// da arma (<see cref="ItemCatalog.EffectiveDamage"/>), que não escala com builds extremos de
+    /// atributo como o multiplicador antigo escalava.
+    /// </summary>
     public static (int Damage, bool WasCritical, bool WasExcellent) ComputeDamage(int attack, int defense, int attackerAgility, Random random)
     {
-        var baseDamage = Math.Max(1, attack - defense) * (0.8 + random.NextDouble() * 0.4);
+        double baseDamage = Math.Max(1, attack - defense);
 
         var wasCritical = random.NextDouble() < CriticalChance(attackerAgility);
         if (wasCritical)

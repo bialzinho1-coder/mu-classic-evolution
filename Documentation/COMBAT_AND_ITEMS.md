@@ -13,11 +13,13 @@ DefesaMágica   = ENE × 1 + Σ DefesaDosItensEquipados
 TaxaDeAcerto   = Nível × 5 + AGI × 2
 TaxaDeEsquiva  = Nível × 2 + AGI × 1,5
 
-DanoFinal      = max(1, Ataque − Defesa) × aleatório(0,8 – 1,2)
+DanoFinal      = max(1, Ataque − Defesa)   ⚠ sem multiplicador aleatório final — revisado na decisão #41
 
 ChanceCrítico      = min(30%, AGI ÷ 500)       → crítico dobra o dano
 ChanceExcelente    = 10% (flat, antes de bônus de itens) → dano excelente = +30%
 ```
+
+**Revisão da decisão #25 (decisão #41, Opção B):** o multiplicador aleatório final `×(0,8-1,2)` que existia aqui foi removido. A variância do golpe agora vem só do sorteio `MinDamage-MaxDamage` da arma equipada (`DanoBaseDaArma`, seção 9) — uma faixa pequena e fixa, que não escala com builds extremos de atributo como o multiplicador antigo escalava (ele multiplicava o ataque **inteiro**, incluindo STR/ENE). Crítico e Excelente continuam iguais.
 
 ## 2. Slots de Equipamento
 
@@ -69,9 +71,9 @@ Desenhados na decisão #34 e implementados na #35 ([`CLASSES_MODERNAS_LVL400.md`
 
 `ItemTemplate` (decisão #35) ganhou `RequiredAttribute`/`RequiredAttributeAmount`, validado em `ItemService.EquipItemAsync`. 9 itens de exemplo (8 armas + Asas + Escudo) seguem a régua de `CLASSES_MODERNAS_LVL400.md` §5.
 
-## 9. Catálogo Completo de Equipamentos das Classes Modernas (decisão #38)
+## 9. Catálogo Completo de Equipamentos das Classes Modernas — ✅ armas implementadas (decisões #38/#41)
 
-Armas (4 tiers × 8 classes), escudos/asas compartilhados (4 tiers) e sets de armadura temáticos por classe, alinhados ao pool de 2.077 pontos e ao teto de 40% de dano em PvP (decisão #37). Detalhes completos em [`EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md`](EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md). **Pendente de implementação em código** — inclui uma mudança de modelo (`BaseDamage` fixo → faixa `MinDamage`/`MaxDamage`) que precisa de decisão própria na hora de implementar.
+Armas (4 tiers × 8 classes, `ItemCatalog.cs` templates 101-804) com dano `MinDamage`/`MaxDamage`, escudos/asas compartilhados (4 tiers, ainda só o exemplo "Inicial" em código) e sets de armadura temáticos por classe (1 peça de exemplo por classe, travada por `RequiredClass`), alinhados ao pool de 2.077 pontos e ao teto de 40% de dano em PvP. Detalhes completos em [`EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md`](EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md).
 
 ## Pendências
 
@@ -79,13 +81,14 @@ Armas (4 tiers × 8 classes), escudos/asas compartilhados (4 tiers) e sets de ar
 - ⬜ Valores numéricos das opções Excellent e das Esferas.
 - ⬜ Sistema de pet/familiar.
 - ⬜ Regeneração de SD fora de combate.
-- ⬜ Implementar em código o teto de dano por golpe em PvP (decisão #37, §7.1 acima).
-- ⬜ Implementar em código o catálogo de equipamentos da decisão #38 (armas/escudos/asas/sets, §9 acima) — inclui trocar `BaseDamage` fixo por faixa `MinDamage`/`MaxDamage`.
-- ⬜ Travar sets por classe no código (`ItemTemplate` não tem campo de "classe permitida" ainda).
+- ⬜ Catálogo completo dos 3 tiers restantes de Escudos/Asas em código (hoje só "Inicial" existe) e dos sets completos de 5 peças (hoje só a peça "Armadura" de exemplo).
 - ⬜ Integrar `TaxaDeEsquiva`/`TaxaDeAcerto` (já aprovadas, §1) a `CombatFormulas.ComputeDamage`, que ainda não as usa.
+- ⬜ Sistema de habilidades em código (entidade/catálogo/opcodes) — pré-requisito do Ability Gauge (decisão #37).
+- ⬜ Modelo de MP atual/máximo — precisa de decisão antes de habilidades gastarem Mana de verdade (Etapa 4a, a combinar).
 
 ## Histórico
 
 | Data | Alteração |
 |---|---|
 | 2026-11-27 | Documento criado com o sistema aprovado, substituindo `COMBAT_AND_ITEMS_DRAFT.md`. |
+| 2026-11-28 | Decisão #41 aprovada: fórmula de dano final (§1, decisão #25) revisada — multiplicador aleatório `×(0,8-1,2)` removido, substituído pelo sorteio `MinDamage-MaxDamage` da arma. Armas das 8 classes modernas (4 tiers cada) implementadas em código e testadas sem regressão em PvE, Chaos Castle e Castle Siege. |
