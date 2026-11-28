@@ -57,12 +57,17 @@ Itens de tier 4+ (`WORLD_CONTENT.md`) podem dropar com 1-4 sockets, cada um com 
 | Chaos Castle | Nenhum item — entrada automática no horário |
 | Castle Siege | Inscrição de aliança (`GUILDS.md`), não item |
 
+## 7. Shield Defense (SD) e Velocidade de Ataque
+
+Adicionados na decisão #34 ([`CLASSES_MODERNAS_LVL400.md`](CLASSES_MODERNAS_LVL400.md) §3-4) para evitar one-shot kill e ataques sem cadência no nível 400: SD é uma barreira de dano das Asas/Escudo, absorvida antes do HP; Velocidade de Ataque é um cooldown mínimo entre pedidos de ataque, escalando com AGI. Fórmulas completas e justificativa no documento linkado. **Pendente de implementação em código** (`CombatFormulas.cs`/`CombatService.cs`).
+
 ## Pendências
 
 - ⬜ Curva de chance de sucesso de melhoria e regra de falha.
 - ⬜ Valores numéricos das opções Excellent e das Esferas.
 - ⬜ Sistema de pet/familiar.
-- ⬜ Dano base de arma/habilidade por classe (tabela item-a-item).
+- ⬜ Dano base de arma/habilidade por classe (tabela item-a-item) — régua inicial de requisito de atributo já definida em `CLASSES_MODERNAS_LVL400.md` §5.
+- ⬜ Implementar SD e Velocidade de Ataque em código (decisão #34, §7 acima).
 
 ## Histórico
 

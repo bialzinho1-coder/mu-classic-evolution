@@ -31,6 +31,7 @@ Estrutura padrão: **Base → 1ª Evolução → 2ª Evolução** (decisão #11)
 - **Magic Gladiator** e **Grow Lancer**: mantidos fiéis ao material oficial disponível, com apenas 1 evolução confirmada — não inventamos uma 2ª evolução só para uniformizar com as demais classes.
 - **Alchemist**: classe oficial real (adicionada em 2025), mas as pesquisas feitas não encontraram nomes de evolução documentados publicamente ainda. Por ora, entra no projeto só com a forma base; revisitar esta pesquisa mais à frente caso mais informação pública surja.
 - Atributo principal de cada classe, habilidades, requisitos de nível para evolução, etc. ainda não foram detalhados — isso é trabalho de design adicional (ver [`ROADMAP.md`](ROADMAP.md), Etapa 6).
+- **Identidade de combate das 7 classes "modernas"** (Grow Lancer, Rune Mage, Slayer, Gun Crusher, White Wizard, Illusion Knight, Alchemist) — papel tático, estilo, arma característica e mecânica central — está em [`CLASSES_MODERNAS_LVL400.md`](CLASSES_MODERNAS_LVL400.md) (decisão #34), junto com a validação de balanceamento para o nível 400.
 - Fontes completas e citações estão em [`../Research/TECHNICAL_RESEARCH.md`](../Research/TECHNICAL_RESEARCH.md).
 
 ## Histórico
