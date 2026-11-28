@@ -9,28 +9,64 @@ namespace MUClassicEvolution.Client;
 /// </summary>
 public partial class CharacterSelect : Control
 {
-    private Label _placeholderLabel = null!;
+    private ItemList _characterList = null!;
     private Button _backButton = null!;
     private Button _createCharacterButton = null!;
+    private Button _enterWorldButton = null!;
+    private Label _statusLabel = null!;
 
     public override void _Ready()
     {
-        _placeholderLabel = GetNode<Label>("%PlaceholderLabel");
+        _characterList = GetNode<ItemList>("%CharacterList");
         _backButton = GetNode<Button>("%BackButton");
         _createCharacterButton = GetNode<Button>("%CreateCharacterButton");
+        _enterWorldButton = GetNode<Button>("%EnterWorldButton");
+        _statusLabel = GetNode<Label>("%StatusLabel");
 
         RefreshCharacterList();
 
         _backButton.Pressed += OnBackPressed;
         _createCharacterButton.Pressed += OnCreateCharacterPressed;
+        _enterWorldButton.Pressed += OnEnterWorldPressed;
     }
 
     private void RefreshCharacterList()
     {
-        _placeholderLabel.Text = GameSession.Characters.Count == 0
-            ? "Nenhum personagem nesta conta."
-            : string.Join("\n", GameSession.Characters.ConvertAll(
-                c => $"{c.Name} — Classe #{c.ClassId} — Nível {c.Level}"));
+        _characterList.Clear();
+        foreach (var c in GameSession.Characters)
+        {
+            _characterList.AddItem($"{c.Name} — Classe #{c.ClassId} — Nível {c.Level}");
+        }
+    }
+
+    private async void OnEnterWorldPressed()
+    {
+        var selected = _characterList.GetSelectedItems();
+        if (selected.Length == 0 || GameSession.Connection is null)
+        {
+            _statusLabel.Text = "Selecione um personagem (e esteja conectado) antes de entrar no mundo.";
+            _statusLabel.Modulate = Colors.Orange;
+            return;
+        }
+
+        var characterName = GameSession.Characters[selected[0]].Name;
+        _enterWorldButton.Disabled = true;
+
+        var (success, message, mapId, mapName, posX, posY) = await GameSession.Connection.SendEnterWorldAsync(characterName);
+
+        _statusLabel.Text = message;
+        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
+        _enterWorldButton.Disabled = false;
+
+        if (success)
+        {
+            GameSession.ActiveCharacterName = characterName;
+            GameSession.MapId = mapId;
+            GameSession.MapName = mapName;
+            GameSession.PositionX = posX;
+            GameSession.PositionY = posY;
+            GetTree().ChangeSceneToFile("res://Scenes/World.tscn");
+        }
     }
 
     private void OnBackPressed()

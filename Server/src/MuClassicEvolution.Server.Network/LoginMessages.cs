@@ -10,6 +10,10 @@ public enum GameOpcode : ushort
     LoginResponse = 1001,
     CharacterCreateRequest = 1010,
     CharacterCreateResponse = 1011,
+    EnterWorldRequest = 1020,
+    EnterWorldResponse = 1021,
+    MoveRequest = 1030,
+    MoveResponse = 1031,
 }
 
 /// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>

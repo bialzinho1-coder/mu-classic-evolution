@@ -12,6 +12,7 @@ builder.Services.AddDbContextFactory<MuDbContext>(options =>
 
 builder.Services.AddSingleton<ILoginService, LoginService>();
 builder.Services.AddSingleton<ICharacterService, CharacterService>();
+builder.Services.AddSingleton<IWorldService, WorldService>();
 builder.Services.AddHostedService<GameTcpListener>();
 
 var environment = builder.Environment;

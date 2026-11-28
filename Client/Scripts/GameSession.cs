@@ -13,4 +13,12 @@ public static class GameSession
     public static List<(string Name, byte ClassId, int Level)> Characters { get; set; } = new();
 
     public static ServerConnection? Connection { get; set; }
+
+    // Estado do personagem ativo depois de EnterWorldRequest — esqueleto simples, sem um
+    // "modelo de personagem" completo no cliente ainda.
+    public static string ActiveCharacterName { get; set; } = "";
+    public static int MapId { get; set; }
+    public static string MapName { get; set; } = "";
+    public static int PositionX { get; set; }
+    public static int PositionY { get; set; }
 }

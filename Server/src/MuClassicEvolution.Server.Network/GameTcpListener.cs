@@ -16,13 +16,18 @@ namespace MuClassicEvolution.Server.Network;
 /// (login, movimento, chat, etc.) serão adicionados conforme cada sistema for especificado.
 /// </summary>
 public sealed class GameTcpListener(
-    ILogger<GameTcpListener> logger, IOptions<NetworkOptions> options, ILoginService loginService, ICharacterService characterService) : BackgroundService
+    ILogger<GameTcpListener> logger,
+    IOptions<NetworkOptions> options,
+    ILoginService loginService,
+    ICharacterService characterService,
+    IWorldService worldService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
     {
         public uint SendSequence;
         public Guid? AccountId;
+        public Guid? ActiveCharacterId;
     }
 
     // ClientHello: [2 bytes versão do protocolo][32 bytes chave pública efêmera X25519]
@@ -142,7 +147,69 @@ public sealed class GameTcpListener(
             {
                 await HandleCharacterCreateRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.EnterWorldRequest)
+            {
+                await HandleEnterWorldRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.MoveRequest)
+            {
+                await HandleMoveRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
+            }
         }
+    }
+
+    private async Task HandleEnterWorldRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var characterName = EnterWorldRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+        int mapId = 0;
+        string mapName = "";
+        int positionX = 0, positionY = 0;
+
+        if (session.AccountId is null)
+        {
+            (success, message) = (false, "Não autenticado — faça login antes de entrar no mundo.");
+        }
+        else
+        {
+            var result = await worldService.EnterWorldAsync(session.AccountId.Value, characterName, cancellationToken);
+            (success, message, mapId, mapName, positionX, positionY) = (result.Success, result.Message, result.MapId, result.MapName, result.PositionX, result.PositionY);
+            if (success)
+            {
+                session.ActiveCharacterId = result.CharacterId;
+            }
+        }
+
+        logger.LogInformation(
+            "Entrada no mundo de {Endpoint}: personagem={CharacterName}, sucesso={Success}.", endpoint, characterName, success);
+
+        var responsePayload = EnterWorldResponseMessage.Write(success, message, mapId, mapName, positionX, positionY);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.EnterWorldResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleMoveRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (targetX, targetY) = MoveRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+        int actualX = 0, actualY = 0;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo — entre no mundo antes de se mover.");
+        }
+        else
+        {
+            (success, message, actualX, actualY) = await worldService.MoveAsync(session.ActiveCharacterId.Value, targetX, targetY, cancellationToken);
+        }
+
+        var responsePayload = MoveResponseMessage.Write(success, message, actualX, actualY);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.MoveResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleLoginRequestAsync(

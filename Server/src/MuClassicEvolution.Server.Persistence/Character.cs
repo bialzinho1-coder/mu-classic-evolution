@@ -33,5 +33,12 @@ public sealed class Character
     /// <summary>Só relevante para Dark Lord (decisão #23) — 0 para as demais classes.</summary>
     public int Command { get; set; }
 
+    /// <summary>Mapa atual (ver Documentation/WORLD_CONTENT.md — 1 = Lorencia, mapa inicial padrão).</summary>
+    public int MapId { get; set; } = 1;
+
+    public int PositionX { get; set; } = 100;
+
+    public int PositionY { get; set; } = 100;
+
     public DateTimeOffset CreatedAt { get; set; }
 }

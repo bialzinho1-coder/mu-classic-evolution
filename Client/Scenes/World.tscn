@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World.cs" id="1_world"]
+
+[node name="World" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_world")
+
+[node name="MapLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 500.0
+offset_top = 20.0
+offset_bottom = 44.0
+unique_name_in_owner = true
+
+[node name="MapArea" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 520.0
+offset_bottom = 560.0
+color = Color(0.15, 0.3, 0.15, 1)
+
+[node name="PlayerAvatar" type="ColorRect" parent="MapArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 16.0
+offset_bottom = 16.0
+color = Color(0.9, 0.8, 0.1, 1)
+
+[node name="StatusLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 570.0
+offset_right = 520.0
+offset_bottom = 594.0
+
+[node name="ExitButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 600.0
+offset_right = 140.0
+offset_bottom = 632.0
+text = "Sair"

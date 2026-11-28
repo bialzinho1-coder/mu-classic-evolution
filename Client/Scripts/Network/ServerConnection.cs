@@ -228,6 +228,53 @@ public sealed class ServerConnection : IDisposable
         return (success, message, character);
     }
 
+    /// <summary>Envia um EnterWorldRequest (opcode 1020) e lê o EnterWorldResponse (1021).</summary>
+    public async Task<(bool Success, string Message, int MapId, string MapName, int PositionX, int PositionY)> SendEnterWorldAsync(
+        string characterName, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(characterName);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1020, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var mapId = reader.ReadInt32();
+        var mapName = reader.ReadString();
+        var positionX = reader.ReadInt32();
+        var positionY = reader.ReadInt32();
+
+        return (success, message, mapId, mapName, positionX, positionY);
+    }
+
+    /// <summary>Envia um MoveRequest (opcode 1030) e lê o MoveResponse (1031).</summary>
+    public async Task<(bool Success, string Message, int ActualX, int ActualY)> SendMoveAsync(
+        int targetX, int targetY, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(targetX);
+            writer.Write(targetY);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1030, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var actualX = reader.ReadInt32();
+        var actualY = reader.ReadInt32();
+
+        return (success, message, actualX, actualY);
+    }
+
     public void Dispose()
     {
         _stream?.Dispose();
