@@ -16,6 +16,8 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
 
     public DbSet<Guild> Guilds => Set<Guild>();
 
+    public DbSet<Castle> Castles => Set<Castle>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Account>(entity =>

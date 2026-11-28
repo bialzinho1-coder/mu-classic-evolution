@@ -456,6 +456,65 @@ public sealed class ServerConnection : IDisposable
         return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
     }
 
+    /// <summary>JoinAllianceRequest (1110)/Response (1111).</summary>
+    public Task<(bool Success, string Message)> SendJoinAllianceAsync(string targetGuildName, CancellationToken cancellationToken = default) =>
+        SendNameRequestAsync(1110, targetGuildName, cancellationToken);
+
+    private async Task<(bool Success, string Message)> SendSimpleActionAsync(ushort opcode, CancellationToken cancellationToken)
+    {
+        var (_, plaintext) = await SendRequestAsync(opcode, Array.Empty<byte>(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+
+    /// <summary>LeaveAllianceRequest (1112)/Response (1113).</summary>
+    public Task<(bool Success, string Message)> SendLeaveAllianceAsync(CancellationToken cancellationToken = default) =>
+        SendSimpleActionAsync(1112, cancellationToken);
+
+    /// <summary>RegisterForSiegeRequest (1100)/Response (1101).</summary>
+    public Task<(bool Success, string Message)> SendRegisterForSiegeAsync(CancellationToken cancellationToken = default) =>
+        SendSimpleActionAsync(1100, cancellationToken);
+
+    /// <summary>ClaimCastleRequest (1106)/Response (1107).</summary>
+    public Task<(bool Success, string Message)> SendClaimCastleAsync(CancellationToken cancellationToken = default) =>
+        SendSimpleActionAsync(1106, cancellationToken);
+
+    /// <summary>EnterSiegeRequest (1102)/Response (1103).</summary>
+    public async Task<(bool Success, string Message, int MapId)> SendEnterSiegeAsync(CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1102, Array.Empty<byte>(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32());
+    }
+
+    /// <summary>AttackInSiegeRequest (1104)/Response (1105).</summary>
+    public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> SendAttackInSiegeAsync(
+        string targetCharacterName, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(targetCharacterName);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1104, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
+    }
+
+    /// <summary>GetCastleInfoRequest (1108)/Response (1109).</summary>
+    public async Task<(bool Success, string Message, string CastleName, string OwnerGuildName, int RegisteredAttackers)> SendGetCastleInfoAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1108, Array.Empty<byte>(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadInt32());
+    }
+
     public void Dispose()
     {
         _stream?.Dispose();

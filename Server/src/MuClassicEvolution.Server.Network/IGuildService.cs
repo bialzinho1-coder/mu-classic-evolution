@@ -12,4 +12,9 @@ public interface IGuildService
     Task<(bool Success, string Message)> KickFromGuildAsync(Guid characterId, string targetCharacterName, CancellationToken cancellationToken);
 
     Task<(bool Success, string Message)> LeaveGuildAsync(Guid characterId, CancellationToken cancellationToken);
+
+    /// <summary>Guild Master pede para sua guilda entrar na aliança da guilda-alvo (ou formar uma nova, se nenhuma das duas tiver). Até 4 guildas por aliança (decisão #18).</summary>
+    Task<(bool Success, string Message)> JoinAllianceAsync(Guid characterId, string targetGuildName, CancellationToken cancellationToken);
+
+    Task<(bool Success, string Message)> LeaveAllianceAsync(Guid characterId, CancellationToken cancellationToken);
 }

@@ -190,6 +190,74 @@ public sealed partial class GuildService(IDbContextFactory<MuDbContext> dbContex
         return (true, "Você saiu da guilda.");
     }
 
+    private const int MaxGuildsPerAlliance = 4;
+
+    public async Task<(bool Success, string Message)> JoinAllianceAsync(Guid characterId, string targetGuildName, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var (requester, errorMessage) = await RequireMasterAsync(db, characterId, cancellationToken);
+        if (requester is null)
+        {
+            return (false, errorMessage!);
+        }
+
+        var ownGuild = await db.Guilds.FirstOrDefaultAsync(g => g.Id == requester.GuildId, cancellationToken);
+        var targetGuild = await db.Guilds.FirstOrDefaultAsync(g => g.Name == targetGuildName, cancellationToken);
+        if (ownGuild is null || targetGuild is null)
+        {
+            return (false, "Guilda não encontrada.");
+        }
+
+        if (ownGuild.Id == targetGuild.Id)
+        {
+            return (false, "Essa já é a sua guilda.");
+        }
+
+        if (ownGuild.AllianceId is not null && ownGuild.AllianceId == targetGuild.AllianceId)
+        {
+            return (false, "Sua guilda já está na mesma aliança.");
+        }
+
+        var allianceId = targetGuild.AllianceId ?? Guid.NewGuid();
+        var memberCount = targetGuild.AllianceId is null
+            ? 1
+            : await db.Guilds.CountAsync(g => g.AllianceId == targetGuild.AllianceId, cancellationToken);
+
+        if (memberCount >= MaxGuildsPerAlliance)
+        {
+            return (false, $"Essa aliança já tem o máximo de {MaxGuildsPerAlliance} guildas.");
+        }
+
+        targetGuild.AllianceId = allianceId;
+        ownGuild.AllianceId = allianceId;
+        await db.SaveChangesAsync(cancellationToken);
+
+        return (true, $"{ownGuild.Name} entrou na aliança de {targetGuild.Name}.");
+    }
+
+    public async Task<(bool Success, string Message)> LeaveAllianceAsync(Guid characterId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var (requester, errorMessage) = await RequireMasterAsync(db, characterId, cancellationToken);
+        if (requester is null)
+        {
+            return (false, errorMessage!);
+        }
+
+        var ownGuild = await db.Guilds.FirstOrDefaultAsync(g => g.Id == requester.GuildId, cancellationToken);
+        if (ownGuild?.AllianceId is null)
+        {
+            return (false, "Sua guilda não está em nenhuma aliança.");
+        }
+
+        ownGuild.AllianceId = null;
+        await db.SaveChangesAsync(cancellationToken);
+
+        return (true, "Sua guilda saiu da aliança.");
+    }
+
     private static async Task<(Character? Requester, string? ErrorMessage)> RequireMasterAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
     {
         var requester = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);

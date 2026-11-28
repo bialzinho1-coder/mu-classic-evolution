@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Linq;
 using MuClassicEvolution.Server.Network;
 
 namespace MuClassicEvolution.Server.Host;
@@ -29,4 +30,8 @@ public sealed class EventSessionRegistry
     public void Set(Guid characterId, EventSession session) => _sessions[characterId] = session;
 
     public void Remove(Guid characterId) => _sessions.TryRemove(characterId, out _);
+
+    /// <summary>IDs de personagem com sessão ativa de um tipo de evento (ex.: ver quem ainda está no Castle Siege).</summary>
+    public IEnumerable<Guid> GetActiveCharacterIds(EventType eventType) =>
+        _sessions.Where(kv => kv.Value.EventType == eventType).Select(kv => kv.Key).ToList();
 }

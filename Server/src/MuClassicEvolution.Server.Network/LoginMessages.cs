@@ -38,14 +38,29 @@ public enum GameOpcode : ushort
     ExitEventResponse = 1083,
     AttackPlayerRequest = 1090,
     AttackPlayerResponse = 1091,
+    RegisterForSiegeRequest = 1100,
+    RegisterForSiegeResponse = 1101,
+    EnterSiegeRequest = 1102,
+    EnterSiegeResponse = 1103,
+    AttackInSiegeRequest = 1104,
+    AttackInSiegeResponse = 1105,
+    ClaimCastleRequest = 1106,
+    ClaimCastleResponse = 1107,
+    GetCastleInfoRequest = 1108,
+    GetCastleInfoResponse = 1109,
+    JoinAllianceRequest = 1110,
+    JoinAllianceResponse = 1111,
+    LeaveAllianceRequest = 1112,
+    LeaveAllianceResponse = 1113,
 }
 
-/// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32, ver Documentation/RESET_AND_EVENTS.md). Castle Siege não está aqui — depende de infraestrutura ainda não implementada.</summary>
+/// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>
 public enum EventType : byte
 {
     BloodCastle = 1,
     DevilSquare = 2,
     ChaosCastle = 3,
+    CastleSiege = 4,
 }
 
 /// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>

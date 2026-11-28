@@ -18,5 +18,11 @@ public sealed class Guild
 
     public string Notice { get; set; } = "";
 
+    /// <summary>Guild Alliance (decisão #18, até 4 guildas) — nulo se a guilda não está em nenhuma.</summary>
+    public Guid? AllianceId { get; set; }
+
+    /// <summary>Pontuação de guilda para o Castle Siege (decisão #19): +100 vitória, +50 defesa, +10/abate.</summary>
+    public long Score { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

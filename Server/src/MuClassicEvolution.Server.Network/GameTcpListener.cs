@@ -24,7 +24,8 @@ public sealed class GameTcpListener(
     ICombatService combatService,
     IItemService itemService,
     IGuildService guildService,
-    IEventService eventService) : BackgroundService
+    IEventService eventService,
+    ISiegeService siegeService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -207,7 +208,96 @@ public sealed class GameTcpListener(
             {
                 await HandleAttackPlayerRequestAsync(stream, channel, plaintext, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.JoinAllianceRequest)
+            {
+                await HandleGuildNameActionAsync(stream, channel, plaintext, session, GameOpcode.JoinAllianceResponse, guildService.JoinAllianceAsync, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.LeaveAllianceRequest)
+            {
+                await HandleSimpleActionAsync(stream, channel, session, GameOpcode.LeaveAllianceResponse, guildService.LeaveAllianceAsync, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.RegisterForSiegeRequest)
+            {
+                await HandleSimpleActionAsync(stream, channel, session, GameOpcode.RegisterForSiegeResponse, siegeService.RegisterForSiegeAsync, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.EnterSiegeRequest)
+            {
+                await HandleEnterSiegeRequestAsync(stream, channel, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.AttackInSiegeRequest)
+            {
+                await HandleAttackInSiegeRequestAsync(stream, channel, plaintext, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.ClaimCastleRequest)
+            {
+                await HandleSimpleActionAsync(stream, channel, session, GameOpcode.ClaimCastleResponse, siegeService.ClaimCastleAsync, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.GetCastleInfoRequest)
+            {
+                await HandleGetCastleInfoRequestAsync(stream, channel, session, cancellationToken);
+            }
         }
+    }
+
+    private async Task HandleSimpleActionAsync(
+        NetworkStream stream, SecureChannel channel, ConnectionSession session, GameOpcode responseOpcode,
+        Func<Guid, CancellationToken, Task<(bool Success, string Message)>> action, CancellationToken cancellationToken)
+    {
+        var (success, message) = session.ActiveCharacterId is null
+            ? (false, "Nenhum personagem ativo.")
+            : await action(session.ActiveCharacterId.Value, cancellationToken);
+
+        var responsePayload = SimpleResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)responseOpcode, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleEnterSiegeRequestAsync(NetworkStream stream, SecureChannel channel, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        bool success;
+        string message;
+        var mapId = 0;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo.");
+        }
+        else
+        {
+            (success, message, mapId) = await siegeService.EnterSiegeAsync(session.ActiveCharacterId.Value, cancellationToken);
+        }
+
+        var responsePayload = EnterEventResponseMessage.Write(success, message, mapId);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.EnterSiegeResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleAttackInSiegeRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var targetName = NameRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+        var damageDealt = 0;
+        var targetEliminated = false;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo.");
+        }
+        else
+        {
+            (success, message, damageDealt, targetEliminated) = await siegeService.AttackInSiegeAsync(session.ActiveCharacterId.Value, targetName, cancellationToken);
+        }
+
+        var responsePayload = AttackPlayerResponseMessage.Write(success, message, damageDealt, targetEliminated);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.AttackInSiegeResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleGetCastleInfoRequestAsync(NetworkStream stream, SecureChannel channel, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (success, message, castleName, ownerGuildName, registeredAttackers) = await siegeService.GetCastleInfoAsync(cancellationToken);
+        var responsePayload = GetCastleInfoResponseMessage.Write(success, message, castleName, ownerGuildName, registeredAttackers);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.GetCastleInfoResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleEnterEventRequestAsync(

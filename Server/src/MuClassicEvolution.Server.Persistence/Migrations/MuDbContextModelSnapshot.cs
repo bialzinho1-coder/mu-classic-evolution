@@ -50,6 +50,24 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.ToTable("Accounts");
                 });
 
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Castle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("OwnerAllianceId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Castles");
+                });
+
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Character", b =>
                 {
                     b.Property<Guid>("Id")
@@ -124,6 +142,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AllianceId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -134,6 +155,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<string>("Notice")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<long>("Score")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 

@@ -30,4 +30,5 @@ public static class EventMapIds
     public const int BloodCastle = 101;
     public const int DevilSquare = 102;
     public const int ChaosCastle = 103;
+    public const int CastleSiege = 104;
 }
