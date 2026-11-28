@@ -97,4 +97,21 @@ public static class CombatFormulas
 
     public static int ApplyPvpDamageCap(int damageAfterShieldDefense, int targetMaxHp) =>
         Math.Min(damageAfterShieldDefense, (int)(targetMaxHp * PvpMaxDamagePerHitFraction));
+
+    /// <summary>
+    /// Cooldown de uma habilidade (Etapa 4c, decisão #44, SKILLS_CLASSES_MODERNAS_LVL400.md §2) —
+    /// mesmo piso de 50% de redução do cooldown normal de ataque, aplicado ao cooldown base do
+    /// tier da habilidade (<see cref="SkillTemplate.CooldownBaseMs"/>).
+    /// </summary>
+    public static int SkillCooldownMs(int baseCooldownMs, int agility) =>
+        (int)(baseCooldownMs * Math.Max(0.5, 1 - agility / 100.0));
+
+    /// <summary>
+    /// Ability Gauge (Etapa 4d, decisão #37/#44) — não depende de atributo, só de nível. Ganho
+    /// só em combate (não regenera parado); gasto só pelas habilidades Avançado/Assinatura.
+    /// </summary>
+    public static int AbilityGaugeMax(int level) => level * 2;
+
+    public const int AbilityGaugeGainOnAttackDealt = 2;
+    public const int AbilityGaugeGainOnAttackTaken = 1;
 }

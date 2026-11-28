@@ -61,6 +61,8 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 
 | 43 | **Etapa 4b implementada e testada**: `ManaRegistry` (decisão #42) implementado em `Server.Host`, registrado como singleton. Scaffolding do sistema de habilidades criado em `Persistence`: `SkillType` (enum dos 6 tiers) e `SkillCatalog`/`SkillTemplate` (as 48 habilidades das 8 classes modernas, transcritas de `SKILLS_CLASSES_MODERNAS_LVL400.md`, com os multiplicadores/redução de PvP já retunados da decisão #39). Validado: build e suíte de testes (9/9) passam; inicialização forçada do catálogo confirmou as 48 entradas sem chave duplicada. **Nenhuma habilidade é usável em combate ainda** — falta o opcode/`SkillService` da Etapa 4e. Avançando para a Etapa 4c (cooldown por habilidade) e 4d (`AbilityGaugeRegistry`). | ✅ Aprovado |
 
+| 44 | **Etapas 4c e 4d implementadas e testadas**: `CombatFormulas.SkillCooldownMs` (mesma fórmula de redução por AGI do cooldown normal, aplicada ao cooldown base de cada tier de habilidade) + `SkillCooldownRegistry` (Server.Host) — cooldown independente por (personagem, habilidade), diferente do `AttackCooldownRegistry` que é 1 por personagem. `CombatFormulas.AbilityGaugeMax`/constantes de ganho + `AbilityGaugeRegistry` — AG começa em 0 (só ganha lutando, diferente do MP que começa cheio), com `GainOnAttackDealt`/`GainOnAttackTaken`/`TryConsume`. Build e suíte de testes (9/9) continuam passando. **Ainda sem nenhum caminho de chamada** — nenhum desses registros é usado em combate de verdade até a Etapa 4e (opcode + `SkillService`), que é a próxima. | ✅ Aprovado |
+
 ## Decisões Propostas (ainda não confirmadas)
 
 Nenhuma no momento.
@@ -89,8 +91,7 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 - ⬜ Instância isolada por siege do Castle Siege (hoje todos os sieges compartilham o mesmo mapa 104 — decisão #33).
 - ⬜ Interface no cliente (Godot) para Castle Siege — hoje só há os métodos de rede (`ServerConnection`), sem UI em `World.tscn`/`World.cs` (decisão #33).
 - ⬜ Regeneração de Shield Defense (SD) e de MP (`ManaRegistry`, decisão #42) fora de combate — nenhum sistema de tick existe ainda; poções de mana ficam como extensão futura do `ManaRegistry`.
-- ⬜ Cooldown por habilidade (Etapa 4c) e `AbilityGaugeRegistry` (Etapa 4d) — próximos passos depois da #43.
-- ⬜ Opcode `UseSkillRequest`/`SkillService`/dispatch (Etapa 4e) — é essa etapa que torna o `SkillCatalog` (decisão #43) de fato usável em combate.
+- ⬜ Opcode `UseSkillRequest`/`SkillService`/dispatch (Etapa 4e) — é essa etapa que liga `SkillCatalog`, `ManaRegistry`, `SkillCooldownRegistry` e `AbilityGaugeRegistry` (decisões #43/#44) ao combate de verdade; nenhum deles é chamado por nada ainda.
 - ⬜ Ajuste fino dos números do AG e do teto de 40% de dano — pontos de partida sem teste em combate PvP real entre jogadores.
 - ⬜ Implementar em código o restante do catálogo de equipamentos da decisão #38 (sets completos de 5 peças com bônus de conjunto — hoje só a peça "Armadura" de exemplo existe; demais tiers de Escudo/Asas, hoje só "Inicial").
 - ⬜ Instâncias de evento isoladas por grupo (hoje todos que entram num evento compartilham o mesmo chefe/arena — decisão #32).
@@ -158,3 +159,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-28 | Decisão #41 aprovada: Etapa 3 (dano mín-máx, Opção B) implementada — revisa a decisão #25, removendo o multiplicador aleatório final em favor da faixa de dano da arma. 32 armas das 8 classes modernas implementadas e testadas sem regressão em PvE/Chaos Castle/Castle Siege. |
 | 2026-11-28 | Decisão #42 aprovada: modelo de MP (`ManaRegistry`, efêmero em memória) aprovado para a Etapa 4a, funcionando igual em PvE e PvP. Avançando para a Etapa 4b (scaffolding do `SkillCatalog`). |
 | 2026-11-28 | Decisão #43 aprovada: Etapa 4b implementada — `ManaRegistry` e scaffolding do `SkillCatalog` (48 habilidades) em código, testados (build + 9/9 testes + inicialização sem chave duplicada). Habilidades ainda não são usáveis em combate (falta a Etapa 4e). |
+| 2026-11-28 | Decisão #44 aprovada: Etapas 4c (cooldown por habilidade) e 4d (`AbilityGaugeRegistry`) implementadas e testadas (build + 9/9). Faltando só a Etapa 4e para ligar tudo ao combate de verdade. |
