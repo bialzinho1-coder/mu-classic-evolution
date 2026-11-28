@@ -84,9 +84,11 @@ Decisão #34/#35, detalhadas em [`CLASSES_MODERNAS_LVL400.md`](CLASSES_MODERNAS_
 - **Shield Defense**: `CombatFormulas.MaxShieldDefense`/`ApplyDamageWithShieldDefense`. Calculado a partir das Asas + Escudo equipados, absorve dano antes do HP. Só se aplica no Chaos Castle e no Castle Siege (os dois contextos com HP de PvP real — `EventSession.ArenaShieldDefense`). Sem regeneração fora de combate ainda (pendência).
 - **Velocidade de Ataque**: `CombatFormulas.AttackCooldownMs`, aplicado via `AttackCooldownRegistry` em todo ataque (monstro, Chaos Castle, Castle Siege). Cooldown mínimo de 300ms, escalando com AGI.
 
-## Pendências
+## 7. Ability Gauge (AG) — decidido (decisão #37)
 
-- ⬜ Ability Gauge (AG/Shield) — decidir se entra no sistema e como funciona.
+`AGMáximo(nível) = nível × 2` (não depende de atributo). Ganho só em combate (+2 ao dar um ataque básico de arma que acerta, +1 ao sofrer um ataque), sem regeneração parada. Gasto só pelas habilidades de tier Avançado (30% do AG máximo) e Assinatura (60%), além do custo de Mana. Detalhes e justificativa em [`SKILLS_CLASSES_MODERNAS_LVL400.md`](SKILLS_CLASSES_MODERNAS_LVL400.md) §0. Design 100% autoral — não é o AG do MU oficial, que nunca foi documentado em detalhe por fonte pública confiável.
+
+## Pendências
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist (ainda não encontradas em pesquisa pública).
 - ⬜ Fórmulas de dano/defesa/precisão em combate (Etapa 8).

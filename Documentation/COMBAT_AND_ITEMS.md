@@ -61,6 +61,10 @@ Itens de tier 4+ (`WORLD_CONTENT.md`) podem dropar com 1-4 sockets, cada um com 
 
 Desenhados na decisão #34 e implementados na #35 ([`CLASSES_MODERNAS_LVL400.md`](CLASSES_MODERNAS_LVL400.md) §3-4) para evitar one-shot kill e ataques sem cadência no nível 400: SD é uma barreira de dano das Asas/Escudo, absorvida antes do HP (ativo só no Chaos Castle e no Castle Siege); Velocidade de Ataque é um cooldown mínimo entre pedidos de ataque, escalando com AGI (ativo em todo ataque, incluindo monstros). Fórmulas completas e justificativa no documento linkado.
 
+## 7.1. Teto de Dano por Golpe em PvP (decisão #37)
+
+`DanoAplicadoAoHP = min(DanoRestanteApósSD, HPMáximoDoAlvo × 0,40)` — aplicado depois do SD, só em PvP (Chaos Castle/Castle Siege), em todo ataque e habilidade. Garante que nenhum golpe único remova mais de 40% do HP **máximo** do alvo, fechando o caso de builds que zeram VIT (que a validação da decisão #36 tinha deixado como ressalva). Detalhes em [`SKILLS_CLASSES_MODERNAS_LVL400.md`](SKILLS_CLASSES_MODERNAS_LVL400.md) §2-3. **Pendente de implementação em código.**
+
 ## 8. Requisito de Atributo por Item
 
 `ItemTemplate` (decisão #35) ganhou `RequiredAttribute`/`RequiredAttributeAmount`, validado em `ItemService.EquipItemAsync`. 9 itens de exemplo (8 armas + Asas + Escudo) seguem a régua de `CLASSES_MODERNAS_LVL400.md` §5.
@@ -72,6 +76,7 @@ Desenhados na decisão #34 e implementados na #35 ([`CLASSES_MODERNAS_LVL400.md`
 - ⬜ Sistema de pet/familiar.
 - ⬜ Dano base de arma/habilidade por classe (tabela item-a-item completa, 12 slots × múltiplos tiers) — régua e 9 itens de exemplo já em `ItemCatalog.cs`/`CLASSES_MODERNAS_LVL400.md` §5.
 - ⬜ Regeneração de SD fora de combate.
+- ⬜ Implementar em código o teto de dano por golpe em PvP (decisão #37, §7.1 acima).
 
 ## Histórico
 

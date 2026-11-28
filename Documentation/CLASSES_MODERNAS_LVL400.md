@@ -23,6 +23,8 @@ Na decisão #34 este documento tinha deixado Lemuria de fora por reabrir a decis
 
 As descrições acima são escritas do zero para este projeto; servem de guia de identidade para futuras habilidades e itens — não são tradução de texto de nenhum jogo.
 
+**Catálogo completo de habilidades (decisão #36):** 6 habilidades por classe, com fórmulas de dano/custo/cooldown e validação contra one-shot kill, em [`SKILLS_CLASSES_MODERNAS_LVL400.md`](SKILLS_CLASSES_MODERNAS_LVL400.md).
+
 ## 2. Validação de Balanceamento (Nível 400, sem Reset)
 
 Pool total de pontos de atributo disponível no nível 400 (`CHARACTER_SYSTEMS.md` §3):
