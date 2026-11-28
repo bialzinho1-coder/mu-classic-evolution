@@ -40,5 +40,8 @@ public sealed class Character
 
     public int PositionY { get; set; } = 100;
 
+    /// <summary>Moeda única do jogo (decisão #24, ver Documentation/WORLD_CONTENT.md).</summary>
+    public long Zen { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

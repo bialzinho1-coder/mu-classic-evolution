@@ -275,6 +275,37 @@ public sealed class ServerConnection : IDisposable
         return (success, message, actualX, actualY);
     }
 
+    /// <summary>Envia um AttackMonsterRequest (opcode 1040) e lê o AttackMonsterResponse (1041).</summary>
+    public async Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
+        bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel)> SendAttackMonsterAsync(
+        int spawnId, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(spawnId);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1040, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var damageDealt = reader.ReadInt32();
+        var wasCritical = reader.ReadBoolean();
+        var wasExcellent = reader.ReadBoolean();
+        var monsterKilled = reader.ReadBoolean();
+        var monsterRemainingHp = reader.ReadInt32();
+        var monsterMaxHp = reader.ReadInt32();
+        var xpGained = reader.ReadInt64();
+        var zenGained = reader.ReadInt64();
+        var leveledUp = reader.ReadBoolean();
+        var newLevel = reader.ReadInt32();
+
+        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel);
+    }
+
     public void Dispose()
     {
         _stream?.Dispose();

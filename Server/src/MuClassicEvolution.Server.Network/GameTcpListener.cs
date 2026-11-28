@@ -20,7 +20,8 @@ public sealed class GameTcpListener(
     IOptions<NetworkOptions> options,
     ILoginService loginService,
     ICharacterService characterService,
-    IWorldService worldService) : BackgroundService
+    IWorldService worldService,
+    ICombatService combatService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -155,7 +156,34 @@ public sealed class GameTcpListener(
             {
                 await HandleMoveRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.AttackMonsterRequest)
+            {
+                await HandleAttackMonsterRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
+            }
         }
+    }
+
+    private async Task HandleAttackMonsterRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var spawnId = AttackMonsterRequestMessage.Read(plaintext);
+
+        AttackResult result;
+        if (session.ActiveCharacterId is null)
+        {
+            result = new AttackResult(false, "Nenhum personagem ativo — entre no mundo antes de atacar.", 0, false, false, false, 0, 0, 0, 0, false, 0);
+        }
+        else
+        {
+            result = await combatService.AttackMonsterAsync(session.ActiveCharacterId.Value, spawnId, cancellationToken);
+        }
+
+        logger.LogInformation(
+            "Ataque de {Endpoint}: spawn={SpawnId}, sucesso={Success}, dano={Damage}, morto={Killed}.",
+            endpoint, spawnId, result.Success, result.DamageDealt, result.MonsterKilled);
+
+        var responsePayload = AttackMonsterResponseMessage.Write(result);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.AttackMonsterResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleEnterWorldRequestAsync(

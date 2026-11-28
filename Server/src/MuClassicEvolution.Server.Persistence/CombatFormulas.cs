@@ -1,0 +1,58 @@
+namespace MuClassicEvolution.Server.Persistence;
+
+/// <summary>
+/// Fórmulas aprovadas em Documentation/CHARACTER_SYSTEMS.md (decisão #23), WORLD_CONTENT.md
+/// (decisão #24) e COMBAT_AND_ITEMS.md (decisão #25). Design próprio do projeto, não dados
+/// históricos verificados do MU original.
+/// </summary>
+public static class CombatFormulas
+{
+    /// <summary>XP necessária para avançar do nível L para L+1 (CHARACTER_SYSTEMS.md).</summary>
+    public static long ExpNeeded(int level) => 500L * level * level + 1000L * level;
+
+    /// <summary>HP de um monstro do nível informado (WORLD_CONTENT.md).</summary>
+    public static int MonsterHp(int level) => 50 + level * 15;
+
+    /// <summary>
+    /// Defesa de um monstro — não coberta explicitamente por WORLD_CONTENT.md; proposta
+    /// complementar simples para permitir o cálculo de dano (COMBAT_AND_ITEMS.md).
+    /// </summary>
+    public static int MonsterDefense(int level) => level * 2;
+
+    /// <summary>XP concedida ao abater um monstro do nível informado (WORLD_CONTENT.md).</summary>
+    public static long MonsterXpReward(int level) => (long)(ExpNeeded(level) * 0.025);
+
+    /// <summary>Zen dropado ao abater um monstro do nível informado, ±20% (WORLD_CONTENT.md).</summary>
+    public static long ZenDrop(int level, Random random)
+    {
+        var baseZen = level * 50;
+        var variance = baseZen * 0.2;
+        return (long)(baseZen + random.NextDouble() * variance * 2 - variance);
+    }
+
+    /// <summary>Ataque físico — placeholder de dano de arma, já que não há itens/equipamentos ainda (COMBAT_AND_ITEMS.md).</summary>
+    public const int PlaceholderWeaponDamage = 10;
+
+    public static int PhysicalAttack(int strength) => strength * 2 + PlaceholderWeaponDamage;
+
+    public static double CriticalChance(int agility) => Math.Min(0.30, agility / 500.0);
+
+    public const double ExcellentChance = 0.10;
+    public const double ExcellentDamageBonus = 0.30;
+
+    /// <summary>Dano final de um ataque, já aplicando crítico (baseado em AGI) e excelente (independentes entre si).</summary>
+    public static (int Damage, bool WasCritical, bool WasExcellent) ComputeDamage(int attack, int defense, int attackerAgility, Random random)
+    {
+        var baseDamage = Math.Max(1, attack - defense) * (0.8 + random.NextDouble() * 0.4);
+
+        var wasCritical = random.NextDouble() < CriticalChance(attackerAgility);
+        if (wasCritical)
+            baseDamage *= 2;
+
+        var wasExcellent = random.NextDouble() < ExcellentChance;
+        if (wasExcellent)
+            baseDamage *= 1 + ExcellentDamageBonus;
+
+        return ((int)Math.Max(1, baseDamage), wasCritical, wasExcellent);
+    }
+}

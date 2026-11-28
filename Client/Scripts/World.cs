@@ -13,10 +13,18 @@ public partial class World : Control
     private const int MoveStep = 20;
     private const float RenderScale = 0.5f; // mapa provisório 0-999 → viewport ~500px
 
+    // Espelha Server/src/MuClassicEvolution.Server.Persistence/MonsterCatalog.cs (só Lorencia
+    // tem spawns definidos por ora — ver pendência em Documentation/DECISIONS.md).
+    private static readonly (int SpawnId, string Name)[] LorenciaSpawns =
+    {
+        (0, "Bull Fighter"), (1, "Hound"), (2, "Spider"),
+    };
+
     private Label _mapLabel = null!;
     private Label _statusLabel = null!;
     private Control _playerAvatar = null!;
     private Button _exitButton = null!;
+    private VBoxContainer _monsterButtonsContainer = null!;
 
     public override void _Ready()
     {
@@ -24,11 +32,43 @@ public partial class World : Control
         _statusLabel = GetNode<Label>("%StatusLabel");
         _playerAvatar = GetNode<Control>("%PlayerAvatar");
         _exitButton = GetNode<Button>("%ExitButton");
+        _monsterButtonsContainer = GetNode<VBoxContainer>("%MonsterButtonsContainer");
 
         _mapLabel.Text = $"{GameSession.MapName} (mapa #{GameSession.MapId}) — {GameSession.ActiveCharacterName}";
         UpdateAvatarPosition();
 
         _exitButton.Pressed += OnExitPressed;
+
+        if (GameSession.MapId == 1)
+        {
+            foreach (var (spawnId, name) in LorenciaSpawns)
+            {
+                var button = new Button { Text = $"Atacar {name}" };
+                button.Pressed += () => _ = AttackAsync(spawnId, name);
+                _monsterButtonsContainer.AddChild(button);
+            }
+        }
+    }
+
+    private async System.Threading.Tasks.Task AttackAsync(int spawnId, string monsterName)
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var result = await GameSession.Connection.SendAttackMonsterAsync(spawnId);
+
+        if (!result.Success)
+        {
+            _statusLabel.Text = result.Message;
+            _statusLabel.Modulate = Colors.Orange;
+            return;
+        }
+
+        var tags = (result.WasCritical ? " [Crítico!]" : "") + (result.WasExcellent ? " [Excelente!]" : "");
+        _statusLabel.Text = result.MonsterKilled
+            ? $"{monsterName} derrotado!{tags} +{result.XpGained} XP, +{result.ZenGained} Zen." + (result.LeveledUp ? $" Subiu para o nível {result.NewLevel}!" : "")
+            : $"{result.DamageDealt} de dano em {monsterName}{tags} ({result.MonsterRemainingHp}/{result.MonsterMaxHp} HP).";
+        _statusLabel.Modulate = Colors.LightGreen;
     }
 
     public override void _UnhandledInput(InputEvent @event)

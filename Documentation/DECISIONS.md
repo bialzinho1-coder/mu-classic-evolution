@@ -36,6 +36,7 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 | 26 | **Modelo de autenticação implementado**: PBKDF2-SHA256 nativo (`PasswordHasher`, 210.000 iterações) para hash de senha; opcodes `LoginRequest`/`LoginResponse` (1000/1001); sem conta de registro ainda (só conta de teste semeada em Dev). **PostgreSQL 17 instalado localmente e testado de ponta a ponta com sucesso** (login correto retorna personagens reais; senha errada é rejeitada). | ✅ Aprovado |
 | 27 | **Criação de personagem implementada**: opcodes `CharacterCreateRequest`/`CharacterCreateResponse` (1010/1011); sessão autenticada por conexão (`ConnectionSession` no servidor, lembra a conta após o login); regras: nome 4-10 letras/números, único, máximo 5 personagens por conta; atributos iniciais vêm da tabela de `CHARACTER_SYSTEMS.md`. Testado de ponta a ponta (criação autenticada funciona; sem login é rejeitado; nome duplicado é rejeitado). Corrigido no processo: bug de reuso de nonce no cliente (sequência estava fixa em 0 ao decifrar respostas). | ✅ Aprovado |
 | 28 | **Entrar no mundo e movimentação implementados**: opcodes `EnterWorldRequest`/`EnterWorldResponse` (1020/1021) e `MoveRequest`/`MoveResponse` (1030/1031); personagem ganha posição/mapa persistidos; movimento validado por distância máxima por requisição (sem controle de tempo real ainda); cliente mostra um avatar placeholder (sem nenhum asset gráfico, decisão #9) movido por teclado. Testado de ponta a ponta: entrar no mundo, mover, movimento inválido rejeitado, mover sem ter entrado no mundo rejeitado. | ✅ Aprovado |
+| 29 | **Monstros e combate implementados**: opcodes `AttackMonsterRequest`/`AttackMonsterResponse` (1040/1041); `CombatFormulas` centraliza as fórmulas já aprovadas (dano, crítico, excelente, XP, Zen); `MonsterCatalog`/`MonsterSpawnRegistry` definem os 3 monstros Tier 1 de Lorencia com HP em memória e respawn instantâneo; level-up automático ao ganhar XP (respeitando o cap 400, sem Reset); campo `Zen` persistido. Testado de ponta a ponta: ataques sucessivos reduzem HP corretamente, monstro morre e concede XP/Zen, ataque em spawn inexistente e sem personagem ativo são rejeitados. | ✅ Aprovado |
 
 ## Decisões Propostas (ainda não confirmadas)
 
@@ -52,6 +53,10 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 - ⬜ Exclusão de personagem (decisão #27 cobriu só criação).
 - ⬜ Validação de movimento baseada em tempo real (hoje é só distância máxima por requisição, sem checar velocidade/tempo decorrido — decisão #28).
 - ⬜ Tamanho real de cada um dos 12 mapas (hoje todos usam um placeholder de 1000×1000 — decisão #28).
+- ⬜ Spawns de monstros dos outros 11 mapas (só Lorencia tem Bull Fighter/Hound/Spider definidos — decisão #29).
+- ⬜ Tempo real de respawn de monstro (hoje é instantâneo na próxima tentativa de ataque — decisão #29).
+- ⬜ Sincronização entre jogadores (cada ataque só é visível para quem o desferiu, sem broadcast — decisão #29).
+- ⬜ Alocação de pontos de atributo ao subir de nível (hoje o personagem só sobe de nível, sem ganhar/alocar pontos de STR/AGI/VIT/ENE — decisão #29).
 - ⬜ Ability Gauge (AG/Shield) — decidir se entra no sistema e como funciona (decisão #23).
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist — ainda sem fonte pública.
@@ -100,3 +105,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-27 | Decisão #26 aprovada: primeira funcionalidade de gameplay real implementada — login de ponta a ponta (cliente → protocolo → servidor → PostgreSQL), testado com sucesso (login válido retorna personagens reais; senha errada é rejeitada). PostgreSQL 17 instalado localmente. |
 | 2026-11-27 | Decisão #27 aprovada: criação de personagem implementada e testada de ponta a ponta (sessão autenticada por conexão, validação de nome, limite de personagens). Bug de reuso de nonce no cliente corrigido no processo. |
 | 2026-11-27 | Decisão #28 aprovada: entrar no mundo e movimentação implementados e testados de ponta a ponta (posição/mapa persistidos, validação de distância por requisição, avatar placeholder no cliente). |
+| 2026-11-28 | Decisão #29 aprovada: monstros e combate implementados e testados de ponta a ponta (ataques sucessivos, morte do monstro, XP/Zen concedidos, level-up automático). |

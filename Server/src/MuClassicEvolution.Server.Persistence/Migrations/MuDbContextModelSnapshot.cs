@@ -99,6 +99,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<int>("Vitality")
                         .HasColumnType("integer");
 
+                    b.Property<long>("Zen")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AccountId");
