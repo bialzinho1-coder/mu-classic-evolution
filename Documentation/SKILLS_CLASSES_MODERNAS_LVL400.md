@@ -216,7 +216,7 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 4. ~~Números exatos dos Buffs~~ — **definidos** nas tabelas da seção 4.
 5. ~~Calibração "quente" do Endgame (arma +15 + buff + Assinatura 2× acima do teto)~~ — **retunada** (decisão #39): Avançado e Assinatura reduzidos e com mais redução de PvP (ver tabela da seção 2); sem buff de aliado, ambos ficam abaixo do teto por conta própria (seção 3); com o buff mais forte do roster empilhado, fica logo abaixo do teto (`EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3).
 6. O teto de dano por golpe (40% do HP máximo) e os números de AG (ganho +2/+1, custo 30%/60%) continuam sendo pontos de partida, não testados em combate PvP real entre jogadores.
-7. ~~Nada disso está implementado em `.cs` ainda~~ — **parcialmente implementado** (decisão #45): os tiers Básico/Avançado/Assinatura já são usáveis em combate PvE real, testados de ponta a ponta. AoE, Mobilidade/Controle e Buff continuam só design (rejeitados explicitamente em código, não silenciosamente). Uso contra jogador (Chaos Castle/Castle Siege) também pendente.
+7. ~~Nada disso está implementado em `.cs` ainda~~ — **parcialmente implementado** (decisões #45/#46): os tiers Básico/Avançado/Assinatura já são usáveis em combate real, tanto PvE (contra monstro) quanto PvP (Chaos Castle e Castle Siege, com SD/teto de 40%/eliminação/pontuação de guilda/trava de amizade testados). AoE, Mobilidade/Controle e Buff continuam só design (rejeitados explicitamente em código, não silenciosamente).
 
 ## Histórico
 

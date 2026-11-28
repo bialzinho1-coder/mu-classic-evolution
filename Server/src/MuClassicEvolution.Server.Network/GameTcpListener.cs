@@ -241,6 +241,10 @@ public sealed class GameTcpListener(
             {
                 await HandleUseSkillOnMonsterRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.UseSkillOnPlayerRequest)
+            {
+                await HandleUseSkillOnPlayerRequestAsync(stream, channel, plaintext, session, cancellationToken);
+            }
         }
     }
 
@@ -507,6 +511,29 @@ public sealed class GameTcpListener(
 
         var responsePayload = AttackMonsterResponseMessage.Write(result);
         await SendPacketAsync(stream, channel, (ushort)GameOpcode.UseSkillOnMonsterResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleUseSkillOnPlayerRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (skillId, targetName) = UseSkillOnPlayerRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+        var damageDealt = 0;
+        var targetEliminated = false;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo.");
+        }
+        else
+        {
+            (success, message, damageDealt, targetEliminated) = await skillService.UseSkillOnPlayerAsync(session.ActiveCharacterId.Value, skillId, targetName, cancellationToken);
+        }
+
+        var responsePayload = AttackPlayerResponseMessage.Write(success, message, damageDealt, targetEliminated);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.UseSkillOnPlayerResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleEnterWorldRequestAsync(

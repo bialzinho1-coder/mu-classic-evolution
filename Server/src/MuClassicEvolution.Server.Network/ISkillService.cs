@@ -8,4 +8,11 @@ namespace MuClassicEvolution.Server.Network;
 public interface ISkillService
 {
     Task<AttackResult> UseSkillOnMonsterAsync(Guid characterId, int skillId, int spawnId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Etapa 4f (decisão #46) — contra jogador, dentro do Chaos Castle ou do Castle Siege
+    /// (detectado pela sessão de evento do personagem que usa a habilidade).
+    /// </summary>
+    Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerAsync(
+        Guid characterId, int skillId, string targetCharacterName, CancellationToken cancellationToken);
 }

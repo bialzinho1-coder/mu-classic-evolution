@@ -356,6 +356,23 @@ public sealed class ServerConnection : IDisposable
         return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent);
     }
 
+    /// <summary>Envia um UseSkillOnPlayerRequest (opcode 1116) e lê o UseSkillOnPlayerResponse (1117) — Etapa 4f, decisão #46. Só funciona no Chaos Castle ou no Castle Siege.</summary>
+    public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> SendUseSkillOnPlayerAsync(
+        int skillId, string targetCharacterName, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(skillId);
+            writer.Write(targetCharacterName);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1116, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
+    }
+
     /// <summary>Envia um GetInventoryRequest (opcode 1050) e lê o GetInventoryResponse (1051).</summary>
     public async Task<(bool Success, string Message, List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> Items)> SendGetInventoryAsync(
         CancellationToken cancellationToken = default)

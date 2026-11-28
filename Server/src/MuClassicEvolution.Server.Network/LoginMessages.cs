@@ -56,6 +56,10 @@ public enum GameOpcode : ushort
     /// <summary>Etapa 4e (decisão #45) — só habilidades de dano single-target (Básico/Avançado/Assinatura) contra monstro.</summary>
     UseSkillOnMonsterRequest = 1114,
     UseSkillOnMonsterResponse = 1115,
+
+    /// <summary>Etapa 4f (decisão #46) — idem, contra jogador (Chaos Castle ou Castle Siege).</summary>
+    UseSkillOnPlayerRequest = 1116,
+    UseSkillOnPlayerResponse = 1117,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>
