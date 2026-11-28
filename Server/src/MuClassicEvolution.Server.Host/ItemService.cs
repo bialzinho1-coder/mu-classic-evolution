@@ -56,6 +56,23 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory)
             return (false, $"Requer nível {template.LevelRequirement} para equipar.");
         }
 
+        if (template.RequiredAttribute != AttributeType.None)
+        {
+            var characterAttributeValue = template.RequiredAttribute switch
+            {
+                AttributeType.Strength => character.Strength,
+                AttributeType.Agility => character.Agility,
+                AttributeType.Vitality => character.Vitality,
+                AttributeType.Energy => character.Energy,
+                _ => int.MaxValue,
+            };
+
+            if (characterAttributeValue < template.RequiredAttributeAmount)
+            {
+                return (false, $"Requer {template.RequiredAttributeAmount} de {template.RequiredAttribute} para equipar.");
+            }
+        }
+
         var currentlyInSlot = await db.Items.FirstOrDefaultAsync(
             i => i.CharacterId == characterId && i.EquippedSlot == template.Slot, cancellationToken);
 

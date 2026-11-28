@@ -1,6 +1,6 @@
 # Sistemas de Personagem (Aprovado)
 
-> ✅ Aprovado (decisão #23 em [`DECISIONS.md`](DECISIONS.md)), substituindo [`CHARACTER_SYSTEMS_DRAFT.md`](CHARACTER_SYSTEMS_DRAFT.md) (histórico). Não são números historicamente verificados do MU original — são balanceamento próprio do projeto, para o nosso cap de nível 400 e as 15 classes aprovadas.
+> ✅ Aprovado (decisão #23 em [`DECISIONS.md`](DECISIONS.md)), substituindo [`CHARACTER_SYSTEMS_DRAFT.md`](CHARACTER_SYSTEMS_DRAFT.md) (histórico). Não são números historicamente verificados do MU original — são balanceamento próprio do projeto, para o nosso cap de nível 400 e as 16 classes aprovadas (Lemuria adicionada na decisão #35).
 
 ## 1. Curva de Experiência (1–400)
 
@@ -45,6 +45,7 @@ Só o **Dark Lord** tem o 5º atributo **Comando**; as outras 14 classes usam ap
 | Illusion Knight | 20 | 24 | 18 | 20 | — | 5 |
 | Alchemist | 16 | 18 | 22 | 26 | — | 5 |
 | Crusader | 28 | 16 | 28 | 10 | — | 5 |
+| Lemuria | 16 | 22 | 14 | 30 | — | 5 |
 
 Pontos/nível de Magic Gladiator e Dark Lord (7) são fato confirmado do jogo oficial (`Research/TECHNICAL_RESEARCH.md`); os demais valores são design próprio.
 
@@ -74,6 +75,14 @@ MP(nível, ENE) = 50  + ENE × 3 + nível × 1
 | Illusion Knight | nível 120 (quest) | nível 250 (quest) |
 | Alchemist | — (evoluções ainda não definidas) | — |
 | Crusader | nível 120 (quest) | nível 250 (quest) |
+| Lemuria | nível 120 (quest) | nível 250 (quest) |
+
+## 6. Shield Defense (SD) e Velocidade de Ataque (implementados)
+
+Decisão #34/#35, detalhadas em [`CLASSES_MODERNAS_LVL400.md`](CLASSES_MODERNAS_LVL400.md) §3-4 e implementadas em código:
+
+- **Shield Defense**: `CombatFormulas.MaxShieldDefense`/`ApplyDamageWithShieldDefense`. Calculado a partir das Asas + Escudo equipados, absorve dano antes do HP. Só se aplica no Chaos Castle e no Castle Siege (os dois contextos com HP de PvP real — `EventSession.ArenaShieldDefense`). Sem regeneração fora de combate ainda (pendência).
+- **Velocidade de Ataque**: `CombatFormulas.AttackCooldownMs`, aplicado via `AttackCooldownRegistry` em todo ataque (monstro, Chaos Castle, Castle Siege). Cooldown mínimo de 300ms, escalando com AGI.
 
 ## Pendências
 
@@ -81,6 +90,7 @@ MP(nível, ENE) = 50  + ENE × 3 + nível × 1
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist (ainda não encontradas em pesquisa pública).
 - ⬜ Fórmulas de dano/defesa/precisão em combate (Etapa 8).
+- ⬜ Regeneração de SD fora de combate (hoje só é definido no início do evento, não regenera).
 
 ## Histórico
 

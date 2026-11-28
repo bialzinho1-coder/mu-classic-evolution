@@ -9,7 +9,9 @@ namespace MuClassicEvolution.Server.Host;
 /// (CombatFormulas, decisões #23/#24/#25). Servidor é autoritativo: todo o cálculo de dano,
 /// XP e level-up acontece aqui, nunca no cliente (ver Documentation/ARCHITECTURE.md).
 /// </summary>
-public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService) : ICombatService
+public sealed class CombatService(
+    IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
+    AttackCooldownRegistry attackCooldown) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -21,6 +23,11 @@ public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactor
         if (character is null)
         {
             return new AttackResult(false, "Personagem não encontrado.", 0, false, false, false, 0, 0, 0, 0, false, 0);
+        }
+
+        if (!attackCooldown.TryConsumeAttack(characterId, CombatFormulas.AttackCooldownMs(character.Agility)))
+        {
+            return new AttackResult(false, "Aguarde o cooldown de ataque.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns))

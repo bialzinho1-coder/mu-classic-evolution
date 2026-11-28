@@ -61,4 +61,24 @@ public static class CombatFormulas
 
         return ((int)Math.Max(1, baseDamage), wasCritical, wasExcellent);
     }
+
+    /// <summary>
+    /// Cooldown mínimo entre ataques do mesmo personagem, em ms (decisão #34,
+    /// CLASSES_MODERNAS_LVL400.md §4) — piso de 300ms evita que AGI alta vire ataque sem limite.
+    /// </summary>
+    public static int AttackCooldownMs(int agility) => Math.Max(300, 1000 - (int)(agility * 1.5));
+
+    /// <summary>Shield Defense máximo, a partir da defesa de Asas + Escudo equipados (decisão #34, §3).</summary>
+    public static int MaxShieldDefense(int wingDefense, int shieldDefense) => (wingDefense + shieldDefense) * 8;
+
+    /// <summary>
+    /// Aplica dano ao Shield Defense antes do HP (decisão #34, §3). Retorna o dano que resta
+    /// para o HP e o Shield Defense atualizado — sem usar <c>ref</c> em propriedade, que o C#
+    /// não permite diretamente.
+    /// </summary>
+    public static (int RemainingDamage, int NewShieldDefense) ApplyDamageWithShieldDefense(int incomingDamage, int currentShieldDefense)
+    {
+        var absorbed = Math.Min(incomingDamage, Math.Max(0, currentShieldDefense));
+        return (incomingDamage - absorbed, currentShieldDefense - absorbed);
+    }
 }

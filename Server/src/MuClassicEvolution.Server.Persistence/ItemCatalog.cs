@@ -1,11 +1,16 @@
 namespace MuClassicEvolution.Server.Persistence;
 
-public readonly record struct ItemTemplate(int TemplateId, string Name, EquipmentSlot Slot, int BaseDamage, int BaseDefense, int LevelRequirement);
+public readonly record struct ItemTemplate(
+    int TemplateId, string Name, EquipmentSlot Slot, int BaseDamage, int BaseDefense, int LevelRequirement,
+    AttributeType RequiredAttribute = AttributeType.None, int RequiredAttributeAmount = 0);
 
 /// <summary>
 /// Catálogo inicial de itens (decisão #25, Documentation/COMBAT_AND_ITEMS.md) — esqueleto com
 /// um item por poucos slots, não os 12 completos ainda (pendência). Nomes e conceitos são
 /// criação própria do projeto, não cópia de nenhum asset/dado do Mu-Linux (decisão #9).
+/// Itens 7-15 (decisão #34, CLASSES_MODERNAS_LVL400.md §1/§5): uma arma por classe "moderna",
+/// mais Asas e Escudo de exemplo (necessários para o Shield Defense funcionar). Requisito de
+/// atributo calculado pela curva da §5 (tier 1, nível 10): 10 × 1,2 × 1,0 ≈ 12.
 /// </summary>
 public static class ItemCatalog
 {
@@ -19,6 +24,23 @@ public static class ItemCatalog
 
         /// <summary>Ticket consumível do Devil Square (decisão #25/#30, Documentation/COMBAT_AND_ITEMS.md).</summary>
         [6] = new ItemTemplate(6, "Convite do Diabo", EquipmentSlot.Consumable, BaseDamage: 0, BaseDefense: 0, LevelRequirement: 1),
+
+        [7] = new ItemTemplate(7, "Florete Élfico", EquipmentSlot.WeaponRight, BaseDamage: 20, BaseDefense: 0, LevelRequirement: 10, AttributeType.Strength, 12),
+        [8] = new ItemTemplate(8, "Maça Rúnica", EquipmentSlot.WeaponRight, BaseDamage: 18, BaseDefense: 0, LevelRequirement: 10, AttributeType.Energy, 12),
+        [9] = new ItemTemplate(9, "Lâmina Veloz", EquipmentSlot.WeaponRight, BaseDamage: 22, BaseDefense: 0, LevelRequirement: 10, AttributeType.Strength, 12),
+        [10] = new ItemTemplate(10, "Arma de Fogo Mágica", EquipmentSlot.WeaponRight, BaseDamage: 19, BaseDefense: 0, LevelRequirement: 10, AttributeType.Energy, 12),
+        [11] = new ItemTemplate(11, "Cajado da Luz", EquipmentSlot.WeaponRight, BaseDamage: 17, BaseDefense: 0, LevelRequirement: 10, AttributeType.Energy, 12),
+        [12] = new ItemTemplate(12, "Espada Ilusória", EquipmentSlot.WeaponRight, BaseDamage: 20, BaseDefense: 0, LevelRequirement: 10, AttributeType.Strength, 12),
+        [13] = new ItemTemplate(13, "Bastão Alquímico", EquipmentSlot.WeaponRight, BaseDamage: 17, BaseDefense: 0, LevelRequirement: 10, AttributeType.Energy, 12),
+
+        /// <summary>Arma de Lemuria (decisão #35) — 16ª classe, adicionada após a identidade das 7 originais.</summary>
+        [16] = new ItemTemplate(16, "Orbe Arcano", EquipmentSlot.WeaponRight, BaseDamage: 18, BaseDefense: 0, LevelRequirement: 10, AttributeType.Energy, 12),
+
+        /// <summary>Exemplo de Asas (decisão #34) — alimenta o Shield Defense junto com um escudo.</summary>
+        [14] = new ItemTemplate(14, "Asas Iniciais", EquipmentSlot.Wings, BaseDamage: 0, BaseDefense: 8, LevelRequirement: 10),
+
+        /// <summary>Exemplo de Escudo no slot WeaponLeft (decisão #34) — alimenta o Shield Defense.</summary>
+        [15] = new ItemTemplate(15, "Escudo de Ferro", EquipmentSlot.WeaponLeft, BaseDamage: 0, BaseDefense: 10, LevelRequirement: 10),
     };
 
     /// <summary>Upgrade de item (+0 a +15, decisão #25): bônus fixo por nível.</summary>

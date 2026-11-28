@@ -11,8 +11,25 @@ namespace MuClassicEvolution.Server.Host;
 /// mesmo evento compartilham o mesmo chefe (via MonsterSpawnRegistry), o que é uma
 /// simplificação das instâncias reais do jogo original (pendência).
 /// </summary>
-public sealed class EventService(IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry sessions) : IEventService
+public sealed class EventService(
+    IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry sessions, AttackCooldownRegistry attackCooldown) : IEventService
 {
+    private static async Task<int> ComputeMaxShieldDefenseAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
+    {
+        var shieldItems = await db.Items
+            .Where(i => i.CharacterId == characterId && (i.EquippedSlot == EquipmentSlot.Wings || i.EquippedSlot == EquipmentSlot.WeaponLeft))
+            .ToListAsync(cancellationToken);
+
+        var wingDefense = shieldItems
+            .Where(i => i.EquippedSlot == EquipmentSlot.Wings && ItemCatalog.Templates.ContainsKey(i.TemplateId))
+            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+        var shieldDefense = shieldItems
+            .Where(i => i.EquippedSlot == EquipmentSlot.WeaponLeft && ItemCatalog.Templates.ContainsKey(i.TemplateId))
+            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+
+        return CombatFormulas.MaxShieldDefense(wingDefense, shieldDefense);
+    }
+
     public async Task<(bool Success, string Message, int MapId)> EnterEventAsync(Guid characterId, EventType eventType, CancellationToken cancellationToken)
     {
         if (sessions.TryGet(characterId, out _))
@@ -61,6 +78,10 @@ public sealed class EventService(IDbContextFactory<MuDbContext> dbContextFactory
                 return (false, "Evento desconhecido.", 0);
         }
 
+        var arenaShieldDefense = eventType == EventType.ChaosCastle
+            ? await ComputeMaxShieldDefenseAsync(db, characterId, cancellationToken)
+            : 0;
+
         var session = new EventSession
         {
             EventType = eventType,
@@ -69,6 +90,7 @@ public sealed class EventService(IDbContextFactory<MuDbContext> dbContextFactory
             PreviousX = character.PositionX,
             PreviousY = character.PositionY,
             ArenaHp = arenaHp,
+            ArenaShieldDefense = arenaShieldDefense,
         };
         sessions.Set(characterId, session);
 
@@ -128,6 +150,11 @@ public sealed class EventService(IDbContextFactory<MuDbContext> dbContextFactory
             return (false, "Você não pode atacar a si mesmo.", 0, false);
         }
 
+        if (!attackCooldown.TryConsumeAttack(attackerCharacterId, CombatFormulas.AttackCooldownMs(attacker.Agility)))
+        {
+            return (false, "Aguarde o cooldown de ataque.", 0, false);
+        }
+
         var equippedWeapon = await db.Items.FirstOrDefaultAsync(
             i => i.CharacterId == attackerCharacterId && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
         var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
@@ -147,7 +174,9 @@ public sealed class EventService(IDbContextFactory<MuDbContext> dbContextFactory
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseTotal);
         var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, new Random());
 
-        targetSession.ArenaHp -= damage;
+        var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damage, targetSession.ArenaShieldDefense);
+        targetSession.ArenaShieldDefense = newShieldDefense;
+        targetSession.ArenaHp -= remainingDamage;
         var eliminated = targetSession.ArenaHp <= 0;
 
         if (eliminated)
@@ -162,6 +191,6 @@ public sealed class EventService(IDbContextFactory<MuDbContext> dbContextFactory
         }
 
         sessions.Set(target.Id, targetSession);
-        return (true, $"Acertou {targetCharacterName} por {damage} de dano (HP restante: {Math.Max(0, targetSession.ArenaHp)}).", damage, false);
+        return (true, $"Acertou {targetCharacterName} por {damage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).", damage, false);
     }
 }

@@ -14,6 +14,12 @@ public sealed class EventSession
 
     /// <summary>Só usado no Chaos Castle (PvP) — HP restante na arena, separado do HP de combate PvE.</summary>
     public int ArenaHp { get; set; }
+
+    /// <summary>
+    /// Shield Defense (decisão #34, CLASSES_MODERNAS_LVL400.md §3) — usado no Chaos Castle e no
+    /// Castle Siege, os dois contextos com HP de PvP de verdade. Absorvido antes do ArenaHp.
+    /// </summary>
+    public int ArenaShieldDefense { get; set; }
 }
 
 /// <summary>
