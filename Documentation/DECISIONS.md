@@ -32,6 +32,7 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 | 22 | **Biblioteca criptográfica definida**: `BouncyCastle.Cryptography` para o handshake (X25519/Ed25519, sem suporte nativo no .NET); `AesGcm` nativo do .NET para a AEAD de tráfego contínuo (troca XChaCha20-Poly1305 por AES-256-GCM, que é nativo). | ✅ Aprovado |
 | 23 | **Sistemas de personagem aprovados** (Etapa 6): curva de XP 1-400 (`500×L²+1000×L`), atributo Comando só para Dark Lord, atributos base/pontos por nível das 15 classes, fórmulas de HP/MP, requisitos de nível de evolução. Design próprio, não dados históricos verificados. Detalhes em [`CHARACTER_SYSTEMS.md`](CHARACTER_SYSTEMS.md). | ✅ Aprovado |
 | 24 | **Mundo e conteúdo aprovados** (Etapa 7): 12 mapas clássicos (Lorencia a Swamp of Calmness, nível 1-400), monstros em 5 tiers, fórmulas de HP/XP de monstro, economia básica (Zen, drop). Nomes clássicos do MU, mesmo padrão das classes (decisão #13) — sem assets do Mu-Linux. Detalhes em [`WORLD_CONTENT.md`](WORLD_CONTENT.md). | ✅ Aprovado |
+| 25 | **Combate e itens aprovados** (Etapa 8): fórmulas de ataque/defesa/acerto/crítico/excelente, 12 slots de equipamento, upgrade +0/+15, itens Excellent (2 opções), sockets simplificados, itens de entrada dos eventos. Detalhes em [`COMBAT_AND_ITEMS.md`](COMBAT_AND_ITEMS.md). | ✅ Aprovado |
 
 ## Decisões Propostas (ainda não confirmadas)
 
@@ -46,7 +47,10 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 - ⬜ Ability Gauge (AG/Shield) — decidir se entra no sistema e como funciona (decisão #23).
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist — ainda sem fonte pública.
-- ⬜ Conexões/portais entre mapas, bosses de mapa, sistema de raridade de itens e itens de NPC (decisão #24, ficam para a Etapa 8).
+- ⬜ Conexões/portais entre mapas, bosses de mapa (decisão #24).
+- ⬜ Curva de chance de sucesso de melhoria de item e regra de falha (decisão #25).
+- ⬜ Valores numéricos das opções Excellent e das Esferas de socket (decisão #25).
+- ⬜ Sistema de pet/familiar e dano base de arma/habilidade por classe (decisão #25).
 - ⬜ Lista nominal das **16 classes** e suas árvores de evolução clássica (quais evoluções, em que níveis).
 - ⬜ Estrutura de curva de experiência para a progressão 1–400.
 - ⬜ Modelo de autenticação de contas (login/senha, hashing, sessões).
@@ -84,3 +88,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-27 | Etapa 4 (Fundação do Servidor) concluída: solução .NET em `/Server`, testada rodando. Etapa 5 (Fundação do Cliente) concluída: projeto Godot em `/Client`, telas de Login/Seleção de Personagem, e handshake do protocolo testado de ponta a ponta com sucesso contra o servidor real. |
 | 2026-11-27 | Decisão #23 aprovada: sistemas de personagem (Etapa 6) — curva de XP, atributo Comando, atributos/pontos por classe, fórmulas de HP/MP, requisitos de evolução. Detalhes em `CHARACTER_SYSTEMS.md`. |
 | 2026-11-27 | Decisão #24 aprovada: mundo e conteúdo (Etapa 7) — 12 mapas clássicos, monstros em 5 tiers, economia básica. Detalhes em `WORLD_CONTENT.md`. |
+| 2026-11-27 | Decisão #25 aprovada: combate e itens (Etapa 8) — fórmulas de combate, equipamentos, upgrade, Excellent, sockets. Detalhes em `COMBAT_AND_ITEMS.md`. |

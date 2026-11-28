@@ -60,13 +60,14 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] Monstros (5 tiers) e economia básica (Zen, drop) definidos.
 - [ ] Conexões/portais entre mapas, bosses de mapa — pendentes.
 
-## Etapa 8 — Combate e Sistemas Avançados
+## Etapa 8 — Combate e Sistemas Avançados *(concluída)*
 
 - [x] Sistema de guildas, alianças e guild war definidos (ver `GUILDS.md`, decisão #18).
 - [x] Eventos clássicos definidos: Blood Castle, Devil Square, Chaos Castle, Castle Siege (ver `RESET_AND_EVENTS.md`, decisões #15/#17/#19).
-- [ ] Sistema de combate.
-- [ ] Itens, equipamentos, sockets/options (a detalhar conforme referência clássica).
-- [ ] Nomes dos itens de entrada dos eventos (joias, convites).
+- [x] Sistema de combate: fórmulas de ataque/defesa/acerto/crítico/excelente (`COMBAT_AND_ITEMS.md`, decisão #25).
+- [x] Itens, equipamentos, upgrade, Excellent e sockets (simplificados) definidos.
+- [x] Nomes dos itens de entrada dos eventos resolvidos.
+- [ ] Curva de chance de melhoria, valores numéricos de Excellent/sockets, sistema de pet, dano base por arma/classe — pendências de balanceamento fino.
 
 ## Etapa 9 — Polimento e Testes
 
