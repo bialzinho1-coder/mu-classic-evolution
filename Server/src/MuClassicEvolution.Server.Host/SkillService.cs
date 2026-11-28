@@ -14,19 +14,24 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
-    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry) : ISkillService
+    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry) : ISkillService
 {
     private readonly Random _random = new();
 
     private readonly record struct SkillValidation(bool Success, string? ErrorMessage, int WeaponDamage, int SkillAttack);
 
     /// <summary>
-    /// Checagens comuns ao PvE e ao PvP (decisões #45/#46): classe, tipo implementado, cooldown
-    /// por habilidade, nível, atributo requerido, Mana e Ability Gauge — nessa ordem, igual ao
-    /// que já era feito antes da Etapa 4f separar PvE/PvP em dois métodos.
+    /// Checagens comuns ao PvE e ao PvP (decisões #45/#46/#48): atordoamento/confusão ativo,
+    /// classe, tipo implementado, cooldown por habilidade, nível, atributo requerido, Mana e
+    /// Ability Gauge — nessa ordem.
     /// </summary>
     private async Task<SkillValidation> ValidateAndConsumeAsync(MuDbContext db, Character character, int skillId, CancellationToken cancellationToken)
     {
+        if (activeControlRegistry.IsStunned(character.Id))
+        {
+            return new SkillValidation(false, "Você está atordoado/confuso e não pode agir agora.", 0, 0);
+        }
+
         if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill))
         {
             return new SkillValidation(false, "Habilidade não encontrada.", 0, 0);
@@ -37,7 +42,7 @@ public sealed class SkillService(
             return new SkillValidation(false, "Essa habilidade não é da sua classe.", 0, 0);
         }
 
-        if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff))
+        if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff or SkillType.Mobility))
         {
             return new SkillValidation(false, $"Habilidade do tipo {skill.Type} ainda não implementada em combate.", 0, 0);
         }
@@ -332,7 +337,19 @@ public sealed class SkillService(
         }
 
         eventSessions.Set(target.Id, targetSession);
-        return (true, $"{skill.Name} acertou {targetCharacterName} por {cappedDamage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).", cappedDamage, false);
+
+        var controlNote = "";
+        if (ControlEffectCatalog.Definitions.TryGetValue(skillId, out var control))
+        {
+            var controlApplied = activeControlRegistry.TryApplyControl(target.Id, control.Type, control.Magnitude);
+            controlNote = controlApplied
+                ? control.Type == ControlType.Stun
+                    ? " Atordoou o alvo por 1,5s."
+                    : $" Aplicou lentidão ({control.Magnitude:P0} de cooldown) por 1,5s."
+                : " (controle resistido — alvo imune.)";
+        }
+
+        return (true, $"{skill.Name} acertou {targetCharacterName} por {cappedDamage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).{controlNote}", cappedDamage, false);
     }
 
     /// <summary>Decisão #47 — habilidade de tipo Buff: sem alvo, afeta o próprio e, quando de grupo, aliados.</summary>

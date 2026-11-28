@@ -11,7 +11,8 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
-    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry) : ICombatService
+    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
+    ActiveControlRegistry activeControlRegistry) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -25,11 +26,22 @@ public sealed class CombatService(
             return new AttackResult(false, "Personagem não encontrado.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
+        if (activeControlRegistry.IsStunned(characterId))
+        {
+            return new AttackResult(false, "Você está atordoado/confuso e não pode agir agora.", 0, false, false, false, 0, 0, 0, 0, false, 0);
+        }
+
         var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.AttackCooldownReductionPercent);
         var attackCooldownMs = CombatFormulas.AttackCooldownMs(character.Agility);
         if (cooldownReductionBuff > 0)
         {
             attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
+        }
+
+        var slowMagnitude = activeControlRegistry.GetMagnitude(characterId, ControlType.Slow);
+        if (slowMagnitude is > 0)
+        {
+            attackCooldownMs = CombatFormulas.ApplyPercentBonus(attackCooldownMs, slowMagnitude.Value);
         }
 
         if (!attackCooldown.TryConsumeAttack(characterId, attackCooldownMs))

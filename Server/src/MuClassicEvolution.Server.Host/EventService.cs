@@ -13,7 +13,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class EventService(
     IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry sessions, AttackCooldownRegistry attackCooldown,
-    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry) : IEventService
+    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry) : IEventService
 {
     private static async Task<int> ComputeMaxShieldDefenseAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
     {
@@ -151,11 +151,22 @@ public sealed class EventService(
             return (false, "Você não pode atacar a si mesmo.", 0, false);
         }
 
+        if (activeControlRegistry.IsStunned(attackerCharacterId))
+        {
+            return (false, "Você está atordoado/confuso e não pode agir agora.", 0, false);
+        }
+
         var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AttackCooldownReductionPercent);
         var attackCooldownMs = CombatFormulas.AttackCooldownMs(attacker.Agility);
         if (cooldownReductionBuff > 0)
         {
             attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
+        }
+
+        var slowMagnitude = activeControlRegistry.GetMagnitude(attackerCharacterId, ControlType.Slow);
+        if (slowMagnitude is > 0)
+        {
+            attackCooldownMs = CombatFormulas.ApplyPercentBonus(attackCooldownMs, slowMagnitude.Value);
         }
 
         if (!attackCooldown.TryConsumeAttack(attackerCharacterId, attackCooldownMs))

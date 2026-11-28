@@ -125,6 +125,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 105 | Combo de Três Golpes | Física | 250 | STR 250 | 18% | 30% | 1,1× | 15s | 2m | −40% |
 | 106 | Dança das Lâminas | Física | 350 | STR 350 | 30% | 60% | 1,15× | 45s | 2m | −50% |
 
+`Investida Ágil` implementada (decisão #48) como dano 0,5× (igual às demais) + atordoamento real de 1,5s no alvo em PvP (bloqueia qualquer ação do alvo — ataque, habilidade, Buff — até expirar, com a regra anti-stunlock da seção 2). O "desloca 5m" (gap-closer) continua só identidade — a movimentação em si não está implementada em código (ver nota de escopo da decisão #48).
+
 ### Rune Mage (battle mage, ENE, maça rúnica + escudo)
 
 | ID | Nome | Tipo | Nível | Atributo Req. | Custo MP | Custo AG | Mult. Dano | Cooldown Base | Alcance/Área | PvP |
@@ -184,16 +186,20 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 605 | Golpe Espelhado | Física | 250 | STR 250 | 18% | 30% | 1,1× | 15s | 2m | −40% |
 | 606 | Dança dos Espelhos | Física | 350 | STR 350 | 30% | 60% | 1,15× | 45s | 2m | −50% |
 
+`Clone Evasivo` implementado (decisão #48) como dano 0,5× + o mesmo atordoamento de 1,5s de `Investida Ágil` (`ControlType.Stun`, compartilhado entre as duas) — "confunde" foi tratado como atordoamento porque não existe sistema de acerto/esquiva para um "confuso" ter um efeito mecânico diferente (mesma pendência da decisão #47, Buffs de acerto/esquiva). O componente "evasão" (self-buff) também não foi implementado aqui — a Illusion Knight já tem a Buff dedicada `604` para isso.
+
 ### Alchemist (suporte/controle, ENE, bastão + elixir)
 
 | ID | Nome | Tipo | Nível | Atributo Req. | Custo MP | Custo AG | Mult. Dano | Cooldown Base | Alcance/Área | PvP |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 701 | Arremesso de Elixir | Mágica | 1 | ENE 1 | 5% | — | 1,0× | 1s | 6m | — |
 | 702 | Nuvem Tóxica | Mágica (debuff de área) | 60 | ENE 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
-| 703 | Fuga Alquímica | Mágica (recuo + lentidão) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
+| 703 | Fuga Alquímica | Mágica (recuo + **lentidão: +50% no cooldown de ataque normal do alvo, 1,5s**) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 704 | Elixir de Potência | Buff: **+15% dano de todos os aliados no raio, 15s** | 180 | ENE 180 | 15% | — | — | 20s | raio 8m | — |
 | 705 | Explosão Instável | Mágica | 250 | ENE 250 | 18% | 30% | 1,1× | 15s | raio 3m | −40% |
 | 706 | Transmutação Caótica | Mágica | 350 | ENE 350 | 30% | 60% | 1,15× | 45s | raio 3m | −50% |
+
+`Fuga Alquímica` implementada (decisão #48) como dano 0,5× + lentidão real no alvo (`ControlType.Slow`, aumenta o cooldown de ataque normal do alvo por 1,5s). A magnitude de **+50%** é um número novo — o design original (decisão #36/#37) só descrevia "lentidão" sem um valor; escolhido para ser um efeito notável sem ser absurdo, e documentado aqui pela primeira vez. O "recuo" (deslocamento) continua só identidade, não implementado.
 
 ### Lemuria (suporte de grupo / dano mágico, Orbe)
 
@@ -216,8 +222,9 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 4. ~~Números exatos dos Buffs~~ — **definidos** nas tabelas da seção 4.
 5. ~~Calibração "quente" do Endgame (arma +15 + buff + Assinatura 2× acima do teto)~~ — **retunada** (decisão #39): Avançado e Assinatura reduzidos e com mais redução de PvP (ver tabela da seção 2); sem buff de aliado, ambos ficam abaixo do teto por conta própria (seção 3); com o buff mais forte do roster empilhado, fica logo abaixo do teto (`EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3).
 6. O teto de dano por golpe (40% do HP máximo) e os números de AG (ganho +2/+1, custo 30%/60%) continuam sendo pontos de partida, não testados em combate PvP real entre jogadores.
-7. ~~Nada disso está implementado em `.cs` ainda~~ — **quase todo implementado** (decisões #45/#46/#47): os tiers Básico/Avançado/Assinatura/Buff já são usáveis em combate real, tanto PvE (contra monstro) quanto PvP (Chaos Castle e Castle Siege, com SD/teto de 40%/eliminação/pontuação de guilda/trava de amizade testados). Só AoE e Mobilidade/Controle continuam só design (rejeitados explicitamente em código, não silenciosamente).
+7. ~~Nada disso está implementado em `.cs` ainda~~ — **quase todo implementado** (decisões #45/#46/#47/#48): os tiers Básico/Avançado/Assinatura/Buff/Mobilidade-Controle já são usáveis em combate real, tanto PvE (contra monstro) quanto PvP (Chaos Castle e Castle Siege, com SD/teto de 40%/eliminação/pontuação de guilda/trava de amizade testados). Só AoE continua só design (rejeitado explicitamente em código, não silenciosamente).
 8. **Buffs de taxa de acerto/esquiva sem efeito mecânico** (decisão #47): "Mira Calibrada" (Gun Crusher) e "Máscara da Ilusão" (Illusion Knight) são aplicados e registrados corretamente, mas não existe nenhum sistema de acerto/esquiva em `ComputeDamage` hoje para eles modificarem — fica pendente até esse sistema existir.
+9. **Deslocamento das habilidades de Mobilidade não implementado** (decisão #48): "Investida Ágil", "Passo Arcano", "Avanço Fulminante", "Salto Tático", "Passo Celestial", "Clone Evasivo", "Fuga Alquímica" e "Deslocamento Etéreo" causam dano normalmente, e as 3 com efeito de controle (atordoamento/lentidão) funcionam de verdade, mas nenhuma delas de fato move o personagem no mapa — o "desloca 5m"/"teleporte curto"/"recuo" é só identidade por ora, pendente de integração com o sistema de posição (`WorldService`).
 
 ## Histórico
 
@@ -227,3 +234,4 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 2026-11-28 | Decisão #37 aprovada: Ability Gauge decidido e integrado às habilidades Avançado/Assinatura; requisito de atributo de Mobilidade trocado de AGI fixo para o atributo principal de cada classe; teto de dano por golpe em PvP (40% do HP máximo) adicionado, resolvendo a ressalva do build de 0 VIT; números exatos de efeito/duração definidos para todos os 8 Buffs. Ainda só design, sem código. |
 | 2026-11-28 | Decisão #39 aprovada: Avançado (1,3×→1,1×, −25%→−40% PvP) e Assinatura (1,5×→1,15×, −40%→−50% PvP) retunados em todas as 8 classes, depois de `EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3 mostrar que os números antigos só sobreviviam por causa do teto de 40%. Validação recalculada: sem buff de aliado, ambos ficam abaixo do teto por conta própria; com o buff mais forte empilhado, fica logo abaixo. Ainda só design. |
 | 2026-11-28 | Decisão #47 aprovada: os 8 Buffs implementados (`ActiveBuffRegistry`, sem tick loop, sem empilhamento) e testados ao vivo com matemática exata (Postura Defensiva com expiração confirmada, Bênção da Luz com cura capada no HP máximo, Vínculo de Lemuria sem teto em PvE e com o teto de 40% de PvP soberano no Castle Siege). "Escudo Rúnico" implementado como recarga instantânea em vez do "+50%/15s" original (nota na tabela do Rune Mage) — mudança técnica, não de design. |
+| 2026-11-28 | Decisão #48 aprovada: as 8 habilidades de Mobilidade/Controle implementadas (dano 0,5× + CC onde o design previa) e testadas ao vivo (atordoamento bloqueando e expirando em 1,5s, anti-stunlock recusando reaplicação do mesmo tipo entre habilidades diferentes, lentidão aumentando o cooldown de ataque com a magnitude exata confirmada). Magnitude de "lentidão" (+50%) definida agora, não especificada no design original. Deslocamento de posição explicitamente fora de escopo. |

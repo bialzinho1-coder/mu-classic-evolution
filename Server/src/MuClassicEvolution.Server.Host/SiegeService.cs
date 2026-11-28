@@ -12,7 +12,8 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class SiegeService(
     IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry eventSessions, SiegeRegistry siegeRegistry,
-    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry) : ISiegeService
+    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
+    ActiveControlRegistry activeControlRegistry) : ISiegeService
 {
     private const long RegistrationFee = 100_000;
     private const int GuildScoreForWin = 100;
@@ -162,11 +163,22 @@ public sealed class SiegeService(
             return (false, "Você não pode atacar alguém da sua própria aliança.", 0, false);
         }
 
+        if (activeControlRegistry.IsStunned(attackerCharacterId))
+        {
+            return (false, "Você está atordoado/confuso e não pode agir agora.", 0, false);
+        }
+
         var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AttackCooldownReductionPercent);
         var attackCooldownMs = CombatFormulas.AttackCooldownMs(attacker.Agility);
         if (cooldownReductionBuff > 0)
         {
             attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
+        }
+
+        var slowMagnitude = activeControlRegistry.GetMagnitude(attackerCharacterId, ControlType.Slow);
+        if (slowMagnitude is > 0)
+        {
+            attackCooldownMs = CombatFormulas.ApplyPercentBonus(attackCooldownMs, slowMagnitude.Value);
         }
 
         if (!attackCooldown.TryConsumeAttack(attackerCharacterId, attackCooldownMs))

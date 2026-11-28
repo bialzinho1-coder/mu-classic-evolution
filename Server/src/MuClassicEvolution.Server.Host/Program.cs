@@ -24,6 +24,7 @@ builder.Services.AddSingleton<ManaRegistry>();
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();
 builder.Services.AddSingleton<ActiveBuffRegistry>();
+builder.Services.AddSingleton<ActiveControlRegistry>();
 builder.Services.AddSingleton<SiegeRegistry>();
 builder.Services.AddSingleton<ISiegeService, SiegeService>();
 builder.Services.AddSingleton<ISkillService, SkillService>();
