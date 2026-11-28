@@ -22,7 +22,8 @@ public sealed class GameTcpListener(
     ICharacterService characterService,
     IWorldService worldService,
     ICombatService combatService,
-    IItemService itemService) : BackgroundService
+    IItemService itemService,
+    IGuildService guildService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -173,7 +174,86 @@ public sealed class GameTcpListener(
             {
                 await HandleEquipItemRequestAsync(stream, channel, plaintext, endpoint, session, equip: false, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.CreateGuildRequest)
+            {
+                await HandleCreateGuildRequestAsync(stream, channel, plaintext, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.GetGuildInfoRequest)
+            {
+                await HandleGetGuildInfoRequestAsync(stream, channel, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.InviteToGuildRequest)
+            {
+                await HandleGuildNameActionAsync(stream, channel, plaintext, session, GameOpcode.InviteToGuildResponse, guildService.InviteToGuildAsync, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.KickFromGuildRequest)
+            {
+                await HandleGuildNameActionAsync(stream, channel, plaintext, session, GameOpcode.KickFromGuildResponse, guildService.KickFromGuildAsync, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.LeaveGuildRequest)
+            {
+                await HandleLeaveGuildRequestAsync(stream, channel, session, cancellationToken);
+            }
         }
+    }
+
+    private async Task HandleCreateGuildRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var guildName = NameRequestMessage.Read(plaintext);
+
+        var (success, message) = session.ActiveCharacterId is null
+            ? (false, "Nenhum personagem ativo.")
+            : await guildService.CreateGuildAsync(session.ActiveCharacterId.Value, guildName, cancellationToken);
+
+        var responsePayload = SimpleResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.CreateGuildResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleGetGuildInfoRequestAsync(NetworkStream stream, SecureChannel channel, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        bool success;
+        string message;
+        bool inGuild = false;
+        string guildName = "";
+        string notice = "";
+        IReadOnlyList<GuildMemberInfo> members = Array.Empty<GuildMemberInfo>();
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo.");
+        }
+        else
+        {
+            (success, message, inGuild, guildName, notice, members) = await guildService.GetGuildInfoAsync(session.ActiveCharacterId.Value, cancellationToken);
+        }
+
+        var responsePayload = GetGuildInfoResponseMessage.Write(success, message, inGuild, guildName, notice, members);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.GetGuildInfoResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleGuildNameActionAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, ConnectionSession session, GameOpcode responseOpcode,
+        Func<Guid, string, CancellationToken, Task<(bool Success, string Message)>> action, CancellationToken cancellationToken)
+    {
+        var targetName = NameRequestMessage.Read(plaintext);
+
+        var (success, message) = session.ActiveCharacterId is null
+            ? (false, "Nenhum personagem ativo.")
+            : await action(session.ActiveCharacterId.Value, targetName, cancellationToken);
+
+        var responsePayload = SimpleResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)responseOpcode, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleLeaveGuildRequestAsync(NetworkStream stream, SecureChannel channel, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (success, message) = session.ActiveCharacterId is null
+            ? (false, "Nenhum personagem ativo.")
+            : await guildService.LeaveGuildAsync(session.ActiveCharacterId.Value, cancellationToken);
+
+        var responsePayload = SimpleResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.LeaveGuildResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleGetInventoryRequestAsync(

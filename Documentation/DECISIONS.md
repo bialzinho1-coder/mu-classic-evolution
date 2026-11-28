@@ -38,6 +38,7 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 | 28 | **Entrar no mundo e movimentação implementados**: opcodes `EnterWorldRequest`/`EnterWorldResponse` (1020/1021) e `MoveRequest`/`MoveResponse` (1030/1031); personagem ganha posição/mapa persistidos; movimento validado por distância máxima por requisição (sem controle de tempo real ainda); cliente mostra um avatar placeholder (sem nenhum asset gráfico, decisão #9) movido por teclado. Testado de ponta a ponta: entrar no mundo, mover, movimento inválido rejeitado, mover sem ter entrado no mundo rejeitado. | ✅ Aprovado |
 | 29 | **Monstros e combate implementados**: opcodes `AttackMonsterRequest`/`AttackMonsterResponse` (1040/1041); `CombatFormulas` centraliza as fórmulas já aprovadas (dano, crítico, excelente, XP, Zen); `MonsterCatalog`/`MonsterSpawnRegistry` definem os 3 monstros Tier 1 de Lorencia com HP em memória e respawn instantâneo; level-up automático ao ganhar XP (respeitando o cap 400, sem Reset); campo `Zen` persistido. Testado de ponta a ponta: ataques sucessivos reduzem HP corretamente, monstro morre e concede XP/Zen, ataque em spawn inexistente e sem personagem ativo são rejeitados. | ✅ Aprovado |
 | 30 | **Itens e inventário implementados**: entidade `Item` (template, upgrade +0/+15, Excelente, slot equipado); `ItemCatalog` com 5 itens iniciais (não os 12 slots completos); opcodes de inventário/equipar/desequipar (1050-1063); combate agora rola drop de item (3%) e Excelente (~1%) ao abater, e usa a arma equipada no cálculo de dano. Testado de ponta a ponta: equipar muda o slot corretamente, equipar item inexistente é rejeitado, desequipar funciona. Corrigido no processo: logging verboso do EF Core gerando arquivos de log de gigabytes. | ✅ Aprovado |
+| 31 | **Guildas implementadas** (decisão #18): entidade `Guild` + `GuildId`/`GuildRank` no personagem; opcodes de criar/info/convidar/expulsar/sair (1070-1079); regras de `GUILDS.md` aplicadas (nível 100+, 1M Zen, nome ≤8 caracteres, limite 100 membros, só Master administra, sair como Master dissolve a guilda). **Simplificação:** convite entra direto, sem aceite do convidado. Guild Alliance/Guild War não implementados (dependem de Castle Siege). Testado de ponta a ponta: criar, duplicidade rejeitada, convidar, membro comum não pode administrar, expulsar, auto-expulsão rejeitada, dissolução ao sair como Master. | ✅ Aprovado |
 
 ## Decisões Propostas (ainda não confirmadas)
 
@@ -60,6 +61,8 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 - ⬜ Alocação de pontos de atributo ao subir de nível (hoje o personagem só sobe de nível, sem ganhar/alocar pontos de STR/AGI/VIT/ENE — decisão #29).
 - ⬜ Catálogo completo dos 12 slots de equipamento, múltiplos tiers por slot, e itens no chão/pickup (hoje o drop vai direto para o inventário — decisão #30).
 - ⬜ Curva de chance de melhoria de item (+0 a +15) e regra de falha (decisão #25, ainda não implementada em código).
+- ⬜ Fluxo de convite de guilda com aceite do convidado (hoje entra direto — decisão #31).
+- ⬜ Guild Alliance e Guild War (decisão #19) — dependem do Castle Siege, não implementado em código ainda.
 - ⬜ Ability Gauge (AG/Shield) — decidir se entra no sistema e como funciona (decisão #23).
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist — ainda sem fonte pública.
@@ -110,3 +113,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-27 | Decisão #28 aprovada: entrar no mundo e movimentação implementados e testados de ponta a ponta (posição/mapa persistidos, validação de distância por requisição, avatar placeholder no cliente). |
 | 2026-11-28 | Decisão #29 aprovada: monstros e combate implementados e testados de ponta a ponta (ataques sucessivos, morte do monstro, XP/Zen concedidos, level-up automático). |
 | 2026-11-28 | Decisão #30 aprovada: itens e inventário implementados e testados de ponta a ponta (equipar/desequipar, drop de item no combate, arma equipada afeta o dano). |
+| 2026-11-28 | Decisão #31 aprovada: guildas implementadas e testadas de ponta a ponta (criar, convidar, expulsar, sair/dissolver, permissões de Master). |

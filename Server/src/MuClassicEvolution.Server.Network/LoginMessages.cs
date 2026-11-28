@@ -22,6 +22,16 @@ public enum GameOpcode : ushort
     EquipItemResponse = 1061,
     UnequipItemRequest = 1062,
     UnequipItemResponse = 1063,
+    CreateGuildRequest = 1070,
+    CreateGuildResponse = 1071,
+    GetGuildInfoRequest = 1072,
+    GetGuildInfoResponse = 1073,
+    InviteToGuildRequest = 1074,
+    InviteToGuildResponse = 1075,
+    KickFromGuildRequest = 1076,
+    KickFromGuildResponse = 1077,
+    LeaveGuildRequest = 1078,
+    LeaveGuildResponse = 1079,
 }
 
 /// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>

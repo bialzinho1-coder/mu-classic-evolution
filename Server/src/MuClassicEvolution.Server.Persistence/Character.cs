@@ -43,5 +43,10 @@ public sealed class Character
     /// <summary>Moeda única do jogo (decisão #24, ver Documentation/WORLD_CONTENT.md).</summary>
     public long Zen { get; set; }
 
+    /// <summary>Guilda atual (decisão #18) — nulo se não estiver em nenhuma.</summary>
+    public Guid? GuildId { get; set; }
+
+    public GuildRank? GuildRank { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Godot;
 
 namespace MUClassicEvolution.Client;
@@ -31,6 +32,13 @@ public partial class World : Control
     private ItemList _inventoryList = null!;
     private Button _equipButton = null!;
     private Button _unequipButton = null!;
+    private LineEdit _guildNameField = null!;
+    private Button _foundGuildButton = null!;
+    private Button _guildInfoButton = null!;
+    private LineEdit _guildTargetField = null!;
+    private Button _inviteButton = null!;
+    private Button _kickButton = null!;
+    private Button _leaveGuildButton = null!;
 
     // Espelha Server/src/.../Persistence/Item.cs — guarda só o necessário para as ações da UI.
     private List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> _inventoryItems = new();
@@ -50,6 +58,20 @@ public partial class World : Control
         _inventoryButton.Pressed += () => _ = RefreshInventoryAsync();
         _equipButton.Pressed += () => _ = EquipSelectedAsync(equip: true);
         _unequipButton.Pressed += () => _ = EquipSelectedAsync(equip: false);
+
+        _guildNameField = GetNode<LineEdit>("%GuildNameField");
+        _foundGuildButton = GetNode<Button>("%FoundGuildButton");
+        _guildInfoButton = GetNode<Button>("%GuildInfoButton");
+        _guildTargetField = GetNode<LineEdit>("%GuildTargetField");
+        _inviteButton = GetNode<Button>("%InviteButton");
+        _kickButton = GetNode<Button>("%KickButton");
+        _leaveGuildButton = GetNode<Button>("%LeaveGuildButton");
+
+        _foundGuildButton.Pressed += () => _ = RunGuildActionAsync(() => GameSession.Connection!.SendCreateGuildAsync(_guildNameField.Text));
+        _guildInfoButton.Pressed += () => _ = ShowGuildInfoAsync();
+        _inviteButton.Pressed += () => _ = RunGuildActionAsync(() => GameSession.Connection!.SendInviteToGuildAsync(_guildTargetField.Text));
+        _kickButton.Pressed += () => _ = RunGuildActionAsync(() => GameSession.Connection!.SendKickFromGuildAsync(_guildTargetField.Text));
+        _leaveGuildButton.Pressed += () => _ = RunGuildActionAsync(() => GameSession.Connection!.SendLeaveGuildAsync());
 
         _mapLabel.Text = $"{GameSession.MapName} (mapa #{GameSession.MapId}) — {GameSession.ActiveCharacterName}";
         UpdateAvatarPosition();
@@ -188,5 +210,33 @@ public partial class World : Control
         GameSession.Connection?.Dispose();
         GameSession.Connection = null;
         GetTree().ChangeSceneToFile("res://Scenes/Login.tscn");
+    }
+
+    private async System.Threading.Tasks.Task RunGuildActionAsync(Func<Task<(bool Success, string Message)>> action)
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var (success, message) = await action();
+        _statusLabel.Text = message;
+        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
+    }
+
+    private async System.Threading.Tasks.Task ShowGuildInfoAsync()
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var (success, message, inGuild, guildName, notice, members) = await GameSession.Connection.SendGetGuildInfoAsync();
+        if (!success || !inGuild)
+        {
+            _statusLabel.Text = message;
+            _statusLabel.Modulate = Colors.Orange;
+            return;
+        }
+
+        var memberLines = string.Join(", ", members.ConvertAll(m => $"{m.Name}{(m.IsMaster ? " [Master]" : "")} (nv.{m.Level})"));
+        _statusLabel.Text = $"Guilda {guildName}: {memberLines}";
+        _statusLabel.Modulate = Colors.LightGreen;
     }
 }

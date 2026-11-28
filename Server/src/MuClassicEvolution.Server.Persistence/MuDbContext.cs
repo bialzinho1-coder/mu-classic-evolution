@@ -14,6 +14,8 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
 
     public DbSet<Item> Items => Set<Item>();
 
+    public DbSet<Guild> Guilds => Set<Guild>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Account>(entity =>
@@ -37,6 +39,11 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
                 .WithMany()
                 .HasForeignKey(item => item.CharacterId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Guild>(entity =>
+        {
+            entity.HasIndex(guild => guild.Name).IsUnique();
         });
     }
 }

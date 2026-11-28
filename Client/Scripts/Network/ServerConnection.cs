@@ -357,6 +357,65 @@ public sealed class ServerConnection : IDisposable
         return (reader.ReadBoolean(), reader.ReadString());
     }
 
+    private async Task<(bool Success, string Message)> SendNameRequestAsync(ushort opcode, string name, CancellationToken cancellationToken)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(name);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(opcode, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+
+    /// <summary>CreateGuildRequest (1070)/Response (1071).</summary>
+    public Task<(bool Success, string Message)> SendCreateGuildAsync(string guildName, CancellationToken cancellationToken = default) =>
+        SendNameRequestAsync(1070, guildName, cancellationToken);
+
+    /// <summary>InviteToGuildRequest (1074)/Response (1075).</summary>
+    public Task<(bool Success, string Message)> SendInviteToGuildAsync(string targetCharacterName, CancellationToken cancellationToken = default) =>
+        SendNameRequestAsync(1074, targetCharacterName, cancellationToken);
+
+    /// <summary>KickFromGuildRequest (1076)/Response (1077).</summary>
+    public Task<(bool Success, string Message)> SendKickFromGuildAsync(string targetCharacterName, CancellationToken cancellationToken = default) =>
+        SendNameRequestAsync(1076, targetCharacterName, cancellationToken);
+
+    /// <summary>LeaveGuildRequest (1078)/Response (1079).</summary>
+    public async Task<(bool Success, string Message)> SendLeaveGuildAsync(CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1078, Array.Empty<byte>(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+
+    /// <summary>GetGuildInfoRequest (1072)/Response (1073).</summary>
+    public async Task<(bool Success, string Message, bool InGuild, string GuildName, string Notice, List<(string Name, int Level, bool IsMaster)> Members)> SendGetGuildInfoAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1072, Array.Empty<byte>(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var inGuild = reader.ReadBoolean();
+        var guildName = reader.ReadString();
+        var notice = reader.ReadString();
+        var count = reader.ReadInt32();
+        var members = new List<(string, int, bool)>(count);
+        for (var i = 0; i < count; i++)
+        {
+            members.Add((reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean()));
+        }
+
+        return (success, message, inGuild, guildName, notice, members);
+    }
+
     public void Dispose()
     {
         _stream?.Dispose();
