@@ -1,0 +1,72 @@
+# Roadmap — MU Classic Evolution
+
+Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica de dependência. É um documento **vivo**: as etapas futuras podem ser reordenadas ou detalhadas conforme decisões pendentes forem resolvidas (ver [`DECISIONS.md`](DECISIONS.md)).
+
+> As etapas abaixo descrevem *o quê* será feito, não *quando* — não há prazos definidos ainda.
+
+## Etapa 1 — Estruturação Oficial *(em andamento)*
+
+- [x] Preparar ambiente de desenvolvimento (Git, .NET SDK 10.0, Godot 4.7.2 Mono).
+- [x] Criar estrutura de pastas do projeto.
+- [x] Criar documentação inicial (`README.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `TECHNICAL_RESEARCH.md`).
+- [x] Banco de dados confirmado: PostgreSQL (decisão #20).
+- [x] Protocolo de rede especificado (decisão #21, ver Etapa 3 abaixo).
+
+## Etapa 2 — Pesquisa Técnica *(pesquisa inicial concluída)*
+
+- [x] Estudar OpenMU como referência de arquitetura/protocolo de servidor MU.
+- [x] Levantar o que é o "MU Linux 97K" e identificar sua natureza (binário fechado, origem incerta).
+- [x] Consolidar aprendizados em `Research/TECHNICAL_RESEARCH.md`.
+- [x] Resolver a pendência legal sobre "MU Linux 97K" — descartado como fonte (decisão aprovada em `DECISIONS.md` #9).
+- [ ] Pesquisa adicional dedicada à lista de classes/evoluções e curva de XP clássica 1–400, usando apenas fontes públicas e legítimas (wikis, guias, vídeos).
+
+## Etapa 3 — Especificação do Protocolo *(concluída)*
+
+- [x] Definir formato de pacotes do protocolo próprio (ver `PROTOCOL.md`).
+- [x] Definir transporte (TCP) e versionamento do protocolo.
+- [x] Documentar o protocolo (`Documentation/PROTOCOL.md`).
+- [ ] Escolher biblioteca criptográfica em C#/.NET (pendência, ver `DECISIONS.md`).
+- [ ] Definir lista de opcodes, reconexão de sessão e rate limiting (pendência).
+
+## Etapa 4 — Fundação do Servidor *(concluída)*
+
+- [x] Esqueleto do projeto .NET do servidor em `/Server` (solução + 3 projetos: Host, Network, Persistence) — sem regras de gameplay.
+- [x] Camada de rede básica implementando o handshake e a cifra do `PROTOCOL.md` (X25519/Ed25519 via BouncyCastle + AES-256-GCM nativo), testada rodando o servidor (escuta OK na porta 55901).
+- [x] Modelo inicial de banco de dados (Account/Character, EF Core + PostgreSQL) com migração inicial gerada.
+- [ ] ⚠️ Repositório Git do projeto ainda não foi inicializado (ver nota no relatório da sessão) — nada foi commitado ainda.
+- [ ] ⚠️ Vulnerabilidades NU1902/NU1903 em pacotes transitivos (`System.Security.Cryptography.Pkcs`/`.Xml`, puxados pelo EF Core Design) não têm correção disponível para net10.0 ainda — risco baixo (ferramenta só de build-time), mas documentado para revisão futura.
+
+## Etapa 5 — Fundação do Cliente
+
+- [ ] Esqueleto do projeto Godot do cliente.
+- [ ] Tela de login e seleção de personagem, conectando ao servidor da Etapa 4.
+
+## Etapa 6 — Sistemas de Personagem
+
+- [x] Roster de classes definido: 15 classes com nomes/evoluções oficiais do MU Online (ver `CLASSES.md` e decisão #13).
+- [ ] Detalhar atributo principal, habilidades e requisitos de nível de evolução de cada uma das 15 classes.
+- [ ] Resolver pendências: evoluções do Alchemist e 2ª evolução do Grow Lancer (ver `DECISIONS.md`).
+- [ ] Curva de progressão de nível 1 a 400.
+- [ ] Atributos, status e fórmulas base (sem Master Level).
+
+## Etapa 7 — Mundo e Conteúdo
+
+- [ ] Mapas e cenários.
+- [ ] Monstros, drops e economia básica.
+
+## Etapa 8 — Combate e Sistemas Avançados
+
+- [x] Sistema de guildas, alianças e guild war definidos (ver `GUILDS.md`, decisão #18).
+- [x] Eventos clássicos definidos: Blood Castle, Devil Square, Chaos Castle, Castle Siege (ver `RESET_AND_EVENTS.md`, decisões #15/#17/#19).
+- [ ] Sistema de combate.
+- [ ] Itens, equipamentos, sockets/options (a detalhar conforme referência clássica).
+- [ ] Nomes dos itens de entrada dos eventos (joias, convites).
+
+## Etapa 9 — Polimento e Testes
+
+- [ ] Testes internos.
+- [ ] Balanceamento com base na referência 97d/99i.
+
+---
+
+*Etapas 7–9 são provisórias e serão detalhadas conforme o projeto avança — não representam decisões aprovadas de escopo, apenas uma sequência lógica esperada para um MMORPG deste tipo.*

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MuClassicEvolution.Server.Host/MuClassicEvolution.Server.Host.csproj" />
+    <Project Path="src/MuClassicEvolution.Server.Network/MuClassicEvolution.Server.Network.csproj" />
+    <Project Path="src/MuClassicEvolution.Server.Persistence/MuClassicEvolution.Server.Persistence.csproj" />
+  </Folder>
+</Solution>

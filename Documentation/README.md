@@ -1,0 +1,27 @@
+# Documentação — MU Classic Evolution
+
+Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada documento tem um propósito específico e deve ser mantido atualizado conforme o projeto evolui.
+
+| Documento | Propósito |
+|---|---|
+| [`DECISIONS.md`](DECISIONS.md) | Registro formal das decisões técnicas já aprovadas e das que ainda estão pendentes de definição. |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Explica a separação entre cliente, servidor e banco de dados, e como eles se comunicam. |
+| [`ROADMAP.md`](ROADMAP.md) | Lista as etapas planejadas de desenvolvimento, da estruturação até o lançamento. |
+| [`CLASSES.md`](CLASSES.md) | ✅ Roster aprovado das 15 classes do jogo, com nomes e evoluções oficiais do MU Online. |
+| [`CLASSES_DRAFT.md`](CLASSES_DRAFT.md) | ⛔ Descartado — rascunho de classes originais, substituído por `CLASSES.md`. Mantido só como histórico. |
+| [`RESET_AND_EVENTS.md`](RESET_AND_EVENTS.md) | ✅ Parâmetros aprovados dos 4 eventos clássicos (sem sistema de Reset — revertido). |
+| [`RESET_AND_EVENTS_DRAFT.md`](RESET_AND_EVENTS_DRAFT.md) | Histórico — rascunho original (incluía Reset, depois revertido). |
+| [`GUILDS.md`](GUILDS.md) | ✅ Sistema de guildas aprovado (criação, hierarquia, alianças, guild war). |
+| [`GUILDS_DRAFT.md`](GUILDS_DRAFT.md) | Histórico — rascunho aprovado e promovido para `GUILDS.md`. |
+| [`PROTOCOL.md`](PROTOCOL.md) | ✅ Especificação aprovada do protocolo de rede (Etapa 3). |
+| [`PROTOCOL_DRAFT.md`](PROTOCOL_DRAFT.md) | Histórico — rascunho aprovado e promovido para `PROTOCOL.md`. |
+
+Pesquisas técnicas que embasam essas decisões (ex.: estudo de outros emuladores de MU) ficam em [`../Research/TECHNICAL_RESEARCH.md`](../Research/TECHNICAL_RESEARCH.md), não aqui — esta pasta é para decisões e planejamento já consolidados ou em aberto, não para anotações brutas de pesquisa.
+
+## Convenção de status
+
+Os documentos desta pasta (especialmente `DECISIONS.md`) usam os seguintes marcadores de status:
+
+- ✅ **Aprovado** — decisão confirmada pelo responsável do projeto.
+- 🟡 **Proposto** — sugestão em avaliação, ainda não confirmada.
+- ⬜ **Pendente** — ainda não discutido/decidido.

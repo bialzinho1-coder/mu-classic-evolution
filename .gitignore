@@ -1,0 +1,28 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+*.user
+.vs/
+.idea/
+
+# Godot (Etapa 5 — Fundação do Cliente)
+.godot/
+*.translation
+export.cfg
+export_presets.cfg
+
+# Segredos locais (nunca commitar credenciais reais)
+*.local.json
+.env
+.env.local
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Repositórios de referência clonados (OpenMU, Mu-Linux) — NUNCA versionar.
+# Mu-Linux contém assets copyright Webzen que não podem ser redistribuídos
+# (ver decisão #9 em Documentation/DECISIONS.md). São repositórios próprios
+# com seu próprio .git — não pertencem ao histórico deste projeto.
+/Research/OpenMU/
+/Research/Mu-LinuxMUClassicEvolution/

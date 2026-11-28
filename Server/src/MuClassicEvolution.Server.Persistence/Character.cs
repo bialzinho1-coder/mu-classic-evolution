@@ -1,0 +1,34 @@
+namespace MuClassicEvolution.Server.Persistence;
+
+/// <summary>
+/// Personagem de uma conta. Esqueleto da Etapa 4 — evolução de classe, habilidades,
+/// inventário/equipamentos e guilda ainda não têm modelo de dados (serão adicionados
+/// conforme cada sistema for especificado; ver Documentation/ROADMAP.md, Etapa 6+).
+/// </summary>
+public sealed class Character
+{
+    public Guid Id { get; set; }
+
+    public Guid AccountId { get; set; }
+
+    public Account? Account { get; set; }
+
+    public required string Name { get; set; }
+
+    public CharacterClass Class { get; set; }
+
+    /// <summary>1 a 400 (decisão #5) — sem sistema de Reset (decisão #14, revertida).</summary>
+    public int Level { get; set; } = 1;
+
+    public long Experience { get; set; }
+
+    public int Strength { get; set; }
+
+    public int Agility { get; set; }
+
+    public int Vitality { get; set; }
+
+    public int Energy { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+}

@@ -1,0 +1,76 @@
+# Decisões Técnicas — MU Classic Evolution
+
+Este documento registra as decisões técnicas do projeto. Ele existe para evitar retrabalho e discussões repetidas: toda decisão relevante deve estar aqui, com seu status atual.
+
+Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendente (ainda não decidido)
+
+## Decisões Aprovadas
+
+| # | Decisão | Status |
+|---|---|---|
+| 1 | Cliente próprio desenvolvido em **Godot 4.x**. | ✅ Aprovado |
+| 2 | Servidor independente desenvolvido em **C#/.NET**. | ✅ Aprovado |
+| 3 | Comunicação cliente-servidor via **protocolo próprio** (não reaproveitado de outro projeto). | ✅ Aprovado |
+| 4 | Referência de design e balanceamento: **MU clássico 97d/99i**. | ✅ Aprovado |
+| 5 | Progressão de nível de **1 a 400**. | ✅ Aprovado |
+| 6 | ~~16 classes planejadas~~ → **15 classes** planejadas no total (revisado — ver decisão #13). | ✅ Aprovado (revisado) |
+| 7 | Sistema de **evoluções clássicas** (sem Master Level). | ✅ Aprovado |
+| 8 | **Sem Master Level** — o sistema de Master Level do MU moderno não será implementado. | ✅ Aprovado |
+| 9 | ~~"MU Linux 97K" descartado como fonte — não será baixado, executado ou usado em nenhuma etapa.~~ **REVISADA em 2026-11-27** (ver histórico): o usuário clonou o repositório oficial `EmanuelCatania/Mu-Linux-97k`, que tem **licença MIT declarada** e **código-fonte real disponível** (`server/Source/`) — não são só binários fechados como se presumia na pesquisa original. **Porém**, o próprio README do projeto afirma que o cliente é "rebuilt from the original binary", o que deixa a origem/legalidade da base ainda incerta — uma licença só é válida se quem a concede detém o direito sobre o conteúdo. **Decisão atual:** autorizado o uso como referência de **leitura** (arquitetura/gameplay) na Fase de Engenharia Reversa, **sem copiar código para o projeto principal** e **sem usar/distribuir assets proprietários**. O risco legal residual deve ser destacado em qualquer documento que referencie este repositório. **Atualização 2026-11-27 (auditoria concluída):** confirmado — não é mais suspeita, é fato documentado — que `client/README.en.md` do próprio repositório admite por escrito que os assets em `bin/Client/Data/` (~498 MB: texturas, modelos, mapas, nomes de monstros/NPCs) são copyright da WebZen Inc. e **não** cobertos pela licença MIT, mas o autor os redistribui mesmo assim. **Regra reforçada: NENHUM asset do Mu-Linux será usado, referenciado ou copiado em qualquer forma — nem mesmo como inspiração visual direta.** Apenas arquitetura/código/protocolo do servidor (origem ainda não confirmada, creditada a "Kayito's sources") seguem como referência de leitura. | ✅ Aprovado (revisada) |
+| 10 | ~~Base das 16 classes: apenas as 3 clássicas + 13 criações próprias, sem copiar o roster moderno.~~ **SUPERADA pela decisão #13** — o usuário decidiu seguir o modelo oficial do jogo original em vez de classes inventadas. | ⛔ Superada |
+| 11 | **Estrutura de evolução:** 2 evoluções por classe (3 estágios no total: base → 1ª evolução → 2ª evolução), igual à era clássica 97d/99i, sem Master Level (reforça decisão #8). **Exceção:** Magic Gladiator e Grow Lancer têm só 1 evolução confirmada oficialmente, e ficam assim mesmo (fidelidade ao original, ver decisão #13) — não inventamos uma 2ª evolução só para uniformizar. | ✅ Aprovado (com exceção documentada) |
+| 12 | **Nomes de evolução das 3 classes clássicas** (mantendo fidelidade à referência 97d/99i, decisão #4): Dark Knight → Blade Knight → Blade Master; Dark Wizard → Soul Master → Grand Master; Fairy Elf → Muse Elf → High Elf. | ✅ Aprovado |
+| 13 | **Roster final de classes = nomes e evoluções OFICIAIS do MU Online** (não classes originais inventadas), verificados via pesquisa pública e detalhados em [`CLASSES.md`](CLASSES.md). Total: **15 classes** (não 16 — a suposta 16ª, "Mage"/"Arch Mage", não existe em nenhuma fonte confiável encontrada). `CLASSES_DRAFT.md` (as 13 classes originais) foi descartado. | ✅ Aprovado |
+| 14 | ~~Sistema de Reset incluído.~~ **REVERTIDA em 2026-11-27** — o usuário decidiu que **não haverá sistema de Reset**. O nível 400 é o teto definitivo e final de progressão do personagem (reforça decisão #5). | ⛔ Revertida |
+| 15 | **Eventos clássicos incluídos:** Blood Castle, Devil Square, Chaos Castle e Castle Siege. Detalhes de implementação de cada um ainda não definidos. | ✅ Aprovado |
+| 16 | ~~Parâmetros do sistema de Reset aprovados.~~ **SEM EFEITO** — decisão #14 (base) foi revertida; não há sistema de Reset no projeto. | ⛔ Sem efeito (base revertida) |
+| 17 | **Parâmetros dos 4 eventos clássicos aprovados** (Blood Castle, Devil Square, Chaos Castle, Castle Siege — tipo, duração, entrada, recompensas). Detalhes em [`RESET_AND_EVENTS.md`](RESET_AND_EVENTS.md). Castle Siege depende de um sistema de guildas ainda não projetado. | ✅ Aprovado |
+| 18 | **Sistema de guildas aprovado**: criação (nível 100+, NPC, 1M Zen), hierarquia Guild Master/Membro, limite 100 membros, Guild Alliance (até 4 guildas, para o Castle Siege), Guild War (60 min, sem penalidade de PK, cooldown 24h). Detalhes em [`GUILDS.md`](GUILDS.md). | ✅ Aprovado |
+| 19 | **Pontuação de guilda e inscrição de alianças para o Castle Siege aprovadas**: pontos por vitória (+100)/defesa (+50)/abate (+10)/derrota (+0); inscrição de ataque em janela de 48h antes do siege, até 4 alianças atacantes; defesa automática para a aliança dona. Detalhes em [`RESET_AND_EVENTS.md`](RESET_AND_EVENTS.md). | ✅ Aprovado |
+| 20 | **PostgreSQL confirmado como banco de dados definitivo** do projeto (substitui o status "proposto"). | ✅ Aprovado |
+| 21 | **Especificação do protocolo de rede aprovada** (Etapa 3): TCP; handshake ECDH (X25519) + assinatura do servidor (Ed25519) com chave pública fixada no cliente; sessão derivada via HKDF; pacotes cifrados com AEAD e nonce implícito por sequência; sem copiar formato do OpenMU/Mu-Linux. Detalhes em [`PROTOCOL.md`](PROTOCOL.md). | ✅ Aprovado |
+| 22 | **Biblioteca criptográfica definida**: `BouncyCastle.Cryptography` para o handshake (X25519/Ed25519, sem suporte nativo no .NET); `AesGcm` nativo do .NET para a AEAD de tráfego contínuo (troca XChaCha20-Poly1305 por AES-256-GCM, que é nativo). | ✅ Aprovado |
+
+## Decisões Propostas (ainda não confirmadas)
+
+Nenhuma no momento.
+
+## Decisões Pendentes (a definir)
+
+Itens que decorrem das decisões acima, mas ainda não têm definição própria. Ficam aqui para não serem esquecidos nem presumidos:
+
+- ⬜ Lista de opcodes do protocolo, reconexão de sessão e rate limiting (decisão #21).
+- ⬜ Lista nominal das **16 classes** e suas árvores de evolução clássica (quais evoluções, em que níveis).
+- ⬜ Estrutura de curva de experiência para a progressão 1–400.
+- ⬜ Modelo de autenticação de contas (login/senha, hashing, sessões).
+- ⬜ Estratégia de hospedagem/deploy do servidor.
+- ⬜ Licenciamento e originalidade dos assets visuais do cliente (não usar arte de terceiros sem direito).
+- ⬜ Escopo exato do que será estudado em `OpenMU` (ver [`../Research/TECHNICAL_RESEARCH.md`](../Research/TECHNICAL_RESEARCH.md)) e o que, se algo, influenciará decisões de arquitetura.
+- ⬜ **Evoluções do Alchemist:** não encontramos fontes públicas confiáveis com os nomes de evolução dessa classe (é muito recente, adicionada em 2025) — por ora entra só com a forma base. Revisitar quando houver mais documentação pública.
+- ⬜ **2ª evolução do Grow Lancer:** confirmamos a 1ª (Mirage Lancer), mas não achamos a 2ª em fonte confiável — pode não existir oficialmente (como Magic Gladiator) ou só não termos achado a fonte certa. Pesquisa adicional pode resolver isso.
+- ⬜ **Atributo principal, habilidades e requisitos de nível de evolução** de cada uma das 15 classes — ainda não detalhados (trabalho de design, Etapa 6 do `ROADMAP.md`).
+- ⬜ **Gênero de personagem por classe** (no MU oficial, cada classe tem um gênero fixo) — a definir na fase de arte do cliente.
+- ⬜ Nomes dos itens de entrada dos eventos (joias, convites) — ainda não definidos.
+- ⬜ Confirmar se o cap de nível 400 é uma meta de design nossa (independente da história oficial) ou se deve refletir o cap real da era 97d/99i — pesquisa não encontrou fonte primária oficial que confirme 400 como cap de lançamento (é recorrente em servidores privados, não oficial).
+
+## Histórico de Alterações
+
+| Data | Alteração |
+|---|---|
+| 2026-11-27 | Criação do documento com as decisões informadas na Etapa 1 (Estruturação Oficial). |
+| 2026-11-27 | Adicionada pendência sobre legalidade do material "MU Linux 97K", identificada na pesquisa da Etapa 2. |
+| 2026-11-27 | Pendência resolvida: "MU Linux 97K" descartado como fonte (decisão aprovada #9). Nova pendência aberta para definir fontes públicas legítimas de pesquisa de conteúdo clássico. |
+| 2026-11-27 | Pesquisa com fontes públicas (Wikipédia) revelou que "16 classes" coincide com o roster moderno completo do MU oficial, não com o roster clássico (3 classes). Nova pendência de design registrada: qual interpretação seguir. |
+| 2026-11-27 | Decisão #10 aprovada: base nas 3 classes clássicas + evoluções próprias e originais até completar 16 — não usar o roster moderno do MU oficial. |
+| 2026-11-27 | Decisões #11 e #12 aprovadas: estrutura de 2 evoluções por classe, e nomes clássicos de evolução para Dark Knight/Dark Wizard/Fairy Elf. Rascunho das 13 classes novas criado em `CLASSES_DRAFT.md`, pendente de aprovação. |
+| 2026-11-27 | Decisão #10 revertida: usuário optou por seguir o modelo oficial do MU Online em vez de classes originais. Nova decisão #13 aprovada com o roster oficial verificado (15 classes, em `CLASSES.md`); decisão #6 revisada de 16 para 15; `CLASSES_DRAFT.md` descartado. |
+| 2026-11-27 | Decisão #9 revisada: usuário clonou `OpenMU` e `EmanuelCatania/Mu-Linux-97k` para `Research/`. Mu-Linux tem licença MIT declarada e código-fonte disponível (diferente do que a pesquisa original presumia), mas o cliente é "rebuilt from the original binary" — risco legal residual documentado. Autorizada auditoria de leitura de ambos os repositórios (Fase de Engenharia Reversa), sem copiar código ou distribuir assets proprietários. |
+| 2026-11-27 | Auditorias concluídas (`OPENMU_AUDIT.md`, `MULINUX_AUDIT.md`). Achado crítico: o próprio Mu-Linux admite por escrito que assets do cliente (~498 MB) são copyright Webzen e não cobertos pela licença MIT, mas os redistribui mesmo assim. Regra reforçada na decisão #9: nenhum asset do Mu-Linux será usado em qualquer forma. |
+| 2026-11-27 | Síntese das Fases 2-4 concluída (`SYSTEM_COMPARISON.md`, `NETWORK_PROTOCOL_RESEARCH.md`, `GAMEPLAY_SYSTEMS_RESEARCH.md`, `REVERSE_ENGINEERING_SUMMARY.md`). Novas pendências de design identificadas: sistema de Reset e quais eventos clássicos incluir. |
+| 2026-11-27 | Decisões #14 e #15 aprovadas: sistema de Reset incluído; eventos clássicos Blood Castle, Devil Square, Chaos Castle e Castle Siege incluídos. Parâmetros/detalhes de cada um ficam pendentes. |
+| 2026-11-27 | Decisões #16 e #17 aprovadas: parâmetros específicos do Reset e dos 4 eventos, detalhados em `RESET_AND_EVENTS.md`. Nova pendência: sistema de guildas (bloqueador do Castle Siege). |
+| 2026-11-27 | Decisão #14 revertida: NÃO haverá sistema de Reset — nível 400 é o teto definitivo. Decisão #16 (parâmetros do Reset) ficou sem efeito. `RESET_AND_EVENTS.md` atualizado para remover a seção de Reset. |
+| 2026-11-27 | Decisão #18 aprovada: sistema de guildas (criação, hierarquia, alianças, guild war), detalhado em `GUILDS.md`. Resolve parte da dependência do Castle Siege; ficam pendentes pontuação e período de inscrição. |
+| 2026-11-27 | Decisão #19 aprovada: pontuação de guilda e inscrição de alianças para o Castle Siege. Todas as pendências do Castle Siege resolvidas, exceto nomes dos itens de entrada dos eventos (geral, não específico do siege). |
+| 2026-11-27 | Decisão #20 aprovada: PostgreSQL confirmado como banco de dados definitivo (sai do status "proposto"; corrige também a colisão de numeração #9 identificada em auditoria anterior). |
+| 2026-11-27 | Decisão #21 aprovada: especificação do protocolo de rede (Etapa 3), detalhada em `PROTOCOL.md`. Etapa 1 totalmente concluída (ambos os bloqueios — banco de dados e protocolo — resolvidos). |
