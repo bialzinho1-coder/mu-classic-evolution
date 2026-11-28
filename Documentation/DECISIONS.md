@@ -33,6 +33,7 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 | 23 | **Sistemas de personagem aprovados** (Etapa 6): curva de XP 1-400 (`500×L²+1000×L`), atributo Comando só para Dark Lord, atributos base/pontos por nível das 15 classes, fórmulas de HP/MP, requisitos de nível de evolução. Design próprio, não dados históricos verificados. Detalhes em [`CHARACTER_SYSTEMS.md`](CHARACTER_SYSTEMS.md). | ✅ Aprovado |
 | 24 | **Mundo e conteúdo aprovados** (Etapa 7): 12 mapas clássicos (Lorencia a Swamp of Calmness, nível 1-400), monstros em 5 tiers, fórmulas de HP/XP de monstro, economia básica (Zen, drop). Nomes clássicos do MU, mesmo padrão das classes (decisão #13) — sem assets do Mu-Linux. Detalhes em [`WORLD_CONTENT.md`](WORLD_CONTENT.md). | ✅ Aprovado |
 | 25 | **Combate e itens aprovados** (Etapa 8): fórmulas de ataque/defesa/acerto/crítico/excelente, 12 slots de equipamento, upgrade +0/+15, itens Excellent (2 opções), sockets simplificados, itens de entrada dos eventos. Detalhes em [`COMBAT_AND_ITEMS.md`](COMBAT_AND_ITEMS.md). | ✅ Aprovado |
+| 26 | **Modelo de autenticação implementado**: PBKDF2-SHA256 nativo (`PasswordHasher`, 210.000 iterações) para hash de senha; opcodes `LoginRequest`/`LoginResponse` (1000/1001); sem conta de registro ainda (só conta de teste semeada em Dev). **PostgreSQL 17 instalado localmente e testado de ponta a ponta com sucesso** (login correto retorna personagens reais; senha errada é rejeitada). | ✅ Aprovado |
 
 ## Decisões Propostas (ainda não confirmadas)
 
@@ -43,7 +44,9 @@ Nenhuma no momento.
 Itens que decorrem das decisões acima, mas ainda não têm definição própria. Ficam aqui para não serem esquecidos nem presumidos:
 
 - ⬜ Lista de opcodes do protocolo, reconexão de sessão e rate limiting (decisão #21).
-- ⬜ Persistência/pinning de produção da identidade do servidor (hoje gerada efemeramente a cada boot — ver `ServerIdentity.CreateEphemeralForDevelopment`).
+- ⬜ Persistência/pinning de produção da identidade do servidor (hoje gerada efemeramente a cada boot — ver `ServerIdentity.CreateEphemeralForDevelopment`; o cliente hoje recebe a chave manualmente via `ServerIdentityPublicKeyHex`).
+- ⬜ Tela de registro de conta (hoje só há conta de teste semeada em ambiente de Desenvolvimento — ver `DevelopmentSeed.cs`).
+- ⬜ Gerenciamento de sessão/token pós-login (hoje cada conexão faz 1 login, sem reconexão).
 - ⬜ Ability Gauge (AG/Shield) — decidir se entra no sistema e como funciona (decisão #23).
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist — ainda sem fonte pública.
@@ -89,3 +92,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-27 | Decisão #23 aprovada: sistemas de personagem (Etapa 6) — curva de XP, atributo Comando, atributos/pontos por classe, fórmulas de HP/MP, requisitos de evolução. Detalhes em `CHARACTER_SYSTEMS.md`. |
 | 2026-11-27 | Decisão #24 aprovada: mundo e conteúdo (Etapa 7) — 12 mapas clássicos, monstros em 5 tiers, economia básica. Detalhes em `WORLD_CONTENT.md`. |
 | 2026-11-27 | Decisão #25 aprovada: combate e itens (Etapa 8) — fórmulas de combate, equipamentos, upgrade, Excellent, sockets. Detalhes em `COMBAT_AND_ITEMS.md`. |
+| 2026-11-27 | Decisão #26 aprovada: primeira funcionalidade de gameplay real implementada — login de ponta a ponta (cliente → protocolo → servidor → PostgreSQL), testado com sucesso (login válido retorna personagens reais; senha errada é rejeitada). PostgreSQL 17 instalado localmente. |

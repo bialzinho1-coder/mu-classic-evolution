@@ -1,0 +1,72 @@
+namespace MuClassicEvolution.Server.Network;
+
+/// <summary>
+/// Primeiros opcodes do protocolo (ver pendência "lista de opcodes" em Documentation/PROTOCOL.md).
+/// Novos opcodes serão adicionados conforme cada sistema for implementado.
+/// </summary>
+public enum GameOpcode : ushort
+{
+    LoginRequest = 1000,
+    LoginResponse = 1001,
+}
+
+/// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>
+public readonly record struct LoginCharacterInfo(string Name, byte ClassId, int Level);
+
+public static class LoginRequestMessage
+{
+    public static byte[] Write(string username, string password)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(username);
+        writer.Write(password);
+        return stream.ToArray();
+    }
+
+    public static (string Username, string Password) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadString(), reader.ReadString());
+    }
+}
+
+public static class LoginResponseMessage
+{
+    public static byte[] Write(bool success, string message, IReadOnlyList<LoginCharacterInfo> characters)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(success);
+        writer.Write(message);
+        writer.Write(characters.Count);
+        foreach (var character in characters)
+        {
+            writer.Write(character.Name);
+            writer.Write(character.ClassId);
+            writer.Write(character.Level);
+        }
+
+        return stream.ToArray();
+    }
+
+    public static (bool Success, string Message, List<LoginCharacterInfo> Characters) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var count = reader.ReadInt32();
+        var characters = new List<LoginCharacterInfo>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var name = reader.ReadString();
+            var classId = reader.ReadByte();
+            var level = reader.ReadInt32();
+            characters.Add(new LoginCharacterInfo(name, classId, level));
+        }
+
+        return (success, message, characters);
+    }
+}

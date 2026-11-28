@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using MUClassicEvolution.Client.Network;
 
@@ -14,6 +15,13 @@ public partial class Login : Control
     [Export] public string ServerHost { get; set; } = "127.0.0.1";
     [Export] public int ServerPort { get; set; } = 55901;
     [Export] public ushort ProtocolVersion { get; set; } = 1;
+
+    /// <summary>
+    /// Chave pública de identidade do servidor, em hex, exibida no log do servidor ao iniciar.
+    /// Preenchimento manual temporário — pinning de produção ainda é uma pendência de
+    /// infraestrutura (ver Documentation/PROTOCOL.md).
+    /// </summary>
+    [Export] public string ServerIdentityPublicKeyHex { get; set; } = "";
 
     private LineEdit _usernameField = null!;
     private LineEdit _passwordField = null!;
@@ -43,14 +51,35 @@ public partial class Login : Control
         _connection?.Dispose();
         _connection = new ServerConnection();
 
-        var (success, message) = await _connection.ConnectAsync(ServerHost, ServerPort, ProtocolVersion);
+        if (!string.IsNullOrWhiteSpace(ServerIdentityPublicKeyHex))
+        {
+            _connection.KnownServerPublicKey = Convert.FromHexString(ServerIdentityPublicKeyHex);
+        }
 
-        _statusLabel.Text = message;
-        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
+        var (connected, connectMessage) = await _connection.ConnectAsync(ServerHost, ServerPort, ProtocolVersion);
+
+        if (!connected)
+        {
+            _statusLabel.Text = connectMessage;
+            _statusLabel.Modulate = Colors.Orange;
+            _connectButton.Disabled = false;
+            return;
+        }
+
+        _statusLabel.Text = "Canal seguro estabelecido. Autenticando...";
+
+        var (loginSuccess, loginMessage, characters) = await _connection.SendLoginAsync(
+            _usernameField.Text, _passwordField.Text);
+
+        _statusLabel.Text = loginMessage;
+        _statusLabel.Modulate = loginSuccess ? Colors.LightGreen : Colors.Orange;
         _connectButton.Disabled = false;
 
-        // TODO (pendência): quando o opcode de login existir, enviar usuário/senha cifrados
-        // pelo canal já estabelecido e só então ir para a seleção de personagem.
+        if (loginSuccess)
+        {
+            GameSession.Characters = characters;
+            GetTree().ChangeSceneToFile("res://Scenes/CharacterSelect.tscn");
+        }
     }
 
     private void OnSkipToCharacterSelectPressed()

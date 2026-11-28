@@ -1,5 +1,7 @@
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
+using System.IO;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
@@ -130,6 +132,48 @@ public sealed class ServerConnection : IDisposable
             offset += read;
         }
         return buffer;
+    }
+
+    /// <summary>
+    /// Envia um LoginRequest (opcode 1000) e lê o LoginResponse (opcode 1001) — formato de
+    /// payload espelha Server/src/MuClassicEvolution.Server.Network/LoginMessages.cs.
+    /// </summary>
+    public async Task<(bool Success, string Message, List<(string Name, byte ClassId, int Level)> Characters)> SendLoginAsync(
+        string username, string password, CancellationToken cancellationToken = default)
+    {
+        if (_stream is null)
+            throw new InvalidOperationException("Não conectado.");
+
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(username);
+            writer.Write(password);
+        }
+
+        await SendTestPacketAsync(opcode: 1000, sequenceNumber: 0, requestStream.ToArray(), cancellationToken);
+
+        var headerBytes = await ReadExactAsync(_stream, 8, cancellationToken);
+        var totalLength = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(0, 2));
+        var payloadSize = totalLength - 8;
+        var encryptedPayload = await ReadExactAsync(_stream, payloadSize, cancellationToken);
+        var plaintext = Channel.Decrypt(sequenceNumber: 0, encryptedPayload);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var count = reader.ReadInt32();
+        var characters = new List<(string, byte, int)>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var name = reader.ReadString();
+            var classId = reader.ReadByte();
+            var level = reader.ReadInt32();
+            characters.Add((name, classId, level));
+        }
+
+        return (success, message, characters);
     }
 
     public void Dispose()

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MuClassicEvolution.Server.Host;
 using MuClassicEvolution.Server.Network;
 using MuClassicEvolution.Server.Persistence;
 
@@ -6,10 +7,15 @@ var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.Configure<NetworkOptions>(builder.Configuration.GetSection(NetworkOptions.SectionName));
 
-builder.Services.AddDbContext<MuDbContext>(options =>
+builder.Services.AddDbContextFactory<MuDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
+builder.Services.AddSingleton<ILoginService, LoginService>();
 builder.Services.AddHostedService<GameTcpListener>();
 
+var environment = builder.Environment;
 var host = builder.Build();
+
+await DevelopmentSeed.ApplyMigrationsAndSeedAsync(host.Services, environment);
+
 host.Run();

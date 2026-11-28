@@ -15,7 +15,7 @@ namespace MuClassicEvolution.Server.Network;
 /// Esqueleto da Etapa 4 — nenhuma regra de gameplay é processada aqui. Os opcodes reais
 /// (login, movimento, chat, etc.) serão adicionados conforme cada sistema for especificado.
 /// </summary>
-public sealed class GameTcpListener(ILogger<GameTcpListener> logger, IOptions<NetworkOptions> options) : BackgroundService
+public sealed class GameTcpListener(ILogger<GameTcpListener> logger, IOptions<NetworkOptions> options, ILoginService loginService) : BackgroundService
 {
     // ClientHello: [2 bytes versão do protocolo][32 bytes chave pública efêmera X25519]
     private const int ClientHelloSize = 2 + SecureChannel.X25519PublicKeySize;
@@ -102,6 +102,10 @@ public sealed class GameTcpListener(ILogger<GameTcpListener> logger, IOptions<Ne
 
     private async Task ReadFramedPacketsAsync(NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, CancellationToken cancellationToken)
     {
+        // Sequência de envio do servidor nesta conexão — independente da sequência de recebimento
+        // (cada direção tem sua própria chave AEAD, ver SecureChannel/PROTOCOL.md).
+        uint sendSequence = 0;
+
         while (!cancellationToken.IsCancellationRequested)
         {
             byte[] headerBytes;
@@ -123,7 +127,37 @@ public sealed class GameTcpListener(ILogger<GameTcpListener> logger, IOptions<Ne
             logger.LogInformation(
                 "Pacote recebido de {Endpoint}: opcode={Opcode}, seq={Sequence}, {Bytes} bytes decifrados.",
                 endpoint, header.Opcode, header.SequenceNumber, plaintext.Length);
+
+            if (header.Opcode == (ushort)GameOpcode.LoginRequest)
+            {
+                await HandleLoginRequestAsync(stream, channel, plaintext, endpoint, sendSequence, cancellationToken);
+                sendSequence++;
+            }
         }
+    }
+
+    private async Task HandleLoginRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, uint sendSequence, CancellationToken cancellationToken)
+    {
+        var (username, password) = LoginRequestMessage.Read(plaintext);
+        var (success, message, characters) = await loginService.AuthenticateAsync(username, password, cancellationToken);
+
+        logger.LogInformation(
+            "Tentativa de login de {Endpoint}: usuário={Username}, sucesso={Success}.", endpoint, username, success);
+
+        var responsePayload = LoginResponseMessage.Write(success, message, characters);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.LoginResponse, sendSequence, responsePayload, cancellationToken);
+    }
+
+    private static async Task SendPacketAsync(
+        NetworkStream stream, SecureChannel channel, ushort opcode, uint sequenceNumber, byte[] plaintext, CancellationToken cancellationToken)
+    {
+        var encryptedPayload = channel.Encrypt(sequenceNumber, plaintext);
+        var totalLength = (ushort)(PacketHeader.Size + encryptedPayload.Length);
+        var packet = new byte[totalLength];
+        new PacketHeader(totalLength, opcode, sequenceNumber).WriteTo(packet);
+        encryptedPayload.CopyTo(packet, PacketHeader.Size);
+        await stream.WriteAsync(packet, cancellationToken);
     }
 
     private static async Task<byte[]> ReadExactAsync(NetworkStream stream, int count, CancellationToken cancellationToken)

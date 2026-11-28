@@ -17,9 +17,10 @@ public partial class CharacterSelect : Control
         _placeholderLabel = GetNode<Label>("%PlaceholderLabel");
         _backButton = GetNode<Button>("%BackButton");
 
-        _placeholderLabel.Text =
-            "Nenhum personagem carregado — a listagem real depende do opcode de login/personagens\n" +
-            "ainda não especificado (ver pendências em Documentation/PROTOCOL.md).";
+        _placeholderLabel.Text = GameSession.Characters.Count == 0
+            ? "Nenhum personagem nesta conta."
+            : string.Join("\n", GameSession.Characters.ConvertAll(
+                c => $"{c.Name} — Classe #{c.ClassId} — Nível {c.Level}"));
 
         _backButton.Pressed += OnBackPressed;
     }
