@@ -16,6 +16,9 @@ public static class ItemCatalog
         [3] = new ItemTemplate(3, "Elmo de Couro", EquipmentSlot.Helm, BaseDamage: 0, BaseDefense: 5, LevelRequirement: 1),
         [4] = new ItemTemplate(4, "Botas de Couro", EquipmentSlot.Boots, BaseDamage: 0, BaseDefense: 3, LevelRequirement: 1),
         [5] = new ItemTemplate(5, "Luvas de Couro", EquipmentSlot.Gloves, BaseDamage: 0, BaseDefense: 3, LevelRequirement: 1),
+
+        /// <summary>Ticket consumível do Devil Square (decisão #25/#30, Documentation/COMBAT_AND_ITEMS.md).</summary>
+        [6] = new ItemTemplate(6, "Convite do Diabo", EquipmentSlot.Consumable, BaseDamage: 0, BaseDefense: 0, LevelRequirement: 1),
     };
 
     /// <summary>Upgrade de item (+0 a +15, decisão #25): bônus fixo por nível.</summary>

@@ -23,7 +23,8 @@ public sealed class GameTcpListener(
     IWorldService worldService,
     ICombatService combatService,
     IItemService itemService,
-    IGuildService guildService) : BackgroundService
+    IGuildService guildService,
+    IEventService eventService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -194,7 +195,74 @@ public sealed class GameTcpListener(
             {
                 await HandleLeaveGuildRequestAsync(stream, channel, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.EnterEventRequest)
+            {
+                await HandleEnterEventRequestAsync(stream, channel, plaintext, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.ExitEventRequest)
+            {
+                await HandleExitEventRequestAsync(stream, channel, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.AttackPlayerRequest)
+            {
+                await HandleAttackPlayerRequestAsync(stream, channel, plaintext, session, cancellationToken);
+            }
         }
+    }
+
+    private async Task HandleEnterEventRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var eventType = EnterEventRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+        var mapId = 0;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo.");
+        }
+        else
+        {
+            (success, message, mapId) = await eventService.EnterEventAsync(session.ActiveCharacterId.Value, eventType, cancellationToken);
+        }
+
+        var responsePayload = EnterEventResponseMessage.Write(success, message, mapId);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.EnterEventResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleExitEventRequestAsync(NetworkStream stream, SecureChannel channel, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (success, message) = session.ActiveCharacterId is null
+            ? (false, "Nenhum personagem ativo.")
+            : await eventService.ExitEventAsync(session.ActiveCharacterId.Value, cancellationToken);
+
+        var responsePayload = SimpleResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.ExitEventResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleAttackPlayerRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var targetName = NameRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+        var damageDealt = 0;
+        var targetEliminated = false;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo.");
+        }
+        else
+        {
+            (success, message, damageDealt, targetEliminated) = await eventService.AttackPlayerAsync(session.ActiveCharacterId.Value, targetName, cancellationToken);
+        }
+
+        var responsePayload = AttackPlayerResponseMessage.Write(success, message, damageDealt, targetEliminated);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.AttackPlayerResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleCreateGuildRequestAsync(

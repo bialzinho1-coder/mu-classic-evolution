@@ -17,6 +17,8 @@ builder.Services.AddSingleton<MonsterSpawnRegistry>();
 builder.Services.AddSingleton<ICombatService, CombatService>();
 builder.Services.AddSingleton<IItemService, ItemService>();
 builder.Services.AddSingleton<IGuildService, GuildService>();
+builder.Services.AddSingleton<EventSessionRegistry>();
+builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddHostedService<GameTcpListener>();
 
 var environment = builder.Environment;

@@ -17,5 +17,17 @@ public static class MonsterCatalog
             new(1, "Hound", 8),
             new(2, "Spider", 10),
         },
+
+        // Mapas de evento (decisão #32, Documentation/EVENTS_IMPLEMENTATION.md) — chefes únicos.
+        [EventMapIds.BloodCastle] = new List<MonsterTemplate> { new(0, "Arcanjo", 30) },
+        [EventMapIds.DevilSquare] = new List<MonsterTemplate> { new(0, "Chefe do Diabo", 35) },
     };
+}
+
+/// <summary>IDs de mapa reservados para eventos (fora do range 1-12 dos mapas normais de WORLD_CONTENT.md).</summary>
+public static class EventMapIds
+{
+    public const int BloodCastle = 101;
+    public const int DevilSquare = 102;
+    public const int ChaosCastle = 103;
 }

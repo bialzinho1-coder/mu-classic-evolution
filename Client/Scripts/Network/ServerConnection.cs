@@ -416,6 +416,46 @@ public sealed class ServerConnection : IDisposable
         return (success, message, inGuild, guildName, notice, members);
     }
 
+    /// <summary>EnterEventRequest (1080)/Response (1081). eventType: 1=BloodCastle, 2=DevilSquare, 3=ChaosCastle.</summary>
+    public async Task<(bool Success, string Message, int MapId)> SendEnterEventAsync(byte eventType, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(eventType);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1080, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32());
+    }
+
+    /// <summary>ExitEventRequest (1082)/Response (1083).</summary>
+    public async Task<(bool Success, string Message)> SendExitEventAsync(CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1082, Array.Empty<byte>(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+
+    /// <summary>AttackPlayerRequest (1090)/Response (1091) — só funciona no Chaos Castle.</summary>
+    public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> SendAttackPlayerAsync(
+        string targetCharacterName, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(targetCharacterName);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1090, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
+    }
+
     public void Dispose()
     {
         _stream?.Dispose();

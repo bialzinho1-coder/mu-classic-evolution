@@ -15,4 +15,7 @@ public enum EquipmentSlot
     RingLeft = 10,
     RingRight = 11,
     Pet = 12,
+
+    /// <summary>Item consumível (ex.: ticket de evento) — não é um slot de equipamento de verdade, reaproveita a infraestrutura de Item para evitar um sistema paralelo (simplificação).</summary>
+    Consumable = 13,
 }

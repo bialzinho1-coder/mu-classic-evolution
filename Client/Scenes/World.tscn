@@ -141,6 +141,60 @@ offset_right = 1060.0
 offset_bottom = 292.0
 text = "Sair da Guilda"
 
+[node name="EnterBloodCastleButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 880.0
+offset_top = 330.0
+offset_right = 1060.0
+offset_bottom = 362.0
+text = "Entrar: Blood Castle"
+
+[node name="EnterDevilSquareButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 880.0
+offset_top = 370.0
+offset_right = 1060.0
+offset_bottom = 402.0
+text = "Entrar: Devil Square"
+
+[node name="EnterChaosCastleButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 880.0
+offset_top = 410.0
+offset_right = 1060.0
+offset_bottom = 442.0
+text = "Entrar: Chaos Castle"
+
+[node name="ExitEventButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 880.0
+offset_top = 450.0
+offset_right = 1060.0
+offset_bottom = 482.0
+text = "Sair do Evento"
+
+[node name="PvpTargetField" type="LineEdit" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 880.0
+offset_top = 490.0
+offset_right = 1060.0
+offset_bottom = 522.0
+placeholder_text = "Alvo (Chaos Castle)"
+
+[node name="AttackPlayerButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 880.0
+offset_top = 530.0
+offset_right = 1060.0
+offset_bottom = 562.0
+text = "Atacar Jogador"
+
 [node name="StatusLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0

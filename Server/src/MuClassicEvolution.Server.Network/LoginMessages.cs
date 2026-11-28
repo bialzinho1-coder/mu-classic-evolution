@@ -32,6 +32,20 @@ public enum GameOpcode : ushort
     KickFromGuildResponse = 1077,
     LeaveGuildRequest = 1078,
     LeaveGuildResponse = 1079,
+    EnterEventRequest = 1080,
+    EnterEventResponse = 1081,
+    ExitEventRequest = 1082,
+    ExitEventResponse = 1083,
+    AttackPlayerRequest = 1090,
+    AttackPlayerResponse = 1091,
+}
+
+/// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32, ver Documentation/RESET_AND_EVENTS.md). Castle Siege não está aqui — depende de infraestrutura ainda não implementada.</summary>
+public enum EventType : byte
+{
+    BloodCastle = 1,
+    DevilSquare = 2,
+    ChaosCastle = 3,
 }
 
 /// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>

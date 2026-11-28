@@ -1,0 +1,167 @@
+using Microsoft.EntityFrameworkCore;
+using MuClassicEvolution.Server.Network;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MuClassicEvolution.Server.Host;
+
+/// <summary>
+/// Implementação de <see cref="IEventService"/> (decisões #15/#17/#19/#32,
+/// Documentation/RESET_AND_EVENTS.md). Esqueleto simplificado: eventos são "instâncias"
+/// trocando o MapId do personagem, sem sala/grupo isolado de verdade — múltiplos jogadores no
+/// mesmo evento compartilham o mesmo chefe (via MonsterSpawnRegistry), o que é uma
+/// simplificação das instâncias reais do jogo original (pendência).
+/// </summary>
+public sealed class EventService(IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry sessions) : IEventService
+{
+    public async Task<(bool Success, string Message, int MapId)> EnterEventAsync(Guid characterId, EventType eventType, CancellationToken cancellationToken)
+    {
+        if (sessions.TryGet(characterId, out _))
+        {
+            return (false, "Você já está em um evento.", 0);
+        }
+
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null)
+        {
+            return (false, "Personagem não encontrado.", 0);
+        }
+
+        int targetMapId;
+        TimeSpan duration;
+        var arenaHp = 0;
+
+        switch (eventType)
+        {
+            case EventType.BloodCastle:
+                targetMapId = EventMapIds.BloodCastle;
+                duration = TimeSpan.FromMinutes(10); // decisão #17
+                break;
+
+            case EventType.DevilSquare:
+                var ticket = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == characterId && i.TemplateId == 6, cancellationToken);
+                if (ticket is null)
+                {
+                    return (false, "Requer um \"Convite do Diabo\" para entrar no Devil Square.", 0);
+                }
+
+                db.Items.Remove(ticket);
+                targetMapId = EventMapIds.DevilSquare;
+                duration = TimeSpan.FromMinutes(18); // decisão #17 (15-20 min)
+                break;
+
+            case EventType.ChaosCastle:
+                targetMapId = EventMapIds.ChaosCastle;
+                duration = TimeSpan.FromMinutes(15); // rede de segurança — battle royale não tem prazo fixo no design original
+                arenaHp = CombatFormulas.CharacterMaxHp(character.Level, character.Vitality);
+                break;
+
+            default:
+                return (false, "Evento desconhecido.", 0);
+        }
+
+        var session = new EventSession
+        {
+            EventType = eventType,
+            Deadline = DateTimeOffset.UtcNow + duration,
+            PreviousMapId = character.MapId,
+            PreviousX = character.PositionX,
+            PreviousY = character.PositionY,
+            ArenaHp = arenaHp,
+        };
+        sessions.Set(characterId, session);
+
+        character.MapId = targetMapId;
+        character.PositionX = 100;
+        character.PositionY = 100;
+        await db.SaveChangesAsync(cancellationToken);
+
+        return (true, $"Entrou no evento {eventType}.", targetMapId);
+    }
+
+    public async Task<(bool Success, string Message)> ExitEventAsync(Guid characterId, CancellationToken cancellationToken)
+    {
+        if (!sessions.TryGet(characterId, out var session))
+        {
+            return (false, "Você não está em nenhum evento.");
+        }
+
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is not null)
+        {
+            character.MapId = session.PreviousMapId;
+            character.PositionX = session.PreviousX;
+            character.PositionY = session.PreviousY;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        sessions.Remove(characterId);
+        return (true, "Saiu do evento.");
+    }
+
+    public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> AttackPlayerAsync(
+        Guid attackerCharacterId, string targetCharacterName, CancellationToken cancellationToken)
+    {
+        if (!sessions.TryGet(attackerCharacterId, out var attackerSession) || attackerSession.EventType != EventType.ChaosCastle)
+        {
+            return (false, "Você precisa estar no Chaos Castle para atacar outro jogador.", 0, false);
+        }
+
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var attacker = await db.Characters.FirstOrDefaultAsync(c => c.Id == attackerCharacterId, cancellationToken);
+        var target = await db.Characters.FirstOrDefaultAsync(c => c.Name == targetCharacterName, cancellationToken);
+        if (attacker is null || target is null)
+        {
+            return (false, "Personagem não encontrado.", 0, false);
+        }
+
+        if (!sessions.TryGet(target.Id, out var targetSession) || targetSession.EventType != EventType.ChaosCastle)
+        {
+            return (false, "Esse jogador não está no Chaos Castle.", 0, false);
+        }
+
+        if (target.Id == attacker.Id)
+        {
+            return (false, "Você não pode atacar a si mesmo.", 0, false);
+        }
+
+        var equippedWeapon = await db.Items.FirstOrDefaultAsync(
+            i => i.CharacterId == attackerCharacterId && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
+        var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
+        if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
+        {
+            weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel);
+        }
+
+        var equippedArmorDefense = await db.Items
+            .Where(i => i.CharacterId == target.Id && i.EquippedSlot != null && i.EquippedSlot != EquipmentSlot.WeaponRight && i.EquippedSlot != EquipmentSlot.WeaponLeft)
+            .ToListAsync(cancellationToken);
+        var armorDefenseTotal = equippedArmorDefense
+            .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
+            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+
+        var attack = CombatFormulas.PhysicalAttack(attacker.Strength, weaponDamage);
+        var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseTotal);
+        var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, new Random());
+
+        targetSession.ArenaHp -= damage;
+        var eliminated = targetSession.ArenaHp <= 0;
+
+        if (eliminated)
+        {
+            target.MapId = targetSession.PreviousMapId;
+            target.PositionX = targetSession.PreviousX;
+            target.PositionY = targetSession.PreviousY;
+            await db.SaveChangesAsync(cancellationToken);
+            sessions.Remove(target.Id);
+
+            return (true, $"{targetCharacterName} foi eliminado! Dano: {damage}.", damage, true);
+        }
+
+        sessions.Set(target.Id, targetSession);
+        return (true, $"Acertou {targetCharacterName} por {damage} de dano (HP restante: {Math.Max(0, targetSession.ArenaHp)}).", damage, false);
+    }
+}

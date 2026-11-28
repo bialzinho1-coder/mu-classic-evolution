@@ -13,6 +13,12 @@ public static class CombatFormulas
     /// <summary>HP de um monstro do nível informado (WORLD_CONTENT.md).</summary>
     public static int MonsterHp(int level) => 50 + level * 15;
 
+    /// <summary>HP máximo de um personagem (CHARACTER_SYSTEMS.md, decisão #23).</summary>
+    public static int CharacterMaxHp(int level, int vitality) => 100 + vitality * 3 + level * 2;
+
+    /// <summary>Defesa física de um personagem — AGI + defesa dos itens equipados (COMBAT_AND_ITEMS.md).</summary>
+    public static int CharacterPhysicalDefense(int agility, int equippedArmorDefense) => agility + equippedArmorDefense;
+
     /// <summary>
     /// Defesa de um monstro — não coberta explicitamente por WORLD_CONTENT.md; proposta
     /// complementar simples para permitir o cálculo de dano (COMBAT_AND_ITEMS.md).

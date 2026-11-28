@@ -46,6 +46,11 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory)
             return (false, "Item com template desconhecido.");
         }
 
+        if (template.Slot == EquipmentSlot.Consumable)
+        {
+            return (false, "Esse item é consumível — não pode ser equipado.");
+        }
+
         if (character.Level < template.LevelRequirement)
         {
             return (false, $"Requer nível {template.LevelRequirement} para equipar.");

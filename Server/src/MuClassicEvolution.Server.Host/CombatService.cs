@@ -9,7 +9,7 @@ namespace MuClassicEvolution.Server.Host;
 /// (CombatFormulas, decisões #23/#24/#25). Servidor é autoritativo: todo o cálculo de dano,
 /// XP e level-up acontece aqui, nunca no cliente (ver Documentation/ARCHITECTURE.md).
 /// </summary>
-public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry) : ICombatService
+public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -108,8 +108,16 @@ public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactor
             spawnRegistry.SetCurrentHp(character.MapId, spawnId, currentHp);
         }
 
+        var eventExitNote = "";
+        if (killed && (character.MapId == EventMapIds.BloodCastle || character.MapId == EventMapIds.DevilSquare))
+        {
+            // Chefe de evento derrotado — sai automaticamente de volta para o mapa anterior.
+            var (exitOk, exitMessage) = await eventService.ExitEventAsync(characterId, cancellationToken);
+            eventExitNote = exitOk ? " Você voltou ao mapa anterior." : $" ({exitMessage})";
+        }
+
         var message = killed
-            ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
+            ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "") + eventExitNote
             : $"Acertou {template.Name} por {damage} de dano.";
 
         return new AttackResult(

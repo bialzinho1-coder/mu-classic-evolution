@@ -39,6 +39,12 @@ public partial class World : Control
     private Button _inviteButton = null!;
     private Button _kickButton = null!;
     private Button _leaveGuildButton = null!;
+    private Button _enterBloodCastleButton = null!;
+    private Button _enterDevilSquareButton = null!;
+    private Button _enterChaosCastleButton = null!;
+    private Button _exitEventButton = null!;
+    private LineEdit _pvpTargetField = null!;
+    private Button _attackPlayerButton = null!;
 
     // Espelha Server/src/.../Persistence/Item.cs — guarda só o necessário para as ações da UI.
     private List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> _inventoryItems = new();
@@ -72,6 +78,19 @@ public partial class World : Control
         _inviteButton.Pressed += () => _ = RunGuildActionAsync(() => GameSession.Connection!.SendInviteToGuildAsync(_guildTargetField.Text));
         _kickButton.Pressed += () => _ = RunGuildActionAsync(() => GameSession.Connection!.SendKickFromGuildAsync(_guildTargetField.Text));
         _leaveGuildButton.Pressed += () => _ = RunGuildActionAsync(() => GameSession.Connection!.SendLeaveGuildAsync());
+
+        _enterBloodCastleButton = GetNode<Button>("%EnterBloodCastleButton");
+        _enterDevilSquareButton = GetNode<Button>("%EnterDevilSquareButton");
+        _enterChaosCastleButton = GetNode<Button>("%EnterChaosCastleButton");
+        _exitEventButton = GetNode<Button>("%ExitEventButton");
+        _pvpTargetField = GetNode<LineEdit>("%PvpTargetField");
+        _attackPlayerButton = GetNode<Button>("%AttackPlayerButton");
+
+        _enterBloodCastleButton.Pressed += () => _ = EnterEventAsync(1);
+        _enterDevilSquareButton.Pressed += () => _ = EnterEventAsync(2);
+        _enterChaosCastleButton.Pressed += () => _ = EnterEventAsync(3);
+        _exitEventButton.Pressed += () => _ = ExitEventAsync();
+        _attackPlayerButton.Pressed += () => _ = AttackPlayerAsync();
 
         _mapLabel.Text = $"{GameSession.MapName} (mapa #{GameSession.MapId}) — {GameSession.ActiveCharacterName}";
         UpdateAvatarPosition();
@@ -238,5 +257,39 @@ public partial class World : Control
         var memberLines = string.Join(", ", members.ConvertAll(m => $"{m.Name}{(m.IsMaster ? " [Master]" : "")} (nv.{m.Level})"));
         _statusLabel.Text = $"Guilda {guildName}: {memberLines}";
         _statusLabel.Modulate = Colors.LightGreen;
+    }
+
+    private async Task EnterEventAsync(byte eventType)
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var (success, message, mapId) = await GameSession.Connection.SendEnterEventAsync(eventType);
+        _statusLabel.Text = message;
+        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
+        if (success)
+        {
+            GameSession.MapId = mapId;
+        }
+    }
+
+    private async Task ExitEventAsync()
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var (success, message) = await GameSession.Connection.SendExitEventAsync();
+        _statusLabel.Text = message;
+        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
+    }
+
+    private async Task AttackPlayerAsync()
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var (success, message, _, _) = await GameSession.Connection.SendAttackPlayerAsync(_pvpTargetField.Text);
+        _statusLabel.Text = message;
+        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
     }
 }
