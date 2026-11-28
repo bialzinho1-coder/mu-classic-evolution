@@ -54,10 +54,11 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Habilidades de cada classe (ainda não detalhadas — Etapa 8, Combate).
 - [ ] Resolver pendências: evoluções do Alchemist, 2ª evolução do Grow Lancer, Ability Gauge (ver `DECISIONS.md`).
 
-## Etapa 7 — Mundo e Conteúdo
+## Etapa 7 — Mundo e Conteúdo *(concluída)*
 
-- [ ] Mapas e cenários.
-- [ ] Monstros, drops e economia básica.
+- [x] Mapas e cenários: 12 mapas clássicos, nível 1-400 (ver `WORLD_CONTENT.md`, decisão #24).
+- [x] Monstros (5 tiers) e economia básica (Zen, drop) definidos.
+- [ ] Conexões/portais entre mapas, bosses de mapa — pendentes.
 
 ## Etapa 8 — Combate e Sistemas Avançados
 

@@ -17,6 +17,8 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 | [`PROTOCOL_DRAFT.md`](PROTOCOL_DRAFT.md) | Histórico — rascunho aprovado e promovido para `PROTOCOL.md`. |
 | [`CHARACTER_SYSTEMS.md`](CHARACTER_SYSTEMS.md) | ✅ Curva de XP, atributos e requisitos de evolução das 15 classes, aprovados. |
 | [`CHARACTER_SYSTEMS_DRAFT.md`](CHARACTER_SYSTEMS_DRAFT.md) | Histórico — rascunho aprovado e promovido para `CHARACTER_SYSTEMS.md`. |
+| [`WORLD_CONTENT.md`](WORLD_CONTENT.md) | ✅ Mapas, monstros e economia básica (Etapa 7), aprovados. |
+| [`WORLD_CONTENT_DRAFT.md`](WORLD_CONTENT_DRAFT.md) | Histórico — rascunho aprovado e promovido para `WORLD_CONTENT.md`. |
 
 Pesquisas técnicas que embasam essas decisões (ex.: estudo de outros emuladores de MU) ficam em [`../Research/TECHNICAL_RESEARCH.md`](../Research/TECHNICAL_RESEARCH.md), não aqui — esta pasta é para decisões e planejamento já consolidados ou em aberto, não para anotações brutas de pesquisa.
 

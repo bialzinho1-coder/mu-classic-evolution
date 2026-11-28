@@ -31,6 +31,7 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 | 21 | **Especificação do protocolo de rede aprovada** (Etapa 3): TCP; handshake ECDH (X25519) + assinatura do servidor (Ed25519) com chave pública fixada no cliente; sessão derivada via HKDF; pacotes cifrados com AEAD e nonce implícito por sequência; sem copiar formato do OpenMU/Mu-Linux. Detalhes em [`PROTOCOL.md`](PROTOCOL.md). | ✅ Aprovado |
 | 22 | **Biblioteca criptográfica definida**: `BouncyCastle.Cryptography` para o handshake (X25519/Ed25519, sem suporte nativo no .NET); `AesGcm` nativo do .NET para a AEAD de tráfego contínuo (troca XChaCha20-Poly1305 por AES-256-GCM, que é nativo). | ✅ Aprovado |
 | 23 | **Sistemas de personagem aprovados** (Etapa 6): curva de XP 1-400 (`500×L²+1000×L`), atributo Comando só para Dark Lord, atributos base/pontos por nível das 15 classes, fórmulas de HP/MP, requisitos de nível de evolução. Design próprio, não dados históricos verificados. Detalhes em [`CHARACTER_SYSTEMS.md`](CHARACTER_SYSTEMS.md). | ✅ Aprovado |
+| 24 | **Mundo e conteúdo aprovados** (Etapa 7): 12 mapas clássicos (Lorencia a Swamp of Calmness, nível 1-400), monstros em 5 tiers, fórmulas de HP/XP de monstro, economia básica (Zen, drop). Nomes clássicos do MU, mesmo padrão das classes (decisão #13) — sem assets do Mu-Linux. Detalhes em [`WORLD_CONTENT.md`](WORLD_CONTENT.md). | ✅ Aprovado |
 
 ## Decisões Propostas (ainda não confirmadas)
 
@@ -45,6 +46,7 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 - ⬜ Ability Gauge (AG/Shield) — decidir se entra no sistema e como funciona (decisão #23).
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist — ainda sem fonte pública.
+- ⬜ Conexões/portais entre mapas, bosses de mapa, sistema de raridade de itens e itens de NPC (decisão #24, ficam para a Etapa 8).
 - ⬜ Lista nominal das **16 classes** e suas árvores de evolução clássica (quais evoluções, em que níveis).
 - ⬜ Estrutura de curva de experiência para a progressão 1–400.
 - ⬜ Modelo de autenticação de contas (login/senha, hashing, sessões).
@@ -81,3 +83,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-27 | Decisão #21 aprovada: especificação do protocolo de rede (Etapa 3), detalhada em `PROTOCOL.md`. Etapa 1 totalmente concluída (ambos os bloqueios — banco de dados e protocolo — resolvidos). |
 | 2026-11-27 | Etapa 4 (Fundação do Servidor) concluída: solução .NET em `/Server`, testada rodando. Etapa 5 (Fundação do Cliente) concluída: projeto Godot em `/Client`, telas de Login/Seleção de Personagem, e handshake do protocolo testado de ponta a ponta com sucesso contra o servidor real. |
 | 2026-11-27 | Decisão #23 aprovada: sistemas de personagem (Etapa 6) — curva de XP, atributo Comando, atributos/pontos por classe, fórmulas de HP/MP, requisitos de evolução. Detalhes em `CHARACTER_SYSTEMS.md`. |
+| 2026-11-27 | Decisão #24 aprovada: mundo e conteúdo (Etapa 7) — 12 mapas clássicos, monstros em 5 tiers, economia básica. Detalhes em `WORLD_CONTENT.md`. |
