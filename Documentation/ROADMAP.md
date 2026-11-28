@@ -45,13 +45,14 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Opcode de login/autenticação real (ainda não definido — ver `PROTOCOL.md`); por ora "Conectar" só valida o transporte seguro.
 - [ ] Pinning de produção da chave pública do servidor (hoje é passada manualmente; persistência de identidade do servidor ainda é pendência).
 
-## Etapa 6 — Sistemas de Personagem
+## Etapa 6 — Sistemas de Personagem *(concluída)*
 
 - [x] Roster de classes definido: 15 classes com nomes/evoluções oficiais do MU Online (ver `CLASSES.md` e decisão #13).
-- [ ] Detalhar atributo principal, habilidades e requisitos de nível de evolução de cada uma das 15 classes.
-- [ ] Resolver pendências: evoluções do Alchemist e 2ª evolução do Grow Lancer (ver `DECISIONS.md`).
-- [ ] Curva de progressão de nível 1 a 400.
-- [ ] Atributos, status e fórmulas base (sem Master Level).
+- [x] Curva de progressão de nível 1 a 400 (`CHARACTER_SYSTEMS.md`, decisão #23).
+- [x] Atributos base, pontos/nível e fórmulas de HP/MP das 15 classes (decisão #23).
+- [x] Requisitos de nível de evolução por classe (decisão #23).
+- [ ] Habilidades de cada classe (ainda não detalhadas — Etapa 8, Combate).
+- [ ] Resolver pendências: evoluções do Alchemist, 2ª evolução do Grow Lancer, Ability Gauge (ver `DECISIONS.md`).
 
 ## Etapa 7 — Mundo e Conteúdo
 
