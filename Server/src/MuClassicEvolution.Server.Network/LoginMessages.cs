@@ -16,6 +16,12 @@ public enum GameOpcode : ushort
     MoveResponse = 1031,
     AttackMonsterRequest = 1040,
     AttackMonsterResponse = 1041,
+    GetInventoryRequest = 1050,
+    GetInventoryResponse = 1051,
+    EquipItemRequest = 1060,
+    EquipItemResponse = 1061,
+    UnequipItemRequest = 1062,
+    UnequipItemResponse = 1063,
 }
 
 /// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>

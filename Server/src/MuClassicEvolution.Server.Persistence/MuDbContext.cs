@@ -12,6 +12,8 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
 
     public DbSet<Character> Characters => Set<Character>();
 
+    public DbSet<Item> Items => Set<Item>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Account>(entity =>
@@ -26,6 +28,14 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
             entity.HasOne(character => character.Account)
                 .WithMany(account => account.Characters)
                 .HasForeignKey(character => character.AccountId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Item>(entity =>
+        {
+            entity.HasOne(item => item.Character)
+                .WithMany()
+                .HasForeignKey(item => item.CharacterId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

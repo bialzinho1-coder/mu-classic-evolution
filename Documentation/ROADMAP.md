@@ -76,6 +76,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Criação de personagem implementada e testada de ponta a ponta** (decisão #27): sessão autenticada por conexão, validação de nome, limite de 5 personagens por conta, atributos iniciais por classe.
 - [x] **Entrar no mundo e movimentação implementados e testados de ponta a ponta** (decisão #28): posição/mapa persistidos, movimento validado por distância, avatar placeholder no cliente (sem assets gráficos — decisão #9).
 - [x] **Monstros e combate implementados e testados de ponta a ponta** (decisão #29): CombatFormulas, catálogo de monstros (só Lorencia por ora), dano/crítico/excelente, XP/Zen, level-up automático.
+- [x] **Itens e inventário implementados e testados de ponta a ponta** (decisão #30): entidade Item, 5 templates iniciais, equipar/desequipar, drop de item no combate (3% + ~1% Excelente), arma equipada afeta o dano.
 - [ ] **Balanceamento real ainda não é possível.** Os números em `CHARACTER_SYSTEMS.md`, `WORLD_CONTENT.md` e `COMBAT_AND_ITEMS.md` continuam sendo propostas de design — falta implementar criação de personagem, movimentação, spawn de monstros, execução de combate, drops, guildas, eventos.
 - [ ] Testes de integração/jogabilidade (dependem da implementação de gameplay acima).
 

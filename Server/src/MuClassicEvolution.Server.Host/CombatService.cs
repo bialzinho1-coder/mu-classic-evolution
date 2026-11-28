@@ -41,7 +41,16 @@ public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactor
             currentHp = maxHp; // "respawn" simplificado — ver pendência em MonsterSpawnRegistry
         }
 
-        var attack = CombatFormulas.PhysicalAttack(character.Strength);
+        var equippedWeapon = await db.Items.FirstOrDefaultAsync(
+            i => i.CharacterId == characterId && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
+
+        var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
+        if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
+        {
+            weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel);
+        }
+
+        var attack = CombatFormulas.PhysicalAttack(character.Strength, weaponDamage);
         var defense = CombatFormulas.MonsterDefense(template.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);
 
@@ -51,6 +60,8 @@ public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactor
         long xpGained = 0;
         long zenGained = 0;
         var leveledUp = false;
+        string? droppedItemName = null;
+        var droppedItemIsExcellent = false;
 
         if (killed)
         {
@@ -67,6 +78,27 @@ public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactor
                 leveledUp = true;
             }
 
+            // Taxa de drop de item "normal" (3%) e, dentro dela, chance de nascer Excelente (~1%) — decisão #25.
+            if (_random.NextDouble() < 0.03)
+            {
+                var templateIds = ItemCatalog.Templates.Keys.ToArray();
+                var chosenTemplateId = templateIds[_random.Next(templateIds.Length)];
+                droppedItemIsExcellent = _random.NextDouble() < 0.01;
+
+                db.Items.Add(new Item
+                {
+                    Id = Guid.NewGuid(),
+                    CharacterId = characterId,
+                    TemplateId = chosenTemplateId,
+                    UpgradeLevel = 0,
+                    IsExcellent = droppedItemIsExcellent,
+                    EquippedSlot = null,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                });
+
+                droppedItemName = ItemCatalog.Templates[chosenTemplateId].Name;
+            }
+
             await db.SaveChangesAsync(cancellationToken);
 
             spawnRegistry.SetCurrentHp(character.MapId, spawnId, maxHp); // respawn instantâneo
@@ -77,11 +109,12 @@ public sealed class CombatService(IDbContextFactory<MuDbContext> dbContextFactor
         }
 
         var message = killed
-            ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen."
+            ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
             : $"Acertou {template.Name} por {damage} de dano.";
 
         return new AttackResult(
             true, message, damage, wasCritical, wasExcellent, killed,
-            Math.Max(0, currentHp), maxHp, xpGained, zenGained, leveledUp, character.Level);
+            Math.Max(0, currentHp), maxHp, xpGained, zenGained, leveledUp, character.Level,
+            droppedItemName, droppedItemIsExcellent);
     }
 }

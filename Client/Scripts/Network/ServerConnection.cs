@@ -277,7 +277,8 @@ public sealed class ServerConnection : IDisposable
 
     /// <summary>Envia um AttackMonsterRequest (opcode 1040) e lê o AttackMonsterResponse (1041).</summary>
     public async Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
-        bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel)> SendAttackMonsterAsync(
+        bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
+        string? DroppedItemName, bool DroppedItemIsExcellent)> SendAttackMonsterAsync(
         int spawnId, CancellationToken cancellationToken = default)
     {
         using var requestStream = new MemoryStream();
@@ -302,8 +303,58 @@ public sealed class ServerConnection : IDisposable
         var zenGained = reader.ReadInt64();
         var leveledUp = reader.ReadBoolean();
         var newLevel = reader.ReadInt32();
+        var hasDrop = reader.ReadBoolean();
+        string? droppedItemName = null;
+        var droppedItemIsExcellent = false;
+        if (hasDrop)
+        {
+            droppedItemName = reader.ReadString();
+            droppedItemIsExcellent = reader.ReadBoolean();
+        }
 
-        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel);
+        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent);
+    }
+
+    /// <summary>Envia um GetInventoryRequest (opcode 1050) e lê o GetInventoryResponse (1051).</summary>
+    public async Task<(bool Success, string Message, List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> Items)> SendGetInventoryAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1050, Array.Empty<byte>(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var count = reader.ReadInt32();
+        var items = new List<(Guid, int, string, int, bool, int)>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var itemId = new Guid(reader.ReadBytes(16));
+            var templateId = reader.ReadInt32();
+            var templateName = reader.ReadString();
+            var upgradeLevel = reader.ReadInt32();
+            var isExcellent = reader.ReadBoolean();
+            var equippedSlot = reader.ReadInt32();
+            items.Add((itemId, templateId, templateName, upgradeLevel, isExcellent, equippedSlot));
+        }
+
+        return (success, message, items);
+    }
+
+    /// <summary>Envia um EquipItemRequest (1060) ou UnequipItemRequest (1062) e lê a resposta correspondente.</summary>
+    public async Task<(bool Success, string Message)> SendEquipItemAsync(Guid itemId, bool equip, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(itemId.ToByteArray());
+        }
+
+        var (_, plaintext) = await SendRequestAsync(equip ? (ushort)1060 : (ushort)1062, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
     }
 
     public void Dispose()

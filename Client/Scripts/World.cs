@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace MUClassicEvolution.Client;
@@ -25,6 +27,13 @@ public partial class World : Control
     private Control _playerAvatar = null!;
     private Button _exitButton = null!;
     private VBoxContainer _monsterButtonsContainer = null!;
+    private Button _inventoryButton = null!;
+    private ItemList _inventoryList = null!;
+    private Button _equipButton = null!;
+    private Button _unequipButton = null!;
+
+    // Espelha Server/src/.../Persistence/Item.cs — guarda só o necessário para as ações da UI.
+    private List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> _inventoryItems = new();
 
     public override void _Ready()
     {
@@ -33,6 +42,14 @@ public partial class World : Control
         _playerAvatar = GetNode<Control>("%PlayerAvatar");
         _exitButton = GetNode<Button>("%ExitButton");
         _monsterButtonsContainer = GetNode<VBoxContainer>("%MonsterButtonsContainer");
+        _inventoryButton = GetNode<Button>("%InventoryButton");
+        _inventoryList = GetNode<ItemList>("%InventoryList");
+        _equipButton = GetNode<Button>("%EquipButton");
+        _unequipButton = GetNode<Button>("%UnequipButton");
+
+        _inventoryButton.Pressed += () => _ = RefreshInventoryAsync();
+        _equipButton.Pressed += () => _ = EquipSelectedAsync(equip: true);
+        _unequipButton.Pressed += () => _ = EquipSelectedAsync(equip: false);
 
         _mapLabel.Text = $"{GameSession.MapName} (mapa #{GameSession.MapId}) — {GameSession.ActiveCharacterName}";
         UpdateAvatarPosition();
@@ -69,6 +86,54 @@ public partial class World : Control
             ? $"{monsterName} derrotado!{tags} +{result.XpGained} XP, +{result.ZenGained} Zen." + (result.LeveledUp ? $" Subiu para o nível {result.NewLevel}!" : "")
             : $"{result.DamageDealt} de dano em {monsterName}{tags} ({result.MonsterRemainingHp}/{result.MonsterMaxHp} HP).";
         _statusLabel.Modulate = Colors.LightGreen;
+    }
+
+    private async System.Threading.Tasks.Task RefreshInventoryAsync()
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var (success, message, items) = await GameSession.Connection.SendGetInventoryAsync();
+        if (!success)
+        {
+            _statusLabel.Text = message;
+            _statusLabel.Modulate = Colors.Orange;
+            return;
+        }
+
+        _inventoryItems = items;
+        _inventoryList.Clear();
+        foreach (var item in _inventoryItems)
+        {
+            var equippedTag = item.EquippedSlot != 0 ? " [Equipado]" : "";
+            var excellentTag = item.IsExcellent ? " (Excelente)" : "";
+            _inventoryList.AddItem($"{item.TemplateName} +{item.UpgradeLevel}{excellentTag}{equippedTag}");
+        }
+    }
+
+    private async System.Threading.Tasks.Task EquipSelectedAsync(bool equip)
+    {
+        if (GameSession.Connection is null)
+            return;
+
+        var selected = _inventoryList.GetSelectedItems();
+        if (selected.Length == 0)
+        {
+            _statusLabel.Text = "Selecione um item no inventário primeiro.";
+            _statusLabel.Modulate = Colors.Orange;
+            return;
+        }
+
+        var itemId = _inventoryItems[selected[0]].ItemId;
+        var (success, message) = await GameSession.Connection.SendEquipItemAsync(itemId, equip);
+
+        _statusLabel.Text = message;
+        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
+
+        if (success)
+        {
+            await RefreshInventoryAsync();
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)

@@ -15,6 +15,7 @@ builder.Services.AddSingleton<ICharacterService, CharacterService>();
 builder.Services.AddSingleton<IWorldService, WorldService>();
 builder.Services.AddSingleton<MonsterSpawnRegistry>();
 builder.Services.AddSingleton<ICombatService, CombatService>();
+builder.Services.AddSingleton<IItemService, ItemService>();
 builder.Services.AddHostedService<GameTcpListener>();
 
 var environment = builder.Environment;

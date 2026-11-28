@@ -112,6 +112,37 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.ToTable("Characters");
                 });
 
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Item", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("EquippedSlot")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsExcellent")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UpgradeLevel")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId");
+
+                    b.ToTable("Items");
+                });
+
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Character", b =>
                 {
                     b.HasOne("MuClassicEvolution.Server.Persistence.Account", "Account")
@@ -121,6 +152,17 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Item", b =>
+                {
+                    b.HasOne("MuClassicEvolution.Server.Persistence.Character", "Character")
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
                 });
 
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Account", b =>

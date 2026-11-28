@@ -33,7 +33,7 @@ public static class CombatFormulas
     /// <summary>Ataque físico — placeholder de dano de arma, já que não há itens/equipamentos ainda (COMBAT_AND_ITEMS.md).</summary>
     public const int PlaceholderWeaponDamage = 10;
 
-    public static int PhysicalAttack(int strength) => strength * 2 + PlaceholderWeaponDamage;
+    public static int PhysicalAttack(int strength, int weaponDamage = PlaceholderWeaponDamage) => strength * 2 + weaponDamage;
 
     public static double CriticalChance(int agility) => Math.Min(0.30, agility / 500.0);
 

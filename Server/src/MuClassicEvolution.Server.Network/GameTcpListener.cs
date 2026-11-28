@@ -21,7 +21,8 @@ public sealed class GameTcpListener(
     ILoginService loginService,
     ICharacterService characterService,
     IWorldService worldService,
-    ICombatService combatService) : BackgroundService
+    ICombatService combatService,
+    IItemService itemService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -160,7 +161,63 @@ public sealed class GameTcpListener(
             {
                 await HandleAttackMonsterRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.GetInventoryRequest)
+            {
+                await HandleGetInventoryRequestAsync(stream, channel, endpoint, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.EquipItemRequest)
+            {
+                await HandleEquipItemRequestAsync(stream, channel, plaintext, endpoint, session, equip: true, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.UnequipItemRequest)
+            {
+                await HandleEquipItemRequestAsync(stream, channel, plaintext, endpoint, session, equip: false, cancellationToken);
+            }
         }
+    }
+
+    private async Task HandleGetInventoryRequestAsync(
+        NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        bool success;
+        string message;
+        IReadOnlyList<InventoryItemInfo> items;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message, items) = (false, "Nenhum personagem ativo — entre no mundo antes de ver o inventário.", Array.Empty<InventoryItemInfo>());
+        }
+        else
+        {
+            (success, message, items) = await itemService.GetInventoryAsync(session.ActiveCharacterId.Value, cancellationToken);
+        }
+
+        var responsePayload = GetInventoryResponseMessage.Write(success, message, items);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.GetInventoryResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleEquipItemRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, bool equip, CancellationToken cancellationToken)
+    {
+        var itemId = ItemIdRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+
+        if (session.ActiveCharacterId is null)
+        {
+            (success, message) = (false, "Nenhum personagem ativo.");
+        }
+        else
+        {
+            (success, message) = equip
+                ? await itemService.EquipItemAsync(session.ActiveCharacterId.Value, itemId, cancellationToken)
+                : await itemService.UnequipItemAsync(session.ActiveCharacterId.Value, itemId, cancellationToken);
+        }
+
+        var responseOpcode = equip ? GameOpcode.EquipItemResponse : GameOpcode.UnequipItemResponse;
+        var responsePayload = ItemActionResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)responseOpcode, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleAttackMonsterRequestAsync(
