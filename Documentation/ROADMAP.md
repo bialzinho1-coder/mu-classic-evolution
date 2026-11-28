@@ -36,10 +36,14 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] ⚠️ Repositório Git do projeto ainda não foi inicializado (ver nota no relatório da sessão) — nada foi commitado ainda.
 - [ ] ⚠️ Vulnerabilidades NU1902/NU1903 em pacotes transitivos (`System.Security.Cryptography.Pkcs`/`.Xml`, puxados pelo EF Core Design) não têm correção disponível para net10.0 ainda — risco baixo (ferramenta só de build-time), mas documentado para revisão futura.
 
-## Etapa 5 — Fundação do Cliente
+## Etapa 5 — Fundação do Cliente *(concluída)*
 
-- [ ] Esqueleto do projeto Godot do cliente.
-- [ ] Tela de login e seleção de personagem, conectando ao servidor da Etapa 4.
+- [x] Esqueleto do projeto Godot (Mono/C#) do cliente em `/Client`.
+- [x] Tela de login (`Scenes/Login.tscn`) e seleção de personagem (`Scenes/CharacterSelect.tscn`), com navegação entre as duas.
+- [x] Camada de rede do cliente (`ClientSecureChannel`, `ServerConnection`) implementando o lado cliente do handshake do `PROTOCOL.md`.
+- [x] **Testado de ponta a ponta contra o servidor real:** handshake ECDH+Ed25519 completo e um pacote AES-256-GCM decifrado com sucesso pelo servidor (log: "opcode=9999, seq=0, 36 bytes decifrados").
+- [ ] Opcode de login/autenticação real (ainda não definido — ver `PROTOCOL.md`); por ora "Conectar" só valida o transporte seguro.
+- [ ] Pinning de produção da chave pública do servidor (hoje é passada manualmente; persistência de identidade do servidor ainda é pendência).
 
 ## Etapa 6 — Sistemas de Personagem
 

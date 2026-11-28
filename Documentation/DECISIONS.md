@@ -40,6 +40,7 @@ Nenhuma no momento.
 Itens que decorrem das decisões acima, mas ainda não têm definição própria. Ficam aqui para não serem esquecidos nem presumidos:
 
 - ⬜ Lista de opcodes do protocolo, reconexão de sessão e rate limiting (decisão #21).
+- ⬜ Persistência/pinning de produção da identidade do servidor (hoje gerada efemeramente a cada boot — ver `ServerIdentity.CreateEphemeralForDevelopment`).
 - ⬜ Lista nominal das **16 classes** e suas árvores de evolução clássica (quais evoluções, em que níveis).
 - ⬜ Estrutura de curva de experiência para a progressão 1–400.
 - ⬜ Modelo de autenticação de contas (login/senha, hashing, sessões).
@@ -74,3 +75,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-27 | Decisão #19 aprovada: pontuação de guilda e inscrição de alianças para o Castle Siege. Todas as pendências do Castle Siege resolvidas, exceto nomes dos itens de entrada dos eventos (geral, não específico do siege). |
 | 2026-11-27 | Decisão #20 aprovada: PostgreSQL confirmado como banco de dados definitivo (sai do status "proposto"; corrige também a colisão de numeração #9 identificada em auditoria anterior). |
 | 2026-11-27 | Decisão #21 aprovada: especificação do protocolo de rede (Etapa 3), detalhada em `PROTOCOL.md`. Etapa 1 totalmente concluída (ambos os bloqueios — banco de dados e protocolo — resolvidos). |
+| 2026-11-27 | Etapa 4 (Fundação do Servidor) concluída: solução .NET em `/Server`, testada rodando. Etapa 5 (Fundação do Cliente) concluída: projeto Godot em `/Client`, telas de Login/Seleção de Personagem, e handshake do protocolo testado de ponta a ponta com sucesso contra o servidor real. |
