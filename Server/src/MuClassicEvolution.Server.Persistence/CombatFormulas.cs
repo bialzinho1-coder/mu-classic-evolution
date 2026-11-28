@@ -123,4 +123,10 @@ public static class CombatFormulas
 
     public const int AbilityGaugeGainOnAttackDealt = 2;
     public const int AbilityGaugeGainOnAttackTaken = 1;
+
+    /// <summary>Aplica um bônus percentual (Buffs de dano/defesa, decisão #47) — ex.: +30% = fator 0,30.</summary>
+    public static int ApplyPercentBonus(int baseValue, double percent) => (int)(baseValue * (1 + percent));
+
+    /// <summary>Reduz um valor por um percentual (ex.: cooldown reduzido pela Fúria de Combate, decisão #47), sem passar de 0.</summary>
+    public static int ReduceByPercent(int baseValue, double percent) => (int)(baseValue * Math.Max(0, 1 - percent));
 }

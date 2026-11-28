@@ -14,7 +14,7 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
-    AbilityGaugeRegistry abilityGauge) : ISkillService
+    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry) : ISkillService
 {
     private readonly Random _random = new();
 
@@ -37,7 +37,7 @@ public sealed class SkillService(
             return new SkillValidation(false, "Essa habilidade não é da sua classe.", 0, 0);
         }
 
-        if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature))
+        if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff))
         {
             return new SkillValidation(false, $"Habilidade do tipo {skill.Type} ainda não implementada em combate.", 0, 0);
         }
@@ -140,8 +140,15 @@ public sealed class SkillService(
             currentHp = maxHp;
         }
 
+        var skillAttack = validation.SkillAttack;
+        var damageBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamagePercent);
+        if (damageBuff > 0)
+        {
+            skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, damageBuff);
+        }
+
         var defense = CombatFormulas.MonsterDefense(monster.Level);
-        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(validation.SkillAttack, defense, character.Agility, _random);
+        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
 
         currentHp -= damage;
         var killed = currentHp <= 0;
@@ -273,7 +280,20 @@ public sealed class SkillService(
             .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
 
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseSum);
-        var (damage, _, _) = CombatFormulas.ComputeDamage(validation.SkillAttack, defense, attacker.Agility, _random);
+        var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
+        if (targetDefenseBuff > 0)
+        {
+            defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
+        }
+
+        var skillAttack = validation.SkillAttack;
+        var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamagePercent);
+        if (attackerDamageBuff > 0)
+        {
+            skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, attackerDamageBuff);
+        }
+
+        var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);
 
         abilityGauge.GainOnAttackTaken(target.Id, CombatFormulas.AbilityGaugeMax(target.Level));
 
@@ -313,6 +333,119 @@ public sealed class SkillService(
 
         eventSessions.Set(target.Id, targetSession);
         return (true, $"{skill.Name} acertou {targetCharacterName} por {cappedDamage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).", cappedDamage, false);
+    }
+
+    /// <summary>Decisão #47 — habilidade de tipo Buff: sem alvo, afeta o próprio e, quando de grupo, aliados.</summary>
+    public async Task<(bool Success, string Message)> UseBuffSkillAsync(Guid characterId, int skillId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null)
+        {
+            return (false, "Personagem não encontrado.");
+        }
+
+        if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill) || skill.Type != SkillType.Buff)
+        {
+            return (false, "Essa habilidade não é um Buff.");
+        }
+
+        if (!BuffEffectCatalog.Definitions.TryGetValue(skillId, out var effect))
+        {
+            return (false, "Esse Buff ainda não tem efeito configurado.");
+        }
+
+        var validation = await ValidateAndConsumeAsync(db, character, skillId, cancellationToken);
+        if (!validation.Success)
+        {
+            return (false, validation.ErrorMessage!);
+        }
+
+        // Escopo de grupo (decisão #47): limitado aos aliados no mesmo Castle Siege — o único
+        // contexto com conceito de "aliado" (Chaos Castle é todos-contra-todos, e fora de evento
+        // não há outros jogadores por perto no modelo atual). Pendência documentada.
+        var targetIds = new List<Guid> { characterId };
+        if (effect.IsGroupScope && eventSessions.TryGet(characterId, out var casterSession) && casterSession.EventType == EventType.CastleSiege)
+        {
+            var casterGuild = character.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == character.GuildId, cancellationToken);
+            if (casterGuild is not null)
+            {
+                var casterAllianceKey = casterGuild.AllianceId ?? casterGuild.Id;
+                foreach (var participantId in eventSessions.GetActiveCharacterIds(EventType.CastleSiege))
+                {
+                    if (participantId == characterId) continue;
+
+                    var participant = await db.Characters.FirstOrDefaultAsync(c => c.Id == participantId, cancellationToken);
+                    var participantGuild = participant?.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == participant!.GuildId, cancellationToken);
+                    var participantAllianceKey = participantGuild is null ? (Guid?)null : participantGuild.AllianceId ?? participantGuild.Id;
+                    if (participantAllianceKey == casterAllianceKey)
+                    {
+                        targetIds.Add(participantId);
+                    }
+                }
+            }
+        }
+
+        if (effect.IsInstantShieldRestore || effect.IsInstantHeal)
+        {
+            var affected = 0;
+            foreach (var targetId in targetIds)
+            {
+                if (!eventSessions.TryGet(targetId, out var targetSession) ||
+                    targetSession.EventType is not (EventType.ChaosCastle or EventType.CastleSiege))
+                {
+                    continue; // Shield Defense/HP de arena só existem dentro desses eventos (decisão #34).
+                }
+
+                var targetCharacter = targetId == characterId ? character : await db.Characters.FirstOrDefaultAsync(c => c.Id == targetId, cancellationToken);
+                if (targetCharacter is null) continue;
+
+                if (effect.IsInstantShieldRestore)
+                {
+                    var maxSd = await ComputeMaxShieldDefenseAsync(db, targetId, cancellationToken);
+                    targetSession.ArenaShieldDefense = Math.Min(maxSd, targetSession.ArenaShieldDefense + (int)(maxSd * effect.Magnitude));
+                }
+                else
+                {
+                    var maxHp = CombatFormulas.CharacterMaxHp(targetCharacter.Level, targetCharacter.Vitality);
+                    targetSession.ArenaHp = Math.Min(maxHp, targetSession.ArenaHp + (int)(maxHp * effect.Magnitude));
+                }
+
+                eventSessions.Set(targetId, targetSession);
+                affected++;
+            }
+
+            return affected == 0
+                ? (false, $"{skill.Name} só tem efeito dentro de um evento com HP/Shield Defense de arena (Chaos Castle ou Castle Siege).")
+                : (true, $"{skill.Name} aplicado em {affected} personagem(ns).");
+        }
+
+        // Efeitos com duração (decisão #47): aplica/renova no ActiveBuffRegistry, sem empilhar
+        // (reaplicar o mesmo skillId só renova a duração — ver ActiveBuffRegistry.Apply).
+        foreach (var targetId in targetIds)
+        {
+            activeBuffRegistry.Apply(targetId, skillId, effect.EffectType, effect.Magnitude, effect.DurationSeconds);
+        }
+
+        return (true, $"{skill.Name} ativado em {targetIds.Count} personagem(ns) por {effect.DurationSeconds}s.");
+    }
+
+    /// <summary>Mesmo cálculo de EventService/SiegeService — Shield Defense máximo a partir de Asas + Escudo equipados.</summary>
+    private static async Task<int> ComputeMaxShieldDefenseAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
+    {
+        var shieldItems = await db.Items
+            .Where(i => i.CharacterId == characterId && (i.EquippedSlot == EquipmentSlot.Wings || i.EquippedSlot == EquipmentSlot.WeaponLeft))
+            .ToListAsync(cancellationToken);
+
+        var wingDefense = shieldItems
+            .Where(i => i.EquippedSlot == EquipmentSlot.Wings && ItemCatalog.Templates.ContainsKey(i.TemplateId))
+            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+        var shieldDefense = shieldItems
+            .Where(i => i.EquippedSlot == EquipmentSlot.WeaponLeft && ItemCatalog.Templates.ContainsKey(i.TemplateId))
+            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+
+        return CombatFormulas.MaxShieldDefense(wingDefense, shieldDefense);
     }
 
     private static AttackResult Fail(string message) =>

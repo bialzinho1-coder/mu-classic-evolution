@@ -15,4 +15,7 @@ public interface ISkillService
     /// </summary>
     Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerAsync(
         Guid characterId, int skillId, string targetCharacterName, CancellationToken cancellationToken);
+
+    /// <summary>Decisão #47 — habilidade de tipo Buff (sem alvo: afeta o próprio e, quando de grupo, aliados).</summary>
+    Task<(bool Success, string Message)> UseBuffSkillAsync(Guid characterId, int skillId, CancellationToken cancellationToken);
 }

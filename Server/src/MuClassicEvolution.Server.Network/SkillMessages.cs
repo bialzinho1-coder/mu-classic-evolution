@@ -39,3 +39,22 @@ public static class UseSkillOnPlayerRequestMessage
         return (reader.ReadInt32(), reader.ReadString());
     }
 }
+
+/// <summary>Decisão #47 — pedido de uso de uma habilidade de tipo Buff (sem alvo).</summary>
+public static class UseBuffSkillRequestMessage
+{
+    public static byte[] Write(int skillId)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(skillId);
+        return stream.ToArray();
+    }
+
+    public static int Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return reader.ReadInt32();
+    }
+}

@@ -245,6 +245,10 @@ public sealed class GameTcpListener(
             {
                 await HandleUseSkillOnPlayerRequestAsync(stream, channel, plaintext, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.UseBuffSkillRequest)
+            {
+                await HandleUseBuffSkillRequestAsync(stream, channel, plaintext, session, cancellationToken);
+            }
         }
     }
 
@@ -534,6 +538,19 @@ public sealed class GameTcpListener(
 
         var responsePayload = AttackPlayerResponseMessage.Write(success, message, damageDealt, targetEliminated);
         await SendPacketAsync(stream, channel, (ushort)GameOpcode.UseSkillOnPlayerResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleUseBuffSkillRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var skillId = UseBuffSkillRequestMessage.Read(plaintext);
+
+        var (success, message) = session.ActiveCharacterId is null
+            ? (false, "Nenhum personagem ativo.")
+            : await skillService.UseBuffSkillAsync(session.ActiveCharacterId.Value, skillId, cancellationToken);
+
+        var responsePayload = SimpleResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.UseBuffSkillResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleEnterWorldRequestAsync(

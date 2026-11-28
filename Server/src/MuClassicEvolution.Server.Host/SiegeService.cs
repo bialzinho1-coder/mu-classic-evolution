@@ -12,7 +12,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class SiegeService(
     IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry eventSessions, SiegeRegistry siegeRegistry,
-    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge) : ISiegeService
+    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry) : ISiegeService
 {
     private const long RegistrationFee = 100_000;
     private const int GuildScoreForWin = 100;
@@ -162,7 +162,14 @@ public sealed class SiegeService(
             return (false, "Você não pode atacar alguém da sua própria aliança.", 0, false);
         }
 
-        if (!attackCooldown.TryConsumeAttack(attackerCharacterId, CombatFormulas.AttackCooldownMs(attacker.Agility)))
+        var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AttackCooldownReductionPercent);
+        var attackCooldownMs = CombatFormulas.AttackCooldownMs(attacker.Agility);
+        if (cooldownReductionBuff > 0)
+        {
+            attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
+        }
+
+        if (!attackCooldown.TryConsumeAttack(attackerCharacterId, attackCooldownMs))
         {
             return (false, "Aguarde o cooldown de ataque.", 0, false);
         }
@@ -184,7 +191,19 @@ public sealed class SiegeService(
             .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
 
         var attack = CombatFormulas.PhysicalAttack(attacker.Strength, weaponDamage);
+        var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.DamagePercent);
+        if (attackerDamageBuff > 0)
+        {
+            attack = CombatFormulas.ApplyPercentBonus(attack, attackerDamageBuff);
+        }
+
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseTotal);
+        var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
+        if (targetDefenseBuff > 0)
+        {
+            defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
+        }
+
         var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, random);
 
         abilityGauge.GainOnAttackDealt(attackerCharacterId, CombatFormulas.AbilityGaugeMax(attacker.Level));

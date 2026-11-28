@@ -132,11 +132,11 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 201 | Impacto Rúnico | Mágica | 1 | ENE 1 | 5% | — | 1,0× | 1s | 2m | — |
 | 202 | Explosão de Runas | Mágica | 60 | ENE 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 203 | Passo Arcano | Mágica (teleporte curto) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
-| 204 | Escudo Rúnico | Buff: **+50% do Shield Defense máximo atual, 15s** | 180 | ENE 180 | 15% | — | — | 20s | pessoal | — |
+| 204 | Escudo Rúnico | Buff: **recarga instantânea de 50% do Shield Defense máximo atual** (ver nota de implementação) | 180 | ENE 180 | 15% | — | — | 20s | pessoal | — |
 | 205 | Maça Imbuída | Mágica | 250 | ENE 250 | 18% | 30% | 1,1× | 15s | 2m | −40% |
 | 206 | Fúria das Runas | Mágica | 350 | ENE 350 | 30% | 60% | 1,15× | 45s | 2m | −50% |
 
-`Escudo Rúnico` soma um bônus temporário ao `ArenaShieldDefense` (não substitui o cálculo normal de Asas+Escudo) — reforça a identidade de "battle mage" do Rune Mage.
+`Escudo Rúnico` soma um bônus ao `ArenaShieldDefense` (não substitui o cálculo normal de Asas+Escudo) — reforça a identidade de "battle mage" do Rune Mage. **Nota de implementação (decisão #47):** desenhado originalmente como "+50% por 15s" (um multiplicador temporário), foi implementado como uma **recarga instantânea** de 50% do SD máximo (soma até o teto, não ultrapassa) — um multiplicador de duração sobre o SD não fazia sentido prático (o SD só existe dentro de eventos com HP de arena, e um "+50%" temporário sobre um valor que já é absorvido/zerado a cada golpe não tem como se manifestar de forma observável); a recarga instantânea preserva a identidade de "battle mage" sem a ambiguidade. Mudança técnica, não de design — os 50% e o nível de desbloqueio continuam os mesmos.
 
 ### Slayer (dano físico rápido, STR/AGI)
 
@@ -216,7 +216,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 4. ~~Números exatos dos Buffs~~ — **definidos** nas tabelas da seção 4.
 5. ~~Calibração "quente" do Endgame (arma +15 + buff + Assinatura 2× acima do teto)~~ — **retunada** (decisão #39): Avançado e Assinatura reduzidos e com mais redução de PvP (ver tabela da seção 2); sem buff de aliado, ambos ficam abaixo do teto por conta própria (seção 3); com o buff mais forte do roster empilhado, fica logo abaixo do teto (`EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3).
 6. O teto de dano por golpe (40% do HP máximo) e os números de AG (ganho +2/+1, custo 30%/60%) continuam sendo pontos de partida, não testados em combate PvP real entre jogadores.
-7. ~~Nada disso está implementado em `.cs` ainda~~ — **parcialmente implementado** (decisões #45/#46): os tiers Básico/Avançado/Assinatura já são usáveis em combate real, tanto PvE (contra monstro) quanto PvP (Chaos Castle e Castle Siege, com SD/teto de 40%/eliminação/pontuação de guilda/trava de amizade testados). AoE, Mobilidade/Controle e Buff continuam só design (rejeitados explicitamente em código, não silenciosamente).
+7. ~~Nada disso está implementado em `.cs` ainda~~ — **quase todo implementado** (decisões #45/#46/#47): os tiers Básico/Avançado/Assinatura/Buff já são usáveis em combate real, tanto PvE (contra monstro) quanto PvP (Chaos Castle e Castle Siege, com SD/teto de 40%/eliminação/pontuação de guilda/trava de amizade testados). Só AoE e Mobilidade/Controle continuam só design (rejeitados explicitamente em código, não silenciosamente).
+8. **Buffs de taxa de acerto/esquiva sem efeito mecânico** (decisão #47): "Mira Calibrada" (Gun Crusher) e "Máscara da Ilusão" (Illusion Knight) são aplicados e registrados corretamente, mas não existe nenhum sistema de acerto/esquiva em `ComputeDamage` hoje para eles modificarem — fica pendente até esse sistema existir.
 
 ## Histórico
 
@@ -225,3 +226,4 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 2026-11-28 | Documento criado (decisão #36): catálogo completo de 6 habilidades para cada uma das 8 classes modernas (48 habilidades), calibrado contra one-shot kill no nível 400 com SD e redução de dano em PvP. |
 | 2026-11-28 | Decisão #37 aprovada: Ability Gauge decidido e integrado às habilidades Avançado/Assinatura; requisito de atributo de Mobilidade trocado de AGI fixo para o atributo principal de cada classe; teto de dano por golpe em PvP (40% do HP máximo) adicionado, resolvendo a ressalva do build de 0 VIT; números exatos de efeito/duração definidos para todos os 8 Buffs. Ainda só design, sem código. |
 | 2026-11-28 | Decisão #39 aprovada: Avançado (1,3×→1,1×, −25%→−40% PvP) e Assinatura (1,5×→1,15×, −40%→−50% PvP) retunados em todas as 8 classes, depois de `EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3 mostrar que os números antigos só sobreviviam por causa do teto de 40%. Validação recalculada: sem buff de aliado, ambos ficam abaixo do teto por conta própria; com o buff mais forte empilhado, fica logo abaixo. Ainda só design. |
+| 2026-11-28 | Decisão #47 aprovada: os 8 Buffs implementados (`ActiveBuffRegistry`, sem tick loop, sem empilhamento) e testados ao vivo com matemática exata (Postura Defensiva com expiração confirmada, Bênção da Luz com cura capada no HP máximo, Vínculo de Lemuria sem teto em PvE e com o teto de 40% de PvP soberano no Castle Siege). "Escudo Rúnico" implementado como recarga instantânea em vez do "+50%/15s" original (nota na tabela do Rune Mage) — mudança técnica, não de design. |

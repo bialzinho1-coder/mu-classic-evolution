@@ -60,6 +60,10 @@ public enum GameOpcode : ushort
     /// <summary>Etapa 4f (decisão #46) — idem, contra jogador (Chaos Castle ou Castle Siege).</summary>
     UseSkillOnPlayerRequest = 1116,
     UseSkillOnPlayerResponse = 1117,
+
+    /// <summary>Decisão #47 — habilidade de tipo Buff (sem alvo: afeta o próprio e, quando de grupo, aliados).</summary>
+    UseBuffSkillRequest = 1118,
+    UseBuffSkillResponse = 1119,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

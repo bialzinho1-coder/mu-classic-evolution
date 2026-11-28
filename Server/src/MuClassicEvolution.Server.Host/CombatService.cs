@@ -11,7 +11,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
-    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge) : ICombatService
+    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -25,7 +25,14 @@ public sealed class CombatService(
             return new AttackResult(false, "Personagem não encontrado.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
-        if (!attackCooldown.TryConsumeAttack(characterId, CombatFormulas.AttackCooldownMs(character.Agility)))
+        var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.AttackCooldownReductionPercent);
+        var attackCooldownMs = CombatFormulas.AttackCooldownMs(character.Agility);
+        if (cooldownReductionBuff > 0)
+        {
+            attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
+        }
+
+        if (!attackCooldown.TryConsumeAttack(characterId, attackCooldownMs))
         {
             return new AttackResult(false, "Aguarde o cooldown de ataque.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
@@ -58,6 +65,12 @@ public sealed class CombatService(
         }
 
         var attack = CombatFormulas.PhysicalAttack(character.Strength, weaponDamage);
+        var damageBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamagePercent);
+        if (damageBuff > 0)
+        {
+            attack = CombatFormulas.ApplyPercentBonus(attack, damageBuff);
+        }
+
         var defense = CombatFormulas.MonsterDefense(template.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);
         abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));

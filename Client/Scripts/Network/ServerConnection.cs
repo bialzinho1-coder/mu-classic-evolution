@@ -373,6 +373,22 @@ public sealed class ServerConnection : IDisposable
         return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
     }
 
+    /// <summary>Decisão #47 — envia um UseBuffSkillRequest (opcode 1118) e lê o UseBuffSkillResponse (1119).</summary>
+    public async Task<(bool Success, string Message)> SendUseBuffSkillAsync(
+        int skillId, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(skillId);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1118, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+
     /// <summary>Envia um GetInventoryRequest (opcode 1050) e lê o GetInventoryResponse (1051).</summary>
     public async Task<(bool Success, string Message, List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> Items)> SendGetInventoryAsync(
         CancellationToken cancellationToken = default)
