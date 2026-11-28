@@ -39,5 +39,34 @@ public static class BuffEffectCatalog
 
         // Lemuria "Vínculo de Lemuria": +20% dano de todos os aliados no raio, 15s.
         [804] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Dark Knight "Grito de Guerra": +20% dano próprio, 15s (decisão #50).
+        [904] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Dark Wizard "Surto de Poder": +20% dano próprio, 15s (decisão #50).
+        [1004] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Fairy Elf "Bênção da Natureza": +25% defesa física de todos os aliados no raio, 15s
+        // (decisão #50) — identidade clássica de suporte/buffer da Fairy Elf.
+        [1104] = new(BuffEffectType.PhysicalDefensePercent, 0.25, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Magic Gladiator "Fusão de Poder": +20% dano próprio, 15s (decisão #50).
+        [1204] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Dark Lord "Comando de Guerra": +15% dano de todos os aliados no raio, 15s (decisão #50)
+        // — mais fraco que o 20% de Lemuria, que continua sendo a especialista em buff de dano em
+        // grupo (mesmo critério já usado para o Alchemist, decisão #47).
+        [1304] = new(BuffEffectType.DamagePercent, 0.15, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Summoner "Pacto Sombrio": +15% dano de todos os aliados no raio, 15s (decisão #50).
+        [1404] = new(BuffEffectType.DamagePercent, 0.15, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Rage Fighter "Fúria Interior": -20% no cooldown de ataque normal, 15s (decisão #50).
+        [1504] = new(BuffEffectType.AttackCooldownReductionPercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
+
+        // Crusader "Vida Crescente": cura instantânea de 20% do HP máximo — só o próprio (decisão
+        // #50), diferente da Bênção da Luz (White Wizard, 15% mas em grupo); mais forte por ser
+        // só individual.
+        [1604] = new(BuffEffectType.InstantHealPercent, 0.20, 0, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: true),
     };
 }
