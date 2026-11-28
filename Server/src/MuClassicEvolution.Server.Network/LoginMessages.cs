@@ -8,6 +8,8 @@ public enum GameOpcode : ushort
 {
     LoginRequest = 1000,
     LoginResponse = 1001,
+    CharacterCreateRequest = 1010,
+    CharacterCreateResponse = 1011,
 }
 
 /// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>

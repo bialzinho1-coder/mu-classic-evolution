@@ -28,6 +28,10 @@ public sealed class ServerConnection : IDisposable
     private TcpClient? _tcpClient;
     private NetworkStream? _stream;
 
+    /// <summary>Contador de sequência de envio desta conexão — cada pacote enviado usa um
+    /// número novo, nunca reaproveitado (reuso de sequência = reuso de nonce no AES-GCM).</summary>
+    private uint _sendSequence;
+
     public ClientSecureChannel Channel { get; } = new();
 
     /// <summary>
@@ -60,6 +64,29 @@ public sealed class ServerConnection : IDisposable
         encryptedPayload.CopyTo(packet, 8);
 
         await _stream.WriteAsync(packet, cancellationToken);
+    }
+
+    /// <summary>
+    /// Envia uma requisição com o próximo número de sequência e lê a resposta, usando o
+    /// número de sequência real do cabeçalho recebido para decifrar (nunca presumir qual
+    /// será — cada envio do servidor nesta conexão incrementa a própria sequência dele).
+    /// </summary>
+    private async Task<(ushort Opcode, byte[] Plaintext)> SendRequestAsync(ushort requestOpcode, byte[] requestPayload, CancellationToken cancellationToken)
+    {
+        if (_stream is null)
+            throw new InvalidOperationException("Não conectado.");
+
+        await SendTestPacketAsync(requestOpcode, _sendSequence++, requestPayload, cancellationToken);
+
+        var headerBytes = await ReadExactAsync(_stream, 8, cancellationToken);
+        var totalLength = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(0, 2));
+        var responseOpcode = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(2, 2));
+        var responseSequence = BinaryPrimitives.ReadUInt32LittleEndian(headerBytes.AsSpan(4, 4));
+        var payloadSize = totalLength - 8;
+        var encryptedPayload = await ReadExactAsync(_stream, payloadSize, cancellationToken);
+        var plaintext = Channel.Decrypt(responseSequence, encryptedPayload);
+
+        return (responseOpcode, plaintext);
     }
 
     public async Task<(bool Success, string Message)> ConnectAsync(string host, int port, ushort protocolVersion, CancellationToken cancellationToken = default)
@@ -141,9 +168,6 @@ public sealed class ServerConnection : IDisposable
     public async Task<(bool Success, string Message, List<(string Name, byte ClassId, int Level)> Characters)> SendLoginAsync(
         string username, string password, CancellationToken cancellationToken = default)
     {
-        if (_stream is null)
-            throw new InvalidOperationException("Não conectado.");
-
         using var requestStream = new MemoryStream();
         using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
         {
@@ -151,13 +175,7 @@ public sealed class ServerConnection : IDisposable
             writer.Write(password);
         }
 
-        await SendTestPacketAsync(opcode: 1000, sequenceNumber: 0, requestStream.ToArray(), cancellationToken);
-
-        var headerBytes = await ReadExactAsync(_stream, 8, cancellationToken);
-        var totalLength = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(0, 2));
-        var payloadSize = totalLength - 8;
-        var encryptedPayload = await ReadExactAsync(_stream, payloadSize, cancellationToken);
-        var plaintext = Channel.Decrypt(sequenceNumber: 0, encryptedPayload);
+        var (_, plaintext) = await SendRequestAsync(1000, requestStream.ToArray(), cancellationToken);
 
         using var responseStream = new MemoryStream(plaintext);
         using var reader = new BinaryReader(responseStream);
@@ -174,6 +192,40 @@ public sealed class ServerConnection : IDisposable
         }
 
         return (success, message, characters);
+    }
+
+    /// <summary>
+    /// Envia um CharacterCreateRequest (opcode 1010) e lê o CharacterCreateResponse (1011) —
+    /// só funciona depois de um <see cref="SendLoginAsync"/> bem-sucedido NA MESMA conexão
+    /// (o servidor associa a sessão autenticada ao socket, não ao pacote).
+    /// </summary>
+    public async Task<(bool Success, string Message, (string Name, byte ClassId, int Level)? Character)> SendCharacterCreateAsync(
+        string name, byte classId, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(name);
+            writer.Write(classId);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1010, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var hasCharacter = reader.ReadBoolean();
+        (string, byte, int)? character = null;
+        if (hasCharacter)
+        {
+            var characterName = reader.ReadString();
+            var characterClassId = reader.ReadByte();
+            var characterLevel = reader.ReadInt32();
+            character = (characterName, characterClassId, characterLevel);
+        }
+
+        return (success, message, character);
     }
 
     public void Dispose()

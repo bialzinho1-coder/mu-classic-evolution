@@ -78,6 +78,8 @@ public partial class Login : Control
         if (loginSuccess)
         {
             GameSession.Characters = characters;
+            GameSession.Connection = _connection; // transfere a posse — não descartar em _ExitTree
+            _connection = null;
             GetTree().ChangeSceneToFile("res://Scenes/CharacterSelect.tscn");
         }
     }
@@ -89,6 +91,7 @@ public partial class Login : Control
 
     public override void _ExitTree()
     {
+        // Só descarta se a conexão não foi transferida para a sessão (login falhou/não tentado).
         _connection?.Dispose();
     }
 }

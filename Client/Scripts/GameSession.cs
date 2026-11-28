@@ -1,13 +1,16 @@
 using System.Collections.Generic;
+using MUClassicEvolution.Client.Network;
 
 namespace MUClassicEvolution.Client;
 
 /// <summary>
-/// Estado simples compartilhado entre cenas (login → seleção de personagem). Esqueleto da
-/// Etapa 5/gameplay inicial — sem gerenciamento de sessão/token real ainda (ver pendências em
-/// Documentation/PROTOCOL.md).
+/// Estado simples compartilhado entre cenas (login → seleção/criação de personagem). A
+/// conexão viva fica aqui para sobreviver à troca de cena — sem gerenciamento de sessão/token
+/// real ainda (ver pendências em Documentation/PROTOCOL.md).
 /// </summary>
 public static class GameSession
 {
     public static List<(string Name, byte ClassId, int Level)> Characters { get; set; } = new();
+
+    public static ServerConnection? Connection { get; set; }
 }

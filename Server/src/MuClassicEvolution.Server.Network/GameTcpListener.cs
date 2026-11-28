@@ -15,8 +15,16 @@ namespace MuClassicEvolution.Server.Network;
 /// Esqueleto da Etapa 4 — nenhuma regra de gameplay é processada aqui. Os opcodes reais
 /// (login, movimento, chat, etc.) serão adicionados conforme cada sistema for especificado.
 /// </summary>
-public sealed class GameTcpListener(ILogger<GameTcpListener> logger, IOptions<NetworkOptions> options, ILoginService loginService) : BackgroundService
+public sealed class GameTcpListener(
+    ILogger<GameTcpListener> logger, IOptions<NetworkOptions> options, ILoginService loginService, ICharacterService characterService) : BackgroundService
 {
+    /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
+    private sealed class ConnectionSession
+    {
+        public uint SendSequence;
+        public Guid? AccountId;
+    }
+
     // ClientHello: [2 bytes versão do protocolo][32 bytes chave pública efêmera X25519]
     private const int ClientHelloSize = 2 + SecureChannel.X25519PublicKeySize;
 
@@ -102,9 +110,7 @@ public sealed class GameTcpListener(ILogger<GameTcpListener> logger, IOptions<Ne
 
     private async Task ReadFramedPacketsAsync(NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, CancellationToken cancellationToken)
     {
-        // Sequência de envio do servidor nesta conexão — independente da sequência de recebimento
-        // (cada direção tem sua própria chave AEAD, ver SecureChannel/PROTOCOL.md).
-        uint sendSequence = 0;
+        var session = new ConnectionSession();
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -130,23 +136,56 @@ public sealed class GameTcpListener(ILogger<GameTcpListener> logger, IOptions<Ne
 
             if (header.Opcode == (ushort)GameOpcode.LoginRequest)
             {
-                await HandleLoginRequestAsync(stream, channel, plaintext, endpoint, sendSequence, cancellationToken);
-                sendSequence++;
+                await HandleLoginRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.CharacterCreateRequest)
+            {
+                await HandleCharacterCreateRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
         }
     }
 
     private async Task HandleLoginRequestAsync(
-        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, uint sendSequence, CancellationToken cancellationToken)
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
     {
         var (username, password) = LoginRequestMessage.Read(plaintext);
-        var (success, message, characters) = await loginService.AuthenticateAsync(username, password, cancellationToken);
+        var (success, message, accountId, characters) = await loginService.AuthenticateAsync(username, password, cancellationToken);
 
         logger.LogInformation(
             "Tentativa de login de {Endpoint}: usuário={Username}, sucesso={Success}.", endpoint, username, success);
 
+        if (success)
+        {
+            session.AccountId = accountId;
+        }
+
         var responsePayload = LoginResponseMessage.Write(success, message, characters);
-        await SendPacketAsync(stream, channel, (ushort)GameOpcode.LoginResponse, sendSequence, responsePayload, cancellationToken);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.LoginResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleCharacterCreateRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (name, classId) = CharacterCreateRequestMessage.Read(plaintext);
+
+        bool success;
+        string message;
+        LoginCharacterInfo? character;
+
+        if (session.AccountId is null)
+        {
+            (success, message, character) = (false, "Não autenticado — faça login antes de criar um personagem.", null);
+        }
+        else
+        {
+            (success, message, character) = await characterService.CreateCharacterAsync(session.AccountId.Value, name, classId, cancellationToken);
+        }
+
+        logger.LogInformation(
+            "Criação de personagem de {Endpoint}: nome={Name}, sucesso={Success}.", endpoint, name, success);
+
+        var responsePayload = CharacterCreateResponseMessage.Write(success, message, character);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.CharacterCreateResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private static async Task SendPacketAsync(

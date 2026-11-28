@@ -11,7 +11,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class LoginService(IDbContextFactory<MuDbContext> dbContextFactory) : ILoginService
 {
-    public async Task<(bool Success, string Message, IReadOnlyList<LoginCharacterInfo> Characters)> AuthenticateAsync(
+    public async Task<(bool Success, string Message, Guid? AccountId, IReadOnlyList<LoginCharacterInfo> Characters)> AuthenticateAsync(
         string username, string password, CancellationToken cancellationToken)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -22,7 +22,7 @@ public sealed class LoginService(IDbContextFactory<MuDbContext> dbContextFactory
 
         if (account is null || !PasswordHasher.Verify(password, account.PasswordHash))
         {
-            return (false, "Usuário ou senha inválidos.", Array.Empty<LoginCharacterInfo>());
+            return (false, "Usuário ou senha inválidos.", null, Array.Empty<LoginCharacterInfo>());
         }
 
         account.LastLoginAt = DateTimeOffset.UtcNow;
@@ -32,6 +32,6 @@ public sealed class LoginService(IDbContextFactory<MuDbContext> dbContextFactory
             .Select(c => new LoginCharacterInfo(c.Name, (byte)c.Class, c.Level))
             .ToList();
 
-        return (true, "Login bem-sucedido.", characters);
+        return (true, "Login bem-sucedido.", account.Id, characters);
     }
 }

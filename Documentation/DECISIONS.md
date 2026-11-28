@@ -34,6 +34,7 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 | 24 | **Mundo e conteúdo aprovados** (Etapa 7): 12 mapas clássicos (Lorencia a Swamp of Calmness, nível 1-400), monstros em 5 tiers, fórmulas de HP/XP de monstro, economia básica (Zen, drop). Nomes clássicos do MU, mesmo padrão das classes (decisão #13) — sem assets do Mu-Linux. Detalhes em [`WORLD_CONTENT.md`](WORLD_CONTENT.md). | ✅ Aprovado |
 | 25 | **Combate e itens aprovados** (Etapa 8): fórmulas de ataque/defesa/acerto/crítico/excelente, 12 slots de equipamento, upgrade +0/+15, itens Excellent (2 opções), sockets simplificados, itens de entrada dos eventos. Detalhes em [`COMBAT_AND_ITEMS.md`](COMBAT_AND_ITEMS.md). | ✅ Aprovado |
 | 26 | **Modelo de autenticação implementado**: PBKDF2-SHA256 nativo (`PasswordHasher`, 210.000 iterações) para hash de senha; opcodes `LoginRequest`/`LoginResponse` (1000/1001); sem conta de registro ainda (só conta de teste semeada em Dev). **PostgreSQL 17 instalado localmente e testado de ponta a ponta com sucesso** (login correto retorna personagens reais; senha errada é rejeitada). | ✅ Aprovado |
+| 27 | **Criação de personagem implementada**: opcodes `CharacterCreateRequest`/`CharacterCreateResponse` (1010/1011); sessão autenticada por conexão (`ConnectionSession` no servidor, lembra a conta após o login); regras: nome 4-10 letras/números, único, máximo 5 personagens por conta; atributos iniciais vêm da tabela de `CHARACTER_SYSTEMS.md`. Testado de ponta a ponta (criação autenticada funciona; sem login é rejeitado; nome duplicado é rejeitado). Corrigido no processo: bug de reuso de nonce no cliente (sequência estava fixa em 0 ao decifrar respostas). | ✅ Aprovado |
 
 ## Decisões Propostas (ainda não confirmadas)
 
@@ -46,7 +47,8 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 - ⬜ Lista de opcodes do protocolo, reconexão de sessão e rate limiting (decisão #21).
 - ⬜ Persistência/pinning de produção da identidade do servidor (hoje gerada efemeramente a cada boot — ver `ServerIdentity.CreateEphemeralForDevelopment`; o cliente hoje recebe a chave manualmente via `ServerIdentityPublicKeyHex`).
 - ⬜ Tela de registro de conta (hoje só há conta de teste semeada em ambiente de Desenvolvimento — ver `DevelopmentSeed.cs`).
-- ⬜ Gerenciamento de sessão/token pós-login (hoje cada conexão faz 1 login, sem reconexão).
+- ⬜ Gerenciamento de sessão/token pós-login (hoje a sessão vive só enquanto o socket TCP está aberto, sem reconexão).
+- ⬜ Exclusão de personagem (decisão #27 cobriu só criação).
 - ⬜ Ability Gauge (AG/Shield) — decidir se entra no sistema e como funciona (decisão #23).
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist — ainda sem fonte pública.
@@ -93,3 +95,4 @@ Itens que decorrem das decisões acima, mas ainda não têm definição própria
 | 2026-11-27 | Decisão #24 aprovada: mundo e conteúdo (Etapa 7) — 12 mapas clássicos, monstros em 5 tiers, economia básica. Detalhes em `WORLD_CONTENT.md`. |
 | 2026-11-27 | Decisão #25 aprovada: combate e itens (Etapa 8) — fórmulas de combate, equipamentos, upgrade, Excellent, sockets. Detalhes em `COMBAT_AND_ITEMS.md`. |
 | 2026-11-27 | Decisão #26 aprovada: primeira funcionalidade de gameplay real implementada — login de ponta a ponta (cliente → protocolo → servidor → PostgreSQL), testado com sucesso (login válido retorna personagens reais; senha errada é rejeitada). PostgreSQL 17 instalado localmente. |
+| 2026-11-27 | Decisão #27 aprovada: criação de personagem implementada e testada de ponta a ponta (sessão autenticada por conexão, validação de nome, limite de personagens). Bug de reuso de nonce no cliente corrigido no processo. |

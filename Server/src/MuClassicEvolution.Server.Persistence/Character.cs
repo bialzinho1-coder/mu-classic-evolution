@@ -30,5 +30,8 @@ public sealed class Character
 
     public int Energy { get; set; }
 
+    /// <summary>Só relevante para Dark Lord (decisão #23) — 0 para as demais classes.</summary>
+    public int Command { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

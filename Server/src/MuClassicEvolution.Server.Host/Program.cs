@@ -11,6 +11,7 @@ builder.Services.AddDbContextFactory<MuDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddSingleton<ILoginService, LoginService>();
+builder.Services.AddSingleton<ICharacterService, CharacterService>();
 builder.Services.AddHostedService<GameTcpListener>();
 
 var environment = builder.Environment;

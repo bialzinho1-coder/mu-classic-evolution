@@ -65,6 +65,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<int>("Class")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Command")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 

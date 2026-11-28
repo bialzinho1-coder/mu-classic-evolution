@@ -6,6 +6,6 @@ namespace MuClassicEvolution.Server.Network;
 /// </summary>
 public interface ILoginService
 {
-    Task<(bool Success, string Message, IReadOnlyList<LoginCharacterInfo> Characters)> AuthenticateAsync(
+    Task<(bool Success, string Message, Guid? AccountId, IReadOnlyList<LoginCharacterInfo> Characters)> AuthenticateAsync(
         string username, string password, CancellationToken cancellationToken);
 }
