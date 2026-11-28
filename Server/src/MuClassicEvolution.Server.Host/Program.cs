@@ -20,6 +20,7 @@ builder.Services.AddSingleton<IGuildService, GuildService>();
 builder.Services.AddSingleton<EventSessionRegistry>();
 builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSingleton<AttackCooldownRegistry>();
+builder.Services.AddSingleton<ManaRegistry>();
 builder.Services.AddSingleton<SiegeRegistry>();
 builder.Services.AddSingleton<ISiegeService, SiegeService>();
 builder.Services.AddHostedService<GameTcpListener>();
