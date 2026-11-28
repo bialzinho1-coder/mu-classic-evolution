@@ -52,6 +52,10 @@ public enum GameOpcode : ushort
     JoinAllianceResponse = 1111,
     LeaveAllianceRequest = 1112,
     LeaveAllianceResponse = 1113,
+
+    /// <summary>Etapa 4e (decisão #45) — só habilidades de dano single-target (Básico/Avançado/Assinatura) contra monstro.</summary>
+    UseSkillOnMonsterRequest = 1114,
+    UseSkillOnMonsterResponse = 1115,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

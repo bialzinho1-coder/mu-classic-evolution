@@ -25,6 +25,7 @@ builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();
 builder.Services.AddSingleton<SiegeRegistry>();
 builder.Services.AddSingleton<ISiegeService, SiegeService>();
+builder.Services.AddSingleton<ISkillService, SkillService>();
 builder.Services.AddHostedService<GameTcpListener>();
 
 var environment = builder.Environment;

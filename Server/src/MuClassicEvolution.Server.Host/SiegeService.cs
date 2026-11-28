@@ -12,7 +12,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class SiegeService(
     IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry eventSessions, SiegeRegistry siegeRegistry,
-    AttackCooldownRegistry attackCooldown) : ISiegeService
+    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge) : ISiegeService
 {
     private const long RegistrationFee = 100_000;
     private const int GuildScoreForWin = 100;
@@ -186,6 +186,9 @@ public sealed class SiegeService(
         var attack = CombatFormulas.PhysicalAttack(attacker.Strength, weaponDamage);
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseTotal);
         var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, random);
+
+        abilityGauge.GainOnAttackDealt(attackerCharacterId, CombatFormulas.AbilityGaugeMax(attacker.Level));
+        abilityGauge.GainOnAttackTaken(target.Id, CombatFormulas.AbilityGaugeMax(target.Level));
 
         var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damage, targetSession.ArenaShieldDefense);
         targetSession.ArenaShieldDefense = newShieldDefense;

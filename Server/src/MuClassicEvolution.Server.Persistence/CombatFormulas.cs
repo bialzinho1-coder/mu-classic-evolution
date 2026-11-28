@@ -16,6 +16,12 @@ public static class CombatFormulas
     /// <summary>HP máximo de um personagem (CHARACTER_SYSTEMS.md, decisão #23).</summary>
     public static int CharacterMaxHp(int level, int vitality) => 100 + vitality * 3 + level * 2;
 
+    /// <summary>
+    /// MP máximo de um personagem (CHARACTER_SYSTEMS.md §4, decisão #23) — aprovado desde então,
+    /// mas só precisou de implementação agora que habilidades existem (Etapa 4e, decisão #45).
+    /// </summary>
+    public static int MP(int level, int energy) => 50 + energy * 3 + level * 1;
+
     /// <summary>Defesa física de um personagem — AGI + defesa dos itens equipados (COMBAT_AND_ITEMS.md).</summary>
     public static int CharacterPhysicalDefense(int agility, int equippedArmorDefense) => agility + equippedArmorDefense;
 
@@ -40,6 +46,9 @@ public static class CombatFormulas
     public const int PlaceholderWeaponDamage = 10;
 
     public static int PhysicalAttack(int strength, int weaponDamage = PlaceholderWeaponDamage) => strength * 2 + weaponDamage;
+
+    /// <summary>Ataque mágico (COMBAT_AND_ITEMS.md §1) — usado pelas habilidades das classes mágicas (Etapa 4e).</summary>
+    public static int MagicAttack(int energy, int skillDamage = PlaceholderWeaponDamage) => energy * 3 + skillDamage;
 
     public static double CriticalChance(int agility) => Math.Min(0.30, agility / 500.0);
 

@@ -25,7 +25,8 @@ public sealed class GameTcpListener(
     IItemService itemService,
     IGuildService guildService,
     IEventService eventService,
-    ISiegeService siegeService) : BackgroundService
+    ISiegeService siegeService,
+    ISkillService skillService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -235,6 +236,10 @@ public sealed class GameTcpListener(
             else if (header.Opcode == (ushort)GameOpcode.GetCastleInfoRequest)
             {
                 await HandleGetCastleInfoRequestAsync(stream, channel, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.UseSkillOnMonsterRequest)
+            {
+                await HandleUseSkillOnMonsterRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
         }
     }
@@ -479,6 +484,29 @@ public sealed class GameTcpListener(
 
         var responsePayload = AttackMonsterResponseMessage.Write(result);
         await SendPacketAsync(stream, channel, (ushort)GameOpcode.AttackMonsterResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private async Task HandleUseSkillOnMonsterRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (skillId, spawnId) = UseSkillOnMonsterRequestMessage.Read(plaintext);
+
+        AttackResult result;
+        if (session.ActiveCharacterId is null)
+        {
+            result = new AttackResult(false, "Nenhum personagem ativo — entre no mundo antes de usar uma habilidade.", 0, false, false, false, 0, 0, 0, 0, false, 0);
+        }
+        else
+        {
+            result = await skillService.UseSkillOnMonsterAsync(session.ActiveCharacterId.Value, skillId, spawnId, cancellationToken);
+        }
+
+        logger.LogInformation(
+            "Uso de habilidade de {Endpoint}: skill={SkillId}, spawn={SpawnId}, sucesso={Success}, dano={Damage}, morto={Killed}.",
+            endpoint, skillId, spawnId, result.Success, result.DamageDealt, result.MonsterKilled);
+
+        var responsePayload = AttackMonsterResponseMessage.Write(result);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.UseSkillOnMonsterResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleEnterWorldRequestAsync(

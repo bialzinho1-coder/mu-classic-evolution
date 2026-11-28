@@ -11,7 +11,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
-    AttackCooldownRegistry attackCooldown) : ICombatService
+    AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -60,6 +60,7 @@ public sealed class CombatService(
         var attack = CombatFormulas.PhysicalAttack(character.Strength, weaponDamage);
         var defense = CombatFormulas.MonsterDefense(template.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);
+        abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
 
         currentHp -= damage;
         var killed = currentHp <= 0;

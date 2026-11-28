@@ -315,6 +315,47 @@ public sealed class ServerConnection : IDisposable
         return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent);
     }
 
+    /// <summary>Envia um UseSkillOnMonsterRequest (opcode 1114) e lê o UseSkillOnMonsterResponse (1115) — Etapa 4e, decisão #45.</summary>
+    public async Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
+        bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
+        string? DroppedItemName, bool DroppedItemIsExcellent)> SendUseSkillOnMonsterAsync(
+        int skillId, int spawnId, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(skillId);
+            writer.Write(spawnId);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1114, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var damageDealt = reader.ReadInt32();
+        var wasCritical = reader.ReadBoolean();
+        var wasExcellent = reader.ReadBoolean();
+        var monsterKilled = reader.ReadBoolean();
+        var monsterRemainingHp = reader.ReadInt32();
+        var monsterMaxHp = reader.ReadInt32();
+        var xpGained = reader.ReadInt64();
+        var zenGained = reader.ReadInt64();
+        var leveledUp = reader.ReadBoolean();
+        var newLevel = reader.ReadInt32();
+        var hasDrop = reader.ReadBoolean();
+        string? droppedItemName = null;
+        var droppedItemIsExcellent = false;
+        if (hasDrop)
+        {
+            droppedItemName = reader.ReadString();
+            droppedItemIsExcellent = reader.ReadBoolean();
+        }
+
+        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent);
+    }
+
     /// <summary>Envia um GetInventoryRequest (opcode 1050) e lê o GetInventoryResponse (1051).</summary>
     public async Task<(bool Success, string Message, List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> Items)> SendGetInventoryAsync(
         CancellationToken cancellationToken = default)

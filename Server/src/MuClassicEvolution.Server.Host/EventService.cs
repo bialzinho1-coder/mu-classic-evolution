@@ -12,7 +12,8 @@ namespace MuClassicEvolution.Server.Host;
 /// simplificação das instâncias reais do jogo original (pendência).
 /// </summary>
 public sealed class EventService(
-    IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry sessions, AttackCooldownRegistry attackCooldown) : IEventService
+    IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry sessions, AttackCooldownRegistry attackCooldown,
+    AbilityGaugeRegistry abilityGauge) : IEventService
 {
     private static async Task<int> ComputeMaxShieldDefenseAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
     {
@@ -174,6 +175,9 @@ public sealed class EventService(
         var attack = CombatFormulas.PhysicalAttack(attacker.Strength, weaponDamage);
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseTotal);
         var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, random);
+
+        abilityGauge.GainOnAttackDealt(attackerCharacterId, CombatFormulas.AbilityGaugeMax(attacker.Level));
+        abilityGauge.GainOnAttackTaken(target.Id, CombatFormulas.AbilityGaugeMax(target.Level));
 
         var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damage, targetSession.ArenaShieldDefense);
         targetSession.ArenaShieldDefense = newShieldDefense;
