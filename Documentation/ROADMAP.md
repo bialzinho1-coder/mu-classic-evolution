@@ -71,8 +71,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 
 ## Etapa 9 — Polimento e Testes
 
-- [ ] Testes internos.
-- [ ] Balanceamento com base na referência 97d/99i.
+- [x] Testes automatizados da camada de rede (`tests/MuClassicEvolution.Server.Network.Tests`): handshake válido, rejeição de identidade de servidor errada, cifra/decifra nos dois sentidos, detecção de replay e de adulteração de pacote — 9/9 testes passando.
+- [ ] **Balanceamento real ainda não é possível.** Os números em `CHARACTER_SYSTEMS.md`, `WORLD_CONTENT.md` e `COMBAT_AND_ITEMS.md` são propostas de design — balancear de verdade exige que o **gameplay em si esteja implementado** (login, criação de personagem, movimentação, spawn de monstros, execução de combate, drops, guildas, eventos), o que ainda não existe em código. Hoje só existem: o handshake de rede (Etapa 4/5) e os modelos de banco Account/Character (Etapa 4).
+- [ ] Testes de integração/jogabilidade (dependem da implementação de gameplay acima).
 
 ---
 

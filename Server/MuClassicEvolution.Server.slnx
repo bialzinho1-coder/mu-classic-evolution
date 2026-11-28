@@ -4,4 +4,7 @@
     <Project Path="src/MuClassicEvolution.Server.Network/MuClassicEvolution.Server.Network.csproj" />
     <Project Path="src/MuClassicEvolution.Server.Persistence/MuClassicEvolution.Server.Persistence.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MuClassicEvolution.Server.Network.Tests/MuClassicEvolution.Server.Network.Tests.csproj" />
+  </Folder>
 </Solution>
