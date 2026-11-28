@@ -22,5 +22,6 @@ public static class ClassBaseStatsTable
         [CharacterClass.IllusionKnight] = new ClassBaseStats(20, 24, 18, 20, 0, 5),
         [CharacterClass.Alchemist] = new ClassBaseStats(16, 18, 22, 26, 0, 5),
         [CharacterClass.Crusader] = new ClassBaseStats(28, 16, 28, 10, 0, 5),
+        [CharacterClass.Lemuria] = new ClassBaseStats(16, 22, 14, 30, 0, 5),
     };
 }

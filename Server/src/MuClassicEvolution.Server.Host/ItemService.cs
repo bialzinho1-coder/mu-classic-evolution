@@ -56,6 +56,11 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory)
             return (false, $"Requer nível {template.LevelRequirement} para equipar.");
         }
 
+        if (template.RequiredClass is not null && template.RequiredClass.Value != character.Class)
+        {
+            return (false, $"Esse item é exclusivo da classe {template.RequiredClass.Value}.");
+        }
+
         if (template.RequiredAttribute != AttributeType.None)
         {
             var characterAttributeValue = template.RequiredAttribute switch

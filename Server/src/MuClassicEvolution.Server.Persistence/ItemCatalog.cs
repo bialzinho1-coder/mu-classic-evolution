@@ -2,7 +2,8 @@ namespace MuClassicEvolution.Server.Persistence;
 
 public readonly record struct ItemTemplate(
     int TemplateId, string Name, EquipmentSlot Slot, int BaseDamage, int BaseDefense, int LevelRequirement,
-    AttributeType RequiredAttribute = AttributeType.None, int RequiredAttributeAmount = 0);
+    AttributeType RequiredAttribute = AttributeType.None, int RequiredAttributeAmount = 0,
+    CharacterClass? RequiredClass = null);
 
 /// <summary>
 /// Catálogo inicial de itens (decisão #25, Documentation/COMBAT_AND_ITEMS.md) — esqueleto com
@@ -41,6 +42,17 @@ public static class ItemCatalog
 
         /// <summary>Exemplo de Escudo no slot WeaponLeft (decisão #34) — alimenta o Shield Defense.</summary>
         [15] = new ItemTemplate(15, "Escudo de Ferro", EquipmentSlot.WeaponLeft, BaseDamage: 0, BaseDefense: 10, LevelRequirement: 10),
+
+        // Peça "Armadura" do set Endgame de cada classe moderna (decisão #38/#39), travada por classe
+        // (RequiredClass) — exemplo único por classe, não o set completo de 5 peças ainda (pendência).
+        [17] = new ItemTemplate(17, "Set do Duelista Élfico - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Strength, 912, CharacterClass.GrowLancer),
+        [18] = new ItemTemplate(18, "Set do Guardião Rúnico - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Energy, 912, CharacterClass.RuneMage),
+        [19] = new ItemTemplate(19, "Set do Executor - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Strength, 912, CharacterClass.Slayer),
+        [20] = new ItemTemplate(20, "Set do Artilheiro Arcano - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Energy, 912, CharacterClass.GunCrusher),
+        [21] = new ItemTemplate(21, "Set da Luz Suprema - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Energy, 912, CharacterClass.WhiteWizard),
+        [22] = new ItemTemplate(22, "Set do Espelho Sombrio - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Strength, 912, CharacterClass.IllusionKnight),
+        [23] = new ItemTemplate(23, "Set do Alquimista Supremo - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Energy, 912, CharacterClass.Alchemist),
+        [24] = new ItemTemplate(24, "Set de Lemuria - Armadura", EquipmentSlot.Armor, BaseDamage: 0, BaseDefense: 105, LevelRequirement: 380, AttributeType.Energy, 912, CharacterClass.Lemuria),
     };
 
     /// <summary>Upgrade de item (+0 a +15, decisão #25): bônus fixo por nível.</summary>

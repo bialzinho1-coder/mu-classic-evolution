@@ -69,14 +69,20 @@ Desenhados na decisão #34 e implementados na #35 ([`CLASSES_MODERNAS_LVL400.md`
 
 `ItemTemplate` (decisão #35) ganhou `RequiredAttribute`/`RequiredAttributeAmount`, validado em `ItemService.EquipItemAsync`. 9 itens de exemplo (8 armas + Asas + Escudo) seguem a régua de `CLASSES_MODERNAS_LVL400.md` §5.
 
+## 9. Catálogo Completo de Equipamentos das Classes Modernas (decisão #38)
+
+Armas (4 tiers × 8 classes), escudos/asas compartilhados (4 tiers) e sets de armadura temáticos por classe, alinhados ao pool de 2.077 pontos e ao teto de 40% de dano em PvP (decisão #37). Detalhes completos em [`EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md`](EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md). **Pendente de implementação em código** — inclui uma mudança de modelo (`BaseDamage` fixo → faixa `MinDamage`/`MaxDamage`) que precisa de decisão própria na hora de implementar.
+
 ## Pendências
 
 - ⬜ Curva de chance de sucesso de melhoria e regra de falha.
 - ⬜ Valores numéricos das opções Excellent e das Esferas.
 - ⬜ Sistema de pet/familiar.
-- ⬜ Dano base de arma/habilidade por classe (tabela item-a-item completa, 12 slots × múltiplos tiers) — régua e 9 itens de exemplo já em `ItemCatalog.cs`/`CLASSES_MODERNAS_LVL400.md` §5.
 - ⬜ Regeneração de SD fora de combate.
 - ⬜ Implementar em código o teto de dano por golpe em PvP (decisão #37, §7.1 acima).
+- ⬜ Implementar em código o catálogo de equipamentos da decisão #38 (armas/escudos/asas/sets, §9 acima) — inclui trocar `BaseDamage` fixo por faixa `MinDamage`/`MaxDamage`.
+- ⬜ Travar sets por classe no código (`ItemTemplate` não tem campo de "classe permitida" ainda).
+- ⬜ Integrar `TaxaDeEsquiva`/`TaxaDeAcerto` (já aprovadas, §1) a `CombatFormulas.ComputeDamage`, que ainda não as usa.
 
 ## Histórico
 

@@ -65,8 +65,10 @@ CooldownDaSkill(AGI) = CooldownBaseDoTier × max(0,5, 1 − AGI ÷ 100)
 | AoE | 0,7× por alvo | 0% | 12% | — | 6s |
 | Mobilidade/Controle | 0,5× (+ efeito) | 0% | 10% | — | 10s |
 | Buff/Utilidade | — (sem dano) | — | 15% | — | 20s |
-| Avançado | 1,3× | 25% | 18% | 30% | 15s |
-| Assinatura | 1,5× | 40% | 30% | 60% | 45s |
+| Avançado | 1,1× (era 1,3×) | 40% (era 25%) | 18% | 30% | 15s |
+| Assinatura | 1,15× (era 1,5×) | 50% (era 40%) | 30% | 60% | 45s |
+
+**Retunado na decisão #39** (pedido do usuário, depois de `EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3 mostrar que os números antigos só sobreviviam por causa do teto de 40%, não por si sós). Com os valores novos, o cenário extremo completo (arma Endgame `+15` + buff de aliado + Assinatura) fica **logo abaixo** do teto em vez de mais do dobro acima dele — ver recálculo na seção 3.
 
 **Toda habilidade de dano passa pelo mesmo pipeline de Shield Defense já implementado** (`CombatFormulas.ApplyDamageWithShieldDefense`) — nenhuma habilidade ignora ou "perfura" o SD. Essa é uma regra de design deliberada: se alguma habilidade um dia precisar ignorar SD, isso tem que ser uma decisão própria, não um efeito colateral.
 
@@ -93,17 +95,20 @@ Simulação com um atacante "extremo" (quase todo o pool de 2.077 pontos em STR,
 
 | Ataque | Dano antes do SD/defesa | Depois da Defesa (819) | Depois do SD (800) | Depois do teto de 40% (1.342) | Resultado |
 |---|---|---|---|---|---|
-| Ataque normal (sem skill) | 4.174 | 3.355 | 2.555 | **1.342** | sobra 2.012 (60%) — Sobrevive |
-| Avançado (1,3×, −25% PvP) | 4.070 | 3.251 | 2.451 | **1.342** | sobra 2.012 (60%) — Sobrevive |
-| Assinatura (1,5×, −40% PvP) | 3.757 | 2.938 | 2.138 | **1.342** | sobra 2.012 (60%) — Sobrevive |
+| Ataque normal (sem skill) | 4.174 | 3.355 | 2.555 | **1.342** (capado) | sobra 2.012 (60%) — Sobrevive |
+| Avançado (1,1×, −40% PvP) | 2.755 | 1.936 | 1.136 | 1.136 (não precisou do teto) | sobra 2.218 (66%) — Sobrevive |
+| Assinatura (1,15×, −50% PvP) | 2.400 | 1.581 | 781 | 781 (não precisou do teto) | sobra 2.573 (77%) — Sobrevive |
+
+Com os números retunados na decisão #39, **Avançado e Assinatura ficam abaixo do teto por conta própria** nesse cenário (sem precisar do corte de 40%) — só o ataque normal sem habilidade ainda esbarra no teto, porque a fórmula base de dano físico (decisão #25) por si só já é capaz disso contra um build extremo, independente de habilidades. O cenário com buff de aliado empilhado (o pior caso de verdade) está em `EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3.
 
 **Defensor que zera VIT por escolha** (mesmo equipamento, HP máximo ~945 — bem mais frágil; teto de 40% = 378):
 
 | Ataque | Dano antes do SD/defesa | Depois da Defesa (420) | Depois do SD (800) | Depois do teto de 40% (378) | Resultado |
 |---|---|---|---|---|---|
-| Ataque normal (sem skill) | 4.174 | 3.754 | 2.954 | **378** | sobra 567 (60%) — **Sobrevive** |
+| Ataque normal (sem skill) | 4.174 | 3.754 | 2.954 | **378** (capado) | sobra 567 (60%) — **Sobrevive** |
+| Assinatura (1,15×, −50% PvP) | 2.400 | 1.980 | 1.180 | **378** (capado) | sobra 567 (60%) — **Sobrevive** |
 
-Com o teto de dano por golpe (seção 2), **mesmo o build de 0 VIT sobrevive a um golpe só** — a ressalva da primeira versão deste documento está resolvida. O teto garante que todo golpe único em PvP (normal ou de habilidade) para no máximo 40% do HP **máximo** do alvo, qualquer que seja a distribuição de atributos dos dois lados. A redução de PvP das habilidades mais fortes continua valendo (evita que elas "ignorem" o teto com múltiplos hits rápidos de uma vez, e mantém a fórmula de dano coerente com o PvE, onde não há teto).
+Com o teto de dano por golpe (seção 2), **mesmo o build de 0 VIT sobrevive a um golpe só** — a ressalva da primeira versão deste documento está resolvida. Para esse defensor (HP baixíssimo), o teto ainda é quem segura a situação, mesmo com os números retunados — é exatamente o papel que o teto deveria ter: rede de segurança para o caso extremo de verdade (build de 0 VIT), não freio constante de toda habilidade forte.
 
 ## 4. Catálogo por Classe
 
@@ -117,8 +122,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 102 | Giro de Lâminas | Física | 60 | STR 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 103 | Investida Ágil | Física + atordoa 1,5s | 120 | STR 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 104 | Postura Defensiva | Buff: **+30% defesa física própria, 15s** | 180 | STR 180 | 15% | — | — | 20s | pessoal | — |
-| 105 | Combo de Três Golpes | Física | 250 | STR 250 | 18% | 30% | 1,3× | 15s | 2m | −25% |
-| 106 | Dança das Lâminas | Física | 350 | STR 350 | 30% | 60% | 1,5× | 45s | 2m | −40% |
+| 105 | Combo de Três Golpes | Física | 250 | STR 250 | 18% | 30% | 1,1× | 15s | 2m | −40% |
+| 106 | Dança das Lâminas | Física | 350 | STR 350 | 30% | 60% | 1,15× | 45s | 2m | −50% |
 
 ### Rune Mage (battle mage, ENE, maça rúnica + escudo)
 
@@ -128,8 +133,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 202 | Explosão de Runas | Mágica | 60 | ENE 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 203 | Passo Arcano | Mágica (teleporte curto) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 204 | Escudo Rúnico | Buff: **+50% do Shield Defense máximo atual, 15s** | 180 | ENE 180 | 15% | — | — | 20s | pessoal | — |
-| 205 | Maça Imbuída | Mágica | 250 | ENE 250 | 18% | 30% | 1,3× | 15s | 2m | −25% |
-| 206 | Fúria das Runas | Mágica | 350 | ENE 350 | 30% | 60% | 1,5× | 45s | 2m | −40% |
+| 205 | Maça Imbuída | Mágica | 250 | ENE 250 | 18% | 30% | 1,1× | 15s | 2m | −40% |
+| 206 | Fúria das Runas | Mágica | 350 | ENE 350 | 30% | 60% | 1,15× | 45s | 2m | −50% |
 
 `Escudo Rúnico` soma um bônus temporário ao `ArenaShieldDefense` (não substitui o cálculo normal de Asas+Escudo) — reforça a identidade de "battle mage" do Rune Mage.
 
@@ -141,8 +146,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 302 | Lâmina Giratória | Física | 60 | STR 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 303 | Avanço Fulminante | Física (gap-closer) | 120 | STR 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 304 | Fúria de Combate | Buff: **−20% no cooldown de ataque normal, 15s** | 180 | STR 180 | 15% | — | — | 20s | pessoal | — |
-| 305 | Sequência Mortal | Física | 250 | STR 250 | 18% | 30% | 1,3× | 15s | 2m | −25% |
-| 306 | Execução do Caçador | Física | 350 | STR 350 | 30% | 60% | 1,5× | 45s | 2m | −40% |
+| 305 | Sequência Mortal | Física | 250 | STR 250 | 18% | 30% | 1,1× | 15s | 2m | −40% |
+| 306 | Execução do Caçador | Física | 350 | STR 350 | 30% | 60% | 1,15× | 45s | 2m | −50% |
 
 ### Gun Crusher (atirador elemental, ENE/STR híbrido, arma de fogo mágica)
 
@@ -152,8 +157,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 402 | Rajada Explosiva | Mágica | 60 | ENE 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 403 | Salto Tático | Mágica (recuo + distância) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 404 | Mira Calibrada | Buff: **+15% taxa de acerto, 15s** | 180 | ENE 180 | 15% | — | — | 20s | pessoal | — |
-| 405 | Tiro Perfurante | Mágica | 250 | ENE 250 | 18% | 30% | 1,3× | 15s | 6m | −25% |
-| 406 | Chuva de Plasma | Mágica | 350 | ENE 350 | 30% | 60% | 1,5× | 45s | raio 3m | −40% |
+| 405 | Tiro Perfurante | Mágica | 250 | ENE 250 | 18% | 30% | 1,1× | 15s | 6m | −40% |
+| 406 | Chuva de Plasma | Mágica | 350 | ENE 350 | 30% | 60% | 1,15× | 45s | raio 3m | −50% |
 
 `Chuva de Plasma` é de área (raio 3m), não single-target como as outras Assinaturas — reforça a identidade de "único atirador à distância" do roster (`CLASSES_MODERNAS_LVL400.md` §1).
 
@@ -165,8 +170,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 502 | Pilar Sagrado | Mágica | 60 | ENE 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 503 | Passo Celestial | Mágica (teleporte curto) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 504 | Bênção da Luz | Buff: **cura instantânea de 15% do HP máximo de cada aliado no raio** (não é duração, é efeito único) | 180 | ENE 180 | 15% | — | — | 20s | raio 8m | — |
-| 505 | Lança de Luz | Mágica | 250 | ENE 250 | 18% | 30% | 1,3× | 15s | 6m | −25% |
-| 506 | Juízo Divino | Mágica | 350 | ENE 350 | 30% | 60% | 1,5× | 45s | 6m | −40% |
+| 505 | Lança de Luz | Mágica | 250 | ENE 250 | 18% | 30% | 1,1× | 15s | 6m | −40% |
+| 506 | Juízo Divino | Mágica | 350 | ENE 350 | 30% | 60% | 1,15× | 45s | 6m | −50% |
 
 ### Illusion Knight (híbrido furtivo, corpo a corpo versátil)
 
@@ -176,8 +181,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 602 | Névoa Cortante | Física | 60 | STR 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 603 | Clone Evasivo | Física (confunde + evasão) | 120 | STR 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 604 | Máscara da Ilusão | Buff: **+20% chance de esquiva, 15s** | 180 | STR 180 | 15% | — | — | 20s | pessoal | — |
-| 605 | Golpe Espelhado | Física | 250 | STR 250 | 18% | 30% | 1,3× | 15s | 2m | −25% |
-| 606 | Dança dos Espelhos | Física | 350 | STR 350 | 30% | 60% | 1,5× | 45s | 2m | −40% |
+| 605 | Golpe Espelhado | Física | 250 | STR 250 | 18% | 30% | 1,1× | 15s | 2m | −40% |
+| 606 | Dança dos Espelhos | Física | 350 | STR 350 | 30% | 60% | 1,15× | 45s | 2m | −50% |
 
 ### Alchemist (suporte/controle, ENE, bastão + elixir)
 
@@ -187,8 +192,8 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 702 | Nuvem Tóxica | Mágica (debuff de área) | 60 | ENE 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 703 | Fuga Alquímica | Mágica (recuo + lentidão) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 704 | Elixir de Potência | Buff: **+15% dano de todos os aliados no raio, 15s** | 180 | ENE 180 | 15% | — | — | 20s | raio 8m | — |
-| 705 | Explosão Instável | Mágica | 250 | ENE 250 | 18% | 30% | 1,3× | 15s | raio 3m | −25% |
-| 706 | Transmutação Caótica | Mágica | 350 | ENE 350 | 30% | 60% | 1,5× | 45s | raio 3m | −40% |
+| 705 | Explosão Instável | Mágica | 250 | ENE 250 | 18% | 30% | 1,1× | 15s | raio 3m | −40% |
+| 706 | Transmutação Caótica | Mágica | 350 | ENE 350 | 30% | 60% | 1,15× | 45s | raio 3m | −50% |
 
 ### Lemuria (suporte de grupo / dano mágico, Orbe)
 
@@ -198,19 +203,19 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 | 802 | Tempestade de Esferas | Mágica | 60 | ENE 60 | 12% | — | 0,7×/alvo | 6s | raio 3m | — |
 | 803 | Deslocamento Etéreo | Mágica (teleporte curto) | 120 | ENE 120 | 10% | — | 0,5× | 10s | desloca 5m | regra §2 |
 | 804 | Vínculo de Lemuria | Buff: **+20% dano de todos os aliados no raio, 15s** | 180 | ENE 180 | 15% | — | — | 20s | raio 8m | — |
-| 805 | Orbe Perfurante | Mágica | 250 | ENE 250 | 18% | 30% | 1,3× | 15s | 6m | −25% |
-| 806 | Convergência Arcana | Mágica | 350 | ENE 350 | 30% | 60% | 1,5× | 45s | raio 3m | −40% |
+| 805 | Orbe Perfurante | Mágica | 250 | ENE 250 | 18% | 30% | 1,1× | 15s | 6m | −40% |
+| 806 | Convergência Arcana | Mágica | 350 | ENE 350 | 30% | 60% | 1,15× | 45s | raio 3m | −50% |
 
 `Vínculo de Lemuria` (+20%) é levemente mais forte que o `Elixir de Potência` do Alchemist (+15%) — reforça que o buff de dano em grupo é a mecânica central dela (`CLASSES_MODERNAS_LVL400.md` §1), não só mais uma habilidade de utilidade.
 
-## 5. Pontos de Atenção para Revisão (atualizado após a 2ª rodada)
+## 5. Pontos de Atenção para Revisão (atualizado após a 3ª rodada)
 
 1. ~~Ressalva do one-shot kill (build de 0 VIT)~~ — **resolvida** com o teto de dano por golpe em PvP (seção 2/3).
 2. ~~AG ainda não decidido~~ — **decidido** (seção 0): ganho por combate, gasto só em Avançado/Assinatura.
 3. ~~Requisito de AGI nas habilidades de Mobilidade~~ — **removido**: toda habilidade usa o atributo principal da própria classe (seção 2).
 4. ~~Números exatos dos Buffs~~ — **definidos** nas tabelas da seção 4.
-5. O teto de dano por golpe (40% do HP máximo) é um número de partida, não testado em jogo real — pode precisar de ajuste fino quando houver combate PvP real entre jogadores.
-6. Os números de AG (ganho +2/+1, custo 30%/60%) também são ponto de partida — não há precedente testado, já que o AG é 100% novo nesta decisão.
+5. ~~Calibração "quente" do Endgame (arma +15 + buff + Assinatura 2× acima do teto)~~ — **retunada** (decisão #39): Avançado e Assinatura reduzidos e com mais redução de PvP (ver tabela da seção 2); sem buff de aliado, ambos ficam abaixo do teto por conta própria (seção 3); com o buff mais forte do roster empilhado, fica logo abaixo do teto (`EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3).
+6. O teto de dano por golpe (40% do HP máximo) e os números de AG (ganho +2/+1, custo 30%/60%) continuam sendo pontos de partida, não testados em combate PvP real entre jogadores.
 7. **Nada disso está implementado em `.cs` ainda** — IDs, nomes e números podem ser ajustados livremente nesta fase sem custo de retrabalho de código.
 
 ## Histórico
@@ -219,3 +224,4 @@ Atributo-requisito, custo de mana e custo de AG usam as fórmulas da seção 2 (
 |---|---|
 | 2026-11-28 | Documento criado (decisão #36): catálogo completo de 6 habilidades para cada uma das 8 classes modernas (48 habilidades), calibrado contra one-shot kill no nível 400 com SD e redução de dano em PvP. |
 | 2026-11-28 | Decisão #37 aprovada: Ability Gauge decidido e integrado às habilidades Avançado/Assinatura; requisito de atributo de Mobilidade trocado de AGI fixo para o atributo principal de cada classe; teto de dano por golpe em PvP (40% do HP máximo) adicionado, resolvendo a ressalva do build de 0 VIT; números exatos de efeito/duração definidos para todos os 8 Buffs. Ainda só design, sem código. |
+| 2026-11-28 | Decisão #39 aprovada: Avançado (1,3×→1,1×, −25%→−40% PvP) e Assinatura (1,5×→1,15×, −40%→−50% PvP) retunados em todas as 8 classes, depois de `EQUIPAMENTOS_CLASSES_MODERNAS_LVL400.md` §3 mostrar que os números antigos só sobreviviam por causa do teto de 40%. Validação recalculada: sem buff de aliado, ambos ficam abaixo do teto por conta própria; com o buff mais forte empilhado, fica logo abaixo. Ainda só design. |

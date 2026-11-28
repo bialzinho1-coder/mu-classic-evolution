@@ -188,7 +188,10 @@ public sealed class SiegeService(
 
         var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damage, targetSession.ArenaShieldDefense);
         targetSession.ArenaShieldDefense = newShieldDefense;
-        targetSession.ArenaHp -= remainingDamage;
+
+        var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Level, target.Vitality);
+        var cappedDamage = CombatFormulas.ApplyPvpDamageCap(remainingDamage, targetMaxHp);
+        targetSession.ArenaHp -= cappedDamage;
         var eliminated = targetSession.ArenaHp <= 0;
 
         if (eliminated)
@@ -200,11 +203,11 @@ public sealed class SiegeService(
             await db.SaveChangesAsync(cancellationToken);
             eventSessions.Remove(target.Id);
 
-            return (true, $"{targetCharacterName} foi eliminado! Dano: {damage}. +{GuildScoreForKill} pontos de guilda.", damage, true);
+            return (true, $"{targetCharacterName} foi eliminado! Dano: {cappedDamage}. +{GuildScoreForKill} pontos de guilda.", cappedDamage, true);
         }
 
         eventSessions.Set(target.Id, targetSession);
-        return (true, $"Acertou {targetCharacterName} por {damage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).", damage, false);
+        return (true, $"Acertou {targetCharacterName} por {cappedDamage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).", cappedDamage, false);
     }
 
     public async Task<(bool Success, string Message)> ClaimCastleAsync(Guid characterId, CancellationToken cancellationToken)

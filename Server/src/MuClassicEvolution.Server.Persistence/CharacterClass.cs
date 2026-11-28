@@ -21,4 +21,7 @@ public enum CharacterClass
     IllusionKnight = 13,
     Alchemist = 14,
     Crusader = 15,
+
+    /// <summary>16ª classe (decisão #35) — adicionada depois das outras 15, por isso fora de ordem alfabética/temática aqui.</summary>
+    Lemuria = 16,
 }

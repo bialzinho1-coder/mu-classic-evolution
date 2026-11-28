@@ -81,4 +81,14 @@ public static class CombatFormulas
         var absorbed = Math.Min(incomingDamage, Math.Max(0, currentShieldDefense));
         return (incomingDamage - absorbed, currentShieldDefense - absorbed);
     }
+
+    /// <summary>
+    /// Teto de dano por golpe em PvP (decisão #37/#39, SKILLS_CLASSES_MODERNAS_LVL400.md §2) —
+    /// nenhum golpe único (normal ou de habilidade) pode remover mais de 40% do HP MÁXIMO do
+    /// alvo. Aplicado depois do Shield Defense, só em PvP (Chaos Castle/Castle Siege).
+    /// </summary>
+    public const double PvpMaxDamagePerHitFraction = 0.40;
+
+    public static int ApplyPvpDamageCap(int damageAfterShieldDefense, int targetMaxHp) =>
+        Math.Min(damageAfterShieldDefense, (int)(targetMaxHp * PvpMaxDamagePerHitFraction));
 }
