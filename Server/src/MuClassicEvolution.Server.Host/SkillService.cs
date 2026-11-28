@@ -42,7 +42,7 @@ public sealed class SkillService(
             return new SkillValidation(false, "Essa habilidade não é da sua classe.", 0, 0);
         }
 
-        if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff or SkillType.Mobility))
+        if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff or SkillType.Mobility or SkillType.Aoe))
         {
             return new SkillValidation(false, $"Habilidade do tipo {skill.Type} ainda não implementada em combate.", 0, 0);
         }
@@ -123,6 +123,12 @@ public sealed class SkillService(
         if (!validation.Success)
         {
             return Fail(validation.ErrorMessage!);
+        }
+
+        SkillCatalog.Templates.TryGetValue(skillId, out var skillForTypeCheck);
+        if (skillForTypeCheck.Type == SkillType.Aoe)
+        {
+            return await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken);
         }
 
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns))
@@ -224,6 +230,133 @@ public sealed class SkillService(
             droppedItemName, droppedItemIsExcellent);
     }
 
+    /// <summary>
+    /// Decisão #49 — habilidade de tipo AoE contra monstros: sem posição real de monstro no
+    /// modelo atual (<see cref="MonsterTemplate"/> só tem SpawnId/Nome/Nível), então a "área"
+    /// vira "todo o grupo de monstros do mapa atual" — consistente com a descrição do catálogo
+    /// ("ataque em área, 'up' de grupo de monstros"). Mana/cooldown/AG já foram cobrados uma
+    /// única vez em <see cref="ValidateAndConsumeAsync"/>, antes deste método ser chamado.
+    /// </summary>
+    private async Task<AttackResult> ApplyAoeToMonstersAsync(MuDbContext db, Character character, SkillTemplate skill, int skillAttack, CancellationToken cancellationToken)
+    {
+        if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns) || spawns.Count == 0)
+        {
+            return Fail("Este mapa não tem monstros para atingir em área.");
+        }
+
+        var damageBuff = activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.DamagePercent);
+        if (damageBuff > 0)
+        {
+            skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, damageBuff);
+        }
+
+        var totalDamage = 0;
+        var anyCritical = false;
+        var anyExcellent = false;
+        var anyKilled = false;
+        long totalXp = 0;
+        long totalZen = 0;
+        var leveledUp = false;
+        string? firstDropName = null;
+        var firstDropExcellent = false;
+        var extraDrops = 0;
+        var lastRemainingHp = 0;
+        var lastMaxHp = 0;
+        var hitDetails = new List<string>();
+
+        foreach (var monster in spawns)
+        {
+            var maxHp = CombatFormulas.MonsterHp(monster.Level);
+            var currentHp = spawnRegistry.GetCurrentHp(character.MapId, monster.SpawnId, maxHp);
+            if (currentHp <= 0)
+            {
+                currentHp = maxHp;
+            }
+
+            var defense = CombatFormulas.MonsterDefense(monster.Level);
+            var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
+            anyCritical |= wasCritical;
+            anyExcellent |= wasExcellent;
+            totalDamage += damage;
+
+            currentHp -= damage;
+            var killed = currentHp <= 0;
+            lastMaxHp = maxHp;
+            lastRemainingHp = Math.Max(0, currentHp);
+
+            if (killed)
+            {
+                anyKilled = true;
+                var xp = CombatFormulas.MonsterXpReward(monster.Level);
+                var zen = CombatFormulas.ZenDrop(monster.Level, _random);
+                totalXp += xp;
+                totalZen += zen;
+                character.Experience += xp;
+                character.Zen += zen;
+
+                while (character.Level < 400 && character.Experience >= CombatFormulas.ExpNeeded(character.Level))
+                {
+                    character.Experience -= CombatFormulas.ExpNeeded(character.Level);
+                    character.Level++;
+                    leveledUp = true;
+                }
+
+                if (_random.NextDouble() < 0.03)
+                {
+                    var templateIds = ItemCatalog.Templates.Keys.ToArray();
+                    var chosenTemplateId = templateIds[_random.Next(templateIds.Length)];
+                    var isExcellent = _random.NextDouble() < 0.01;
+
+                    db.Items.Add(new Item
+                    {
+                        Id = Guid.NewGuid(),
+                        CharacterId = character.Id,
+                        TemplateId = chosenTemplateId,
+                        UpgradeLevel = 0,
+                        IsExcellent = isExcellent,
+                        EquippedSlot = null,
+                        CreatedAt = DateTimeOffset.UtcNow,
+                    });
+
+                    if (firstDropName is null)
+                    {
+                        firstDropName = ItemCatalog.Templates[chosenTemplateId].Name;
+                        firstDropExcellent = isExcellent;
+                    }
+                    else
+                    {
+                        extraDrops++;
+                    }
+                }
+
+                spawnRegistry.SetCurrentHp(character.MapId, monster.SpawnId, maxHp); // respawn instantâneo
+                hitDetails.Add($"{monster.Name} (derrotado, {damage})");
+            }
+            else
+            {
+                spawnRegistry.SetCurrentHp(character.MapId, monster.SpawnId, currentHp);
+                hitDetails.Add($"{monster.Name} ({damage})");
+            }
+        }
+
+        if (anyKilled)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        var dropNote = firstDropName is not null
+            ? $" Dropou: {firstDropName}{(firstDropExcellent ? " (Excelente!)" : "")}{(extraDrops > 0 ? $" (+{extraDrops} outro(s) item(ns))" : "")}."
+            : "";
+
+        var message = $"{skill.Name} acertou {spawns.Count} monstro(s) em área: {string.Join(", ", hitDetails)}. Total: {totalDamage} de dano." +
+            (anyKilled ? $" +{totalXp} XP, +{totalZen} Zen." : "") + dropNote;
+
+        return new AttackResult(
+            true, message, totalDamage, anyCritical, anyExcellent, anyKilled,
+            lastRemainingHp, lastMaxHp, totalXp, totalZen, leveledUp, character.Level,
+            firstDropName, firstDropExcellent);
+    }
+
     public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerAsync(
         Guid characterId, int skillId, string targetCharacterName, CancellationToken cancellationToken)
     {
@@ -236,8 +369,19 @@ public sealed class SkillService(
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
         var attacker = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (attacker is null)
+        {
+            return (false, "Personagem não encontrado.", 0, false);
+        }
+
+        SkillCatalog.Templates.TryGetValue(skillId, out var skillForTypeCheck);
+        if (skillForTypeCheck.Type == SkillType.Aoe)
+        {
+            return await ApplyAoeToPlayersAsync(db, attacker, attackerSession, skillId, cancellationToken);
+        }
+
         var target = await db.Characters.FirstOrDefaultAsync(c => c.Name == targetCharacterName, cancellationToken);
-        if (attacker is null || target is null)
+        if (target is null)
         {
             return (false, "Personagem não encontrado.", 0, false);
         }
@@ -350,6 +494,136 @@ public sealed class SkillService(
         }
 
         return (true, $"{skill.Name} acertou {targetCharacterName} por {cappedDamage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).{controlNote}", cappedDamage, false);
+    }
+
+    /// <summary>
+    /// Decisão #49 — habilidade de tipo AoE contra jogadores: atinge todos os inimigos ativos no
+    /// mesmo evento (sem posição real de personagem, igual à versão PvE) — no Chaos Castle,
+    /// todos os outros participantes (todos-contra-todos); no Castle Siege, todos os de alianças
+    /// diferentes (reaproveita a mesma trava de amizade do caminho single-target). Mana/cooldown/
+    /// AG cobrados uma única vez em <see cref="ValidateAndConsumeAsync"/>, SD + teto de 40% +
+    /// ganho de AG aplicados individualmente por alvo, igual ao caminho single-target.
+    /// </summary>
+    private async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> ApplyAoeToPlayersAsync(
+        MuDbContext db, Character attacker, EventSession attackerSession, int skillId, CancellationToken cancellationToken)
+    {
+        var validation = await ValidateAndConsumeAsync(db, attacker, skillId, cancellationToken);
+        if (!validation.Success)
+        {
+            return (false, validation.ErrorMessage!, 0, false);
+        }
+
+        SkillCatalog.Templates.TryGetValue(skillId, out var skill);
+
+        Guild? attackerGuild = null;
+        Guid? attackerAllianceKey = null;
+        if (attackerSession.EventType == EventType.CastleSiege)
+        {
+            attackerGuild = attacker.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == attacker.GuildId, cancellationToken);
+            attackerAllianceKey = attackerGuild?.AllianceId ?? attackerGuild?.Id;
+        }
+
+        var skillAttack = validation.SkillAttack;
+        var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamagePercent);
+        if (attackerDamageBuff > 0)
+        {
+            skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, attackerDamageBuff);
+        }
+
+        var pvpReduction = 1 - skill.PvpDamageReduction;
+        var totalDamage = 0;
+        var anyEliminated = false;
+        var hitDetails = new List<string>();
+
+        foreach (var participantId in eventSessions.GetActiveCharacterIds(attackerSession.EventType))
+        {
+            if (participantId == attacker.Id)
+            {
+                continue;
+            }
+
+            if (!eventSessions.TryGet(participantId, out var targetSession))
+            {
+                continue;
+            }
+
+            var target = await db.Characters.FirstOrDefaultAsync(c => c.Id == participantId, cancellationToken);
+            if (target is null)
+            {
+                continue;
+            }
+
+            if (attackerSession.EventType == EventType.CastleSiege)
+            {
+                var targetGuild = target.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == target.GuildId, cancellationToken);
+                var targetAllianceKey = targetGuild?.AllianceId ?? targetGuild?.Id;
+                if (attackerAllianceKey is not null && targetAllianceKey == attackerAllianceKey)
+                {
+                    continue; // mesma aliança — ignora, igual à trava do caminho single-target
+                }
+            }
+
+            var armorItems = await db.Items
+                .Where(i => i.CharacterId == target.Id && i.EquippedSlot != null && i.EquippedSlot != EquipmentSlot.WeaponRight && i.EquippedSlot != EquipmentSlot.WeaponLeft)
+                .ToListAsync(cancellationToken);
+            var armorDefenseSum = armorItems
+                .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
+                .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+
+            var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseSum);
+            var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
+            if (targetDefenseBuff > 0)
+            {
+                defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
+            }
+
+            var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);
+            var damageAfterPvpSkillReduction = (int)(damage * pvpReduction);
+
+            abilityGauge.GainOnAttackTaken(target.Id, CombatFormulas.AbilityGaugeMax(target.Level));
+
+            var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damageAfterPvpSkillReduction, targetSession.ArenaShieldDefense);
+            targetSession.ArenaShieldDefense = newShieldDefense;
+
+            var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Level, target.Vitality);
+            var cappedDamage = CombatFormulas.ApplyPvpDamageCap(remainingDamage, targetMaxHp);
+            targetSession.ArenaHp -= cappedDamage;
+            totalDamage += cappedDamage;
+
+            var eliminated = targetSession.ArenaHp <= 0;
+            if (eliminated)
+            {
+                anyEliminated = true;
+                target.MapId = targetSession.PreviousMapId;
+                target.PositionX = targetSession.PreviousX;
+                target.PositionY = targetSession.PreviousY;
+
+                if (attackerSession.EventType == EventType.CastleSiege && attackerGuild is not null)
+                {
+                    attackerGuild.Score += 10; // mesmo valor de GuildScoreForKill em SiegeService
+                }
+
+                eventSessions.Remove(target.Id);
+                hitDetails.Add($"{target.Name} (eliminado, {cappedDamage})");
+            }
+            else
+            {
+                eventSessions.Set(target.Id, targetSession);
+                hitDetails.Add($"{target.Name} ({cappedDamage})");
+            }
+        }
+
+        if (anyEliminated)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        if (hitDetails.Count == 0)
+        {
+            return (true, $"{skill.Name} não atingiu nenhum alvo válido (sem inimigos no evento).", 0, false);
+        }
+
+        return (true, $"{skill.Name} acertou {hitDetails.Count} jogador(es) em área: {string.Join(", ", hitDetails)}. Total: {totalDamage} de dano.", totalDamage, anyEliminated);
     }
 
     /// <summary>Decisão #47 — habilidade de tipo Buff: sem alvo, afeta o próprio e, quando de grupo, aliados.</summary>
