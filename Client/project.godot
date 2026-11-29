@@ -1,10 +1,9 @@
 ; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
-; since the parameters that go here are meant to be edited
-; using the UI and not by hand, although you can also do it.
+; since the parameters that go here are not all obvious.
 ;
 ; Format:
-;   [section] ; section name
+;   [section] ; section goes between []
 ;   param=value ; assign values to parameters
 
 config_version=5
@@ -12,8 +11,8 @@ config_version=5
 [application]
 
 config/name="MU Classic Evolution"
-config/features=PackedStringArray("4.7", "C#")
 run/main_scene="res://Scenes/World.tscn"
+config/features=PackedStringArray("4.7", "C#")
 
 [dotnet]
 

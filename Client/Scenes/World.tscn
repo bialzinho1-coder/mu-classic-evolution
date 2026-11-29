@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Scripts/World.cs" id="1_world"]
 [ext_resource type="PackedScene" path="res://Assets/Models/dark_knight_rigged.glb" id="2_dark_knight"]
@@ -9,6 +9,13 @@ background_color = Color(0.09, 0.09, 0.11, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.4, 0.4, 0.45, 1)
 ambient_light_energy = 0.6
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(24, 24)
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.28, 0.32, 0.26, 1)
+roughness = 0.9
 
 [node name="World" type="Control"]
 layout_mode = 3
@@ -60,8 +67,9 @@ size = Vector2i(400, 480)
 [node name="CharacterScene" type="Node3D" parent="CharacterPreview/SubViewport"]
 
 [node name="Camera3D" type="Camera3D" parent="CharacterPreview/SubViewport/CharacterScene"]
-transform = Transform3D(1, 0, 0, 0, 0.996, 0.087, 0, -0.087, 0.996, 0, 0.1, 2.3)
-fov = 35.0
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 1.1, 2.3)
+fov = 45.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="CharacterPreview/SubViewport/CharacterScene"]
 transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 2, 0)
@@ -75,7 +83,13 @@ light_color = Color(0.6, 0.7, 1, 1)
 [node name="WorldEnvironment" type="WorldEnvironment" parent="CharacterPreview/SubViewport/CharacterScene"]
 environment = SubResource("Environment_dkbg")
 
+[node name="Ground" type="MeshInstance3D" parent="CharacterPreview/SubViewport/CharacterScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("Material_ground")
+
 [node name="DarkKnightModel" parent="CharacterPreview/SubViewport/CharacterScene" instance=ExtResource("2_dark_knight")]
+unique_name_in_owner = true
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 
 [node name="CharacterPreviewLabel" type="Label" parent="."]

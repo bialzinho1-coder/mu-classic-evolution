@@ -15,6 +15,7 @@ public partial class World : Control
 {
     private const int MoveStep = 20;
     private const float RenderScale = 0.5f; // mapa provisório 0-999 → viewport ~500px
+    private const float World3DScale = 0.015f; // unidades lógicas (0-999) → unidades 3D (~0-15)
 
     // Espelha Server/src/MuClassicEvolution.Server.Persistence/MonsterCatalog.cs (só Lorencia
     // tem spawns definidos por ora — ver pendência em Documentation/DECISIONS.md).
@@ -26,6 +27,10 @@ public partial class World : Control
     private Label _mapLabel = null!;
     private Label _statusLabel = null!;
     private Control _playerAvatar = null!;
+    private Node3D _worldModel = null!;
+    private AnimationPlayer? _worldAnimPlayer;
+    private Camera3D _worldCamera = null!;
+    private Vector3 _cameraOffset;
     private Button _exitButton = null!;
     private VBoxContainer _monsterButtonsContainer = null!;
     private Button _inventoryButton = null!;
@@ -54,6 +59,24 @@ public partial class World : Control
         _mapLabel = GetNode<Label>("%MapLabel");
         _statusLabel = GetNode<Label>("%StatusLabel");
         _playerAvatar = GetNode<Control>("%PlayerAvatar");
+        _worldModel = GetNode<Node3D>("%DarkKnightModel");
+        _worldCamera = GetNode<Camera3D>("%Camera3D");
+        _worldAnimPlayer = _worldModel.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+        _cameraOffset = _worldCamera.Position - _worldModel.Position;
+        if (_worldAnimPlayer is not null)
+        {
+            // O importador do Godot não sabe quais clipes devem repetir — define isso
+            // explicitamente aqui (Idle/Walk em loop; Attack/Hit/Death tocam uma vez e voltam
+            // pro Idle via OnWorldAnimationFinished).
+            SetLoop("Idle", loop: true);
+            SetLoop("Walk", loop: true);
+            SetLoop("Attack", loop: false);
+            SetLoop("Hit", loop: false);
+            SetLoop("Death", loop: false);
+
+            _worldAnimPlayer.AnimationFinished += OnWorldAnimationFinished;
+            _worldAnimPlayer.Play("Idle");
+        }
         _exitButton = GetNode<Button>("%ExitButton");
         _monsterButtonsContainer = GetNode<VBoxContainer>("%MonsterButtonsContainer");
         _inventoryButton = GetNode<Button>("%InventoryButton");
@@ -94,6 +117,7 @@ public partial class World : Control
 
         _mapLabel.Text = $"{GameSession.MapName} (mapa #{GameSession.MapId}) — {GameSession.ActiveCharacterName}";
         UpdateAvatarPosition();
+        UpdateModelPosition();
 
         _exitButton.Pressed += OnExitPressed;
 
@@ -179,19 +203,29 @@ public partial class World : Control
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (GameSession.Connection is null)
-            return;
-
         var direction = Vector2I.Zero;
         if (Input.IsActionJustPressed("ui_up")) direction.Y -= 1;
         if (Input.IsActionJustPressed("ui_down")) direction.Y += 1;
         if (Input.IsActionJustPressed("ui_left")) direction.X -= 1;
         if (Input.IsActionJustPressed("ui_right")) direction.X += 1;
 
-        if (direction != Vector2I.Zero)
+        if (direction == Vector2I.Zero)
+            return;
+
+        if (GameSession.Connection is null)
         {
-            _ = MoveAsync(direction);
+            // Sem servidor conectado (ex.: rodando World.tscn direto via F5, decisão de
+            // conveniência de teste) — move só localmente, pra poder testar o visual/animação
+            // sem precisar do fluxo completo de login. Com conexão real, usa MoveAsync abaixo.
+            GameSession.PositionX += direction.X * MoveStep;
+            GameSession.PositionY += direction.Y * MoveStep;
+            UpdateAvatarPosition();
+            UpdateModelPosition();
+            PlayWorldAnimation("Walk");
+            return;
         }
+
+        _ = MoveAsync(direction);
     }
 
     private async System.Threading.Tasks.Task MoveAsync(Vector2I direction)
@@ -209,6 +243,8 @@ public partial class World : Control
             GameSession.PositionX = actualX;
             GameSession.PositionY = actualY;
             UpdateAvatarPosition();
+            UpdateModelPosition();
+            PlayWorldAnimation("Walk");
             _statusLabel.Text = $"Posição: ({actualX}, {actualY})";
             _statusLabel.Modulate = Colors.White;
         }
@@ -222,6 +258,38 @@ public partial class World : Control
     private void UpdateAvatarPosition()
     {
         _playerAvatar.Position = new Vector2(GameSession.PositionX * RenderScale, GameSession.PositionY * RenderScale);
+    }
+
+    private void UpdateModelPosition()
+    {
+        var newPosition = new Vector3(GameSession.PositionX * World3DScale, _worldModel.Position.Y, GameSession.PositionY * World3DScale);
+        _worldModel.Position = newPosition;
+        _worldCamera.Position = newPosition + _cameraOffset;
+    }
+
+    private void SetLoop(string animationName, bool loop)
+    {
+        var animation = _worldAnimPlayer?.GetAnimation(animationName);
+        if (animation is not null)
+        {
+            animation.LoopMode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+        }
+    }
+
+    private void PlayWorldAnimation(string name)
+    {
+        if (_worldAnimPlayer is null || !_worldAnimPlayer.HasAnimation(name))
+            return;
+
+        _worldAnimPlayer.Play(name);
+    }
+
+    private void OnWorldAnimationFinished(StringName animName)
+    {
+        if (animName != "Idle")
+        {
+            PlayWorldAnimation("Idle");
+        }
     }
 
     private void OnExitPressed()
