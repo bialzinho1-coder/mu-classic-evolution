@@ -20,7 +20,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] Resolver a pendência legal sobre "MU Linux 97K" — descartado como fonte (decisão aprovada em `DECISIONS.md` #9).
 - [ ] Pesquisa adicional dedicada à lista de classes/evoluções e curva de XP clássica 1–400, usando apenas fontes públicas e legítimas (wikis, guias, vídeos).
 
-## Etapa 3 — Especificação do Protocolo *(concluída)*
+## Etapa 3 — Especificação do Protocolo *(concluída — revisada pela decisão #54)*
+
+> ⚠️ **Decisão #54 (2026-11-29)**: o protocolo próprio desta etapa deixou de ser o caminho adotado — o projeto agora mira compatibilidade com o **cliente oficial do MU Online** (ver Etapa 10). Esta etapa fica registrada como histórico do que foi feito, não como o protocolo em uso daqui para frente.
 
 - [x] Definir formato de pacotes do protocolo próprio (ver `PROTOCOL.md`).
 - [x] Definir transporte (TCP) e versionamento do protocolo.
@@ -36,7 +38,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] ⚠️ Repositório Git do projeto ainda não foi inicializado (ver nota no relatório da sessão) — nada foi commitado ainda.
 - [ ] ⚠️ Vulnerabilidades NU1902/NU1903 em pacotes transitivos (`System.Security.Cryptography.Pkcs`/`.Xml`, puxados pelo EF Core Design) não têm correção disponível para net10.0 ainda — risco baixo (ferramenta só de build-time), mas documentado para revisão futura.
 
-## Etapa 5 — Fundação do Cliente *(concluída)*
+## Etapa 5 — Fundação do Cliente *(concluída — vestigial a partir da decisão #54)*
+
+> ⚠️ **Decisão #54 (2026-11-29)**: o cliente Godot próprio fica vestigial — o jogador vai usar o cliente oficial da Webzen, não este. Pode virar ferramenta interna/debug ou ser descontinuado; decisão ainda em aberto.
 
 - [x] Esqueleto do projeto Godot (Mono/C#) do cliente em `/Client`.
 - [x] Tela de login (`Scenes/Login.tscn`) e seleção de personagem (`Scenes/CharacterSelect.tscn`), com navegação entre as duas.
@@ -97,6 +101,19 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Primeira prova de conceito visual no cliente Godot** (decisão #53): o cliente não tinha nenhuma renderização 3D até aqui (só UI de depuração 2D, avatar era um `ColorRect` amarelo). Modelo 3D autoral do Dark Knight construído à mão no Blender (sem geradores de IA disponíveis na conta), exportado como `.glb` e importado em `World.tscn` dentro de um `SubViewport` com câmera/luzes próprias, ao lado da UI de depuração existente. Verificado de ponta a ponta: Godot headless confirmou a importação sem erro, um script confirmou que a cena carrega/instancia sem erro, e uma execução real do projeto (renderização Vulkan de verdade) capturou e salvou a textura do viewport, confirmando visualmente a silhueta do cavaleiro. **Escopo: 1 de 16 classes, sem animação, sem integração com o avatar real do mundo** — primeiro passo da fundação visual, não o cliente completo. Antes de começar, confirmado com o usuário que "fiel ao original" é estilo autoral inspirado no clássico, não extração de assets comerciais (reforça a trava da decisão #9).
 - [ ] **Balanceamento real ainda não é possível.** Os números em `CHARACTER_SYSTEMS.md`, `WORLD_CONTENT.md` e `COMBAT_AND_ITEMS.md` continuam sendo propostas de design — falta implementar criação de personagem, movimentação, spawn de monstros, execução de combate, drops, guildas, eventos.
 - [ ] Testes de integração/jogabilidade (dependem da implementação de gameplay acima).
+
+## Etapa 10 — Compatibilidade com o Cliente Oficial *(em andamento — decisões #54/#55)*
+
+> Pivot de arquitetura: revisa as Etapas 3 e 5. O projeto deixa de mirar um cliente próprio com visual autoral e passa a mirar compatibilidade com o **cliente oficial do MU Online** (instalado pelo jogador via canais legítimos da Webzen, `muonline.webzen.com`) — modelo clássico de servidor privado. Contexto: um segundo pedido de extração/download de assets 3D originais foi recusado (mesmo motivo da decisão #9); a alternativa combinada com o usuário foi esta. Confirmado com o usuário que o MU Online está **ativo e monetizado em 2026** (não um jogo abandonado) — risco de coibição maior que o normalmente associado a "servidor privado tolerado"; usuário aceitou o risco.
+
+- [x] Pesquisa de leitura no OpenMU (licença MIT) sobre o formato de pacote e a criptografia da era 0.75-0.97 (97d/99i): cabeçalhos `0xC1`-`0xC4`, SimpleModulus "novo" (8→11 bytes, com as chaves padrão documentadas) + Xor32, sem PacketTwister (só entra na Season 7+). Detalhes completos em [`ORIGINAL_PROTOCOL_075.md`](ReverseEngineering/ORIGINAL_PROTOCOL_075.md).
+- [x] Conjunto mínimo de pacotes mapeado: `Login075`, `LoginResponse`, `CharacterList075` (incluindo o campo "Aparência" de 9 bytes), `SelectCharacter`, `MapChanged075`.
+- [x] **Camada de criptografia/cabeçalho implementada e testada** (decisão #55): `Server.Network/Original/` (`SimpleModulusKeys`, `SimpleModulusCryptor`, `Xor32Cryptor`, `ClassicPacketHeader`), 36/36 testes passando, incluindo ida-e-volta com os pares de chave documentados cruzados entre as duas direções. **Achado real**: a pesquisa original dizia que o Xor32 era "a mesma fórmula nos dois sentidos" — um teste pegou que isso estava impreciso; o que inverte é a direção de processamento (cifrar do início pro fim, decifrar do fim pro início), não só a fórmula. Corrigido e documentado em `ORIGINAL_PROTOCOL_075.md`.
+- [ ] Os pacotes de fato (`Login075`, `CharacterList075`, `SelectCharacter`, `MapChanged075`) e a fiação com `GameTcpListener`/serviços existentes ainda não foram implementados — só a camada de criptografia/cabeçalho que os carrega.
+- [ ] Fan-out completo de pacotes de "entrar no mundo" (além do `MapChanged075`) ainda não mapeado — inventário, atributos, objetos/jogadores próximos.
+- [ ] Todos os opcodes de gameplay real no formato original (movimento, combate, habilidades, guildas, eventos, Castle Siege) — cada um precisa da mesma pesquisa dedicada já feita para login/lista/entrar no mundo.
+- [ ] Usuário ainda não tem um cliente oficial instalado — nenhum teste de compatibilidade real é possível ainda, só consistência interna da nossa própria implementação da cifra.
+- [ ] Decisão em aberto: o que fazer com o cliente Godot próprio (Etapas 5/9) — manter como ferramenta interna/debug ou descontinuar.
 
 ---
 
