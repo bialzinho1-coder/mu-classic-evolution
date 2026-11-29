@@ -128,7 +128,7 @@ Identidade clássica de suporte/buffer da Fairy Elf preservada no Buff de **defe
 
 ## 4. Pendências
 
-1. **Catálogo de equipamentos (armas) das 8 classes clássicas não existe** — igual à pendência que as modernas tinham antes da decisão #41; usam o dano de arma placeholder (10) até que alguém desenhe o catálogo.
+1. ~~Catálogo de equipamentos (armas) das 8 classes clássicas não existe~~ — **implementado** (decisão #52, [`EQUIPAMENTOS_CLASSES_CLASSICAS_LVL400.md`](EQUIPAMENTOS_CLASSES_CLASSICAS_LVL400.md)).
 2. **Magnitude da cura própria do Crusader (`1604`) não confirmada numericamente ao vivo** — testada, disparou sem erro, mas o Shield Defense do alvo de teste absorveu todo o dano antes de chegar ao HP, mascarando o efeito da cura (mesmo problema já visto e resolvido com a Armadura do Grow Lancer na decisão #47 — aqui não houve tempo de reproduzir a mesma correção).
 3. ~~Sistema de taxa de acerto/esquiva continua pendente~~ — **implementado** (decisão #51); não afeta nenhum Buff deste catálogo, já que nenhum dos 8 novos Buffs é de acerto/esquiva.
 

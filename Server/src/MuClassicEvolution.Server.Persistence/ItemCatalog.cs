@@ -6,11 +6,12 @@ public readonly record struct ItemTemplate(
     CharacterClass? RequiredClass = null);
 
 /// <summary>
-/// Catálogo de itens (decisão #25, revisado nas decisões #38-#41, Documentation/COMBAT_AND_ITEMS.md).
+/// Catálogo de itens (decisão #25, revisado nas decisões #38-#41 e #52, Documentation/COMBAT_AND_ITEMS.md).
 /// Nomes e conceitos são criação própria do projeto, não cópia de nenhum asset/dado do Mu-Linux
 /// (decisão #9). Dano de arma é uma faixa (MinDamage-MaxDamage), não um valor fixo — decisão #41,
 /// Opção B: essa faixa é a variância do golpe, substituindo o multiplicador aleatório final que
-/// `CombatFormulas.ComputeDamage` tinha antes.
+/// `CombatFormulas.ComputeDamage` tinha antes. 64 armas no total (32 das 8 classes modernas +
+/// 32 das 8 classes clássicas, decisão #52), mesma curva de dano/requisito dos 4 tiers.
 /// </summary>
 public static class ItemCatalog
 {
@@ -93,6 +94,60 @@ public static class ItemCatalog
         [802] = new ItemTemplate(802, "Orbe Gravado", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Energy, 187),
         [803] = new ItemTemplate(803, "Orbe de Convergência", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Energy, 422),
         [804] = new ItemTemplate(804, "Orbe Arcano Supremo", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Energy, 912),
+
+        // Armas das 8 classes clássicas, 4 tiers cada (decisão #52) — mesma curva de dano/
+        // requisito já aprovada e implementada para as modernas (decisão #41), valores exatos de
+        // Documentation/EQUIPAMENTOS_CLASSES_CLASSICAS_LVL400.md. Atributo de cada classe é o
+        // mesmo já usado em SkillCatalog (decisão #50): STR para a maioria, ENE para Dark
+        // Wizard/Summoner.
+
+        // Dark Knight (STR)
+        [901] = new ItemTemplate(901, "Lâmina do Recruta", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Strength, 24),
+        [902] = new ItemTemplate(902, "Espada Longa Temperada", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Strength, 187),
+        [903] = new ItemTemplate(903, "Lâmina do Cavaleiro Negro", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Strength, 422),
+        [904] = new ItemTemplate(904, "Espada Soberana das Trevas", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Strength, 912),
+
+        // Dark Wizard (ENE)
+        [1001] = new ItemTemplate(1001, "Cajado de Aprendiz", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Energy, 24),
+        [1002] = new ItemTemplate(1002, "Cajado Encantado", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Energy, 187),
+        [1003] = new ItemTemplate(1003, "Cajado do Círculo Sombrio", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Energy, 422),
+        [1004] = new ItemTemplate(1004, "Cajado Supremo das Sombras", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Energy, 912),
+
+        // Fairy Elf (STR — ver nota de implementação em SKILLS_CLASSES_CLASSICAS_LVL400.md §1)
+        [1101] = new ItemTemplate(1101, "Arco Curto de Carvalho", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Strength, 24),
+        [1102] = new ItemTemplate(1102, "Arco Élfico Trabalhado", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Strength, 187),
+        [1103] = new ItemTemplate(1103, "Arco da Floresta Ancestral", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Strength, 422),
+        [1104] = new ItemTemplate(1104, "Arco Lendário da Elfa", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Strength, 912),
+
+        // Magic Gladiator (STR — híbrido, ver nota)
+        [1201] = new ItemTemplate(1201, "Espada Rúnica Simples", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Strength, 24),
+        [1202] = new ItemTemplate(1202, "Espada Encantada do Gladiador", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Strength, 187),
+        [1203] = new ItemTemplate(1203, "Lâmina Arcano-Marcial", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Strength, 422),
+        [1204] = new ItemTemplate(1204, "Espada Suprema do Gladiador Místico", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Strength, 912),
+
+        // Dark Lord (STR — Comando continua só de distribuição de pontos)
+        [1301] = new ItemTemplate(1301, "Cetro de Comando", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Strength, 24),
+        [1302] = new ItemTemplate(1302, "Cetro Real Gravado", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Strength, 187),
+        [1303] = new ItemTemplate(1303, "Cetro do Império Sombrio", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Strength, 422),
+        [1304] = new ItemTemplate(1304, "Cetro Supremo do Imperador", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Strength, 912),
+
+        // Summoner (ENE)
+        [1401] = new ItemTemplate(1401, "Cajado Amaldiçoado Simples", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Energy, 24),
+        [1402] = new ItemTemplate(1402, "Cajado do Pacto Sombrio", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Energy, 187),
+        [1403] = new ItemTemplate(1403, "Cajado da Invocação Profana", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Energy, 422),
+        [1404] = new ItemTemplate(1404, "Cajado Supremo das Maldições", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Energy, 912),
+
+        // Rage Fighter (STR)
+        [1501] = new ItemTemplate(1501, "Manoplas de Treino", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Strength, 24),
+        [1502] = new ItemTemplate(1502, "Manoplas de Aço Cravado", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Strength, 187),
+        [1503] = new ItemTemplate(1503, "Punhos do Dragão Marcial", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Strength, 422),
+        [1504] = new ItemTemplate(1504, "Manoplas Supremas do Punho Furioso", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Strength, 912),
+
+        // Crusader (STR — ver nota)
+        [1601] = new ItemTemplate(1601, "Martelo de Guerra Simples", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Strength, 24),
+        [1602] = new ItemTemplate(1602, "Martelo Reforçado", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Strength, 187),
+        [1603] = new ItemTemplate(1603, "Martelo do Paladino", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Strength, 422),
+        [1604] = new ItemTemplate(1604, "Martelo Sagrado Supremo", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Strength, 912),
     };
 
     /// <summary>Upgrade de item (+0 a +15, decisão #25): bônus fixo por nível.</summary>
