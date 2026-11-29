@@ -20,9 +20,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] Resolver a pendência legal sobre "MU Linux 97K" — descartado como fonte (decisão aprovada em `DECISIONS.md` #9).
 - [ ] Pesquisa adicional dedicada à lista de classes/evoluções e curva de XP clássica 1–400, usando apenas fontes públicas e legítimas (wikis, guias, vídeos).
 
-## Etapa 3 — Especificação do Protocolo *(concluída — revisada pela decisão #54)*
+## Etapa 3 — Especificação do Protocolo *(concluída)*
 
-> ⚠️ **Decisão #54 (2026-11-29)**: o protocolo próprio desta etapa deixou de ser o caminho adotado — o projeto agora mira compatibilidade com o **cliente oficial do MU Online** (ver Etapa 10). Esta etapa fica registrada como histórico do que foi feito, não como o protocolo em uso daqui para frente.
+> ✅ **Decisão #56 (2026-11-29)**: a decisão #54 (abaixo) foi revertida — o protocolo próprio desta etapa volta a ser o único em uso. A Etapa 10 fica pausada/descontinuada.
 
 - [x] Definir formato de pacotes do protocolo próprio (ver `PROTOCOL.md`).
 - [x] Definir transporte (TCP) e versionamento do protocolo.
@@ -38,9 +38,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] ⚠️ Repositório Git do projeto ainda não foi inicializado (ver nota no relatório da sessão) — nada foi commitado ainda.
 - [ ] ⚠️ Vulnerabilidades NU1902/NU1903 em pacotes transitivos (`System.Security.Cryptography.Pkcs`/`.Xml`, puxados pelo EF Core Design) não têm correção disponível para net10.0 ainda — risco baixo (ferramenta só de build-time), mas documentado para revisão futura.
 
-## Etapa 5 — Fundação do Cliente *(concluída — vestigial a partir da decisão #54)*
+## Etapa 5 — Fundação do Cliente *(concluída)*
 
-> ⚠️ **Decisão #54 (2026-11-29)**: o cliente Godot próprio fica vestigial — o jogador vai usar o cliente oficial da Webzen, não este. Pode virar ferramenta interna/debug ou ser descontinuado; decisão ainda em aberto.
+> ✅ **Decisão #56 (2026-11-29)**: a decisão #54 (abaixo) foi revertida — o cliente Godot próprio volta a ser o cliente real do jogo, não uma ferramenta vestigial.
 
 - [x] Esqueleto do projeto Godot (Mono/C#) do cliente em `/Client`.
 - [x] Tela de login (`Scenes/Login.tscn`) e seleção de personagem (`Scenes/CharacterSelect.tscn`), com navegação entre as duas.
@@ -99,11 +99,14 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Sistema de taxa de acerto/esquiva implementado** (decisão #51), fechando a pendência de "Mira Calibrada" (Gun Crusher) e "Máscara da Ilusão" (Illusion Knight) aberta desde a decisão #47: `CombatFormulas.BaseEvasionChance`/`RollsMiss`, só em PvP (monstro não tem AGI no modelo atual). Testado ao vivo com estatística (35 tentativas por rodada, já que é uma chance probabilística): esquiva saltou de 0% para ~30% com o buff de evasão ativo no alvo; erro caiu de ~28,6% para ~11,4% com o buff de acerto ativo em quem ataca — ambos na direção e magnitude esperadas.
 - [x] **Catálogo de armas das 8 classes clássicas criado e implementado** (decisão #52, `EQUIPAMENTOS_CLASSES_CLASSICAS_LVL400.md`), fechando a pendência aberta na decisão #50: 32 armas reaproveitando 100% a curva de dano/requisito já aprovada para as modernas (decisão #41) — nenhuma fórmula nova. Testado ao vivo: rejeição por nível/atributo insuficiente, aceite e dano na faixa certa (437/427/448, consistente com 400 de ataque + 35-65 da arma). Escudos/asas/sets completos continuam pendência de design, igual já era para as modernas.
 - [x] **Primeira prova de conceito visual no cliente Godot** (decisão #53): o cliente não tinha nenhuma renderização 3D até aqui (só UI de depuração 2D, avatar era um `ColorRect` amarelo). Modelo 3D autoral do Dark Knight construído à mão no Blender (sem geradores de IA disponíveis na conta), exportado como `.glb` e importado em `World.tscn` dentro de um `SubViewport` com câmera/luzes próprias, ao lado da UI de depuração existente. Verificado de ponta a ponta: Godot headless confirmou a importação sem erro, um script confirmou que a cena carrega/instancia sem erro, e uma execução real do projeto (renderização Vulkan de verdade) capturou e salvou a textura do viewport, confirmando visualmente a silhueta do cavaleiro. **Escopo: 1 de 16 classes, sem animação, sem integração com o avatar real do mundo** — primeiro passo da fundação visual, não o cliente completo. Antes de começar, confirmado com o usuário que "fiel ao original" é estilo autoral inspirado no clássico, não extração de assets comerciais (reforça a trava da decisão #9).
+- [x] **Pipeline de produção de arte 3D validado — Dark Knight com rig e 4 animações** (decisão #57, substitui o modelo estático da #53): geração completa via Tripo (personagem + set de armadura numa só geração), rig e skinning manuais no Blender (segmentação/rig automáticos da Tripo indisponíveis na sessão), 4 animações por keyframe (Idle/Attack/Hit/Death). Verificado de ponta a ponta até o render Vulkan real dentro do `World.tscn`. **Pendência**: pipeline só validado numa classe — ainda não repetido para confirmar reprodutibilidade nas outras 14.
 - [ ] **Balanceamento real ainda não é possível.** Os números em `CHARACTER_SYSTEMS.md`, `WORLD_CONTENT.md` e `COMBAT_AND_ITEMS.md` continuam sendo propostas de design — falta implementar criação de personagem, movimentação, spawn de monstros, execução de combate, drops, guildas, eventos.
 - [ ] Testes de integração/jogabilidade (dependem da implementação de gameplay acima).
 
-## Etapa 10 — Compatibilidade com o Cliente Oficial *(em andamento — decisões #54/#55)*
+## Etapa 10 — Compatibilidade com o Cliente Oficial *(⛔ pausada/descontinuada — decisão #56)*
 
+> **Decisão #56 (2026-11-29)**: revertida. O usuário reconsiderou e voltou ao caminho 100% autoral (cliente e protocolo próprios, Etapas 3/5 restauradas) em vez de perseguir compatibilidade com o cliente oficial da Webzen. Esta etapa fica registrada como histórico do que foi pesquisado/implementado, sem trabalho futuro planejado aqui. Texto original abaixo, preservado:
+>
 > Pivot de arquitetura: revisa as Etapas 3 e 5. O projeto deixa de mirar um cliente próprio com visual autoral e passa a mirar compatibilidade com o **cliente oficial do MU Online** (instalado pelo jogador via canais legítimos da Webzen, `muonline.webzen.com`) — modelo clássico de servidor privado. Contexto: um segundo pedido de extração/download de assets 3D originais foi recusado (mesmo motivo da decisão #9); a alternativa combinada com o usuário foi esta. Confirmado com o usuário que o MU Online está **ativo e monetizado em 2026** (não um jogo abandonado) — risco de coibição maior que o normalmente associado a "servidor privado tolerado"; usuário aceitou o risco.
 
 - [x] Pesquisa de leitura no OpenMU (licença MIT) sobre o formato de pacote e a criptografia da era 0.75-0.97 (97d/99i): cabeçalhos `0xC1`-`0xC4`, SimpleModulus "novo" (8→11 bytes, com as chaves padrão documentadas) + Xor32, sem PacketTwister (só entra na Season 7+). Detalhes completos em [`ORIGINAL_PROTOCOL_075.md`](ReverseEngineering/ORIGINAL_PROTOCOL_075.md).
