@@ -9,11 +9,12 @@ public enum BuffEffectType
     /// <summary>Slayer "Fúria de Combate" — % de redução no cooldown de ataque normal.</summary>
     AttackCooldownReductionPercent,
 
-    /// <summary>Gun Crusher "Mira Calibrada" — % a mais de taxa de acerto. Armazenado, mas ainda
-    /// sem efeito real em combate (TaxaDeAcerto/TaxaDeEsquiva não estão ligadas a ComputeDamage).</summary>
+    /// <summary>Gun Crusher "Mira Calibrada" — % a mais de taxa de acerto: reduz a chance de errar
+    /// de quem ataca contra o alvo buffado (decisão #51, <see cref="CombatFormulas.RollsMiss"/>).</summary>
     AccuracyPercent,
 
-    /// <summary>Illusion Knight "Máscara da Ilusão" — % a mais de evasão. Mesma pendência do acerto.</summary>
+    /// <summary>Illusion Knight "Máscara da Ilusão" — % a mais de evasão: aumenta a chance de quem
+    /// ataca o alvo buffado errar completamente (decisão #51, <see cref="CombatFormulas.RollsMiss"/>).</summary>
     EvasionPercent,
 
     /// <summary>Alchemist/Lemuria — % a mais de dano causado (próprio ou de grupo).</summary>

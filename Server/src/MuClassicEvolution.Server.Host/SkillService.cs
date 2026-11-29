@@ -442,6 +442,13 @@ public sealed class SkillService(
             skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, attackerDamageBuff);
         }
 
+        var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
+        var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
+        if (CombatFormulas.RollsMiss(target.Agility, evasionBuff, accuracyBuff, _random))
+        {
+            return (true, $"{skill.Name} errou {targetCharacterName} (esquiva).", 0, false);
+        }
+
         var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);
 
         abilityGauge.GainOnAttackTaken(target.Id, CombatFormulas.AbilityGaugeMax(target.Level));
@@ -575,6 +582,14 @@ public sealed class SkillService(
             if (targetDefenseBuff > 0)
             {
                 defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
+            }
+
+            var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
+            var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
+            if (CombatFormulas.RollsMiss(target.Agility, evasionBuff, accuracyBuff, _random))
+            {
+                hitDetails.Add($"{target.Name} (errou)");
+                continue;
             }
 
             var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);

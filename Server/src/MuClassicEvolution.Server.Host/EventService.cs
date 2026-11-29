@@ -204,6 +204,13 @@ public sealed class EventService(
             defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
         }
 
+        var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
+        var accuracyBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AccuracyPercent);
+        if (CombatFormulas.RollsMiss(target.Agility, evasionBuff, accuracyBuff, random))
+        {
+            return (true, $"Errou o ataque contra {targetCharacterName} (esquiva).", 0, false);
+        }
+
         var (damage, _, _) = CombatFormulas.ComputeDamage(attack, defense, attacker.Agility, random);
 
         abilityGauge.GainOnAttackDealt(attackerCharacterId, CombatFormulas.AbilityGaugeMax(attacker.Level));

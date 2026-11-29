@@ -56,6 +56,29 @@ public static class CombatFormulas
     public const double ExcellentDamageBonus = 0.30;
 
     /// <summary>
+    /// Taxa de esquiva base de um personagem (decisão #51) — mesma escala/teto de
+    /// <see cref="CriticalChance"/> (0-30% por AGI), só para PvP (monstro não tem conceito de
+    /// esquiva no modelo atual — <see cref="MonsterTemplate"/> não tem AGI). Resolve a pendência
+    /// dos Buffs de acerto/esquiva (decisão #47) sem precisar de uma fórmula nova: "Mira
+    /// Calibrada" (Gun Crusher) reduz essa chance para quem ataca o alvo, "Máscara da Ilusão"
+    /// (Illusion Knight) aumenta.
+    /// </summary>
+    public static double BaseEvasionChance(int targetAgility) => Math.Min(0.30, targetAgility / 500.0);
+
+    /// <summary>
+    /// Decide se um ataque em PvP errou completamente (decisão #51). <paramref name="evasionBuff"/>
+    /// é a magnitude de "Máscara da Ilusão" ativa no alvo (<see cref="BuffEffectType.EvasionPercent"/>,
+    /// soma à esquiva); <paramref name="accuracyBuff"/> é a magnitude de "Mira Calibrada" ativa em
+    /// quem ataca (<see cref="BuffEffectType.AccuracyPercent"/>, subtrai da esquiva do
+    /// alvo). O resultado final é limitado a 0-75% para nunca garantir erro total.
+    /// </summary>
+    public static bool RollsMiss(int targetAgility, double evasionBuff, double accuracyBuff, Random random)
+    {
+        var missChance = Math.Clamp(BaseEvasionChance(targetAgility) + evasionBuff - accuracyBuff, 0, 0.75);
+        return random.NextDouble() < missChance;
+    }
+
+    /// <summary>
     /// Dano final de um ataque, já aplicando crítico (baseado em AGI) e excelente (independentes
     /// entre si). Decisão #41 (revisão da #25, Opção B): o multiplicador aleatório final de
     /// 0,8-1,2× foi removido — a variância do golpe agora vem só do sorteio MinDamage-MaxDamage
