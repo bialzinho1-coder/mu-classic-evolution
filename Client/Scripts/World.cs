@@ -201,8 +201,13 @@ public partial class World : Control
         }
     }
 
-    public override void _UnhandledInput(InputEvent @event)
+    public override void _Input(InputEvent @event)
     {
+        // _Input (não _UnhandledInput) de propósito: nessa tela de depuração tem muitos
+        // Button/LineEdit que podem roubar o foco do teclado e engolir as setas pra navegação
+        // de UI antes de chegarem no jogo — _Input roda antes disso, garantindo que mover o
+        // personagem sempre funciona aqui, não importa o que esteja com foco.
+
         var direction = Vector2I.Zero;
         if (Input.IsActionJustPressed("ui_up")) direction.Y -= 1;
         if (Input.IsActionJustPressed("ui_down")) direction.Y += 1;
@@ -211,6 +216,11 @@ public partial class World : Control
 
         if (direction == Vector2I.Zero)
             return;
+
+        // Consome o evento aqui — sem isso, a mesma tecla de seta continua se propagando pro
+        // sistema de foco de UI do Godot depois, fazendo o destaque pular entre os botões da
+        // tela de depuração ao mesmo tempo que o personagem se move.
+        GetViewport().SetInputAsHandled();
 
         if (GameSession.Connection is null)
         {
@@ -222,6 +232,8 @@ public partial class World : Control
             UpdateAvatarPosition();
             UpdateModelPosition();
             PlayWorldAnimation("Walk");
+            _statusLabel.Text = $"[Teste local] Posição: ({GameSession.PositionX}, {GameSession.PositionY})";
+            _statusLabel.Modulate = Colors.White;
             return;
         }
 
@@ -279,6 +291,13 @@ public partial class World : Control
     private void PlayWorldAnimation(string name)
     {
         if (_worldAnimPlayer is null || !_worldAnimPlayer.HasAnimation(name))
+            return;
+
+        // Se já está tocando esse mesmo clipe, não reinicia — segurar ou apertar a seta várias
+        // vezes seguidas gerava vários MoveAsync/PlayWorldAnimation("Walk") em sequência, e cada
+        // Play() do zero cortava o ciclo de andar bem no começo, antes de passar da pose inicial
+        // (parecia o personagem só balançando, sem andar de verdade).
+        if (_worldAnimPlayer.CurrentAnimation == name && _worldAnimPlayer.IsPlaying())
             return;
 
         _worldAnimPlayer.Play(name);

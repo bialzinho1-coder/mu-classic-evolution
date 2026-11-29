@@ -14,6 +14,11 @@ config/name="MU Classic Evolution"
 run/main_scene="res://Scenes/World.tscn"
 config/features=PackedStringArray("4.7", "C#")
 
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=700
+
 [dotnet]
 
 project/assembly_name="MUClassicEvolution.Client"

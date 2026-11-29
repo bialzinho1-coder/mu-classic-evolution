@@ -84,7 +84,7 @@ light_color = Color(0.6, 0.7, 1, 1)
 environment = SubResource("Environment_dkbg")
 
 [node name="Ground" type="MeshInstance3D" parent="CharacterPreview/SubViewport/CharacterScene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 mesh = SubResource("PlaneMesh_ground")
 surface_material_override/0 = SubResource("Material_ground")
 

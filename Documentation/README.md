@@ -4,6 +4,7 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 
 | Documento | Propósito |
 |---|---|
+| [`GDD.md`](GDD.md) | 📖 Game Design Document consolidado — resumo de leitura único de todo o design do jogo. Comece por aqui. |
 | [`DECISIONS.md`](DECISIONS.md) | Registro formal das decisões técnicas já aprovadas e das que ainda estão pendentes de definição. |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Explica a separação entre cliente, servidor e banco de dados, e como eles se comunicam. |
 | [`ROADMAP.md`](ROADMAP.md) | Lista as etapas planejadas de desenvolvimento, da estruturação até o lançamento. |
