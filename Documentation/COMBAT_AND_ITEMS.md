@@ -65,7 +65,7 @@ Desenhados na decisão #34 e implementados na #35 ([`CLASSES_MODERNAS_LVL400.md`
 
 ## 7.1. Teto de Dano por Golpe em PvP (decisão #37)
 
-`DanoAplicadoAoHP = min(DanoRestanteApósSD, HPMáximoDoAlvo × 0,40)` — aplicado depois do SD, só em PvP (Chaos Castle/Castle Siege), em todo ataque e habilidade. Garante que nenhum golpe único remova mais de 40% do HP **máximo** do alvo, fechando o caso de builds que zeram VIT (que a validação da decisão #36 tinha deixado como ressalva). Detalhes em [`SKILLS_CLASSES_MODERNAS_LVL400.md`](SKILLS_CLASSES_MODERNAS_LVL400.md) §2-3. **Pendente de implementação em código.**
+`DanoAplicadoAoHP = min(DanoRestanteApósSD, HPMáximoDoAlvo × 0,40)` — aplicado depois do SD, só em PvP (Chaos Castle/Castle Siege), em todo ataque e habilidade. Garante que nenhum golpe único remova mais de 40% do HP **máximo** do alvo, fechando o caso de builds que zeram VIT (que a validação da decisão #36 tinha deixado como ressalva). Detalhes em [`SKILLS_CLASSES_MODERNAS_LVL400.md`](SKILLS_CLASSES_MODERNAS_LVL400.md) §2-3. ✅ Implementado em código (`CombatFormulas.ApplyPvpDamageCap`, decisão #40) e coberto por teste automatizado (decisão #59).
 
 ## 8. Requisito de Atributo por Item
 
@@ -82,9 +82,9 @@ Armas (4 tiers × 8 classes, `ItemCatalog.cs` templates 101-804) com dano `MinDa
 - ⬜ Sistema de pet/familiar.
 - ⬜ Regeneração de SD fora de combate.
 - ⬜ Catálogo completo dos 3 tiers restantes de Escudos/Asas em código (hoje só "Inicial" existe) e dos sets completos de 5 peças (hoje só a peça "Armadura" de exemplo).
-- ⬜ Integrar `TaxaDeEsquiva`/`TaxaDeAcerto` (já aprovadas, §1) a `CombatFormulas.ComputeDamage`, que ainda não as usa.
-- ⬜ Sistema de habilidades em código (entidade/catálogo/opcodes) — pré-requisito do Ability Gauge (decisão #37).
-- ⬜ Modelo de MP atual/máximo — precisa de decisão antes de habilidades gastarem Mana de verdade (Etapa 4a, a combinar).
+- ⬜ Esquiva em PvE: a decisão #51 implementou acerto/esquiva só em PvP, com um modelo mais simples (`BaseEvasionChance`, por AGI, teto de 30%) no lugar das fórmulas `TaxaDeAcerto`/`TaxaDeEsquiva` do §1 — que continuam sem uso em código. Monstro ainda não tem AGI, então ataques em PvE nunca erram.
+
+Resolvidos desde a criação deste documento (revisão da decisão #59): sistema de habilidades em código (decisões #43-#49), modelo de MP atual/máximo (`ManaRegistry`, decisão #42) e teto de 40% em PvP (decisão #40).
 
 ## Histórico
 

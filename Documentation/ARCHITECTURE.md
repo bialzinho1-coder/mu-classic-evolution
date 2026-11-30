@@ -1,6 +1,6 @@
 # Arquitetura — MU Classic Evolution
 
-Este documento descreve a separação de responsabilidades entre as três camadas do projeto. É um documento de **planejamento**: nenhuma das camadas está implementada ainda.
+Este documento descreve a separação de responsabilidades entre as três camadas do projeto. As três já estão implementadas e funcionando de ponta a ponta (ver o estado atual em [`GDD.md`](GDD.md) §11 e o histórico em [`DECISIONS.md`](DECISIONS.md)).
 
 ## Visão Geral
 

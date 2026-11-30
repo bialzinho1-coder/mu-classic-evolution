@@ -157,6 +157,17 @@ public sealed class GameTcpListener(
             {
                 await HandleEnterWorldRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.GetCharacterStatsRequest)
+            {
+                await HandleCharacterStatsRequestAsync(stream, channel, session, GameOpcode.GetCharacterStatsResponse,
+                    id => characterService.GetStatsAsync(id, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.AllocatePointsRequest)
+            {
+                var (attribute, amount) = AllocatePointsRequestMessage.Read(plaintext);
+                await HandleCharacterStatsRequestAsync(stream, channel, session, GameOpcode.AllocatePointsResponse,
+                    id => characterService.AllocatePointsAsync(id, attribute, amount, cancellationToken), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.MoveRequest)
             {
                 await HandleMoveRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
@@ -605,6 +616,18 @@ public sealed class GameTcpListener(
 
         var responsePayload = MoveResponseMessage.Write(success, message, actualX, actualY);
         await SendPacketAsync(stream, channel, (ushort)GameOpcode.MoveResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    private static async Task HandleCharacterStatsRequestAsync(
+        NetworkStream stream, SecureChannel channel, ConnectionSession session, GameOpcode responseOpcode,
+        Func<Guid, Task<(bool Success, string Message, CharacterStats? Stats)>> action, CancellationToken cancellationToken)
+    {
+        var (success, message, stats) = session.ActiveCharacterId is null
+            ? (false, "Nenhum personagem ativo — entre no mundo primeiro.", (CharacterStats?)null)
+            : await action(session.ActiveCharacterId.Value);
+
+        var responsePayload = CharacterStatsResponseMessage.Write(success, message, stats);
+        await SendPacketAsync(stream, channel, (ushort)responseOpcode, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleLoginRequestAsync(

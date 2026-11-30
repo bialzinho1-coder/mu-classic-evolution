@@ -69,4 +69,40 @@ public sealed partial class CharacterService(IDbContextFactory<MuDbContext> dbCo
 
         return (true, "Personagem criado com sucesso.", new LoginCharacterInfo(character.Name, classId, character.Level));
     }
+
+    public async Task<(bool Success, string Message, CharacterStats? Stats)> GetStatsAsync(
+        Guid characterId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FindAsync([characterId], cancellationToken);
+        return character is null
+            ? (false, "Personagem não encontrado.", null)
+            : (true, "OK", ToStats(character));
+    }
+
+    public async Task<(bool Success, string Message, CharacterStats? Stats)> AllocatePointsAsync(
+        Guid characterId, byte attribute, int amount, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FindAsync([characterId], cancellationToken);
+        if (character is null)
+        {
+            return (false, "Personagem não encontrado.", null);
+        }
+
+        var (success, message) = Enum.IsDefined(typeof(AttributeType), (int)attribute) && attribute != (byte)AttributeType.None
+            ? LevelProgression.AllocatePoints(character, (AttributeType)attribute, amount)
+            : (false, "Atributo inválido.");
+
+        if (success)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return (success, message, ToStats(character));
+    }
+
+    private static CharacterStats ToStats(Character c) => new(
+        c.Level, c.Experience, c.Level < LevelProgression.MaxLevel ? CombatFormulas.ExpNeeded(c.Level) : 0,
+        c.Strength, c.Agility, c.Vitality, c.Energy, c.Command, c.FreePoints);
 }

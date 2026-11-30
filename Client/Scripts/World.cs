@@ -50,6 +50,7 @@ public partial class World : Control
     private Button _exitEventButton = null!;
     private LineEdit _pvpTargetField = null!;
     private Button _attackPlayerButton = null!;
+    private Label _statsLabel = null!;
 
     // Espelha Server/src/.../Persistence/Item.cs — guarda só o necessário para as ações da UI.
     private List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> _inventoryItems = new();
@@ -115,6 +116,16 @@ public partial class World : Control
         _exitEventButton.Pressed += () => _ = ExitEventAsync();
         _attackPlayerButton.Pressed += () => _ = AttackPlayerAsync();
 
+        // Decisão #59 — distribuição de pontos de atributo (1 ponto por clique).
+        _statsLabel = GetNode<Label>("%StatsLabel");
+        GetNode<Button>("%AddStrButton").Pressed += () => _ = AllocatePointAsync(1);
+        GetNode<Button>("%AddAgiButton").Pressed += () => _ = AllocatePointAsync(2);
+        GetNode<Button>("%AddVitButton").Pressed += () => _ = AllocatePointAsync(3);
+        GetNode<Button>("%AddEneButton").Pressed += () => _ = AllocatePointAsync(4);
+        GetNode<Button>("%AddCmdButton").Pressed += () => _ = AllocatePointAsync(5);
+        GetNode<Button>("%RefreshStatsButton").Pressed += () => _ = RefreshStatsAsync();
+        _ = RefreshStatsAsync();
+
         _mapLabel.Text = $"{GameSession.MapName} (mapa #{GameSession.MapId}) — {GameSession.ActiveCharacterName}";
         UpdateAvatarPosition();
         UpdateModelPosition();
@@ -151,6 +162,56 @@ public partial class World : Control
             ? $"{monsterName} derrotado!{tags} +{result.XpGained} XP, +{result.ZenGained} Zen." + (result.LeveledUp ? $" Subiu para o nível {result.NewLevel}!" : "")
             : $"{result.DamageDealt} de dano em {monsterName}{tags} ({result.MonsterRemainingHp}/{result.MonsterMaxHp} HP).";
         _statusLabel.Modulate = Colors.LightGreen;
+        PlayWorldAnimation("Attack");
+
+        if (result.MonsterKilled)
+        {
+            await RefreshStatsAsync();
+        }
+    }
+
+    private async System.Threading.Tasks.Task RefreshStatsAsync()
+    {
+        if (GameSession.Connection is null)
+        {
+            _statsLabel.Text = "Atributos: modo de teste local (sem servidor)";
+            return;
+        }
+
+        var (success, message, stats) = await GameSession.Connection.SendGetCharacterStatsAsync();
+        if (success && stats is { } s)
+        {
+            ShowStats(s);
+        }
+        else
+        {
+            _statsLabel.Text = $"Atributos: {message}";
+        }
+    }
+
+    private async System.Threading.Tasks.Task AllocatePointAsync(byte attribute)
+    {
+        if (GameSession.Connection is null)
+        {
+            _statusLabel.Text = "Distribuir pontos precisa do servidor (faça login pelo fluxo normal).";
+            _statusLabel.Modulate = Colors.Orange;
+            return;
+        }
+
+        var (success, message, stats) = await GameSession.Connection.SendAllocatePointsAsync(attribute, 1);
+        _statusLabel.Text = message;
+        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
+        if (stats is { } s)
+        {
+            ShowStats(s);
+        }
+    }
+
+    private void ShowStats(Network.CharacterStatsInfo s)
+    {
+        var xp = s.ExperienceToNextLevel > 0 ? $"{s.Experience}/{s.ExperienceToNextLevel}" : "máximo";
+        var command = s.Command > 0 ? $" CMD {s.Command}" : "";
+        _statsLabel.Text = $"Nv {s.Level} (XP {xp}) | STR {s.Strength} AGI {s.Agility} VIT {s.Vitality} ENE {s.Energy}{command} | Pontos livres: {s.FreePoints}";
     }
 
     private async System.Threading.Tasks.Task RefreshInventoryAsync()

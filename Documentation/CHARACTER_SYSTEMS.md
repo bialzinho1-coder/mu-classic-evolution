@@ -49,6 +49,8 @@ Só o **Dark Lord** tem o 5º atributo **Comando**; as outras 14 classes usam ap
 
 Pontos/nível de Magic Gladiator e Dark Lord (7) são fato confirmado do jogo oficial (`Research/TECHNICAL_RESEARCH.md`); os demais valores são design próprio.
 
+**Distribuição (implementada na decisão #59):** cada nível ganho credita os pontos da classe como "pontos livres", e o jogador escolhe onde colocá-los (STR, AGI, VIT, ENE — e Comando, só no Dark Lord). Não há redistribuição (reset de atributos) por enquanto.
+
 ## 4. Fórmulas de HP e MP
 
 ```
@@ -91,7 +93,6 @@ Decisão #34/#35, detalhadas em [`CLASSES_MODERNAS_LVL400.md`](CLASSES_MODERNAS_
 ## Pendências
 - ⬜ Requisitos específicos de quest para cada evolução (itens, NPCs, diálogos).
 - ⬜ Evoluções do Alchemist (ainda não encontradas em pesquisa pública).
-- ⬜ Fórmulas de dano/defesa/precisão em combate (Etapa 8).
 - ⬜ Regeneração de SD fora de combate (hoje só é definido no início do evento, não regenera).
 
 ## Histórico

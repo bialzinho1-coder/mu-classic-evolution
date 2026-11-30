@@ -33,6 +33,9 @@ public sealed class Character
     /// <summary>Só relevante para Dark Lord (decisão #23) — 0 para as demais classes.</summary>
     public int Command { get; set; }
 
+    /// <summary>Pontos de atributo ganhos ao subir de nível e ainda não distribuídos (decisão #59).</summary>
+    public int FreePoints { get; set; }
+
     /// <summary>Mapa atual (ver Documentation/WORLD_CONTENT.md — 1 = Lorencia, mapa inicial padrão).</summary>
     public int MapId { get; set; } = 1;
 

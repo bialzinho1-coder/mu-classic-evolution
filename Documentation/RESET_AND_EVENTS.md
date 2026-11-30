@@ -32,8 +32,7 @@ Provavelmente o último dos 4 eventos a ser implementado, por depender do sistem
 
 ## Pendências que isso revela
 
-- ⬜ **Sistema de guildas** precisa ser projetado antes do Castle Siege (em andamento — ver [`GUILDS_DRAFT.md`](GUILDS_DRAFT.md)).
-- ⬜ Nomes dos itens de entrada dos eventos (joias, convites) — evitar copiar nomes exatos do MU oficial sem decisão explícita.
+Nenhuma pendência de design aberta neste documento. Os dois pontos que estavam aqui já foram resolvidos: o sistema de guildas foi projetado e implementado (decisões #18/#31/#33, ver [`GUILDS.md`](GUILDS.md)), e o item de entrada do Devil Square ganhou nome próprio, "Convite do Diabo" (decisão #32). Pendências de implementação dos eventos (instâncias isoladas, prazo, agendamento do Castle Siege) estão em [`DECISIONS.md`](DECISIONS.md).
 
 ## Histórico
 

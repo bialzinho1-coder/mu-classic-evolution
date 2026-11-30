@@ -95,6 +95,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<long>("Experience")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("FreePoints")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("GuildId")
                         .HasColumnType("uuid");
 

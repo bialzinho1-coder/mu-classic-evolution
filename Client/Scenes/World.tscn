@@ -268,6 +268,69 @@ offset_top = 570.0
 offset_right = 520.0
 offset_bottom = 594.0
 
+[node name="StatsLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 540.0
+offset_top = 560.0
+offset_right = 1090.0
+offset_bottom = 584.0
+text = "Atributos: (entre no mundo pra carregar)"
+
+[node name="AddStrButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 540.0
+offset_top = 590.0
+offset_right = 600.0
+offset_bottom = 622.0
+text = "+STR"
+
+[node name="AddAgiButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 605.0
+offset_top = 590.0
+offset_right = 665.0
+offset_bottom = 622.0
+text = "+AGI"
+
+[node name="AddVitButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 670.0
+offset_top = 590.0
+offset_right = 730.0
+offset_bottom = 622.0
+text = "+VIT"
+
+[node name="AddEneButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 735.0
+offset_top = 590.0
+offset_right = 795.0
+offset_bottom = 622.0
+text = "+ENE"
+
+[node name="AddCmdButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 800.0
+offset_top = 590.0
+offset_right = 860.0
+offset_bottom = 622.0
+text = "+CMD"
+
+[node name="RefreshStatsButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 865.0
+offset_top = 590.0
+offset_right = 975.0
+offset_bottom = 622.0
+text = "Atualizar"
+
 [node name="ExitButton" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 0

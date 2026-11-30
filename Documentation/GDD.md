@@ -60,6 +60,7 @@ Roster completo com status de fonte de pesquisa em [`CLASSES.md`](CLASSES.md).
 - **Nível máximo: 400**, sem sistema de Reset (decisão deliberada — 400 é o teto definitivo).
 - **Curva de XP:** `ExpNeeded(L) = 500×L² + 1000×L` (ex.: nível 100 exige 5,1M de XP; nível 400 exige 80,4M).
 - **Atributos:** STR, AGI, VIT, ENE para todas as classes; **Comando** é exclusivo do Dark Lord.
+- **Pontos por nível:** 5 por nível (7 para Magic Gladiator e Dark Lord), distribuídos livremente pelo jogador.
 - **HP/MP:** `HP = 100 + VIT×3 + nível×2` · `MP = 50 + ENE×3 + nível×1`.
 - **Evoluções:** a maioria exige nível 120 (1ª) e 250 (2ª) via quest; requisitos exatos de quest (itens/NPCs) ainda pendentes.
 
@@ -143,7 +144,7 @@ Esse processo está documentado passo a passo (incluindo os erros encontrados e 
 
 O projeto está em desenvolvimento ativo. Um resumo honesto do que já funciona, de ponta a ponta, testado:
 
-- **Servidor:** login, criação/seleção de personagem, entrar no mundo, movimentação, combate PvE contra monstros, inventário/equipar, guildas, os 4 eventos clássicos (incluindo Castle Siege), e o catálogo completo de habilidades das 16 classes (todos os 6 tiers, incluindo AoE, controle/CC, buffs e taxa de acerto/esquiva).
+- **Servidor:** login, criação/seleção de personagem, entrar no mundo, movimentação, combate PvE contra monstros, subida de nível com distribuição de pontos de atributo, inventário/equipar, guildas, os 4 eventos clássicos (incluindo Castle Siege), e o catálogo completo de habilidades das 16 classes (todos os 6 tiers, incluindo AoE, controle/CC, buffs e taxa de acerto/esquiva).
 - **Cliente:** ainda uma tela de depuração (sem UI final), mas já com um Dark Knight 3D rigado, animado e que se move de verdade, sincronizado com a posição real do personagem no servidor.
 - **Pendências maiores conhecidas:** as outras 15 classes ainda não têm modelo 3D; o cliente ainda não tem uma cena de mundo aberto de verdade (hoje é uma vitrine pequena de teste); UI final do jogo (fora da tela de depuração) ainda não existe.
 

@@ -1,5 +1,70 @@
 namespace MuClassicEvolution.Server.Network;
 
+/// <summary>Nível, XP e atributos do personagem ativo (decisão #59).</summary>
+public readonly record struct CharacterStats(
+    int Level, long Experience, long ExperienceToNextLevel,
+    int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints);
+
+public static class AllocatePointsRequestMessage
+{
+    public static byte[] Write(byte attribute, int amount)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(attribute);
+        writer.Write(amount);
+        return stream.ToArray();
+    }
+
+    public static (byte Attribute, int Amount) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadByte(), reader.ReadInt32());
+    }
+}
+
+/// <summary>Resposta usada tanto por GetCharacterStats quanto por AllocatePoints.</summary>
+public static class CharacterStatsResponseMessage
+{
+    public static byte[] Write(bool success, string message, CharacterStats? stats)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(success);
+        writer.Write(message);
+        writer.Write(stats.HasValue);
+        if (stats is { } s)
+        {
+            writer.Write(s.Level);
+            writer.Write(s.Experience);
+            writer.Write(s.ExperienceToNextLevel);
+            writer.Write(s.Strength);
+            writer.Write(s.Agility);
+            writer.Write(s.Vitality);
+            writer.Write(s.Energy);
+            writer.Write(s.Command);
+            writer.Write(s.FreePoints);
+        }
+
+        return stream.ToArray();
+    }
+
+    public static (bool Success, string Message, CharacterStats? Stats) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        if (!reader.ReadBoolean())
+            return (success, message, null);
+
+        return (success, message, new CharacterStats(
+            reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
+            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+    }
+}
+
 public static class CharacterCreateRequestMessage
 {
     public static byte[] Write(string name, byte classId)

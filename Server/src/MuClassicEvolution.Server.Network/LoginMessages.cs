@@ -64,6 +64,14 @@ public enum GameOpcode : ushort
     /// <summary>Decisão #47 — habilidade de tipo Buff (sem alvo: afeta o próprio e, quando de grupo, aliados).</summary>
     UseBuffSkillRequest = 1118,
     UseBuffSkillResponse = 1119,
+
+    /// <summary>Decisão #59 — consulta nível, XP, atributos e pontos livres do personagem ativo.</summary>
+    GetCharacterStatsRequest = 1120,
+    GetCharacterStatsResponse = 1121,
+
+    /// <summary>Decisão #59 — distribui pontos livres num atributo (resposta traz os atributos atualizados).</summary>
+    AllocatePointsRequest = 1122,
+    AllocatePointsResponse = 1123,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

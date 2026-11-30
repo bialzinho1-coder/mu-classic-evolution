@@ -389,6 +389,41 @@ public sealed class ServerConnection : IDisposable
         return (reader.ReadBoolean(), reader.ReadString());
     }
 
+    /// <summary>Decisão #59 — GetCharacterStatsRequest (1120) / Response (1121).</summary>
+    public Task<(bool Success, string Message, CharacterStatsInfo? Stats)> SendGetCharacterStatsAsync(
+        CancellationToken cancellationToken = default) =>
+        SendCharacterStatsRequestAsync(1120, Array.Empty<byte>(), cancellationToken);
+
+    /// <summary>Decisão #59 — AllocatePointsRequest (1122) / Response (1123). Atributo: 1=STR, 2=AGI, 3=VIT, 4=ENE, 5=Comando.</summary>
+    public Task<(bool Success, string Message, CharacterStatsInfo? Stats)> SendAllocatePointsAsync(
+        byte attribute, int amount, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(attribute);
+            writer.Write(amount);
+        }
+
+        return SendCharacterStatsRequestAsync(1122, requestStream.ToArray(), cancellationToken);
+    }
+
+    private async Task<(bool Success, string Message, CharacterStatsInfo? Stats)> SendCharacterStatsRequestAsync(
+        ushort opcode, byte[] payload, CancellationToken cancellationToken)
+    {
+        var (_, plaintext) = await SendRequestAsync(opcode, payload, cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        if (!reader.ReadBoolean())
+            return (success, message, null);
+
+        return (success, message, new CharacterStatsInfo(
+            reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
+            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+    }
+
     /// <summary>Envia um GetInventoryRequest (opcode 1050) e lê o GetInventoryResponse (1051).</summary>
     public async Task<(bool Success, string Message, List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> Items)> SendGetInventoryAsync(
         CancellationToken cancellationToken = default)
@@ -595,3 +630,8 @@ public sealed class ServerConnection : IDisposable
         _tcpClient?.Dispose();
     }
 }
+
+/// <summary>Espelha CharacterStats do servidor (decisão #59).</summary>
+public readonly record struct CharacterStatsInfo(
+    int Level, long Experience, long ExperienceToNextLevel,
+    int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints);

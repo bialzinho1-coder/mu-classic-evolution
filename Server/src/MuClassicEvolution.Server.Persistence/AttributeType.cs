@@ -8,4 +8,7 @@ public enum AttributeType
     Agility = 2,
     Vitality = 3,
     Energy = 4,
+
+    /// <summary>Só existe no Dark Lord (decisão #23); nenhum item exige Comando.</summary>
+    Command = 5,
 }

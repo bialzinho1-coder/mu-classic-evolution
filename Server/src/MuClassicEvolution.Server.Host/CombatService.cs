@@ -101,15 +101,8 @@ public sealed class CombatService(
             xpGained = CombatFormulas.MonsterXpReward(template.Level);
             zenGained = CombatFormulas.ZenDrop(template.Level, _random);
 
-            character.Experience += xpGained;
             character.Zen += zenGained;
-
-            while (character.Level < 400 && character.Experience >= CombatFormulas.ExpNeeded(character.Level))
-            {
-                character.Experience -= CombatFormulas.ExpNeeded(character.Level);
-                character.Level++;
-                leveledUp = true;
-            }
+            leveledUp = LevelProgression.ApplyExperience(character, xpGained) > 0;
 
             // Taxa de drop de item "normal" (3%) e, dentro dela, chance de nascer Excelente (~1%) — decisão #25.
             if (_random.NextDouble() < 0.03)

@@ -27,7 +27,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] Definir formato de pacotes do protocolo próprio (ver `PROTOCOL.md`).
 - [x] Definir transporte (TCP) e versionamento do protocolo.
 - [x] Documentar o protocolo (`Documentation/PROTOCOL.md`).
-- [ ] Escolher biblioteca criptográfica em C#/.NET (pendência, ver `DECISIONS.md`).
+- [x] Biblioteca criptográfica escolhida: BouncyCastle (handshake) + `AesGcm` nativo (decisão #22).
 - [ ] Definir lista de opcodes, reconexão de sessão e rate limiting (pendência).
 
 ## Etapa 4 — Fundação do Servidor *(concluída)*
@@ -35,8 +35,8 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] Esqueleto do projeto .NET do servidor em `/Server` (solução + 3 projetos: Host, Network, Persistence) — sem regras de gameplay.
 - [x] Camada de rede básica implementando o handshake e a cifra do `PROTOCOL.md` (X25519/Ed25519 via BouncyCastle + AES-256-GCM nativo), testada rodando o servidor (escuta OK na porta 55901).
 - [x] Modelo inicial de banco de dados (Account/Character, EF Core + PostgreSQL) com migração inicial gerada.
-- [ ] ⚠️ Repositório Git do projeto ainda não foi inicializado (ver nota no relatório da sessão) — nada foi commitado ainda.
-- [ ] ⚠️ Vulnerabilidades NU1902/NU1903 em pacotes transitivos (`System.Security.Cryptography.Pkcs`/`.Xml`, puxados pelo EF Core Design) não têm correção disponível para net10.0 ainda — risco baixo (ferramenta só de build-time), mas documentado para revisão futura.
+- [x] Repositório Git inicializado e publicado no GitHub (privado: `bialzinho1-coder/mu-classic-evolution`).
+- [x] Vulnerabilidades NU1902/NU1903 em `System.Security.Cryptography.Pkcs`/`.Xml` resolvidas — atualizados de 10.0.0 para 10.0.15 (decisão #59); build sem nenhum aviso.
 
 ## Etapa 5 — Fundação do Cliente *(concluída)*
 
@@ -46,7 +46,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] Tela de login (`Scenes/Login.tscn`) e seleção de personagem (`Scenes/CharacterSelect.tscn`), com navegação entre as duas.
 - [x] Camada de rede do cliente (`ClientSecureChannel`, `ServerConnection`) implementando o lado cliente do handshake do `PROTOCOL.md`.
 - [x] **Testado de ponta a ponta contra o servidor real:** handshake ECDH+Ed25519 completo e um pacote AES-256-GCM decifrado com sucesso pelo servidor (log: "opcode=9999, seq=0, 36 bytes decifrados").
-- [ ] Opcode de login/autenticação real (ainda não definido — ver `PROTOCOL.md`); por ora "Conectar" só valida o transporte seguro.
+- [x] Opcode de login/autenticação real (`LoginRequest`/`LoginResponse`, decisão #26).
 - [ ] Pinning de produção da chave pública do servidor (hoje é passada manualmente; persistência de identidade do servidor ainda é pendência).
 
 ## Etapa 6 — Sistemas de Personagem *(concluída)*
@@ -55,8 +55,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] Curva de progressão de nível 1 a 400 (`CHARACTER_SYSTEMS.md`, decisão #23).
 - [x] Atributos base, pontos/nível e fórmulas de HP/MP das 15 classes (decisão #23).
 - [x] Requisitos de nível de evolução por classe (decisão #23).
-- [ ] Habilidades de cada classe (ainda não detalhadas — Etapa 8, Combate).
-- [ ] Resolver pendências: evoluções do Alchemist, 2ª evolução do Grow Lancer, Ability Gauge (ver `DECISIONS.md`).
+- [x] Habilidades das 16 classes detalhadas e implementadas (decisões #36-#50).
+- [x] Ability Gauge decidido (decisão #37).
+- [ ] Resolver pendências de pesquisa: evoluções do Alchemist, 2ª evolução do Grow Lancer (ver `DECISIONS.md`).
 
 ## Etapa 7 — Mundo e Conteúdo *(concluída)*
 
@@ -101,8 +102,10 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Primeira prova de conceito visual no cliente Godot** (decisão #53): o cliente não tinha nenhuma renderização 3D até aqui (só UI de depuração 2D, avatar era um `ColorRect` amarelo). Modelo 3D autoral do Dark Knight construído à mão no Blender (sem geradores de IA disponíveis na conta), exportado como `.glb` e importado em `World.tscn` dentro de um `SubViewport` com câmera/luzes próprias, ao lado da UI de depuração existente. Verificado de ponta a ponta: Godot headless confirmou a importação sem erro, um script confirmou que a cena carrega/instancia sem erro, e uma execução real do projeto (renderização Vulkan de verdade) capturou e salvou a textura do viewport, confirmando visualmente a silhueta do cavaleiro. **Escopo: 1 de 16 classes, sem animação, sem integração com o avatar real do mundo** — primeiro passo da fundação visual, não o cliente completo. Antes de começar, confirmado com o usuário que "fiel ao original" é estilo autoral inspirado no clássico, não extração de assets comerciais (reforça a trava da decisão #9).
 - [x] **Pipeline de produção de arte 3D validado — Dark Knight com rig e 4 animações** (decisão #57, substitui o modelo estático da #53): geração completa via Tripo (personagem + set de armadura numa só geração), rig e skinning manuais no Blender (segmentação/rig automáticos da Tripo indisponíveis na sessão), 4 animações por keyframe (Idle/Attack/Hit/Death). Verificado de ponta a ponta até o render Vulkan real dentro do `World.tscn`. **Pendência**: pipeline só validado numa classe — ainda não repetido para confirmar reprodutibilidade nas outras 14.
 - [x] **Movimentação real do avatar 3D implementada** (decisão #58): o Dark Knight anda de verdade na vitrine (`SubViewport`) seguindo `GameSession.PositionX/Y`, mesma fonte do `MoveRequest`; chão e câmera de acompanhamento adicionados; 5ª animação "Walk" criada no mesmo rig (sem custo de crédito); loop de animação (Idle/Walk) vs. tocar uma vez (Attack/Hit/Death → volta pro Idle) corrigido explicitamente em código, achado só percebido testando de verdade. **Pendência**: continua sendo a vitrine pequena de teste, não uma cena de mundo aberto com terreno real para os 12 mapas.
-- [ ] **Balanceamento real ainda não é possível.** Os números em `CHARACTER_SYSTEMS.md`, `WORLD_CONTENT.md` e `COMBAT_AND_ITEMS.md` continuam sendo propostas de design — falta implementar criação de personagem, movimentação, spawn de monstros, execução de combate, drops, guildas, eventos.
-- [ ] Testes de integração/jogabilidade (dependem da implementação de gameplay acima).
+- [x] **Testes automatizados de gameplay** (decisão #59): projeto `MuClassicEvolution.Server.Gameplay.Tests` cobrindo fórmulas de combate, Shield Defense, teto de 40% em PvP, cooldowns, coerência dos catálogos (classes, habilidades, efeitos, armas) e os registros de Mana/AG/controle.
+- [x] **Pontos de atributo ao subir de nível** (decisão #59): pontos livres por nível (5, ou 7 para MG/DL), distribuição pelo jogador via opcodes 1120-1123, crédito retroativo para personagens existentes, painel simples no cliente. Testado ao vivo contra servidor e banco reais.
+- [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
+- [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.
 
 ## Etapa 10 — Compatibilidade com o Cliente Oficial *(⛔ pausada/descontinuada — decisão #56)*
 

@@ -175,15 +175,8 @@ public sealed class SkillService(
             xpGained = CombatFormulas.MonsterXpReward(monster.Level);
             zenGained = CombatFormulas.ZenDrop(monster.Level, _random);
 
-            character.Experience += xpGained;
             character.Zen += zenGained;
-
-            while (character.Level < 400 && character.Experience >= CombatFormulas.ExpNeeded(character.Level))
-            {
-                character.Experience -= CombatFormulas.ExpNeeded(character.Level);
-                character.Level++;
-                leveledUp = true;
-            }
+            leveledUp = LevelProgression.ApplyExperience(character, xpGained) > 0;
 
             if (_random.NextDouble() < 0.03)
             {
@@ -291,15 +284,9 @@ public sealed class SkillService(
                 var zen = CombatFormulas.ZenDrop(monster.Level, _random);
                 totalXp += xp;
                 totalZen += zen;
-                character.Experience += xp;
                 character.Zen += zen;
-
-                while (character.Level < 400 && character.Experience >= CombatFormulas.ExpNeeded(character.Level))
-                {
-                    character.Experience -= CombatFormulas.ExpNeeded(character.Level);
-                    character.Level++;
+                if (LevelProgression.ApplyExperience(character, xp) > 0)
                     leveledUp = true;
-                }
 
                 if (_random.NextDouble() < 0.03)
                 {
