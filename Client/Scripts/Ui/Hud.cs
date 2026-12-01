@@ -132,6 +132,17 @@ public sealed class Hud
         _targetBar.Position = new Vector2(12, 26); _targetBar.Size = new Vector2(316, 14);
         _targetPanel.AddChild(_targetBar);
 
+        // Aviso grande no meio da tela (morte, decisão #64).
+        _banner = UiStyle.Label("", 40, UiStyle.Hp, outline: true);
+        _banner.Name = "Banner";
+        _banner.AddThemeConstantOverride("outline_size", 10);
+        _banner.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+        _banner.AnchorLeft = 0; _banner.AnchorRight = 1;
+        _banner.OffsetTop = 150; _banner.OffsetBottom = 260;
+        _banner.HorizontalAlignment = HorizontalAlignment.Center;
+        _banner.Visible = false;
+        root.AddChild(_banner);
+
         // Janelas ficam por cima do resto do HUD.
         _windows = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Windows" };
         _windows.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -152,6 +163,18 @@ public sealed class Hud
         _tooltip.AddChild(_tooltipLines);
         Overlay.AddChild(_tooltip);
     }
+
+    private readonly Label _banner;
+
+    public void ShowBanner(string text)
+    {
+        _banner.Text = text;
+        _banner.Visible = true;
+    }
+
+    public void HideBanner() => _banner.Visible = false;
+
+    public bool BannerVisible => _banner.Visible;
 
     private readonly PanelContainer _tooltip;
     private readonly VBoxContainer _tooltipLines;

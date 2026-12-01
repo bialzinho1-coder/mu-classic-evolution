@@ -25,6 +25,8 @@ public static class DevelopmentSeed
         if (!environment.IsDevelopment())
             return;
 
+        await EnsureBeginnerAccountAsync(db);
+
         var existingAccount = await db.Accounts
             .Include(a => a.Characters)
             .FirstOrDefaultAsync(a => a.Username == TestUsername);
@@ -66,6 +68,29 @@ public static class DevelopmentSeed
         });
 
         db.Accounts.Add(account);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Segunda conta de teste (decisão #64): "novato"/"test1234" com um Dark Knight nível 1
+    /// ("TesteNovato") e o kit inicial — a conta "testuser" só tem personagens de nível alto,
+    /// que nenhum monstro de Lorencia consegue derrubar. Serve pra testar o começo do jogo.
+    /// </summary>
+    private static async Task EnsureBeginnerAccountAsync(MuDbContext db)
+    {
+        if (await db.Accounts.AnyAsync(a => a.Username == "novato"))
+            return;
+
+        var account = new Account { Id = Guid.NewGuid(), Username = "novato", PasswordHash = PasswordHasher.Hash(TestPassword), CreatedAt = DateTimeOffset.UtcNow };
+        var hero = new Character
+        {
+            Id = Guid.NewGuid(), AccountId = account.Id, Name = "TesteNovato", Class = CharacterClass.DarkKnight, Level = 1,
+            Strength = 28, Agility = 20, Vitality = 25, Energy = 10, PositionX = 450, PositionY = 860, CreatedAt = DateTimeOffset.UtcNow, // perto dos monstros
+        };
+        account.Characters.Add(hero);
+        db.Accounts.Add(account);
+        foreach (var (templateId, slot) in CharacterService.StarterKit)
+            db.Items.Add(new Item { Id = Guid.NewGuid(), CharacterId = hero.Id, TemplateId = templateId, EquippedSlot = slot, CreatedAt = DateTimeOffset.UtcNow });
         await db.SaveChangesAsync();
     }
 }

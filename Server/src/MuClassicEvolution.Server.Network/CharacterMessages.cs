@@ -1,8 +1,8 @@
 namespace MuClassicEvolution.Server.Network;
 
 /// <summary>
-/// Nível, XP, atributos (decisão #59) e vitais pro HUD (decisão #62). HP atual = máximo por
-/// enquanto: fora dos eventos o servidor ainda não guarda dano no jogador (monstros não atacam).
+/// Nível, XP, atributos (decisão #59) e vitais pro HUD (decisão #62). Desde a decisão #64 o HP
+/// atual é o de verdade (monstros revidam) e HP/MP já vêm com a regeneração aplicada.
 /// </summary>
 public readonly record struct CharacterStats(
     int Level, long Experience, long ExperienceToNextLevel,

@@ -21,7 +21,14 @@ public static class AttackMonsterRequestMessage
 public readonly record struct AttackResult(
     bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
     bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
-    string? DroppedItemName = null, bool DroppedItemIsExcellent = false);
+    string? DroppedItemName = null, bool DroppedItemIsExcellent = false, MonsterCounter? Counter = null);
+
+/// <summary>
+/// Revide do monstro que sobreviveu ao golpe (decisão #64). Se o personagem morreu, o servidor
+/// já o levou pro ponto de renascimento (<see cref="RespawnX"/>/<see cref="RespawnY"/>) com HP cheio.
+/// </summary>
+public readonly record struct MonsterCounter(
+    int Damage, bool Missed, int PlayerHp, int PlayerMaxHp, bool PlayerDied, int RespawnMapId, int RespawnX, int RespawnY);
 
 public static class AttackMonsterResponseMessage
 {
@@ -48,6 +55,19 @@ public static class AttackMonsterResponseMessage
             writer.Write(result.DroppedItemIsExcellent);
         }
 
+        writer.Write(result.Counter.HasValue);
+        if (result.Counter is { } c)
+        {
+            writer.Write(c.Damage);
+            writer.Write(c.Missed);
+            writer.Write(c.PlayerHp);
+            writer.Write(c.PlayerMaxHp);
+            writer.Write(c.PlayerDied);
+            writer.Write(c.RespawnMapId);
+            writer.Write(c.RespawnX);
+            writer.Write(c.RespawnY);
+        }
+
         return stream.ToArray();
     }
 
@@ -59,12 +79,18 @@ public static class AttackMonsterResponseMessage
             reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean(),
             reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(), reader.ReadBoolean(), reader.ReadInt32());
 
-        var hasDrop = reader.ReadBoolean();
-        if (!hasDrop)
-            return baseResult;
+        if (reader.ReadBoolean())
+            baseResult = baseResult with { DroppedItemName = reader.ReadString(), DroppedItemIsExcellent = reader.ReadBoolean() };
 
-        var droppedItemName = reader.ReadString();
-        var droppedItemIsExcellent = reader.ReadBoolean();
-        return baseResult with { DroppedItemName = droppedItemName, DroppedItemIsExcellent = droppedItemIsExcellent };
+        if (reader.ReadBoolean())
+        {
+            baseResult = baseResult with
+            {
+                Counter = new MonsterCounter(reader.ReadInt32(), reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(),
+                    reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()),
+            };
+        }
+
+        return baseResult;
     }
 }

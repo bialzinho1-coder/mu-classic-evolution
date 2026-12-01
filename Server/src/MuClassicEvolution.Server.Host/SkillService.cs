@@ -15,7 +15,7 @@ public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
-    GroundItemRegistry groundItems) : ISkillService
+    GroundItemRegistry groundItems, MonsterRetaliation retaliation) : ISkillService
 {
     private readonly Random _random = new();
 
@@ -202,6 +202,15 @@ public sealed class SkillService(
             spawnRegistry.SetCurrentHp(character.MapId, spawnId, currentHp);
         }
 
+        // Decisão #64 — mesmo revide do ataque normal (só em habilidade de alvo único; AoE não provoca revide por enquanto).
+        MonsterCounter? counter = null;
+        if (!killed)
+        {
+            var equipped = await db.Items.Where(i => i.CharacterId == character.Id && i.EquippedSlot != null).ToListAsync(cancellationToken);
+            counter = retaliation.Retaliate(character, monster.Level, spawnId, InventoryRules.EquippedArmorDefense(equipped));
+            if (counter is { PlayerDied: true }) await db.SaveChangesAsync(cancellationToken);
+        }
+
         var eventExitNote = "";
         if (killed && (character.MapId == EventMapIds.BloodCastle || character.MapId == EventMapIds.DevilSquare))
         {
@@ -211,12 +220,13 @@ public sealed class SkillService(
 
         var message = killed
             ? $"{skill.Name} derrotou {monster.Name}! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "") + eventExitNote
-            : $"{skill.Name} acertou {monster.Name} por {damage} de dano.";
+            : $"{skill.Name} acertou {monster.Name} por {damage} de dano."
+              + (counter is { PlayerDied: true } ? $" {monster.Name} revidou e você morreu — renasceu na cidade." : "");
 
         return new AttackResult(
             true, message, damage, wasCritical, wasExcellent, killed,
             Math.Max(0, currentHp), maxHp, xpGained, zenGained, leveledUp, character.Level,
-            droppedItemName, droppedItemIsExcellent);
+            droppedItemName, droppedItemIsExcellent, counter);
     }
 
     /// <summary>

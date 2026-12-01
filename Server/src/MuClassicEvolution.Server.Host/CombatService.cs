@@ -12,7 +12,7 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
-    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems) : ICombatService
+    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterRetaliation retaliation) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -67,8 +67,8 @@ public sealed class CombatService(
             currentHp = maxHp; // "respawn" simplificado — ver pendência em MonsterSpawnRegistry
         }
 
-        var equippedWeapon = await db.Items.FirstOrDefaultAsync(
-            i => i.CharacterId == characterId && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
+        var equippedItems = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken);
+        var equippedWeapon = equippedItems.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
 
         var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
         if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
@@ -123,6 +123,11 @@ public sealed class CombatService(
             spawnRegistry.SetCurrentHp(character.MapId, spawnId, currentHp);
         }
 
+        // Decisão #64 — o monstro que sobreviveu revida; se o personagem morrer, renasce na cidade.
+        var counter = killed ? null : retaliation.Retaliate(character, template.Level, spawnId, InventoryRules.EquippedArmorDefense(equippedItems));
+        if (counter is { PlayerDied: true })
+            await db.SaveChangesAsync(cancellationToken);
+
         var eventExitNote = "";
         if (killed && (character.MapId == EventMapIds.BloodCastle || character.MapId == EventMapIds.DevilSquare))
         {
@@ -133,11 +138,12 @@ public sealed class CombatService(
 
         var message = killed
             ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "") + eventExitNote
-            : $"Acertou {template.Name} por {damage} de dano.";
+            : $"Acertou {template.Name} por {damage} de dano."
+              + (counter is { PlayerDied: true } ? $" {template.Name} revidou e você morreu — renasceu na cidade." : "");
 
         return new AttackResult(
             true, message, damage, wasCritical, wasExcellent, killed,
             Math.Max(0, currentHp), maxHp, xpGained, zenGained, leveledUp, character.Level,
-            droppedItemName, droppedItemIsExcellent);
+            droppedItemName, droppedItemIsExcellent, counter);
     }
 }

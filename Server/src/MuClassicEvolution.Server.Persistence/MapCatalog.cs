@@ -24,4 +24,11 @@ public static class MapCatalog
     /// ainda (pendência). Usado só para colocar um limite básico de movimentação.
     /// </summary>
     public const int PlaceholderMapSize = 1000;
+
+    /// <summary>
+    /// Onde o personagem renasce ao morrer (decisão #64): a praça de Lorencia, perto da fonte. Por
+    /// enquanto vale pra todo mapa (só Lorencia tem cenário); cada cidade ganha o seu ponto quando
+    /// Noria/Devias chegarem (Era 6).
+    /// </summary>
+    public static (int MapId, int X, int Y) RespawnPoint(int mapId) => (1, 500, 575);
 }

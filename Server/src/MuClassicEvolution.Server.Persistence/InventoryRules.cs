@@ -111,6 +111,14 @@ public static class InventoryRules
         return changed;
     }
 
+    /// <summary>
+    /// Defesa vinda do equipamento, como a <c>EventService</c> já fazia no PvP: soma das peças
+    /// equipadas, menos armas e escudo (o escudo alimenta o Shield Defense, decisão #34).
+    /// </summary>
+    public static int EquippedArmorDefense(IEnumerable<Item> items) => items
+        .Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight and not EquipmentSlot.WeaponLeft)
+        .Sum(i => ItemCatalog.Templates.TryGetValue(i.TemplateId, out var t) ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) : 0);
+
     public static List<GridItem> BagItems(IEnumerable<Item> items) => items
         .Where(i => i.EquippedSlot is null && i.GridX is not null && i.GridY is not null)
         .Select(i =>

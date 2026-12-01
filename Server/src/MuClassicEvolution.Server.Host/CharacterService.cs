@@ -11,7 +11,8 @@ namespace MuClassicEvolution.Server.Host;
 /// ainda — ajustáveis.
 /// </summary>
 public sealed partial class CharacterService(
-    IDbContextFactory<MuDbContext> dbContextFactory, ManaRegistry manaRegistry, AbilityGaugeRegistry abilityGaugeRegistry) : ICharacterService
+    IDbContextFactory<MuDbContext> dbContextFactory, ManaRegistry manaRegistry, AbilityGaugeRegistry abilityGaugeRegistry,
+    PlayerHealthRegistry healthRegistry) : ICharacterService
 {
     private const int MaxCharactersPerAccount = 5;
 
@@ -135,7 +136,7 @@ public sealed partial class CharacterService(
         return new CharacterStats(
             c.Level, c.Experience, c.Level < LevelProgression.MaxLevel ? CombatFormulas.ExpNeeded(c.Level) : 0,
             c.Strength, c.Agility, c.Vitality, c.Energy, c.Command, c.FreePoints,
-            CurrentHp: maxHp, MaxHp: maxHp,
+            CurrentHp: Math.Min(maxHp, healthRegistry.GetCurrentHp(c.Id, maxHp)), MaxHp: maxHp,
             CurrentMp: Math.Min(maxMp, manaRegistry.GetCurrentMana(c.Id, maxMp)), MaxMp: maxMp,
             CurrentAg: Math.Min(maxAg, abilityGaugeRegistry.GetCurrentAg(c.Id)), MaxAg: maxAg);
     }

@@ -144,6 +144,24 @@ public static class CombatFormulas
     /// </summary>
     public static int AbilityGaugeMax(int level) => level * 2;
 
+    // --- Personagem vivo (decisão #64, Era 3) -------------------------------------------------
+
+    /// <summary>Ataque de um monstro do nível informado — quando ele revida. Menos a defesa do personagem (mínimo 1).</summary>
+    public static int MonsterAttack(int level) => 30 + level * 6;
+
+    /// <summary>Um monstro revida no máximo uma vez a cada 1,6 s por personagem.</summary>
+    public const int MonsterAttackCooldownMs = 1600;
+
+    /// <summary>Dano do revide de um monstro, já descontada a defesa (mínimo 1 — sempre arranha).</summary>
+    public static int MonsterDamage(int monsterLevel, int characterDefense) => Math.Max(1, MonsterAttack(monsterLevel) - characterDefense);
+
+    /// <summary>HP regenera 1% do máximo por segundo, mas só depois de 5 s sem levar dano.</summary>
+    public const double HpRegenFractionPerSecond = 0.01;
+    public static readonly TimeSpan HpRegenDelayAfterDamage = TimeSpan.FromSeconds(5);
+
+    /// <summary>MP regenera 2% do máximo por segundo, sempre (resolve a pendência da decisão #42).</summary>
+    public const double MpRegenFractionPerSecond = 0.02;
+
     public const int AbilityGaugeGainOnAttackDealt = 2;
     public const int AbilityGaugeGainOnAttackTaken = 1;
 

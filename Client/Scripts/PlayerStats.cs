@@ -12,7 +12,14 @@ public sealed class PlayerStats
 {
     // Espelha o servidor: ClassBaseStatsTable (Dark Knight) e CombatFormulas.
     public const int DarkKnightPointsPerLevel = 5;
-    public const int PlaceholderWeaponDamage = 15;
+    public const int PlaceholderWeaponDamage = 10; // CombatFormulas.PlaceholderWeaponDamage (era 15 aqui por engano até a decisão #64)
+
+    // Personagem vivo (decisão #64) — mesmas regras de CombatFormulas no servidor.
+    public const double HpRegenFractionPerSecond = 0.01;
+    public const double HpRegenDelaySeconds = 5;
+    public const double MpRegenFractionPerSecond = 0.02;
+    public static int MonsterDamage(int monsterLevel, int defense) => Math.Max(1, 30 + monsterLevel * 6 - defense);
+    public double EvasionChance => Math.Min(0.30, Agility / 500.0);
     public const int MaxLevel = 400;
     public const int AbilityGaugePerHit = 2;
 
@@ -112,6 +119,50 @@ public sealed class PlayerStats
     }
 
     public void AddAbilityGauge(int amount) => CurrentAg = Math.Clamp(CurrentAg + amount, 0, MaxAg);
+
+    public bool HpOrMpMissing => CurrentHp < MaxHp || CurrentMp < MaxMp;
+
+    /// <summary>HP vindo do servidor no revide de um monstro.</summary>
+    public void SetHp(int hp, int maxHp) => (CurrentHp, MaxHp) = (Math.Clamp(hp, 0, maxHp), maxHp);
+
+    // Frações acumuladas da regeneração offline (o HP/MP inteiro só sobe quando junta 1 ponto).
+    private double _hpRegenAccum, _mpRegenAccum, _sinceDamage = 999;
+
+    /// <summary>Offline: dano de monstro. Devolve true se morreu.</summary>
+    public bool TakeDamageOffline(int damage)
+    {
+        _sinceDamage = 0;
+        _hpRegenAccum = 0;
+        CurrentHp = Math.Max(0, CurrentHp - damage);
+        return CurrentHp <= 0;
+    }
+
+    /// <summary>Offline: regeneração (HP 1%/s depois de 5 s sem dano, MP 2%/s), igual ao servidor.</summary>
+    public void RegenOffline(double delta)
+    {
+        _sinceDamage += delta;
+        if (_sinceDamage >= HpRegenDelaySeconds && CurrentHp < MaxHp)
+        {
+            _hpRegenAccum += MaxHp * HpRegenFractionPerSecond * delta;
+            var whole = (int)_hpRegenAccum;
+            _hpRegenAccum -= whole;
+            CurrentHp = Math.Min(MaxHp, CurrentHp + whole);
+        }
+        if (CurrentMp < MaxMp)
+        {
+            _mpRegenAccum += MaxMp * MpRegenFractionPerSecond * delta;
+            var whole = (int)_mpRegenAccum;
+            _mpRegenAccum -= whole;
+            CurrentMp = Math.Min(MaxMp, CurrentMp + whole);
+        }
+    }
+
+    /// <summary>Renascer: HP e MP cheios.</summary>
+    public void Revive()
+    {
+        (CurrentHp, CurrentMp) = (MaxHp, MaxMp);
+        (_hpRegenAccum, _mpRegenAccum, _sinceDamage) = (0, 0, 999);
+    }
 
     private void RecomputeVitals(bool fill)
     {

@@ -291,7 +291,7 @@ public sealed class ServerConnection : IDisposable
     /// <summary>Envia um AttackMonsterRequest (opcode 1040) e lê o AttackMonsterResponse (1041).</summary>
     public async Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
         bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
-        string? DroppedItemName, bool DroppedItemIsExcellent)> SendAttackMonsterAsync(
+        string? DroppedItemName, bool DroppedItemIsExcellent, MonsterCounterInfo? Counter)> SendAttackMonsterAsync(
         int spawnId, CancellationToken cancellationToken = default)
     {
         using var requestStream = new MemoryStream();
@@ -325,13 +325,22 @@ public sealed class ServerConnection : IDisposable
             droppedItemIsExcellent = reader.ReadBoolean();
         }
 
-        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent);
+        var counter = ReadMonsterCounter(reader);
+        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent, counter);
+    }
+
+    /// <summary>Revide do monstro no fim da resposta de ataque (decisão #64).</summary>
+    private static MonsterCounterInfo? ReadMonsterCounter(BinaryReader reader)
+    {
+        if (reader.BaseStream.Position >= reader.BaseStream.Length || !reader.ReadBoolean()) return null;
+        return new MonsterCounterInfo(reader.ReadInt32(), reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(),
+            reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
     }
 
     /// <summary>Envia um UseSkillOnMonsterRequest (opcode 1114) e lê o UseSkillOnMonsterResponse (1115) — Etapa 4e, decisão #45.</summary>
     public async Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
         bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
-        string? DroppedItemName, bool DroppedItemIsExcellent)> SendUseSkillOnMonsterAsync(
+        string? DroppedItemName, bool DroppedItemIsExcellent, MonsterCounterInfo? Counter)> SendUseSkillOnMonsterAsync(
         int skillId, int spawnId, CancellationToken cancellationToken = default)
     {
         using var requestStream = new MemoryStream();
@@ -366,7 +375,8 @@ public sealed class ServerConnection : IDisposable
             droppedItemIsExcellent = reader.ReadBoolean();
         }
 
-        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent);
+        var counter = ReadMonsterCounter(reader);
+        return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent, counter);
     }
 
     /// <summary>Envia um UseSkillOnPlayerRequest (opcode 1116) e lê o UseSkillOnPlayerResponse (1117) — Etapa 4f, decisão #46. Só funciona no Chaos Castle ou no Castle Siege.</summary>
@@ -709,6 +719,10 @@ public readonly record struct InventoryItemData(
 }
 
 public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha MonsterCounter do servidor (decisão #64): o revide do monstro e, se morreu, onde o personagem renasceu.</summary>
+public readonly record struct MonsterCounterInfo(
+    int Damage, bool Missed, int PlayerHp, int PlayerMaxHp, bool PlayerDied, int RespawnMapId, int RespawnX, int RespawnY);
 
 /// <summary>Espelha GroundItemInfo do servidor (decisão #63). X/Y em unidades lógicas do mapa.</summary>
 public readonly record struct GroundItemData(Guid GroundId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int X, int Y, int ItemSlot);

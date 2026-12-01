@@ -60,6 +60,17 @@ public partial class Game : Node3D
     private const double GroundPollInterval = 3.0;
     private const float PickUpDistance = 1.6f;
 
+    // Personagem vivo (decisão #64).
+    private const double RespawnDelay = 3.5;
+    private const double StatsPollInterval = 2.0;
+    private bool _dead;
+    private double _respawnTimer;
+    private Vector2I _respawnLogical;
+    private double _statsPollTimer;
+    private double _hudRefreshTimer;
+    private readonly Dictionary<int, double> _offlineMonsterNextAttack = new();
+    private double _clock;
+
     private Vector3? _moveTarget;
     private Monster? _attackTarget;
     private double _moveSyncTimer;
@@ -153,6 +164,124 @@ public partial class Game : Node3D
             _groundPollTimer = GroundPollInterval;
             _ = RefreshGroundAsync();
         }
+
+        _clock += delta;
+        TickVitals(delta);
+    }
+
+    /// <summary>Regeneração (offline: simulada; online: lê a ficha do servidor de tempos em tempos) e contagem pra renascer.</summary>
+    private void TickVitals(double delta)
+    {
+        if (_dead)
+        {
+            if ((_respawnTimer -= delta) <= 0) Respawn();
+            return;
+        }
+
+        if (!Online)
+        {
+            _stats.RegenOffline(delta);
+            if ((_hudRefreshTimer -= delta) <= 0)
+            {
+                _hudRefreshTimer = 0.25;
+                _hud.UpdateStats(_stats);
+            }
+        }
+        else if (_stats.HpOrMpMissing && (_statsPollTimer -= delta) <= 0)
+        {
+            _statsPollTimer = StatsPollInterval;
+            _ = RefreshStatsAsync();
+        }
+    }
+
+    /// <summary>Número de dano (ou "Errou") sobre o herói, e animação de golpe se ele estiver parado.</summary>
+    private void ShowPlayerHit(int damage, bool missed)
+    {
+        var text = new Label3D
+        {
+            Text = missed ? "Esquivou" : $"-{damage}",
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = missed ? 44 : 60, OutlineSize = 12,
+            Modulate = missed ? new Color(0.8f, 0.8f, 0.8f) : new Color(1f, 0.25f, 0.2f), NoDepthTest = true,
+        };
+        AddChild(text);
+        text.GlobalPosition = _player.GlobalPosition + new Vector3(0.4f, 2.3f, 0);
+        var tween = text.CreateTween();
+        tween.TweenProperty(text, "global_position", text.GlobalPosition + new Vector3(0, 1.2f, 0), 0.9);
+        tween.Parallel().TweenProperty(text, "modulate:a", 0f, 0.9);
+        tween.TweenCallback(Callable.From(text.QueueFree));
+        var current = _anim?.CurrentAnimation.ToString() ?? "";
+        if (!missed && (current == "Idle" || current == "")) Play("Hit", restart: true);
+    }
+
+    /// <summary>Aplica o revide que o servidor mandou.</summary>
+    private void ApplyCounter(MonsterCounterInfo counter, string monsterName)
+    {
+        ShowPlayerHit(counter.Damage, counter.Missed);
+        if (counter.PlayerDied)
+        {
+            _stats.SetHp(0, counter.PlayerMaxHp);
+            _hud.UpdateStats(_stats);
+            Die(monsterName, new Vector2I(counter.RespawnX, counter.RespawnY));
+            return;
+        }
+        _stats.SetHp(counter.PlayerHp, counter.PlayerMaxHp);
+        _stats.AddAbilityGauge(1); // AbilityGaugeGainOnAttackTaken
+        _hud.UpdateStats(_stats);
+        _statsPollTimer = StatsPollInterval;
+    }
+
+    /// <summary>Offline: o monstro que sobreviveu revida (mesma fórmula, esquiva e cooldown do servidor).</summary>
+    private void OfflineCounter(Monster monster)
+    {
+        if (_offlineMonsterNextAttack.TryGetValue(monster.SpawnId, out var next) && _clock < next) return;
+        _offlineMonsterNextAttack[monster.SpawnId] = _clock + 1.6;
+        if (_random.NextDouble() < _stats.EvasionChance)
+        {
+            ShowPlayerHit(0, true);
+            return;
+        }
+        var damage = PlayerStats.MonsterDamage(monster.Level, _stats.Defense);
+        ShowPlayerHit(damage, false);
+        _stats.AddAbilityGauge(1);
+        var died = _stats.TakeDamageOffline(damage);
+        _hud.UpdateStats(_stats);
+        if (died) Die(monster.Name, WorldToLogical(new Vector3(0, 0, 9)));
+    }
+
+    private void Die(string killer, Vector2I respawnLogical)
+    {
+        _dead = true;
+        _respawnTimer = RespawnDelay;
+        _respawnLogical = respawnLogical;
+        _attackTarget = null;
+        _pickupTarget = null;
+        _moveTarget = null;
+        _inventoryWindow.CancelHold();
+        Play("Death", restart: true);
+        _hud.ShowBanner("Você morreu");
+        _hud.Log($"{killer} te derrotou. Você vai renascer na cidade.", UiStyle.Hp);
+
+        // O servidor já levou o personagem pra cidade: não manda mais a posição antiga.
+        GameSession.PositionX = respawnLogical.X;
+        GameSession.PositionY = respawnLogical.Y;
+        _lastSentLogical = respawnLogical;
+    }
+
+    private void Respawn()
+    {
+        _dead = false;
+        _hud.HideBanner();
+        _player.Velocity = Vector3.Zero;
+        _player.GlobalPosition = LogicalToWorld(_respawnLogical.X, _respawnLogical.Y);
+        _spawnSnapped = false; // reencaixa na malha de navegação (o ponto pode cair perto da fonte)
+        _spawnWaitFrames = 0;
+        _lastSentLogical = WorldToLogical(_player.GlobalPosition);
+        UpdateCamera(0);
+        Play("Idle", restart: true);
+        _stats.Revive();
+        RefreshStatsUi();
+        _hud.Log("Você renasceu na praça de Lorencia.", UiStyle.Gold);
+        if (Online) _ = RefreshStatsAsync();
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -196,6 +325,7 @@ public partial class Game : Node3D
 
     private void HandleClick(Vector2 screenPosition)
     {
+        if (_dead) return;
         var from = _camera.ProjectRayOrigin(screenPosition);
         var to = from + _camera.ProjectRayNormal(screenPosition) * 300f;
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
@@ -228,6 +358,13 @@ public partial class Game : Node3D
     {
         if (!_spawnSnapped && !SnapSpawnToNavigation())
             return;
+
+        if (_dead)
+        {
+            foreach (var m in _monsters) m.Tick(delta);
+            UpdateCamera(delta);
+            return;
+        }
 
         _attackCooldown -= delta;
         foreach (var m in _monsters) m.Tick(delta);
@@ -316,7 +453,8 @@ public partial class Game : Node3D
     private void TryAttack(Monster target)
     {
         if (_attackCooldown > 0 || _attackInFlight) return;
-        _attackCooldown = OfflineAttackCooldown;
+        // Mesmo intervalo do servidor (CombatFormulas.AttackCooldownMs) + folga da rede — senão ele recusa com "aguarde o cooldown".
+        _attackCooldown = Math.Max(OfflineAttackCooldown, _stats.AttackCooldownMs / 1000.0 + 0.06);
         Play("Attack", restart: true);
 
         if (Online) _ = AttackOnlineAsync(target);
@@ -339,6 +477,7 @@ public partial class Game : Node3D
             target.SetHp(r.MonsterRemainingHp, r.MonsterMaxHp);
             _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit); // o servidor faz o mesmo (CombatService)
             _hud.UpdateStats(_stats);
+            if (r.Counter is { } counter) ApplyCounter(counter, target.Name);
             if (r.MonsterKilled)
             {
                 target.Kill();
@@ -365,6 +504,7 @@ public partial class Game : Node3D
         target.ShowDamage(damage, crit, false);
         target.SetHp(Math.Max(0, target.Hp - damage), target.MaxHp);
         _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
+        if (target.Hp > 0) OfflineCounter(target);
         if (target.Hp <= 0)
         {
             target.Kill();
@@ -471,7 +611,7 @@ public partial class Game : Node3D
         var weapon = _inventoryWindow.EquippedIn(Items.Slots.Weapon);
         var defense = 0;
         foreach (var item in inventory.Items)
-            if (item.IsEquipped && item.EquippedSlot != Items.Slots.Weapon) defense += item.Defense;
+            if (item.IsEquipped && item.EquippedSlot is not (Items.Slots.Weapon or Items.Slots.Shield)) defense += item.Defense; // escudo vai pro Shield Defense (PvP), como no servidor
         _stats.SetEquipment(weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0, defense);
         RefreshStatsUi();
         ApplyEquipmentVisuals();
@@ -550,7 +690,7 @@ public partial class Game : Node3D
 
     private void SyncMovement(double delta)
     {
-        if (!Online) return;
+        if (!Online || _dead) return;
         _moveSyncTimer -= delta;
         if (_moveSyncTimer > 0 || _moveInFlight) return;
         _moveSyncTimer = MoveSyncInterval;
@@ -610,6 +750,7 @@ public partial class Game : Node3D
 
     private void PlayIfIdle()
     {
+        if (_dead) return; // caído até renascer
         if (_anim is not null && !_anim.IsPlaying()) _anim.Play("Idle", customBlend: 0.15);
     }
 
