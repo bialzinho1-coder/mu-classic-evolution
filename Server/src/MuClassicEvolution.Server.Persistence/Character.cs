@@ -33,6 +33,19 @@ public sealed class Character
     /// <summary>Só relevante para Dark Lord (decisão #23) — 0 para as demais classes.</summary>
     public int Command { get; set; }
 
+    /// <summary>
+    /// Decisão #93: o que os itens equipados dão (opções, asas, escudo e os bônus Ancient) — não vai pro banco;
+    /// quem calcula combate carrega com <c>PlayerGear.LoadAsync</c>. Os atributos "Total" somam os bônus Ancient.
+    /// </summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public GearBonuses Gear { get; set; }
+
+    public int TotalStrength => Strength + Gear.Strength;
+    public int TotalAgility => Agility + Gear.Agility;
+    public int TotalVitality => Vitality + Gear.Vitality;
+    public int TotalEnergy => Energy + Gear.Energy;
+    public int TotalCommand => Command + Gear.Command;
+
     /// <summary>Pontos de atributo ganhos ao subir de nível e ainda não distribuídos (decisão #59).</summary>
     public int FreePoints { get; set; }
 

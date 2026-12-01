@@ -95,9 +95,11 @@ public sealed class CharacterWindow : GameWindow
         _free.AddThemeColorOverride("font_color", s.FreePoints > 0 ? UiStyle.Gold : UiStyle.TextDim);
 
         int[] values = { s.Strength, s.Agility, s.Vitality, s.Energy, s.Command };
+        int[] bonus = { s.Gear.Strength, s.Gear.Agility, s.Gear.Vitality, s.Gear.Energy, s.Gear.Command }; // decisão #93: itens Ancient
         for (var i = 0; i < values.Length; i++)
         {
-            _values[i].Text = values[i].ToString(Pt);
+            _values[i].Text = values[i].ToString(Pt) + (bonus[i] > 0 ? $" +{bonus[i]}" : "");
+            _values[i].AddThemeColorOverride("font_color", bonus[i] > 0 ? MUClassicEvolution.Client.Items.ItemVisuals.AncientName : UiStyle.Gold);
             _plus[i].Disabled = s.FreePoints <= 0;
         }
         // Comando só existe no Dark Lord (como no original); nas outras classes a linha some.
@@ -126,6 +128,15 @@ public sealed class CharacterWindow : GameWindow
         if (g.ZenPercent > 0) parts.Add($"Zen +{g.ZenPercent * 100:0}%");
         if (g.WingDamage > 0) parts.Add($"asas: dano +{g.WingDamage * 100:0}%, absorve {g.WingAbsorb * 100:0}%"); // decisão #92
         if (g.ShieldBlock > 0) parts.Add($"escudo: bloqueia {g.ShieldBlock * 100:0.#}%");
+        // Decisão #93: o que os sets Ancient somam além dos atributos.
+        if (g.SkillDamage > 0) parts.Add($"dano das habilidades +{g.SkillDamage}");
+        if (g.FinalDamage > 0) parts.Add($"dano +{g.FinalDamage}");
+        if (g.WizardryPercent > 0) parts.Add($"dano mágico +{g.WizardryPercent * 100:0}%");
+        if (g.Defense > 0) parts.Add($"defesa +{g.Defense}");
+        if (g.HpFlat > 0) parts.Add($"HP +{g.HpFlat}");
+        if (g.MpFlat > 0) parts.Add($"MP +{g.MpFlat}");
+        if (g.DoubleDamage > 0) parts.Add($"dano dobrado {g.DoubleDamage * 100:0}%");
+        if (g.IgnoreDefense > 0) parts.Add($"ignora defesa {g.IgnoreDefense * 100:0}%");
         return parts.Count == 0 ? "" : "Itens: " + string.Join(" · ", parts) + "\n";
     }
 }

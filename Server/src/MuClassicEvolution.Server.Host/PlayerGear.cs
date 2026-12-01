@@ -16,11 +16,16 @@ public static class PlayerGear
     public static async Task<GearBonuses> LoadAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken) =>
         Of(await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken));
 
-    /// <summary>HP máximo com a Fortaleza Maior (decisão #85) e o "HP máximo +4%" das peças.</summary>
-    public static int MaxHp(Character c, GearBonuses gear, ActiveBuffRegistry buffs) =>
-        ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(c.Class, c.Level, c.Vitality),
-            buffs.GetMagnitude(c.Id, BuffEffectType.MaxHpPercent) + gear.HpPercent);
+    /// <summary>Carrega e guarda no personagem (decisão #93: os atributos "Total" passam a somar os bônus Ancient).</summary>
+    public static async Task<GearBonuses> LoadAsync(MuDbContext db, Character character, CancellationToken cancellationToken) =>
+        character.Gear = await LoadAsync(db, character.Id, cancellationToken);
 
-    /// <summary>MP máximo com o "MP máximo +4%" das peças.</summary>
-    public static int MaxMp(Character c, GearBonuses gear) => (int)(CombatFormulas.MP(c.Class, c.Level, c.Energy) * (1 + gear.MpPercent));
+    /// <summary>HP máximo com a Fortaleza Maior (decisão #85), o "HP máximo +4%" das peças e a Vitalidade/HP dos itens Ancient (#93).</summary>
+    public static int MaxHp(Character c, GearBonuses gear, ActiveBuffRegistry buffs) =>
+        ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(c.Class, c.Level, c.Vitality + gear.Vitality),
+            buffs.GetMagnitude(c.Id, BuffEffectType.MaxHpPercent) + gear.HpPercent) + gear.HpFlat;
+
+    /// <summary>MP máximo com o "MP máximo +4%" das peças e a Energia/MP dos itens Ancient (#93).</summary>
+    public static int MaxMp(Character c, GearBonuses gear) =>
+        (int)(CombatFormulas.MP(c.Class, c.Level, c.Energy + gear.Energy) * (1 + gear.MpPercent)) + gear.MpFlat;
 }

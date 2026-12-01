@@ -21,7 +21,14 @@ public sealed class PlayerStats
     public const double HpRegenDelaySeconds = 5;
     public const double MpRegenFractionPerSecond = 0.02;
     public static int MonsterDamage(int monsterLevel, int defense) => Math.Max(1, 30 + monsterLevel * 6 - defense);
-    public double EvasionChance => Math.Min(0.30, ClassFormulas.EvasionAgility(Class, Agility) / 500.0);
+    public double EvasionChance => Math.Min(0.30, ClassFormulas.EvasionAgility(Class, TotalAgility) / 500.0);
+
+    // Decisão #93: atributos com os bônus dos itens Ancient (a ficha mostra o "+N" do lado).
+    public int TotalStrength => Strength + Gear.Strength;
+    public int TotalAgility => Agility + Gear.Agility;
+    public int TotalVitality => Vitality + Gear.Vitality;
+    public int TotalEnergy => Energy + Gear.Energy;
+    public int TotalCommand => Command + Gear.Command;
     public const int MaxLevel = 400;
     public const int AbilityGaugePerHit = 2;
 
@@ -66,21 +73,21 @@ public sealed class PlayerStats
     public bool WithBow { get; private set; }
 
     // Decisão #83: cada classe tira o dano, a defesa, a esquiva e a velocidade dos atributos do jeito dela (ClassFormulas, compartilhado com o servidor).
-    public int AttributeAttack => ClassFormulas.AttributeAttack(Class, Strength, Agility, Energy, WithBow);
+    public int AttributeAttack => ClassFormulas.AttributeAttack(Class, TotalStrength, TotalAgility, TotalEnergy, WithBow);
     // Decisão #91: "Dano +nível/20" e "Dano +2%" da arma Excelente entram no ataque, como no servidor.
     public int PhysicalAttackMin => ItemOptions.ApplyDamage(AttributeAttack + WeaponMin, Gear, Level);
     public int PhysicalAttackMax => ItemOptions.ApplyDamage(AttributeAttack + WeaponMax, Gear, Level);
     public int PhysicalAttack => (PhysicalAttackMin + PhysicalAttackMax) / 2;
 
     /// <summary>Dano mágico (habilidades de Energia): a parte da Energia + o cajado.</summary>
-    public int MagicAttackMin => ItemOptions.ApplyDamage(ClassFormulas.AttributeMagic(Class, Energy) + WeaponMin, Gear, Level);
-    public int MagicAttackMax => ItemOptions.ApplyDamage(ClassFormulas.AttributeMagic(Class, Energy) + WeaponMax, Gear, Level);
+    public int MagicAttackMin => ItemOptions.ApplyDamage(ClassFormulas.AttributeMagic(Class, TotalEnergy) + WeaponMin, Gear, Level);
+    public int MagicAttackMax => ItemOptions.ApplyDamage(ClassFormulas.AttributeMagic(Class, TotalEnergy) + WeaponMax, Gear, Level);
 
     /// <summary>Classes que lutam com magia no original (a ficha mostra o dano mágico).</summary>
     public bool UsesMagic => Class is CharacterClass.DarkWizard or CharacterClass.MagicGladiator;
 
-    public int AgilityDefense => ClassFormulas.AgilityDefense(Class, Agility);
-    public int Defense => AgilityDefense + ArmorDefense;
+    public int AgilityDefense => ClassFormulas.AgilityDefense(Class, TotalAgility);
+    public int Defense => AgilityDefense + ArmorDefense + ItemOptions.ExtraDefense(ArmorDefense, Gear); // #93: defesa dos sets Ancient
 
     /// <summary>Arma na mão direita (0/0 = sem arma), soma da defesa das peças equipadas e se a arma é um arco.</summary>
     public void SetEquipment(int weaponMin, int weaponMax, int armorDefense, bool withBow = false)
@@ -101,8 +108,8 @@ public sealed class PlayerStats
         RecomputeVitals(fill: false);
     }
 
-    public double CriticalChance => Math.Min(0.30, Agility / 500.0) + Gear.CriticalBonus;
-    public int AttackCooldownMs => Math.Max(300, 1000 - (int)(ClassFormulas.SpeedAgility(Class, Agility) * 1.5) - Gear.SpeedMs);
+    public double CriticalChance => Math.Min(0.30, TotalAgility / 500.0) + Gear.CriticalBonus;
+    public int AttackCooldownMs => Math.Max(300, 1000 - (int)(ClassFormulas.SpeedAgility(Class, TotalAgility) * 1.5) - Gear.SpeedMs);
 
     public PlayerStats() => RecomputeVitals(fill: true);
 
@@ -256,8 +263,8 @@ public sealed class PlayerStats
 
     private void RecomputeVitals(bool fill)
     {
-        MaxHp = ClassicSkills.WithHpBonus(ClassFormulas.MaxHp(Class, Level, Vitality), HpBonus + Gear.HpPercent);
-        MaxMp = (int)(ClassFormulas.MaxMp(Class, Level, Energy) * (1 + Gear.MpPercent)); // decisão #91
+        MaxHp = ClassicSkills.WithHpBonus(ClassFormulas.MaxHp(Class, Level, TotalVitality), HpBonus + Gear.HpPercent) + Gear.HpFlat;
+        MaxMp = (int)(ClassFormulas.MaxMp(Class, Level, TotalEnergy) * (1 + Gear.MpPercent)) + Gear.MpFlat; // decisões #91/#93
         MaxAg = Level * 2;
         CurrentHp = fill ? MaxHp : Math.Min(CurrentHp, MaxHp);
         CurrentMp = fill ? MaxMp : Math.Min(CurrentMp, MaxMp);

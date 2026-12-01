@@ -90,12 +90,13 @@ public sealed class SkillService(
             return new SkillValidation(false, $"Requer nível {skill.UnlockLevel} para usar essa habilidade.", 0, 0);
         }
 
+        var gear = await PlayerGear.LoadAsync(db, character, cancellationToken); // decisões #91/#93: opções e itens Ancient
         var attributeValue = skill.RequiredAttribute switch
         {
-            AttributeType.Strength => character.Strength,
-            AttributeType.Energy => character.Energy,
-            AttributeType.Agility => character.Agility,
-            AttributeType.Vitality => character.Vitality,
+            AttributeType.Strength => character.TotalStrength,
+            AttributeType.Energy => character.TotalEnergy,
+            AttributeType.Agility => character.TotalAgility,
+            AttributeType.Vitality => character.TotalVitality,
             _ => int.MaxValue,
         };
         if (attributeValue < skill.RequiredAttributeAmount)
@@ -121,7 +122,6 @@ public sealed class SkillService(
             return new SkillValidation(false, "O Terremoto só sai montado no Cavalo Sombrio.", 0, 0);
         }
 
-        var gear = await PlayerGear.LoadAsync(db, character.Id, cancellationToken); // decisão #91: opções dos itens
         var maxMana = PlayerGear.MaxMp(character, gear);
         var manaCost = skill.ManaCostFor(maxMana); // decisão #84: MP fixo do original no mago e na elfa
         var currentMana = manaRegistry.GetCurrentMana(character.Id, maxMana);
@@ -140,7 +140,7 @@ public sealed class SkillService(
 
         // Decisão #66: o cooldown só começa depois de todas as checagens — antes ele era consumido
         // logo no início, e um pedido recusado (nível/atributo/MP/AG) travava a habilidade à toa.
-        if (!skillCooldown.TryConsumeSkill(character.Id, skillId, CombatFormulas.SkillCooldownMs(skill.CooldownBaseMs, character.Agility)))
+        if (!skillCooldown.TryConsumeSkill(character.Id, skillId, CombatFormulas.SkillCooldownMs(skill.CooldownBaseMs, character.TotalAgility)))
         {
             return new SkillValidation(false, "Aguarde o cooldown da habilidade.", 0, 0);
         }
@@ -154,14 +154,14 @@ public sealed class SkillService(
         }
 
         var baseAttack = skill.RequiredAttribute == AttributeType.Energy
-            ? CombatFormulas.MagicAttack(character.Class, character.Energy, weaponDamage)
-            : CombatFormulas.PhysicalAttack(character.Class, character.Strength, character.Agility, character.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
+            ? CombatFormulas.MagicAttack(character.Class, character.TotalEnergy, weaponDamage)
+            : CombatFormulas.PhysicalAttack(character.Class, character.TotalStrength, character.TotalAgility, character.TotalEnergy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
         // Decisão #84: + dano próprio da magia/tiro; #85: golpes do DK/MG = físico × 2 (o DK ganha + Energia/1000).
-        var skillAttack = (int)((baseAttack + skill.BonusDamage) * ClassicSkills.Multiplier(skill, character.Class, character.Energy));
+        var skillAttack = (int)((baseAttack + skill.BonusDamage) * ClassicSkills.Multiplier(skill, character.Class, character.TotalEnergy));
 
         // Decisão #87: o Combo do Blade Knight — golpe da arma e dois golpes de orbe diferentes em 3 s; o 3º ganha o dano do Combo.
         if (QuestRules.HasCombo(character.Class, character.QuestState) && combos.Register(character.Id, skillId))
-            skillAttack += QuestRules.ComboDamage(character.Strength, character.Agility, character.Energy);
+            skillAttack += QuestRules.ComboDamage(character.TotalStrength, character.TotalAgility, character.TotalEnergy);
 
         // Decisão #89: cada golpe de habilidade também gasta a arma, às vezes.
         if (equippedWeapon is not null && DurabilityRules.WearWeapon([equippedWeapon], _random) is not null) await db.SaveChangesAsync(cancellationToken);
@@ -182,7 +182,7 @@ public sealed class SkillService(
         }
 
         // Decisão #90/#91: Sorte (crítico) e as opções Excelentes de dano.
-        skillAttack = ItemOptions.ApplyDamage(skillAttack, gear, character.Level);
+        skillAttack = ItemOptions.ApplyDamage(ItemOptions.ApplySkill(skillAttack, gear, skill.RequiredAttribute == AttributeType.Energy), gear, character.Level); // #93
         return new SkillValidation(true, null, weaponDamage, skillAttack, gear.CriticalBonus, gear);
     }
 
@@ -253,7 +253,7 @@ public sealed class SkillService(
         if (skillId == DarkLordSkills.ElectricSpike) // decisão #82: mais forte com a party por perto e com o Comando
         {
             var near = monsterWorld.PartyEligible(characterId, parties.MembersOf(characterId)).Count(m => m.Id != characterId);
-            skillAttack = (int)(skillAttack * DarkLordSkills.ElectricSpikeMultiplier(near, character.Command));
+            skillAttack = (int)(skillAttack * DarkLordSkills.ElectricSpikeMultiplier(near, character.TotalCommand));
         }
         var damageBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamagePercent);
         if (damageBuff > 0)
@@ -262,8 +262,9 @@ public sealed class SkillService(
         }
         skillAttack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
-        var defense = CombatFormulas.MonsterDefense(monster.Level);
-        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, validation.CriticalBonus, validation.Gear.ExcellentChance); // #90/#91
+        var defense = ItemOptions.TargetDefense(CombatFormulas.MonsterDefense(monster.Level), validation.Gear, _random); // #93
+        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.TotalAgility, _random, validation.CriticalBonus, validation.Gear.ExcellentChance); // #90/#91
+        damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, validation.Gear, _random); // #93
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent));
 
         bool killed;
@@ -390,8 +391,9 @@ public sealed class SkillService(
                 currentHp = maxHp;
             }
 
-            var defense = CombatFormulas.MonsterDefense(monster.Level);
-            var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, criticalBonus, gear.ExcellentChance); // #90/#91
+            var defense = ItemOptions.TargetDefense(CombatFormulas.MonsterDefense(monster.Level), gear, _random); // #93
+            var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.TotalAgility, _random, criticalBonus, gear.ExcellentChance); // #90/#91
+            damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93
             damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.CriticalDamagePercent));
             anyCritical |= wasCritical;
             anyExcellent |= wasExcellent;
@@ -866,16 +868,16 @@ public sealed class SkillService(
         // Decisão #84: a Barreira de Alma segura mais com Agilidade/Energia e dura mais com Energia.
         var magnitude = skillId switch
         {
-            DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageBonus(character.Command, character.Energy),
-            ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierReduction(character.Energy, character.Agility),
-            ClassicSkills.GreaterFortitude => ClassicSkills.GreaterFortitudeBonus(character.Vitality, character.Energy), // decisão #85
+            DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageBonus(character.TotalCommand, character.TotalEnergy),
+            ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierReduction(character.TotalEnergy, character.TotalAgility),
+            ClassicSkills.GreaterFortitude => ClassicSkills.GreaterFortitudeBonus(character.TotalVitality, character.TotalEnergy), // decisão #85
             _ => effect.Magnitude,
         };
         var duration = skillId switch
         {
-            DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageSeconds(character.Command),
-            ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierSeconds(character.Energy),
-            ClassicSkills.GreaterFortitude => ClassicSkills.GreaterFortitudeSeconds(character.Energy),
+            DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageSeconds(character.TotalCommand),
+            ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierSeconds(character.TotalEnergy),
+            ClassicSkills.GreaterFortitude => ClassicSkills.GreaterFortitudeSeconds(character.TotalEnergy),
             _ => effect.DurationSeconds,
         };
         foreach (var targetId in targetIds)
@@ -893,7 +895,7 @@ public sealed class SkillService(
     private async Task<(bool Success, string Message)> SummonAsync(MuDbContext db, Character character, CancellationToken cancellationToken)
     {
         if (!monsterWorld.Manages(character.MapId)) return (false, "Não dá pra invocar aqui.");
-        if (SummonRules.Best(character.LearnedSkills, character.Energy) is not { } kind)
+        if (SummonRules.Best(character.LearnedSkills, character.TotalEnergy) is not { } kind)
             return (false, "Você ainda não sabe nenhuma invocação (ou falta Energia). Compre um orbe com a Elf Lala, em Noria.");
         var maxMana = PlayerGear.MaxMp(character, await PlayerGear.LoadAsync(db, character.Id, cancellationToken)); // decisão #91
         var current = manaRegistry.GetCurrentMana(character.Id, maxMana);
@@ -941,7 +943,7 @@ public sealed class SkillService(
         if (skillId == ClassicSkills.Heal)
         {
             var maxHp = PlayerGear.MaxHp(target, await PlayerGear.LoadAsync(db, target.Id, cancellationToken), activeBuffRegistry); // #85/#91
-            var amount = ClassicSkills.HealAmount(caster.Energy);
+            var amount = ClassicSkills.HealAmount(caster.TotalEnergy);
             if (eventSessions.TryGet(target.Id, out var session) && session.EventType is EventType.ChaosCastle or EventType.CastleSiege)
             {
                 session.ArenaHp = Math.Min(maxHp, session.ArenaHp + amount);
@@ -956,7 +958,7 @@ public sealed class SkillService(
         else
         {
             var defense = skillId == ClassicSkills.GreaterDefense;
-            var bonus = defense ? ClassicSkills.GreaterDefenseBonus(caster.Energy) : ClassicSkills.GreaterDamageBonus(caster.Energy);
+            var bonus = defense ? ClassicSkills.GreaterDefenseBonus(caster.TotalEnergy) : ClassicSkills.GreaterDamageBonus(caster.TotalEnergy);
             activeBuffRegistry.Apply(target.Id, skillId, defense ? BuffEffectType.DefenseFlat : BuffEffectType.DamageFlat, bonus, ClassicSkills.ElfBuffSeconds);
             effectText = $"+{bonus} de {(defense ? "defesa" : "dano")} por {ClassicSkills.ElfBuffSeconds}s";
         }

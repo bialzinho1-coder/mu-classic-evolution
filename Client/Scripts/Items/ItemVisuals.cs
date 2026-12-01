@@ -43,6 +43,8 @@ public static class ItemVisuals
     public static readonly Color NormalName = new(0.93f, 0.89f, 0.80f);
     public static readonly Color UpgradedName = new(0.55f, 0.75f, 1.0f);
     public static readonly Color ExcellentName = new(0.35f, 0.95f, 0.35f);
+    /// <summary>Decisão #93: itens Ancient (nome e opções do set).</summary>
+    public static readonly Color AncientName = new(0.35f, 0.85f, 1f);
     public static readonly Color Requirement = new(0.95f, 0.30f, 0.25f);
 
     /// <summary>Joias (decisão #70) aparecem com nome lilás no chão, pra se destacar como no MU.</summary>

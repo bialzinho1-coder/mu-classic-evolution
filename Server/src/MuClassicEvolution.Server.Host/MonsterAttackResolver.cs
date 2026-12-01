@@ -6,13 +6,14 @@ namespace MuClassicEvolution.Server.Host;
 public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0,
     CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0, double HpBonus = 0,
     double MpBonus = 0, double DamageReduction = 0, double Reflect = 0, double EvasionBonus = 0, // decisão #91: opções Excelentes de defesa
-    double WingAbsorb = 0, double ShieldBlock = 0) // decisão #92: asas absorvem, escudo bloqueia
+    double WingAbsorb = 0, double ShieldBlock = 0, // decisão #92: asas absorvem, escudo bloqueia
+    int HpFlat = 0, int MpFlat = 0) // decisão #93: HP/MP dos sets Ancient
 {
     /// <summary>MP máximo (a Barreira de Alma cobra 2% dele por golpe segurado).</summary>
-    public int MaxMp => (int)(CombatFormulas.MP(Class, Level, Energy) * (1 + MpBonus));
+    public int MaxMp => (int)(CombatFormulas.MP(Class, Level, Energy) * (1 + MpBonus)) + MpFlat;
 
     /// <summary>HP máximo, com a Fortaleza Maior do DK (decisão #85).</summary>
-    public int MaxHp => ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(Class, Level, Vitality), HpBonus);
+    public int MaxHp => ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(Class, Level, Vitality), HpBonus) + HpFlat;
     public int Defense => CombatFormulas.CharacterPhysicalDefense(Class, Agility, EquippedArmorDefense) + BonusDefense;
 }
 

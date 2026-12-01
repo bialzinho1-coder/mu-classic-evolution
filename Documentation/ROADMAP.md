@@ -151,7 +151,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Era 8e — Missões de classe e Combo** (decisão #87): Sebina (Devias) e Marlon (Lorencia) com as 4 missões do original, 2ª classe (Blade Knight, Soul Master, Muse Elf), Status de Herói (+1 ponto por nível depois do 220), Flecha Infinita da Muse Elf e o Combo do Blade Knight. Testado online.
 - [x] **Era 9a — Padrão visual e ícones das habilidades** (decisão #88): padrão semirrealista como o DK e sets inspirados no original; os 35 ícones das 5 classes num estilo só. Conferido no jogo.
 - [ ] **Plano de mecânicas** (escolha do usuário em 2026-12-01: terminar toda a jogabilidade antes do visual; personagens, sets e animação ficam pro fim do projeto). Ordem:
-  - [ ] Era 10 — Itens completos: ~~durabilidade e conserto~~ ✅ (decisão #89); ~~Sorte e Joia da Vida~~ ✅ (#90); ~~efeitos das opções Excelentes~~ ✅ (#91); ~~asas e escudos com efeito~~ ✅ (#92); itens Ancient (sets com bônus).
+  - [x] Era 10 — Itens completos: ~~durabilidade e conserto~~ ✅ (decisão #89); ~~Sorte e Joia da Vida~~ ✅ (#90); ~~efeitos das opções Excelentes~~ ✅ (#91); ~~asas e escudos com efeito~~ ✅ (#92); ~~itens Ancient (sets com bônus)~~ ✅ (#93).
   - [ ] Era 11 — Morte e PK: perda de XP/Zen ao morrer, PK fora de evento (assassino), legítima defesa.
   - [ ] Era 12 — Troca entre jogadores e loja pessoal.
   - [ ] Era 13 — Guilda no jogo (criar, membros, guerra) e lista de amigos e correio.

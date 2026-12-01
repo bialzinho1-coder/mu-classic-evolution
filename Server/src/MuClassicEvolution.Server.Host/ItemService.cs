@@ -174,7 +174,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
 
         var list = groundItems.ListMap(character.MapId)
             .Where(g => ItemCatalog.Templates.ContainsKey(g.TemplateId))
-            .Select(g => new GroundItemInfo(g.GroundId, g.TemplateId, ItemCatalog.Templates[g.TemplateId].Name, g.UpgradeLevel, g.IsExcellent,
+            .Select(g => new GroundItemInfo(g.GroundId, g.TemplateId, AncientRules.Name(ItemCatalog.Templates[g.TemplateId].Name, g.Options), g.UpgradeLevel, g.IsExcellent,
                 g.X, g.Y, (int)ItemCatalog.Templates[g.TemplateId].Slot, g.Quantity))
             .ToList();
         return (true, "OK", list);
@@ -330,7 +330,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         var options = ItemOptions.Effective(i.Options, i.IsExcellent); // decisão #90
         var life = ItemOptions.LifeBonus(options);
         return new InventoryItemInfo(
-            i.Id, i.TemplateId, t.Name, i.UpgradeLevel, i.IsExcellent, (int?)i.EquippedSlot ?? 0,
+            i.Id, i.TemplateId, AncientRules.Name(t.Name, i.Options), i.UpgradeLevel, i.IsExcellent, (int?)i.EquippedSlot ?? 0, // #93: nome do set Ancient
             i.GridX ?? -1, i.GridY ?? -1, w, h, (int)t.Slot,
             hasDamage ? t.MinDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade + life : 0,
             hasDamage ? t.MaxDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade + life : 0,

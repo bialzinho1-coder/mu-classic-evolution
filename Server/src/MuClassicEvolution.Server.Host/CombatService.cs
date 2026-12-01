@@ -35,24 +35,25 @@ public sealed class CombatService(
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return Fail("Personagem não encontrado.");
+        await PlayerGear.LoadAsync(db, character, cancellationToken); // decisão #93: Comando dos itens Ancient
         var raven = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == characterId && i.EquippedSlot == EquipmentSlot.WeaponLeft && i.TemplateId == PetRules.Raven, cancellationToken);
         if (raven is null) return Fail("Equipe o Corvo Sombrio na mão esquerda.");
-        if (PetRules.RavenProblem(character.Class, character.Command, raven.PetLevel, raven.PetLife) is { } problem) return Fail(problem);
+        if (PetRules.RavenProblem(character.Class, character.TotalCommand, raven.PetLevel, raven.PetLife) is { } problem) return Fail(problem);
         if (!monsterWorld.Manages(character.MapId) || monsterWorld.Get(character.MapId, spawnId) is not { } view)
             return Fail("Monstro não encontrado neste mapa.");
         if (!view.Alive) return Fail($"{view.Name} já foi derrotado.");
         if (MonsterBrain.Distance(character.PositionX, character.PositionY, view.X, view.Y) > PetRules.RavenReach)
             return Fail($"O corvo não alcança {view.Name}.", view.Hp, view.MaxHp);
-        if (!ravenCooldown.TryConsume(characterId, PetRules.RavenAttackIntervalMs(character.Command)))
+        if (!ravenCooldown.TryConsume(characterId, PetRules.RavenAttackIntervalMs(character.TotalCommand)))
             return Fail("O corvo ainda está voltando.", view.Hp, view.MaxHp);
 
         var template = MonsterCatalog.SpawnsByMap[character.MapId].Find(s => s.SpawnId == spawnId);
-        var (min, max) = PetRules.RavenDamage(raven.PetLevel, character.Command);
-        var defense = _random.NextDouble() < PetRules.RavenIgnoreDefenseChance(raven.PetLevel, character.Command) ? 0 : CombatFormulas.MonsterDefense(template.Level);
+        var (min, max) = PetRules.RavenDamage(raven.PetLevel, character.TotalCommand);
+        var defense = _random.NextDouble() < PetRules.RavenIgnoreDefenseChance(raven.PetLevel, character.TotalCommand) ? 0 : CombatFormulas.MonsterDefense(template.Level);
         double damage = Math.Max(1, _random.Next(min, max + 1) - defense);
-        var excellent = _random.NextDouble() < PetRules.RavenExcellentChance(raven.PetLevel, character.Command);
+        var excellent = _random.NextDouble() < PetRules.RavenExcellentChance(raven.PetLevel, character.TotalCommand);
         if (excellent) damage *= 1 + CombatFormulas.ExcellentDamageBonus;
-        var doubled = _random.NextDouble() < PetRules.RavenDoubleChance(raven.PetLevel, character.Command);
+        var doubled = _random.NextDouble() < PetRules.RavenDoubleChance(raven.PetLevel, character.TotalCommand);
         if (doubled) damage *= 2;
         var dealt = (int)damage;
         if (monsterWorld.Hit(character.MapId, spawnId, dealt, characterId) is not { } hit) return Fail($"{view.Name} já foi derrotado.");
@@ -108,8 +109,9 @@ public sealed class CombatService(
             return new AttackResult(false, "Você está atordoado/confuso e não pode agir agora.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
+        var gear = await PlayerGear.LoadAsync(db, character, cancellationToken); // decisões #91/#93: opções e itens Ancient
         var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.AttackCooldownReductionPercent);
-        var attackCooldownMs = CombatFormulas.AttackCooldownMs(character.Class, character.Agility);
+        var attackCooldownMs = CombatFormulas.AttackCooldownMs(character.Class, character.TotalAgility);
         if (cooldownReductionBuff > 0)
         {
             attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
@@ -122,7 +124,6 @@ public sealed class CombatService(
         }
 
         // Decisão #91: as opções dos itens equipados (velocidade, dano, Excelente, Sorte, HP/MP ao matar, Zen).
-        var gear = await PlayerGear.LoadAsync(db, characterId, cancellationToken);
         attackCooldownMs = Math.Max(300, attackCooldownMs - gear.SpeedMs);
 
         if (!attackCooldown.TryConsumeAttack(characterId, attackCooldownMs))
@@ -180,7 +181,7 @@ public sealed class CombatService(
             weaponDamage = DurabilityRules.WeaponDamage(weaponTemplate, equippedWeapon, _random);
         }
 
-        var attack = CombatFormulas.PhysicalAttack(character.Class, character.Strength, character.Agility, character.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
+        var attack = CombatFormulas.PhysicalAttack(character.Class, character.TotalStrength, character.TotalAgility, character.TotalEnergy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
         var damageBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamagePercent);
         if (damageBuff > 0)
         {
@@ -189,8 +190,9 @@ public sealed class CombatService(
         attack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         attack = ItemOptions.ApplyDamage(attack, gear, character.Level); // decisão #91: "Dano +nível/20" e "Dano +2%"
-        var defense = CombatFormulas.MonsterDefense(template.Level);
-        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random, gear.CriticalBonus, gear.ExcellentChance);
+        var defense = ItemOptions.TargetDefense(CombatFormulas.MonsterDefense(template.Level), gear, _random); // #93: ignora a defesa
+        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.TotalAgility, _random, gear.CriticalBonus, gear.ExcellentChance);
+        damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93: dano crítico/Excelente e dano dobrado
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
         abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
         if (damage > 0 && DurabilityRules.WearWeapon(items, _random) is not null) await db.SaveChangesAsync(cancellationToken); // decisão #89
@@ -231,9 +233,10 @@ public sealed class CombatService(
             if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
             {
                 droppedItemIsExcellent = drop.IsExcellent;
+                var dropOptions = ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random);
                 groundItems.Drop(character.MapId, dropX + _random.Next(-4, 5), dropY + _random.Next(-4, 5),
-                    drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
-                droppedItemName = ItemCatalog.Templates[drop.TemplateId].Name;
+                    drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId, options: dropOptions);
+                droppedItemName = AncientRules.Name(ItemCatalog.Templates[drop.TemplateId].Name, dropOptions); // #93
             }
 
             await db.SaveChangesAsync(cancellationToken);

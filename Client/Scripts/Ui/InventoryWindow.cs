@@ -482,11 +482,30 @@ public sealed class InventoryWindow : GameWindow
         return problems;
     }
 
+    /// <summary>
+    /// Decisão #93: item Ancient — o +5/+10 de Vitalidade, as peças do set (as equipadas acesas) e as opções do set,
+    /// acesas as que já valem com as peças equipadas, como na dica do original.
+    /// </summary>
+    private void AddAncientLines(InventoryItemData item, List<(string, Color)> lines)
+    {
+        if (!AncientRules.ById.TryGetValue(AncientRules.SetOf(item.Options), out var set)) return;
+        var dim = new Color(0.55f, 0.55f, 0.6f);
+        lines.Add(($"Vitalidade +{AncientRules.Bonus(item.Options)}", new Color(0.5f, 0.72f, 1f)));
+        var equipped = _data.Items.Where(i => i.IsEquipped && AncientRules.SetOf(i.Options) == set.Id).Select(i => i.TemplateId).ToHashSet();
+        lines.Add(($"Set {set.Name.Replace("do ", "").Replace("da ", "").Replace("de ", "")}  ({equipped.Count}/{set.Items.Length} peças)", ItemVisuals.AncientName));
+        foreach (var id in set.Items)
+            if (ItemCatalog.Templates.TryGetValue(id, out var t))
+                lines.Add(($"  {t.Name}", equipped.Contains(id) ? ItemVisuals.AncientName : dim));
+        var active = AncientRules.ActiveOptions(set, equipped.Count);
+        for (var n = 0; n < set.Options.Length; n++)
+            lines.Add(($"  {AncientRules.Describe(set.Options[n])}", n < active ? UiStyle.Gold : dim));
+    }
+
     public List<(string, Color)> TooltipLines(InventoryItemData item)
     {
         var lines = new List<(string, Color)>
         {
-            (ItemVisuals.DisplayName(item), ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel)),
+            (ItemVisuals.DisplayName(item), AncientRules.IsAncient(item.Options) ? ItemVisuals.AncientName : ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel)),
             ($"{Slots.Name(item.ItemSlot)}  ·  {item.Width}×{item.Height}", UiStyle.TextDim),
         };
         if (item.MaxDamage > 0) lines.Add(($"Dano: {item.MinDamage} – {item.MaxDamage}", UiStyle.Text));
@@ -511,6 +530,7 @@ public sealed class InventoryWindow : GameWindow
             lines.Add(($"{(ItemOptions.GroupOf(item.TemplateId) == OptionGroup.Weapon ? "Dano" : "Defesa")} adicional +{ItemOptions.LifeBonus(item.Options)}", optionBlue));
         foreach (var name in ItemOptions.ExcellentNames(item.TemplateId, ItemOptions.Effective(item.Options, item.IsExcellent)))
             lines.Add((name, ItemVisuals.ExcellentName));
+        AddAncientLines(item, lines);
         if (ShopWindow.ConsumableText(item.TemplateId) is { } effect) lines.Add((effect, UiStyle.Text));
         if (JewelRules.IsJewel(item.TemplateId)) lines.Add((JewelRules.Description(item.TemplateId), UiStyle.Text));
         if (item.Quantity > 1) lines.Add(($"Quantidade: {item.Quantity}", UiStyle.Text));

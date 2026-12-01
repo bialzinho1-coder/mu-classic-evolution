@@ -47,5 +47,6 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DurabilityRules.cs" Link="Scripts\Shared\DurabilityRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ItemOptions.cs" Link="Scripts\Shared\ItemOptions.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\WingShieldRules.cs" Link="Scripts\Shared\WingShieldRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\AncientRules.cs" Link="Scripts\Shared\AncientRules.cs" />
   </ItemGroup>
 </Project>
