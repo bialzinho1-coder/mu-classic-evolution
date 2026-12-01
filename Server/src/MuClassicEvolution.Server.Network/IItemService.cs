@@ -22,5 +22,8 @@ public interface IItemService
     /// <summary>Decisão #71 — combina na máquina do Caos (perto do Chaos Goblin) os itens da mochila pedidos.</summary>
     Task<(bool Success, string Message, InventorySnapshot Inventory)> ChaosMixAsync(Guid characterId, int npcId, IReadOnlyList<Guid> itemIds, CancellationToken cancellationToken);
 
+    /// <summary>Decisão #82 — Treinador: criar o corvo/cavalo a partir do espírito ou curar os pets.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory)> TrainerAsync(Guid characterId, int npcId, byte action, CancellationToken cancellationToken);
+
     Task<(bool Success, string Message, IReadOnlyList<GroundItemInfo> Items)> GetGroundItemsAsync(Guid characterId, CancellationToken cancellationToken);
 }

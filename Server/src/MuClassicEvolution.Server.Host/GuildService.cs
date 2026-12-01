@@ -113,10 +113,13 @@ public sealed partial class GuildService(IDbContextFactory<MuDbContext> dbContex
             return (false, "Esse personagem já está em uma guilda.");
         }
 
+        // Decisão #82: o tamanho vem do mestre — nível/10 e, se ele for Dark Lord, + Comando/10 (como no original).
+        var master = await db.Characters.FirstOrDefaultAsync(c => c.GuildId == requester.GuildId && c.GuildRank == Persistence.GuildRank.Master, cancellationToken);
+        var maxMembers = master is null ? MaxMembers : GuildRules.MaxMembers(master.Level, master.Class, master.Command);
         var memberCount = await db.Characters.CountAsync(c => c.GuildId == requester.GuildId, cancellationToken);
-        if (memberCount >= MaxMembers)
+        if (memberCount >= maxMembers)
         {
-            return (false, $"A guilda já tem o máximo de {MaxMembers} membros.");
+            return (false, $"A guilda já tem o máximo de {maxMembers} membros.");
         }
 
         target.GuildId = requester.GuildId;

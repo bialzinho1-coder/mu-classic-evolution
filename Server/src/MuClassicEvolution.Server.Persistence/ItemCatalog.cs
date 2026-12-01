@@ -82,6 +82,16 @@ public static class ItemCatalog
         [65] = new ItemTemplate(65, "Orbe: Flecha Perfurante", EquipmentSlot.Consumable, 0, 0, 0, 250, AttributeType.Strength, 250, CharacterClass.FairyElf),
         [66] = new ItemTemplate(66, "Orbe: Tempestade de Flechas", EquipmentSlot.Consumable, 0, 0, 0, 350, AttributeType.Strength, 350, CharacterClass.FairyElf),
 
+        // Dark Lord (decisão #82): espíritos que caem dos monstros, os pets que o Treinador cria e os pergaminhos.
+        [70] = new ItemTemplate(70, "Espírito do Corvo", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [71] = new ItemTemplate(71, "Espírito do Cavalo", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [72] = new ItemTemplate(72, "Corvo Sombrio", EquipmentSlot.WeaponLeft, 0, 0, 0, 1, RequiredClass: CharacterClass.DarkLord),
+        [73] = new ItemTemplate(73, "Cavalo Sombrio", EquipmentSlot.Pet, 0, 0, 0, PetRules.HorseLevelRequired, RequiredClass: CharacterClass.DarkLord),
+        [81] = new ItemTemplate(81, "Pergaminho: Explosão de Fogo", EquipmentSlot.Consumable, 0, 0, 0, 60, AttributeType.Strength, 60, CharacterClass.DarkLord),
+        [82] = new ItemTemplate(82, "Pergaminho: Convocar", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Strength, 120, CharacterClass.DarkLord),
+        [83] = new ItemTemplate(83, "Pergaminho: Aumentar Dano Crítico", EquipmentSlot.Consumable, 0, 0, 0, 180, AttributeType.Strength, 180, CharacterClass.DarkLord),
+        [84] = new ItemTemplate(84, "Pergaminho: Lança Elétrica", EquipmentSlot.Consumable, 0, 0, 0, 350, AttributeType.Strength, 350, CharacterClass.DarkLord),
+
         /// <summary>Exemplo de Asas (decisão #34) — alimenta o Shield Defense junto com um escudo.</summary>
         [14] = new ItemTemplate(14, "Asas Iniciais", EquipmentSlot.Wings, MinDamage: 0, MaxDamage: 0, BaseDefense: 8, LevelRequirement: 10),
 
@@ -228,7 +238,7 @@ public static class ItemCatalog
     /// Tamanho do item na mochila 8×8 (decisão #63), no estilo do MU clássico: arma 1×3 (arco 2×3),
     /// armadura 2×3, elmo/calça/luvas/botas/escudo 2×2, asas 3×2, anel/colar/pet/consumível 1×1.
     /// </summary>
-    public static (int Width, int Height) SizeOf(ItemTemplate template) => template.TemplateId == ArcheryRules.Arrows ? (1, 2) : template.Slot switch
+    public static (int Width, int Height) SizeOf(ItemTemplate template) => template.TemplateId == ArcheryRules.Arrows ? (1, 2) : PetRules.IsPet(template.TemplateId) ? (1, 1) : template.Slot switch
     {
         EquipmentSlot.WeaponRight => TwoColumnWeapons.Contains(template.TemplateId) ? (2, 3) : (1, 3),
         EquipmentSlot.Armor => (2, 3),
@@ -263,11 +273,14 @@ public static class ItemCatalog
         (ChaosMixRules.Chaos, 0.006),
         (ChaosMixRules.DevilEye, 0.003),
         (ChaosMixRules.DevilKey, 0.003),
+        (PetRules.SpiritRaven, 0.002), // decisão #82
+        (PetRules.SpiritHorse, 0.001),
     ];
 
     /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>
     public static bool IsSpecialOrCrafted(int templateId) =>
-        JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId);
+        JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId)
+        || PetRules.IsSpirit(templateId) || PetRules.IsPet(templateId);
 
     /// <summary>Um sorteio só pros drops especiais (faixas acumuladas); nulo = nenhum.</summary>
     public static int? RollSpecialDrop(Random random)

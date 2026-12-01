@@ -283,6 +283,21 @@ public sealed class GameTcpListener(
                 await SendPacketAsync(stream, channel, (ushort)GameOpcode.ChatResponse, session.SendSequence++,
                     ItemActionResponseMessage.Write(success, message), cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.TrainerRequest)
+            {
+                var (npcId, action) = TrainerRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.TrainerResponse,
+                    id => itemService.TrainerAsync(id, npcId, action, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.RavenAttackRequest)
+            {
+                var ravenTarget = AttackMonsterRequestMessage.Read(plaintext);
+                var ravenResult = session.ActiveCharacterId is { } ravenOwner
+                    ? await combatService.RavenAttackAsync(ravenOwner, ravenTarget, cancellationToken)
+                    : new AttackResult(false, "Nenhum personagem ativo.", 0, false, false, false, 0, 0, 0, 0, false, 0);
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.RavenAttackResponse, session.SendSequence++,
+                    AttackMonsterResponseMessage.Write(ravenResult), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.ChaosMixRequest)
             {
                 var (npcId, itemIds) = ChaosMixRequestMessage.Read(plaintext);

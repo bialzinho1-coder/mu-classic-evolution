@@ -18,7 +18,10 @@ public sealed class CharacterWindow : GameWindow
         (2, "Agilidade", "Defesa, chance de crítico e velocidade de ataque"),
         (3, "Vitalidade", "Aumenta o HP máximo"),
         (4, "Energia", "Aumenta o MP máximo e o dano das habilidades"),
+        (5, "Comando", "Só o Dark Lord: liderança — comanda o corvo e o cavalo e fortalece a party"),
     };
+
+    private readonly Panel[] _rows = new Panel[Attributes.Length];
 
     private readonly Label _name;
     private readonly Label _level;
@@ -28,10 +31,10 @@ public sealed class CharacterWindow : GameWindow
     private readonly Button[] _plus = new Button[Attributes.Length];
     private readonly Label _derived;
 
-    /// <summary>Atributo (1=STR, 2=AGI, 3=VIT, 4=ENE) e quantidade.</summary>
+    /// <summary>Atributo (1=STR, 2=AGI, 3=VIT, 4=ENE, 5=Comando) e quantidade.</summary>
     public event Action<byte, int>? AddPointRequested;
 
-    public CharacterWindow(Vector2 position) : base("Personagem", new Vector2(310, 430), position)
+    public CharacterWindow(Vector2 position) : base("Personagem", new Vector2(310, 470), position)
     {
         _name = UiStyle.Label("", 20, UiStyle.Gold, outline: true);
         _name.Position = new Vector2(0, 0);
@@ -53,6 +56,7 @@ public sealed class CharacterWindow : GameWindow
             var row = new Panel { Position = new Vector2(0, y), Size = new Vector2(286, 34), MouseFilter = Control.MouseFilterEnum.Pass, TooltipText = Attributes[i].Hint };
             row.AddThemeStyleboxOverride("panel", UiStyle.Slot());
             Body.AddChild(row);
+            _rows[i] = row;
 
             var name = UiStyle.Label(Attributes[i].Name, 15);
             name.Position = new Vector2(10, 7);
@@ -88,12 +92,16 @@ public sealed class CharacterWindow : GameWindow
         _free.Text = $"Pontos livres: {s.FreePoints}";
         _free.AddThemeColorOverride("font_color", s.FreePoints > 0 ? UiStyle.Gold : UiStyle.TextDim);
 
-        int[] values = { s.Strength, s.Agility, s.Vitality, s.Energy };
+        int[] values = { s.Strength, s.Agility, s.Vitality, s.Energy, s.Command };
         for (var i = 0; i < values.Length; i++)
         {
             _values[i].Text = values[i].ToString(Pt);
             _plus[i].Disabled = s.FreePoints <= 0;
         }
+        // Comando só existe no Dark Lord (como no original); nas outras classes a linha some.
+        var hasCommand = s.Class == MuClassicEvolution.Server.Persistence.CharacterClass.DarkLord;
+        _rows[4].Visible = hasCommand;
+        _derived.Position = new Vector2(0, hasCommand ? 312 : 272);
 
         _derived.Text =
             $"Ataque físico: {s.PhysicalAttackMin} – {s.PhysicalAttackMax}\n" +

@@ -60,6 +60,7 @@ public partial class Game
     private string? LockReason(SkillTemplate s) =>
         !SkillLearningRules.Knows((CharacterClass)GameSession.ActiveCharacterClass, _stats.LearnedSkills, s.SkillId)
             ? $"{s.Name} ainda não foi aprendida. {SkillLearningRules.WhereToLearn(s.SkillId)}" : // decisão #79
+        s.SkillId == DarkLordSkills.Earthquake && !HasHorse ? "O Terremoto só sai montado no Cavalo Sombrio." : // decisão #82
         _stats.Level < s.UnlockLevel ? $"{s.Name} libera no nível {s.UnlockLevel}." :
         AttributeValue(s.RequiredAttribute) < s.RequiredAttributeAmount ? $"{s.Name} pede {s.RequiredAttributeAmount} de {AttributeName(s.RequiredAttribute)}." : null;
 
@@ -76,7 +77,8 @@ public partial class Game
             _hud.SetHotbarState(i, LockReason(s) is not null, lacks, left / Math.Max(0.01, total), left);
         }
 
-        _hud.SetBuffs(_clock < _buffUntil ? $"{_buffName} {Math.Ceiling(_buffUntil - _clock):0}s" : "");
+        var buff = _clock < _buffUntil ? $"{_buffName} {Math.Ceiling(_buffUntil - _clock):0}s" : "";
+        _hud.SetBuffs(string.Join("   ", new[] { buff, PetStatus }.Where(t => t.Length > 0))); // decisão #82: corvo e cavalo
 
         // Habilidade esperando o herói chegar perto do alvo.
         if (_pendingSkill >= 0)
@@ -104,15 +106,9 @@ public partial class Game
         if (IsArcherySkill(s) && !HasBow) { _hud.Log($"Equipe um arco pra usar {s.Name}.", UiStyle.TextDim); return; }
         if (IsArcherySkill(s) && !HasArrows) { _hud.Log(ArcheryRules.NoArrows, UiStyle.TextDim); return; }
 
-        switch (s.Type)
-        {
-            case SkillType.Buff:
-                _ = CastBuffAsync(s);
-                return;
-            case SkillType.Aoe:
-                _ = CastAreaAsync(s);
-                return;
-        }
+        if (s.SkillId == DarkLordSkills.Summon) { _ = CastSummonAsync(s); return; } // decisão #82
+        if (s.Type == SkillType.Buff) { _ = CastBuffAsync(s); return; }
+        if (DarkLordSkills.IsArea(s.SkillId, s.Type)) { _ = CastAreaAsync(s); return; } // o Terremoto também é em área
 
         var target = _attackTarget is { Alive: true } t ? t : MonsterUnderMouse() ?? NearestMonster(AutoTargetRange);
         if (target is null)
@@ -230,6 +226,8 @@ public partial class Game
             SkillEffects.Aura(this, _player.GlobalPosition, TypeColor(s.Type));
             if (BuffEffectCatalog.Definitions.TryGetValue(s.SkillId, out var effect) && effect.DurationSeconds > 0)
             {
+                var seconds = s.SkillId == DarkLordSkills.CriticalDamage ? DarkLordSkills.CriticalDamageSeconds(_stats.Command) : effect.DurationSeconds;
+                effect = effect with { DurationSeconds = seconds };
                 (_buffUntil, _buffName) = (_clock + effect.DurationSeconds, s.Name);
                 _buffDamagePercent = effect.EffectType == BuffEffectType.DamagePercent ? effect.Magnitude : 0;
                 _hud.Log($"{s.Name} ativo por {effect.DurationSeconds}s.", UiStyle.Gold);

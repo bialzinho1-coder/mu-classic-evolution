@@ -35,6 +35,7 @@ public static class InventoryRules
         if (template.Slot == EquipmentSlot.Consumable) return (false, "Esse item é consumível — não pode ser equipado.");
         if (!ItemCatalog.FitsEquipmentSlot(template, slot)) return (false, "Esse item não vai nesse espaço de equipamento.");
         if (RequirementError(character, template) is { } error) return (false, error);
+        if (PetProblem(character, item) is { } petError) return (false, petError);
         if (item.EquippedSlot == slot) return (true, $"Já está equipado: {template.Name}.");
 
         var occupant = items.Find(i => i.EquippedSlot == slot && i.Id != item.Id);
@@ -161,6 +162,60 @@ public static class InventoryRules
             remaining -= amount;
         }
         return plan;
+    }
+
+    /// <summary>O corvo pede Comando conforme o nível dele (decisão #82); o cavalo pede nível 220 (pelo catálogo).</summary>
+    public static string? PetProblem(Character character, Item item) =>
+        item.TemplateId == PetRules.Raven && character.Command < PetRules.RavenCommandRequired(item.PetLevel)
+            ? $"O corvo nível {Math.Max(1, item.PetLevel)} pede {PetRules.RavenCommandRequired(item.PetLevel)} de Comando."
+            : null;
+
+    public readonly record struct PetCraftResult(bool Success, string Message, List<Item> Removed, Item? Created);
+
+    /// <summary>
+    /// Treinador (decisão #82): espírito + joias + Zen viram o pet. Dando certo, o espírito vira o pet no
+    /// mesmo lugar da mochila; dando errado, as joias e o Zen se perdem e o espírito fica.
+    /// </summary>
+    public static PetCraftResult CraftPet(Character character, List<Item> items, PetRules.PetRecipe recipe, Random random)
+    {
+        var bag = items.Where(i => i.EquippedSlot is null && i.GridX is not null).ToList();
+        var spirit = bag.Find(i => i.TemplateId == recipe.Spirit);
+        var petName = ItemCatalog.Templates[recipe.Pet].Name;
+        if (spirit is null) return new(false, $"Pra criar o {petName}, traga o {ItemCatalog.Templates[recipe.Spirit].Name}.", [], null);
+        var bless = bag.Where(i => i.TemplateId == JewelRules.Bless).Take(recipe.Bless).ToList();
+        var soul = bag.Where(i => i.TemplateId == JewelRules.Soul).Take(recipe.Soul).ToList();
+        var chaos = bag.Where(i => i.TemplateId == ChaosMixRules.Chaos).Take(recipe.Chaos).ToList();
+        if (bless.Count < recipe.Bless || soul.Count < recipe.Soul || chaos.Count < recipe.Chaos)
+            return new(false, $"O {petName} pede {recipe.Bless} Joias da Bênção, {recipe.Soul} da Alma e {recipe.Chaos} do Caos.", [], null);
+        if (character.Zen < recipe.Zen) return new(false, $"A criação custa {recipe.Zen:N0} Zen.", [], null);
+
+        character.Zen -= recipe.Zen;
+        var removed = bless.Concat(soul).Concat(chaos).ToList();
+        foreach (var jewel in removed) items.Remove(jewel);
+        if (random.NextDouble() >= recipe.Chance)
+            return new(true, $"A criação do {petName} falhou — as joias e o Zen se perderam, o espírito ficou.", removed, null);
+
+        items.Remove(spirit);
+        removed.Add(spirit);
+        var pet = new Item
+        {
+            Id = Guid.NewGuid(), CharacterId = character.Id, TemplateId = recipe.Pet, GridX = spirit.GridX, GridY = spirit.GridY,
+            Quantity = 1, PetLevel = 1, PetLife = PetRules.MaxLife, CreatedAt = DateTimeOffset.UtcNow,
+        };
+        items.Add(pet);
+        return new(true, $"O Treinador criou o {petName}!", removed, pet);
+    }
+
+    /// <summary>Treinador (decisão #82): cura a vida de todos os pets do personagem, cobrando Zen.</summary>
+    public static (bool Success, string Message) HealPets(Character character, List<Item> items)
+    {
+        var hurt = items.Where(i => PetRules.IsPet(i.TemplateId) && i.PetLife < PetRules.MaxLife).ToList();
+        if (hurt.Count == 0) return (false, "Seus pets estão com a vida cheia.");
+        var cost = hurt.Sum(i => PetRules.HealCost(i.PetLevel, i.PetLife));
+        if (character.Zen < cost) return (false, $"Curar os pets custa {cost:N0} Zen.");
+        character.Zen -= cost;
+        foreach (var pet in hurt) pet.PetLife = PetRules.MaxLife;
+        return (true, $"O Treinador curou {(hurt.Count == 1 ? "seu pet" : "seus pets")} por {cost:N0} Zen.");
     }
 
     private static bool IsEquippedArrows(Item i) => i.TemplateId == ArcheryRules.Arrows && i.EquippedSlot == EquipmentSlot.WeaponLeft;

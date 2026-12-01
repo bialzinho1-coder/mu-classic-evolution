@@ -202,6 +202,15 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<bool>("IsExcellent")
                         .HasColumnType("boolean");
 
+                    b.Property<long>("PetExperience")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PetLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PetLife")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 

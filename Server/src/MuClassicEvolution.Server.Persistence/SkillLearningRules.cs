@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -17,18 +18,32 @@ public static class SkillLearningRules
     /// <summary>Orbes da elfa: item 61..66 ensina a habilidade 1101..1106.</summary>
     public const int FirstOrb = 61;
 
+    /// <summary>Pergaminhos do Dark Lord (decisão #82): 81 Explosão de Fogo, 82 Convocar, 83 Aumentar Dano Crítico, 84 Lança Elétrica.</summary>
+    public const int FirstLordScroll = 81;
+
+    private static readonly int[] LordScrollSkills = [1302, 1303, 1304, 1306];
+
     public static bool LearnsByItem(CharacterClass characterClass) =>
-        characterClass is CharacterClass.DarkWizard or CharacterClass.FairyElf;
+        characterClass is CharacterClass.DarkWizard or CharacterClass.FairyElf or CharacterClass.DarkLord;
 
     /// <summary>Habilidades que a classe já sabe ao nascer.</summary>
     public static int[] StarterSkills(CharacterClass characterClass) =>
-        characterClass == CharacterClass.DarkWizard ? [1001] : [];
+        characterClass switch
+        {
+            CharacterClass.DarkWizard => [1001],
+            CharacterClass.DarkLord => [1301], // Força
+            _ => [],
+        };
+
+    /// <summary>Habilidades que não se aprendem com item: o Terremoto vem com o Cavalo Sombrio (decisão #82).</summary>
+    public static bool IsInnate(int skillId) => skillId == 1305;
 
     /// <summary>Habilidade que o item ensina (nulo = não é pergaminho nem orbe).</summary>
     public static int? SkillTaughtBy(int templateId) => templateId switch
     {
         >= FirstScroll and < FirstScroll + 6 => 1001 + (templateId - FirstScroll),
         >= FirstOrb and < FirstOrb + 6 => 1101 + (templateId - FirstOrb),
+        >= FirstLordScroll and < FirstLordScroll + 4 => LordScrollSkills[templateId - FirstLordScroll],
         _ => null,
     };
 
@@ -37,12 +52,13 @@ public static class SkillLearningRules
     {
         >= 1001 and <= 1006 => FirstScroll + (skillId - 1001),
         >= 1101 and <= 1106 => FirstOrb + (skillId - 1101),
+        1302 or 1303 or 1304 or 1306 => FirstLordScroll + Array.IndexOf(LordScrollSkills, skillId),
         _ => null,
     };
 
     /// <summary>A classe pode usar a habilidade? Pra mago e elfa, só se já aprendeu.</summary>
     public static bool Knows(CharacterClass characterClass, IEnumerable<int> learned, int skillId) =>
-        !LearnsByItem(characterClass) || learned.Contains(skillId);
+        !LearnsByItem(characterClass) || IsInnate(skillId) || learned.Contains(skillId);
 
     /// <summary>Por que não pode aprender (nulo = pode). Os requisitos são os da habilidade (nível e atributo).</summary>
     public static string? LearnProblem(CharacterClass characterClass, int level, int strength, int agility, int vitality, int energy,
@@ -66,8 +82,13 @@ public static class SkillLearningRules
     }
 
     /// <summary>Onde aprender, pra mostrar no atalho bloqueado.</summary>
-    public static string WhereToLearn(int skillId) =>
-        skillId is >= 1001 and <= 1006 ? "Compre o pergaminho com a Pasi, em Lorencia." : "Compre o orbe com a Elf Lala, em Noria.";
+    public static string WhereToLearn(int skillId) => skillId switch
+    {
+        >= 1001 and <= 1006 => "Compre o pergaminho com a Pasi, em Lorencia.",
+        1305 => "Vem com o Cavalo Sombrio — monte nele.",
+        >= 1301 and <= 1306 => "Compre o pergaminho com o Treinador, em Lorencia.",
+        _ => "Compre o orbe com a Elf Lala, em Noria.",
+    };
 
     /// <summary>Preço do pergaminho/orbe: cresce com o tipo da habilidade.</summary>
     public static long Price(int skillId) => SkillCatalog.Templates.TryGetValue(skillId, out var s)
@@ -92,6 +113,7 @@ public static class SkillLearningRules
     {
         CharacterClass.DarkWizard => "o Dark Wizard",
         CharacterClass.FairyElf => "a Fairy Elf",
+        CharacterClass.DarkLord => "o Dark Lord",
         _ => c.ToString(),
     };
 }

@@ -3,14 +3,14 @@ using MuClassicEvolution.Server.Persistence;
 namespace MuClassicEvolution.Server.Host;
 
 /// <summary>Ficha de combate de um personagem do ponto de vista de quem o ataca.</summary>
-public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense)
+public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0)
 {
     public int MaxHp => CombatFormulas.CharacterMaxHp(Level, Vitality);
-    public int Defense => CombatFormulas.CharacterPhysicalDefense(Agility, EquippedArmorDefense);
+    public int Defense => CombatFormulas.CharacterPhysicalDefense(Agility, EquippedArmorDefense) + BonusDefense;
 }
 
 /// <summary>Resultado de um ataque de monstro num personagem.</summary>
-public readonly record struct MonsterHitResult(int Damage, bool Missed, int Hp, int MaxHp, bool Died);
+public readonly record struct MonsterHitResult(int Damage, bool Missed, int Hp, int MaxHp, bool Died, bool MountWorn = false);
 
 /// <summary>
 /// Ataque de monstro em personagem (decisão #64, reaproveitado pela #65): esquiva pela Agilidade
@@ -29,9 +29,16 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
             return new MonsterHitResult(0, true, health.GetCurrentHp(characterId, maxHp), maxHp, false);
 
         var damage = CombatFormulas.MonsterDamage(monsterLevel, defender.Defense);
+        // Decisão #82: montado no Cavalo Sombrio, parte do dano é absorvida — e o cavalo pode se desgastar.
+        var worn = false;
+        if (defender.Absorb > 0)
+        {
+            damage = Math.Max(1, (int)(damage * (1 - defender.Absorb)));
+            worn = _random.NextDouble() < PetRules.WearChance;
+        }
         abilityGauge.GainOnAttackTaken(characterId, CombatFormulas.AbilityGaugeMax(defender.Level));
         var (hp, died) = health.ApplyDamage(characterId, maxHp, damage);
         if (died) mana.Refill(characterId);
-        return new MonsterHitResult(damage, false, hp, maxHp, died);
+        return new MonsterHitResult(damage, false, hp, maxHp, died, worn);
     }
 }

@@ -180,6 +180,46 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         return (true, "OK", list);
     }
 
+    private static readonly Random PetRandom = new();
+
+    /// <summary>Decisão #82 — Treinador (perto dele): criar o corvo/cavalo ou curar os pets.</summary>
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> TrainerAsync(Guid characterId, int npcId, byte action, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        if (npcId != PetRules.TrainerNpcId || !ShopCatalog.Npcs.TryGetValue(npcId, out var npc))
+            return (false, "Só o Treinador cuida dos pets.", Snapshot(character, items));
+        if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
+            return (false, $"Chegue mais perto do {npc.Name}.", Snapshot(character, items));
+
+        if (action == TrainerRequestMessage.Heal)
+        {
+            var (healed, message) = InventoryRules.HealPets(character, items);
+            if (healed) await db.SaveChangesAsync(cancellationToken);
+            return (healed, message, Snapshot(character, items));
+        }
+
+        var recipe = action switch
+        {
+            TrainerRequestMessage.CraftRaven => PetRules.RavenRecipe,
+            TrainerRequestMessage.CraftHorse => PetRules.HorseRecipe,
+            _ => (PetRules.PetRecipe?)null,
+        };
+        if (recipe is not { } r) return (false, "Ação do Treinador inválida.", Snapshot(character, items));
+        PetRules.PetRecipe chosen = r;
+        InventoryRules.PetCraftResult result;
+        lock (PetRandom) result = InventoryRules.CraftPet(character, items, chosen, PetRandom);
+        if (result.Removed.Count > 0 || result.Created is not null)
+        {
+            db.Items.RemoveRange(result.Removed);
+            if (result.Created is { } created) db.Items.Add(created);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        return (result.Success, result.Message, Snapshot(character, items));
+    }
+
     public static InventorySnapshot Snapshot(Character character, IEnumerable<Item> items) => new(
         character.Zen,
         items.Where(i => i.EquippedSlot is not null || (i.GridX is not null && i.GridY is not null)).Select(ToInfo).ToList());
@@ -197,6 +237,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
             hasDamage ? t.MinDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade : 0,
             hasDamage ? t.MaxDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade : 0,
             t.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) : 0,
-            t.LevelRequirement, (int)t.RequiredAttribute, t.RequiredAttributeAmount, Math.Max(1, i.Quantity));
+            t.LevelRequirement, (int)t.RequiredAttribute, t.RequiredAttributeAmount, Math.Max(1, i.Quantity),
+            i.PetLevel, i.PetExperience, i.PetLife);
     }
 }

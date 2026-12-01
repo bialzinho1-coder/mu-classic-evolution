@@ -58,7 +58,9 @@ public static class BuffEffectCatalog
         // Dark Lord "Comando de Guerra": +15% dano de todos os aliados no raio, 15s (decisão #50)
         // — mais fraco que o 20% de Lemuria, que continua sendo a especialista em buff de dano em
         // grupo (mesmo critério já usado para o Alchemist, decisão #47).
-        [1304] = new(BuffEffectType.DamagePercent, 0.15, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+        // Decisão #82: virou "Aumentar Dano Crítico" do original — a força e a duração de verdade saem do
+        // Comando e da Energia (DarkLordSkills.CriticalDamageBonus/Seconds); estes valores são o mínimo.
+        [1304] = new(BuffEffectType.CriticalDamagePercent, 0.10, 60, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
 
         // Summoner "Pacto Sombrio": +15% dano de todos os aliados no raio, 15s (decisão #50).
         [1404] = new(BuffEffectType.DamagePercent, 0.15, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),

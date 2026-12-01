@@ -24,7 +24,22 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             if (world.RecentRelocation(characterId) is null)
                 world.UpdatePresence(characterId, character.MapId, character.PositionX, character.PositionY);
             world.UpdateIdentity(characterId, character.Name, (byte)character.Class);
-            world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped)));
+            // Decisão #82: montado no Cavalo Sombrio (vivo), o Dark Lord ganha defesa e absorve parte do dano.
+            var horse = equipped.Find(i => i.TemplateId == PetRules.Horse && i.EquippedSlot == EquipmentSlot.Pet && i.PetLife > 0);
+            world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped),
+                horse is null ? 0 : PetRules.HorseDefense(character.Agility), horse is null ? 0 : PetRules.HorseAbsorb));
+        }
+
+        if (world.TakeMountWear(characterId) is var wear and > 0)
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var horse = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == characterId && i.EquippedSlot == EquipmentSlot.Pet && i.TemplateId == PetRules.Horse, cancellationToken);
+            if (horse is not null)
+            {
+                for (var i = 0; i < wear; i++)
+                    (horse.PetLife, horse.PetExperience, _) = PetRules.Wear(horse.PetLife, Math.Max(1, horse.PetLevel), horse.PetExperience);
+                await db.SaveChangesAsync(cancellationToken);
+            }
         }
 
         PartyService.DropOffline(parties, world, characterId);

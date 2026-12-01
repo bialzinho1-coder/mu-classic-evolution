@@ -41,6 +41,11 @@ public static class ConsumableCatalog
         [64] = new(ConsumableEffect.LearnSkill, 1104),
         [65] = new(ConsumableEffect.LearnSkill, 1105),
         [66] = new(ConsumableEffect.LearnSkill, 1106),
+        // Pergaminhos do Dark Lord (decisão #82).
+        [81] = new(ConsumableEffect.LearnSkill, 1302),
+        [82] = new(ConsumableEffect.LearnSkill, 1303),
+        [83] = new(ConsumableEffect.LearnSkill, 1304),
+        [84] = new(ConsumableEffect.LearnSkill, 1306),
     };
 
     /// <summary>Empilha na mochila: os consumíveis e as flechas (decisão #78).</summary>
@@ -88,6 +93,9 @@ public static class ShopCatalog
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
+        // Decisão #82: o Treinador dos pets do Dark Lord (no original fica em Lorencia) — cria o corvo e o cavalo a
+        // partir do espírito, cura os dois e, por enquanto, vende os espíritos e os pergaminhos do DL pra teste.
+        new(PetRules.TrainerNpcId, "Treinador", "Pets do Dark Lord", 1, 584, 548, NpcKind.Shop, [70, 71, 81, 82, 83, 84]),
         new(9, "Pasi", "Maga", 1, 442, 548, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56, 2200, 2201, 2202, 2203, 2204, 2210, 2211, 2212, 2213, 2214]), // sets Pad e de Osso (decisão #80)
         // Noria (decisão #76, Era 6e), como no original: o Chaos Goblin (decisão #71) com a máquina,
         // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
@@ -108,6 +116,7 @@ public static class ShopCatalog
         [40] = 30_000, [41] = 45_000, // joias (decisão #70): ninguém vende, mas o NPC compra por 1/3
         // Máquina do Caos (decisão #71): o preço também é o "valor" que pesa na chance das combinações.
         [42] = 24_000, [43] = 6_000, [44] = 6_000,
+        [70] = 300_000, [71] = 1_000_000, // espíritos (decisão #82): à venda só pra teste
         [45] = 150_000, [46] = 150_000, [47] = 150_000, [48] = 450_000, [49] = 450_000, [50] = 450_000,
     };
 

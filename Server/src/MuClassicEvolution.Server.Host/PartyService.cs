@@ -97,10 +97,15 @@ public sealed class PartyExperience(PartyRegistry parties, MonsterWorld world)
     public async Task<(long KillerXp, bool KillerLeveledUp)> AwardAsync(MuDbContext db, Character killer, long xp, CancellationToken cancellationToken)
     {
         var members = parties.MembersOf(killer.Id);
-        if (members.Count == 0) return (xp, LevelProgression.ApplyExperience(killer, xp) > 0);
+        if (members.Count == 0)
+        {
+            await FeedPetsAsync(db, killer, xp, cancellationToken);
+            return (xp, LevelProgression.ApplyExperience(killer, xp) > 0);
+        }
 
         var shares = PartyRegistry.Shares(xp, world.PartyEligible(killer.Id, members));
         var killerXp = shares.GetValueOrDefault(killer.Id, xp);
+        await FeedPetsAsync(db, killer, killerXp, cancellationToken);
         var leveled = LevelProgression.ApplyExperience(killer, killerXp) > 0;
         var others = shares.Keys.Where(id => id != killer.Id).ToList();
         if (others.Count > 0)
@@ -110,5 +115,16 @@ public sealed class PartyExperience(PartyRegistry parties, MonsterWorld world)
             foreach (var member in characters) LevelProgression.ApplyExperience(member, shares[member.Id]);
         }
         return (killerXp, leveled);
+    }
+
+    /// <summary>Decisão #82: os pets equipados do Dark Lord ganham a mesma parte da experiência dele.</summary>
+    private static async Task FeedPetsAsync(MuDbContext db, Character killer, long xp, CancellationToken cancellationToken)
+    {
+        if (killer.Class != CharacterClass.DarkLord || xp <= 0) return;
+        var pets = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+            db.Items.Where(i => i.CharacterId == killer.Id && i.EquippedSlot != null && (i.TemplateId == PetRules.Raven || i.TemplateId == PetRules.Horse)),
+            cancellationToken);
+        foreach (var pet in pets.Where(p => p.PetLife > 0))
+            (pet.PetLevel, pet.PetExperience, _) = PetRules.GainExperience(pet.TemplateId, Math.Max(1, pet.PetLevel), pet.PetExperience, xp, killer.Command);
     }
 }

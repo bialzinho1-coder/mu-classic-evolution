@@ -143,7 +143,8 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Era 7c — Sets de armadura por classe** (decisão #80): Couro/Bronze/Escamas, Pad/Osso/Esfinge, Vinha/Seda/Vento, 5 peças cada, roupa trocando peça por peça; kit inicial com o set da classe. Testado online.
 - [ ] Pendências da Era 7c: emendas entre peças de sets diferentes; equipamento dos outros jogadores; sets mais altos.
 - [x] **Era 7d — Magic Gladiator e Dark Lord** (decisão #81): liberados com nível 220/250 na conta, modelos e sets próprios (MG sem elmo), espada e cetro iniciais. Testado online e offline.
-- [ ] Próximo: Era 7e (Summoner e Rage Fighter); pets do Dark Lord numa etapa própria; classes modernas depois.
+- [x] **Mecânicas das classes e Dark Lord completo** (decisão #82): ficha certa pra todas as classes (pontos por nível, atributos iniciais, Comando); DL com Corvo Sombrio (ataca sozinho, modos na tecla R), Cavalo Sombrio (velocidade, defesa, Terremoto), Treinador (cria e cura pets), pergaminhos, Convocar e buffs de party pelo Comando, guilda maior pelo Comando. Testado online com dois clientes.
+- [ ] Próximo: revisar a mecânica das outras classes existentes; visual (padrão único pra todas as classes, corvo e cavalo de verdade) depois; Era 7e (Summoner e Rage Fighter) e classes modernas depois.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

@@ -141,12 +141,14 @@ public static class SkillCatalog
             Signature(1206, "Ruína do Gladiador", CharacterClass.MagicGladiator, AttributeType.Strength),
 
             // Dark Lord (STR — Comando continua separado, ver nota) — decisão #50
-            Basic(1301, "Golpe do Cetro", CharacterClass.DarkLord, AttributeType.Strength),
-            Aoe(1302, "Onda de Força", CharacterClass.DarkLord, AttributeType.Strength),
-            Mobility(1303, "Marcha do Comandante", CharacterClass.DarkLord, AttributeType.Strength),
-            Buff(1304, "Comando de Guerra", CharacterClass.DarkLord, AttributeType.Strength),
-            Advanced(1305, "Lança Elétrica", CharacterClass.DarkLord, AttributeType.Strength),
-            Signature(1306, "Ira do Imperador", CharacterClass.DarkLord, AttributeType.Strength),
+            // Decisão #82: as habilidades do Dark Lord no original (DarkLordSkills) — Força nasce sabendo,
+            // Terremoto vem com o Cavalo Sombrio, as outras com pergaminho (Treinador, em Lorencia).
+            Basic(1301, "Força", CharacterClass.DarkLord, AttributeType.Strength),
+            Aoe(1302, "Explosão de Fogo", CharacterClass.DarkLord, AttributeType.Strength),
+            Mobility(1303, "Convocar", CharacterClass.DarkLord, AttributeType.Strength),
+            Buff(1304, "Aumentar Dano Crítico", CharacterClass.DarkLord, AttributeType.Strength),
+            Advanced(1305, "Terremoto", CharacterClass.DarkLord, AttributeType.Strength),
+            Signature(1306, "Lança Elétrica", CharacterClass.DarkLord, AttributeType.Strength),
 
             // Summoner (ENE) — decisão #50
             Basic(1401, "Toque Sombrio", CharacterClass.Summoner, AttributeType.Energy),

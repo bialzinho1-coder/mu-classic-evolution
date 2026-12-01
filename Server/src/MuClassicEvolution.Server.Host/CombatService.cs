@@ -12,9 +12,77 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
-    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience) : ICombatService
+    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience,
+    RavenCooldownRegistry ravenCooldown) : ICombatService
 {
     private readonly Random _random = new();
+
+    /// <summary>
+    /// Decisão #82 — o Corvo Sombrio ataca: Dark Lord com o corvo na mão esquerda, vivo e com Comando pro
+    /// nível dele; intervalo próprio (Comando), alcance de 8,4 m, dano pelo Comando e pelo nível, chances de
+    /// golpe excelente, dano dobrado e de ignorar a defesa. A cada ataque o corvo pode perder 1 de vida.
+    /// </summary>
+    public async Task<AttackResult> RavenAttackAsync(Guid characterId, int spawnId, CancellationToken cancellationToken)
+    {
+        static AttackResult Fail(string message, int hp = 0, int maxHp = 0) => new(false, message, 0, false, false, false, hp, maxHp, 0, 0, false, 0);
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return Fail("Personagem não encontrado.");
+        var raven = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == characterId && i.EquippedSlot == EquipmentSlot.WeaponLeft && i.TemplateId == PetRules.Raven, cancellationToken);
+        if (raven is null) return Fail("Equipe o Corvo Sombrio na mão esquerda.");
+        if (PetRules.RavenProblem(character.Class, character.Command, raven.PetLevel, raven.PetLife) is { } problem) return Fail(problem);
+        if (!monsterWorld.Manages(character.MapId) || monsterWorld.Get(character.MapId, spawnId) is not { } view)
+            return Fail("Monstro não encontrado neste mapa.");
+        if (!view.Alive) return Fail($"{view.Name} já foi derrotado.");
+        if (MonsterBrain.Distance(character.PositionX, character.PositionY, view.X, view.Y) > PetRules.RavenReach)
+            return Fail($"O corvo não alcança {view.Name}.", view.Hp, view.MaxHp);
+        if (!ravenCooldown.TryConsume(characterId, PetRules.RavenAttackIntervalMs(character.Command)))
+            return Fail("O corvo ainda está voltando.", view.Hp, view.MaxHp);
+
+        var template = MonsterCatalog.SpawnsByMap[character.MapId].Find(s => s.SpawnId == spawnId);
+        var (min, max) = PetRules.RavenDamage(raven.PetLevel, character.Command);
+        var defense = _random.NextDouble() < PetRules.RavenIgnoreDefenseChance(raven.PetLevel, character.Command) ? 0 : CombatFormulas.MonsterDefense(template.Level);
+        double damage = Math.Max(1, _random.Next(min, max + 1) - defense);
+        var excellent = _random.NextDouble() < PetRules.RavenExcellentChance(raven.PetLevel, character.Command);
+        if (excellent) damage *= 1 + CombatFormulas.ExcellentDamageBonus;
+        var doubled = _random.NextDouble() < PetRules.RavenDoubleChance(raven.PetLevel, character.Command);
+        if (doubled) damage *= 2;
+        var dealt = (int)damage;
+        if (monsterWorld.Hit(character.MapId, spawnId, dealt, characterId) is not { } hit) return Fail($"{view.Name} já foi derrotado.");
+
+        var note = "";
+        if (_random.NextDouble() < PetRules.WearChance)
+        {
+            var (life, xp, died) = PetRules.Wear(raven.PetLife, raven.PetLevel, raven.PetExperience);
+            (raven.PetLife, raven.PetExperience) = (life, xp);
+            if (died) note = " O corvo ficou sem vida e perdeu experiência — leve-o ao Treinador.";
+        }
+
+        long xpGained = 0, zenGained = 0;
+        var leveledUp = false;
+        string? dropName = null;
+        var dropExcellent = false;
+        if (hit.Killed)
+        {
+            xpGained = CombatFormulas.MonsterXpReward(template.Level);
+            zenGained = CombatFormulas.ZenDrop(template.Level, _random);
+            character.Zen += zenGained;
+            (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken);
+            if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
+            {
+                dropExcellent = drop.IsExcellent;
+                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId);
+                dropName = ItemCatalog.Templates[drop.TemplateId].Name;
+            }
+        }
+        await db.SaveChangesAsync(cancellationToken);
+
+        var message = hit.Killed
+            ? $"O corvo derrotou {template.Name}! +{xpGained} XP, +{zenGained} Zen." + (dropName is not null ? $" Dropou: {dropName}." : "") + note
+            : $"O corvo acertou {template.Name} por {dealt}{(doubled ? " (dano dobrado)" : "")}." + note;
+        return new AttackResult(true, message, dealt, doubled, excellent, hit.Killed, Math.Max(0, hit.Hp), view.MaxHp,
+            xpGained, zenGained, leveledUp, character.Level, dropName, dropExcellent, null);
+    }
 
     public async Task<AttackResult> AttackMonsterAsync(Guid characterId, int spawnId, CancellationToken cancellationToken)
     {
@@ -107,6 +175,7 @@ public sealed class CombatService(
 
         var defense = CombatFormulas.MonsterDefense(template.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);
+        damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
         abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
 
         bool killed;

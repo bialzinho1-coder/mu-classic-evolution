@@ -6,12 +6,13 @@ namespace MUClassicEvolution.Client;
 /// <summary>
 /// Ficha do personagem que o HUD e a janela de Personagem mostram. Online vem do servidor
 /// (GetCharacterStats/AllocatePoints); offline é simulada com as mesmas fórmulas do servidor
-/// (CombatFormulas/LevelProgression), começando num Dark Knight nível 1.
+/// (CombatFormulas/LevelProgression), com os atributos iniciais da classe escolhida.
 /// </summary>
 public sealed class PlayerStats
 {
-    // Espelha o servidor: ClassBaseStatsTable (Dark Knight) e CombatFormulas.
-    public const int DarkKnightPointsPerLevel = 5;
+    // Espelha o servidor: ClassBaseStatsTable e CombatFormulas.
+    /// <summary>Pontos por nível da classe (5; 7 no Magic Gladiator e no Dark Lord) — o offline usa a mesma tabela do servidor.</summary>
+    public int PointsPerLevel { get; private set; } = 5;
     public const int PlaceholderWeaponDamage = 10; // CombatFormulas.PlaceholderWeaponDamage (era 15 aqui por engano até a decisão #64)
 
     // Personagem vivo (decisão #64) — mesmas regras de CombatFormulas no servidor.
@@ -25,6 +26,18 @@ public sealed class PlayerStats
 
     public string Name { get; set; } = "Offline";
     public string ClassName { get; set; } = "Dark Knight";
+
+    /// <summary>Classe do personagem (a ficha mostra o Comando só no Dark Lord).</summary>
+    public MuClassicEvolution.Server.Persistence.CharacterClass Class { get; set; } = MuClassicEvolution.Server.Persistence.CharacterClass.DarkKnight;
+
+    /// <summary>Offline: atributos iniciais e pontos por nível da classe, da mesma tabela do servidor (ClassBaseStatsTable).</summary>
+    public void ApplyClassBase(MuClassicEvolution.Server.Persistence.CharacterClass characterClass)
+    {
+        Class = characterClass;
+        var b = MuClassicEvolution.Server.Persistence.ClassBaseStatsTable.Values[characterClass];
+        (Strength, Agility, Vitality, Energy, Command, PointsPerLevel) = (b.Strength, b.Agility, b.Vitality, b.Energy, b.Command, b.PointsPerLevel);
+        RecomputeVitals(fill: true);
+    }
     public int Level { get; private set; } = 1;
     public long Experience { get; private set; }
     public long ExperienceToNext { get; private set; } = ExpNeeded(1);
@@ -99,7 +112,7 @@ public sealed class PlayerStats
             ExperienceToNext = ExpNeeded(Level);
         }
         if (Level >= MaxLevel) ExperienceToNext = 0;
-        FreePoints += gained * DarkKnightPointsPerLevel;
+        FreePoints += gained * PointsPerLevel;
         RecomputeVitals(fill: gained > 0); // subir de nível enche HP/MP, como no MU
         return gained;
     }
@@ -115,6 +128,8 @@ public sealed class PlayerStats
             case 2: Agility += amount; break;
             case 3: Vitality += amount; break;
             case 4: Energy += amount; break;
+            case 5 when Class == MuClassicEvolution.Server.Persistence.CharacterClass.DarkLord: Command += amount; break;
+            case 5: return (false, "Só o Dark Lord tem o atributo Comando.");
             default: return (false, "Atributo inválido.");
         }
         FreePoints -= amount;

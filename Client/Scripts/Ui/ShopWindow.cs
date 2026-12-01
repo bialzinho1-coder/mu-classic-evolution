@@ -30,6 +30,11 @@ public sealed class ShopWindow : GameWindow
     public Func<bool>? HoldingItem { get; set; }
     public event Action? SellHeldRequested;
 
+    /// <summary>Treinador (decisão #82): npcId e ação (1 criar corvo, 2 criar cavalo, 3 curar).</summary>
+    public event Action<int, byte>? TrainerRequested;
+    private readonly HBoxContainer _trainer;
+    private readonly Label _hint;
+
     public ShopWindow(Vector2 position, Hud hud) : base("Loja", new Vector2(300, 480), position)
     {
         _hud = hud;
@@ -47,9 +52,29 @@ public sealed class ShopWindow : GameWindow
         _list.AddThemeConstantOverride("separation", 4);
         _scroll.AddChild(_list);
 
-        var hint = UiStyle.Label("Clique: comprar · Shift+clique: 10 poções\nVender: solte o item da mochila aqui", 11, UiStyle.TextDim);
-        hint.Position = new Vector2(0, 394);
-        Body.AddChild(hint);
+        _hint = UiStyle.Label("Clique: comprar · Shift+clique: 10 poções\nVender: solte o item da mochila aqui", 11, UiStyle.TextDim);
+        _hint.Position = new Vector2(0, 394);
+        Body.AddChild(_hint);
+
+        // Treinador (decisão #82): criar o corvo e o cavalo a partir do espírito e curar os pets.
+        _trainer = new HBoxContainer { Position = new Vector2(0, 392), Visible = false };
+        _trainer.AddThemeConstantOverride("separation", 6);
+        Body.AddChild(_trainer);
+        static string Recipe(MuClassicEvolution.Server.Persistence.PetRules.PetRecipe r) =>
+            $"Espírito + {r.Bless} Bênção + {r.Soul} Alma + {r.Chaos} Caos + {r.Zen:N0} Zen  ·  chance {r.Chance:P0}";
+        foreach (var (text, action, tip) in new (string, byte, string)[]
+                 {
+                     ("Criar corvo", 1, Recipe(MuClassicEvolution.Server.Persistence.PetRules.RavenRecipe)),
+                     ("Criar cavalo", 2, Recipe(MuClassicEvolution.Server.Persistence.PetRules.HorseRecipe)),
+                     ("Curar pets", 3, "Recupera a vida do corvo e do cavalo (Zen pela vida que falta e pelo nível)"),
+                 })
+        {
+            var button = UiStyle.Button(text, 13);
+            button.CustomMinimumSize = new Vector2(84, 30);
+            button.TooltipText = tip;
+            button.Pressed += () => TrainerRequested?.Invoke(NpcId, action);
+            _trainer.AddChild(button);
+        }
 
         Root.GuiInput += e =>
         {
@@ -68,6 +93,8 @@ public sealed class ShopWindow : GameWindow
     {
         NpcId = npcId;
         _subtitle.Text = title;
+        var trainer = npcId == MuClassicEvolution.Server.Persistence.PetRules.TrainerNpcId;
+        (_trainer.Visible, _hint.Visible) = (trainer, !trainer);
         foreach (var child in _list.GetChildren()) child.QueueFree();
         foreach (var (item, price) in stock) _list.AddChild(Row(item, price));
         if (!Visible) Toggle();

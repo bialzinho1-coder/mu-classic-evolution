@@ -27,5 +27,12 @@ public sealed class Item
     /// <summary>Quantidade empilhada (decisão #68): poções e pergaminhos até <see cref="ConsumableCatalog.MaxStack"/>; equipamento é sempre 1.</summary>
     public int Quantity { get; set; } = 1;
 
+    /// <summary>Pets do Dark Lord (decisão #82): nível (1-70), experiência no nível e vida (0-255). Zero nos outros itens.</summary>
+    public int PetLevel { get; set; }
+
+    public long PetExperience { get; set; }
+
+    public int PetLife { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

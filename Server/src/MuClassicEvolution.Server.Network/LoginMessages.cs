@@ -140,6 +140,12 @@ public enum GameOpcode : ushort
     // Decisão #77 (Era 6f) — viagem entre mapas (portões e /move).
     TravelRequest = 1160,
     TravelResponse = 1161,
+
+    // Decisão #82 — Dark Lord: ataque do Corvo Sombrio (resposta = AttackResult) e o Treinador (resposta = inventário).
+    RavenAttackRequest = 1162,
+    RavenAttackResponse = 1163,
+    TrainerRequest = 1164,
+    TrainerResponse = 1165,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

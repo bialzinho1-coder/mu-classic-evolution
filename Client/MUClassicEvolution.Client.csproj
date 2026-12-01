@@ -38,5 +38,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SkillLearningRules.cs" Link="Scripts\Shared\SkillLearningRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ArmorSetRules.cs" Link="Scripts\Shared\ArmorSetRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassUnlockRules.cs" Link="Scripts\Shared\ClassUnlockRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassBaseStats.cs" Link="Scripts\Shared\ClassBaseStats.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DarkLordRules.cs" Link="Scripts\Shared\DarkLordRules.cs" />
   </ItemGroup>
 </Project>

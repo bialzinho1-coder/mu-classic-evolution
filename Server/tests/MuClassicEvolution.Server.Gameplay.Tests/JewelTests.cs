@@ -101,7 +101,9 @@ public class JewelTests
         Assert.Equal(ChaosMixRules.Chaos, ItemCatalog.RollSpecialDrop(new FixedRandom(0.0076)));
         Assert.Equal(ChaosMixRules.DevilEye, ItemCatalog.RollSpecialDrop(new FixedRandom(0.014)));
         Assert.Equal(ChaosMixRules.DevilKey, ItemCatalog.RollSpecialDrop(new FixedRandom(0.017)));
-        Assert.Null(ItemCatalog.RollSpecialDrop(new FixedRandom(0.02)));
+        Assert.Equal(PetRules.SpiritRaven, ItemCatalog.RollSpecialDrop(new FixedRandom(0.02)));   // decisão #82
+        Assert.Equal(PetRules.SpiritHorse, ItemCatalog.RollSpecialDrop(new FixedRandom(0.022)));
+        Assert.Null(ItemCatalog.RollSpecialDrop(new FixedRandom(0.025)));
 
         // Monstro derruba joia antes do sorteio normal…
         Assert.Equal((JewelRules.Bless, false), ItemCatalog.RollMonsterDrop(5, new FixedRandom(0.001)));

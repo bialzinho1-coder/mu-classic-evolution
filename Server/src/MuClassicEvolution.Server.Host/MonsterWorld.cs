@@ -44,6 +44,28 @@ public sealed class MonsterWorld
         public List<MonsterHitInfo> PendingHits { get; } = new();
         public List<ChatLine> PendingChat { get; } = new();
         public (int MapId, int X, int Y)? PendingDeath { get; set; }
+        public (int MapId, int X, int Y)? PendingTeleport { get; set; }
+        public int MountWear { get; set; }
+    }
+
+    /// <summary>Decisão #82: o Dark Lord convocou — leva o personagem e avisa o cliente na próxima consulta.</summary>
+    public void Teleport(Guid characterId, int mapId, int x, int y)
+    {
+        Relocate(characterId, mapId, x, y);
+        lock (_lock)
+            if (_players.TryGetValue(characterId, out var p)) p.PendingTeleport = (mapId, x, y);
+    }
+
+    /// <summary>Desgaste do cavalo desde a última consulta (quem chama grava no banco).</summary>
+    public int TakeMountWear(Guid characterId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(characterId, out var p)) return 0;
+            var wear = p.MountWear;
+            p.MountWear = 0;
+            return wear;
+        }
     }
 
     private readonly Dictionary<int, Dictionary<int, MonsterState>> _maps = new();
@@ -285,6 +307,7 @@ public sealed class MonsterWorld
                     if (!_players.TryGetValue(attack.TargetId, out var p) || now - p.DiedAt < DeathGrace) continue;
                     var hit = _resolver.Resolve(p.CharacterId, p.Stats, attack.Level);
                     p.PendingHits.Add(new MonsterHitInfo(attack.SpawnId, hit.Damage, hit.Missed));
+                    if (hit.MountWorn) p.MountWear++;
                     if (!hit.Died) continue;
 
                     var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);
@@ -312,10 +335,13 @@ public sealed class MonsterWorld
             var hits = p.PendingHits.ToList();
             var death = p.PendingDeath;
             var chat = p.PendingChat.ToList();
+            var teleport = p.PendingTeleport;
             p.PendingHits.Clear();
             p.PendingDeath = null;
+            p.PendingTeleport = null;
             p.PendingChat.Clear();
-            return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null, PlayersNearLocked(characterId), chat);
+            return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null, PlayersNearLocked(characterId), chat,
+                Teleport: teleport is { } t ? new RespawnInfo(t.MapId, t.X, t.Y) : null);
         }
     }
 

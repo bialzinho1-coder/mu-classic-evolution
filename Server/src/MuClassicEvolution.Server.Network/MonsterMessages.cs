@@ -38,7 +38,8 @@ public readonly record struct PartyInviteView(Guid InviterId, string InviterName
 /// </summary>
 public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monsters, IReadOnlyList<MonsterHitInfo> Hits, RespawnInfo? Died,
     IReadOnlyList<PlayerView>? Players = null, IReadOnlyList<ChatLine>? Chat = null,
-    IReadOnlyList<PartyMemberView>? Party = null, PartyInviteView? Invite = null);
+    IReadOnlyList<PartyMemberView>? Party = null, PartyInviteView? Invite = null,
+    RespawnInfo? Teleport = null); // decisão #82: convocado pelo Dark Lord — o cliente vai pra lá
 
 public enum PartyAction : byte
 {
@@ -191,6 +192,13 @@ public static class MonstersResponseMessage
             writer.Write(invite.InviterId.ToByteArray());
             writer.Write(invite.InviterName);
         }
+        writer.Write(snapshot.Teleport.HasValue);
+        if (snapshot.Teleport is { } teleport)
+        {
+            writer.Write(teleport.MapId);
+            writer.Write(teleport.X);
+            writer.Write(teleport.Y);
+        }
         return stream.ToArray();
     }
 
@@ -224,6 +232,7 @@ public static class MonstersResponseMessage
             party.Add(new PartyMemberView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
                 reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle()));
         PartyInviteView? invite = reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
-        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite), hp, maxHp);
+        RespawnInfo? teleport = stream.Position < stream.Length && reader.ReadBoolean() ? new RespawnInfo(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
+        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport), hp, maxHp);
     }
 }

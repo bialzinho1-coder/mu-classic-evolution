@@ -123,6 +123,11 @@ public partial class Game : Node3D
             _anim.AnimationFinished += _ => PlayIfIdle();
         }
 
+        // A ficha mostra a classe certa (online e offline); offline começa com os atributos da classe (ClassBaseStatsTable).
+        _stats.ClassName = ClassDisplayName(GameSession.ActiveCharacterClass);
+        _stats.Class = (CharacterClass)GameSession.ActiveCharacterClass;
+        if (!Online) _stats.ApplyClassBase(_stats.Class);
+
         BuildHud();
 
         // Elmo e espada: peças separadas presas aos ossos (vindas do GLB). Desde a Era 2 elas
@@ -199,6 +204,7 @@ public partial class Game : Node3D
 
         _clock += delta;
         TickSkillBar();
+        TickDarkLord(delta);
         if (Online)
         {
             if ((_monsterPollTimer -= delta) <= 0 && !_monsterPollInFlight)
@@ -281,13 +287,14 @@ public partial class Game : Node3D
         _monsterPollInFlight = true;
         try
         {
-            var (success, monsters, hits, died, hp, maxHp, players, chat, party, invite) = await GameSession.Connection!.SendGetMonstersAsync();
+            var (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport) = await GameSession.Connection!.SendGetMonstersAsync();
             if (!success) return;
             foreach (var view in monsters)
                 if (_monsters.TryGetValue(view.SpawnId, out var monster)) monster.ApplyServer(view);
             ApplyOtherPlayers(players);
             foreach (var line in chat) ShowChatLine(line);
             ApplyParty(party, invite);
+            ApplySummon(teleport); // decisão #82
             if (_dead) return;
 
             foreach (var hit in hits)
@@ -402,6 +409,7 @@ public partial class Game : Node3D
             switch (key.Keycode)
             {
                 case Key.H: ToggleHelmet(); return;
+                case Key.R: CycleRavenMode(); return; // decisão #82
                 case >= Key.Key1 and <= Key.Key9: UseSkillSlot((int)(key.Keycode - Key.Key1)); return;
                 case Key.Key0: UseSkillSlot(9); return;
                 case Key.C: _characterWindow.Toggle(); return;
@@ -548,7 +556,7 @@ public partial class Game : Node3D
                 if (toNext.LengthSquared() > 0.0001f)
                 {
                     var dir = toNext.Normalized();
-                    velocity = new Vector3(dir.X, 0, dir.Y) * WalkSpeed;
+                    velocity = new Vector3(dir.X, 0, dir.Y) * CurrentWalkSpeed; // cavalo: +25% (decisão #82)
                     FaceTowards(_player.GlobalPosition + velocity);
                 }
             }
@@ -698,6 +706,7 @@ public partial class Game : Node3D
         var zenGain = (long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)); // CombatFormulas.ZenDrop
         _offlineInventory!.Zen += zenGain;
         var levels = _stats.GainExperienceOffline(xpGain);
+        if (_stats.Class == CharacterClass.DarkLord) _offlineInventory.FeedPets(xpGain, _stats.Command); // decisão #82
         _hud.Log($"{target.Name} derrotado! +{xpGain} XP, +{zenGain} Zen (offline)");
         if (levels > 0) _hud.Log($"Subiu para o nível {_stats.Level}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
         var spot = WorldToLogical(target.Position);

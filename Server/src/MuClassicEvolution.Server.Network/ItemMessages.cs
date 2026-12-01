@@ -9,7 +9,8 @@ public readonly record struct InventoryItemInfo(
     Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot,
     int GridX = -1, int GridY = -1, int Width = 1, int Height = 1, int ItemSlot = 0,
     int MinDamage = 0, int MaxDamage = 0, int Defense = 0, int LevelRequirement = 0,
-    int RequiredAttribute = 0, int RequiredAttributeAmount = 0, int Quantity = 1);
+    int RequiredAttribute = 0, int RequiredAttributeAmount = 0, int Quantity = 1,
+    int PetLevel = 0, long PetExperience = 0, int PetLife = 0); // decisão #82: pets do Dark Lord
 
 /// <summary>Mochila + equipamento + Zen do personagem — resposta de toda ação de inventário.</summary>
 public readonly record struct InventorySnapshot(long Zen, IReadOnlyList<InventoryItemInfo> Items)
@@ -59,6 +60,17 @@ public static class GetInventoryResponseMessage
             writer.Write(item.Quantity);
         }
 
+        // Decisão #82: dados dos pets (nível, experiência, vida) num bloco no fim — índice do item + valores.
+        var pets = inventory.Items.Select((item, index) => (item, index)).Where(x => x.item.PetLevel > 0).ToList();
+        writer.Write(pets.Count);
+        foreach (var (item, index) in pets)
+        {
+            writer.Write(index);
+            writer.Write(item.PetLevel);
+            writer.Write(item.PetExperience);
+            writer.Write(item.PetLife);
+        }
+
         return stream.ToArray();
     }
 
@@ -79,6 +91,12 @@ public static class GetInventoryResponseMessage
                 reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
                 reader.ReadInt32()));
         }
+        if (stream.Position < stream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            {
+                var index = reader.ReadInt32();
+                items[index] = items[index] with { PetLevel = reader.ReadInt32(), PetExperience = reader.ReadInt64(), PetLife = reader.ReadInt32() };
+            }
 
         return (success, message, new InventorySnapshot(zen, items));
     }
@@ -263,6 +281,30 @@ public static class ApplyJewelRequestMessage
         using var stream = new MemoryStream(payload);
         using var reader = new BinaryReader(stream);
         return (new Guid(reader.ReadBytes(16)), new Guid(reader.ReadBytes(16)));
+    }
+}
+
+/// <summary>Treinador (1164, decisão #82): ação 1 = criar o corvo, 2 = criar o cavalo, 3 = curar os pets. Resposta = inventário.</summary>
+public static class TrainerRequestMessage
+{
+    public const byte CraftRaven = 1;
+    public const byte CraftHorse = 2;
+    public const byte Heal = 3;
+
+    public static byte[] Write(int npcId, byte action)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(action);
+        return stream.ToArray();
+    }
+
+    public static (int NpcId, byte Action) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadInt32(), reader.ReadByte());
     }
 }
 

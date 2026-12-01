@@ -20,7 +20,7 @@
 | 4 ✅ | **Combate de verdade** — concluída: 4a monstros vivos (decisão #65), 4b habilidades (decisão #66), 4c modelos dos monstros (decisão #67) | Monstros com modelo 3D, posição no servidor, que andam e atacam; habilidades na barra de atalhos (as 96 já existem no servidor); efeitos visuais; animações de dano e morte em uso. |
 | 5 | **Economia** ✅ — 5a lojas e consumíveis (decisão #68), 5b baú da conta (decisão #69), 5c joias de Bless/Soul (decisão #70), 5d máquina do Caos (decisão #71) | NPCs de loja e baú, comprar/vender, joias de Bless/Soul (+0 a +15 com chance de falha, regras do original). |
 | 6 | **Mundo e multiplayer** ✅ — 6a outros jogadores (decisão #72), 6b chat (#73), 6c party (#74), 6d minimapa (#75), 6e Noria (#76), 6f Devias e viagem entre mapas (#77) | Ver outros jogadores, chat, party, minimapa, Noria e Devias, teleporte entre mapas. |
-| 7 | **Outras classes** — em andamento: 7a Dark Wizard e Fairy Elf ✅ (decisão #78), 7b pergaminhos/orbes, Pasi e efeitos das magias ✅ (#79), 7c sets de armadura por classe ✅ (#80), 7d Magic Gladiator e Dark Lord ✅ (#81) | Repetir o pipeline do herói (Dark Wizard e Fairy Elf primeiro), sets de armadura por classe e tier. |
+| 7 | **Outras classes** — em andamento: 7a Dark Wizard e Fairy Elf ✅ (decisão #78), 7b pergaminhos/orbes, Pasi e efeitos das magias ✅ (#79), 7c sets de armadura por classe ✅ (#80), 7d Magic Gladiator e Dark Lord ✅ (#81), mecânicas das classes e Dark Lord completo (corvo, cavalo, Treinador, Comando) ✅ (#82) | Repetir o pipeline do herói (Dark Wizard e Fairy Elf primeiro), sets de armadura por classe e tier. |
 | 8 | **Eventos, guildas e acabamento** | Interface dos eventos e guildas (já existem no servidor), som, polimento. |
 
 ## Padrões combinados

@@ -85,6 +85,10 @@ public static class CombatFormulas
     /// da arma (<see cref="ItemCatalog.EffectiveDamage"/>), que não escala com builds extremos de
     /// atributo como o multiplicador antigo escalava.
     /// </summary>
+    /// <summary>Buff "Aumentar Dano Crítico" do Dark Lord (decisão #82): golpe crítico ganha a % do buff.</summary>
+    public static int ApplyCriticalBonus(int damage, bool wasCritical, double criticalDamageBonus) =>
+        wasCritical && criticalDamageBonus > 0 ? (int)(damage * (1 + criticalDamageBonus)) : damage;
+
     public static (int Damage, bool WasCritical, bool WasExcellent) ComputeDamage(int attack, int defense, int attackerAgility, Random random)
     {
         double baseDamage = Math.Max(1, attack - defense);

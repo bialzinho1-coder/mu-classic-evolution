@@ -15,7 +15,7 @@ public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
-    GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience) : ISkillService
+    GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience, PartyRegistry parties) : ISkillService
 {
     private static bool InReach(Character character, MonsterView monster, float reach) =>
         MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
@@ -95,6 +95,13 @@ public sealed class SkillService(
                 return new SkillValidation(false, ArcheryRules.NoArrows, 0, 0);
         }
 
+        // Decisão #82: o Terremoto só sai montado no Cavalo Sombrio (vivo).
+        if (skillId == DarkLordSkills.Earthquake
+            && !await db.Items.AnyAsync(i => i.CharacterId == character.Id && i.EquippedSlot == EquipmentSlot.Pet && i.TemplateId == PetRules.Horse && i.PetLife > 0, cancellationToken))
+        {
+            return new SkillValidation(false, "O Terremoto só sai montado no Cavalo Sombrio.", 0, 0);
+        }
+
         var maxMana = CombatFormulas.MP(character.Level, character.Energy);
         var manaCost = (int)(maxMana * skill.ManaCostFraction);
         var currentMana = manaRegistry.GetCurrentMana(character.Id, maxMana);
@@ -162,7 +169,7 @@ public sealed class SkillService(
         var living = monsterWorld.Manages(character.MapId);
         if (living && SkillCatalog.Templates.TryGetValue(skillId, out var preCheck))
         {
-            if (preCheck.Type == SkillType.Aoe)
+            if (DarkLordSkills.IsArea(skillId, preCheck.Type))
             {
                 if (!monsterWorld.Monsters(character.MapId).Any(m => m.Alive && InReach(character, m, PlayerReach.AreaRadius)))
                     return Fail("Nenhum monstro perto o bastante pra habilidade em área.");
@@ -182,7 +189,7 @@ public sealed class SkillService(
         }
 
         SkillCatalog.Templates.TryGetValue(skillId, out var skillForTypeCheck);
-        if (skillForTypeCheck.Type == SkillType.Aoe)
+        if (DarkLordSkills.IsArea(skillId, skillForTypeCheck.Type))
         {
             return await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken);
         }
@@ -208,6 +215,11 @@ public sealed class SkillService(
         }
 
         var skillAttack = validation.SkillAttack;
+        if (skillId == DarkLordSkills.ElectricSpike) // decisão #82: mais forte com a party por perto e com o Comando
+        {
+            var near = monsterWorld.PartyEligible(characterId, parties.MembersOf(characterId)).Count(m => m.Id != characterId);
+            skillAttack = (int)(skillAttack * DarkLordSkills.ElectricSpikeMultiplier(near, character.Command));
+        }
         var damageBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamagePercent);
         if (damageBuff > 0)
         {
@@ -216,6 +228,7 @@ public sealed class SkillService(
 
         var defense = CombatFormulas.MonsterDefense(monster.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
+        damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent));
 
         bool killed;
         if (living)
@@ -331,6 +344,7 @@ public sealed class SkillService(
 
             var defense = CombatFormulas.MonsterDefense(monster.Level);
             var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
+            damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.CriticalDamagePercent));
             anyCritical |= wasCritical;
             anyExcellent |= wasExcellent;
             totalDamage += damage;
@@ -695,6 +709,11 @@ public sealed class SkillService(
             return (false, "Personagem não encontrado.");
         }
 
+        if (skillId == DarkLordSkills.Summon)
+        {
+            return await SummonPartyAsync(db, character, cancellationToken);
+        }
+
         if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill) || skill.Type != SkillType.Buff)
         {
             return (false, "Essa habilidade não é um Buff.");
@@ -736,6 +755,13 @@ public sealed class SkillService(
             }
         }
 
+        // Decisão #82: fora do Castle Siege, buff de grupo vale pra party por perto (antes só valia no Siege).
+        if (effect.IsGroupScope && targetIds.Count == 1)
+        {
+            foreach (var (memberId, _) in monsterWorld.PartyEligible(characterId, parties.MembersOf(characterId)))
+                if (memberId != characterId) targetIds.Add(memberId);
+        }
+
         if (effect.IsInstantShieldRestore || effect.IsInstantHeal)
         {
             var affected = 0;
@@ -772,12 +798,41 @@ public sealed class SkillService(
 
         // Efeitos com duração (decisão #47): aplica/renova no ActiveBuffRegistry, sem empilhar
         // (reaplicar o mesmo skillId só renova a duração — ver ActiveBuffRegistry.Apply).
+        // Decisão #82: o Dano Crítico do Dark Lord fica mais forte e dura mais com o Comando (e a Energia).
+        var magnitude = skillId == DarkLordSkills.CriticalDamage ? DarkLordSkills.CriticalDamageBonus(character.Command, character.Energy) : effect.Magnitude;
+        var duration = skillId == DarkLordSkills.CriticalDamage ? DarkLordSkills.CriticalDamageSeconds(character.Command) : effect.DurationSeconds;
         foreach (var targetId in targetIds)
         {
-            activeBuffRegistry.Apply(targetId, skillId, effect.EffectType, effect.Magnitude, effect.DurationSeconds);
+            activeBuffRegistry.Apply(targetId, skillId, effect.EffectType, magnitude, duration);
         }
 
-        return (true, $"{skill.Name} ativado em {targetIds.Count} personagem(ns) por {effect.DurationSeconds}s.");
+        return (true, $"{skill.Name} ativado em {targetIds.Count} personagem(ns) por {duration}s.");
+    }
+
+    /// <summary>
+    /// Decisão #82 — "Convocar" do Dark Lord: traz os membros da party (online, fora de evento) pra perto
+    /// dele, em qualquer mapa normal. Cobra MP/cooldown como as outras habilidades.
+    /// </summary>
+    private async Task<(bool Success, string Message)> SummonPartyAsync(MuDbContext db, Character caster, CancellationToken cancellationToken)
+    {
+        if (!MapCatalog.Names.ContainsKey(caster.MapId)) return (false, "Não dá pra convocar dentro de um evento.");
+        var members = parties.MembersOf(caster.Id).Where(id => id != caster.Id && monsterWorld.IsOnline(id) && !eventSessions.TryGet(id, out _)).ToList();
+        if (members.Count == 0) return (false, "Ninguém da sua party pode ser convocado agora.");
+        var validation = await ValidateAndConsumeAsync(db, caster, DarkLordSkills.Summon, cancellationToken);
+        if (!validation.Success) return (false, validation.ErrorMessage!);
+
+        var summoned = await db.Characters.Where(c => members.Contains(c.Id)).ToListAsync(cancellationToken);
+        var i = 0;
+        foreach (var member in summoned)
+        {
+            var (x, y) = (caster.PositionX + (i % 3 - 1) * 8, caster.PositionY + 8 + i / 3 * 8);
+            (member.MapId, member.PositionX, member.PositionY) = (caster.MapId, x, y);
+            monsterWorld.Teleport(member.Id, caster.MapId, x, y);
+            i++;
+        }
+        await db.SaveChangesAsync(cancellationToken);
+        monsterWorld.EnqueueChat(summoned.Select(m => m.Id), new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"{caster.Name} convocou você."));
+        return (true, $"Convocou {summoned.Count} {(summoned.Count == 1 ? "membro" : "membros")} da party.");
     }
 
     /// <summary>Mesmo cálculo de EventService/SiegeService — Shield Defense máximo a partir de Asas + Escudo equipados.</summary>

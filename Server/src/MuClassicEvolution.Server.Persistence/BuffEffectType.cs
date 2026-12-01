@@ -25,4 +25,7 @@ public enum BuffEffectType
 
     /// <summary>White Wizard "Bênção da Luz" — instantâneo, não tem duração (ver BuffEffectCatalog).</summary>
     InstantHealPercent,
+
+    /// <summary>Dark Lord "Aumentar Dano Crítico" (decisão #82) — % a mais no dano dos golpes críticos (party).</summary>
+    CriticalDamagePercent,
 }

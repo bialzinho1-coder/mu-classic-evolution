@@ -292,7 +292,7 @@ public sealed class ServerConnection : IDisposable
     public async Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
         bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
         string? DroppedItemName, bool DroppedItemIsExcellent, MonsterCounterInfo? Counter)> SendAttackMonsterAsync(
-        int spawnId, CancellationToken cancellationToken = default)
+        int spawnId, CancellationToken cancellationToken = default, ushort opcode = 1040)
     {
         using var requestStream = new MemoryStream();
         using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
@@ -300,7 +300,7 @@ public sealed class ServerConnection : IDisposable
             writer.Write(spawnId);
         }
 
-        var (_, plaintext) = await SendRequestAsync(1040, requestStream.ToArray(), cancellationToken);
+        var (_, plaintext) = await SendRequestAsync(opcode, requestStream.ToArray(), cancellationToken);
 
         using var responseStream = new MemoryStream(plaintext);
         using var reader = new BinaryReader(responseStream);
@@ -329,9 +329,25 @@ public sealed class ServerConnection : IDisposable
         return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent, counter);
     }
 
+    /// <summary>Decisão #82 — RavenAttackRequest (1162): o Corvo Sombrio ataca; a resposta é igual à do ataque normal.</summary>
+    public Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
+        bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
+        string? DroppedItemName, bool DroppedItemIsExcellent, MonsterCounterInfo? Counter)> SendRavenAttackAsync(int spawnId, CancellationToken cancellationToken = default) =>
+        SendAttackMonsterAsync(spawnId, cancellationToken, 1162);
+
+    /// <summary>Decisão #82 — TrainerRequest (1164): 1 criar o corvo, 2 criar o cavalo, 3 curar os pets.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendTrainerAsync(int npcId, byte action, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(action);
+        return SendInventoryRequestAsync(1164, stream.ToArray(), cancellationToken);
+    }
+
     /// <summary>Decisão #65 — GetMonstersRequest (1132): monstros do mapa, golpes levados desde a última consulta, morte e HP atual.</summary>
     public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp, List<PlayerViewData> Players, List<ChatLineData> Chat,
-        List<PartyMemberData> Party, (Guid InviterId, string InviterName)? Invite)> SendGetMonstersAsync(
+        List<PartyMemberData> Party, (Guid InviterId, string InviterName)? Invite, (int MapId, int X, int Y)? Teleport)> SendGetMonstersAsync(
         CancellationToken cancellationToken = default)
     {
         var (_, plaintext) = await SendRequestAsync(1132, Array.Empty<byte>(), cancellationToken);
@@ -372,7 +388,10 @@ public sealed class ServerConnection : IDisposable
                     reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle()));
             if (reader.ReadBoolean()) invite = (new Guid(reader.ReadBytes(16)), reader.ReadString());
         }
-        return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite);
+        // Decisão #82: convocado pelo Dark Lord.
+        (int, int, int)? teleport = responseStream.Position < responseStream.Length && reader.ReadBoolean()
+            ? (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
+        return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport);
     }
 
     /// <summary>Decisão #77 — TravelRequest (1160): 1 portão (onde o personagem está), 2 /move pro mapa pedido.</summary>
@@ -610,6 +629,13 @@ public sealed class ServerConnection : IDisposable
                 reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
                 reader.ReadInt32()));
         }
+        // Decisão #82: nível, experiência e vida dos pets, num bloco no fim.
+        if (responseStream.Position < responseStream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            {
+                var index = reader.ReadInt32();
+                items[index] = items[index] with { PetLevel = reader.ReadInt32(), PetExperience = reader.ReadInt64(), PetLife = reader.ReadInt32() };
+            }
 
         return (success, message, new InventoryData(zen, items));
     }
@@ -894,7 +920,8 @@ public readonly record struct CharacterStatsInfo(
 public readonly record struct InventoryItemData(
     Guid ItemId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int EquippedSlot,
     int GridX, int GridY, int Width, int Height, int ItemSlot,
-    int MinDamage, int MaxDamage, int Defense, int LevelRequirement, int RequiredAttribute, int RequiredAttributeAmount, int Quantity = 1)
+    int MinDamage, int MaxDamage, int Defense, int LevelRequirement, int RequiredAttribute, int RequiredAttributeAmount, int Quantity = 1,
+    int PetLevel = 0, long PetExperience = 0, int PetLife = 0) // decisão #82
 {
     public bool IsEquipped => EquippedSlot != 0;
 }

@@ -482,6 +482,16 @@ public sealed class InventoryWindow : GameWindow
         if (ShopWindow.ConsumableText(item.TemplateId) is { } effect) lines.Add((effect, UiStyle.Text));
         if (JewelRules.IsJewel(item.TemplateId)) lines.Add((JewelRules.Description(item.TemplateId), UiStyle.Text));
         if (item.Quantity > 1) lines.Add(($"Quantidade: {item.Quantity}", UiStyle.Text));
+        if (PetRules.IsPet(item.TemplateId)) // decisão #82: pets do Dark Lord
+        {
+            var pet = item.PetLevel >= PetRules.MaxLevel ? "nível máximo" : $"XP {item.PetExperience:N0} / {PetRules.ExpNeeded(Math.Max(1, item.PetLevel)):N0}";
+            lines.Add(($"Pet nível {item.PetLevel}  ·  {pet}", UiStyle.Text));
+            lines.Add(($"Vida: {item.PetLife} / {PetRules.MaxLife}", item.PetLife > 0 ? UiStyle.Text : ItemVisuals.Requirement));
+            if (item.TemplateId == PetRules.Raven)
+                lines.Add(($"Comando necessário: {PetRules.RavenCommandRequired(item.PetLevel)}", _stats.Command < PetRules.RavenCommandRequired(item.PetLevel) ? ItemVisuals.Requirement : UiStyle.TextDim));
+            else
+                lines.Add(("Montaria: +25% velocidade, absorve 15% do dano, libera o Terremoto", UiStyle.TextDim));
+        }
 
         var problems = RequirementProblems(item);
         if (item.LevelRequirement > 1)

@@ -32,6 +32,9 @@ public interface IInventoryBackend
     // Decisão #71 — máquina do Caos.
     Task<(bool Success, string Message, InventoryData Inventory)> ChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds);
 
+    /// <summary>Decisão #82 — Treinador: 1 criar corvo, 2 criar cavalo, 3 curar os pets.</summary>
+    Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action);
+
     // Decisão #69 — baú da conta. x = -1: primeiro lugar livre.
     Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0);
 }
@@ -60,6 +63,7 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
     public Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId) => connection.SendUseItemAsync(itemId);
     public Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId) => connection.SendApplyJewelAsync(jewelId, targetId);
     public Task<(bool Success, string Message, InventoryData Inventory)> ChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds) => connection.SendChaosMixAsync(npcId, itemIds);
+    public Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action) => connection.SendTrainerAsync(npcId, action);
     public Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0) =>
         connection.SendVaultAsync((ushort)action, npcId, itemId, x, y, zenAmount);
 }
@@ -462,6 +466,66 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         if (_items[index].Quantity == 1) _items.RemoveAt(index);
         else _items[index] = _items[index] with { Quantity = _items[index].Quantity - 1 };
         return null;
+    }
+
+    // --- Treinador e pets do Dark Lord (decisão #82): mesmas regras do servidor (InventoryRules.CraftPet/HealPets) ---
+
+    public Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action)
+    {
+        if (npcId != PetRules.TrainerNpcId || !ShopCatalog.Npcs.TryGetValue(npcId, out var npc)) return Done(false, "Só o Treinador cuida dos pets.");
+        var (px, py) = playerLogicalPosition();
+        if (!ShopCatalog.IsNear(npc, GameSession.MapId, px, py)) return Done(false, $"Chegue mais perto do {npc.Name}.");
+        if (action == 3)
+        {
+            var hurt = _items.Select((item, index) => (item, index)).Where(x => PetRules.IsPet(x.item.TemplateId) && x.item.PetLife < PetRules.MaxLife).ToList();
+            if (hurt.Count == 0) return Done(false, "Seus pets estão com a vida cheia.");
+            var cost = hurt.Sum(x => PetRules.HealCost(x.item.PetLevel, x.item.PetLife));
+            if (Zen < cost) return Done(false, $"Curar os pets custa {cost:N0} Zen.");
+            Zen -= cost;
+            foreach (var (item, index) in hurt) _items[index] = item with { PetLife = PetRules.MaxLife };
+            return Done(true, $"O Treinador curou {(hurt.Count == 1 ? "seu pet" : "seus pets")} por {cost:N0} Zen.");
+        }
+        var recipe = action == 1 ? PetRules.RavenRecipe : action == 2 ? PetRules.HorseRecipe : (PetRules.PetRecipe?)null;
+        if (recipe is not { } r) return Done(false, "Ação do Treinador inválida.");
+        var petName = ItemCatalog.Templates[r.Pet].Name;
+        var spirit = _items.FindIndex(i => !i.IsEquipped && i.TemplateId == r.Spirit);
+        if (spirit < 0) return Done(false, $"Pra criar o {petName}, traga o {ItemCatalog.Templates[r.Spirit].Name}.");
+        var bless = _items.Where(i => !i.IsEquipped && i.TemplateId == JewelRules.Bless).Take(r.Bless).ToList();
+        var soul = _items.Where(i => !i.IsEquipped && i.TemplateId == JewelRules.Soul).Take(r.Soul).ToList();
+        var chaos = _items.Where(i => !i.IsEquipped && i.TemplateId == ChaosMixRules.Chaos).Take(r.Chaos).ToList();
+        if (bless.Count < r.Bless || soul.Count < r.Soul || chaos.Count < r.Chaos)
+            return Done(false, $"O {petName} pede {r.Bless} Joias da Bênção, {r.Soul} da Alma e {r.Chaos} do Caos.");
+        if (Zen < r.Zen) return Done(false, $"A criação custa {r.Zen:N0} Zen.");
+        Zen -= r.Zen;
+        var spiritItem = _items[spirit];
+        foreach (var jewel in bless.Concat(soul).Concat(chaos)) _items.Remove(jewel);
+        if (_random.NextDouble() >= r.Chance) return Done(true, $"A criação do {petName} falhou — as joias e o Zen se perderam, o espírito ficou.");
+        _items.Remove(spiritItem);
+        _items.Add(Make(r.Pet, 0, spiritItem.GridX, spiritItem.GridY) with { PetLevel = 1, PetLife = PetRules.MaxLife });
+        return Done(true, $"O Treinador criou o {petName}!");
+    }
+
+    /// <summary>Offline: o corvo pode perder 1 de vida a cada ataque (mesma chance do servidor). Devolve o aviso se morreu.</summary>
+    public string? WearRaven(Random random)
+    {
+        var index = _items.FindIndex(i => i.EquippedSlot == Slots.Shield && i.TemplateId == PetRules.Raven);
+        if (index < 0 || random.NextDouble() >= PetRules.WearChance) return null;
+        var raven = _items[index];
+        var (life, xp, died) = PetRules.Wear(raven.PetLife, Math.Max(1, raven.PetLevel), raven.PetExperience);
+        _items[index] = raven with { PetLife = life, PetExperience = xp };
+        return died ? "O corvo ficou sem vida e perdeu experiência — leve-o ao Treinador." : null;
+    }
+
+    /// <summary>Offline: os pets equipados ganham a mesma experiência do Dark Lord.</summary>
+    public void FeedPets(long xp, int command)
+    {
+        for (var i = 0; i < _items.Count; i++)
+        {
+            var pet = _items[i];
+            if (!pet.IsEquipped || !PetRules.IsPet(pet.TemplateId) || pet.PetLife <= 0) continue;
+            var (level, exp, _) = PetRules.GainExperience(pet.TemplateId, Math.Max(1, pet.PetLevel), pet.PetExperience, xp, command);
+            _items[i] = pet with { PetLevel = level, PetExperience = exp };
+        }
     }
 
     private List<GridItem> Bag() => _items.Where(i => !i.IsEquipped).Select(i => new GridItem(i.ItemId, i.GridX, i.GridY, i.Width, i.Height)).ToList();

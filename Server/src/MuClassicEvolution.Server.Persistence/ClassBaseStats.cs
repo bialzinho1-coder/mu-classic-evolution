@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MuClassicEvolution.Server.Persistence;
 
 /// <summary>Atributos base no nível 1 e pontos de atributo por nível (decisão #23, ver Documentation/CHARACTER_SYSTEMS.md).</summary>

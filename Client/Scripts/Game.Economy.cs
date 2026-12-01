@@ -37,6 +37,7 @@ public partial class Game
         _shopWindow = new ShopWindow(new Vector2(GetViewport().GetVisibleRect().Size.X - 300 - 8 - 300 - 8, 40), _hud);
         _shopWindow.BuyRequested += (npcId, templateId, quantity) => _ = ShopActionAsync(() => _inventory.BuyAsync(npcId, templateId, quantity));
         _shopWindow.HoldingItem = () => _inventoryWindow.Held is not null;
+        _shopWindow.TrainerRequested += (npcId, action) => _ = ShopActionAsync(() => _inventory.TrainerAsync(npcId, action)); // decisão #82
         _shopWindow.SellHeldRequested += () =>
         {
             if (_inventoryWindow.Held is not { } held || _shopNpc is null) return;
