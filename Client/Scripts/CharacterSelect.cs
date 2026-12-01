@@ -61,6 +61,7 @@ public partial class CharacterSelect : Control
         if (success)
         {
             GameSession.ActiveCharacterName = characterName;
+            GameSession.ActiveCharacterClass = GameSession.Characters[selected[0]].ClassId;
             GameSession.MapId = mapId;
             GameSession.MapName = mapName;
             GameSession.PositionX = posX;

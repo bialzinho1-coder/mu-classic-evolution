@@ -32,6 +32,42 @@ public sealed class Hud
     private readonly Label _targetName;
     private readonly ProgressBar _targetBar;
 
+    private readonly List<(Panel Cell, TextureRect Icon, Label Abbr, ColorRect Shade, Label Timer)> _hotbar = new();
+    private readonly Label _buffs;
+
+    /// <summary>Clique num atalho da barra (0 = tecla 1 … 9 = tecla 0).</summary>
+    public event Action<int>? HotbarPressed;
+
+    /// <summary>Coloca uma habilidade num atalho (decisão #66): ícone (ou sigla, se não houver), cor da moldura e dica.</summary>
+    public void SetHotbarSlot(int index, Texture2D? icon, string abbreviation, Color frame, string tooltip)
+    {
+        var (cell, iconRect, abbr, _, _) = _hotbar[index];
+        iconRect.Texture = icon;
+        abbr.Text = icon is null ? abbreviation : "";
+        var style = UiStyle.Slot(highlighted: true);
+        style.BorderColor = frame;
+        cell.AddThemeStyleboxOverride("panel", style);
+        cell.TooltipText = tooltip;
+    }
+
+    /// <summary>Estado do atalho: bloqueado (nível/atributo), sem MP/AG, ou recarregando (fração que falta e segundos).</summary>
+    public void SetHotbarState(int index, bool locked, bool lacksResources, double cooldownFraction, double secondsLeft)
+    {
+        var (cell, icon, abbr, shade, timer) = _hotbar[index];
+        var dim = locked ? new Color(0.35f, 0.35f, 0.35f) : lacksResources ? new Color(0.55f, 0.55f, 0.9f) : Colors.White;
+        icon.Modulate = dim;
+        abbr.Modulate = dim;
+        var height = (float)(cell.Size.Y * Math.Clamp(cooldownFraction, 0, 1));
+        shade.Size = new Vector2(cell.Size.X, height);
+        shade.Position = new Vector2(0, cell.Size.Y - height);
+        timer.Text = secondsLeft > 0.05 ? (secondsLeft >= 10 ? $"{secondsLeft:0}" : $"{secondsLeft:0.0}") : "";
+    }
+
+    public string HotbarTooltip(int index) => _hotbar[index].Cell.TooltipText;
+
+    /// <summary>Buffs ativos (ex.: "Grito de Guerra 12s").</summary>
+    public void SetBuffs(string text) => _buffs.Text = text;
+
     public event Action? CharacterPressed;
     public event Action? InventoryPressed;
     public event Action? HelmetPressed;
@@ -87,14 +123,46 @@ public sealed class Hud
         const float slot = 40, gap = 4;
         for (var i = 0; i < HotbarSlots; i++)
         {
-            var cell = new Panel { Position = new Vector2(left + i * (slot + gap), 25), Size = new Vector2(slot, slot), MouseFilter = Control.MouseFilterEnum.Stop };
+            var cell = new Panel { Position = new Vector2(left + i * (slot + gap), 25), Size = new Vector2(slot, slot), MouseFilter = Control.MouseFilterEnum.Stop, Name = $"Hotbar{i}" };
             cell.AddThemeStyleboxOverride("panel", UiStyle.Slot());
-            cell.TooltipText = $"Atalho {(i + 1) % 10} — vazio (habilidades e poções na Era 4)";
-            var key = UiStyle.Label(((i + 1) % 10).ToString(CultureInfo.InvariantCulture), 10, UiStyle.TextDim);
+            cell.TooltipText = $"Atalho {(i + 1) % 10} — vazio";
+            var icon = new TextureRect
+            {
+                Position = new Vector2(2, 2), Size = new Vector2(slot - 4, slot - 4), MouseFilter = Control.MouseFilterEnum.Ignore,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            };
+            cell.AddChild(icon);
+            var abbr = UiStyle.Label("", 13, UiStyle.Text, outline: true);
+            abbr.Size = new Vector2(slot, slot);
+            abbr.HorizontalAlignment = HorizontalAlignment.Center;
+            abbr.VerticalAlignment = VerticalAlignment.Center;
+            cell.AddChild(abbr);
+            var shade = new ColorRect { Color = new Color(0, 0, 0, 0.65f), MouseFilter = Control.MouseFilterEnum.Ignore, Size = new Vector2(slot, 0) };
+            cell.AddChild(shade);
+            var timer = UiStyle.Label("", 13, UiStyle.Text, outline: true);
+            timer.Size = new Vector2(slot, slot);
+            timer.HorizontalAlignment = HorizontalAlignment.Center;
+            timer.VerticalAlignment = VerticalAlignment.Center;
+            cell.AddChild(timer);
+            var key = UiStyle.Label(((i + 1) % 10).ToString(CultureInfo.InvariantCulture), 10, UiStyle.TextDim, outline: true);
             key.Position = new Vector2(3, 0);
             cell.AddChild(key);
+            var index = i;
+            cell.GuiInput += e =>
+            {
+                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+                {
+                    HotbarPressed?.Invoke(index);
+                    cell.AcceptEvent();
+                }
+            };
             frame.AddChild(cell);
+            _hotbar.Add((cell, icon, abbr, shade, timer));
         }
+
+        _buffs = UiStyle.Label("", 13, UiStyle.Gold, outline: true);
+        _buffs.Position = new Vector2(16, 36);
+        root.AddChild(_buffs);
 
         var buttonsLeft = left + HotbarSlots * (slot + gap) + 6;
         var buttonWidth = (left + inner - buttonsLeft - 2 * 6) / 3;

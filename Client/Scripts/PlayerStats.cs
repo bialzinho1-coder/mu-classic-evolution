@@ -122,6 +122,13 @@ public sealed class PlayerStats
 
     public bool HpOrMpMissing => CurrentHp < MaxHp || CurrentMp < MaxMp;
 
+    /// <summary>Gasto de habilidade (decisão #66): desconta MP/AG na hora; online a ficha do servidor corrige em seguida.</summary>
+    public void SpendOffline(int mana, int abilityGauge)
+    {
+        CurrentMp = Math.Max(0, CurrentMp - mana);
+        CurrentAg = Math.Max(0, CurrentAg - abilityGauge);
+    }
+
     /// <summary>HP vindo do servidor no revide de um monstro.</summary>
     public void SetHp(int hp, int maxHp) => (CurrentHp, MaxHp) = (Math.Clamp(hp, 0, maxHp), maxHp);
 

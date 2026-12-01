@@ -35,8 +35,8 @@ public sealed class SkillService(
 
     /// <summary>
     /// Checagens comuns ao PvE e ao PvP (decisões #45/#46/#48): atordoamento/confusão ativo,
-    /// classe, tipo implementado, cooldown por habilidade, nível, atributo requerido, Mana e
-    /// Ability Gauge — nessa ordem.
+    /// classe, tipo implementado, nível, atributo requerido, Mana, Ability Gauge e, por último,
+    /// cooldown por habilidade (decisão #66) — nessa ordem.
     /// </summary>
     private async Task<SkillValidation> ValidateAndConsumeAsync(MuDbContext db, Character character, int skillId, CancellationToken cancellationToken)
     {
@@ -60,11 +60,6 @@ public sealed class SkillService(
             return new SkillValidation(false, $"Habilidade do tipo {skill.Type} ainda não implementada em combate.", 0, 0);
         }
 
-        if (!skillCooldown.TryConsumeSkill(character.Id, skillId, CombatFormulas.SkillCooldownMs(skill.CooldownBaseMs, character.Agility)))
-        {
-            return new SkillValidation(false, "Aguarde o cooldown da habilidade.", 0, 0);
-        }
-
         if (character.Level < skill.UnlockLevel)
         {
             return new SkillValidation(false, $"Requer nível {skill.UnlockLevel} para usar essa habilidade.", 0, 0);
@@ -80,7 +75,7 @@ public sealed class SkillService(
         };
         if (attributeValue < skill.RequiredAttributeAmount)
         {
-            return new SkillValidation(false, $"Requer {skill.RequiredAttributeAmount} de {skill.RequiredAttribute} para usar essa habilidade.", 0, 0);
+            return new SkillValidation(false, $"Requer {skill.RequiredAttributeAmount} de {InventoryRules.AttributeName(skill.RequiredAttribute)} para usar essa habilidade.", 0, 0);
         }
 
         var maxMana = CombatFormulas.MP(character.Level, character.Energy);
@@ -97,6 +92,13 @@ public sealed class SkillService(
         if (skill.AgCostFraction > 0 && currentAg < agCost)
         {
             return new SkillValidation(false, $"Ability Gauge insuficiente ({currentAg}/{agCost} necessário).", 0, 0);
+        }
+
+        // Decisão #66: o cooldown só começa depois de todas as checagens — antes ele era consumido
+        // logo no início, e um pedido recusado (nível/atributo/MP/AG) travava a habilidade à toa.
+        if (!skillCooldown.TryConsumeSkill(character.Id, skillId, CombatFormulas.SkillCooldownMs(skill.CooldownBaseMs, character.Agility)))
+        {
+            return new SkillValidation(false, "Aguarde o cooldown da habilidade.", 0, 0);
         }
 
         var equippedWeapon = await db.Items.FirstOrDefaultAsync(

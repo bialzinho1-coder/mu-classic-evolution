@@ -112,7 +112,8 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Era 3 — Personagem vivo** (decisão #64): HP do personagem no servidor, monstros revidam (com esquiva por AGI), regeneração de HP/MP, morte e renascimento na praça de Lorencia. Conta de teste "novato" com personagem nível 1. Testado offline e online.
 - [ ] Pendências da Era 3: perda de XP/Zen ao morrer (não definida); revide em habilidade de área; ponto de renascimento por cidade (quando Noria/Devias chegarem).
 - [x] **Era 4a — Monstros vivos** (decisão #65): posição e comportamento no servidor (passear, enxergar, perseguir, atacar, desistir, renascer), 8 monstros em Lorencia, alcance conferido nos golpes, mesmo comportamento no modo offline. Testado offline e online.
-- [ ] **Era 4b — Habilidades na barra 1–0**: as do Dark Knight, gastando MP/AG, com recarga e efeitos visuais.
+- [x] **Era 4b — Habilidades na barra 1–0** (decisão #66): as 6 da classe nos atalhos, custos/recarga/requisitos iguais ao servidor, ícones do Dark Knight renderizados no Blender, efeitos visuais, alvo automático e aproximação; correção da recarga consumida em pedido recusado; personagem de teste nível 380. Testado offline e online.
+- [ ] Pendências da Era 4b: Investida atordoar o monstro; ícones das habilidades das outras classes.
 - [ ] **Era 4c — Modelos 3D dos monstros** de Lorencia (Tripo + Blender) com animações.
 - [ ] Pendências da Era 4a: monstros conhecerem as paredes (malha de navegação no servidor); monstros não se sobreporem.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.

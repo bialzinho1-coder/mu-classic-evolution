@@ -17,6 +17,9 @@ public static class GameSession
     // Estado do personagem ativo depois de EnterWorldRequest — esqueleto simples, sem um
     // "modelo de personagem" completo no cliente ainda.
     public static string ActiveCharacterName { get; set; } = "";
+
+    /// <summary>Classe do personagem ativo (mesmos números de CharacterClass do servidor; 1 = Dark Knight) — decide a barra de habilidades (decisão #66).</summary>
+    public static byte ActiveCharacterClass { get; set; } = 1;
     public static int MapId { get; set; }
     public static string MapName { get; set; } = "";
     public static int PositionX { get; set; }

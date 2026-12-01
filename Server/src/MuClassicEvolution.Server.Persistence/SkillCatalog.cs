@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace MuClassicEvolution.Server.Persistence;
 
 public readonly record struct SkillTemplate(

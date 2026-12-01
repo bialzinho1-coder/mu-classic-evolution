@@ -16,5 +16,12 @@
     <!-- Monstros vivos (decisão #65): mesmo catálogo e mesmo comportamento do servidor no modo offline. -->
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MonsterCatalog.cs" Link="Scripts\Shared\MonsterCatalog.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MonsterBrain.cs" Link="Scripts\Shared\MonsterBrain.cs" />
+    <!-- Barra de habilidades (decisão #66): o mesmo catálogo de habilidades e buffs do servidor. -->
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SkillCatalog.cs" Link="Scripts\Shared\SkillCatalog.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SkillType.cs" Link="Scripts\Shared\SkillType.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\CharacterClass.cs" Link="Scripts\Shared\CharacterClass.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\AttributeType.cs" Link="Scripts\Shared\AttributeType.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\BuffEffectCatalog.cs" Link="Scripts\Shared\BuffEffectCatalog.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\BuffEffectType.cs" Link="Scripts\Shared\BuffEffectType.cs" />
   </ItemGroup>
 </Project>

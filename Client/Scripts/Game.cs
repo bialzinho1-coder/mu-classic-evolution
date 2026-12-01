@@ -148,6 +148,7 @@ public partial class Game : Node3D
         _hud.Log($"Bem-vindo a {(Online ? GameSession.MapName : "Lorencia")}!", UiStyle.Gold);
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
         _hud.Log("Teclas: C personagem · V/I inventário · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
+        SetupSkillBar();
         _ = RefreshStatsAsync();
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
         _ = RefreshGroundAsync();
@@ -168,6 +169,7 @@ public partial class Game : Node3D
         }
 
         _clock += delta;
+        TickSkillBar();
         if (Online)
         {
             if ((_monsterPollTimer -= delta) <= 0 && !_monsterPollInFlight)
@@ -354,6 +356,8 @@ public partial class Game : Node3D
             switch (key.Keycode)
             {
                 case Key.H: ToggleHelmet(); return;
+                case >= Key.Key1 and <= Key.Key9: UseSkillSlot((int)(key.Keycode - Key.Key1)); return;
+                case Key.Key0: UseSkillSlot(9); return;
                 case Key.C: _characterWindow.Toggle(); return;
                 case Key.V or Key.I: _inventoryWindow.Toggle(); return;
                 case Key.Escape:
@@ -535,27 +539,18 @@ public partial class Game : Node3D
             {
                 // "Chegue mais perto": o monstro andou — o herói continua indo atrás, sem poluir as mensagens.
                 if (r.Message.StartsWith("Chegue mais perto")) return;
-                if (r.Message.Contains("já foi derrotado")) _attackTarget = null;
+                if (r.Message.Contains("já foi derrotado"))
+                {
+                    _attackTarget = null; // normalmente foi uma habilidade sua que acabou de matar: sem aviso
+                    return;
+                }
                 _hud.Log(r.Message, UiStyle.TextDim);
                 return;
             }
 
-            target.ShowDamage(r.DamageDealt, r.WasCritical, r.WasExcellent);
-            target.State.Hp = r.MonsterRemainingHp;
-            _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit); // o servidor faz o mesmo (CombatService)
-            _hud.UpdateStats(_stats);
+            await ApplyOnlineHitAsync(target, r.DamageDealt, r.WasCritical, r.WasExcellent, r.MonsterKilled, r.MonsterRemainingHp,
+                r.XpGained, r.ZenGained, r.LeveledUp, r.NewLevel, r.DroppedItemName, r.DroppedItemIsExcellent);
             if (r.Counter is { } counter) ApplyCounter(counter, target.Name);
-            if (r.MonsterKilled)
-            {
-                target.State.Alive = false; // o servidor confirma na próxima consulta (e diz quando ele volta)
-                _attackTarget = null;
-                _hud.Log($"{target.Name} derrotado! +{r.XpGained} XP, +{r.ZenGained} Zen");
-                if (r.DroppedItemName is not null) _hud.Log($"Item caiu no chão: {r.DroppedItemName}{(r.DroppedItemIsExcellent ? " (Excelente!)" : "")}", UiStyle.Gold);
-                if (r.LeveledUp) _hud.Log($"Subiu para o nível {r.NewLevel}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
-                await RefreshStatsAsync();
-                await RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false); // Zen novo
-                if (r.DroppedItemName is not null) await RefreshGroundAsync();
-            }
         }
         finally
         {
@@ -563,29 +558,63 @@ public partial class Game : Node3D
         }
     }
 
+    /// <summary>Golpe aceito pelo servidor (ataque normal ou habilidade): número de dano, HP do monstro e, se morreu, as recompensas.</summary>
+    private async System.Threading.Tasks.Task ApplyOnlineHitAsync(Monster? target, int damage, bool critical, bool excellent, bool killed, int remainingHp,
+        long xp, long zen, bool leveledUp, int newLevel, string? dropName, bool dropExcellent)
+    {
+        if (target is not null)
+        {
+            target.ShowDamage(damage, critical, excellent);
+            if (!killed) target.State.Hp = remainingHp;
+        }
+        _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit); // o servidor faz o mesmo (CombatService)
+        _hud.UpdateStats(_stats);
+        if (!killed) return;
+
+        if (target is not null)
+        {
+            target.State.Alive = false; // o servidor confirma na próxima consulta (e diz quando ele volta)
+            if (_attackTarget == target) _attackTarget = null;
+            _hud.Log($"{target.Name} derrotado! +{xp} XP, +{zen} Zen");
+        }
+        else
+        {
+            _hud.Log($"Monstros derrotados! +{xp} XP, +{zen} Zen");
+        }
+        if (dropName is not null) _hud.Log($"Item caiu no chão: {dropName}{(dropExcellent ? " (Excelente!)" : "")}", UiStyle.Gold);
+        if (leveledUp) _hud.Log($"Subiu para o nível {newLevel}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
+        await RefreshStatsAsync();
+        await RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false); // Zen novo
+        if (dropName is not null) await RefreshGroundAsync();
+    }
+
     private void AttackOffline(Monster target)
     {
-        var damage = Math.Max(1, _stats.RollPhysicalAttack(_random) - target.Level * 2);
+        var damage = Math.Max(1, (int)(_stats.RollPhysicalAttack(_random) * OfflineDamageBuff) - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
         target.ShowDamage(damage, crit, false);
         _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
         if (MonsterBrain.ApplyDamage(target.State, damage, LocalHeroId)) // mesmo cérebro do servidor: passa a te perseguir, ou morre
-        {
-            _attackTarget = null;
-            var xpGain = (long)(PlayerStats.ExpNeeded(target.Level) * 0.025);
-            var zenGain = (long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)); // CombatFormulas.ZenDrop
-            _offlineInventory!.Zen += zenGain;
-            var levels = _stats.GainExperienceOffline(xpGain);
-            _hud.Log($"{target.Name} derrotado! +{xpGain} XP, +{zenGain} Zen (offline)");
-            if (levels > 0) _hud.Log($"Subiu para o nível {_stats.Level}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
-            var spot = WorldToLogical(target.Position);
-            if (_offlineInventory.RollOfflineDrop(target.Level, spot.X, spot.Y) is { } drop)
-                _hud.Log($"Item caiu no chão: {ItemVisuals.DisplayName(drop.Name, drop.IsExcellent, drop.UpgradeLevel)}", UiStyle.Gold);
-            _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
-            _ = RefreshGroundAsync();
-        }
+            OfflineMonsterKilled(target);
         RefreshStatsUi();
+    }
+
+    /// <summary>Offline: recompensas de monstro morto (mesmas fórmulas do servidor) e drop no chão.</summary>
+    private void OfflineMonsterKilled(Monster target)
+    {
+        if (_attackTarget == target) _attackTarget = null;
+        var xpGain = (long)(PlayerStats.ExpNeeded(target.Level) * 0.025);
+        var zenGain = (long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)); // CombatFormulas.ZenDrop
+        _offlineInventory!.Zen += zenGain;
+        var levels = _stats.GainExperienceOffline(xpGain);
+        _hud.Log($"{target.Name} derrotado! +{xpGain} XP, +{zenGain} Zen (offline)");
+        if (levels > 0) _hud.Log($"Subiu para o nível {_stats.Level}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
+        var spot = WorldToLogical(target.Position);
+        if (_offlineInventory.RollOfflineDrop(target.Level, spot.X, spot.Y) is { } drop)
+            _hud.Log($"Item caiu no chão: {ItemVisuals.DisplayName(drop.Name, drop.IsExcellent, drop.UpgradeLevel)}", UiStyle.Gold);
+        _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
+        _ = RefreshGroundAsync();
     }
 
     private async System.Threading.Tasks.Task RefreshStatsAsync()

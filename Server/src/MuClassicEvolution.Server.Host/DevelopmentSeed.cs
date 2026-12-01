@@ -78,19 +78,39 @@ public static class DevelopmentSeed
     /// </summary>
     private static async Task EnsureBeginnerAccountAsync(MuDbContext db)
     {
-        if (await db.Accounts.AnyAsync(a => a.Username == "novato"))
-            return;
+        var account = await db.Accounts.FirstOrDefaultAsync(a => a.Username == "novato");
+        if (account is null)
+        {
+            account = new Account { Id = Guid.NewGuid(), Username = "novato", PasswordHash = PasswordHasher.Hash(TestPassword), CreatedAt = DateTimeOffset.UtcNow };
+            db.Accounts.Add(account);
+        }
 
-        var account = new Account { Id = Guid.NewGuid(), Username = "novato", PasswordHash = PasswordHasher.Hash(TestPassword), CreatedAt = DateTimeOffset.UtcNow };
-        var hero = new Character
+        // Nível 1, perto dos monstros (decisão #64).
+        await EnsureCharacterAsync(db, account, new Character
         {
             Id = Guid.NewGuid(), AccountId = account.Id, Name = "TesteNovato", Class = CharacterClass.DarkKnight, Level = 1,
-            Strength = 28, Agility = 20, Vitality = 25, Energy = 10, PositionX = 450, PositionY = 860, CreatedAt = DateTimeOffset.UtcNow, // perto dos monstros
-        };
-        account.Characters.Add(hero);
-        db.Accounts.Add(account);
-        foreach (var (templateId, slot) in CharacterService.StarterKit)
-            db.Items.Add(new Item { Id = Guid.NewGuid(), CharacterId = hero.Id, TemplateId = templateId, EquippedSlot = slot, CreatedAt = DateTimeOffset.UtcNow });
+            Strength = 28, Agility = 20, Vitality = 25, Energy = 10, PositionX = 450, PositionY = 860, CreatedAt = DateTimeOffset.UtcNow,
+        }, extraWeapon: null);
+
+        // Decisão #66: Dark Knight nível 380 com todas as 6 habilidades liberadas (a última pede nível
+        // e Força 350) e os pontos já distribuídos (83 da classe + 5 × 379 níveis = 1978), com a
+        // espada de nível 380 — pra testar a barra de habilidades. Nenhum Dark Knight antigo passava do nível 2.
+        await EnsureCharacterAsync(db, account, new Character
+        {
+            Id = Guid.NewGuid(), AccountId = account.Id, Name = "TesteVeterano", Class = CharacterClass.DarkKnight, Level = 380,
+            Strength = 950, Agility = 380, Vitality = 400, Energy = 248, PositionX = 450, PositionY = 860, CreatedAt = DateTimeOffset.UtcNow,
+        }, extraWeapon: 904);
         await db.SaveChangesAsync();
+    }
+
+    private static async Task EnsureCharacterAsync(MuDbContext db, Account account, Character character, int? extraWeapon)
+    {
+        if (await db.Characters.AnyAsync(c => c.Name == character.Name)) return;
+        db.Characters.Add(character);
+        foreach (var (templateId, slot) in CharacterService.StarterKit)
+        {
+            var id = slot == EquipmentSlot.WeaponRight && extraWeapon is { } weapon ? weapon : templateId;
+            db.Items.Add(new Item { Id = Guid.NewGuid(), CharacterId = character.Id, TemplateId = id, EquippedSlot = slot, CreatedAt = DateTimeOffset.UtcNow });
+        }
     }
 }
