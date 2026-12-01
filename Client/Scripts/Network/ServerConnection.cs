@@ -421,6 +421,7 @@ public sealed class ServerConnection : IDisposable
 
         return (success, message, new CharacterStatsInfo(
             reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
+            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
     }
 
@@ -634,4 +635,5 @@ public sealed class ServerConnection : IDisposable
 /// <summary>Espelha CharacterStats do servidor (decisão #59).</summary>
 public readonly record struct CharacterStatsInfo(
     int Level, long Experience, long ExperienceToNextLevel,
-    int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints);
+    int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
+    int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0);

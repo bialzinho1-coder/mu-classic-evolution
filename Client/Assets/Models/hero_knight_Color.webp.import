@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgmyjhlks33dl"
-path="res://.godot/imported/hero_knight_Color.webp-e312b7d8e4601993a96c20970a6e8ebc.ctex"
+path.s3tc="res://.godot/imported/hero_knight_Color.webp-e312b7d8e4601993a96c20970a6e8ebc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ddeefa8ec8f8d9f892efb33af5a794ed"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Assets/Models/hero_knight_Color.webp"
-dest_files=["res://.godot/imported/hero_knight_Color.webp-e312b7d8e4601993a96c20970a6e8ebc.ctex"]
+dest_files=["res://.godot/imported/hero_knight_Color.webp-e312b7d8e4601993a96c20970a6e8ebc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

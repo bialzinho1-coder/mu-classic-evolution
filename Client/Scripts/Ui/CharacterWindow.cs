@@ -1,0 +1,105 @@
+using System;
+using System.Globalization;
+using Godot;
+
+namespace MUClassicEvolution.Client.Ui;
+
+/// <summary>
+/// Janela do Personagem (tecla C): nível, XP, pontos livres, os 4 atributos com botão "+"
+/// (Shift+clique distribui 10) e os valores que derivam deles. Quem decide o que o "+" faz
+/// (servidor ou simulação offline) é o Game, via <see cref="AddPointRequested"/>.
+/// </summary>
+public sealed class CharacterWindow : GameWindow
+{
+    private static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly (byte Id, string Name, string Hint)[] Attributes =
+    {
+        (1, "Força", "Aumenta o ataque físico"),
+        (2, "Agilidade", "Defesa, chance de crítico e velocidade de ataque"),
+        (3, "Vitalidade", "Aumenta o HP máximo"),
+        (4, "Energia", "Aumenta o MP máximo e o dano das habilidades"),
+    };
+
+    private readonly Label _name;
+    private readonly Label _level;
+    private readonly Label _xp;
+    private readonly Label _free;
+    private readonly Label[] _values = new Label[Attributes.Length];
+    private readonly Button[] _plus = new Button[Attributes.Length];
+    private readonly Label _derived;
+
+    /// <summary>Atributo (1=STR, 2=AGI, 3=VIT, 4=ENE) e quantidade.</summary>
+    public event Action<byte, int>? AddPointRequested;
+
+    public CharacterWindow(Vector2 position) : base("Personagem", new Vector2(310, 430), position)
+    {
+        _name = UiStyle.Label("", 20, UiStyle.Gold, outline: true);
+        _name.Position = new Vector2(0, 0);
+        Body.AddChild(_name);
+        _level = UiStyle.Label("", 14, UiStyle.Text);
+        _level.Position = new Vector2(0, 28);
+        Body.AddChild(_level);
+        _xp = UiStyle.Label("", 13, UiStyle.TextDim);
+        _xp.Position = new Vector2(0, 48);
+        Body.AddChild(_xp);
+
+        _free = UiStyle.Label("", 15, UiStyle.Gold, outline: true);
+        _free.Position = new Vector2(0, 78);
+        Body.AddChild(_free);
+
+        for (var i = 0; i < Attributes.Length; i++)
+        {
+            var y = 108 + i * 40;
+            var row = new Panel { Position = new Vector2(0, y), Size = new Vector2(286, 34), MouseFilter = Control.MouseFilterEnum.Pass, TooltipText = Attributes[i].Hint };
+            row.AddThemeStyleboxOverride("panel", UiStyle.Slot());
+            Body.AddChild(row);
+
+            var name = UiStyle.Label(Attributes[i].Name, 15);
+            name.Position = new Vector2(10, 7);
+            row.AddChild(name);
+
+            _values[i] = UiStyle.Label("", 15, UiStyle.Gold);
+            _values[i].Position = new Vector2(150, 7);
+            _values[i].Size = new Vector2(80, 20);
+            _values[i].HorizontalAlignment = HorizontalAlignment.Right;
+            row.AddChild(_values[i]);
+
+            var attribute = Attributes[i].Id;
+            _plus[i] = UiStyle.Button("+", 16);
+            _plus[i].Position = new Vector2(246, 3);
+            _plus[i].Size = new Vector2(34, 28);
+            _plus[i].TooltipText = "Distribuir 1 ponto (Shift+clique: 10)";
+            _plus[i].Pressed += () => AddPointRequested?.Invoke(attribute, Input.IsKeyPressed(Key.Shift) ? 10 : 1);
+            row.AddChild(_plus[i]);
+        }
+
+        _derived = UiStyle.Label("", 13, UiStyle.TextDim);
+        _derived.Position = new Vector2(0, 272);
+        Body.AddChild(_derived);
+    }
+
+    public void Refresh(PlayerStats s)
+    {
+        _name.Text = s.Name;
+        _level.Text = $"{s.ClassName}  ·  Nível {s.Level}";
+        _xp.Text = s.ExperienceToNext > 0
+            ? $"XP {s.Experience.ToString("N0", Pt)} / {s.ExperienceToNext.ToString("N0", Pt)}"
+            : "Nível máximo";
+        _free.Text = $"Pontos livres: {s.FreePoints}";
+        _free.AddThemeColorOverride("font_color", s.FreePoints > 0 ? UiStyle.Gold : UiStyle.TextDim);
+
+        int[] values = { s.Strength, s.Agility, s.Vitality, s.Energy };
+        for (var i = 0; i < values.Length; i++)
+        {
+            _values[i].Text = values[i].ToString(Pt);
+            _plus[i].Disabled = s.FreePoints <= 0;
+        }
+
+        _derived.Text =
+            $"Ataque físico: {s.PhysicalAttack}\n" +
+            $"Defesa: {s.Defense}\n" +
+            $"Chance de crítico: {(s.CriticalChance * 100).ToString("0.0", Pt)}%\n" +
+            $"Intervalo de ataque: {s.AttackCooldownMs} ms\n" +
+            $"HP {s.MaxHp}   ·   MP {s.MaxMp}   ·   AG {s.MaxAg}";
+    }
+}

@@ -10,7 +10,8 @@ namespace MuClassicEvolution.Server.Host;
 /// conta) são decisões de design feitas aqui, não cobertas por nenhum documento aprovado
 /// ainda — ajustáveis.
 /// </summary>
-public sealed partial class CharacterService(IDbContextFactory<MuDbContext> dbContextFactory) : ICharacterService
+public sealed partial class CharacterService(
+    IDbContextFactory<MuDbContext> dbContextFactory, ManaRegistry manaRegistry, AbilityGaugeRegistry abilityGaugeRegistry) : ICharacterService
 {
     private const int MaxCharactersPerAccount = 5;
 
@@ -102,7 +103,16 @@ public sealed partial class CharacterService(IDbContextFactory<MuDbContext> dbCo
         return (success, message, ToStats(character));
     }
 
-    private static CharacterStats ToStats(Character c) => new(
-        c.Level, c.Experience, c.Level < LevelProgression.MaxLevel ? CombatFormulas.ExpNeeded(c.Level) : 0,
-        c.Strength, c.Agility, c.Vitality, c.Energy, c.Command, c.FreePoints);
+    private CharacterStats ToStats(Character c)
+    {
+        var maxHp = CombatFormulas.CharacterMaxHp(c.Level, c.Vitality);
+        var maxMp = CombatFormulas.MP(c.Level, c.Energy);
+        var maxAg = CombatFormulas.AbilityGaugeMax(c.Level);
+        return new CharacterStats(
+            c.Level, c.Experience, c.Level < LevelProgression.MaxLevel ? CombatFormulas.ExpNeeded(c.Level) : 0,
+            c.Strength, c.Agility, c.Vitality, c.Energy, c.Command, c.FreePoints,
+            CurrentHp: maxHp, MaxHp: maxHp,
+            CurrentMp: Math.Min(maxMp, manaRegistry.GetCurrentMana(c.Id, maxMp)), MaxMp: maxMp,
+            CurrentAg: Math.Min(maxAg, abilityGaugeRegistry.GetCurrentAg(c.Id)), MaxAg: maxAg);
+    }
 }

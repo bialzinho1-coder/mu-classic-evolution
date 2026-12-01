@@ -1,0 +1,109 @@
+using System;
+using MUClassicEvolution.Client.Network;
+
+namespace MUClassicEvolution.Client;
+
+/// <summary>
+/// Ficha do personagem que o HUD e a janela de Personagem mostram. Online vem do servidor
+/// (GetCharacterStats/AllocatePoints); offline é simulada com as mesmas fórmulas do servidor
+/// (CombatFormulas/LevelProgression), começando num Dark Knight nível 1.
+/// </summary>
+public sealed class PlayerStats
+{
+    // Espelha o servidor: ClassBaseStatsTable (Dark Knight) e CombatFormulas.
+    public const int DarkKnightPointsPerLevel = 5;
+    public const int PlaceholderWeaponDamage = 15;
+    public const int MaxLevel = 400;
+    public const int AbilityGaugePerHit = 2;
+
+    public string Name { get; set; } = "Offline";
+    public string ClassName { get; set; } = "Dark Knight";
+    public int Level { get; private set; } = 1;
+    public long Experience { get; private set; }
+    public long ExperienceToNext { get; private set; } = ExpNeeded(1);
+    public int Strength { get; private set; } = 28;
+    public int Agility { get; private set; } = 20;
+    public int Vitality { get; private set; } = 25;
+    public int Energy { get; private set; } = 10;
+    public int Command { get; private set; }
+    public int FreePoints { get; private set; }
+    public int CurrentHp { get; private set; }
+    public int MaxHp { get; private set; }
+    public int CurrentMp { get; private set; }
+    public int MaxMp { get; private set; }
+    public int CurrentAg { get; private set; }
+    public int MaxAg { get; private set; }
+    public int CurrentSd { get; private set; }
+    public int MaxSd { get; private set; }
+
+    public int PhysicalAttack => Strength * 2 + PlaceholderWeaponDamage;
+    public int Defense => Agility;
+    public double CriticalChance => Math.Min(0.30, Agility / 500.0);
+    public int AttackCooldownMs => Math.Max(300, 1000 - (int)(Agility * 1.5));
+
+    public PlayerStats() => RecomputeVitals(fill: true);
+
+    public static long ExpNeeded(int level) => 500L * level * level + 1000L * level;
+
+    public void Apply(CharacterStatsInfo s)
+    {
+        (Level, Experience, ExperienceToNext) = (s.Level, s.Experience, Math.Max(0, s.ExperienceToNextLevel));
+        (Strength, Agility, Vitality, Energy, Command, FreePoints) = (s.Strength, s.Agility, s.Vitality, s.Energy, s.Command, s.FreePoints);
+        if (s.MaxHp > 0)
+        {
+            (CurrentHp, MaxHp, CurrentMp, MaxMp, CurrentAg, MaxAg) = (s.CurrentHp, s.MaxHp, s.CurrentMp, s.MaxMp, s.CurrentAg, s.MaxAg);
+        }
+        else
+        {
+            RecomputeVitals(fill: true); // servidor antigo, sem vitais na resposta
+        }
+    }
+
+    /// <summary>Offline: XP de monstro morto, com os mesmos pontos por nível do servidor. Devolve os níveis ganhos.</summary>
+    public int GainExperienceOffline(long amount)
+    {
+        Experience += amount;
+        var gained = 0;
+        while (Level < MaxLevel && Experience >= ExperienceToNext)
+        {
+            Experience -= ExperienceToNext;
+            Level++;
+            gained++;
+            ExperienceToNext = ExpNeeded(Level);
+        }
+        if (Level >= MaxLevel) ExperienceToNext = 0;
+        FreePoints += gained * DarkKnightPointsPerLevel;
+        RecomputeVitals(fill: gained > 0); // subir de nível enche HP/MP, como no MU
+        return gained;
+    }
+
+    /// <summary>Offline: mesmo comportamento de LevelProgression.AllocatePoints (1=STR, 2=AGI, 3=VIT, 4=ENE, 5=Comando).</summary>
+    public (bool Success, string Message) AllocateOffline(byte attribute, int amount)
+    {
+        if (amount <= 0) return (false, "Quantidade inválida.");
+        if (amount > FreePoints) return (false, "Pontos livres insuficientes.");
+        switch (attribute)
+        {
+            case 1: Strength += amount; break;
+            case 2: Agility += amount; break;
+            case 3: Vitality += amount; break;
+            case 4: Energy += amount; break;
+            default: return (false, "Atributo inválido.");
+        }
+        FreePoints -= amount;
+        RecomputeVitals(fill: false);
+        return (true, "Pontos distribuídos.");
+    }
+
+    public void AddAbilityGauge(int amount) => CurrentAg = Math.Clamp(CurrentAg + amount, 0, MaxAg);
+
+    private void RecomputeVitals(bool fill)
+    {
+        MaxHp = 100 + Vitality * 3 + Level * 2;
+        MaxMp = 50 + Energy * 3 + Level;
+        MaxAg = Level * 2;
+        CurrentHp = fill ? MaxHp : Math.Min(CurrentHp, MaxHp);
+        CurrentMp = fill ? MaxMp : Math.Min(CurrentMp, MaxMp);
+        CurrentAg = Math.Min(CurrentAg, MaxAg);
+    }
+}

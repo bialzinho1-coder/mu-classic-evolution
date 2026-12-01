@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using MUClassicEvolution.Client.Ui;
 
 namespace MUClassicEvolution.Client;
 
 /// <summary>
 /// Cena jogável de Lorencia (decisão #60): personagem 3D com clique-pra-andar, câmera fixa
-/// inclinada estilo MU, monstros clicáveis e HUD. Com servidor conectado, movimento e ataque
+/// inclinada estilo MU, monstros clicáveis e HUD (decisão #62: esferas, atalhos, janelas de
+/// Personagem e Inventário). Com servidor conectado, movimento e ataque
 /// passam pelos opcodes reais (MoveRequest/AttackMonsterRequest); sem servidor (F5 direto),
 /// roda em modo offline com uma simulação local simples, só pra testar o visual e o controle.
 /// </summary>
@@ -34,16 +36,14 @@ public partial class Game : Node3D
     private NavigationAgent3D _agent = null!;
     private Node3D _model = null!;
     private Node3D? _helmet;
-    private Button _helmetButton = null!;
     private AnimationPlayer? _anim;
     private Camera3D _camera = null!;
     private float _zoom = 1f;
 
-    private Label _nameLabel = null!;
-    private Label _statusLabel = null!;
-    private ProgressBar _hpBar = null!;
-    private ProgressBar _mpBar = null!;
-    private ProgressBar _xpBar = null!;
+    private Hud _hud = null!;
+    private CharacterWindow _characterWindow = null!;
+    private InventoryWindow _inventoryWindow = null!;
+    private bool _allocateInFlight;
 
     private Vector3? _moveTarget;
     private Monster? _attackTarget;
@@ -59,9 +59,9 @@ public partial class Game : Node3D
 
     private bool Online => GameSession.Connection is not null;
 
-    // Atributos mostrados no HUD — no modo offline, os de um Dark Knight nível 1.
-    private int _level = 1, _strength = 28, _agility = 20, _vitality = 25, _energy = 10;
-    private long _xp, _xpToNext = 1_500;
+    // Ficha mostrada no HUD — online vem do servidor; offline, um Dark Knight nível 1 simulado.
+    private readonly PlayerStats _stats = new();
+    private long _offlineZen;
 
     public override void _Ready()
     {
@@ -94,8 +94,7 @@ public partial class Game : Node3D
 
         // Capacete: peça separada presa ao osso da cabeça (BoneAttachment3D vindo do GLB).
         _helmet = _model.FindChild("Helmet", true, false) as Node3D;
-        _helmetButton.Disabled = _helmet is null;
-        UpdateHelmetButton();
+        _hud.SetHelmet(_helmet is not null, _helmet is { Visible: true });
         foreach (var (spawnId, name, level, color, home) in LorenciaMonsters)
             _monsters.Add(new Monster(this, spawnId, name, level, color, home));
 
@@ -106,17 +105,36 @@ public partial class Game : Node3D
         UpdateCamera(0);
         Play("Idle");
 
-        _nameLabel.Text = Online ? $"{GameSession.ActiveCharacterName} — {GameSession.MapName}" : "Modo offline (sem servidor) — Lorencia";
-        SetStatus("Clique no chão pra andar. Clique num monstro pra atacar. Roda do mouse: zoom.");
+        _stats.Name = Online ? GameSession.ActiveCharacterName : "Offline";
+        _hud.SetHeader(Online ? $"{GameSession.ActiveCharacterName} — {GameSession.MapName}" : "Modo offline (sem servidor) — Lorencia");
+        _hud.Log($"Bem-vindo a {(Online ? GameSession.MapName : "Lorencia")}!", UiStyle.Gold);
+        _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
+        _hud.Log("Teclas: C personagem · V/I inventário · H capacete · Esc fecha janelas.", UiStyle.TextDim);
+        if (!Online) _inventoryWindow.SetZen(0);
         _ = RefreshStatsAsync();
+    }
+
+    public override void _Process(double delta)
+    {
+        _hud.Tick(delta);
+        if (_attackTarget is { Alive: true } target) _hud.SetTarget(target.Name, target.Level, target.Hp, target.MaxHp);
+        else _hud.ClearTarget();
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.H })
+        if (@event is InputEventKey { Pressed: true, Echo: false } key)
         {
-            ToggleHelmet();
-            return;
+            switch (key.Keycode)
+            {
+                case Key.H: ToggleHelmet(); return;
+                case Key.C: _characterWindow.Toggle(); return;
+                case Key.V or Key.I: _inventoryWindow.Toggle(); return;
+                case Key.Escape:
+                    if (_characterWindow.Visible) _characterWindow.Toggle();
+                    if (_inventoryWindow.Visible) _inventoryWindow.Toggle();
+                    return;
+            }
         }
 
         if (@event is InputEventMouseButton { Pressed: true } mouse)
@@ -242,18 +260,21 @@ public partial class Game : Node3D
             var r = await GameSession.Connection!.SendAttackMonsterAsync(target.SpawnId);
             if (!r.Success)
             {
-                SetStatus(r.Message);
+                _hud.Log(r.Message, UiStyle.TextDim);
                 return;
             }
 
             target.ShowDamage(r.DamageDealt, r.WasCritical, r.WasExcellent);
             target.SetHp(r.MonsterRemainingHp, r.MonsterMaxHp);
+            _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit); // o servidor faz o mesmo (CombatService)
+            _hud.UpdateStats(_stats);
             if (r.MonsterKilled)
             {
                 target.Kill();
                 _attackTarget = null;
-                SetStatus($"{target.Name} derrotado! +{r.XpGained} XP, +{r.ZenGained} Zen" + (r.LeveledUp ? $" — subiu para o nível {r.NewLevel}!" : "")
-                    + (r.DroppedItemName is null ? "" : $" Drop: {r.DroppedItemName}"));
+                _hud.Log($"{target.Name} derrotado! +{r.XpGained} XP, +{r.ZenGained} Zen");
+                if (r.DroppedItemName is not null) _hud.Log($"Item caiu: {r.DroppedItemName}", UiStyle.Gold);
+                if (r.LeveledUp) _hud.Log($"Subiu para o nível {r.NewLevel}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
                 await RefreshStatsAsync();
             }
         }
@@ -265,45 +286,74 @@ public partial class Game : Node3D
 
     private void AttackOffline(Monster target)
     {
-        var attack = _strength * 2 + 15;
-        var damage = Math.Max(1, attack - target.Level * 2 + _random.Next(-5, 6));
-        var crit = _random.NextDouble() < Math.Min(0.30, _agility / 500.0);
+        var damage = Math.Max(1, _stats.PhysicalAttack - target.Level * 2 + _random.Next(-5, 6));
+        var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
         target.ShowDamage(damage, crit, false);
         target.SetHp(Math.Max(0, target.Hp - damage), target.MaxHp);
-        if (target.Hp > 0) return;
-
-        target.Kill();
-        _attackTarget = null;
-        var xpGain = (long)((500L * target.Level * target.Level + 1000L * target.Level) * 0.025);
-        _xp += xpGain;
-        var leveled = false;
-        while (_xp >= _xpToNext && _level < 400)
+        _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
+        if (target.Hp <= 0)
         {
-            _xp -= _xpToNext;
-            _level++;
-            _xpToNext = 500L * _level * _level + 1000L * _level;
-            leveled = true;
+            target.Kill();
+            _attackTarget = null;
+            var xpGain = (long)(PlayerStats.ExpNeeded(target.Level) * 0.025);
+            var zenGain = (long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)); // CombatFormulas.ZenDrop
+            _offlineZen += zenGain;
+            _inventoryWindow.SetZen(_offlineZen);
+            var levels = _stats.GainExperienceOffline(xpGain);
+            _hud.Log($"{target.Name} derrotado! +{xpGain} XP, +{zenGain} Zen (offline)");
+            if (levels > 0) _hud.Log($"Subiu para o nível {_stats.Level}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
         }
-        SetStatus($"{target.Name} derrotado! +{xpGain} XP" + (leveled ? $" — subiu para o nível {_level}!" : "") + " (offline)");
-        UpdateBars();
+        RefreshStatsUi();
     }
 
     private async System.Threading.Tasks.Task RefreshStatsAsync()
     {
+        if (Online)
+        {
+            var (success, message, stats) = await GameSession.Connection!.SendGetCharacterStatsAsync();
+            if (success && stats is { } s) _stats.Apply(s);
+            else _hud.Log($"Não foi possível ler a ficha do personagem: {message}", UiStyle.TextDim);
+        }
+        RefreshStatsUi();
+    }
+
+    private async void OnAddPointRequested(byte attribute, int amount)
+    {
+        if (_allocateInFlight) return;
+        amount = Math.Min(amount, _stats.FreePoints);
+        if (amount <= 0) return;
+
         if (!Online)
         {
-            UpdateBars();
+            var (ok, msg) = _stats.AllocateOffline(attribute, amount);
+            if (!ok) _hud.Log(msg, UiStyle.TextDim);
+            RefreshStatsUi();
             return;
         }
 
-        var (success, _, stats) = await GameSession.Connection!.SendGetCharacterStatsAsync();
-        if (success && stats is { } s)
+        _allocateInFlight = true;
+        try
         {
-            (_level, _strength, _agility, _vitality, _energy) = (s.Level, s.Strength, s.Agility, s.Vitality, s.Energy);
-            (_xp, _xpToNext) = (s.Experience, Math.Max(1, s.ExperienceToNextLevel));
+            var (success, message, stats) = await GameSession.Connection!.SendAllocatePointsAsync(attribute, amount);
+            if (stats is { } s) _stats.Apply(s);
+            if (!success) _hud.Log(message, UiStyle.TextDim);
+            RefreshStatsUi();
         }
-        UpdateBars();
+        catch (Exception e)
+        {
+            _hud.Log($"Erro ao distribuir pontos: {e.Message}", UiStyle.TextDim);
+        }
+        finally
+        {
+            _allocateInFlight = false;
+        }
+    }
+
+    private void RefreshStatsUi()
+    {
+        _hud.UpdateStats(_stats);
+        _characterWindow.Refresh(_stats);
     }
 
     private void SyncMovement(double delta)
@@ -332,7 +382,7 @@ public partial class Game : Node3D
             }
             else
             {
-                SetStatus($"Servidor recusou o movimento: {message}");
+                _hud.Log($"Servidor recusou o movimento: {message}", UiStyle.TextDim);
                 _player.GlobalPosition = LogicalToWorld(GameSession.PositionX, GameSession.PositionY);
                 _moveTarget = null;
             }
@@ -371,61 +421,28 @@ public partial class Game : Node3D
         if (_anim is not null && !_anim.IsPlaying()) _anim.Play("Idle", customBlend: 0.15);
     }
 
-    private void UpdateBars()
-    {
-        var maxHp = 100 + _vitality * 3 + _level * 2;
-        var maxMp = 50 + _energy * 3 + _level;
-        _hpBar.MaxValue = maxHp; _hpBar.Value = maxHp;
-        _mpBar.MaxValue = maxMp; _mpBar.Value = maxMp;
-        _xpBar.MaxValue = _xpToNext; _xpBar.Value = _xp;
-        _hpBar.GetChild<Label>(0).Text = $"HP {maxHp}/{maxHp}";
-        _mpBar.GetChild<Label>(0).Text = $"MP {maxMp}/{maxMp}";
-        _xpBar.GetChild<Label>(0).Text = $"Nível {_level} — XP {_xp}/{_xpToNext}";
-    }
-
-    private void SetStatus(string text) => _statusLabel.Text = text;
-
     private void ToggleHelmet()
     {
         if (_helmet is null) return;
         _helmet.Visible = !_helmet.Visible;
-        UpdateHelmetButton();
-        SetStatus(_helmet.Visible ? "Capacete colocado." : "Capacete retirado.");
+        _hud.SetHelmet(true, _helmet.Visible);
+        _hud.Log(_helmet.Visible ? "Capacete colocado." : "Capacete retirado.", UiStyle.TextDim);
     }
-
-    private void UpdateHelmetButton() =>
-        _helmetButton.Text = _helmet is { Visible: true } ? "Tirar capacete (H)" : "Colocar capacete (H)";
 
     private void BuildHud()
     {
-        var hud = new CanvasLayer();
-        AddChild(hud);
+        _hud = new Hud(this);
+        _hud.CharacterPressed += () => _characterWindow.Toggle();
+        _hud.InventoryPressed += () => _inventoryWindow.Toggle();
+        _hud.HelmetPressed += ToggleHelmet;
 
-        _nameLabel = new Label { Position = new Vector2(16, 12), MouseFilter = Control.MouseFilterEnum.Ignore };
-        _nameLabel.AddThemeFontSizeOverride("font_size", 20);
-        hud.AddChild(_nameLabel);
+        _characterWindow = new CharacterWindow(new Vector2(16, 46));
+        _characterWindow.AddPointRequested += OnAddPointRequested;
+        _hud.AddWindow(_characterWindow);
 
-        _statusLabel = new Label { Position = new Vector2(16, 42), MouseFilter = Control.MouseFilterEnum.Ignore };
-        hud.AddChild(_statusLabel);
-
-        _hpBar = Bar(hud, new Vector2(16, 612), new Color(0.75f, 0.12f, 0.12f));
-        _mpBar = Bar(hud, new Vector2(16, 640), new Color(0.15f, 0.30f, 0.85f));
-        _xpBar = Bar(hud, new Vector2(16, 668), new Color(0.85f, 0.70f, 0.15f), width: 560);
-
-        _helmetButton = new Button { Position = new Vector2(312, 612), Size = new Vector2(190, 50), FocusMode = Control.FocusModeEnum.None };
-        _helmetButton.Pressed += ToggleHelmet;
-        hud.AddChild(_helmetButton);
-    }
-
-    private static ProgressBar Bar(CanvasLayer hud, Vector2 position, Color color, float width = 280)
-    {
-        var bar = new ProgressBar { Position = position, Size = new Vector2(width, 22), ShowPercentage = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = color });
-        bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.55f) });
-        var label = new Label { Position = new Vector2(8, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
-        bar.AddChild(label);
-        hud.AddChild(bar);
-        return bar;
+        _inventoryWindow = new InventoryWindow(new Vector2(GetViewport().GetVisibleRect().Size.X - 300 - 8, 40));
+        _hud.AddWindow(_inventoryWindow);
+        RefreshStatsUi();
     }
 
     private static Vector2 Flat(Vector3 v) => new(v.X, v.Z);

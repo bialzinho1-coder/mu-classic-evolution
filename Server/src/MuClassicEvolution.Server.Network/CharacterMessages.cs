@@ -1,9 +1,13 @@
 namespace MuClassicEvolution.Server.Network;
 
-/// <summary>Nível, XP e atributos do personagem ativo (decisão #59).</summary>
+/// <summary>
+/// Nível, XP, atributos (decisão #59) e vitais pro HUD (decisão #62). HP atual = máximo por
+/// enquanto: fora dos eventos o servidor ainda não guarda dano no jogador (monstros não atacam).
+/// </summary>
 public readonly record struct CharacterStats(
     int Level, long Experience, long ExperienceToNextLevel,
-    int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints);
+    int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
+    int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0);
 
 public static class AllocatePointsRequestMessage
 {
@@ -45,6 +49,12 @@ public static class CharacterStatsResponseMessage
             writer.Write(s.Energy);
             writer.Write(s.Command);
             writer.Write(s.FreePoints);
+            writer.Write(s.CurrentHp);
+            writer.Write(s.MaxHp);
+            writer.Write(s.CurrentMp);
+            writer.Write(s.MaxMp);
+            writer.Write(s.CurrentAg);
+            writer.Write(s.MaxAg);
         }
 
         return stream.ToArray();
@@ -61,6 +71,7 @@ public static class CharacterStatsResponseMessage
 
         return (success, message, new CharacterStats(
             reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
+            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
     }
 }

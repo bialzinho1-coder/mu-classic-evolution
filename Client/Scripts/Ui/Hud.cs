@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Godot;
+
+namespace MUClassicEvolution.Client.Ui;
+
+/// <summary>
+/// HUD do jogo (decisão #62, Era 1): esfera de HP à esquerda, de MP à direita, barras de AG e SD,
+/// barra de atalhos 1–0, botões das janelas, barra de XP, barra do alvo no topo e caixa de
+/// mensagens. Tudo que é clicável aqui usa MouseFilter.Stop, então clicar no HUD não faz o
+/// personagem andar (o clique no chão vem por _UnhandledInput no Game).
+/// </summary>
+public sealed class Hud
+{
+    public const int HotbarSlots = 10;
+    private const int MaxMessages = 7;
+    private const double MessageSeconds = 10;
+
+    private readonly CanvasLayer _layer;
+    private readonly Control _windows;
+    private readonly Label _header;
+    private readonly OrbGauge _hpOrb;
+    private readonly OrbGauge _mpOrb;
+    private readonly ProgressBar _agBar;
+    private readonly ProgressBar _sdBar;
+    private readonly ProgressBar _xpBar;
+    private readonly Button _helmetButton;
+    private readonly VBoxContainer _log;
+    private readonly List<(Label Label, double Age)> _messages = new();
+    private readonly Panel _targetPanel;
+    private readonly Label _targetName;
+    private readonly ProgressBar _targetBar;
+
+    public event Action? CharacterPressed;
+    public event Action? InventoryPressed;
+    public event Action? HelmetPressed;
+
+    public CanvasLayer Layer => _layer;
+    public string HpText => _hpOrb.ValueText;
+    public string MpText => _mpOrb.ValueText;
+    public bool TargetVisible => _targetPanel.Visible;
+
+    public Hud(Node parent)
+    {
+        _layer = new CanvasLayer { Layer = 1, Name = "Hud" };
+        parent.AddChild(_layer);
+
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _layer.AddChild(root);
+
+        _header = UiStyle.Label("", 18, UiStyle.Gold, outline: true);
+        _header.Position = new Vector2(16, 10);
+        root.AddChild(_header);
+
+        // --- barra de baixo ---------------------------------------------------------------
+        const float width = 1000, height = 130, orb = 120;
+        var bottom = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "BottomBar" };
+        bottom.AnchorLeft = bottom.AnchorRight = 0.5f;
+        bottom.AnchorTop = bottom.AnchorBottom = 1f;
+        bottom.OffsetLeft = -width / 2; bottom.OffsetRight = width / 2;
+        bottom.OffsetTop = -height - 6; bottom.OffsetBottom = -6;
+        root.AddChild(bottom);
+
+        var frame = new Panel { Position = new Vector2(90, 42), Size = new Vector2(width - 180, 86), MouseFilter = Control.MouseFilterEnum.Stop };
+        frame.AddThemeStyleboxOverride("panel", UiStyle.Panel(radius: 6));
+        bottom.AddChild(frame);
+
+        _hpOrb = new OrbGauge("HP", UiStyle.Hp, orb);
+        _hpOrb.Root.Position = new Vector2(0, 6);
+        bottom.AddChild(_hpOrb.Root);
+        _mpOrb = new OrbGauge("MP", UiStyle.Mp, orb);
+        _mpOrb.Root.Position = new Vector2(width - orb, 6);
+        bottom.AddChild(_mpOrb.Root);
+
+        const float left = 42, inner = 736; // área entre as esferas, em coordenadas do frame
+        _agBar = UiStyle.Bar(UiStyle.Ag, 10);
+        _agBar.Position = new Vector2(left, 7); _agBar.Size = new Vector2(inner / 2 - 4, 13);
+        _agBar.TooltipText = "AG — gasto pelas habilidades";
+        frame.AddChild(_agBar);
+        _sdBar = UiStyle.Bar(UiStyle.Sd, 10);
+        _sdBar.Position = new Vector2(left + inner / 2 + 4, 7); _sdBar.Size = new Vector2(inner / 2 - 4, 13);
+        frame.AddChild(_sdBar);
+        UiStyle.SetBar(_sdBar, 0, 1, "SD — só em eventos PvP");
+
+        const float slot = 40, gap = 4;
+        for (var i = 0; i < HotbarSlots; i++)
+        {
+            var cell = new Panel { Position = new Vector2(left + i * (slot + gap), 25), Size = new Vector2(slot, slot), MouseFilter = Control.MouseFilterEnum.Stop };
+            cell.AddThemeStyleboxOverride("panel", UiStyle.Slot());
+            cell.TooltipText = $"Atalho {(i + 1) % 10} — vazio (habilidades e poções na Era 4)";
+            var key = UiStyle.Label(((i + 1) % 10).ToString(CultureInfo.InvariantCulture), 10, UiStyle.TextDim);
+            key.Position = new Vector2(3, 0);
+            cell.AddChild(key);
+            frame.AddChild(cell);
+        }
+
+        var buttonsLeft = left + HotbarSlots * (slot + gap) + 6;
+        var buttonWidth = (left + inner - buttonsLeft - 2 * 6) / 3;
+        var character = WindowButton(frame, "Personagem", "Janela do personagem (C)", new Vector2(buttonsLeft, 25), buttonWidth);
+        character.Pressed += () => CharacterPressed?.Invoke();
+        var inventory = WindowButton(frame, "Inventário", "Inventário (V ou I)", new Vector2(buttonsLeft + buttonWidth + 6, 25), buttonWidth);
+        inventory.Pressed += () => InventoryPressed?.Invoke();
+        _helmetButton = WindowButton(frame, "Capacete", "Tirar/colocar o capacete (H)", new Vector2(buttonsLeft + 2 * (buttonWidth + 6), 25), buttonWidth);
+        _helmetButton.Pressed += () => HelmetPressed?.Invoke();
+
+        _xpBar = UiStyle.Bar(UiStyle.Xp, 10);
+        _xpBar.Position = new Vector2(left, 69); _xpBar.Size = new Vector2(inner, 12);
+        frame.AddChild(_xpBar);
+
+        // --- mensagens (acima da barra, à esquerda) ---------------------------------------
+        _log = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End, Name = "MessageLog" };
+        _log.AnchorTop = _log.AnchorBottom = 1f;
+        _log.OffsetLeft = 16; _log.OffsetRight = 620;
+        _log.OffsetTop = -height - 6 - 170; _log.OffsetBottom = -height - 6 - 8;
+        _log.AddThemeConstantOverride("separation", 1);
+        root.AddChild(_log);
+
+        // --- alvo (topo, centro) ---------------------------------------------------------
+        _targetPanel = new Panel { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Target" };
+        _targetPanel.AnchorLeft = _targetPanel.AnchorRight = 0.5f;
+        _targetPanel.OffsetLeft = -170; _targetPanel.OffsetRight = 170;
+        _targetPanel.OffsetTop = 10; _targetPanel.OffsetBottom = 58;
+        _targetPanel.AddThemeStyleboxOverride("panel", UiStyle.Panel());
+        root.AddChild(_targetPanel);
+        _targetName = UiStyle.Label("", 15, UiStyle.Text, outline: true);
+        _targetName.Position = new Vector2(0, 3); _targetName.Size = new Vector2(340, 20);
+        _targetName.HorizontalAlignment = HorizontalAlignment.Center;
+        _targetPanel.AddChild(_targetName);
+        _targetBar = UiStyle.Bar(UiStyle.Hp, 11);
+        _targetBar.Position = new Vector2(12, 26); _targetBar.Size = new Vector2(316, 14);
+        _targetPanel.AddChild(_targetBar);
+
+        // Janelas ficam por cima do resto do HUD.
+        _windows = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Windows" };
+        _windows.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(_windows);
+    }
+
+    public void AddWindow(GameWindow window) => _windows.AddChild(window.Root);
+
+    public void SetHeader(string text) => _header.Text = text;
+
+    public void UpdateStats(PlayerStats s)
+    {
+        _hpOrb.SetValue(s.CurrentHp, s.MaxHp);
+        _mpOrb.SetValue(s.CurrentMp, s.MaxMp);
+        UiStyle.SetBar(_agBar, s.CurrentAg, s.MaxAg, $"AG {s.CurrentAg}/{s.MaxAg}");
+        if (s.MaxSd > 0) UiStyle.SetBar(_sdBar, s.CurrentSd, s.MaxSd, $"SD {s.CurrentSd}/{s.MaxSd}");
+
+        var percent = s.ExperienceToNext > 0 ? 100.0 * s.Experience / s.ExperienceToNext : 100;
+        var pt = CultureInfo.GetCultureInfo("pt-BR");
+        UiStyle.SetBar(_xpBar, s.ExperienceToNext > 0 ? s.Experience : 1, Math.Max(1, s.ExperienceToNext),
+            s.ExperienceToNext > 0
+                ? $"Nível {s.Level}   XP {s.Experience.ToString("N0", pt)} / {s.ExperienceToNext.ToString("N0", pt)}   ({percent.ToString("0.0", pt)}%)"
+                : $"Nível {s.Level} (máximo)");
+    }
+
+    public void SetHelmet(bool available, bool wearing)
+    {
+        _helmetButton.Disabled = !available;
+        _helmetButton.Text = wearing ? "Tirar elmo" : "Pôr elmo";
+    }
+
+    /// <summary>Mensagem do sistema na caixa de mensagens (some sozinha depois de alguns segundos).</summary>
+    public void Log(string text, Color? color = null)
+    {
+        var label = UiStyle.Label(text, 14, color ?? UiStyle.Text, outline: true);
+        _log.AddChild(label);
+        _messages.Add((label, 0));
+        while (_messages.Count > MaxMessages)
+        {
+            _messages[0].Label.QueueFree();
+            _messages.RemoveAt(0);
+        }
+    }
+
+    public string LastMessage => _messages.Count == 0 ? "" : _messages[^1].Label.Text;
+
+    public void SetTarget(string name, int level, int hp, int maxHp)
+    {
+        _targetPanel.Visible = true;
+        _targetName.Text = $"{name}  (nível {level})";
+        UiStyle.SetBar(_targetBar, hp, maxHp, $"{hp}/{maxHp}");
+    }
+
+    public void ClearTarget() => _targetPanel.Visible = false;
+
+    public void Tick(double delta)
+    {
+        _hpOrb.Tick(delta);
+        _mpOrb.Tick(delta);
+        for (var i = _messages.Count - 1; i >= 0; i--)
+        {
+            var (label, age) = _messages[i];
+            age += delta;
+            _messages[i] = (label, age);
+            if (age > MessageSeconds - 1)
+                label.Modulate = new Color(1, 1, 1, (float)Math.Max(0, MessageSeconds - age));
+            if (age < MessageSeconds) continue;
+            label.QueueFree();
+            _messages.RemoveAt(i);
+        }
+    }
+
+    private static Button WindowButton(Control parent, string text, string tooltip, Vector2 position, float width)
+    {
+        var button = UiStyle.Button(text, 13);
+        button.Position = position;
+        button.Size = new Vector2(width, 40);
+        button.TooltipText = tooltip;
+        parent.AddChild(button);
+        return button;
+    }
+}

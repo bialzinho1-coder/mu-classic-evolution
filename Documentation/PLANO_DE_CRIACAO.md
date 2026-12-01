@@ -1,0 +1,30 @@
+# Plano de Criação — Eras até o Jogo Jogável
+
+> Aprovado pelo usuário em 2026-11-30 (decisão #62). Sequência de construção do jogo de verdade, uma camada por vez. Ao fim de cada era o jogo continua jogável, com uma camada a mais. O Dark Knight atual (decisões #60/#61) é o personagem de referência: tudo é feito primeiro pra ele e depois adaptado pras outras classes (Era 7).
+
+## Como cada etapa funciona
+
+1. **Desenho curto** do que vai ser feito, com números e regras.
+2. **Servidor primeiro**, com testes automatizados — ele é a autoridade das regras.
+3. **Cliente** (Godot): interface e visual.
+4. **Teste de verdade**, offline e online contra o servidor real, com prints.
+5. **Registro** em `DECISIONS.md` / `ROADMAP.md` e **commit** depois da aprovação.
+
+## As eras
+
+| Era | Tema | Conteúdo |
+|---|---|---|
+| 1 ✅ | **HUD de jogo** — concluída (decisão #62) | Barra inferior estilo MU: esfera de HP (esquerda), esfera de MP (direita), barras de AG e SD, barra de XP, barra de atalhos (1-0), botões de janela; barra do monstro-alvo no topo; mensagens do sistema; gerenciador de janelas (abrir/fechar por tecla, arrastar); janela de Personagem (C). |
+| 2 | **Inventário estilo MU** | Grade 8×8 com tamanho por item (espada 1×3, armadura 2×3, anel 1×1…) validada no servidor; janela com ícones, arrastar e soltar, dicas (dano, requisitos, +nível, Excellent em verde), Zen; os 12 espaços de equipamento em volta do boneco; equipar muda o modelo 3D; itens caem no chão e se pega com clique; ícones gerados renderizando os modelos no Blender. |
+| 3 | **Personagem vivo** | Atributos (C) completos, regeneração de HP/MP/SD no servidor, morte e renascimento na cidade. |
+| 4 | **Combate de verdade** | Monstros com modelo 3D, posição no servidor, que andam e atacam; habilidades na barra de atalhos (as 96 já existem no servidor); efeitos visuais; animações de dano e morte em uso. |
+| 5 | **Economia** | NPCs de loja e baú, comprar/vender, joias de Bless/Soul (+0 a +15 com chance de falha). |
+| 6 | **Mundo e multiplayer** | Ver outros jogadores, chat, party, minimapa, Noria e Devias, teleporte entre mapas. |
+| 7 | **Outras classes** | Repetir o pipeline do herói (Dark Wizard e Fairy Elf primeiro), sets de armadura por classe e tier. |
+| 8 | **Eventos, guildas e acabamento** | Interface dos eventos e guildas (já existem no servidor), som, polimento. |
+
+## Padrões combinados
+
+- Grade de inventário **8×8**, tamanhos de item no estilo do MU clássico.
+- Atalhos: **V**/**I** inventário, **C** personagem, **1-0** habilidades, **H** capacete.
+- Visual do HUD **autoral**, inspirado no MU (esferas, moldura em pedra e ouro) — sem copiar arte original.
