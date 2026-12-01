@@ -149,7 +149,7 @@ public partial class Game : Node3D
         _hud.Log($"Bem-vindo a {(Online ? GameSession.MapName : "Lorencia")}!", UiStyle.Gold);
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
         _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
-        _hud.Log("Hanzo (ferreiro) e Lumen (poções) ficam perto da fonte — clique neles pra comprar e vender.", UiStyle.TextDim);
+        _hud.Log("Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.", UiStyle.TextDim);
         SetupSkillBar();
         _ = RefreshStatsAsync();
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
@@ -332,6 +332,7 @@ public partial class Game : Node3D
         _moveTarget = null;
         _npcTarget = null;
         _shopWindow.Close();
+        _vaultWindow.Close();
         _inventoryWindow.CancelHold();
         Play("Death", restart: true);
         _hud.ShowBanner("Você morreu");
@@ -374,12 +375,14 @@ public partial class Game : Node3D
                 case Key.Q: UsePotion(0); return;
                 case Key.W: UsePotion(1); return;
                 case Key.Escape:
-                    if (_inventoryWindow.Held is not null)
+                    if (_inventoryWindow.Held is not null || _vaultWindow.Held is not null)
                     {
                         _inventoryWindow.CancelHold();
+                        _vaultWindow.CancelHold();
                         return;
                     }
                     _shopWindow.Close();
+                    _vaultWindow.Close();
                     if (_characterWindow.Visible) _characterWindow.Toggle();
                     if (_inventoryWindow.Visible) _inventoryWindow.Toggle();
                     return;
@@ -391,8 +394,15 @@ public partial class Game : Node3D
             if (mouse.ButtonIndex == MouseButton.WheelUp) _zoom = Mathf.Clamp(_zoom - 0.1f, 0.5f, 1.6f);
             else if (mouse.ButtonIndex == MouseButton.WheelDown) _zoom = Mathf.Clamp(_zoom + 0.1f, 0.5f, 1.6f);
             else if (mouse.ButtonIndex == MouseButton.Right && _inventoryWindow.Held is not null) _inventoryWindow.CancelHold();
+            else if (mouse.ButtonIndex == MouseButton.Right && _vaultWindow.Held is not null) _vaultWindow.CancelHold();
             else if (mouse.ButtonIndex == MouseButton.Left)
             {
+                // Item do baú não vai pro chão: clicar no mundo só solta ele de volta.
+                if (_vaultWindow.Held is not null)
+                {
+                    _vaultWindow.CancelHold();
+                    return;
+                }
                 // Item preso ao mouse + clique no mundo = largar no chão (como no MU).
                 if (_inventoryWindow.Held is { } held)
                 {

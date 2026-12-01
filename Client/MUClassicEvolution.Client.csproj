@@ -28,5 +28,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\EquipmentSlot.cs" Link="Scripts\Shared\EquipmentSlot.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ShopCatalog.cs" Link="Scripts\Shared\ShopCatalog.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MapCatalog.cs" Link="Scripts\Shared\MapCatalog.cs" />
+    <!-- Baú da conta (decisão #69): mesma grade, taxa e teto de Zen do servidor. -->
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\VaultRules.cs" Link="Scripts\Shared\VaultRules.cs" />
   </ItemGroup>
 </Project>

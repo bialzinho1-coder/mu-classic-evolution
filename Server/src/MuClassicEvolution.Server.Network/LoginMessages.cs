@@ -108,6 +108,18 @@ public enum GameOpcode : ushort
     /// <summary>Decisão #68 — usar consumível (poção, pergaminho).</summary>
     UseItemRequest = 1140,
     UseItemResponse = 1141,
+
+    /// <summary>Decisão #69 — baú da conta. Todas as respostas: inventário + baú inteiros.</summary>
+    OpenVaultRequest = 1142,
+    OpenVaultResponse = 1143,
+    VaultDepositRequest = 1144,
+    VaultDepositResponse = 1145,
+    VaultWithdrawRequest = 1146,
+    VaultWithdrawResponse = 1147,
+    VaultMoveRequest = 1148,
+    VaultMoveResponse = 1149,
+    VaultZenRequest = 1150,
+    VaultZenResponse = 1151,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

@@ -524,6 +524,11 @@ public sealed class ServerConnection : IDisposable
         ushort opcode, byte[] payload, CancellationToken cancellationToken)
     {
         var (_, plaintext) = await SendRequestAsync(opcode, payload, cancellationToken);
+        return ParseInventory(plaintext);
+    }
+
+    private static (bool Success, string Message, InventoryData Inventory) ParseInventory(byte[] plaintext)
+    {
         using var responseStream = new MemoryStream(plaintext);
         using var reader = new BinaryReader(responseStream);
         var success = reader.ReadBoolean();
@@ -541,6 +546,28 @@ public sealed class ServerConnection : IDisposable
         }
 
         return (success, message, new InventoryData(zen, items));
+    }
+
+    /// <summary>
+    /// Decisão #69 — baú da conta: 1142 abrir, 1144 guardar (mochila → baú), 1146 retirar (baú → mochila),
+    /// 1148 mover dentro do baú, 1150 Zen (positivo guarda, negativo retira). x = -1 = primeiro lugar livre.
+    /// Resposta: inventário e baú inteiros.
+    /// </summary>
+    public async Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> SendVaultAsync(
+        ushort opcode, int npcId, Guid itemId = default, int x = 0, int y = 0, long zenAmount = 0, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(npcId); writer.Write(itemId.ToByteArray()); writer.Write(x); writer.Write(y); writer.Write(zenAmount);
+        }
+        var (_, plaintext) = await SendRequestAsync(opcode, stream.ToArray(), cancellationToken);
+        using var reader = new BinaryReader(new MemoryStream(plaintext));
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var inventory = ParseInventory(reader.ReadBytes(reader.ReadInt32())).Inventory;
+        var vault = ParseInventory(reader.ReadBytes(reader.ReadInt32())).Inventory;
+        return (success, message, inventory, new VaultData(vault.Zen, vault.Items));
     }
 
     /// <summary>Decisão #68 — GetShopRequest (1134): estoque de um NPC (dados de dica + preço).</summary>
@@ -791,6 +818,9 @@ public readonly record struct InventoryItemData(
 }
 
 public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Baú da conta (decisão #69): Zen guardado + itens (GridX/GridY na grade 8×15 do baú).</summary>
+public readonly record struct VaultData(long Zen, List<InventoryItemData> Items);
 
 /// <summary>Espelha MonsterView do servidor (decisão #65). X/Y em unidades lógicas.</summary>
 public readonly record struct MonsterViewData(int SpawnId, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Alive, bool Moving, bool TargetingYou);

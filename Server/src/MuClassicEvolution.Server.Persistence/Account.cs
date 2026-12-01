@@ -17,4 +17,7 @@ public sealed class Account
     public DateTimeOffset? LastLoginAt { get; set; }
 
     public List<Character> Characters { get; set; } = [];
+
+    /// <summary>Zen guardado no baú (decisão #69) — da conta, não do personagem.</summary>
+    public long VaultZen { get; set; }
 }

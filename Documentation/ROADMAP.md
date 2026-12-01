@@ -118,7 +118,8 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Pendências da Era 4: monstros conhecerem as paredes (malha de navegação no servidor); animações de ataque/morte de verdade pra Spider.
 - [x] **Era 5a — Lojas e consumíveis** (decisão #68): Hanzo (ferreiro) e Lumen (poções e pergaminho) com modelo 3D seguindo os NPCs originais, comprar/vender validado no servidor (vender soltando o item na loja), pilhas de até 20, poções em Q/W e botão direito, Pergaminho de Retorno. Testado offline e online.
 - [ ] Pendências da Era 5a: Hanzo consertar itens; cura de poção vista online (só em teste de unidade até agora).
-- [ ] **Era 5b — Baú da conta**: NPC do baú, guardar/retirar itens e Zen, compartilhado entre os personagens da conta.
+- [x] **Era 5b — Baú da conta** (decisão #69): Guardião do Baú (guarda de armadura) ao lado da Lumen, grade 8×15 e Zen compartilhados pela conta, guardar de graça e retirar com taxa pelo nível, arrastar entre mochila e baú. Testado offline e online com dois personagens da mesma conta.
+- [ ] Pendências da Era 5b: senha do baú; juntar pilhas ao guardar; expansão do baú.
 - [ ] **Era 5c — Joias de Bless/Soul**: drop dos monstros; Bless +1..+6 sempre; Soul +7..+9 50% (falha volta a +0); +10..+15 de 45% a 20% (falha volta a +0), como no original.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.

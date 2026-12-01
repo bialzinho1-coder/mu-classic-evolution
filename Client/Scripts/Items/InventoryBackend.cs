@@ -25,6 +25,19 @@ public interface IInventoryBackend
     Task<(bool Success, string Message, InventoryData Inventory)> BuyAsync(int npcId, int templateId, int quantity);
     Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId);
     Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId);
+
+    // Decisão #69 — baú da conta. x = -1: primeiro lugar livre.
+    Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0);
+}
+
+/// <summary>Ações do baú — os números são os opcodes do pedido no servidor.</summary>
+public enum VaultAction : ushort
+{
+    Open = 1142,
+    Deposit = 1144,
+    Withdraw = 1146,
+    Move = 1148,
+    Zen = 1150,
 }
 
 public sealed class OnlineInventoryBackend(ServerConnection connection) : IInventoryBackend
@@ -39,6 +52,8 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
     public Task<(bool Success, string Message, InventoryData Inventory)> BuyAsync(int npcId, int templateId, int quantity) => connection.SendBuyAsync(npcId, templateId, quantity);
     public Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId) => connection.SendSellAsync(npcId, itemId);
     public Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId) => connection.SendUseItemAsync(itemId);
+    public Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0) =>
+        connection.SendVaultAsync((ushort)action, npcId, itemId, x, y, zenAmount);
 }
 
 /// <summary>
@@ -52,6 +67,8 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     private const int GroundPickUpRange = 25;
     private readonly List<InventoryItemData> _items = new();
     private readonly List<GroundItemData> _ground = new();
+    private readonly List<InventoryItemData> _vault = new();
+    private long _vaultZen;
     private readonly Random _random = new();
     public long Zen { get; set; }
 
@@ -159,14 +176,14 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
 
     public Task<(bool Success, string Message, List<(InventoryItemData Item, long Price)> Items)> GetShopAsync(int npcId)
     {
-        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc)) return Task.FromResult((false, "Esse NPC não tem loja.", new List<(InventoryItemData, long)>()));
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop) return Task.FromResult((false, "Esse NPC não tem loja.", new List<(InventoryItemData, long)>()));
         var list = npc.Stock.Where(ItemCatalog.Templates.ContainsKey).Select(id => (Make(id, 0, -1, -1) with { ItemId = Guid.Empty }, ShopCatalog.PriceOf(id))).ToList();
         return Task.FromResult((true, $"{npc.Name}, {npc.Title}", list));
     }
 
     public Task<(bool Success, string Message, InventoryData Inventory)> BuyAsync(int npcId, int templateId, int quantity)
     {
-        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || !npc.Stock.Contains(templateId)) return Done(false, "Esse item não está à venda aqui.");
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop || !npc.Stock.Contains(templateId)) return Done(false, "Esse item não está à venda aqui.");
         var (px, py) = playerLogicalPosition();
         if (!ShopCatalog.IsNear(npc, 1, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
         quantity = ConsumableCatalog.IsStackable(templateId) ? Math.Clamp(quantity, 1, ConsumableCatalog.MaxStack) : 1;
@@ -179,7 +196,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
 
     public Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId)
     {
-        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc)) return Done(false, "Esse NPC não compra itens.");
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop) return Done(false, "Esse NPC não compra itens.");
         var (px, py) = playerLogicalPosition();
         if (!ShopCatalog.IsNear(npc, 1, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
         var index = _items.FindIndex(i => i.ItemId == itemId);
@@ -201,6 +218,74 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         if (item.Quantity > 1) _items[index] = item with { Quantity = item.Quantity - 1 };
         else _items.RemoveAt(index);
         return Done(true, item.Name);
+    }
+
+    // --- baú (mesmas regras do VaultService; offline o baú dura só enquanto o jogo estiver aberto) ---
+
+    public Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0)
+    {
+        (bool, string, InventoryData, VaultData) Result(bool ok, string message) =>
+            (ok, message, new InventoryData(Zen, _items.ToList()), new VaultData(_vaultZen, _vault.ToList()));
+
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Vault) return Task.FromResult(Result(false, "Esse NPC não guarda itens."));
+        var (px, py) = playerLogicalPosition();
+        if (!ShopCatalog.IsNear(npc, 1, px, py)) return Task.FromResult(Result(false, $"Chegue mais perto do {npc.Name}."));
+
+        switch (action)
+        {
+            case VaultAction.Open:
+                return Task.FromResult(Result(true, $"{npc.Name}: baú da conta aberto."));
+            case VaultAction.Deposit:
+            {
+                var index = _items.FindIndex(i => i.ItemId == itemId);
+                if (index < 0) return Task.FromResult(Result(false, "Item não encontrado na sua mochila."));
+                var item = _items[index];
+                if (item.IsEquipped) return Task.FromResult(Result(false, "Desequipe o item antes de guardar."));
+                if (VaultSpot(item.Width, item.Height, x, y, null) is not { } spot) return Task.FromResult(Result(false, "Não cabe nesse lugar do baú."));
+                _items.RemoveAt(index);
+                _vault.Add(item with { EquippedSlot = 0, GridX = spot.X, GridY = spot.Y });
+                return Task.FromResult(Result(true, $"{item.Name}{(item.Quantity > 1 ? $" ×{item.Quantity}" : "")} guardado no baú."));
+            }
+            case VaultAction.Withdraw:
+            {
+                var index = _vault.FindIndex(i => i.ItemId == itemId);
+                if (index < 0) return Task.FromResult(Result(false, "Esse item não está no baú."));
+                var item = _vault[index];
+                (int X, int Y)? spot = x < 0 ? InventoryGrid.FindFreeSpot(Bag(), item.Width, item.Height)
+                    : InventoryGrid.Fits(Bag(), item.Width, item.Height, x, y) ? (x, y) : null;
+                if (spot is not { } s) return Task.FromResult(Result(false, x < 0 ? "Sem espaço na mochila." : "Não cabe nesse lugar da mochila."));
+                var fee = VaultRules.WithdrawFee(stats.Level);
+                if (Zen < fee) return Task.FromResult(Result(false, $"Retirar custa {fee:N0} Zen e você não tem."));
+                Zen -= fee;
+                _vault.RemoveAt(index);
+                _items.Add(item with { GridX = s.X, GridY = s.Y });
+                return Task.FromResult(Result(true, $"{item.Name}{(item.Quantity > 1 ? $" ×{item.Quantity}" : "")} retirado do baú (taxa {fee:N0} Zen)."));
+            }
+            case VaultAction.Move:
+            {
+                var index = _vault.FindIndex(i => i.ItemId == itemId);
+                if (index < 0) return Task.FromResult(Result(false, "Esse item não está no baú."));
+                var item = _vault[index];
+                if (VaultSpot(item.Width, item.Height, x, y, item.ItemId) is not { } spot) return Task.FromResult(Result(false, "Não cabe nesse lugar do baú."));
+                _vault[index] = item with { GridX = spot.X, GridY = spot.Y };
+                return Task.FromResult(Result(true, "Item movido no baú."));
+            }
+            default:
+            {
+                var (moved, error) = VaultRules.ZenTransfer(zenAmount, Zen, _vaultZen);
+                if (error is not null) return Task.FromResult(Result(false, error));
+                Zen -= moved;
+                _vaultZen += moved;
+                return Task.FromResult(Result(true, moved > 0 ? $"Guardou {moved:N0} Zen no baú." : $"Retirou {-moved:N0} Zen do baú."));
+            }
+        }
+    }
+
+    private (int X, int Y)? VaultSpot(int w, int h, int x, int y, Guid? ignore)
+    {
+        var grid = _vault.Select(v => new GridItem(v.ItemId, v.GridX, v.GridY, v.Width, v.Height)).ToList();
+        if (x < 0) return InventoryGrid.FindFreeSpot(grid, w, h, ignore, VaultRules.Columns, VaultRules.Rows);
+        return InventoryGrid.Fits(grid, w, h, x, y, ignore, VaultRules.Columns, VaultRules.Rows) ? (x, y) : null;
     }
 
     /// <summary>Completa pilhas iguais e abre novas (mesma regra de InventoryRules.PlanAdd do servidor).</summary>

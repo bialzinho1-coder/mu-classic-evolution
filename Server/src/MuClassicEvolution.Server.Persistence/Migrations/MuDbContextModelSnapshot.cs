@@ -42,6 +42,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<long>("VaultZen")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Username")
@@ -210,6 +213,43 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.ToTable("Items");
                 });
 
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.VaultItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GridX")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GridY")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsExcellent")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UpgradeLevel")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.ToTable("VaultItems");
+                });
+
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Character", b =>
                 {
                     b.HasOne("MuClassicEvolution.Server.Persistence.Account", "Account")
@@ -230,6 +270,17 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Character");
+                });
+
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.VaultItem", b =>
+                {
+                    b.HasOne("MuClassicEvolution.Server.Persistence.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Account", b =>

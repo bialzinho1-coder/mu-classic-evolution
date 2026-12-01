@@ -17,9 +17,13 @@ public static class InventoryGrid
     public const int Rows = 8;
 
     /// <summary>O retângulo cabe dentro da grade e não encosta em nenhum outro item (exceto <paramref name="ignoreId"/>, o próprio item sendo movido).</summary>
-    public static bool Fits(IEnumerable<GridItem> items, int width, int height, int x, int y, Guid? ignoreId = null)
+    public static bool Fits(IEnumerable<GridItem> items, int width, int height, int x, int y, Guid? ignoreId = null) =>
+        Fits(items, width, height, x, y, ignoreId, Columns, Rows);
+
+    /// <summary>Mesma regra numa grade de outro tamanho (o baú, 8×15 — decisão #69).</summary>
+    public static bool Fits(IEnumerable<GridItem> items, int width, int height, int x, int y, Guid? ignoreId, int columns, int rows)
     {
-        if (width < 1 || height < 1 || x < 0 || y < 0 || x + width > Columns || y + height > Rows)
+        if (width < 1 || height < 1 || x < 0 || y < 0 || x + width > columns || y + height > rows)
             return false;
 
         foreach (var other in items)
@@ -33,12 +37,15 @@ public static class InventoryGrid
     }
 
     /// <summary>Primeiro espaço livre, varrendo linha por linha a partir do canto superior esquerdo.</summary>
-    public static (int X, int Y)? FindFreeSpot(IReadOnlyCollection<GridItem> items, int width, int height, Guid? ignoreId = null)
+    public static (int X, int Y)? FindFreeSpot(IReadOnlyCollection<GridItem> items, int width, int height, Guid? ignoreId = null) =>
+        FindFreeSpot(items, width, height, ignoreId, Columns, Rows);
+
+    public static (int X, int Y)? FindFreeSpot(IReadOnlyCollection<GridItem> items, int width, int height, Guid? ignoreId, int columns, int rows)
     {
-        for (var y = 0; y + height <= Rows; y++)
-        for (var x = 0; x + width <= Columns; x++)
+        for (var y = 0; y + height <= rows; y++)
+        for (var x = 0; x + width <= columns; x++)
         {
-            if (Fits(items, width, height, x, y, ignoreId))
+            if (Fits(items, width, height, x, y, ignoreId, columns, rows))
                 return (x, y);
         }
 

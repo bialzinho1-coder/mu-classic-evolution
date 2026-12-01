@@ -14,6 +14,8 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
 
     public DbSet<Item> Items => Set<Item>();
 
+    public DbSet<VaultItem> VaultItems => Set<VaultItem>();
+
     public DbSet<Guild> Guilds => Set<Guild>();
 
     public DbSet<Castle> Castles => Set<Castle>();
@@ -41,6 +43,15 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
                 .WithMany()
                 .HasForeignKey(item => item.CharacterId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<VaultItem>(entity =>
+        {
+            entity.HasOne(item => item.Account)
+                .WithMany()
+                .HasForeignKey(item => item.AccountId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(item => item.AccountId);
         });
 
         modelBuilder.Entity<Guild>(entity =>

@@ -282,3 +282,79 @@ public static class ItemActionResponseMessage
         return (reader.ReadBoolean(), reader.ReadString());
     }
 }
+
+/// <summary>Baú da conta (decisão #69): Zen guardado + itens na grade 8×15 (GridX/GridY de cada item são do baú).</summary>
+public readonly record struct VaultSnapshot(long Zen, IReadOnlyList<InventoryItemInfo> Items)
+{
+    public static readonly VaultSnapshot Empty = new(0, Array.Empty<InventoryItemInfo>());
+}
+
+/// <summary>Pedido de baú (1142 abrir, 1144 guardar, 1146 retirar, 1148 mover dentro do baú, 1150 Zen).</summary>
+public static class VaultRequestMessage
+{
+    public static byte[] Write(int npcId, Guid itemId = default, int x = 0, int y = 0, long zenAmount = 0)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(itemId.ToByteArray());
+        writer.Write(x);
+        writer.Write(y);
+        writer.Write(zenAmount);
+        return stream.ToArray();
+    }
+
+    public static (int NpcId, Guid ItemId, int X, int Y, long ZenAmount) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadInt32(), new Guid(reader.ReadBytes(16)), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt64());
+    }
+}
+
+/// <summary>Resposta de toda ação de baú: inventário do personagem e baú, os dois inteiros e atualizados.</summary>
+public static class VaultResponseMessage
+{
+    public static byte[] Write(bool success, string message, InventorySnapshot inventory, VaultSnapshot vault)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(success);
+        writer.Write(message);
+        var inv = GetInventoryResponseMessage.Write(true, "", inventory);
+        writer.Write(inv.Length);
+        writer.Write(inv);
+        var box = GetInventoryResponseMessage.Write(true, "", new InventorySnapshot(vault.Zen, vault.Items));
+        writer.Write(box.Length);
+        writer.Write(box);
+        return stream.ToArray();
+    }
+
+    public static (bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var inventory = GetInventoryResponseMessage.Read(reader.ReadBytes(reader.ReadInt32())).Inventory;
+        var box = GetInventoryResponseMessage.Read(reader.ReadBytes(reader.ReadInt32())).Inventory;
+        return (success, message, inventory, new VaultSnapshot(box.Zen, box.Items));
+    }
+}
+
+public interface IVaultService
+{
+    Task<(bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault)> OpenAsync(Guid characterId, int npcId, CancellationToken cancellationToken);
+
+    /// <summary>Mochila → célula do baú.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault)> DepositAsync(Guid characterId, int npcId, Guid itemId, int x, int y, CancellationToken cancellationToken);
+
+    /// <summary>Baú → célula da mochila (cobra a taxa de retirada).</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault)> WithdrawAsync(Guid characterId, int npcId, Guid itemId, int x, int y, CancellationToken cancellationToken);
+
+    /// <summary>Reorganizar dentro do baú.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault)> MoveAsync(Guid characterId, int npcId, Guid itemId, int x, int y, CancellationToken cancellationToken);
+
+    /// <summary>Zen: positivo guarda, negativo retira.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault)> TransferZenAsync(Guid characterId, int npcId, long amount, CancellationToken cancellationToken);
+}

@@ -28,7 +28,8 @@ public sealed class GameTcpListener(
     ISiegeService siegeService,
     ISkillService skillService,
     IMonsterService monsterService,
-    IShopService shopService) : BackgroundService
+    IShopService shopService,
+    IVaultService vaultService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -229,6 +230,23 @@ public sealed class GameTcpListener(
                 var (npcId, itemId) = ShopRequestMessage.ReadSell(plaintext);
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.SellItemResponse,
                     id => shopService.SellAsync(id, npcId, itemId, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode is >= (ushort)GameOpcode.OpenVaultRequest and <= (ushort)GameOpcode.VaultZenRequest && header.Opcode % 2 == 0)
+            {
+                var (npcId, itemId, x, y, zen) = VaultRequestMessage.Read(plaintext);
+                var opcode = (GameOpcode)header.Opcode;
+                var (success, message, inventory, vault) = session.ActiveCharacterId is not { } characterId
+                    ? (false, "Nenhum personagem ativo.", InventorySnapshot.Empty, VaultSnapshot.Empty)
+                    : opcode switch
+                    {
+                        GameOpcode.OpenVaultRequest => await vaultService.OpenAsync(characterId, npcId, cancellationToken),
+                        GameOpcode.VaultDepositRequest => await vaultService.DepositAsync(characterId, npcId, itemId, x, y, cancellationToken),
+                        GameOpcode.VaultWithdrawRequest => await vaultService.WithdrawAsync(characterId, npcId, itemId, x, y, cancellationToken),
+                        GameOpcode.VaultMoveRequest => await vaultService.MoveAsync(characterId, npcId, itemId, x, y, cancellationToken),
+                        _ => await vaultService.TransferZenAsync(characterId, npcId, zen, cancellationToken),
+                    };
+                await SendPacketAsync(stream, channel, (ushort)(header.Opcode + 1), session.SendSequence++,
+                    VaultResponseMessage.Write(success, message, inventory, vault), cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.UseItemRequest)
             {

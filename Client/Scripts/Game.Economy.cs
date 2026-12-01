@@ -24,6 +24,8 @@ public partial class Game
 
     private readonly Dictionary<int, Npc> _npcs = new();
     private ShopWindow _shopWindow = null!;
+    private VaultWindow _vaultWindow = null!;
+    private Npc? _vaultNpc;
     private Npc? _npcTarget;
     private Npc? _shopNpc;
     private double _potionCooldown;
@@ -51,6 +53,27 @@ public partial class Game
             _inventoryWindow.ShopOpen = false;
         };
         _hud.AddWindow(_shopWindow);
+
+        // Baú da conta (decisão #69).
+        _vaultWindow = new VaultWindow(new Vector2(GetViewport().GetVisibleRect().Size.X - 300 - 8 - (VaultRules.Columns * 27 + 24) - 8, 40), _hud);
+        _vaultWindow.BagHeld = () => _inventoryWindow.Held;
+        _vaultWindow.Tooltip = _inventoryWindow.TooltipLines;
+        _vaultWindow.DepositRequested += (id, x, y) => _ = VaultActionAsync(VaultAction.Deposit, id, x, y);
+        _vaultWindow.MoveRequested += (id, x, y) => _ = VaultActionAsync(VaultAction.Move, id, x, y);
+        _vaultWindow.WithdrawRequested += (id, x, y) => _ = VaultActionAsync(VaultAction.Withdraw, id, x, y);
+        _vaultWindow.ZenRequested += amount => _ = VaultActionAsync(VaultAction.Zen, zenAmount: amount);
+        _vaultWindow.Closed += () =>
+        {
+            _vaultNpc = null;
+            _inventoryWindow.VaultOpen = false;
+        };
+        _hud.AddWindow(_vaultWindow);
+        _inventoryWindow.ExternalHeld = () => _vaultWindow.Held;
+        _inventoryWindow.ExternalDropRequested += (x, y) =>
+        {
+            if (_vaultWindow.Held is { } held) _ = VaultActionAsync(VaultAction.Withdraw, held.ItemId, x, y);
+        };
+        _inventoryWindow.DepositRequested += id => _ = VaultActionAsync(VaultAction.Deposit, id);
 
         _inventoryWindow.UseRequested += id => _ = UseItemAsync(id);
         _hud.PotionPressed += UsePotion;
@@ -83,7 +106,8 @@ public partial class Game
         _npcTarget = null;
         FaceTowards(npc.Position);
         npc.FaceTowards(_player.GlobalPosition);
-        _ = OpenShopAsync(npc);
+        if (npc.Template.Kind == NpcKind.Vault) _ = OpenVaultAsync(npc);
+        else _ = OpenShopAsync(npc);
         return null;
     }
 
@@ -91,6 +115,9 @@ public partial class Game
     {
         _potionCooldown -= delta;
         foreach (var npc in _npcs.Values) npc.Tick(delta);
+        _vaultWindow.Tick();
+        if (_vaultNpc is { } vaultNpc && Flat(_player.GlobalPosition).DistanceTo(Flat(vaultNpc.Position)) > NpcLeaveDistance)
+            _vaultWindow.Close();
         // Afastou da loja (andou, morreu, voltou pra cidade de pergaminho): fecha, como no MU.
         if (_shopNpc is { } open && Flat(_player.GlobalPosition).DistanceTo(Flat(open.Position)) > NpcLeaveDistance)
             _shopWindow.Close();
@@ -110,6 +137,52 @@ public partial class Game
         _shopWindow.Open(npc.Template.NpcId, message, stock);
         if (!_inventoryWindow.Visible) _inventoryWindow.Toggle(); // a mochila abre junto, pra vender arrastando
         npc.Greet();
+    }
+
+    private async System.Threading.Tasks.Task OpenVaultAsync(Npc npc)
+    {
+        _shopWindow.Close();
+        await SyncPositionAsync();
+        var (success, message, inventory, vault) = await _inventory.VaultAsync(VaultAction.Open, npc.Template.NpcId);
+        if (!success)
+        {
+            _hud.Log(message, UiStyle.TextDim);
+            return;
+        }
+        _vaultNpc = npc;
+        _inventoryWindow.VaultOpen = true;
+        ApplyInventory(inventory);
+        _vaultWindow.Open(npc.Template.NpcId, vault, VaultRules.WithdrawFee(_stats.Level));
+        if (!_inventoryWindow.Visible) _inventoryWindow.Toggle();
+        npc.Greet();
+    }
+
+    /// <summary>Ação de baú: o servidor responde com mochila e baú inteiros.</summary>
+    private async System.Threading.Tasks.Task VaultActionAsync(VaultAction action, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0)
+    {
+        if (_vaultNpc is not { } npc || _inventoryBusy) return;
+        _inventoryBusy = true;
+        try
+        {
+            await SyncPositionAsync();
+            var (success, message, inventory, vault) = await _inventory.VaultAsync(action, npc.Template.NpcId, itemId, x, y, zenAmount);
+            if (!success) _hud.Log(message, UiStyle.TextDim);
+            else if (action != VaultAction.Move) _hud.Log(message);
+            if (success || inventory.Items.Count > 0) ApplyInventory(inventory);
+            else _inventoryWindow.CancelHold();
+            if (success || vault.Items.Count > 0 || vault.Zen > 0) _vaultWindow.SetVault(vault);
+            else _vaultWindow.CancelHold();
+        }
+        catch (Exception e)
+        {
+            _hud.Log($"Erro no baú: {e.Message}", UiStyle.TextDim);
+            _inventoryWindow.CancelHold();
+            _vaultWindow.CancelHold();
+        }
+        finally
+        {
+            _inventoryBusy = false;
+        }
     }
 
     /// <summary>Compra/venda: o servidor confere a distância pela posição que ele conhece — manda a atual antes.</summary>
@@ -262,6 +335,7 @@ public partial class Game
         {
             [1] = ("hanzo", new Color(0.45f, 0.28f, 0.16f)),
             [2] = ("lumen", new Color(0.70f, 0.14f, 0.14f)),
+            [3] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)),
         };
 
         private readonly StaticBody3D _root;

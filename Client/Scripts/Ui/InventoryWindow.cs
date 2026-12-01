@@ -62,6 +62,14 @@ public sealed class InventoryWindow : GameWindow
     /// <summary>Loja aberta (decisão #68): a dica do item mostra quanto o NPC paga por ele.</summary>
     public bool ShopOpen { get; set; }
 
+    /// <summary>Baú aberto (decisão #69): botão direito guarda o item no baú em vez de equipar/usar.</summary>
+    public bool VaultOpen { get; set; }
+
+    /// <summary>Item preso ao mouse que veio de outra janela (o baú) — clicar na mochila pede pra trazer pra cá.</summary>
+    public Func<InventoryItemData?>? ExternalHeld { get; set; }
+    public event Action<int, int>? ExternalDropRequested;
+    public event Action<Guid>? DepositRequested;
+
     public event Action<Guid, int, int>? MoveToGridRequested;
     public event Action<Guid, int>? EquipRequested;
     public event Action<Guid>? UseRequested;
@@ -169,7 +177,7 @@ public sealed class InventoryWindow : GameWindow
         return item.IsEquipped ? item : null;
     }
 
-    private static Control ItemView(InventoryItemData item, Vector2 position, Vector2 size)
+    internal static Control ItemView(InventoryItemData item, Vector2 position, Vector2 size)
     {
         var frame = new Panel { Position = position + Vector2.One, Size = size - Vector2.One * 2, MouseFilter = Control.MouseFilterEnum.Ignore };
         frame.AddThemeStyleboxOverride("panel", new StyleBoxFlat
@@ -233,6 +241,11 @@ public sealed class InventoryWindow : GameWindow
                     var origin = DropOrigin(button.Position, held);
                     MoveToGridRequested?.Invoke(held.ItemId, origin.X, origin.Y);
                 }
+                else if (ExternalHeld?.Invoke() is { } external)
+                {
+                    var origin = DropOrigin(button.Position, external);
+                    ExternalDropRequested?.Invoke(origin.X, origin.Y);
+                }
                 else if (BagItemAt(cell) is { } item)
                 {
                     Pick(item);
@@ -241,7 +254,8 @@ public sealed class InventoryWindow : GameWindow
             else if (button.ButtonIndex == MouseButton.Right)
             {
                 if (Held is not null) CancelHold();
-                else if (BagItemAt(cell) is { } item) QuickEquip(item);
+                else if (BagItemAt(cell) is { } item && VaultOpen) DepositRequested?.Invoke(item.ItemId);
+                else if (BagItemAt(cell) is { } item2) QuickEquip(item2);
             }
             _grid.AcceptEvent();
         }
@@ -402,6 +416,11 @@ public sealed class InventoryWindow : GameWindow
         if (ShopOpen && !item.IsEquipped)
             lines.Add(($"Vende por: {ShopCatalog.SellPriceOf(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Quantity).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} Zen", UiStyle.Gold));
         var usable = ConsumableCatalog.Definitions.ContainsKey(item.TemplateId);
+        if (VaultOpen && !item.IsEquipped)
+        {
+            lines.Add(("Clique: pegar  ·  Direito: guardar no baú", UiStyle.GoldDim));
+            return lines;
+        }
         lines.Add((item.IsEquipped ? "Clique: pegar  ·  Direito: desequipar"
             : usable ? "Clique: pegar  ·  Direito: usar"
             : item.ItemSlot == Slots.Consumable ? "Clique: pegar" : "Clique: pegar  ·  Direito: equipar", UiStyle.GoldDim));
