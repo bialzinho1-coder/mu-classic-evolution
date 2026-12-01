@@ -38,6 +38,10 @@ public static class ItemCatalog
         [34] = new ItemTemplate(34, "Poção de Mana", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [35] = new ItemTemplate(35, "Pergaminho de Retorno", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
+        // Joias de upgrade (decisão #70) — regras em JewelRules; não entram no sorteio de drop normal.
+        [40] = new ItemTemplate(40, "Joia da Bênção", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [41] = new ItemTemplate(41, "Joia da Alma", EquipmentSlot.Consumable, 0, 0, 0, 1),
+
         /// <summary>Exemplo de Asas (decisão #34) — alimenta o Shield Defense junto com um escudo.</summary>
         [14] = new ItemTemplate(14, "Asas Iniciais", EquipmentSlot.Wings, MinDamage: 0, MaxDamage: 0, BaseDefense: 8, LevelRequirement: 10),
 
@@ -208,11 +212,16 @@ public static class ItemCatalog
     /// <summary>Um monstro só derruba itens de até 15 níveis acima do dele (decisão #63) — antes o sorteio era no catálogo inteiro, e uma Spider nível 10 podia soltar armadura de nível 380.</summary>
     public const int DropLevelMargin = 15;
 
-    /// <summary>Sorteia o drop de um monstro abatido; nulo = não caiu nada.</summary>
+    /// <summary>
+    /// Sorteia o drop de um monstro abatido; nulo = não caiu nada. Primeiro a joia (decisão #70,
+    /// sorteio próprio e raro), senão o drop normal — que não inclui joias.
+    /// </summary>
     public static (int TemplateId, bool IsExcellent)? RollMonsterDrop(int monsterLevel, Random random)
     {
+        if (JewelRules.RollDrop(random) is { } jewel) return (jewel, false);
         if (random.NextDouble() >= DropChance) return null;
-        var pool = Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + DropLevelMargin).Select(t => t.TemplateId).ToArray();
+        var pool = Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + DropLevelMargin && !JewelRules.IsJewel(t.TemplateId))
+            .Select(t => t.TemplateId).ToArray();
         if (pool.Length == 0) return null;
         return (pool[random.Next(pool.Length)], random.NextDouble() < ExcellentChance);
     }

@@ -26,6 +26,9 @@ public interface IInventoryBackend
     Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId);
     Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId);
 
+    // Decisão #70 — joia solta num equipamento da mochila.
+    Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId);
+
     // Decisão #69 — baú da conta. x = -1: primeiro lugar livre.
     Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0);
 }
@@ -52,6 +55,7 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
     public Task<(bool Success, string Message, InventoryData Inventory)> BuyAsync(int npcId, int templateId, int quantity) => connection.SendBuyAsync(npcId, templateId, quantity);
     public Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId) => connection.SendSellAsync(npcId, itemId);
     public Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId) => connection.SendUseItemAsync(itemId);
+    public Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId) => connection.SendApplyJewelAsync(jewelId, targetId);
     public Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0) =>
         connection.SendVaultAsync((ushort)action, npcId, itemId, x, y, zenAmount);
 }
@@ -82,15 +86,18 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         _items.Add(Make(6, 0, 3, 0));
         _items.Add(Make(31, 0, 4, 0, quantity: 5));
         _items.Add(Make(33, 0, 5, 0, quantity: 3));
+        _items.Add(Make(JewelRules.Bless, 0, 6, 0));
+        _items.Add(Make(JewelRules.Soul, 0, 7, 0));
         Zen = 2_000;
     }
 
     /// <summary>Drop de monstro no modo offline (chance maior que a do servidor, só pra dar pra testar sem caçar muito).</summary>
     public GroundItemData? RollOfflineDrop(int monsterLevel, int x, int y)
     {
-        if (_random.NextDouble() >= 0.35) return null;
-        var pool = ItemCatalog.Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + ItemCatalog.DropLevelMargin).ToArray();
-        var t = pool[_random.Next(pool.Length)];
+        var roll = _random.NextDouble();
+        if (roll >= 0.35) return null;
+        var pool = ItemCatalog.Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + ItemCatalog.DropLevelMargin && !JewelRules.IsJewel(t.TemplateId)).ToArray();
+        var t = roll < 0.05 ? ItemCatalog.Templates[roll < 0.033 ? JewelRules.Bless : JewelRules.Soul] : pool[_random.Next(pool.Length)];
         var drop = new GroundItemData(Guid.NewGuid(), t.TemplateId, t.Name, 0, _random.NextDouble() < 0.1, x + _random.Next(-4, 5), y + _random.Next(-4, 5), (int)t.Slot);
         _ground.Add(drop);
         return drop;
@@ -207,6 +214,32 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         Zen += price;
         _items.RemoveAt(index);
         return Done(true, $"Vendeu {item.Name}{(item.Quantity > 1 ? $" ×{item.Quantity}" : "")} por {price:N0} Zen.");
+    }
+
+    /// <summary>Joia num equipamento (mesmas regras de InventoryRules.ApplyJewel do servidor).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId)
+    {
+        var jewelIndex = _items.FindIndex(i => i.ItemId == jewelId);
+        var targetIndex = _items.FindIndex(i => i.ItemId == targetId);
+        if (jewelIndex < 0 || !JewelRules.IsJewel(_items[jewelIndex].TemplateId)) return Done(false, "Joia não encontrada na sua mochila.");
+        if (targetIndex < 0 || targetIndex == jewelIndex) return Done(false, "Solte a joia em cima de um equipamento da mochila.");
+        var (jewel, target) = (_items[jewelIndex], _items[targetIndex]);
+        if (jewel.IsEquipped || target.IsEquipped) return Done(false, "Desequipe o item antes — joias só funcionam em itens da mochila.");
+        var template = ItemCatalog.Templates[target.TemplateId];
+        if (JewelRules.Problem(jewel.TemplateId, template, target.UpgradeLevel) is { } problem) return Done(false, problem);
+
+        var (outcome, level) = JewelRules.Roll(jewel.TemplateId, target.UpgradeLevel, _random);
+        _items[targetIndex] = target with
+        {
+            UpgradeLevel = level,
+            MinDamage = template.MaxDamage > 0 ? template.MinDamage + level * ItemCatalog.DamageBonusPerUpgrade : 0,
+            MaxDamage = template.MaxDamage > 0 ? template.MaxDamage + level * ItemCatalog.DamageBonusPerUpgrade : 0,
+            Defense = template.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(template, level) : 0,
+        };
+        _items.RemoveAt(jewelIndex);
+        return Done(true, outcome == JewelOutcome.Upgraded
+            ? $"{jewel.Name}: sucesso! {template.Name} agora é +{level}."
+            : $"{jewel.Name} falhou — {template.Name} voltou pra +0.");
     }
 
     /// <summary>Offline: gasta uma unidade (o efeito é aplicado pelo Game).</summary>

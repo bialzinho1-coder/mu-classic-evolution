@@ -248,6 +248,12 @@ public sealed class GameTcpListener(
                 await SendPacketAsync(stream, channel, (ushort)(header.Opcode + 1), session.SendSequence++,
                     VaultResponseMessage.Write(success, message, inventory, vault), cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.ApplyJewelRequest)
+            {
+                var (jewelId, targetId) = ApplyJewelRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.ApplyJewelResponse,
+                    id => itemService.ApplyJewelAsync(id, jewelId, targetId, cancellationToken), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.UseItemRequest)
             {
                 var itemId = ItemIdRequestMessage.Read(plaintext);

@@ -16,5 +16,8 @@ public interface IItemService
 
     Task<(bool Success, string Message, InventorySnapshot Inventory)> PickUpItemAsync(Guid characterId, Guid groundId, CancellationToken cancellationToken);
 
+    /// <summary>Decisão #70 — usa a joia (Bênção/Alma) no equipamento alvo; os dois na mochila.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory)> ApplyJewelAsync(Guid characterId, Guid jewelId, Guid targetId, CancellationToken cancellationToken);
+
     Task<(bool Success, string Message, IReadOnlyList<GroundItemInfo> Items)> GetGroundItemsAsync(Guid characterId, CancellationToken cancellationToken);
 }

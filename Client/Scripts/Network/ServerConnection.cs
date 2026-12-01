@@ -617,6 +617,10 @@ public sealed class ServerConnection : IDisposable
     public Task<(bool Success, string Message, InventoryData Inventory)> SendUseItemAsync(Guid itemId, CancellationToken cancellationToken = default) =>
         SendInventoryRequestAsync(1140, itemId.ToByteArray(), cancellationToken);
 
+    /// <summary>Decisão #70 — ApplyJewelRequest (1152): joia (Bênção/Alma) solta num equipamento da mochila.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendApplyJewelAsync(Guid jewelId, Guid targetId, CancellationToken cancellationToken = default) =>
+        SendInventoryRequestAsync(1152, [.. jewelId.ToByteArray(), .. targetId.ToByteArray()], cancellationToken);
+
     /// <summary>Envia um EquipItemRequest (1060) ou UnequipItemRequest (1062) e lê a resposta correspondente.</summary>
     public async Task<(bool Success, string Message)> SendEquipItemAsync(Guid itemId, bool equip, CancellationToken cancellationToken = default)
     {

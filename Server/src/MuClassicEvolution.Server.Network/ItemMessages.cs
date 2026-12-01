@@ -246,6 +246,26 @@ public interface IShopService
     Task<(bool Success, string Message, InventorySnapshot Inventory)> UseItemAsync(Guid characterId, Guid itemId, CancellationToken cancellationToken);
 }
 
+/// <summary>Usar joia num item (1152, decisão #70): a joia e o equipamento alvo, os dois da mochila. Resposta = inventário.</summary>
+public static class ApplyJewelRequestMessage
+{
+    public static byte[] Write(Guid jewelId, Guid targetId)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(jewelId.ToByteArray());
+        writer.Write(targetId.ToByteArray());
+        return stream.ToArray();
+    }
+
+    public static (Guid JewelId, Guid TargetId) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (new Guid(reader.ReadBytes(16)), new Guid(reader.ReadBytes(16)));
+    }
+}
+
 public static class ItemIdRequestMessage
 {
     public static byte[] Write(Guid itemId)

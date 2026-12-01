@@ -76,6 +76,7 @@ public partial class Game
         _inventoryWindow.DepositRequested += id => _ = VaultActionAsync(VaultAction.Deposit, id);
 
         _inventoryWindow.UseRequested += id => _ = UseItemAsync(id);
+        _inventoryWindow.JewelRequested += (jewel, target) => _ = ApplyJewelAsync(jewel, target);
         _hud.PotionPressed += UsePotion;
         UpdatePotionSlots();
     }
@@ -287,6 +288,38 @@ public partial class Game
         }
         await RefreshStatsAsync();
     }
+
+    /// <summary>
+    /// Joia solta num item (decisão #70). Quem sorteia é o servidor (ou a simulação offline); aqui
+    /// só comparamos o nível antes/depois pra mostrar sucesso (dourado) ou falha (vermelho).
+    /// </summary>
+    private async System.Threading.Tasks.Task ApplyJewelAsync(Guid jewelId, Guid targetId)
+    {
+        if (_dead) return;
+        var before = _inventoryWindow.Data.Items.FirstOrDefault(i => i.ItemId == targetId).UpgradeLevel;
+        var message = "";
+        var ok = await RunInventoryActionAsync(async () =>
+        {
+            var result = await _inventory.ApplyJewelAsync(jewelId, targetId);
+            message = result.Message;
+            return result;
+        }, logSuccess: false);
+        if (!ok) return;
+
+        var after = _inventoryWindow.Data.Items.FirstOrDefault(i => i.ItemId == targetId).UpgradeLevel;
+        if (after > before)
+        {
+            _hud.Log(message, UiStyle.Gold);
+            ShowHeal($"+{after}!", UiStyle.Gold);
+        }
+        else
+        {
+            _hud.Log(message, JewelFailColor);
+            ShowHeal("Falhou", JewelFailColor);
+        }
+    }
+
+    private static readonly Color JewelFailColor = new(0.95f, 0.3f, 0.25f);
 
     /// <summary>Pergaminho de retorno: o servidor já mudou a posição; aqui o herói "teleporta" e para tudo.</summary>
     private void ReturnToTown(Vector2I logical)

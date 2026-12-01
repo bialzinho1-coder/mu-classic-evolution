@@ -12,6 +12,15 @@ public class VaultMessageTests
     }
 
     [Fact]
+    public void ApplyJewelRequest_RoundTrip()
+    {
+        var (jewel, target) = (Guid.NewGuid(), Guid.NewGuid());
+        Assert.Equal((jewel, target), ApplyJewelRequestMessage.Read(ApplyJewelRequestMessage.Write(jewel, target)));
+        Assert.Equal(1152, (int)GameOpcode.ApplyJewelRequest);
+        Assert.Equal(1153, (int)GameOpcode.ApplyJewelResponse);
+    }
+
+    [Fact]
     public void Response_CarriesInventoryAndVault()
     {
         var inventory = new InventorySnapshot(1_234, [new InventoryItemInfo(Guid.NewGuid(), 31, "Poção de Vida Pequena", 0, false, 0, 4, 0, 1, 1, 13, Quantity: 7)]);

@@ -176,6 +176,40 @@ public static class InventoryRules
         return created;
     }
 
+    /// <summary>
+    /// Usa uma joia num equipamento da mochila (decisão #70): as duas peças precisam estar na
+    /// mochila (como no MU, não vale em item equipado). Se a joia serve, ela é gasta sempre — sobe
+    /// +1 ou, se a Alma falhar, o item volta pra +0. Devolve o item removido (quem chama apaga do banco).
+    /// </summary>
+    public static (bool Success, string Message, JewelOutcome? Outcome, Item? Consumed) ApplyJewel(
+        List<Item> items, Guid jewelId, Guid targetId, Random random)
+    {
+        var jewel = items.Find(i => i.Id == jewelId);
+        var target = items.Find(i => i.Id == targetId);
+        if (jewel is null || !JewelRules.IsJewel(jewel.TemplateId)) return (false, "Joia não encontrada na sua mochila.", null, null);
+        if (target is null || target.Id == jewel.Id) return (false, "Solte a joia em cima de um equipamento da mochila.", null, null);
+        if (jewel.EquippedSlot is not null || target.EquippedSlot is not null)
+            return (false, "Desequipe o item antes — joias só funcionam em itens da mochila.", null, null);
+        if (!ItemCatalog.Templates.TryGetValue(target.TemplateId, out var template)) return (false, "Item com template desconhecido.", null, null);
+        if (JewelRules.Problem(jewel.TemplateId, template, target.UpgradeLevel) is { } problem) return (false, problem, null, null);
+
+        var jewelName = NameOf(jewel.TemplateId);
+        var (outcome, level) = JewelRules.Roll(jewel.TemplateId, target.UpgradeLevel, random);
+        target.UpgradeLevel = level;
+
+        Item? consumed = null;
+        if (jewel.Quantity > 1) jewel.Quantity--;
+        else
+        {
+            items.Remove(jewel);
+            consumed = jewel;
+        }
+
+        return outcome == JewelOutcome.Upgraded
+            ? (true, $"{jewelName}: sucesso! {template.Name} agora é +{level}.", outcome, consumed)
+            : (true, $"{jewelName} falhou — {template.Name} voltou pra +0.", outcome, consumed);
+    }
+
     public static List<GridItem> BagItems(IEnumerable<Item> items) => items
         .Where(i => i.EquippedSlot is null && i.GridX is not null && i.GridY is not null)
         .Select(i =>

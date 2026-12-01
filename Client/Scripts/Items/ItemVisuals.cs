@@ -45,6 +45,9 @@ public static class ItemVisuals
     public static readonly Color ExcellentName = new(0.35f, 0.95f, 0.35f);
     public static readonly Color Requirement = new(0.95f, 0.30f, 0.25f);
 
+    /// <summary>Joias (decisão #70) aparecem com nome lilás no chão, pra se destacar como no MU.</summary>
+    public static readonly Color JewelName = new(0.80f, 0.65f, 1.0f);
+
     /// <summary>Ícone do item: primeiro um específico do modelo (Assets/Icons/item_{id}.png — poções, decisão #68), senão o do espaço.</summary>
     public static Texture2D? Icon(int itemSlot, int templateId)
     {

@@ -75,6 +75,10 @@ public sealed class InventoryWindow : GameWindow
     public event Action<Guid>? UseRequested;
     public event Action<string>? Notice;
 
+    /// <summary>Joia presa ao mouse solta em cima de outro item da mochila (decisão #70): joia, alvo.</summary>
+    public event Action<Guid, Guid>? JewelRequested;
+    private bool _jewelTip;
+
     public InventoryWindow(Vector2 position, PlayerStats stats, Hud hud) : base("Inventário", new Vector2(300, 556), position)
     {
         (_stats, _hud) = (stats, hud);
@@ -203,7 +207,7 @@ public sealed class InventoryWindow : GameWindow
         }
         if (item.UpgradeLevel > 0)
         {
-            var plus = UiStyle.Label($"+{item.UpgradeLevel}", 10, ItemVisuals.UpgradedName, outline: true);
+            var plus = UiStyle.Label($"+{item.UpgradeLevel}", 10, ItemVisuals.NameColor(false, item.UpgradeLevel), outline: true);
             plus.Position = new Vector2(2, 0);
             frame.AddChild(plus);
         }
@@ -236,10 +240,14 @@ public sealed class InventoryWindow : GameWindow
             var cell = CellAt(button.Position);
             if (button.ButtonIndex == MouseButton.Left)
             {
-                if (Held is { } held)
+                if (Held is { } held && JewelTarget(held, cell) is { } target)
                 {
-                    var origin = DropOrigin(button.Position, held);
-                    MoveToGridRequested?.Invoke(held.ItemId, origin.X, origin.Y);
+                    JewelRequested?.Invoke(held.ItemId, target.ItemId);
+                }
+                else if (Held is { } held2)
+                {
+                    var origin = DropOrigin(button.Position, held2);
+                    MoveToGridRequested?.Invoke(held2.ItemId, origin.X, origin.Y);
                 }
                 else if (ExternalHeld?.Invoke() is { } external)
                 {
@@ -265,6 +273,10 @@ public sealed class InventoryWindow : GameWindow
             else _hud.HideTooltip();
         }
     }
+
+    /// <summary>Item da mochila sob o mouse que recebe a joia presa (nulo se o preso não é joia ou a célula está vazia).</summary>
+    private InventoryItemData? JewelTarget(InventoryItemData held, Vector2I cell) =>
+        JewelRules.IsJewel(held.TemplateId) && BagItemAt(cell) is { } target && target.ItemId != held.ItemId ? target : null;
 
     private void OnSlotInput(int slot, InputEvent e)
     {
@@ -313,7 +325,8 @@ public sealed class InventoryWindow : GameWindow
     {
         if (item.ItemSlot == Slots.Consumable)
         {
-            if (ConsumableCatalog.Definitions.ContainsKey(item.TemplateId)) UseRequested?.Invoke(item.ItemId);
+            if (JewelRules.IsJewel(item.TemplateId)) Notice?.Invoke($"Pegue a {item.Name} (clique) e solte em cima de um equipamento da mochila.");
+            else if (ConsumableCatalog.Definitions.ContainsKey(item.TemplateId)) UseRequested?.Invoke(item.ItemId);
             else Notice?.Invoke($"{item.Name} não pode ser usado.");
             return;
         }
@@ -344,12 +357,37 @@ public sealed class InventoryWindow : GameWindow
         if (Held is not { } held)
         {
             if (_highlight.Visible) _highlight.Visible = false;
+            HideJewelTip();
             return;
         }
 
         var mouse = Root.GetViewport().GetMousePosition();
         _cursorIcon.Position = mouse - _cursorIcon.Size / 2;
         ResetSlotHighlights();
+
+        // Joia em cima de um item: o item acende (dourado = dá pra usar, vermelho = não) e a dica mostra a chance.
+        if (Root.Visible && _grid.GetGlobalRect().HasPoint(mouse) && JewelTarget(held, CellAt(mouse - _grid.GlobalPosition)) is { } target)
+        {
+            var template = ItemCatalog.Templates.GetValueOrDefault(target.TemplateId);
+            var problem = target.IsEquipped ? "Só itens da mochila." : JewelRules.Problem(held.TemplateId, template, target.UpgradeLevel);
+            _highlight.Color = problem is null ? new Color(1f, 0.8f, 0.25f, 0.35f) : new Color(0.9f, 0.15f, 0.1f, 0.30f);
+            _highlight.Position = new Vector2(target.GridX * Cell, target.GridY * Cell);
+            _highlight.Size = new Vector2(target.Width * Cell, target.Height * Cell);
+            _highlight.Visible = true;
+            var chance = JewelRules.SuccessChance(held.TemplateId, target.UpgradeLevel);
+            var lines = new List<(string, Color)> { (ItemVisuals.DisplayName(target), ItemVisuals.NameColor(target.IsExcellent, target.UpgradeLevel)) };
+            if (problem is not null) lines.Add((problem, ItemVisuals.Requirement));
+            else
+            {
+                lines.Add(($"{held.Name}: +{target.UpgradeLevel} → +{target.UpgradeLevel + 1}  ·  chance {chance * 100:0}%", UiStyle.Gold));
+                if (chance < 1) lines.Add(("Se falhar, o item volta pra +0 (a joia some).", ItemVisuals.Requirement));
+                lines.Add(("Clique pra usar a joia", UiStyle.GoldDim));
+            }
+            _hud.ShowTooltip(lines, mouse + new Vector2(18, 18));
+            _jewelTip = true;
+            return;
+        }
+        HideJewelTip();
 
         if (Root.Visible && _grid.GetGlobalRect().HasPoint(mouse))
         {
@@ -374,6 +412,13 @@ public sealed class InventoryWindow : GameWindow
             style.BorderWidthLeft = style.BorderWidthTop = style.BorderWidthRight = style.BorderWidthBottom = 2;
             panel.AddThemeStyleboxOverride("panel", style);
         }
+    }
+
+    private void HideJewelTip()
+    {
+        if (!_jewelTip) return;
+        _jewelTip = false;
+        _hud.HideTooltip();
     }
 
     private void ResetSlotHighlights()
@@ -404,6 +449,7 @@ public sealed class InventoryWindow : GameWindow
         if (item.MaxDamage > 0) lines.Add(($"Dano: {item.MinDamage} – {item.MaxDamage}", UiStyle.Text));
         if (item.Defense > 0) lines.Add(($"Defesa: {item.Defense}", UiStyle.Text));
         if (ShopWindow.ConsumableText(item.TemplateId) is { } effect) lines.Add((effect, UiStyle.Text));
+        if (JewelRules.IsJewel(item.TemplateId)) lines.Add((JewelRules.Description(item.TemplateId), UiStyle.Text));
         if (item.Quantity > 1) lines.Add(($"Quantidade: {item.Quantity}", UiStyle.Text));
 
         var problems = RequirementProblems(item);
@@ -422,6 +468,7 @@ public sealed class InventoryWindow : GameWindow
             return lines;
         }
         lines.Add((item.IsEquipped ? "Clique: pegar  ·  Direito: desequipar"
+            : JewelRules.IsJewel(item.TemplateId) ? "Clique: pegar e soltar num equipamento"
             : usable ? "Clique: pegar  ·  Direito: usar"
             : item.ItemSlot == Slots.Consumable ? "Clique: pegar" : "Clique: pegar  ·  Direito: equipar", UiStyle.GoldDim));
         return lines;

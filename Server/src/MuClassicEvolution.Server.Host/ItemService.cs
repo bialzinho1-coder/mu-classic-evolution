@@ -125,6 +125,23 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         return (true, $"Você pegou {template.Name}{(ground.Quantity > 1 ? $" ×{ground.Quantity}" : "")}{(ground.IsExcellent ? " (Excelente)" : "")}.", Snapshot(character, items));
     }
 
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> ApplyJewelAsync(
+        Guid characterId, Guid jewelId, Guid targetId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        var (success, message, _, consumed) = InventoryRules.ApplyJewel(items, jewelId, targetId, _random);
+        if (success)
+        {
+            if (consumed is not null) db.Items.Remove(consumed);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        return (success, message, Snapshot(character, items));
+    }
+
     public async Task<(bool Success, string Message, IReadOnlyList<GroundItemInfo> Items)> GetGroundItemsAsync(
         Guid characterId, CancellationToken cancellationToken)
     {

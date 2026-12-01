@@ -120,6 +120,10 @@ public enum GameOpcode : ushort
     VaultMoveResponse = 1149,
     VaultZenRequest = 1150,
     VaultZenResponse = 1151,
+
+    // Decisão #70 (Era 5c) — joias de upgrade.
+    ApplyJewelRequest = 1152,
+    ApplyJewelResponse = 1153,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

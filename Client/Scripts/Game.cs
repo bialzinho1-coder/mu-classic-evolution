@@ -941,8 +941,8 @@ public partial class Game : Node3D
 
             _icon = new Sprite3D
             {
-                Texture = ItemVisuals.Icon(item.ItemSlot), Position = new Vector3(0, 0.45f, 0),
-                PixelSize = 0.8f / Math.Max(1, Math.Max(ItemVisuals.Icon(item.ItemSlot)?.GetWidth() ?? 1, ItemVisuals.Icon(item.ItemSlot)?.GetHeight() ?? 1)), // ~0,8 m no maior lado
+                Texture = ItemVisuals.Icon(item.ItemSlot, item.TemplateId), Position = new Vector3(0, 0.45f, 0),
+                PixelSize = 0.8f / Math.Max(1, Math.Max(ItemVisuals.Icon(item.ItemSlot, item.TemplateId)?.GetWidth() ?? 1, ItemVisuals.Icon(item.ItemSlot, item.TemplateId)?.GetHeight() ?? 1)), // ~0,8 m no maior lado
                 Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Shaded = false, AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
             };
             _root.AddChild(_icon);
@@ -960,7 +960,7 @@ public partial class Game : Node3D
             {
                 Text = ItemVisuals.DisplayName(item.Name, item.IsExcellent, item.UpgradeLevel), Position = new Vector3(0, 1.05f, 0),
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, OutlineSize = 8,
-                Modulate = ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel), NoDepthTest = true,
+                Modulate = JewelRules.IsJewel(item.TemplateId) ? ItemVisuals.JewelName : ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel), NoDepthTest = true,
             };
             _root.AddChild(label);
 

@@ -120,7 +120,8 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Pendências da Era 5a: Hanzo consertar itens; cura de poção vista online (só em teste de unidade até agora).
 - [x] **Era 5b — Baú da conta** (decisão #69): Guardião do Baú (guarda de armadura) ao lado da Lumen, grade 8×15 e Zen compartilhados pela conta, guardar de graça e retirar com taxa pelo nível, arrastar entre mochila e baú. Testado offline e online com dois personagens da mesma conta.
 - [ ] Pendências da Era 5b: senha do baú; juntar pilhas ao guardar; expansão do baú.
-- [ ] **Era 5c — Joias de Bless/Soul**: drop dos monstros; Bless +1..+6 sempre; Soul +7..+9 50% (falha volta a +0); +10..+15 de 45% a 20% (falha volta a +0), como no original.
+- [x] **Era 5c — Joias de Bless/Soul** (decisão #70): Joia da Bênção e Joia da Alma caem dos monstros (0,5% / 0,25%); pegar a joia e soltar no equipamento da mochila; Bênção +1..+6 sempre; Alma +7..+9 50% e +10..+15 de 45% a 20%; errar zera pra +0. Testado offline e online.
+- [ ] Pendências da Era 5c: Joia do Caos e máquina do Caos; Joia da Vida; sorte do item na chance da Alma.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

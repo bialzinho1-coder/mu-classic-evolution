@@ -67,6 +67,7 @@ public static class ShopCatalog
     {
         [1] = 800, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
         [30] = 10, [31] = 40, [32] = 150, [33] = 40, [34] = 150, [35] = 750, [6] = 20_000,
+        [40] = 30_000, [41] = 45_000, // joias (decisão #70): ninguém vende, mas o NPC compra por 1/3
     };
 
     /// <summary>Preço de compra de um item (por unidade). Sem preço fixo: cresce com o nível exigido.</summary>
