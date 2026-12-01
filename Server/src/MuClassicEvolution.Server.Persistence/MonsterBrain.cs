@@ -142,6 +142,38 @@ public static class MonsterBrain
         MoveToward(m, m.WanderX, m.WanderY, (float)(WanderSpeed * dt), stopAt: 0);
     }
 
+    /// <summary>Distância mínima entre dois monstros vivos (decisão #67) — 12 unidades = 1,4 m.</summary>
+    public const float PersonalSpace = 12f;
+
+    /// <summary>
+    /// Afasta monstros vivos que ficaram colados (decisão #67): sem isso, quem persegue o mesmo
+    /// alvo termina exatamente no mesmo lugar, um dentro do outro. Chamado depois do Step de todos.
+    /// </summary>
+    public static void Separate(IReadOnlyList<MonsterState> monsters, double dt)
+    {
+        var strength = (float)Math.Min(1, dt * 6);
+        for (var i = 0; i < monsters.Count; i++)
+        for (var j = i + 1; j < monsters.Count; j++)
+        {
+            var a = monsters[i];
+            var b = monsters[j];
+            if (!a.Alive || !b.Alive) continue;
+            var dx = b.X - a.X;
+            var dy = b.Y - a.Y;
+            var d = MathF.Sqrt(dx * dx + dy * dy);
+            if (d >= PersonalSpace) continue;
+            if (d < 0.01f)
+            {
+                // Exatamente no mesmo ponto: separa numa direção fixa por spawn (determinístico).
+                var angle = (a.SpawnId * 2.399f) % MathF.Tau;
+                (dx, dy, d) = (MathF.Cos(angle), MathF.Sin(angle), 1f);
+            }
+            var push = (PersonalSpace - Math.Max(d, 0.01f)) / 2 * strength;
+            (a.X, a.Y) = (a.X - dx / d * push, a.Y - dy / d * push);
+            (b.X, b.Y) = (b.X + dx / d * push, b.Y + dy / d * push);
+        }
+    }
+
     /// <summary>Levou um golpe de um personagem: passa a persegui-lo (mesmo se estava voltando pra casa).</summary>
     public static void OnHit(MonsterState m, Guid attacker)
     {

@@ -114,8 +114,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Era 4a — Monstros vivos** (decisão #65): posição e comportamento no servidor (passear, enxergar, perseguir, atacar, desistir, renascer), 8 monstros em Lorencia, alcance conferido nos golpes, mesmo comportamento no modo offline. Testado offline e online.
 - [x] **Era 4b — Habilidades na barra 1–0** (decisão #66): as 6 da classe nos atalhos, custos/recarga/requisitos iguais ao servidor, ícones do Dark Knight renderizados no Blender, efeitos visuais, alvo automático e aproximação; correção da recarga consumida em pedido recusado; personagem de teste nível 380. Testado offline e online.
 - [ ] Pendências da Era 4b: Investida atordoar o monstro; ícones das habilidades das outras classes.
-- [ ] **Era 4c — Modelos 3D dos monstros** de Lorencia (Tripo + Blender) com animações.
-- [ ] Pendências da Era 4a: monstros conhecerem as paredes (malha de navegação no servidor); monstros não se sobreporem.
+- [x] **Era 4c — Modelos 3D dos monstros** (decisão #67): Bull Fighter, Hound e Spider (Tripo + Blender) seguindo o design dos originais do MU em estilo próprio, animados (Bull e Hound com parado/andar/golpe/queda; Spider com andar da Tripo e ataque/morte por código), monstros mantendo distância entre si. Testado offline e online. **Era 4 concluída.**
+- [ ] Pendências da Era 4: monstros conhecerem as paredes (malha de navegação no servidor); animações de ataque/morte de verdade pra Spider.
+- [ ] **Era 5 — Economia**: NPCs de loja e baú, comprar/vender, joias de Bless/Soul (+0 a +15 com chance de falha).
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

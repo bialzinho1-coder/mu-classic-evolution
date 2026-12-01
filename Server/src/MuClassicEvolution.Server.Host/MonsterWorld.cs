@@ -144,6 +144,7 @@ public sealed class MonsterWorld
                     .ToList();
                 var attacks = new List<MonsterAttackIntent>();
                 foreach (var m in monsters.Values) MonsterBrain.Step(m, dt, targets, _random, attacks);
+                MonsterBrain.Separate(monsters.Values.ToList(), dt);
 
                 foreach (var attack in attacks)
                 {

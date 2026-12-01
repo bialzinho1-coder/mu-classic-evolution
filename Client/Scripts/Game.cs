@@ -260,6 +260,7 @@ public partial class Game : Node3D
 
             foreach (var hit in hits)
             {
+                if (_monsters.TryGetValue(hit.SpawnId, out var attacker)) attacker.PlayAttack(_player.GlobalPosition);
                 ShowPlayerHit(hit.Damage, hit.Missed);
                 if (!hit.Missed) _stats.AddAbilityGauge(1); // AbilityGaugeGainOnAttackTaken
             }
@@ -293,8 +294,13 @@ public partial class Game : Node3D
             MonsterBrain.Step(m.State, delta, players, _random, _offlineAttacks);
             m.TargetingYou = m.State.Target == LocalHeroId;
         }
+        MonsterBrain.Separate(_monsters.Values.Select(m => m.State).ToList(), delta);
         foreach (var attack in _offlineAttacks)
-            if (_monsters.TryGetValue(attack.SpawnId, out var attacker) && !_dead) OfflineMonsterAttack(attacker);
+            if (_monsters.TryGetValue(attack.SpawnId, out var attacker) && !_dead)
+            {
+                attacker.PlayAttack(_player.GlobalPosition);
+                OfflineMonsterAttack(attacker);
+            }
     }
 
     /// <summary>Offline: golpe de monstro no herói (mesma fórmula e esquiva do servidor).</summary>
@@ -946,17 +952,32 @@ public partial class Game : Node3D
     }
 
     /// <summary>
-    /// Monstro no mapa (placeholder sem modelo 3D ainda — Era 4c). Desde a decisão #65 ele só
-    /// desenha um <see cref="MonsterState"/>: online o estado vem do servidor (posição, HP, vivo)
-    /// e o boneco desliza até lá; offline o mesmo estado é movido pelo <see cref="MonsterBrain"/> local.
+    /// Monstro no mapa. Desde a decisão #65 ele só desenha um <see cref="MonsterState"/>: online o
+    /// estado vem do servidor (posição, HP, vivo) e o boneco desliza até lá; offline o mesmo estado
+    /// é movido pelo <see cref="MonsterBrain"/> local. Desde a decisão #67 (Era 4c) usa o modelo
+    /// 3D animado do tipo (Assets/Models/Monsters/*.glb: Idle/Walk/Attack/Death — o que faltar é
+    /// feito por código: bote no ataque, tombar na morte); sem o arquivo, volta à cápsula.
     /// </summary>
     private sealed class Monster
     {
+        // Arquivo, altura do rótulo e raio/altura da colisão de cada tipo.
+        private static readonly Dictionary<string, (string File, float LabelHeight, float Radius, float Height)> Looks = new()
+        {
+            ["Bull Fighter"] = ("bull_fighter", 2.9f, 0.6f, 2.2f),
+            ["Hound"] = ("hound", 2.4f, 0.5f, 1.7f),
+            ["Spider"] = ("spider", 1.8f, 0.85f, 1.0f),
+        };
+
         private readonly StaticBody3D _root;
+        private readonly Node3D _visual;
+        private readonly AnimationPlayer? _anim;
         private readonly Label3D _label;
         private readonly Game _game;
         private string _lastLabel = "";
         private bool _shownAlive = true;
+        private double _busy;       // tempo restante de ataque/morte tocando (não troca pra Idle/Walk)
+        private double _hideIn = -1; // morto: some depois da animação de queda
+        private Tween? _procedural;
 
         public MonsterState State { get; }
         public bool TargetingYou { get; set; }
@@ -979,13 +1000,39 @@ public partial class Game : Node3D
                 _ => new Color(0.18f, 0.16f, 0.20f),
             };
 
+            (string File, float LabelHeight, float Radius, float Height) look = Looks.TryGetValue(template.Name, out var l) ? l : ("", 2.6f, 0.7f, 1.8f);
             _root = new StaticBody3D { Name = $"Monster_{template.SpawnId}" };
             _root.SetMeta("monster", template.SpawnId);
-            _root.AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.7f, Height = 1.8f }, Position = new Vector3(0, 0.9f, 0) });
-            var material = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.8f };
-            _root.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.6f, Height = 1.6f }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = material });
-            _root.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f }, Position = new Vector3(0, 1.75f, 0.25f), MaterialOverride = material });
-            _label = new Label3D { Position = new Vector3(0, 2.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, OutlineSize = 10 };
+            _root.AddChild(new CollisionShape3D
+            {
+                Shape = new CapsuleShape3D { Radius = look.Radius, Height = Math.Max(look.Height, look.Radius * 2.1f) },
+                Position = new Vector3(0, Math.Max(look.Height, look.Radius * 2.1f) / 2, 0),
+            });
+
+            var path = $"res://Assets/Models/Monsters/{look.File}.glb";
+            if (look.File != "" && ResourceLoader.Exists(path))
+            {
+                _visual = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+                _anim = _visual.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+                if (_anim is not null)
+                {
+                    foreach (var loop in new[] { "Idle", "Walk" })
+                        if (_anim.HasAnimation(loop)) _anim.GetAnimation(loop).LoopMode = Animation.LoopModeEnum.Linear;
+                    foreach (var once in new[] { "Attack", "Death" })
+                        if (_anim.HasAnimation(once)) _anim.GetAnimation(once).LoopMode = Animation.LoopModeEnum.None;
+                }
+            }
+            else
+            {
+                // Sem modelo: o boneco provisório das Eras 1-4b.
+                _visual = new Node3D();
+                var material = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.8f };
+                _visual.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.6f, Height = 1.6f }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = material });
+                _visual.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f }, Position = new Vector3(0, 1.75f, 0.25f), MaterialOverride = material });
+            }
+            _visual.Name = "Visual";
+            _root.AddChild(_visual);
+            _label = new Label3D { Position = new Vector3(0, look.LabelHeight, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 38, OutlineSize = 9 };
             _root.AddChild(_label);
 
             game.AddChild(_root);
@@ -1000,25 +1047,91 @@ public partial class Game : Node3D
             TargetingYou = v.TargetingYou;
         }
 
-        /// <summary>Desenha o estado: some quando morto, desliza até a posição lógica, olha pra onde anda.</summary>
+        /// <summary>Desenha o estado: cai e some quando morre, desliza até a posição lógica, olha pra onde anda, anima.</summary>
         public void Tick(double delta)
         {
+            _busy -= delta;
             if (Alive != _shownAlive)
             {
                 _shownAlive = Alive;
-                _root.Visible = Alive;
                 _root.GetChild<CollisionShape3D>(0).Disabled = !Alive;
-                if (Alive) _root.GlobalPosition = LogicalToWorld((int)State.X, (int)State.Y) with { Y = 0 };
+                _label.Visible = Alive;
+                if (Alive) Revive();
+                else PlayDeath();
             }
-            if (!Alive) return;
+            if (!Alive)
+            {
+                if (_hideIn > 0 && (_hideIn -= delta) <= 0) _root.Visible = false;
+                return;
+            }
 
             var target = new Vector3((State.X - 500) * WorldScale, 0, (State.Y - 500) * WorldScale);
             var current = _root.GlobalPosition;
             var next = current.DistanceTo(target) > 4f ? target : current.Lerp(target, (float)Math.Min(1, delta * 8));
             var step = new Vector2(next.X - current.X, next.Z - current.Z);
-            if (step.LengthSquared() > 0.00001f) _root.Rotation = new Vector3(0, Mathf.Atan2(step.X, step.Y), 0);
+            var moving = step.LengthSquared() > 0.000004f;
+            if (moving) _root.Rotation = new Vector3(0, Mathf.Atan2(step.X, step.Y), 0);
             _root.GlobalPosition = next;
+            if (_busy <= 0) PlayLoop(moving ? "Walk" : "Idle");
             UpdateLabel();
+        }
+
+        /// <summary>O monstro bateu no herói: vira pra ele e toca o ataque (ou dá um bote, se não tiver animação).</summary>
+        public void PlayAttack(Vector3 victim)
+        {
+            if (!Alive) return;
+            var d = new Vector2(victim.X - _root.GlobalPosition.X, victim.Z - _root.GlobalPosition.Z);
+            if (d.LengthSquared() > 0.0001f) _root.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Y), 0);
+            if (_anim is not null && _anim.HasAnimation("Attack"))
+            {
+                _anim.Play("Attack", customBlend: 0.1);
+                _anim.Seek(0, true);
+                _busy = _anim.GetAnimation("Attack").Length;
+                return;
+            }
+            _busy = 0.4;
+            _procedural?.Kill();
+            _procedural = _visual.CreateTween();
+            _procedural.TweenProperty(_visual, "position", new Vector3(0, 0.1f, 0.55f), 0.12).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+            _procedural.TweenProperty(_visual, "position", Vector3.Zero, 0.25).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        }
+
+        private void PlayLoop(string name)
+        {
+            if (_anim is null) return;
+            var chosen = _anim.HasAnimation(name) ? name : _anim.HasAnimation("Walk") ? "Walk" : null;
+            if (chosen is null) return;
+            // Sem "Idle" (quadrúpede/aranha só têm o andar da Tripo): parado = andar bem devagar.
+            _anim.SpeedScale = name == "Idle" && chosen == "Walk" ? 0.15f : 1f;
+            if (_anim.CurrentAnimation != chosen || !_anim.IsPlaying()) _anim.Play(chosen, customBlend: 0.2);
+        }
+
+        private void PlayDeath()
+        {
+            _procedural?.Kill();
+            if (_anim is not null && _anim.HasAnimation("Death"))
+            {
+                _anim.SpeedScale = 1;
+                _anim.Play("Death", customBlend: 0.1);
+                _busy = _hideIn = _anim.GetAnimation("Death").Length + 0.6;
+                return;
+            }
+            // Tomba de lado e afunda no chão.
+            _anim?.Pause();
+            _busy = _hideIn = 1.3;
+            _procedural = _visual.CreateTween().SetParallel();
+            _procedural.TweenProperty(_visual, "rotation", new Vector3(0, 0, Mathf.DegToRad(95)), 0.45).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+            _procedural.TweenProperty(_visual, "position", new Vector3(0, -0.6f, 0), 0.8).SetDelay(0.5);
+        }
+
+        private void Revive()
+        {
+            _procedural?.Kill();
+            (_visual.Position, _visual.Rotation, _visual.Scale) = (Vector3.Zero, Vector3.Zero, Vector3.One);
+            _root.GlobalPosition = LogicalToWorld((int)State.X, (int)State.Y) with { Y = 0 };
+            _root.Visible = true;
+            (_busy, _hideIn) = (0, -1);
+            PlayLoop("Idle");
         }
 
         public void ShowDamage(int damage, bool critical, bool excellent)
@@ -1032,7 +1145,15 @@ public partial class Game : Node3D
                 Modulate = excellent ? new Color(0.4f, 1f, 0.4f) : critical ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.85f, 0.2f),
             };
             _game.AddChild(text);
-            text.GlobalPosition = _root.GlobalPosition + new Vector3(0, 2.2f, 0);
+            text.GlobalPosition = _root.GlobalPosition + new Vector3(0, _label.Position.Y - 0.4f, 0);
+
+            // Tremidinha de quem levou o golpe.
+            if (Alive && _busy <= 0)
+            {
+                var pulse = _visual.CreateTween();
+                pulse.TweenProperty(_visual, "scale", new Vector3(1.08f, 0.94f, 1.08f), 0.06);
+                pulse.TweenProperty(_visual, "scale", Vector3.One, 0.12);
+            }
             var tween = text.CreateTween();
             tween.TweenProperty(text, "global_position", text.GlobalPosition + new Vector3(0, 1.5f, 0), 0.8);
             tween.Parallel().TweenProperty(text, "modulate:a", 0f, 0.8);

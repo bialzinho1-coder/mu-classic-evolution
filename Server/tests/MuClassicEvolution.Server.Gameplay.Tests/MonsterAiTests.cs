@@ -82,6 +82,21 @@ public class MonsterAiTests
     }
 
     [Fact]
+    public void Separate_PushesOverlappingMonstersApart_IgnoresDeadOnes()
+    {
+        var a = Bull();
+        var b = MonsterState.FromTemplate(new MonsterTemplate(1, "Bull Fighter", 5, 500, 500));
+        var dead = MonsterState.FromTemplate(new MonsterTemplate(2, "Spider", 10, 500, 500));
+        dead.Alive = false;
+        var all = new List<MonsterState> { a, b, dead };
+
+        for (var i = 0; i < 30; i++) MonsterBrain.Separate(all, 0.1);
+
+        Assert.True(MonsterBrain.Distance(a.X, a.Y, b.X, b.Y) >= MonsterBrain.PersonalSpace - 0.5f);
+        Assert.Equal((500f, 500f), (dead.X, dead.Y));
+    }
+
+    [Fact]
     public void World_MonsterKillsPlayer_SendsHimToTown_AndReportsHitsOnce()
     {
         var health = new PlayerHealthRegistry();
