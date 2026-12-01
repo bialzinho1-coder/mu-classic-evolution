@@ -449,6 +449,7 @@ public partial class Game
             [5] = ("elf_lala", new Color(0.35f, 0.65f, 0.35f)),
             [6] = ("eo", new Color(0.25f, 0.45f, 0.25f)),
             [7] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)),
+            [8] = ("caren", new Color(0.25f, 0.35f, 0.65f)), // Devias (decisão #77)
         };
 
         private readonly StaticBody3D _root;

@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1 | Lorencia | 1–15 | Cidade/vila inicial principal (maioria das classes) |
 | 2 | Noria | 1–15 | Vila élfica na floresta — início alternativo (Fairy Elf); monstros em volta da vila como no original (decisão #76: Goblin, Chain Scorpion, Beetle Monster; os outros depois) |
-| 3 | Devias | 10–30 | Planície aberta |
+| 3 | Devias | 10–30 | Campo de neve ao norte de Lorencia, cidade murada (decisão #77: nível 10; Worm, Ice Monster, Hommerd; os outros depois) |
 | 4 | Dungeon | 20–40 | Masmorra subterrânea |
 | 5 | Lost Tower | 30–55 | Torre em ruínas |
 | 6 | Atlans | 50–70 | Mapa subaquático/costeiro |
@@ -45,7 +45,7 @@ MonsterXPReward(nível) = ExpNeeded(nível) × 0,025
 
 ## Pendências
 
-- ⬜ Conexões/portais entre mapas.
+- ✅ Conexões entre mapas (decisão #77): portões Lorencia norte ↔ Devias, Lorencia leste ↔ Noria, e /move. Os outros mapas ⬜.
 - ⬜ Sistema de raridade de itens (Etapa 8).
 - ⬜ Itens específicos vendidos por NPC.
 - ⬜ Bosses de mapa (nenhum definido ainda).

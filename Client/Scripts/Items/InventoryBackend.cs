@@ -72,6 +72,13 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
 /// </summary>
 public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> playerLogicalPosition) : IInventoryBackend
 {
+    // Decisão #77: o inventário offline sobrevive à troca de mapa (a cena é recarregada) — a nova
+    // cena religa a ficha e a posição do herói novo.
+    private PlayerStats stats = stats;
+    private Func<(int X, int Y)> playerLogicalPosition = playerLogicalPosition;
+
+    public void Rebind(PlayerStats newStats, Func<(int X, int Y)> newPosition) => (stats, playerLogicalPosition) = (newStats, newPosition);
+
     private const int GroundPickUpRange = 25;
     private readonly List<InventoryItemData> _items = new();
     private readonly List<GroundItemData> _ground = new();

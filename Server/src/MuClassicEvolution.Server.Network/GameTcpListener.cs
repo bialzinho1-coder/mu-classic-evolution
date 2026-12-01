@@ -256,6 +256,15 @@ public sealed class GameTcpListener(
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.ApplyJewelResponse,
                     id => itemService.ApplyJewelAsync(id, jewelId, targetId, cancellationToken), cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.TravelRequest)
+            {
+                var (kind, targetMapId) = TravelMessage.ReadRequest(plaintext);
+                var result = session.ActiveCharacterId is { } characterId
+                    ? await worldService.TravelAsync(characterId, kind, targetMapId, cancellationToken)
+                    : (false, "Nenhum personagem ativo.", 0, "", 0, 0);
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.TravelResponse, session.SendSequence++,
+                    TravelMessage.WriteResponse(result.Item1, result.Item2, result.Item3, result.Item4, result.Item5, result.Item6), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.PartyRequest)
             {
                 var (action, name, otherId) = PartyRequestMessage.Read(plaintext);

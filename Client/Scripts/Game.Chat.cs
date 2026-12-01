@@ -24,6 +24,12 @@ public partial class Game
     {
         // "/party Nome" convida pra party (decisão #74) — não é mensagem de chat.
         var trimmed = text.Trim();
+        // "/move Nome" teleporta pra cidade do mapa (decisão #77).
+        if (trimmed.StartsWith("/move", StringComparison.OrdinalIgnoreCase))
+        {
+            RequestMove(trimmed.Length > 5 ? trimmed[5..].Trim() : "");
+            return;
+        }
         if (trimmed.StartsWith("/party", StringComparison.OrdinalIgnoreCase))
         {
             var name = trimmed.Length > 6 ? trimmed[6..].Trim() : "";

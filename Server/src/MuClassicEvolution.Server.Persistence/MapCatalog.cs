@@ -29,15 +29,16 @@ public static class MapCatalog
 
     /// <summary>
     /// Onde o personagem renasce ao morrer (decisão #64) e aonde o Pergaminho de Retorno leva:
-    /// a cidade do mapa — Noria tem a sua desde a decisão #76 (na frente da grande árvore); os
-    /// mapas sem cidade ainda mandam pra praça de Lorencia, perto da fonte.
+    /// a cidade do mapa — Noria tem a sua desde a decisão #76 (na frente da grande árvore) e Devias
+    /// desde a #77; os mapas sem cidade ainda mandam pra praça de Lorencia, perto da fonte.
     /// </summary>
     public static (int MapId, int X, int Y) RespawnPoint(int mapId) => mapId switch
     {
         2 => (2, 500, 585),
+        3 => (3, 500, 585),
         _ => (1, 500, 575),
     };
 
     /// <summary>Mapas que já têm cenário (o cliente carrega o de cada um).</summary>
-    public static bool HasScenery(int mapId) => mapId is 1 or 2;
+    public static bool HasScenery(int mapId) => mapId is 1 or 2 or 3;
 }

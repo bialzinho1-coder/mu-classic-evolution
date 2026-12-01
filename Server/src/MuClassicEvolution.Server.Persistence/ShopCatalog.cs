@@ -68,6 +68,8 @@ public static class ShopCatalog
         new(5, "Elf Lala", "Poções e armaduras", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2, 3, 4, 5]),
         new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [1101, 1102]),
         new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
+        // Devias (decisão #77): Caren, a garçonete — comida, poções e o pergaminho de volta pra cidade.
+        new(8, "Caren", "Garçonete", 3, 455, 540, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
     }.ToDictionary(n => n.NpcId);
 
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>

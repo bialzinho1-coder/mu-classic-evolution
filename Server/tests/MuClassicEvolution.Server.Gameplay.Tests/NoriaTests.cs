@@ -35,8 +35,9 @@ public class NoriaTests
     {
         Assert.Equal((2, 500, 585), MapCatalog.RespawnPoint(2));
         Assert.Equal((1, 500, 575), MapCatalog.RespawnPoint(1));
-        Assert.Equal((1, 500, 575), MapCatalog.RespawnPoint(3)); // Devias ainda não tem cidade
+        Assert.Equal((3, 500, 585), MapCatalog.RespawnPoint(3)); // Devias (decisão #77)
+        Assert.Equal((1, 500, 575), MapCatalog.RespawnPoint(4)); // Dungeon ainda não tem cidade
         Assert.True(MapCatalog.HasScenery(2));
-        Assert.False(MapCatalog.HasScenery(3));
+        Assert.False(MapCatalog.HasScenery(4));
     }
 }

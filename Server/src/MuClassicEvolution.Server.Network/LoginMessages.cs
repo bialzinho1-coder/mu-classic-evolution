@@ -136,6 +136,10 @@ public enum GameOpcode : ushort
     // Decisão #74 (Era 6c) — party.
     PartyRequest = 1158,
     PartyResponse = 1159,
+
+    // Decisão #77 (Era 6f) — viagem entre mapas (portões e /move).
+    TravelRequest = 1160,
+    TravelResponse = 1161,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

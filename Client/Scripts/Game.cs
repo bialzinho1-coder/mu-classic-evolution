@@ -132,8 +132,14 @@ public partial class Game : Node3D
         }
         else
         {
-            _offlineInventory = new OfflineInventory(_stats, () => (WorldToLogical(_player.GlobalPosition).X, WorldToLogical(_player.GlobalPosition).Y));
-            _offlineInventory.GiveStarterKit();
+            Func<(int X, int Y)> position = () => (WorldToLogical(_player.GlobalPosition).X, WorldToLogical(_player.GlobalPosition).Y);
+            if (_offlineCache is null)
+            {
+                _offlineCache = new OfflineInventory(_stats, position);
+                _offlineCache.GiveStarterKit();
+            }
+            else _offlineCache.Rebind(_stats, position); // voltou de outro mapa (decisão #77)
+            _offlineInventory = _offlineCache;
             _inventory = _offlineInventory;
         }
         var mapId = GameSession.MapId;
@@ -156,6 +162,11 @@ public partial class Game : Node3D
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
         _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
         _hud.Log(TownHint(mapId), UiStyle.TextDim);
+        if (_arrivalMessage is { } arrival)
+        {
+            _hud.Log(arrival, UiStyle.Gold);
+            _arrivalMessage = null;
+        }
         _hud.Log("Enter: chat  ·  /w Nome texto = sussurro  ·  @texto = guilda  ·  ~texto = party  ·  /party Nome = convidar  ·  Tab/M: mapa", UiStyle.TextDim);
         SetupSkillBar();
         _ = RefreshStatsAsync();
@@ -173,6 +184,7 @@ public partial class Game : Node3D
 
         foreach (var view in _groundViews.Values) view.Tick(delta);
         TickOtherPlayers(delta);
+        TickTravel(delta);
         _partyInvite.Tick(delta);
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
@@ -1025,6 +1037,10 @@ public partial class Game : Node3D
             ["Goblin"] = ("goblin", 2.2f, 0.45f, 1.4f),
             ["Chain Scorpion"] = ("chain_scorpion", 2.4f, 0.9f, 1.5f),
             ["Beetle Monster"] = ("beetle_monster", 2.1f, 1.0f, 1.4f),
+            // Devias (decisão #77).
+            ["Worm"] = ("worm", 1.6f, 0.8f, 0.9f),
+            ["Ice Monster"] = ("ice_monster", 2.6f, 0.5f, 1.9f),
+            ["Hommerd"] = ("hommerd", 2.8f, 0.6f, 2.1f),
         };
 
         private readonly StaticBody3D _root;

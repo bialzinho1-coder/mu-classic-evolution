@@ -50,6 +50,21 @@ public static class MonsterCatalog
             new(7, "Beetle Monster", 10, 815, 505),
         },
 
+        // Devias (decisão #77, Era 6f): campo de neve ao norte de Lorencia. Como no original, os
+        // Worms aparecem logo na entrada (sul); Ice Monsters e Hommerds mais ao norte. Assassin,
+        // Yeti, Elite Yeti e a Ice Queen ficam pra depois.
+        [3] = new List<MonsterTemplate>
+        {
+            new(0, "Worm", 20, 400, 830),
+            new(1, "Worm", 20, 600, 840),
+            new(2, "Worm", 20, 430, 760),
+            new(3, "Ice Monster", 22, 300, 250),
+            new(4, "Ice Monster", 22, 260, 310),
+            new(5, "Ice Monster", 22, 335, 320),
+            new(6, "Hommerd", 24, 700, 250),
+            new(7, "Hommerd", 24, 745, 305),
+        },
+
         // Mapas de evento (decisão #32, Documentation/EVENTS_IMPLEMENTATION.md) — chefes únicos.
         [EventMapIds.BloodCastle] = new List<MonsterTemplate> { new(0, "Arcanjo", 30) },
         [EventMapIds.DevilSquare] = new List<MonsterTemplate> { new(0, "Chefe do Diabo", 35) },

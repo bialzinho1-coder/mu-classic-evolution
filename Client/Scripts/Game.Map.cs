@@ -18,10 +18,15 @@ public partial class Game
     {
         [1] = "res://Assets/Maps/lorencia_map.png",
         [2] = "res://Assets/Maps/noria_map.png",
+        [3] = "res://Assets/Maps/devias_map.png",
     };
 
     /// <summary>Cenário de cada mapa (decisão #76). Lorencia já vem na cena Game.tscn.</summary>
-    private static readonly Dictionary<int, string> Sceneries = new() { [2] = "res://Assets/Environment/noria.glb" };
+    private static readonly Dictionary<int, string> Sceneries = new()
+    {
+        [2] = "res://Assets/Environment/noria.glb",
+        [3] = "res://Assets/Environment/devias.glb", // decisão #77
+    };
 
     /// <summary>Troca o cenário de Lorencia pelo do mapa, se ele tiver um próprio.</summary>
     private static void LoadScenery(NavigationRegion3D navRegion, int mapId)
@@ -41,6 +46,11 @@ public partial class Game
     /// <summary>Offline o herói começa na cidade do mapa.</summary>
     private static Vector3 OfflineStart()
     {
+        if (_offlineArrival is { } arrival) // chegou por um portão ou /move (decisão #77)
+        {
+            _offlineArrival = null;
+            return LogicalToWorld(arrival.X, arrival.Y) with { Y = 0 };
+        }
         var (_, x, y) = MapCatalog.RespawnPoint(GameSession.MapId);
         return LogicalToWorld(x, y) with { Y = 0 };
     }
@@ -48,6 +58,7 @@ public partial class Game
     private static string TownHint(int mapId) => mapId switch
     {
         2 => "Elf Lala (poções e armaduras), Eo (armas de elfa), o Chaos Goblin e o Guardião do Baú ficam em volta da grande árvore.",
+        3 => "Caren, a garçonete (poções e pergaminho), fica na taverna perto da fonte congelada. Estrada sul: Lorencia.",
         _ => "Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.",
     };
 

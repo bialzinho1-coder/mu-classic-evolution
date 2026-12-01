@@ -375,6 +375,21 @@ public sealed class ServerConnection : IDisposable
         return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite);
     }
 
+    /// <summary>Decisão #77 — TravelRequest (1160): 1 portão (onde o personagem está), 2 /move pro mapa pedido.</summary>
+    public async Task<(bool Success, string Message, int MapId, string MapName, int X, int Y)> SendTravelAsync(byte kind, int targetMapId, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(kind);
+            writer.Write(targetMapId);
+        }
+        var (_, plaintext) = await SendRequestAsync(1160, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(), reader.ReadInt32());
+    }
+
     /// <summary>Decisão #74 — PartyRequest (1158): 1 convidar (nome), 2 aceitar / 3 recusar (id de quem convidou), 4 sair, 5 expulsar (nome).</summary>
     public async Task<(bool Success, string Message)> SendPartyAsync(byte action, string name = "", Guid otherId = default, CancellationToken cancellationToken = default)
     {

@@ -73,4 +73,49 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
 
         return (true, "Movimento aplicado.", character.PositionX, character.PositionY);
     }
+
+    /// <summary>Folga do portão (unidades lógicas): a posição que o servidor conhece chega em passos.</summary>
+    public const int GateTolerance = 30;
+
+    public async Task<(bool Success, string Message, int MapId, string MapName, int X, int Y)> TravelAsync(
+        Guid characterId, byte kind, int targetMapId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", 0, "", 0, 0);
+
+        var plan = PlanTravel(character.MapId, character.PositionX, character.PositionY, character.Level, character.Zen,
+            (TravelKind)kind, targetMapId, monsterWorld.RecentDeath(characterId) is not null);
+        if (plan.Error is { } error)
+            return (false, error, character.MapId, MapCatalog.Names.GetValueOrDefault(character.MapId, ""), character.PositionX, character.PositionY);
+
+        character.Zen -= plan.Cost;
+        (character.MapId, character.PositionX, character.PositionY) = (plan.MapId, plan.X, plan.Y);
+        await db.SaveChangesAsync(cancellationToken);
+        monsterWorld.Relocate(character.Id, plan.MapId, plan.X, plan.Y);
+        var name = MapCatalog.Names[plan.MapId];
+        var message = plan.Cost > 0 ? $"Teleportado pra {name} ({plan.Cost:N0} Zen)." : $"Você chegou em {name}.";
+        return (true, message, plan.MapId, name, plan.X, plan.Y);
+    }
+
+    /// <summary>Plano da viagem (sem banco — testável): destino, custo ou o motivo de não poder.</summary>
+    public static (string? Error, int MapId, int X, int Y, long Cost) PlanTravel(
+        int mapId, int x, int y, int level, long zen, TravelKind kind, int targetMapId, bool dead)
+    {
+        if (dead) return ("Você está caído.", 0, 0, 0, 0);
+        if (!MapCatalog.Names.ContainsKey(mapId)) return ("Não dá pra viajar daqui.", 0, 0, 0, 0); // mapas de evento
+        if (kind == TravelKind.Gate)
+        {
+            if (MapTravelRules.GateAt(mapId, x, y, GateTolerance) is not { } gate) return ("Não há saída aqui.", 0, 0, 0, 0);
+            if (MapTravelRules.Problem(level, gate.ToMap) is { } gateError) return (gateError, 0, 0, 0, 0);
+            return (null, gate.ToMap, gate.ToX, gate.ToY, 0);
+        }
+        if (kind != TravelKind.Move) return ("Viagem inválida.", 0, 0, 0, 0);
+        var target = MapTravelRules.MoveTargets.Cast<MoveTarget?>().FirstOrDefault(t => t!.Value.MapId == targetMapId);
+        if (target is not { } t) return ($"Destinos: {MapTravelRules.MoveList}.", 0, 0, 0, 0);
+        if (!MapCatalog.HasScenery(t.MapId)) return ("Esse mapa ainda não existe.", 0, 0, 0, 0);
+        if (MapTravelRules.Problem(level, t.MapId, zen, t.Zen) is { } moveError) return (moveError, 0, 0, 0, 0);
+        var (toMap, toX, toY) = MapCatalog.RespawnPoint(t.MapId);
+        return (null, toMap, toX, toY, t.Zen);
+    }
 }
