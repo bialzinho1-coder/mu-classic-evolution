@@ -42,8 +42,9 @@ public static class BuffEffectCatalog
         // Lemuria "Vínculo de Lemuria": +20% dano de todos os aliados no raio, 15s.
         [804] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
 
-        // Dark Knight "Grito de Guerra": +20% dano próprio, 15s (decisão #50).
-        [904] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
+        // Dark Knight "Fortaleza Maior" (decisão #85): HP máximo a mais pra você e a party perto — força e duração pela
+        // Vitalidade/Energia (ClassicSkills); este é o mínimo.
+        [909] = new(BuffEffectType.MaxHpPercent, 0.12, 60, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
 
         // Decisão #84 — as do original. Os valores aqui são o mínimo: a força e a duração de verdade saem da
         // Energia (e Agilidade) de quem lança (ClassicSkills).
@@ -54,8 +55,6 @@ public static class BuffEffectCatalog
         [1102] = new(BuffEffectType.DefenseFlat, 12, ClassicSkills.ElfBuffSeconds, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
         [1103] = new(BuffEffectType.DamageFlat, 28, ClassicSkills.ElfBuffSeconds, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
 
-        // Magic Gladiator "Fusão de Poder": +20% dano próprio, 15s (decisão #50).
-        [1204] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
 
         // Dark Lord "Comando de Guerra": +15% dano de todos os aliados no raio, 15s (decisão #50)
         // — mais fraco que o 20% de Lemuria, que continua sendo a especialista em buff de dano em

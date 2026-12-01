@@ -23,7 +23,6 @@ public static class ControlEffectCatalog
         [603] = new(ControlType.Stun, 0),       // Illusion Knight "Clone Evasivo" — confunde (tratado como atordoamento)
         [703] = new(ControlType.Slow, 0.50),    // Alchemist "Fuga Alquímica" — lentidão: +50% no cooldown de ataque normal do alvo
 
-        [903] = new(ControlType.Stun, 0),       // Dark Knight "Investida Brutal" — atordoa (decisão #50)
         [1403] = new(ControlType.Stun, 0),      // Summoner "Sono Amaldiçoado" — atordoa (sono, decisão #50)
         [1503] = new(ControlType.Stun, 0),      // Rage Fighter "Avanço Implacável" — atordoa (decisão #50)
     };

@@ -47,6 +47,10 @@ public static class SkillCatalog
     private static SkillTemplate Signature(int id, string name, CharacterClass cls, AttributeType attr) =>
         new(id, name, SkillType.Signature, cls, 350, attr, 350, ManaCostFraction: 0.30, DamageMultiplier: 1.15, PvpDamageReduction: 0.50, CooldownBaseMs: 45000, AgCostFraction: 0.60);
 
+    /// <summary>Golpe do Dark Knight no original (decisão #85): pede nível (o do orbe), MP fixo, dano = físico × 2 (+ dano próprio).</summary>
+    private static SkillTemplate Melee(int id, string name, SkillType type, int level, int mana, int damage, int cooldownMs = 800) =>
+        new(id, name, type, CharacterClass.DarkKnight, level, AttributeType.Strength, 0, 0, 2.0, 0, cooldownMs, SkillDamage: damage, ManaCost: mana);
+
     /// <summary>Magia do mago no original (decisão #84): pede só Energia (nível 1), MP fixo, dano próprio somado ao ataque mágico.</summary>
     private static SkillTemplate Spell(int id, string name, SkillType type, int energy, int mana, int damage, int cooldownMs) =>
         new(id, name, type, CharacterClass.DarkWizard, 1, AttributeType.Energy, energy, 0, 1.0, 0, cooldownMs, SkillDamage: damage, ManaCost: mana);
@@ -119,13 +123,18 @@ public static class SkillCatalog
             Advanced(805, "Orbe Perfurante", CharacterClass.Lemuria, AttributeType.Energy),
             Signature(806, "Convergência Arcana", CharacterClass.Lemuria, AttributeType.Energy),
 
-            // Dark Knight (STR) — decisão #50
-            Basic(901, "Corte de Lâmina", CharacterClass.DarkKnight, AttributeType.Strength),
-            Aoe(902, "Redemoinho de Aço", CharacterClass.DarkKnight, AttributeType.Strength),
-            Mobility(903, "Investida Brutal", CharacterClass.DarkKnight, AttributeType.Strength), // CC: atordoamento
-            Buff(904, "Grito de Guerra", CharacterClass.DarkKnight, AttributeType.Strength),
-            Advanced(905, "Golpe Sangrento", CharacterClass.DarkKnight, AttributeType.Strength),
-            Signature(906, "Fúria do Cavaleiro Negro", CharacterClass.DarkKnight, AttributeType.Strength),
+            // Dark Knight — decisão #85: os golpes do original. 901–905 vêm com a arma equipada (ClassicSkills.WeaponSkill);
+            // 906–909 se aprendem com orbe (Hanzo). Golpe = ataque físico × 2 (+ Energia/1000), como o multiplicador do
+            // original; MP e dano próprio do original. Fortaleza Maior: o original não está na referência — valores próprios.
+            Melee(901, "Golpe Descendente", SkillType.Basic, level: 1, mana: 9, damage: 0),
+            Melee(902, "Estocada", SkillType.Basic, level: 1, mana: 9, damage: 0),
+            Melee(903, "Golpe Ascendente", SkillType.Basic, level: 1, mana: 8, damage: 0),
+            Melee(904, "Ciclone", SkillType.Basic, level: 1, mana: 9, damage: 0),
+            Melee(905, "Corte", SkillType.Basic, level: 1, mana: 10, damage: 0),
+            Melee(906, "Golpe Giratório", SkillType.Aoe, level: 80, mana: 10, damage: 0, cooldownMs: 1000),     // em volta
+            Melee(907, "Golpe Furioso", SkillType.Aoe, level: 170, mana: 20, damage: 60, cooldownMs: 1500),     // em volta
+            Melee(908, "Golpe Mortal", SkillType.Basic, level: 160, mana: 12, damage: 70, cooldownMs: 1000),
+            new(909, "Fortaleza Maior", SkillType.Buff, CharacterClass.DarkKnight, 120, AttributeType.Strength, 0, 0, 0, 0, 3000, ManaCost: 22), // party
 
             // Dark Wizard — decisão #84: as magias do original (Energia pedida, MP e dano próprio do original;
             // a Barreira de Alma não existe nas versões clássicas da referência: Energia e MP próprios).
@@ -149,13 +158,11 @@ public static class SkillCatalog
             new(1105, "Penetração", SkillType.Basic, CharacterClass.FairyElf, 130, AttributeType.Agility, 0, 0, 1.0, 0, 1000, SkillDamage: 70, ManaCost: 9),
             new(1106, "Flecha de Gelo", SkillType.Basic, CharacterClass.FairyElf, 160, AttributeType.Agility, 0, 0, 1.0, 0, 1500, SkillDamage: 50, ManaCost: 10),
 
-            // Magic Gladiator (STR — híbrido, ver nota de implementação) — decisão #50
-            Basic(1201, "Golpe Místico", CharacterClass.MagicGladiator, AttributeType.Strength),
-            Aoe(1202, "Onda de Lâminas", CharacterClass.MagicGladiator, AttributeType.Strength),
-            Mobility(1203, "Avanço Arcano", CharacterClass.MagicGladiator, AttributeType.Strength),
-            Buff(1204, "Fusão de Poder", CharacterClass.MagicGladiator, AttributeType.Strength),
-            Advanced(1205, "Corte Flamejante", CharacterClass.MagicGladiator, AttributeType.Strength),
-            Signature(1206, "Ruína do Gladiador", CharacterClass.MagicGladiator, AttributeType.Strength),
+            // Magic Gladiator — decisão #85: o Golpe de Poder vem com as espadas do MG; o Golpe Flamejante com orbe (nível,
+            // MP e dano próprios: não está na referência clássica). O MG também usa os golpes da arma e o Golpe Giratório do
+            // DK e as magias do mago (ClassicSkills.UsableBy) — menos Teleporte e Barreira de Alma, como no original.
+            new(1201, "Golpe de Poder", SkillType.Basic, CharacterClass.MagicGladiator, 1, AttributeType.Strength, 0, 0, 2.0, 0, 1000, ManaCost: 15),     // em linha
+            new(1202, "Golpe Flamejante", SkillType.Basic, CharacterClass.MagicGladiator, 150, AttributeType.Strength, 0, 0, 2.0, 0, 1200, SkillDamage: 80, ManaCost: 20), // em volta do alvo
 
             // Dark Lord (STR — Comando continua separado, ver nota) — decisão #50
             // Decisão #82: as habilidades do Dark Lord no original (DarkLordSkills) — Força nasce sabendo,

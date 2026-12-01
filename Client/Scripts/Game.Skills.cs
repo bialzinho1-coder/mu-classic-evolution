@@ -21,7 +21,8 @@ public partial class Game
     private const float AreaReach = 6.8f;       // m (o servidor atinge até 7,2)
     private const float AutoTargetRange = 10f;  // m — sem alvo escolhido, pega o monstro vivo mais perto
 
-    private readonly List<SkillTemplate> _skills = new();
+    /// <summary>Atalhos da barra; nulo = atalho vazio (o golpe da arma, quando a arma não dá golpe — decisão #85).</summary>
+    private readonly List<SkillTemplate?> _skills = new();
     private readonly Dictionary<int, (double ReadyAt, double Total)> _skillCooldowns = new();
     private int _pendingSkill = -1;
     private bool _skillInFlight;
@@ -38,20 +39,44 @@ public partial class Game
     private int ElfDefenseBonus => _clock < _elfDefenseUntil ? _elfDefenseBonus : 0;
     private int ElfDamageBonus => _clock < _elfDamageUntil ? _elfDamageBonus : 0;
 
+    // Decisão #85: Fortaleza Maior do DK.
+    private double _fortitudeUntil, _fortitudeBonus;
+
     /// <summary>Raio do "em volta" em unidades do mapa (o mesmo do servidor, PlayerReach.AreaRadius).</summary>
     private const float AreaRadiusUnits = 60f;
 
     private void SetupSkillBar()
     {
-        var characterClass = (CharacterClass)GameSession.ActiveCharacterClass; // offline também segue a classe escolhida (decisão #78)
-        _skills.Clear();
-        _skills.AddRange(SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Take(Hud.HotbarSlots));
-        for (var i = 0; i < _skills.Count; i++)
-        {
-            var s = _skills[i];
-            _hud.SetHotbarSlot(i, SkillIcon(s), Abbreviation(s.Name), TypeColor(s.Type), SkillTooltip(s));
-        }
+        RebuildSkillBar();
         _hud.HotbarPressed += UseSkillSlot;
+    }
+
+    private int? _barWeapon = -1;
+
+    /// <summary>
+    /// Monta a barra (decisão #85): DK e MG têm o golpe da arma equipada no 1º atalho, que muda quando troca de arma;
+    /// o MG também tem as magias do mago e o Golpe Giratório do DK. Offline segue a classe escolhida (decisão #78).
+    /// </summary>
+    private void RebuildSkillBar()
+    {
+        var weapon = _inventoryWindow?.EquippedIn(Items.Slots.Weapon)?.TemplateId;
+        if (weapon == _barWeapon && _skills.Count > 0) return;
+        _barWeapon = weapon;
+        var characterClass = (CharacterClass)GameSession.ActiveCharacterClass;
+        _skills.Clear();
+        _skills.AddRange(ClassicSkills.Bar(characterClass, weapon).Take(Hud.HotbarSlots)
+            .Select(id => id is { } skillId && SkillCatalog.Templates.TryGetValue(skillId, out var s) ? s : (SkillTemplate?)null));
+        for (var i = 0; i < Hud.HotbarSlots; i++)
+        {
+            if (i < _skills.Count && _skills[i] is { } s)
+                _hud.SetHotbarSlot(i, SkillIcon(s), Abbreviation(s.Name), TypeColor(s.Type), SkillTooltip(s));
+            else
+            {
+                _hud.SetHotbarSlot(i, null, "", new Color(0.3f, 0.3f, 0.3f), i == 0 && _skills.Count > 0
+                    ? "Golpe da arma: esta arma não dá golpe. As espadas e os machados dão (como no original)." : "");
+                _hud.SetHotbarState(i, false, false, 0, 0);
+            }
+        }
     }
 
     // --- custos e estado (mesmas contas de SkillService.ValidateAndConsumeAsync) ------------------
@@ -79,7 +104,7 @@ public partial class Game
     {
         for (var i = 0; i < _skills.Count; i++)
         {
-            var s = _skills[i];
+            if (_skills[i] is not { } s) continue;
             var left = CooldownLeft(s);
             var total = _skillCooldowns.TryGetValue(s.SkillId, out var c) ? c.Total : 1;
             var lacks = _stats.CurrentMp < ManaCost(s) || (s.AgCostFraction > 0 && _stats.CurrentAg < AgCost(s));
@@ -91,6 +116,8 @@ public partial class Game
         if (_clock < _barrierUntil) buffs.Add($"Barreira de Alma {_barrierReduction:P0} {Math.Ceiling(_barrierUntil - _clock):0}s"); // decisão #84
         if (_clock < _elfDefenseUntil) buffs.Add($"Defesa Maior +{_elfDefenseBonus} {Math.Ceiling(_elfDefenseUntil - _clock):0}s");
         if (_clock < _elfDamageUntil) buffs.Add($"Dano Maior +{_elfDamageBonus} {Math.Ceiling(_elfDamageUntil - _clock):0}s");
+        if (_clock < _fortitudeUntil) buffs.Add($"Fortaleza Maior +{_fortitudeBonus:P0} HP {Math.Ceiling(_fortitudeUntil - _clock):0}s"); // decisão #85
+        else if (_stats.HpBonus > 0) { _stats.SetHpBonus(0); RefreshStatsUi(); } // offline: acabou
         buffs.Add(PetStatus); // decisão #82: corvo e cavalo
         _hud.SetBuffs(string.Join("   ", buffs.Where(t => t.Length > 0)));
 
@@ -112,7 +139,11 @@ public partial class Game
     private void UseSkillSlot(int index)
     {
         if (index < 0 || index >= _skills.Count || _dead || _skillInFlight) return;
-        var s = _skills[index];
+        if (_skills[index] is not { } s)
+        {
+            _hud.Log("Esta arma não dá golpe — as espadas e os machados dão (Golpe Ascendente, Estocada, Ciclone, Corte, Golpe Descendente…).", UiStyle.TextDim);
+            return;
+        }
         if (LockReason(s) is { } locked) { _hud.Log(locked, UiStyle.TextDim); return; }
         if (CooldownLeft(s) > 0.05) { _hud.Log($"{s.Name} recarregando ({CooldownLeft(s):0.0}s).", UiStyle.TextDim); return; }
         if (_stats.CurrentMp < ManaCost(s)) { _hud.Log($"MP insuficiente pra {s.Name} ({_stats.CurrentMp}/{ManaCost(s)}).", UiStyle.TextDim); return; }
@@ -250,6 +281,14 @@ public partial class Game
             }
             SpendSkill(s);
             SkillEffects.Aura(this, _player.GlobalPosition, TypeColor(s.Type));
+            if (s.SkillId == ClassicSkills.GreaterFortitude) // decisão #85: HP a mais pra você e a party perto
+            {
+                _fortitudeBonus = ClassicSkills.GreaterFortitudeBonus(_stats.Vitality, _stats.Energy);
+                _fortitudeUntil = _clock + ClassicSkills.GreaterFortitudeSeconds(_stats.Energy);
+                if (!Online) { _stats.SetHpBonus(_fortitudeBonus); RefreshStatsUi(); }
+                _hud.Log($"Fortaleza Maior: +{_fortitudeBonus:P0} de HP por {ClassicSkills.GreaterFortitudeSeconds(_stats.Energy)}s.", UiStyle.Gold);
+                return;
+            }
             if (s.SkillId == ClassicSkills.SoulBarrier) // decisão #84: força e duração pela Energia/Agilidade
             {
                 _barrierReduction = ClassicSkills.SoulBarrierReduction(_stats.Energy, _stats.Agility);
@@ -287,7 +326,8 @@ public partial class Game
     private void OfflineSkillHit(SkillTemplate s, Monster target)
     {
         var roll = s.RequiredAttribute == AttributeType.Energy ? _stats.RollMagicAttack(_random) : _stats.RollPhysicalAttack(_random);
-        var attack = (int)((roll + s.BonusDamage) * s.DamageMultiplier * OfflineDamageBuff) + ElfDamageBonus; // decisão #84
+        var multiplier = ClassicSkills.Multiplier(s, (CharacterClass)GameSession.ActiveCharacterClass, _stats.Energy); // decisão #85: golpes do DK × 2
+        var attack = (int)((roll + s.BonusDamage) * multiplier * OfflineDamageBuff) + ElfDamageBonus; // decisão #84
         var damage = Math.Max(1, attack - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
@@ -648,9 +688,11 @@ public partial class Game
         ClassicSkills.Heal => $"+{ClassicSkills.HealAmount(_stats.Energy)} de HP no jogador sob o mouse (ou em você)",
         ClassicSkills.GreaterDefense => $"+{ClassicSkills.GreaterDefenseBonus(_stats.Energy)} de defesa por {ClassicSkills.ElfBuffSeconds}s no jogador sob o mouse (ou em você)",
         ClassicSkills.GreaterDamage => $"+{ClassicSkills.GreaterDamageBonus(_stats.Energy)} de dano por {ClassicSkills.ElfBuffSeconds}s no jogador sob o mouse (ou em você)",
+        ClassicSkills.GreaterFortitude => $"+{ClassicSkills.GreaterFortitudeBonus(_stats.Vitality, _stats.Energy):P0} de HP máximo por {ClassicSkills.GreaterFortitudeSeconds(_stats.Energy)}s — você e a party perto",
         _ when s.Type == SkillType.Buff && BuffEffectCatalog.Definitions.TryGetValue(s.SkillId, out var e)
             => $"+{e.Magnitude:P0} de {(e.EffectType == BuffEffectType.DamagePercent ? "dano" : "efeito")} por {e.DurationSeconds}s",
-        _ => (s.SkillDamage > 0 ? $"Dano: ataque + {s.BonusDamage}" : $"Dano: {s.DamageMultiplier:P0} do ataque")
+        _ => $"Dano: {ClassicSkills.Multiplier(s, (CharacterClass)GameSession.ActiveCharacterClass, _stats.Energy):P0} do ataque" + (s.SkillDamage > 0 ? $" + {s.BonusDamage}" : "")
+             + (ClassicSkills.IsWeaponSkill(s.SkillId) ? $" · vem com {ClassicSkills.WeaponSkillSource(s.SkillId)}" : "")
              + (s.SkillId == ClassicSkills.Ice ? $" · deixa o monstro lento por {ClassicSkills.IceSlowSeconds:0}s" : "")
              + (s.SkillId == ClassicSkills.IceArrow ? $" · congela o monstro por {ClassicSkills.IceArrowFreezeSeconds:0}s" : ""),
     };

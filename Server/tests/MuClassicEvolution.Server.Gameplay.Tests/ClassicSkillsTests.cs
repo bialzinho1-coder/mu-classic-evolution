@@ -17,7 +17,7 @@ public class ClassicSkillsTests
         Assert.Equal((260, 160, 120), (hellfire.RequiredAttributeAmount, hellfire.ManaCost, hellfire.SkillDamage));
         Assert.Equal(160, hellfire.ManaCostFor(9999));                     // MP fixo, não fração
         Assert.Equal((int)(120 * ClassFormulas.DamageScale), hellfire.BonusDamage);
-        Assert.Equal(44, SkillCatalog.Templates[901].ManaCostFor(880));    // as outras classes seguem com fração (5%)
+        Assert.Equal(44, SkillCatalog.Templates[101].ManaCostFor(880));    // as classes modernas seguem com fração (5%)
         Assert.All(spells, s => Assert.Equal(1, s.UnlockLevel));           // no original as magias só pedem Energia
     }
 

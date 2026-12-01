@@ -51,7 +51,7 @@ public sealed class SkillService(
             return new SkillValidation(false, "Habilidade não encontrada.", 0, 0);
         }
 
-        if (character.Class != skill.Class)
+        if (!ClassicSkills.UsableBy(skill, character.Class)) // decisão #85: o MG usa golpes do DK e magias do mago
         {
             return new SkillValidation(false, "Essa habilidade não é da sua classe.", 0, 0);
         }
@@ -60,6 +60,14 @@ public sealed class SkillService(
         if (!SkillLearningRules.Knows(character.Class, character.LearnedSkills, skillId))
         {
             return new SkillValidation(false, $"Você ainda não aprendeu {skill.Name}. {SkillLearningRules.WhereToLearn(skillId)}", 0, 0);
+        }
+
+        // Decisão #85: golpe da arma só sai com a arma que o dá.
+        if (ClassicSkills.IsWeaponSkill(skillId))
+        {
+            var weapon = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == character.Id && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
+            if (weapon is null || ClassicSkills.WeaponSkill(weapon.TemplateId) != skillId)
+                return new SkillValidation(false, $"{skill.Name} vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.", 0, 0);
         }
 
         if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff or SkillType.Mobility or SkillType.Aoe))
@@ -137,7 +145,8 @@ public sealed class SkillService(
         var baseAttack = skill.RequiredAttribute == AttributeType.Energy
             ? CombatFormulas.MagicAttack(character.Class, character.Energy, weaponDamage)
             : CombatFormulas.PhysicalAttack(character.Class, character.Strength, character.Agility, character.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
-        var skillAttack = (int)((baseAttack + skill.BonusDamage) * skill.DamageMultiplier); // decisão #84: + dano próprio da magia/tiro
+        // Decisão #84: + dano próprio da magia/tiro; #85: golpes do DK/MG = físico × 2 (o DK ganha + Energia/1000).
+        var skillAttack = (int)((baseAttack + skill.BonusDamage) * ClassicSkills.Multiplier(skill, character.Class, character.Energy));
 
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
         manaRegistry.TryConsume(character.Id, maxMana, manaCost);
@@ -831,12 +840,14 @@ public sealed class SkillService(
         {
             DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageBonus(character.Command, character.Energy),
             ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierReduction(character.Energy, character.Agility),
+            ClassicSkills.GreaterFortitude => ClassicSkills.GreaterFortitudeBonus(character.Vitality, character.Energy), // decisão #85
             _ => effect.Magnitude,
         };
         var duration = skillId switch
         {
             DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageSeconds(character.Command),
             ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierSeconds(character.Energy),
+            ClassicSkills.GreaterFortitude => ClassicSkills.GreaterFortitudeSeconds(character.Energy),
             _ => effect.DurationSeconds,
         };
         foreach (var targetId in targetIds)
@@ -881,7 +892,8 @@ public sealed class SkillService(
         string effectText;
         if (skillId == ClassicSkills.Heal)
         {
-            var maxHp = CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality);
+            var maxHp = ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality),
+                activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.MaxHpPercent)); // decisão #85: Fortaleza Maior
             var amount = ClassicSkills.HealAmount(caster.Energy);
             if (eventSessions.TryGet(target.Id, out var session) && session.EventType is EventType.ChaosCastle or EventType.CastleSiege)
             {

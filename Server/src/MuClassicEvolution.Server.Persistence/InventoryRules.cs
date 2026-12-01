@@ -66,7 +66,10 @@ public static class InventoryRules
     public static string? RequirementError(Character character, ItemTemplate template)
     {
         if (character.Level < template.LevelRequirement) return $"Requer nível {template.LevelRequirement} para equipar.";
-        if (template.RequiredClass is { } cls && cls != character.Class) return $"Esse item é exclusivo da classe {cls}.";
+        // Decisão #85: pergaminho/orbe que ensina uma habilidade que a classe pode usar (o MG usa os do mago e do DK) não é exclusivo.
+        if (template.RequiredClass is { } cls && cls != character.Class
+            && !(SkillLearningRules.SkillTaughtBy(template.TemplateId) is { } taught && SkillCatalog.Templates.TryGetValue(taught, out var skill) && ClassicSkills.UsableBy(skill, character.Class)))
+            return $"Esse item é exclusivo da classe {cls}.";
         if (template.Slot == EquipmentSlot.Helm && !ArmorSetRules.UsesHelm(character.Class)) return "O Magic Gladiator não usa elmo."; // decisão #81
         if (template.RequiredAttribute == AttributeType.None) return null;
 

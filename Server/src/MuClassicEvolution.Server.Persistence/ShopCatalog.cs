@@ -46,6 +46,11 @@ public static class ConsumableCatalog
         [65] = new(ConsumableEffect.LearnSkill, 1105),
         [66] = new(ConsumableEffect.LearnSkill, 1106),
         // Pergaminhos do Dark Lord (decisão #82).
+        [74] = new(ConsumableEffect.LearnSkill, 906), // decisão #85: orbes do DK e do MG
+        [75] = new(ConsumableEffect.LearnSkill, 909),
+        [76] = new(ConsumableEffect.LearnSkill, 908),
+        [77] = new(ConsumableEffect.LearnSkill, 907),
+        [78] = new(ConsumableEffect.LearnSkill, 1202),
         [81] = new(ConsumableEffect.LearnSkill, 1302),
         [82] = new(ConsumableEffect.LearnSkill, 1303),
         [83] = new(ConsumableEffect.LearnSkill, 1304),
@@ -93,7 +98,7 @@ public static class ShopCatalog
         // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
         // Decisão #80: os sets do cavaleiro (couro com a calça nova e bronze); escamas só caem de monstro.
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
-            2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514] /* sets do MG e do DL (decisão #81) */),
+            2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85) */),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.

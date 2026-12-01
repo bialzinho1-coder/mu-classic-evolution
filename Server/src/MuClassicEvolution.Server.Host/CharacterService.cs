@@ -12,7 +12,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed partial class CharacterService(
     IDbContextFactory<MuDbContext> dbContextFactory, ManaRegistry manaRegistry, AbilityGaugeRegistry abilityGaugeRegistry,
-    PlayerHealthRegistry healthRegistry) : ICharacterService
+    PlayerHealthRegistry healthRegistry, ActiveBuffRegistry activeBuffs) : ICharacterService
 {
     private const int MaxCharactersPerAccount = 5;
 
@@ -164,7 +164,8 @@ public sealed partial class CharacterService(
 
     private CharacterStats ToStats(Character c)
     {
-        var maxHp = CombatFormulas.CharacterMaxHp(c.Class, c.Level, c.Vitality);
+        var maxHp = ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(c.Class, c.Level, c.Vitality),
+            activeBuffs.GetMagnitude(c.Id, BuffEffectType.MaxHpPercent)); // decisão #85: Fortaleza Maior
         var maxMp = CombatFormulas.MP(c.Class, c.Level, c.Energy);
         var maxAg = CombatFormulas.AbilityGaugeMax(c.Level);
         return new CharacterStats(

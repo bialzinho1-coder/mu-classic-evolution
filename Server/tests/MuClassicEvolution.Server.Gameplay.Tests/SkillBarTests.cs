@@ -7,9 +7,10 @@ namespace MuClassicEvolution.Server.Gameplay.Tests;
 public class SkillBarTests
 {
     [Fact]
-    public void DarkKnight_HasSixSkills_OnePerType_UnlockingInOrder()
+    public void ModernClass_HasSixSkills_OnePerType_UnlockingInOrder()
     {
-        var skills = SkillCatalog.Templates.Values.Where(s => s.Class == CharacterClass.DarkKnight).OrderBy(s => s.SkillId).ToList();
+        // Decisão #85: o DK foi pros golpes do original; as classes modernas seguem com os 6 tiers por nível.
+        var skills = SkillCatalog.Templates.Values.Where(s => s.Class == CharacterClass.GrowLancer).OrderBy(s => s.SkillId).ToList();
 
         Assert.Equal(6, skills.Count);
         Assert.Equal(6, skills.Select(s => s.Type).Distinct().Count());
@@ -20,9 +21,13 @@ public class SkillBarTests
     [Fact]
     public void EveryClass_HasItsSkills_ForTheBar()
     {
-        // Decisão #84: o mago tem as 10 magias do original (a barra tem 10 atalhos); as outras classes, 6.
+        // Decisão #84/#85: as clássicas com as listas do original (o MG pega o resto emprestado do DK e do mago); as outras, 6.
         foreach (var cls in Enum.GetValues<CharacterClass>())
-            Assert.Equal(cls == CharacterClass.DarkWizard ? 10 : 6, SkillCatalog.Templates.Values.Count(s => s.Class == cls));
+        {
+            var expected = cls switch { CharacterClass.DarkWizard => 10, CharacterClass.DarkKnight => 9, CharacterClass.MagicGladiator => 2, _ => 6 };
+            Assert.Equal(expected, SkillCatalog.Templates.Values.Count(s => s.Class == cls));
+            Assert.True(ClassicSkills.Bar(cls, null).Count <= 10);
+        }
     }
 
     [Fact]

@@ -37,4 +37,7 @@ public enum BuffEffectType
 
     /// <summary>Dark Wizard "Barreira de Alma" (decisão #84) — fração do dano recebido que a barreira segura, gastando MP.</summary>
     SoulBarrier,
+
+    /// <summary>Dark Knight "Fortaleza Maior" (decisão #85) — % a mais no HP máximo (você e a party perto).</summary>
+    MaxHpPercent,
 }

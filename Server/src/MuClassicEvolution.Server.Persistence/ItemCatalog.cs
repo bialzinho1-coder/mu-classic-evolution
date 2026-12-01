@@ -86,6 +86,13 @@ public static class ItemCatalog
         [65] = new ItemTemplate(65, "Orbe: Penetração", EquipmentSlot.Consumable, 0, 0, 0, 130, AttributeType.Agility, 0, CharacterClass.FairyElf),
         [66] = new ItemTemplate(66, "Orbe: Flecha de Gelo", EquipmentSlot.Consumable, 0, 0, 0, 160, AttributeType.Agility, 0, CharacterClass.FairyElf),
 
+        // Orbes do Dark Knight e do Magic Gladiator (decisão #85, com o Hanzo). O Golpe Giratório serve pros dois.
+        [74] = new ItemTemplate(74, "Orbe: Golpe Giratório", EquipmentSlot.Consumable, 0, 0, 0, 80, AttributeType.Strength, 0, CharacterClass.DarkKnight),
+        [75] = new ItemTemplate(75, "Orbe: Fortaleza Maior", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Strength, 0, CharacterClass.DarkKnight),
+        [76] = new ItemTemplate(76, "Orbe: Golpe Mortal", EquipmentSlot.Consumable, 0, 0, 0, 160, AttributeType.Strength, 0, CharacterClass.DarkKnight),
+        [77] = new ItemTemplate(77, "Orbe: Golpe Furioso", EquipmentSlot.Consumable, 0, 0, 0, 170, AttributeType.Strength, 0, CharacterClass.DarkKnight),
+        [78] = new ItemTemplate(78, "Orbe: Golpe Flamejante", EquipmentSlot.Consumable, 0, 0, 0, 150, AttributeType.Strength, 0, CharacterClass.MagicGladiator),
+
         // Dark Lord (decisão #82): espíritos que caem dos monstros, os pets que o Treinador cria e os pergaminhos.
         [70] = new ItemTemplate(70, "Espírito do Corvo", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [71] = new ItemTemplate(71, "Espírito do Cavalo", EquipmentSlot.Consumable, 0, 0, 0, 1),

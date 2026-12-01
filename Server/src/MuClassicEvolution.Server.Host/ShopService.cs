@@ -12,7 +12,8 @@ namespace MuClassicEvolution.Server.Host;
 /// praça da cidade, como a morte, mas sem perder nada.
 /// </summary>
 public sealed class ShopService(
-    IDbContextFactory<MuDbContext> dbContextFactory, PlayerHealthRegistry health, ManaRegistry mana, MonsterWorld monsterWorld) : IShopService
+    IDbContextFactory<MuDbContext> dbContextFactory, PlayerHealthRegistry health, ManaRegistry mana, MonsterWorld monsterWorld,
+    ActiveBuffRegistry activeBuffs) : IShopService
 {
     public const int MaxBuyQuantity = ConsumableCatalog.MaxStack;
 
@@ -97,7 +98,8 @@ public sealed class ShopService(
         {
             case ConsumableEffect.HealHpPercent:
             {
-                var maxHp = CombatFormulas.CharacterMaxHp(character.Class, character.Level, character.Vitality);
+                var maxHp = ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(character.Class, character.Level, character.Vitality),
+                    activeBuffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent)); // decisão #85: Fortaleza Maior
                 var before = health.GetCurrentHp(characterId, maxHp);
                 if (before >= maxHp) return (false, "Seu HP já está cheio.", ItemService.Snapshot(character, items));
                 var after = health.Heal(characterId, maxHp, (int)Math.Ceiling(maxHp * effect.Amount));

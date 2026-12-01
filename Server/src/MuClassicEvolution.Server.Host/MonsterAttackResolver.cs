@@ -4,12 +4,13 @@ namespace MuClassicEvolution.Server.Host;
 
 /// <summary>Ficha de combate de um personagem do ponto de vista de quem o ataca.</summary>
 public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0,
-    CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0)
+    CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0, double HpBonus = 0)
 {
     /// <summary>MP máximo (a Barreira de Alma cobra 2% dele por golpe segurado).</summary>
     public int MaxMp => CombatFormulas.MP(Class, Level, Energy);
 
-    public int MaxHp => CombatFormulas.CharacterMaxHp(Class, Level, Vitality);
+    /// <summary>HP máximo, com a Fortaleza Maior do DK (decisão #85).</summary>
+    public int MaxHp => ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(Class, Level, Vitality), HpBonus);
     public int Defense => CombatFormulas.CharacterPhysicalDefense(Class, Agility, EquippedArmorDefense) + BonusDefense;
 }
 

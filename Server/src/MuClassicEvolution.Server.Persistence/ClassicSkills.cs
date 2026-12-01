@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace MuClassicEvolution.Server.Persistence;
 
@@ -33,6 +35,10 @@ public static class ClassicSkills
     // Fairy Elf (orbes 61..66 com a Elf Lala)
     public const int Heal = 1101, GreaterDefense = 1102, GreaterDamage = 1103, TripleShot = 1104, Penetration = 1105, IceArrow = 1106;
 
+    // Dark Knight (decisão #85): 901..905 golpes da arma; 906..909 orbes. Magic Gladiator: 1201 (arma), 1202 (orbe).
+    public const int FallingSlash = 901, Lunge = 902, Uppercut = 903, Cyclone = 904, Slash = 905,
+        TwistingSlash = 906, RagefulBlow = 907, DeathStab = 908, GreaterFortitude = 909, PowerSlash = 1201, FireSlash = 1202;
+
     /// <summary>Alcances em unidades do mapa (≈ 8,3 por metro).</summary>
     public const float AtTargetRadius = 25f, LineHalfWidth = 10f, LineLength = 75f, ConeLength = 70f, ConeHalfAngleDegrees = 30f;
 
@@ -48,7 +54,8 @@ public static class ClassicSkills
     public static SkillShape ShapeOf(int skillId, SkillType type) => skillId switch
     {
         Flame => SkillShape.AtTarget,
-        Twister or Penetration => SkillShape.Line,
+        Twister or Penetration or PowerSlash => SkillShape.Line,
+        FireSlash => SkillShape.AtTarget,
         TripleShot => SkillShape.Cone,
         _ => type == SkillType.Aoe || skillId == DarkLordSkills.Earthquake ? SkillShape.AroundCaster : SkillShape.Single,
     };
@@ -142,6 +149,73 @@ public static class ClassicSkills
     /// <summary>Destino do Teleporte (nulo = longe demais).</summary>
     public static string? TeleportProblem(int fromX, int fromY, int toX, int toY) =>
         Dist(fromX, fromY, toX, toY) > TeleportRange + 0.5f ? "Longe demais pro Teleporte." : null;
+
+    // --- Dark Knight e Magic Gladiator (decisão #85) ------------------------------------------
+
+    /// <summary>
+    /// Golpe que a arma dá (como no original, cada arma traz o seu). As armas de hoje são de teste: a lâmina inicial do DK
+    /// sem golpe (a Espada Curta do original também não tinha), as espadas do DK por tier, o machado e as espadas do MG.
+    /// </summary>
+    public static int? WeaponSkill(int weaponTemplateId) => weaponTemplateId switch
+    {
+        45 => FallingSlash,            // Machado do Dragão do Caos — machados dão o Golpe Descendente
+        901 => Uppercut,               // Lâmina do Recruta (como a Espada do Assassino)
+        902 => Lunge,                  // Espada Longa Temperada (como o Gládio)
+        903 => Cyclone,                // Lâmina do Cavaleiro Negro (como a Lâmina)
+        904 => Slash,                  // Espada Soberana das Trevas (como a Espada Gigante)
+        >= 1201 and <= 1204 => PowerSlash, // espadas do MG
+        _ => null,
+    };
+
+    public static bool IsWeaponSkill(int skillId) => skillId is >= FallingSlash and <= Slash or PowerSlash;
+
+    /// <summary>Armas que dão o golpe (pra dica "vem com…").</summary>
+    public static string WeaponSkillSource(int skillId) => skillId switch
+    {
+        FallingSlash => "machados",
+        Uppercut => "a Lâmina do Recruta",
+        Lunge => "a Espada Longa Temperada",
+        Cyclone => "a Lâmina do Cavaleiro Negro",
+        Slash => "a Espada Soberana das Trevas",
+        PowerSlash => "as espadas do Magic Gladiator",
+        _ => "uma arma",
+    };
+
+    /// <summary>O que o Magic Gladiator pega emprestado: golpes da arma e o Golpe Giratório do DK, e as magias do mago (sem Teleporte nem Barreira).</summary>
+    private static readonly HashSet<int> GladiatorBorrows =
+        [FallingSlash, Lunge, Uppercut, Cyclone, Slash, TwistingSlash, FireBall, Lightning, Ice, Flame, Twister, EvilSpirit, Hellfire];
+
+    /// <summary>A classe pode usar a habilidade?</summary>
+    public static bool UsableBy(SkillTemplate skill, CharacterClass characterClass) =>
+        skill.Class == characterClass || (characterClass == CharacterClass.MagicGladiator && GladiatorBorrows.Contains(skill.SkillId));
+
+    /// <summary>
+    /// Atalhos da barra (até 10). DK e MG: o 1º é o golpe da arma equipada (nulo = a arma não dá golpe), depois os
+    /// de orbe/pergaminho. As outras classes: as habilidades da classe em ordem.
+    /// </summary>
+    public static List<int?> Bar(CharacterClass characterClass, int? weaponTemplateId)
+    {
+        var weapon = weaponTemplateId is { } w ? WeaponSkill(w) : null;
+        return characterClass switch
+        {
+            CharacterClass.DarkKnight => [weapon, TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow],
+            CharacterClass.MagicGladiator => [weapon, TwistingSlash, FireSlash, FireBall, Lightning, Ice, Flame, Twister, EvilSpirit, Hellfire],
+            _ => SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Take(10).Select(s => (int?)s.SkillId).ToList(),
+        };
+    }
+
+    /// <summary>Multiplicador do golpe: o do catálogo e, no Dark Knight, + Energia/1000 (como no original).</summary>
+    public static double Multiplier(SkillTemplate skill, CharacterClass characterClass, int energy) =>
+        skill.DamageMultiplier + (characterClass == CharacterClass.DarkKnight && skill.Class == CharacterClass.DarkKnight ? energy / 1000.0 : 0);
+
+    /// <summary>Fortaleza Maior (valor próprio): +12% de HP + Vitalidade/100% + Energia/20% (até 60%), pra você e a party perto.</summary>
+    public static double GreaterFortitudeBonus(int vitality, int energy) => Math.Min(0.6, 0.12 + vitality / 10000.0 + energy / 2000.0);
+
+    /// <summary>Fortaleza Maior: dura 60 s + Energia/10 s.</summary>
+    public static int GreaterFortitudeSeconds(int energy) => 60 + energy / 10;
+
+    /// <summary>HP máximo com a Fortaleza Maior.</summary>
+    public static int WithHpBonus(int maxHp, double bonus) => (int)(maxHp * (1 + Math.Max(0, bonus)));
 
     /// <summary>Preço do pergaminho/orbe: cresce com a Energia (ou o nível) que a habilidade pede.</summary>
     public static long Price(SkillTemplate s)

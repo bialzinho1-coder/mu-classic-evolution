@@ -26,8 +26,13 @@ public static class SkillLearningRules
 
     private static readonly int[] LordScrollSkills = [1302, 1303, 1304, 1306];
 
+    /// <summary>Orbes do DK e do MG (decisão #85, com o Hanzo): 74 Golpe Giratório, 75 Fortaleza Maior, 76 Golpe Mortal, 77 Golpe Furioso, 78 Golpe Flamejante.</summary>
+    public const int FirstKnightOrb = 74;
+
+    private static readonly int[] KnightOrbSkills = [906, 909, 908, 907, 1202];
+
     public static bool LearnsByItem(CharacterClass characterClass) =>
-        characterClass is CharacterClass.DarkWizard or CharacterClass.FairyElf or CharacterClass.DarkLord;
+        characterClass is CharacterClass.DarkWizard or CharacterClass.FairyElf or CharacterClass.DarkLord or CharacterClass.DarkKnight or CharacterClass.MagicGladiator;
 
     /// <summary>Habilidades que a classe já sabe ao nascer.</summary>
     public static int[] StarterSkills(CharacterClass characterClass) =>
@@ -39,7 +44,7 @@ public static class SkillLearningRules
         };
 
     /// <summary>Habilidades que não se aprendem com item: o Terremoto vem com o Cavalo Sombrio (decisão #82).</summary>
-    public static bool IsInnate(int skillId) => skillId == 1305;
+    public static bool IsInnate(int skillId) => skillId == 1305 || ClassicSkills.IsWeaponSkill(skillId); // decisão #85: golpes da arma
 
     /// <summary>Habilidade que o item ensina (nulo = não é pergaminho nem orbe).</summary>
     public static int? SkillTaughtBy(int templateId) => templateId switch
@@ -47,6 +52,7 @@ public static class SkillLearningRules
         >= FirstScroll and < FirstScroll + WizardSpells => 1001 + (templateId - FirstScroll),
         >= FirstOrb and < FirstOrb + 6 => 1101 + (templateId - FirstOrb),
         >= FirstLordScroll and < FirstLordScroll + 4 => LordScrollSkills[templateId - FirstLordScroll],
+        >= FirstKnightOrb and < FirstKnightOrb + 5 => KnightOrbSkills[templateId - FirstKnightOrb],
         _ => null,
     };
 
@@ -56,6 +62,7 @@ public static class SkillLearningRules
         >= 1001 and < 1001 + WizardSpells => FirstScroll + (skillId - 1001),
         >= 1101 and <= 1106 => FirstOrb + (skillId - 1101),
         1302 or 1303 or 1304 or 1306 => FirstLordScroll + Array.IndexOf(LordScrollSkills, skillId),
+        906 or 907 or 908 or 909 or 1202 => FirstKnightOrb + Array.IndexOf(KnightOrbSkills, skillId),
         _ => null,
     };
 
@@ -68,7 +75,7 @@ public static class SkillLearningRules
         IEnumerable<int> learned, int skillId)
     {
         if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill)) return "Habilidade não encontrada.";
-        if (skill.Class != characterClass) return $"Só {ClassName(skill.Class)} aprende {skill.Name}.";
+        if (!ClassicSkills.UsableBy(skill, characterClass)) return $"Só {ClassName(skill.Class)} aprende {skill.Name}."; // decisão #85: o MG pega emprestado
         if (learned.Contains(skillId)) return $"Você já sabe {skill.Name}.";
         if (level < skill.UnlockLevel) return $"{skill.Name} exige nível {skill.UnlockLevel}.";
         var attribute = skill.RequiredAttribute switch
@@ -89,6 +96,8 @@ public static class SkillLearningRules
     {
         >= 1001 and <= 1010 => "Compre o pergaminho com a Pasi, em Lorencia.",
         1305 => "Vem com o Cavalo Sombrio — monte nele.",
+        _ when ClassicSkills.IsWeaponSkill(skillId) => $"Vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.",
+        906 or 907 or 908 or 909 or 1202 => "Compre o orbe com o Hanzo, em Lorencia.",
         >= 1301 and <= 1306 => "Compre o pergaminho com o Treinador, em Lorencia.",
         _ => "Compre o orbe com a Elf Lala, em Noria.",
     };
@@ -117,6 +126,8 @@ public static class SkillLearningRules
         CharacterClass.DarkWizard => "o Dark Wizard",
         CharacterClass.FairyElf => "a Fairy Elf",
         CharacterClass.DarkLord => "o Dark Lord",
+        CharacterClass.DarkKnight => "o Dark Knight",
+        CharacterClass.MagicGladiator => "o Magic Gladiator",
         _ => c.ToString(),
     };
 }

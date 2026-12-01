@@ -29,7 +29,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             var horse = equipped.Find(i => i.TemplateId == PetRules.Horse && i.EquippedSlot == EquipmentSlot.Pet && i.PetLife > 0);
             world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped),
                 (horse is null ? 0 : PetRules.HorseDefense(character.Agility)) + (int)buffs.GetMagnitude(characterId, BuffEffectType.DefenseFlat), // decisão #84: Defesa Maior
-                horse is null ? 0 : PetRules.HorseAbsorb, character.Class, buffs.GetMagnitude(characterId, BuffEffectType.SoulBarrier), character.Energy));
+                horse is null ? 0 : PetRules.HorseAbsorb, character.Class, buffs.GetMagnitude(characterId, BuffEffectType.SoulBarrier), character.Energy,
+                buffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent))); // decisão #85: Fortaleza Maior
         }
 
         if (world.TakeMountWear(characterId) is var wear and > 0)

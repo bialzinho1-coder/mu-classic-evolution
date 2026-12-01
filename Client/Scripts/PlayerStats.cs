@@ -208,6 +208,15 @@ public sealed class PlayerStats
         return CurrentHp - before;
     }
 
+    /// <summary>Fortaleza Maior do DK (decisão #85): % a mais no HP máximo (offline; online vem do servidor).</summary>
+    public double HpBonus { get; private set; }
+
+    public void SetHpBonus(double bonus)
+    {
+        HpBonus = bonus;
+        RecomputeVitals(fill: false);
+    }
+
     /// <summary>Cura da elfa (decisão #84): um tanto fixo de HP. Devolve quanto subiu.</summary>
     public int HealHpAmount(int amount)
     {
@@ -232,7 +241,7 @@ public sealed class PlayerStats
 
     private void RecomputeVitals(bool fill)
     {
-        MaxHp = ClassFormulas.MaxHp(Class, Level, Vitality);
+        MaxHp = ClassicSkills.WithHpBonus(ClassFormulas.MaxHp(Class, Level, Vitality), HpBonus);
         MaxMp = ClassFormulas.MaxMp(Class, Level, Energy);
         MaxAg = Level * 2;
         CurrentHp = fill ? MaxHp : Math.Min(CurrentHp, MaxHp);
