@@ -12,7 +12,7 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
-    ActiveControlRegistry activeControlRegistry) : ICombatService
+    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -105,24 +105,13 @@ public sealed class CombatService(
             leveledUp = LevelProgression.ApplyExperience(character, xpGained) > 0;
 
             // Taxa de drop de item "normal" (3%) e, dentro dela, chance de nascer Excelente (~1%) — decisão #25.
-            if (_random.NextDouble() < 0.03)
+            // Desde a decisão #63 o item cai no chão (reservado por 15 s pra quem matou), não direto na mochila.
+            if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
             {
-                var templateIds = ItemCatalog.Templates.Keys.ToArray();
-                var chosenTemplateId = templateIds[_random.Next(templateIds.Length)];
-                droppedItemIsExcellent = _random.NextDouble() < 0.01;
-
-                db.Items.Add(new Item
-                {
-                    Id = Guid.NewGuid(),
-                    CharacterId = characterId,
-                    TemplateId = chosenTemplateId,
-                    UpgradeLevel = 0,
-                    IsExcellent = droppedItemIsExcellent,
-                    EquippedSlot = null,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                });
-
-                droppedItemName = ItemCatalog.Templates[chosenTemplateId].Name;
+                droppedItemIsExcellent = drop.IsExcellent;
+                groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5),
+                    drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId);
+                droppedItemName = ItemCatalog.Templates[drop.TemplateId].Name;
             }
 
             await db.SaveChangesAsync(cancellationToken);

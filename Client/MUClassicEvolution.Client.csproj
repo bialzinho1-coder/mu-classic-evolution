@@ -9,4 +9,9 @@
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
   </ItemGroup>
+
+  <!-- Regras da mochila 8×8 (decisão #63): mesmo arquivo do servidor, pra cliente offline e servidor seguirem a mesma regra. -->
+  <ItemGroup>
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\InventoryGrid.cs" Link="Scripts\Shared\InventoryGrid.cs" />
+  </ItemGroup>
 </Project>

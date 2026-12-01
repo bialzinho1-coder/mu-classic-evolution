@@ -28,6 +28,7 @@ builder.Services.AddSingleton<ActiveControlRegistry>();
 builder.Services.AddSingleton<SiegeRegistry>();
 builder.Services.AddSingleton<ISiegeService, SiegeService>();
 builder.Services.AddSingleton<ISkillService, SkillService>();
+builder.Services.AddSingleton(_ => new GroundItemRegistry());
 builder.Services.AddHostedService<GameTcpListener>();
 
 var environment = builder.Environment;

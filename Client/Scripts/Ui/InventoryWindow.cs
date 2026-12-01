@@ -1,55 +1,94 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using Godot;
+using MUClassicEvolution.Client.Items;
+using MUClassicEvolution.Client.Network;
+using MuClassicEvolution.Server.Persistence;
 
 namespace MUClassicEvolution.Client.Ui;
 
 /// <summary>
-/// Janela do Inventário (teclas V ou I) — Era 1 só monta a moldura: os 12 espaços de
-/// equipamento em volta do personagem, a grade 8×8 e a linha de Zen. Itens de verdade
-/// (tamanhos 1×1 a 2×4, arrastar, equipar, soltar no chão) entram na Era 2.
+/// Janela do Inventário (V ou I) — decisão #63, Era 2. Grade 8×8 onde cada item ocupa o seu
+/// tamanho, 12 espaços de equipamento em volta, Zen e dica ao passar o mouse.
+///
+/// Controles no estilo do MU: clique pega o item (ele fica preso ao mouse), clique de novo solta
+/// (numa célula da mochila, num espaço de equipamento, ou fora da janela pra largar no chão);
+/// botão direito equipa/desequipa direto; Esc ou botão direito com item na mão cancela.
+/// A janela só pede — quem decide é o servidor (ou a simulação offline), e a resposta volta
+/// por <see cref="SetInventory"/>.
 /// </summary>
 public sealed class InventoryWindow : GameWindow
 {
-    public const int GridColumns = 8;
-    public const int GridRows = 8;
+    public const int GridColumns = InventoryGrid.Columns;
+    public const int GridRows = InventoryGrid.Rows;
     private const float Cell = 34;
+    private const float GridTop = 204;
 
-    // Posições dos espaços de equipamento (x, y, largura, altura) em volta da silhueta.
-    private static readonly (string Name, float X, float Y, float W, float H)[] EquipmentSlots =
+    // Espaços de equipamento (nome, número do espaço, x, y, largura, altura) em volta da silhueta.
+    private static readonly (string Name, int Slot, float X, float Y, float W, float H)[] EquipmentSlots =
     {
-        ("Pet", 0, 0, 44, 44),
-        ("Elmo", 116, 0, 44, 44),
-        ("Asas", 184, 0, 92, 44),
-        ("Arma", 0, 52, 44, 88),
-        ("Colar", 70, 52, 36, 36),
-        ("Armadura", 116, 52, 44, 64),
-        ("Escudo", 232, 52, 44, 88),
-        ("Anel", 70, 124, 36, 36),
-        ("Calça", 116, 124, 44, 44),
-        ("Anel", 170, 124, 36, 36),
-        ("Luvas", 0, 148, 44, 44),
-        ("Botas", 232, 148, 44, 44),
+        ("Pet", Slots.Pet, 0, 0, 44, 44),
+        ("Elmo", Slots.Helm, 116, 0, 44, 44),
+        ("Asas", Slots.Wings, 184, 0, 92, 44),
+        ("Arma", Slots.Weapon, 0, 52, 44, 88),
+        ("Colar", Slots.Pendant, 70, 52, 36, 36),
+        ("Armadura", Slots.Armor, 116, 52, 44, 64),
+        ("Escudo", Slots.Shield, 232, 52, 44, 88),
+        ("Anel", Slots.RingLeft, 70, 124, 36, 36),
+        ("Calça", Slots.Pants, 116, 124, 44, 44),
+        ("Anel", Slots.RingRight, 170, 124, 36, 36),
+        ("Luvas", Slots.Gloves, 0, 148, 44, 44),
+        ("Botas", Slots.Boots, 232, 148, 44, 44),
     };
 
+    private readonly PlayerStats _stats;
+    private readonly Hud _hud;
+    private readonly Panel _grid;
+    private readonly Control _gridItems;
+    private readonly ColorRect _highlight;
+    private readonly Dictionary<int, Panel> _slotPanels = new();
     private readonly Label _zen;
+    private readonly TextureRect _cursorIcon;
+    private InventoryData _data = new(0, new List<InventoryItemData>());
+    private readonly Dictionary<Guid, Control> _views = new();
 
-    public InventoryWindow(Vector2 position) : base("Inventário", new Vector2(300, 556), position)
+    /// <summary>Item preso ao mouse (pego com clique), ou nulo.</summary>
+    public InventoryItemData? Held { get; private set; }
+
+    public InventoryData Data => _data;
+
+    public event Action<Guid, int, int>? MoveToGridRequested;
+    public event Action<Guid, int>? EquipRequested;
+    public event Action<string>? Notice;
+
+    public InventoryWindow(Vector2 position, PlayerStats stats, Hud hud) : base("Inventário", new Vector2(300, 556), position)
     {
-        foreach (var (name, x, y, w, h) in EquipmentSlots)
+        (_stats, _hud) = (stats, hud);
+
+        foreach (var (name, slot, x, y, w, h) in EquipmentSlots)
         {
-            var slot = new Panel { Position = new Vector2(x, y), Size = new Vector2(w, h), MouseFilter = Control.MouseFilterEnum.Pass, TooltipText = name };
-            slot.AddThemeStyleboxOverride("panel", UiStyle.Slot(highlighted: true));
+            var panel = new Panel { Position = new Vector2(x, y), Size = new Vector2(w, h), MouseFilter = Control.MouseFilterEnum.Stop, Name = $"Slot{slot}" };
+            panel.AddThemeStyleboxOverride("panel", UiStyle.Slot(highlighted: true));
             var label = UiStyle.Label(name, 9, UiStyle.TextDim);
             label.Size = new Vector2(w, h);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.VerticalAlignment = VerticalAlignment.Center;
-            slot.AddChild(label);
-            Body.AddChild(slot);
+            label.Name = "Caption";
+            panel.AddChild(label);
+            var slotId = slot;
+            panel.GuiInput += e => OnSlotInput(slotId, e);
+            panel.MouseExited += _hud.HideTooltip;
+            Body.AddChild(panel);
+            _slotPanels[slot] = panel;
         }
 
-        const float gridTop = 204;
-        var grid = new Panel { Position = new Vector2(0, gridTop), Size = new Vector2(GridColumns * Cell, GridRows * Cell), MouseFilter = Control.MouseFilterEnum.Pass };
-        grid.AddThemeStyleboxOverride("panel", UiStyle.Slot());
-        Body.AddChild(grid);
+        _grid = new Panel { Position = new Vector2(0, GridTop), Size = new Vector2(GridColumns * Cell, GridRows * Cell), MouseFilter = Control.MouseFilterEnum.Stop, Name = "Grid" };
+        _grid.AddThemeStyleboxOverride("panel", UiStyle.Slot());
+        _grid.GuiInput += OnGridInput;
+        _grid.MouseExited += _hud.HideTooltip;
+        Body.AddChild(_grid);
         for (var row = 0; row < GridRows; row++)
         for (var col = 0; col < GridColumns; col++)
         {
@@ -60,17 +99,292 @@ public sealed class InventoryWindow : GameWindow
                 BorderColor = new Color(UiStyle.GoldDim, 0.35f),
                 BorderWidthRight = 1, BorderWidthBottom = 1,
             });
-            grid.AddChild(cell);
+            _grid.AddChild(cell);
         }
 
-        _zen = UiStyle.Label("Zen: —", 15, UiStyle.Gold, outline: true);
-        _zen.Position = new Vector2(0, gridTop + GridRows * Cell + 8);
-        Body.AddChild(_zen);
+        _highlight = new ColorRect { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _grid.AddChild(_highlight);
+        _gridItems = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Size = _grid.Size };
+        _grid.AddChild(_gridItems);
 
-        var note = UiStyle.Label("itens na Era 2", 11, UiStyle.TextDim);
-        note.Position = new Vector2(190, gridTop + GridRows * Cell + 11);
-        Body.AddChild(note);
+        _zen = UiStyle.Label("Zen: —", 15, UiStyle.Gold, outline: true);
+        _zen.Position = new Vector2(0, GridTop + GridRows * Cell + 8);
+        Body.AddChild(_zen);
+        var hint = UiStyle.Label("botão direito: equipar", 11, UiStyle.TextDim);
+        hint.Position = new Vector2(150, GridTop + GridRows * Cell + 11);
+        Body.AddChild(hint);
+
+        _cursorIcon = new TextureRect
+        {
+            Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Modulate = new Color(1, 1, 1, 0.85f),
+        };
+        _hud.Overlay.AddChild(_cursorIcon);
     }
 
-    public void SetZen(long zen) => _zen.Text = $"Zen: {zen.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))}";
+    // --- dados ---------------------------------------------------------------------------------
+
+    public void SetInventory(InventoryData data)
+    {
+        _data = data;
+        Held = null;
+        _cursorIcon.Visible = false;
+        _highlight.Visible = false;
+        _zen.Text = $"Zen: {data.Zen.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))}";
+
+        _views.Clear();
+        foreach (var child in _gridItems.GetChildren()) child.QueueFree();
+        foreach (var item in data.Items.Where(i => !i.IsEquipped))
+        {
+            var view = ItemView(item, new Vector2(item.GridX * Cell, item.GridY * Cell), new Vector2(item.Width * Cell, item.Height * Cell));
+            _gridItems.AddChild(view);
+            _views[item.ItemId] = view;
+        }
+
+        foreach (var (slot, panel) in _slotPanels)
+        {
+            if (panel.GetNodeOrNull("Item") is Node old)
+            {
+                panel.RemoveChild(old);
+                old.QueueFree();
+            }
+            var equipped = data.Items.FirstOrDefault(i => i.EquippedSlot == slot);
+            panel.GetNode<Label>("Caption").Visible = !equipped.IsEquipped;
+            if (!equipped.IsEquipped) continue;
+            var view = ItemView(equipped, Vector2.Zero, panel.Size);
+            view.Name = "Item";
+            panel.AddChild(view);
+            _views[equipped.ItemId] = view;
+        }
+    }
+
+    public InventoryItemData? EquippedIn(int slot)
+    {
+        var item = _data.Items.FirstOrDefault(i => i.EquippedSlot == slot);
+        return item.IsEquipped ? item : null;
+    }
+
+    private static Control ItemView(InventoryItemData item, Vector2 position, Vector2 size)
+    {
+        var frame = new Panel { Position = position + Vector2.One, Size = size - Vector2.One * 2, MouseFilter = Control.MouseFilterEnum.Ignore };
+        frame.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = item.IsExcellent ? new Color(0.10f, 0.22f, 0.10f, 0.85f) : new Color(0.12f, 0.10f, 0.13f, 0.85f),
+            BorderColor = item.IsExcellent ? ItemVisuals.ExcellentName : new Color(UiStyle.GoldDim, 0.6f),
+            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+        });
+        var icon = new TextureRect
+        {
+            Texture = ItemVisuals.Icon(item.ItemSlot), MouseFilter = Control.MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Position = new Vector2(2, 2), Size = frame.Size - new Vector2(4, 4),
+        };
+        frame.AddChild(icon);
+        if (item.UpgradeLevel > 0)
+        {
+            var plus = UiStyle.Label($"+{item.UpgradeLevel}", 10, ItemVisuals.UpgradedName, outline: true);
+            plus.Position = new Vector2(2, 0);
+            frame.AddChild(plus);
+        }
+        return frame;
+    }
+
+    // --- mouse ---------------------------------------------------------------------------------
+
+    private InventoryItemData? BagItemAt(Vector2I cell)
+    {
+        foreach (var item in _data.Items)
+        {
+            if (item.IsEquipped) continue;
+            if (cell.X >= item.GridX && cell.X < item.GridX + item.Width && cell.Y >= item.GridY && cell.Y < item.GridY + item.Height)
+                return item;
+        }
+        return null;
+    }
+
+    private static Vector2I CellAt(Vector2 local) => new((int)Mathf.Floor(local.X / Cell), (int)Mathf.Floor(local.Y / Cell));
+
+    /// <summary>Célula do canto superior esquerdo pro item preso, centralizado no mouse.</summary>
+    private Vector2I DropOrigin(Vector2 local, InventoryItemData held) =>
+        CellAt(local - new Vector2((held.Width - 1) * Cell / 2f, (held.Height - 1) * Cell / 2f));
+
+    private void OnGridInput(InputEvent e)
+    {
+        if (e is InputEventMouseButton { Pressed: true } button)
+        {
+            var cell = CellAt(button.Position);
+            if (button.ButtonIndex == MouseButton.Left)
+            {
+                if (Held is { } held)
+                {
+                    var origin = DropOrigin(button.Position, held);
+                    MoveToGridRequested?.Invoke(held.ItemId, origin.X, origin.Y);
+                }
+                else if (BagItemAt(cell) is { } item)
+                {
+                    Pick(item);
+                }
+            }
+            else if (button.ButtonIndex == MouseButton.Right)
+            {
+                if (Held is not null) CancelHold();
+                else if (BagItemAt(cell) is { } item) QuickEquip(item);
+            }
+            _grid.AcceptEvent();
+        }
+        else if (e is InputEventMouseMotion motion && Held is null)
+        {
+            if (BagItemAt(CellAt(motion.Position)) is { } item) _hud.ShowTooltip(TooltipLines(item), motion.GlobalPosition);
+            else _hud.HideTooltip();
+        }
+    }
+
+    private void OnSlotInput(int slot, InputEvent e)
+    {
+        var equipped = EquippedIn(slot);
+        if (e is InputEventMouseButton { Pressed: true } button)
+        {
+            if (button.ButtonIndex == MouseButton.Left)
+            {
+                if (Held is { } held) EquipRequested?.Invoke(held.ItemId, slot);
+                else if (equipped is { } item) Pick(item);
+            }
+            else if (button.ButtonIndex == MouseButton.Right)
+            {
+                if (Held is not null) CancelHold();
+                else if (equipped is { } item) QuickUnequip(item);
+            }
+            _slotPanels[slot].AcceptEvent();
+        }
+        else if (e is InputEventMouseMotion motion && Held is null)
+        {
+            if (equipped is { } item) _hud.ShowTooltip(TooltipLines(item), motion.GlobalPosition);
+            else _hud.HideTooltip();
+        }
+    }
+
+    private void Pick(InventoryItemData item)
+    {
+        Held = item;
+        if (_views.TryGetValue(item.ItemId, out var origin)) origin.Modulate = new Color(1, 1, 1, 0.3f); // lugar de origem fica apagado
+        _hud.HideTooltip();
+        _cursorIcon.Texture = ItemVisuals.Icon(item.ItemSlot);
+        _cursorIcon.Size = new Vector2(item.Width * Cell, item.Height * Cell);
+        _cursorIcon.Visible = true;
+    }
+
+    public void CancelHold()
+    {
+        if (Held is { } held && _views.TryGetValue(held.ItemId, out var origin)) origin.Modulate = Colors.White;
+        Held = null;
+        _cursorIcon.Visible = false;
+        _highlight.Visible = false;
+        ResetSlotHighlights();
+    }
+
+    private void QuickEquip(InventoryItemData item)
+    {
+        if (item.ItemSlot == Slots.Consumable)
+        {
+            Notice?.Invoke($"{item.Name} é consumível — não se equipa.");
+            return;
+        }
+        var slot = item.ItemSlot is Slots.RingLeft or Slots.RingRight
+            ? (EquippedIn(Slots.RingLeft) is null ? Slots.RingLeft : Slots.RingRight)
+            : item.ItemSlot;
+        EquipRequested?.Invoke(item.ItemId, slot);
+    }
+
+    private void QuickUnequip(InventoryItemData item)
+    {
+        var bag = _data.Items.Where(i => !i.IsEquipped).Select(i => new GridItem(i.ItemId, i.GridX, i.GridY, i.Width, i.Height)).ToList();
+        if (InventoryGrid.FindFreeSpot(bag, item.Width, item.Height) is { } spot)
+            MoveToGridRequested?.Invoke(item.ItemId, spot.X, spot.Y);
+        else
+            Notice?.Invoke("Inventário cheio — libere espaço antes de desequipar.");
+    }
+
+    protected override void OnClosed()
+    {
+        CancelHold();
+        _hud.HideTooltip();
+    }
+
+    /// <summary>Chamado todo quadro pelo Game: item preso segue o mouse e a grade mostra onde ele cai (verde cabe, vermelho não).</summary>
+    public void Tick()
+    {
+        if (Held is not { } held)
+        {
+            if (_highlight.Visible) _highlight.Visible = false;
+            return;
+        }
+
+        var mouse = Root.GetViewport().GetMousePosition();
+        _cursorIcon.Position = mouse - _cursorIcon.Size / 2;
+        ResetSlotHighlights();
+
+        if (Root.Visible && _grid.GetGlobalRect().HasPoint(mouse))
+        {
+            var origin = DropOrigin(mouse - _grid.GlobalPosition, held);
+            var bag = _data.Items.Where(i => !i.IsEquipped).Select(i => new GridItem(i.ItemId, i.GridX, i.GridY, i.Width, i.Height));
+            var fits = InventoryGrid.Fits(bag, held.Width, held.Height, origin.X, origin.Y, held.ItemId);
+            _highlight.Color = fits ? new Color(0.2f, 0.8f, 0.2f, 0.28f) : new Color(0.9f, 0.15f, 0.1f, 0.30f);
+            _highlight.Position = new Vector2(origin.X * Cell, origin.Y * Cell);
+            _highlight.Size = new Vector2(held.Width * Cell, held.Height * Cell);
+            _highlight.Visible = true;
+            return;
+        }
+
+        _highlight.Visible = false;
+        if (!Root.Visible) return;
+        foreach (var (slot, panel) in _slotPanels)
+        {
+            if (!panel.GetGlobalRect().HasPoint(mouse)) continue;
+            var ok = Slots.Accepts(slot, held.ItemSlot) && RequirementProblems(held).Count == 0;
+            var style = UiStyle.Slot(highlighted: true);
+            style.BorderColor = ok ? new Color(0.3f, 0.9f, 0.3f) : new Color(0.95f, 0.25f, 0.2f);
+            style.BorderWidthLeft = style.BorderWidthTop = style.BorderWidthRight = style.BorderWidthBottom = 2;
+            panel.AddThemeStyleboxOverride("panel", style);
+        }
+    }
+
+    private void ResetSlotHighlights()
+    {
+        foreach (var panel in _slotPanels.Values)
+            panel.AddThemeStyleboxOverride("panel", UiStyle.Slot(highlighted: true));
+    }
+
+    // --- dica ----------------------------------------------------------------------------------
+
+    private List<string> RequirementProblems(InventoryItemData item)
+    {
+        var problems = new List<string>();
+        if (_stats.Level < item.LevelRequirement) problems.Add($"Requer nível {item.LevelRequirement}");
+        var have = item.RequiredAttribute switch { 1 => _stats.Strength, 2 => _stats.Agility, 3 => _stats.Vitality, 4 => _stats.Energy, _ => int.MaxValue };
+        if (item.RequiredAttribute != 0 && have < item.RequiredAttributeAmount)
+            problems.Add($"Requer {item.RequiredAttributeAmount} de {Slots.AttributeName(item.RequiredAttribute)}");
+        return problems;
+    }
+
+    public List<(string, Color)> TooltipLines(InventoryItemData item)
+    {
+        var lines = new List<(string, Color)>
+        {
+            (ItemVisuals.DisplayName(item), ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel)),
+            ($"{Slots.Name(item.ItemSlot)}  ·  {item.Width}×{item.Height}", UiStyle.TextDim),
+        };
+        if (item.MaxDamage > 0) lines.Add(($"Dano: {item.MinDamage} – {item.MaxDamage}", UiStyle.Text));
+        if (item.Defense > 0) lines.Add(($"Defesa: {item.Defense}", UiStyle.Text));
+
+        var problems = RequirementProblems(item);
+        if (item.LevelRequirement > 1)
+            lines.Add(($"Nível necessário: {item.LevelRequirement}", _stats.Level < item.LevelRequirement ? ItemVisuals.Requirement : UiStyle.TextDim));
+        if (item.RequiredAttribute != 0)
+            lines.Add(($"{Slots.AttributeName(item.RequiredAttribute)} necessária: {item.RequiredAttributeAmount}",
+                problems.Any(p => p.Contains(Slots.AttributeName(item.RequiredAttribute))) ? ItemVisuals.Requirement : UiStyle.TextDim));
+        if (item.IsExcellent) lines.Add(("Item Excelente", ItemVisuals.ExcellentName));
+        lines.Add((item.IsEquipped ? "Clique: pegar  ·  Direito: desequipar" : item.ItemSlot == Slots.Consumable ? "Clique: pegar" : "Clique: pegar  ·  Direito: equipar", UiStyle.GoldDim));
+        return lines;
+    }
 }

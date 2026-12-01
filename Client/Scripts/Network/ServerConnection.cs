@@ -71,22 +71,35 @@ public sealed class ServerConnection : IDisposable
     /// número de sequência real do cabeçalho recebido para decifrar (nunca presumir qual
     /// será — cada envio do servidor nesta conexão incrementa a própria sequência dele).
     /// </summary>
+    // Um pedido por vez: o jogo dispara pedidos em paralelo (andar enquanto ataca, abrir o
+    // inventário, ver o chão…) e, sem essa fila, duas leituras simultâneas do mesmo stream
+    // podiam pegar a resposta uma da outra (decisão #63).
+    private readonly SemaphoreSlim _requestLock = new(1, 1);
+
     private async Task<(ushort Opcode, byte[] Plaintext)> SendRequestAsync(ushort requestOpcode, byte[] requestPayload, CancellationToken cancellationToken)
     {
         if (_stream is null)
             throw new InvalidOperationException("Não conectado.");
 
-        await SendTestPacketAsync(requestOpcode, _sendSequence++, requestPayload, cancellationToken);
+        await _requestLock.WaitAsync(cancellationToken);
+        try
+        {
+            await SendTestPacketAsync(requestOpcode, _sendSequence++, requestPayload, cancellationToken);
 
-        var headerBytes = await ReadExactAsync(_stream, 8, cancellationToken);
-        var totalLength = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(0, 2));
-        var responseOpcode = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(2, 2));
-        var responseSequence = BinaryPrimitives.ReadUInt32LittleEndian(headerBytes.AsSpan(4, 4));
-        var payloadSize = totalLength - 8;
-        var encryptedPayload = await ReadExactAsync(_stream, payloadSize, cancellationToken);
-        var plaintext = Channel.Decrypt(responseSequence, encryptedPayload);
+            var headerBytes = await ReadExactAsync(_stream, 8, cancellationToken);
+            var totalLength = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(0, 2));
+            var responseOpcode = BinaryPrimitives.ReadUInt16LittleEndian(headerBytes.AsSpan(2, 2));
+            var responseSequence = BinaryPrimitives.ReadUInt32LittleEndian(headerBytes.AsSpan(4, 4));
+            var payloadSize = totalLength - 8;
+            var encryptedPayload = await ReadExactAsync(_stream, payloadSize, cancellationToken);
+            var plaintext = Channel.Decrypt(responseSequence, encryptedPayload);
 
-        return (responseOpcode, plaintext);
+            return (responseOpcode, plaintext);
+        }
+        finally
+        {
+            _requestLock.Release();
+        }
     }
 
     public async Task<(bool Success, string Message)> ConnectAsync(string host, int port, ushort protocolVersion, CancellationToken cancellationToken = default)
@@ -425,30 +438,74 @@ public sealed class ServerConnection : IDisposable
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
     }
 
-    /// <summary>Envia um GetInventoryRequest (opcode 1050) e lê o GetInventoryResponse (1051).</summary>
-    public async Task<(bool Success, string Message, List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> Items)> SendGetInventoryAsync(
-        CancellationToken cancellationToken = default)
-    {
-        var (_, plaintext) = await SendRequestAsync(1050, Array.Empty<byte>(), cancellationToken);
+    /// <summary>GetInventoryRequest (1050) / Response (1051) — formato da decisão #63 (Zen + posição/tamanho/dica de cada item).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendGetInventoryAsync(CancellationToken cancellationToken = default) =>
+        SendInventoryRequestAsync(1050, Array.Empty<byte>(), cancellationToken);
 
+    /// <summary>Decisão #63 — MoveItemRequest (1124): pra célula da mochila (target 0, x/y) ou espaço de equipamento (target 1, slot).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendMoveItemAsync(
+        Guid itemId, byte target, int x, int y, int equipmentSlot, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(itemId.ToByteArray());
+            writer.Write(target);
+            writer.Write(x);
+            writer.Write(y);
+            writer.Write(equipmentSlot);
+        }
+
+        return SendInventoryRequestAsync(1124, requestStream.ToArray(), cancellationToken);
+    }
+
+    /// <summary>Decisão #63 — DropItemRequest (1126): larga o item no chão.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendDropItemAsync(Guid itemId, CancellationToken cancellationToken = default) =>
+        SendInventoryRequestAsync(1126, itemId.ToByteArray(), cancellationToken);
+
+    /// <summary>Decisão #63 — PickUpItemRequest (1128): pega um item do chão.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendPickUpItemAsync(Guid groundId, CancellationToken cancellationToken = default) =>
+        SendInventoryRequestAsync(1128, groundId.ToByteArray(), cancellationToken);
+
+    /// <summary>Decisão #63 — GetGroundItemsRequest (1130): itens no chão do mapa atual.</summary>
+    public async Task<(bool Success, string Message, List<GroundItemData> Items)> SendGetGroundItemsAsync(CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1130, Array.Empty<byte>(), cancellationToken);
         using var responseStream = new MemoryStream(plaintext);
         using var reader = new BinaryReader(responseStream);
         var success = reader.ReadBoolean();
         var message = reader.ReadString();
         var count = reader.ReadInt32();
-        var items = new List<(Guid, int, string, int, bool, int)>(count);
+        var items = new List<GroundItemData>(count);
         for (var i = 0; i < count; i++)
         {
-            var itemId = new Guid(reader.ReadBytes(16));
-            var templateId = reader.ReadInt32();
-            var templateName = reader.ReadString();
-            var upgradeLevel = reader.ReadInt32();
-            var isExcellent = reader.ReadBoolean();
-            var equippedSlot = reader.ReadInt32();
-            items.Add((itemId, templateId, templateName, upgradeLevel, isExcellent, equippedSlot));
+            items.Add(new GroundItemData(new Guid(reader.ReadBytes(16)), reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(),
+                reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
         }
 
         return (success, message, items);
+    }
+
+    private async Task<(bool Success, string Message, InventoryData Inventory)> SendInventoryRequestAsync(
+        ushort opcode, byte[] payload, CancellationToken cancellationToken)
+    {
+        var (_, plaintext) = await SendRequestAsync(opcode, payload, cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var zen = reader.ReadInt64();
+        var count = reader.ReadInt32();
+        var items = new List<InventoryItemData>(count);
+        for (var i = 0; i < count; i++)
+        {
+            items.Add(new InventoryItemData(
+                new Guid(reader.ReadBytes(16)), reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadInt32(),
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+        }
+
+        return (success, message, new InventoryData(zen, items));
     }
 
     /// <summary>Envia um EquipItemRequest (1060) ou UnequipItemRequest (1062) e lê a resposta correspondente.</summary>
@@ -637,3 +694,21 @@ public readonly record struct CharacterStatsInfo(
     int Level, long Experience, long ExperienceToNextLevel,
     int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
     int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0);
+
+/// <summary>
+/// Espelha InventoryItemInfo do servidor (decisão #63). EquippedSlot 0 = na mochila (GridX/GridY
+/// valem); senão, número do espaço (1 Elmo, 2 Armadura, 3 Calça, 4 Luvas, 5 Botas, 6 Asas,
+/// 7 Arma, 8 Escudo, 9 Colar, 10/11 Anéis, 12 Pet). ItemSlot = espaço a que o item pertence (13 = consumível).
+/// </summary>
+public readonly record struct InventoryItemData(
+    Guid ItemId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int EquippedSlot,
+    int GridX, int GridY, int Width, int Height, int ItemSlot,
+    int MinDamage, int MaxDamage, int Defense, int LevelRequirement, int RequiredAttribute, int RequiredAttributeAmount)
+{
+    public bool IsEquipped => EquippedSlot != 0;
+}
+
+public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha GroundItemInfo do servidor (decisão #63). X/Y em unidades lógicas do mapa.</summary>
+public readonly record struct GroundItemData(Guid GroundId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int X, int Y, int ItemSlot);

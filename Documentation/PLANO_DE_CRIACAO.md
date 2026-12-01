@@ -15,7 +15,7 @@
 | Era | Tema | Conteúdo |
 |---|---|---|
 | 1 ✅ | **HUD de jogo** — concluída (decisão #62) | Barra inferior estilo MU: esfera de HP (esquerda), esfera de MP (direita), barras de AG e SD, barra de XP, barra de atalhos (1-0), botões de janela; barra do monstro-alvo no topo; mensagens do sistema; gerenciador de janelas (abrir/fechar por tecla, arrastar); janela de Personagem (C). |
-| 2 | **Inventário estilo MU** | Grade 8×8 com tamanho por item (espada 1×3, armadura 2×3, anel 1×1…) validada no servidor; janela com ícones, arrastar e soltar, dicas (dano, requisitos, +nível, Excellent em verde), Zen; os 12 espaços de equipamento em volta do boneco; equipar muda o modelo 3D; itens caem no chão e se pega com clique; ícones gerados renderizando os modelos no Blender. |
+| 2 ✅ | **Inventário estilo MU** — concluída (decisão #63) | Grade 8×8 com tamanho por item (espada 1×3, armadura 2×3, anel 1×1…) validada no servidor; janela com ícones, arrastar e soltar, dicas (dano, requisitos, +nível, Excellent em verde), Zen; os 12 espaços de equipamento em volta do boneco; equipar muda o modelo 3D; itens caem no chão e se pega com clique; ícones gerados renderizando os modelos no Blender. |
 | 3 | **Personagem vivo** | Atributos (C) completos, regeneração de HP/MP/SD no servidor, morte e renascimento na cidade. |
 | 4 | **Combate de verdade** | Monstros com modelo 3D, posição no servidor, que andam e atacam; habilidades na barra de atalhos (as 96 já existem no servidor); efeitos visuais; animações de dano e morte em uso. |
 | 5 | **Economia** | NPCs de loja e baú, comprar/vender, joias de Bless/Soul (+0 a +15 com chance de falha). |

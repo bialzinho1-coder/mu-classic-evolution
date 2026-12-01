@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using MUClassicEvolution.Client.Items;
+using MUClassicEvolution.Client.Network;
 using MUClassicEvolution.Client.Ui;
 
 namespace MUClassicEvolution.Client;
@@ -45,6 +47,19 @@ public partial class Game : Node3D
     private InventoryWindow _inventoryWindow = null!;
     private bool _allocateInFlight;
 
+    // Inventário e itens no chão (decisão #63).
+    private IInventoryBackend _inventory = null!;
+    private OfflineInventory? _offlineInventory;
+    private bool _inventoryBusy;
+    private Node3D? _sword;
+    private bool _helmetHidden;
+    private readonly Dictionary<Guid, GroundItemView> _groundViews = new();
+    private GroundItemView? _pickupTarget;
+    private bool _pickupInFlight;
+    private double _groundPollTimer;
+    private const double GroundPollInterval = 3.0;
+    private const float PickUpDistance = 1.6f;
+
     private Vector3? _moveTarget;
     private Monster? _attackTarget;
     private double _moveSyncTimer;
@@ -61,7 +76,6 @@ public partial class Game : Node3D
 
     // Ficha mostrada no HUD — online vem do servidor; offline, um Dark Knight nível 1 simulado.
     private readonly PlayerStats _stats = new();
-    private long _offlineZen;
 
     public override void _Ready()
     {
@@ -92,9 +106,20 @@ public partial class Game : Node3D
 
         BuildHud();
 
-        // Capacete: peça separada presa ao osso da cabeça (BoneAttachment3D vindo do GLB).
+        // Elmo e espada: peças separadas presas aos ossos (vindas do GLB). Desde a Era 2 elas
+        // aparecem conforme o que está equipado no inventário.
         _helmet = _model.FindChild("Helmet", true, false) as Node3D;
-        _hud.SetHelmet(_helmet is not null, _helmet is { Visible: true });
+        _sword = _model.FindChild("Weapon_Sword", true, false) as Node3D;
+        if (Online)
+        {
+            _inventory = new OnlineInventoryBackend(GameSession.Connection!);
+        }
+        else
+        {
+            _offlineInventory = new OfflineInventory(_stats, () => (WorldToLogical(_player.GlobalPosition).X, WorldToLogical(_player.GlobalPosition).Y));
+            _offlineInventory.GiveStarterKit();
+            _inventory = _offlineInventory;
+        }
         foreach (var (spawnId, name, level, color, home) in LorenciaMonsters)
             _monsters.Add(new Monster(this, spawnId, name, level, color, home));
 
@@ -109,16 +134,25 @@ public partial class Game : Node3D
         _hud.SetHeader(Online ? $"{GameSession.ActiveCharacterName} — {GameSession.MapName}" : "Modo offline (sem servidor) — Lorencia");
         _hud.Log($"Bem-vindo a {(Online ? GameSession.MapName : "Lorencia")}!", UiStyle.Gold);
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
-        _hud.Log("Teclas: C personagem · V/I inventário · H capacete · Esc fecha janelas.", UiStyle.TextDim);
-        if (!Online) _inventoryWindow.SetZen(0);
+        _hud.Log("Teclas: C personagem · V/I inventário · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
         _ = RefreshStatsAsync();
+        _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
+        _ = RefreshGroundAsync();
     }
 
     public override void _Process(double delta)
     {
         _hud.Tick(delta);
+        _inventoryWindow.Tick();
         if (_attackTarget is { Alive: true } target) _hud.SetTarget(target.Name, target.Level, target.Hp, target.MaxHp);
         else _hud.ClearTarget();
+
+        foreach (var view in _groundViews.Values) view.Tick(delta);
+        if (Online && (_groundPollTimer -= delta) <= 0)
+        {
+            _groundPollTimer = GroundPollInterval;
+            _ = RefreshGroundAsync();
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -131,6 +165,11 @@ public partial class Game : Node3D
                 case Key.C: _characterWindow.Toggle(); return;
                 case Key.V or Key.I: _inventoryWindow.Toggle(); return;
                 case Key.Escape:
+                    if (_inventoryWindow.Held is not null)
+                    {
+                        _inventoryWindow.CancelHold();
+                        return;
+                    }
                     if (_characterWindow.Visible) _characterWindow.Toggle();
                     if (_inventoryWindow.Visible) _inventoryWindow.Toggle();
                     return;
@@ -141,7 +180,17 @@ public partial class Game : Node3D
         {
             if (mouse.ButtonIndex == MouseButton.WheelUp) _zoom = Mathf.Clamp(_zoom - 0.1f, 0.5f, 1.6f);
             else if (mouse.ButtonIndex == MouseButton.WheelDown) _zoom = Mathf.Clamp(_zoom + 0.1f, 0.5f, 1.6f);
-            else if (mouse.ButtonIndex == MouseButton.Left) HandleClick(mouse.Position);
+            else if (mouse.ButtonIndex == MouseButton.Right && _inventoryWindow.Held is not null) _inventoryWindow.CancelHold();
+            else if (mouse.ButtonIndex == MouseButton.Left)
+            {
+                // Item preso ao mouse + clique no mundo = largar no chão (como no MU).
+                if (_inventoryWindow.Held is { } held)
+                {
+                    _ = DropHeldAsync(held.ItemId);
+                    return;
+                }
+                HandleClick(mouse.Position);
+            }
         }
     }
 
@@ -157,10 +206,21 @@ public partial class Game : Node3D
         {
             _attackTarget = _monsters[collider.GetMeta("monster").AsInt32()];
             _moveTarget = null;
+            _pickupTarget = null;
+            return;
+        }
+
+        if (collider is not null && collider.HasMeta("ground_item")
+            && _groundViews.TryGetValue(Guid.Parse(collider.GetMeta("ground_item").AsString()), out var groundItem))
+        {
+            _pickupTarget = groundItem;
+            _attackTarget = null;
+            _moveTarget = null;
             return;
         }
 
         _attackTarget = null;
+        _pickupTarget = null;
         _moveTarget = hit["position"].AsVector3();
     }
 
@@ -173,7 +233,18 @@ public partial class Game : Node3D
         foreach (var m in _monsters) m.Tick(delta);
 
         Vector3? destination = _moveTarget;
-        if (_attackTarget is { Alive: true } target)
+        if (_pickupTarget is { } pickup)
+        {
+            if (!_groundViews.ContainsKey(pickup.GroundId)) _pickupTarget = null;
+            else if (Flat(_player.GlobalPosition).DistanceTo(Flat(pickup.Position)) > PickUpDistance) destination = pickup.Position;
+            else
+            {
+                destination = null;
+                _pickupTarget = null;
+                _ = PickUpAsync(pickup.GroundId);
+            }
+        }
+        else if (_attackTarget is { Alive: true } target)
         {
             if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) > AttackRange)
                 destination = target.Position;
@@ -273,9 +344,11 @@ public partial class Game : Node3D
                 target.Kill();
                 _attackTarget = null;
                 _hud.Log($"{target.Name} derrotado! +{r.XpGained} XP, +{r.ZenGained} Zen");
-                if (r.DroppedItemName is not null) _hud.Log($"Item caiu: {r.DroppedItemName}", UiStyle.Gold);
+                if (r.DroppedItemName is not null) _hud.Log($"Item caiu no chão: {r.DroppedItemName}{(r.DroppedItemIsExcellent ? " (Excelente!)" : "")}", UiStyle.Gold);
                 if (r.LeveledUp) _hud.Log($"Subiu para o nível {r.NewLevel}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
                 await RefreshStatsAsync();
+                await RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false); // Zen novo
+                if (r.DroppedItemName is not null) await RefreshGroundAsync();
             }
         }
         finally
@@ -286,7 +359,7 @@ public partial class Game : Node3D
 
     private void AttackOffline(Monster target)
     {
-        var damage = Math.Max(1, _stats.PhysicalAttack - target.Level * 2 + _random.Next(-5, 6));
+        var damage = Math.Max(1, _stats.RollPhysicalAttack(_random) - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
         target.ShowDamage(damage, crit, false);
@@ -298,11 +371,15 @@ public partial class Game : Node3D
             _attackTarget = null;
             var xpGain = (long)(PlayerStats.ExpNeeded(target.Level) * 0.025);
             var zenGain = (long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)); // CombatFormulas.ZenDrop
-            _offlineZen += zenGain;
-            _inventoryWindow.SetZen(_offlineZen);
+            _offlineInventory!.Zen += zenGain;
             var levels = _stats.GainExperienceOffline(xpGain);
             _hud.Log($"{target.Name} derrotado! +{xpGain} XP, +{zenGain} Zen (offline)");
             if (levels > 0) _hud.Log($"Subiu para o nível {_stats.Level}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
+            var spot = WorldToLogical(target.Position);
+            if (_offlineInventory.RollOfflineDrop(target.Level, spot.X, spot.Y) is { } drop)
+                _hud.Log($"Item caiu no chão: {ItemVisuals.DisplayName(drop.Name, drop.IsExcellent, drop.UpgradeLevel)}", UiStyle.Gold);
+            _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
+            _ = RefreshGroundAsync();
         }
         RefreshStatsUi();
     }
@@ -354,6 +431,121 @@ public partial class Game : Node3D
     {
         _hud.UpdateStats(_stats);
         _characterWindow.Refresh(_stats);
+    }
+
+    // --- inventário e chão (decisão #63) --------------------------------------------------------
+
+    /// <summary>Executa uma ação de inventário (servidor ou offline) e aplica o inventário que volta.</summary>
+    private async System.Threading.Tasks.Task<bool> RunInventoryActionAsync(
+        Func<System.Threading.Tasks.Task<(bool Success, string Message, InventoryData Inventory)>> action, bool logSuccess = true)
+    {
+        if (_inventoryBusy) return false;
+        _inventoryBusy = true;
+        try
+        {
+            var (success, message, inventory) = await action();
+            if (!success) _hud.Log(message, UiStyle.TextDim);
+            else if (logSuccess) _hud.Log(message);
+
+            // Falha "dura" (sem personagem) volta vazia: não apaga a janela por isso.
+            if (success || inventory.Items.Count > 0) ApplyInventory(inventory);
+            else _inventoryWindow.CancelHold();
+            return success;
+        }
+        catch (Exception e)
+        {
+            _hud.Log($"Erro no inventário: {e.Message}", UiStyle.TextDim);
+            _inventoryWindow.CancelHold();
+            return false;
+        }
+        finally
+        {
+            _inventoryBusy = false;
+        }
+    }
+
+    private void ApplyInventory(InventoryData inventory)
+    {
+        _inventoryWindow.SetInventory(inventory);
+
+        var weapon = _inventoryWindow.EquippedIn(Items.Slots.Weapon);
+        var defense = 0;
+        foreach (var item in inventory.Items)
+            if (item.IsEquipped && item.EquippedSlot != Items.Slots.Weapon) defense += item.Defense;
+        _stats.SetEquipment(weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0, defense);
+        RefreshStatsUi();
+        ApplyEquipmentVisuals();
+    }
+
+    /// <summary>Elmo e espada do modelo 3D acompanham o inventário (armadura/luvas/botas ainda não: falta o corpo "sem armadura").</summary>
+    private void ApplyEquipmentVisuals()
+    {
+        var helmEquipped = _inventoryWindow.EquippedIn(Items.Slots.Helm) is not null;
+        if (_helmet is not null) _helmet.Visible = helmEquipped && !_helmetHidden;
+        if (_sword is not null) _sword.Visible = _inventoryWindow.EquippedIn(Items.Slots.Weapon) is not null;
+        _hud.SetHelmet(_helmet is not null && helmEquipped, helmEquipped && !_helmetHidden);
+    }
+
+    private async System.Threading.Tasks.Task DropHeldAsync(Guid itemId)
+    {
+        if (await RunInventoryActionAsync(() => _inventory.DropAsync(itemId)))
+            await RefreshGroundAsync();
+    }
+
+    private async System.Threading.Tasks.Task PickUpAsync(Guid groundId)
+    {
+        if (_pickupInFlight) return;
+        _pickupInFlight = true;
+        try
+        {
+            // O servidor confere a distância pela posição que ele conhece: manda a atual antes.
+            if (Online)
+            {
+                var logical = WorldToLogical(_player.GlobalPosition);
+                if (logical != _lastSentLogical) await SendMoveAsync(logical);
+            }
+            await RunInventoryActionAsync(() => _inventory.PickUpAsync(groundId));
+            await RefreshGroundAsync();
+        }
+        finally
+        {
+            _pickupInFlight = false;
+        }
+    }
+
+    private async System.Threading.Tasks.Task RefreshGroundAsync()
+    {
+        try
+        {
+            var (success, _, items) = await _inventory.GroundItemsAsync();
+            if (success) SyncGroundItems(items);
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"Itens no chão: {e.Message}");
+        }
+    }
+
+    private void SyncGroundItems(List<GroundItemData> items)
+    {
+        var current = new HashSet<Guid>();
+        foreach (var item in items)
+        {
+            current.Add(item.GroundId);
+            if (_groundViews.ContainsKey(item.GroundId)) continue;
+            var position = LogicalToWorld(item.X, item.Y);
+            var map = _agent.GetNavigationMap();
+            var onGround = NavigationServer3D.MapGetClosestPoint(map, position);
+            if (onGround != Vector3.Zero && Flat(onGround).DistanceTo(Flat(position)) < 1.5f) position = onGround;
+            _groundViews[item.GroundId] = new GroundItemView(this, item, position);
+        }
+
+        foreach (var id in new List<Guid>(_groundViews.Keys))
+        {
+            if (current.Contains(id)) continue;
+            _groundViews[id].Free();
+            _groundViews.Remove(id);
+        }
     }
 
     private void SyncMovement(double delta)
@@ -421,12 +613,17 @@ public partial class Game : Node3D
         if (_anim is not null && !_anim.IsPlaying()) _anim.Play("Idle", customBlend: 0.15);
     }
 
+    /// <summary>H: esconde/mostra o elmo equipado (só visual). Tirar o elmo de verdade é pelo inventário.</summary>
     private void ToggleHelmet()
     {
-        if (_helmet is null) return;
-        _helmet.Visible = !_helmet.Visible;
-        _hud.SetHelmet(true, _helmet.Visible);
-        _hud.Log(_helmet.Visible ? "Capacete colocado." : "Capacete retirado.", UiStyle.TextDim);
+        if (_helmet is null || _inventoryWindow.EquippedIn(Items.Slots.Helm) is null)
+        {
+            _hud.Log("Nenhum elmo equipado.", UiStyle.TextDim);
+            return;
+        }
+        _helmetHidden = !_helmetHidden;
+        ApplyEquipmentVisuals();
+        _hud.Log(_helmetHidden ? "Elmo oculto (continua equipado)." : "Elmo visível.", UiStyle.TextDim);
     }
 
     private void BuildHud()
@@ -440,7 +637,10 @@ public partial class Game : Node3D
         _characterWindow.AddPointRequested += OnAddPointRequested;
         _hud.AddWindow(_characterWindow);
 
-        _inventoryWindow = new InventoryWindow(new Vector2(GetViewport().GetVisibleRect().Size.X - 300 - 8, 40));
+        _inventoryWindow = new InventoryWindow(new Vector2(GetViewport().GetVisibleRect().Size.X - 300 - 8, 40), _stats, _hud);
+        _inventoryWindow.MoveToGridRequested += (id, x, y) => _ = RunInventoryActionAsync(() => _inventory.MoveToGridAsync(id, x, y), logSuccess: false);
+        _inventoryWindow.EquipRequested += (id, slot) => _ = RunInventoryActionAsync(() => _inventory.EquipAsync(id, slot));
+        _inventoryWindow.Notice += text => _hud.Log(text, UiStyle.TextDim);
         _hud.AddWindow(_inventoryWindow);
         RefreshStatsUi();
     }
@@ -452,6 +652,64 @@ public partial class Game : Node3D
     private static Vector2I WorldToLogical(Vector3 p) => new(
         Math.Clamp((int)Math.Round(p.X / WorldScale + 500), 0, 999),
         Math.Clamp((int)Math.Round(p.Z / WorldScale + 500), 0, 999));
+
+    /// <summary>
+    /// Item caído no chão (decisão #63): ícone de pé girando devagar + nome colorido (verde =
+    /// Excelente). Clicável — o herói anda até ele e pega.
+    /// </summary>
+    private sealed class GroundItemView
+    {
+        private readonly StaticBody3D _root;
+        private readonly Sprite3D _icon;
+        private double _time;
+
+        public Guid GroundId { get; }
+        public Vector3 Position => _root.GlobalPosition;
+
+        public GroundItemView(Game game, GroundItemData item, Vector3 position)
+        {
+            GroundId = item.GroundId;
+            _root = new StaticBody3D { Name = $"Ground_{item.Name}" };
+            _root.SetMeta("ground_item", item.GroundId.ToString());
+            _root.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.9f, 0.6f, 0.9f) }, Position = new Vector3(0, 0.3f, 0) });
+
+            _icon = new Sprite3D
+            {
+                Texture = ItemVisuals.Icon(item.ItemSlot), Position = new Vector3(0, 0.45f, 0),
+                PixelSize = 0.8f / Math.Max(1, Math.Max(ItemVisuals.Icon(item.ItemSlot)?.GetWidth() ?? 1, ItemVisuals.Icon(item.ItemSlot)?.GetHeight() ?? 1)), // ~0,8 m no maior lado
+                Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Shaded = false, AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+            };
+            _root.AddChild(_icon);
+            _root.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 0.32f, BottomRadius = 0.32f, Height = 0.02f },
+                Position = new Vector3(0, 0.02f, 0),
+                MaterialOverride = new StandardMaterial3D
+                {
+                    AlbedoColor = item.IsExcellent ? new Color(0.3f, 1f, 0.3f, 0.35f) : new Color(1f, 0.85f, 0.4f, 0.3f),
+                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                },
+            });
+            var label = new Label3D
+            {
+                Text = ItemVisuals.DisplayName(item.Name, item.IsExcellent, item.UpgradeLevel), Position = new Vector3(0, 1.05f, 0),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, OutlineSize = 8,
+                Modulate = ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel), NoDepthTest = true,
+            };
+            _root.AddChild(label);
+
+            game.AddChild(_root);
+            _root.GlobalPosition = position;
+        }
+
+        public void Tick(double delta)
+        {
+            _time += delta;
+            _icon.Position = new Vector3(0, 0.45f + 0.06f * Mathf.Sin((float)_time * 2.5f), 0);
+        }
+
+        public void Free() => _root.QueueFree();
+    }
 
     /// <summary>Monstro visual (placeholder sem modelo 3D ainda): corpo, nome, HP e números de dano.</summary>
     private sealed class Monster

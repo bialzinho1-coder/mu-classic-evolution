@@ -188,6 +188,32 @@ public sealed class GameTcpListener(
             {
                 await HandleEquipItemRequestAsync(stream, channel, plaintext, endpoint, session, equip: false, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.MoveItemRequest)
+            {
+                var (itemId, target, x, y, slot) = MoveItemRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.MoveItemResponse,
+                    id => itemService.MoveItemAsync(id, itemId, target, x, y, slot, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.DropItemRequest)
+            {
+                var itemId = ItemIdRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.DropItemResponse,
+                    id => itemService.DropItemAsync(id, itemId, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.PickUpItemRequest)
+            {
+                var groundId = ItemIdRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.PickUpItemResponse,
+                    id => itemService.PickUpItemAsync(id, groundId, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.GetGroundItemsRequest)
+            {
+                var (success, message, items) = session.ActiveCharacterId is { } characterId
+                    ? await itemService.GetGroundItemsAsync(characterId, cancellationToken)
+                    : (false, "Nenhum personagem ativo.", Array.Empty<GroundItemInfo>());
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.GetGroundItemsResponse, session.SendSequence++,
+                    GroundItemsResponseMessage.Write(success, message, items), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.CreateGuildRequest)
             {
                 await HandleCreateGuildRequestAsync(stream, channel, plaintext, session, cancellationToken);
@@ -438,24 +464,22 @@ public sealed class GameTcpListener(
         await SendPacketAsync(stream, channel, (ushort)GameOpcode.LeaveGuildResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
-    private async Task HandleGetInventoryRequestAsync(
-        NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    private Task HandleGetInventoryRequestAsync(
+        NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken) =>
+        HandleInventoryActionAsync(stream, channel, session, GameOpcode.GetInventoryResponse,
+            id => itemService.GetInventoryAsync(id, cancellationToken), cancellationToken);
+
+    /// <summary>Ações de inventário (decisão #63): todas respondem com o inventário inteiro atualizado.</summary>
+    private async Task HandleInventoryActionAsync(
+        NetworkStream stream, SecureChannel channel, ConnectionSession session, GameOpcode responseOpcode,
+        Func<Guid, Task<(bool Success, string Message, InventorySnapshot Inventory)>> action, CancellationToken cancellationToken)
     {
-        bool success;
-        string message;
-        IReadOnlyList<InventoryItemInfo> items;
+        var (success, message, inventory) = session.ActiveCharacterId is { } characterId
+            ? await action(characterId)
+            : (false, "Nenhum personagem ativo — entre no mundo antes de mexer no inventário.", InventorySnapshot.Empty);
 
-        if (session.ActiveCharacterId is null)
-        {
-            (success, message, items) = (false, "Nenhum personagem ativo — entre no mundo antes de ver o inventário.", Array.Empty<InventoryItemInfo>());
-        }
-        else
-        {
-            (success, message, items) = await itemService.GetInventoryAsync(session.ActiveCharacterId.Value, cancellationToken);
-        }
-
-        var responsePayload = GetInventoryResponseMessage.Write(success, message, items);
-        await SendPacketAsync(stream, channel, (ushort)GameOpcode.GetInventoryResponse, session.SendSequence++, responsePayload, cancellationToken);
+        await SendPacketAsync(stream, channel, (ushort)responseOpcode, session.SendSequence++,
+            GetInventoryResponseMessage.Write(success, message, inventory), cancellationToken);
     }
 
     private async Task HandleEquipItemRequestAsync(

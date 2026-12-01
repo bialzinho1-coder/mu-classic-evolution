@@ -72,6 +72,22 @@ public enum GameOpcode : ushort
     /// <summary>Decisão #59 — distribui pontos livres num atributo (resposta traz os atributos atualizados).</summary>
     AllocatePointsRequest = 1122,
     AllocatePointsResponse = 1123,
+
+    /// <summary>Decisão #63 — move item na mochila 8×8 ou pra/de um espaço de equipamento (resposta traz o inventário inteiro).</summary>
+    MoveItemRequest = 1124,
+    MoveItemResponse = 1125,
+
+    /// <summary>Decisão #63 — larga um item da mochila no chão, na posição do personagem.</summary>
+    DropItemRequest = 1126,
+    DropItemResponse = 1127,
+
+    /// <summary>Decisão #63 — pega um item do chão (precisa estar perto e sem reserva de outro jogador).</summary>
+    PickUpItemRequest = 1128,
+    PickUpItemResponse = 1129,
+
+    /// <summary>Decisão #63 — lista os itens no chão do mapa atual.</summary>
+    GetGroundItemsRequest = 1130,
+    GetGroundItemsResponse = 1131,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

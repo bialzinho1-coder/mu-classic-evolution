@@ -36,8 +36,24 @@ public sealed class PlayerStats
     public int CurrentSd { get; private set; }
     public int MaxSd { get; private set; }
 
-    public int PhysicalAttack => Strength * 2 + PlaceholderWeaponDamage;
-    public int Defense => Agility;
+    // Equipamento (decisão #63): sem arma, o servidor usa o dano provisório de 15 (CombatFormulas.PlaceholderWeaponDamage).
+    public int WeaponMin { get; private set; } = PlaceholderWeaponDamage;
+    public int WeaponMax { get; private set; } = PlaceholderWeaponDamage;
+    public int ArmorDefense { get; private set; }
+
+    public int PhysicalAttackMin => Strength * 2 + WeaponMin;
+    public int PhysicalAttackMax => Strength * 2 + WeaponMax;
+    public int PhysicalAttack => (PhysicalAttackMin + PhysicalAttackMax) / 2;
+    public int Defense => Agility + ArmorDefense;
+
+    /// <summary>Arma na mão direita (0/0 = sem arma) e soma da defesa das peças equipadas.</summary>
+    public void SetEquipment(int weaponMin, int weaponMax, int armorDefense)
+    {
+        (WeaponMin, WeaponMax) = weaponMax > 0 ? (weaponMin, weaponMax) : (PlaceholderWeaponDamage, PlaceholderWeaponDamage);
+        ArmorDefense = armorDefense;
+    }
+
+    public int RollPhysicalAttack(Random random) => random.Next(PhysicalAttackMin, PhysicalAttackMax + 1);
     public double CriticalChance => Math.Min(0.30, Agility / 500.0);
     public int AttackCooldownMs => Math.Max(300, 1000 - (int)(Agility * 1.5));
 

@@ -15,6 +15,16 @@ public sealed partial class CharacterService(
 {
     private const int MaxCharactersPerAccount = 5;
 
+    /// <summary>Espada Curta + Armadura/Elmo/Botas/Luvas de Couro (ItemCatalog 1-5), equipados ao criar o personagem.</summary>
+    public static readonly (int TemplateId, EquipmentSlot Slot)[] StarterKit =
+    [
+        (1, EquipmentSlot.WeaponRight),
+        (2, EquipmentSlot.Armor),
+        (3, EquipmentSlot.Helm),
+        (4, EquipmentSlot.Boots),
+        (5, EquipmentSlot.Gloves),
+    ];
+
     [GeneratedRegex("^[A-Za-z0-9]{4,10}$")]
     private static partial Regex NamePattern();
 
@@ -66,6 +76,20 @@ public sealed partial class CharacterService(
         };
 
         db.Characters.Add(character);
+
+        // Kit inicial (decisão #63): espada e conjunto de couro já equipados, todos de nível 1.
+        foreach (var (templateId, slot) in StarterKit)
+        {
+            db.Items.Add(new Item
+            {
+                Id = Guid.NewGuid(),
+                CharacterId = character.Id,
+                TemplateId = templateId,
+                EquippedSlot = slot,
+                CreatedAt = DateTimeOffset.UtcNow,
+            });
+        }
+
         await db.SaveChangesAsync(cancellationToken);
 
         return (true, "Personagem criado com sucesso.", new LoginCharacterInfo(character.Name, classId, character.Level));

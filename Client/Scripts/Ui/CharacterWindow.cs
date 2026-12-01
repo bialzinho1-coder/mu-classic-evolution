@@ -96,8 +96,8 @@ public sealed class CharacterWindow : GameWindow
         }
 
         _derived.Text =
-            $"Ataque físico: {s.PhysicalAttack}\n" +
-            $"Defesa: {s.Defense}\n" +
+            $"Ataque físico: {s.PhysicalAttackMin} – {s.PhysicalAttackMax}\n" +
+            $"Defesa: {s.Defense}" + (s.ArmorDefense > 0 ? $"  ({s.Agility} + {s.ArmorDefense} dos itens)" : "") + "\n" +
             $"Chance de crítico: {(s.CriticalChance * 100).ToString("0.0", Pt)}%\n" +
             $"Intervalo de ataque: {s.AttackCooldownMs} ms\n" +
             $"HP {s.MaxHp}   ·   MP {s.MaxMp}   ·   AG {s.MaxAg}";

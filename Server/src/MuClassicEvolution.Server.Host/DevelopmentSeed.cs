@@ -30,7 +30,18 @@ public static class DevelopmentSeed
             .FirstOrDefaultAsync(a => a.Username == TestUsername);
 
         if (existingAccount is not null)
+        {
+            // Decisão #63: personagens novos nascem com o kit inicial; o de teste, criado antes
+            // disso, recebe o mesmo kit se ainda não tiver nenhum item.
+            var hero = existingAccount.Characters.FirstOrDefault(c => c.Name == TestCharacterName);
+            if (hero is not null && !await db.Items.AnyAsync(i => i.CharacterId == hero.Id))
+            {
+                foreach (var (templateId, slot) in CharacterService.StarterKit)
+                    db.Items.Add(new Item { Id = Guid.NewGuid(), CharacterId = hero.Id, TemplateId = templateId, EquippedSlot = slot, CreatedAt = DateTimeOffset.UtcNow });
+                await db.SaveChangesAsync();
+            }
             return;
+        }
 
         var account = new Account
         {

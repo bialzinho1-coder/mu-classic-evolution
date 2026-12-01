@@ -136,7 +136,67 @@ public sealed class Hud
         _windows = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Windows" };
         _windows.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(_windows);
+
+        // Camada mais alta: item preso ao mouse e dica do item (decisão #63).
+        Overlay = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Overlay" };
+        Overlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(Overlay);
+
+        _tooltip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Tooltip" };
+        var tooltipStyle = UiStyle.Panel(border: 1);
+        tooltipStyle.ContentMarginLeft = tooltipStyle.ContentMarginRight = 10;
+        tooltipStyle.ContentMarginTop = tooltipStyle.ContentMarginBottom = 6;
+        _tooltip.AddThemeStyleboxOverride("panel", tooltipStyle);
+        _tooltipLines = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _tooltipLines.AddThemeConstantOverride("separation", 1);
+        _tooltip.AddChild(_tooltipLines);
+        Overlay.AddChild(_tooltip);
     }
+
+    private readonly PanelContainer _tooltip;
+    private readonly VBoxContainer _tooltipLines;
+
+    /// <summary>Camada acima das janelas (item preso ao mouse).</summary>
+    public Control Overlay { get; }
+
+    public bool TooltipVisible => _tooltip.Visible;
+
+    public string TooltipText
+    {
+        get
+        {
+            var lines = new List<string>();
+            foreach (var child in _tooltipLines.GetChildren())
+                if (child is Label l) lines.Add(l.Text);
+            return string.Join(" / ", lines);
+        }
+    }
+
+    /// <summary>Mostra a dica perto do mouse (sem sair da tela).</summary>
+    public void ShowTooltip(IEnumerable<(string Text, Color Color)> lines, Vector2 mouse)
+    {
+        foreach (var child in _tooltipLines.GetChildren())
+        {
+            _tooltipLines.RemoveChild(child);
+            child.QueueFree();
+        }
+        var first = true;
+        foreach (var (text, color) in lines)
+        {
+            _tooltipLines.AddChild(UiStyle.Label(text, first ? 15 : 13, color, outline: first));
+            first = false;
+        }
+        _tooltip.Visible = true;
+        _tooltip.ResetSize();
+        var screen = _tooltip.GetViewportRect().Size;
+        var size = _tooltip.GetCombinedMinimumSize();
+        var position = mouse + new Vector2(18, 18);
+        if (position.X + size.X > screen.X) position.X = mouse.X - size.X - 12;
+        if (position.Y + size.Y > screen.Y) position.Y = screen.Y - size.Y - 4;
+        _tooltip.Position = position;
+    }
+
+    public void HideTooltip() => _tooltip.Visible = false;
 
     public void AddWindow(GameWindow window) => _windows.AddChild(window.Root);
 
@@ -157,10 +217,14 @@ public sealed class Hud
                 : $"Nível {s.Level} (máximo)");
     }
 
-    public void SetHelmet(bool available, bool wearing)
+    /// <summary>Botão do elmo: desde a Era 2 só esconde/mostra o elmo equipado (visual); tirar de verdade é pelo inventário.</summary>
+    public void SetHelmet(bool available, bool shown)
     {
         _helmetButton.Disabled = !available;
-        _helmetButton.Text = wearing ? "Tirar elmo" : "Pôr elmo";
+        _helmetButton.Text = shown ? "Ocultar elmo" : "Mostrar elmo";
+        _helmetButton.TooltipText = available
+            ? "Esconde ou mostra o elmo no personagem (H) — só visual"
+            : "Nenhum elmo equipado";
     }
 
     /// <summary>Mensagem do sistema na caixa de mensagens (some sozinha depois de alguns segundos).</summary>

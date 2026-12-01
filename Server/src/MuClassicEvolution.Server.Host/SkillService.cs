@@ -14,11 +14,21 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
-    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry) : ISkillService
+    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
+    GroundItemRegistry groundItems) : ISkillService
 {
     private readonly Random _random = new();
 
     private readonly record struct SkillValidation(bool Success, string? ErrorMessage, int WeaponDamage, int SkillAttack);
+
+    /// <summary>Drop de monstro abatido por habilidade: cai no chão perto do personagem, reservado pra ele (decisão #63).</summary>
+    private (int TemplateId, bool IsExcellent)? DropOnGround(Character character, int monsterLevel)
+    {
+        if (ItemCatalog.RollMonsterDrop(monsterLevel, _random) is not { } drop) return null;
+        groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5),
+            drop.TemplateId, 0, drop.IsExcellent, reservedFor: character.Id);
+        return drop;
+    }
 
     /// <summary>
     /// Checagens comuns ao PvE e ao PvP (decisões #45/#46/#48): atordoamento/confusão ativo,
@@ -178,24 +188,10 @@ public sealed class SkillService(
             character.Zen += zenGained;
             leveledUp = LevelProgression.ApplyExperience(character, xpGained) > 0;
 
-            if (_random.NextDouble() < 0.03)
+            if (DropOnGround(character, monster.Level) is { } drop)
             {
-                var templateIds = ItemCatalog.Templates.Keys.ToArray();
-                var chosenTemplateId = templateIds[_random.Next(templateIds.Length)];
-                droppedItemIsExcellent = _random.NextDouble() < 0.01;
-
-                db.Items.Add(new Item
-                {
-                    Id = Guid.NewGuid(),
-                    CharacterId = characterId,
-                    TemplateId = chosenTemplateId,
-                    UpgradeLevel = 0,
-                    IsExcellent = droppedItemIsExcellent,
-                    EquippedSlot = null,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                });
-
-                droppedItemName = ItemCatalog.Templates[chosenTemplateId].Name;
+                droppedItemIsExcellent = drop.IsExcellent;
+                droppedItemName = ItemCatalog.Templates[drop.TemplateId].Name;
             }
 
             await db.SaveChangesAsync(cancellationToken);
@@ -288,27 +284,12 @@ public sealed class SkillService(
                 if (LevelProgression.ApplyExperience(character, xp) > 0)
                     leveledUp = true;
 
-                if (_random.NextDouble() < 0.03)
+                if (DropOnGround(character, monster.Level) is { } drop)
                 {
-                    var templateIds = ItemCatalog.Templates.Keys.ToArray();
-                    var chosenTemplateId = templateIds[_random.Next(templateIds.Length)];
-                    var isExcellent = _random.NextDouble() < 0.01;
-
-                    db.Items.Add(new Item
-                    {
-                        Id = Guid.NewGuid(),
-                        CharacterId = character.Id,
-                        TemplateId = chosenTemplateId,
-                        UpgradeLevel = 0,
-                        IsExcellent = isExcellent,
-                        EquippedSlot = null,
-                        CreatedAt = DateTimeOffset.UtcNow,
-                    });
-
                     if (firstDropName is null)
                     {
-                        firstDropName = ItemCatalog.Templates[chosenTemplateId].Name;
-                        firstDropExcellent = isExcellent;
+                        firstDropName = ItemCatalog.Templates[drop.TemplateId].Name;
+                        firstDropExcellent = drop.IsExcellent;
                     }
                     else
                     {

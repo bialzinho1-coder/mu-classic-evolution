@@ -53,7 +53,7 @@ public partial class World : Control
     private Label _statsLabel = null!;
 
     // Espelha Server/src/.../Persistence/Item.cs — guarda só o necessário para as ações da UI.
-    private List<(Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot)> _inventoryItems = new();
+    private List<Network.InventoryItemData> _inventoryItems = new();
 
     public override void _Ready()
     {
@@ -219,7 +219,7 @@ public partial class World : Control
         if (GameSession.Connection is null)
             return;
 
-        var (success, message, items) = await GameSession.Connection.SendGetInventoryAsync();
+        var (success, message, inventory) = await GameSession.Connection.SendGetInventoryAsync();
         if (!success)
         {
             _statusLabel.Text = message;
@@ -227,13 +227,13 @@ public partial class World : Control
             return;
         }
 
-        _inventoryItems = items;
+        _inventoryItems = inventory.Items;
         _inventoryList.Clear();
         foreach (var item in _inventoryItems)
         {
             var equippedTag = item.EquippedSlot != 0 ? " [Equipado]" : "";
             var excellentTag = item.IsExcellent ? " (Excelente)" : "";
-            _inventoryList.AddItem($"{item.TemplateName} +{item.UpgradeLevel}{excellentTag}{equippedTag}");
+            _inventoryList.AddItem($"{item.Name} +{item.UpgradeLevel}{excellentTag}{equippedTag}");
         }
     }
 

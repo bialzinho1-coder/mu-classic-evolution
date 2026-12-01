@@ -40,7 +40,11 @@ public abstract class GameWindow
         close.Position = new Vector2(size.X - 32, 3);
         close.Size = new Vector2(24, 22);
         close.TooltipText = "Fechar";
-        close.Pressed += () => Root.Visible = false;
+        close.Pressed += () =>
+        {
+            Root.Visible = false;
+            OnClosed();
+        };
         bar.AddChild(close);
 
         Body = new Control
@@ -56,12 +60,18 @@ public abstract class GameWindow
     public void Toggle()
     {
         Root.Visible = !Root.Visible;
-        if (!Root.Visible) return;
+        if (!Root.Visible)
+        {
+            OnClosed();
+            return;
+        }
         Root.MoveToFront();
         OnOpened();
     }
 
     protected virtual void OnOpened() { }
+
+    protected virtual void OnClosed() { }
 
     private void OnTitleInput(InputEvent e)
     {

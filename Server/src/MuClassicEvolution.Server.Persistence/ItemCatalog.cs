@@ -164,4 +164,44 @@ public static class ItemCatalog
 
     public static int EffectiveDefense(ItemTemplate template, int upgradeLevel) =>
         template.BaseDefense + upgradeLevel * DefenseBonusPerUpgrade;
+
+    // Arcos ocupam 2 colunas (como no MU clássico); as demais armas, 1×3.
+    private static readonly HashSet<int> TwoColumnWeapons = [1101, 1102, 1103, 1104];
+
+    /// <summary>
+    /// Tamanho do item na mochila 8×8 (decisão #63), no estilo do MU clássico: arma 1×3 (arco 2×3),
+    /// armadura 2×3, elmo/calça/luvas/botas/escudo 2×2, asas 3×2, anel/colar/pet/consumível 1×1.
+    /// </summary>
+    public static (int Width, int Height) SizeOf(ItemTemplate template) => template.Slot switch
+    {
+        EquipmentSlot.WeaponRight => TwoColumnWeapons.Contains(template.TemplateId) ? (2, 3) : (1, 3),
+        EquipmentSlot.Armor => (2, 3),
+        EquipmentSlot.Helm or EquipmentSlot.Pants or EquipmentSlot.Gloves or EquipmentSlot.Boots or EquipmentSlot.WeaponLeft => (2, 2),
+        EquipmentSlot.Wings => (3, 2),
+        _ => (1, 1),
+    };
+
+    /// <summary>Espaço de equipamento aceita o item? Anel serve nos dois dedos; o resto, só no próprio espaço.</summary>
+    public static bool FitsEquipmentSlot(ItemTemplate template, EquipmentSlot slot)
+    {
+        if (template.Slot == EquipmentSlot.Consumable) return false;
+        var isRing = template.Slot is EquipmentSlot.RingLeft or EquipmentSlot.RingRight;
+        return isRing ? slot is EquipmentSlot.RingLeft or EquipmentSlot.RingRight : template.Slot == slot;
+    }
+
+    /// <summary>Chance de um monstro derrubar item (decisão #25) e, dentro dela, de nascer Excelente.</summary>
+    public const double DropChance = 0.03;
+    public const double ExcellentChance = 0.01;
+
+    /// <summary>Um monstro só derruba itens de até 15 níveis acima do dele (decisão #63) — antes o sorteio era no catálogo inteiro, e uma Spider nível 10 podia soltar armadura de nível 380.</summary>
+    public const int DropLevelMargin = 15;
+
+    /// <summary>Sorteia o drop de um monstro abatido; nulo = não caiu nada.</summary>
+    public static (int TemplateId, bool IsExcellent)? RollMonsterDrop(int monsterLevel, Random random)
+    {
+        if (random.NextDouble() >= DropChance) return null;
+        var pool = Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + DropLevelMargin).Select(t => t.TemplateId).ToArray();
+        if (pool.Length == 0) return null;
+        return (pool[random.Next(pool.Length)], random.NextDouble() < ExcellentChance);
+    }
 }

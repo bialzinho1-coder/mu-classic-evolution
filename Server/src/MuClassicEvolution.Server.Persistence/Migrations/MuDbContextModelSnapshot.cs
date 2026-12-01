@@ -185,6 +185,12 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<int?>("EquippedSlot")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("GridX")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("GridY")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsExcellent")
                         .HasColumnType("boolean");
 

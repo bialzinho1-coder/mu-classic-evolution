@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using Godot;
+using MUClassicEvolution.Client.Network;
+
+namespace MUClassicEvolution.Client.Items;
+
+/// <summary>Espaços de equipamento — mesmos números do EquipmentSlot do servidor.</summary>
+public static class Slots
+{
+    public const int Helm = 1, Armor = 2, Pants = 3, Gloves = 4, Boots = 5, Wings = 6, Weapon = 7, Shield = 8,
+        Pendant = 9, RingLeft = 10, RingRight = 11, Pet = 12, Consumable = 13;
+
+    public static string Name(int slot) => slot switch
+    {
+        Helm => "Elmo", Armor => "Armadura", Pants => "Calça", Gloves => "Luvas", Boots => "Botas", Wings => "Asas",
+        Weapon => "Arma", Shield => "Escudo", Pendant => "Colar", RingLeft or RingRight => "Anel", Pet => "Pet",
+        Consumable => "Consumível", _ => "Item",
+    };
+
+    /// <summary>O item (pelo espaço a que pertence) entra nesse espaço? Anel serve nos dois dedos.</summary>
+    public static bool Accepts(int equipmentSlot, int itemSlot)
+    {
+        if (itemSlot == Consumable || itemSlot == 0) return false;
+        var isRing = itemSlot is RingLeft or RingRight;
+        return isRing ? equipmentSlot is RingLeft or RingRight : equipmentSlot == itemSlot;
+    }
+
+    public static string AttributeName(int attribute) => attribute switch
+    {
+        1 => "Força", 2 => "Agilidade", 3 => "Vitalidade", 4 => "Energia", 5 => "Comando", _ => "",
+    };
+}
+
+/// <summary>
+/// Ícones e cores dos itens (decisão #63). Os ícones foram renderizados no Blender a partir das
+/// peças do próprio herói (espada, elmo, armadura, luvas, calça, botas) e de modelos simples
+/// feitos lá (escudo, asas, pergaminho, anel, colar) — ver Tools/Blender, cena "Icons".
+/// </summary>
+public static class ItemVisuals
+{
+    private static readonly Dictionary<string, Texture2D?> Cache = new();
+
+    public static readonly Color NormalName = new(0.93f, 0.89f, 0.80f);
+    public static readonly Color UpgradedName = new(0.55f, 0.75f, 1.0f);
+    public static readonly Color ExcellentName = new(0.35f, 0.95f, 0.35f);
+    public static readonly Color Requirement = new(0.95f, 0.30f, 0.25f);
+
+    public static Texture2D? Icon(int itemSlot)
+    {
+        var file = itemSlot switch
+        {
+            Slots.Helm => "helm", Slots.Armor => "armor", Slots.Pants => "pants", Slots.Gloves => "gloves",
+            Slots.Boots => "boots", Slots.Wings => "wings", Slots.Weapon => "sword", Slots.Shield => "shield",
+            Slots.Pendant => "pendant", Slots.RingLeft or Slots.RingRight => "ring", _ => "scroll",
+        };
+        if (!Cache.TryGetValue(file, out var texture))
+        {
+            texture = ResourceLoader.Exists($"res://Assets/Icons/{file}.png") ? GD.Load<Texture2D>($"res://Assets/Icons/{file}.png") : null;
+            Cache[file] = texture;
+        }
+        return texture;
+    }
+
+    public static Color NameColor(bool excellent, int upgradeLevel) =>
+        excellent ? ExcellentName : upgradeLevel >= 7 ? new Color(1f, 0.8f, 0.3f) : upgradeLevel > 0 ? UpgradedName : NormalName;
+
+    public static string DisplayName(string name, bool excellent, int upgradeLevel) =>
+        (excellent ? "Excelente " : "") + name + (upgradeLevel > 0 ? $" +{upgradeLevel}" : "");
+
+    public static string DisplayName(InventoryItemData item) => DisplayName(item.Name, item.IsExcellent, item.UpgradeLevel);
+}
