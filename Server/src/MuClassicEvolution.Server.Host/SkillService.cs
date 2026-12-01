@@ -16,7 +16,7 @@ public sealed class SkillService(
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
     GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience, PartyRegistry parties,
-    PlayerHealthRegistry health) : ISkillService
+    PlayerHealthRegistry health, ComboRegistry combos) : ISkillService
 {
     private static bool InReach(Character character, MonsterView monster, float reach) =>
         MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
@@ -28,6 +28,8 @@ public sealed class SkillService(
     /// <summary>Drop de monstro abatido por habilidade: cai no chão perto do personagem, reservado pra ele (decisão #63).</summary>
     private (int TemplateId, bool IsExcellent)? DropOnGround(Character character, int monsterLevel)
     {
+        if (QuestRules.RollQuestDrop(character.Class, character.QuestState, monsterLevel, _random) is { } questItem) // decisão #87
+            groundItems.Drop(character.MapId, character.PositionX, character.PositionY, questItem, 0, false, reservedFor: character.Id);
         if (ItemCatalog.RollMonsterDrop(monsterLevel, _random) is not { } drop) return null;
         groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5),
             drop.TemplateId, 0, drop.IsExcellent, reservedFor: character.Id);
@@ -148,6 +150,10 @@ public sealed class SkillService(
         // Decisão #84: + dano próprio da magia/tiro; #85: golpes do DK/MG = físico × 2 (o DK ganha + Energia/1000).
         var skillAttack = (int)((baseAttack + skill.BonusDamage) * ClassicSkills.Multiplier(skill, character.Class, character.Energy));
 
+        // Decisão #87: o Combo do Blade Knight — golpe da arma e dois golpes de orbe diferentes em 3 s; o 3º ganha o dano do Combo.
+        if (QuestRules.HasCombo(character.Class, character.QuestState) && combos.Register(character.Id, skillId))
+            skillAttack += QuestRules.ComboDamage(character.Strength, character.Agility, character.Energy);
+
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
         manaRegistry.TryConsume(character.Id, maxMana, manaCost);
         if (skill.AgCostFraction > 0)
@@ -157,7 +163,8 @@ public sealed class SkillService(
 
         if (archery is not null)
         {
-            var (_, _, emptied) = InventoryRules.ShootArrow(archery);
+            var (_, _, emptied) = InventoryRules.ShootArrow(archery,
+                consume: activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.InfiniteArrows) <= 0); // decisão #87: Flecha Infinita
             if (emptied is not null) db.Items.Remove(emptied);
             await db.SaveChangesAsync(cancellationToken);
         }

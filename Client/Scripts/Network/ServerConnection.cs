@@ -336,6 +336,16 @@ public sealed class ServerConnection : IDisposable
         SendAttackMonsterAsync(spawnId, cancellationToken, 1162);
 
     /// <summary>Decisão #82 — TrainerRequest (1164): 1 criar o corvo, 2 criar o cavalo, 3 curar os pets.</summary>
+    /// <summary>Decisão #87 — missão de classe no NPC (1 aceitar, 2 entregar): opcode 1170 → 1171 (devolve a mochila).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendQuestAsync(int npcId, byte action, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(action);
+        return SendInventoryRequestAsync(1170, stream.ToArray(), cancellationToken);
+    }
+
     public Task<(bool Success, string Message, InventoryData Inventory)> SendTrainerAsync(int npcId, byte action, CancellationToken cancellationToken = default)
     {
         using var stream = new MemoryStream();
@@ -592,8 +602,10 @@ public sealed class ServerConnection : IDisposable
             reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
-        // Decisão #79: habilidades aprendidas (pergaminho/orbe) no fim da ficha.
-        return (success, message, responseStream.Position < responseStream.Length ? stats with { LearnedSkills = reader.ReadString() } : stats);
+        // Decisão #79: habilidades aprendidas (pergaminho/orbe) no fim da ficha; #87: missões de classe.
+        if (responseStream.Position < responseStream.Length) stats = stats with { LearnedSkills = reader.ReadString() };
+        if (responseStream.Position < responseStream.Length) stats = stats with { QuestState = reader.ReadInt32() };
+        return (success, message, stats);
     }
 
     /// <summary>GetInventoryRequest (1050) / Response (1051) — formato da decisão #63 (Zen + posição/tamanho/dica de cada item).</summary>
@@ -949,7 +961,8 @@ public readonly record struct CharacterStatsInfo(
     int Level, long Experience, long ExperienceToNextLevel,
     int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
     int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0,
-    string LearnedSkills = "");
+    string LearnedSkills = "",
+    int QuestState = 0); // decisão #87: missões de classe
 
 /// <summary>
 /// Espelha InventoryItemInfo do servidor (decisão #63). EquippedSlot 0 = na mochila (GridX/GridY

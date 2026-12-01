@@ -112,6 +112,8 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     var zen = CombatFormulas.ZenDrop(kill.MonsterLevel, _random);
                     owner.Zen += zen;
                     var (xp, _) = await partyExperience.AwardAsync(db, owner, CombatFormulas.MonsterXpReward(kill.MonsterLevel), stoppingToken);
+                    if (QuestRules.RollQuestDrop(owner.Class, owner.QuestState, kill.MonsterLevel, _random) is { } questItem) // decisão #87
+                        groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, questItem, 0, false, reservedFor: owner.Id);
                     if (ItemCatalog.RollMonsterDrop(kill.MonsterLevel, _random) is { } drop)
                         groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, drop.TemplateId, 0, drop.IsExcellent, reservedFor: owner.Id);
                     await db.SaveChangesAsync(stoppingToken);

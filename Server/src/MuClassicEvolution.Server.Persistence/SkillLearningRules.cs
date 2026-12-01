@@ -103,6 +103,7 @@ public static class SkillLearningRules
         _ when ClassicSkills.IsWeaponSkill(skillId) => $"Vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.",
         906 or 907 or 908 or 909 or 1202 => "Compre o orbe com o Hanzo, em Lorencia.",
         SummonRules.SummonSkill => "Compre um orbe de invocação com a Elf Lala, em Noria.",
+        QuestRules.InfinityArrow => "Vem com a missão Status de Herói, do Marlon (Muse Elf).",
         >= 1301 and <= 1306 => "Compre o pergaminho com o Treinador, em Lorencia.",
         _ => "Compre o orbe com a Elf Lala, em Noria.",
     };

@@ -152,6 +152,10 @@ public enum GameOpcode : ushort
     UseAllySkillResponse = 1167,
     TeleportSkillRequest = 1168,
     TeleportSkillResponse = 1169,
+
+    // Decisão #87: missões de classe (Sebina e Marlon).
+    QuestRequest = 1170,
+    QuestResponse = 1171,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

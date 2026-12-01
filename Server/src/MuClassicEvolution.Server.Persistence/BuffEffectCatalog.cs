@@ -53,6 +53,8 @@ public static class BuffEffectCatalog
         // Fairy Elf "Cura", "Defesa Maior" e "Dano Maior": num jogador (o que estiver sob o mouse) ou nela mesma.
         [1101] = new(BuffEffectType.InstantHealPercent, 0, 0, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: true),
         [1102] = new(BuffEffectType.DefenseFlat, 12, ClassicSkills.ElfBuffSeconds, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
+        // Decisão #87: Flecha Infinita — 10 minutos sem gastar flecha.
+        [1108] = new(BuffEffectType.InfiniteArrows, 1, QuestRules.InfinityArrowSeconds, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
         [1103] = new(BuffEffectType.DamageFlat, 28, ClassicSkills.ElfBuffSeconds, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
 
 

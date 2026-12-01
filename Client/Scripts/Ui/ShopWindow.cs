@@ -33,6 +33,11 @@ public sealed class ShopWindow : GameWindow
     /// <summary>Treinador (decisão #82): npcId e ação (1 criar corvo, 2 criar cavalo, 3 curar).</summary>
     public event Action<int, byte>? TrainerRequested;
     private readonly HBoxContainer _trainer;
+
+    /// <summary>Sebina e Marlon (decisão #87): npcId e ação (1 aceitar, 2 entregar a missão).</summary>
+    public event Action<int, byte>? QuestRequested;
+    private readonly HBoxContainer _quest;
+    private readonly Label _questText;
     private readonly Label _hint;
 
     public ShopWindow(Vector2 position, Hud hud) : base("Loja", new Vector2(300, 480), position)
@@ -76,6 +81,24 @@ public sealed class ShopWindow : GameWindow
             _trainer.AddChild(button);
         }
 
+        // Missões de classe (decisão #87): o que a missão pede e os botões de aceitar/entregar.
+        _questText = UiStyle.Label("", 12, UiStyle.Text);
+        _questText.Position = new Vector2(0, 300);
+        _questText.Size = new Vector2(276, 88);
+        _questText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _questText.Visible = false;
+        Body.AddChild(_questText);
+        _quest = new HBoxContainer { Position = new Vector2(0, 392), Visible = false };
+        _quest.AddThemeConstantOverride("separation", 8);
+        Body.AddChild(_quest);
+        foreach (var (text, action) in new (string, byte)[] { ("Aceitar missão", 1), ("Entregar missão", 2) })
+        {
+            var button = UiStyle.Button(text, 13);
+            button.CustomMinimumSize = new Vector2(130, 30);
+            button.Pressed += () => QuestRequested?.Invoke(NpcId, action);
+            _quest.AddChild(button);
+        }
+
         Root.GuiInput += e =>
         {
             if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && HoldingItem?.Invoke() == true)
@@ -94,12 +117,22 @@ public sealed class ShopWindow : GameWindow
         NpcId = npcId;
         _subtitle.Text = title;
         var trainer = npcId == MuClassicEvolution.Server.Persistence.PetRules.TrainerNpcId;
-        (_trainer.Visible, _hint.Visible) = (trainer, !trainer);
+        var quest = npcId is MuClassicEvolution.Server.Persistence.QuestRules.SebinaNpcId or MuClassicEvolution.Server.Persistence.QuestRules.MarlonNpcId;
+        (_trainer.Visible, _hint.Visible, _quest.Visible, _questText.Visible) = (trainer, !trainer && !quest, quest, quest);
+        _scroll.Size = new Vector2(276, quest ? 266 : 360);
         foreach (var child in _list.GetChildren()) child.QueueFree();
         foreach (var (item, price) in stock) _list.AddChild(Row(item, price));
         if (!Visible) Toggle();
         else Root.MoveToFront();
     }
+
+    /// <summary>Texto da missão (decisão #87) — o jogo atualiza com a ficha de agora.</summary>
+    public void SetQuestText(string text)
+    {
+        if (_questText.Text != text) _questText.Text = text;
+    }
+
+    public bool IsQuestNpc => NpcId is MuClassicEvolution.Server.Persistence.QuestRules.SebinaNpcId or MuClassicEvolution.Server.Persistence.QuestRules.MarlonNpcId;
 
     public void Close()
     {

@@ -54,7 +54,7 @@ public class TravelTests
     [Fact]
     public void Devias_HasCarenAndItsMonsters()
     {
-        var caren = ShopCatalog.Npcs.Values.Single(n => n.MapId == 3);
+        var caren = ShopCatalog.Npcs.Values.Single(n => n.MapId == 3 && n.Name == "Caren"); // decisão #87: a Sebina também está em Devias
         Assert.Equal(("Caren", NpcKind.Shop), (caren.Name, caren.Kind));
         Assert.Contains(35, caren.Stock); // pergaminho de retorno
         Assert.Equal(new[] { "Hommerd", "Ice Monster", "Worm" }, MonsterCatalog.SpawnsByMap[3].Select(s => s.Name).Distinct().OrderBy(n => n));

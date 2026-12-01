@@ -24,6 +24,7 @@ public static class LevelProgression
             character.Experience -= CombatFormulas.ExpNeeded(character.Level);
             character.Level++;
             levelsGained++;
+            character.FreePoints += QuestRules.ExtraPoints(character.QuestState, character.Level); // decisão #87: Status de Herói
         }
 
         character.FreePoints += levelsGained * ClassBaseStatsTable.Values[character.Class].PointsPerLevel;

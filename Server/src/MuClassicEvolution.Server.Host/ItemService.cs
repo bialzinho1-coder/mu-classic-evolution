@@ -183,6 +183,61 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
     private static readonly Random PetRandom = new();
 
     /// <summary>Decisão #82 — Treinador (perto dele): criar o corvo/cavalo ou curar os pets.</summary>
+    /// <summary>
+    /// Decisão #87 — missões de classe: aceitar paga o Zen e liga a missão (o item passa a poder cair); entregar tira o
+    /// item da mochila e dá a recompensa (pontos, 2ª classe, Status de Herói, Flecha Infinita da Muse Elf, Combo).
+    /// </summary>
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> QuestAsync(Guid characterId, int npcId, byte action, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        if (npcId is not (QuestRules.SebinaNpcId or QuestRules.MarlonNpcId) || !ShopCatalog.Npcs.TryGetValue(npcId, out var npc))
+            return (false, "Esse NPC não dá missão.", Snapshot(character, items));
+        if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
+            return (false, $"Chegue mais perto de {npc.Name}.", Snapshot(character, items));
+
+        if (action == QuestRequestMessage.Accept)
+        {
+            if (QuestRules.AcceptProblem(character.Class, character.Level, character.Zen, character.QuestState, npcId) is { } problem)
+                return (false, problem, Snapshot(character, items));
+            var accepted = QuestRules.Next(character.Class, character.QuestState)!.Value;
+            character.Zen -= accepted.Zen;
+            character.QuestState += 1;
+            await db.SaveChangesAsync(cancellationToken);
+            return (true, $"Missão \"{accepted.Name}\" aceita: traga {ItemCatalog.Templates[QuestRules.ItemFor(accepted, character.Class)].Name}.", Snapshot(character, items));
+        }
+
+        if (QuestRules.Next(character.Class, character.QuestState) is not { } quest)
+            return (false, QuestRules.Describe(character.Class, character.QuestState, npcId), Snapshot(character, items));
+        if (quest.NpcId != npcId || !QuestRules.Active(character.QuestState))
+            return (false, quest.NpcId != npcId ? QuestRules.Describe(character.Class, character.QuestState, npcId) : "Aceite a missão primeiro.", Snapshot(character, items));
+        var itemId = QuestRules.ItemFor(quest, character.Class);
+        var item = items.Find(i => i.TemplateId == itemId && i.EquippedSlot is null);
+        if (item is null) return (false, $"Traga {ItemCatalog.Templates[itemId].Name}.", Snapshot(character, items));
+        if (item.Quantity > 1) item.Quantity--;
+        else
+        {
+            db.Items.Remove(item);
+            items.Remove(item);
+        }
+
+        character.QuestState = (QuestRules.Completed(character.QuestState) + 1) * 2;
+        var reward = quest.Index switch
+        {
+            0 => "+10 pontos.",
+            1 => $"+10 pontos. Agora você é {QuestRules.EvolvedName(character.Class, character.QuestState)}!",
+            2 => "+1 ponto por nível depois do 220." + (character.Class == CharacterClass.FairyElf ? " Você aprendeu a Flecha Infinita!" : ""),
+            _ => "Você aprendeu o Combo!",
+        };
+        if (quest.Index <= 1) character.FreePoints += 10;
+        if (quest.Index == 2 && character.Class == CharacterClass.FairyElf && !character.LearnedSkills.Contains(QuestRules.InfinityArrow))
+            character.LearnedSkills = [.. character.LearnedSkills, QuestRules.InfinityArrow];
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"Missão \"{quest.Name}\" concluída! {reward}", Snapshot(character, items));
+    }
+
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> TrainerAsync(Guid characterId, int npcId, byte action, CancellationToken cancellationToken)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);

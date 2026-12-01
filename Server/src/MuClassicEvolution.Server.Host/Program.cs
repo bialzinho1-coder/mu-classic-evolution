@@ -37,6 +37,7 @@ builder.Services.AddSingleton<IChatService>(sp => new ChatService(
 builder.Services.AddHostedService<MonsterWorldTicker>();
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();
+builder.Services.AddSingleton<ComboRegistry>(); // decisão #87
 builder.Services.AddSingleton<ActiveBuffRegistry>();
 builder.Services.AddSingleton<ActiveControlRegistry>();
 builder.Services.AddSingleton<SiegeRegistry>();

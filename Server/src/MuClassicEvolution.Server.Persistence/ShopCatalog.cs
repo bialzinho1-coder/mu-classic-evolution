@@ -121,6 +121,10 @@ public static class ShopCatalog
         new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
         // Devias (decisão #77): Caren, a garçonete — comida, poções e o pergaminho de volta pra cidade.
         new(8, "Caren", "Garçonete", 3, 455, 540, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
+        // Decisão #87: missões de classe do original — a Sebina, em Devias, e o Marlon, em Lorencia. Até existirem os
+        // mapas de onde os itens caem, eles vendem os itens das missões pra teste (escolha do usuário).
+        new(QuestRules.SebinaNpcId, "Sebina", "Sacerdotisa — missões", 3, 520, 540, NpcKind.Shop, [86, 87, 88, 89]),
+        new(QuestRules.MarlonNpcId, "Marlon", "Missões de herói", 1, 500, 600, NpcKind.Shop, [86, 87]),
     }.ToDictionary(n => n.NpcId);
 
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>
@@ -132,6 +136,7 @@ public static class ShopCatalog
         // Máquina do Caos (decisão #71): o preço também é o "valor" que pesa na chance das combinações.
         [42] = 24_000, [43] = 6_000, [44] = 6_000,
         [70] = 300_000, [71] = 1_000_000, // espíritos (decisão #82): à venda só pra teste
+        [86] = 100_000, [87] = 100_000, [88] = 100_000, [89] = 100_000, // itens das missões (decisão #87): à venda só pra teste
         [45] = 150_000, [46] = 150_000, [47] = 150_000, [48] = 450_000, [49] = 450_000, [50] = 450_000,
     };
 

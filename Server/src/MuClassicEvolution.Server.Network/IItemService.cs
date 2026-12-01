@@ -25,5 +25,8 @@ public interface IItemService
     /// <summary>Decisão #82 — Treinador: criar o corvo/cavalo a partir do espírito ou curar os pets.</summary>
     Task<(bool Success, string Message, InventorySnapshot Inventory)> TrainerAsync(Guid characterId, int npcId, byte action, CancellationToken cancellationToken);
 
+    /// <summary>Decisão #87: aceitar ou entregar a missão de classe na Sebina/no Marlon.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory)> QuestAsync(Guid characterId, int npcId, byte action, CancellationToken cancellationToken);
+
     Task<(bool Success, string Message, IReadOnlyList<GroundItemInfo> Items)> GetGroundItemsAsync(Guid characterId, CancellationToken cancellationToken);
 }

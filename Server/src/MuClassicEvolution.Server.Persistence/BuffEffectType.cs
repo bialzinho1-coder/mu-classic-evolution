@@ -40,4 +40,7 @@ public enum BuffEffectType
 
     /// <summary>Dark Knight "Fortaleza Maior" (decisão #85) — % a mais no HP máximo (você e a party perto).</summary>
     MaxHpPercent,
+
+    /// <summary>Fairy Elf "Flecha Infinita" (decisão #87) — os tiros não gastam flecha.</summary>
+    InfiniteArrows,
 }

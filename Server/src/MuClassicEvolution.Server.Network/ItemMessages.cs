@@ -285,6 +285,29 @@ public static class ApplyJewelRequestMessage
 }
 
 /// <summary>Treinador (1164, decisão #82): ação 1 = criar o corvo, 2 = criar o cavalo, 3 = curar os pets. Resposta = inventário.</summary>
+/// <summary>Decisão #87: missão de classe no NPC — aceitar (paga o Zen) ou entregar o item.</summary>
+public static class QuestRequestMessage
+{
+    public const byte Accept = 1;
+    public const byte Complete = 2;
+
+    public static byte[] Write(int npcId, byte action)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(action);
+        return stream.ToArray();
+    }
+
+    public static (int NpcId, byte Action) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadInt32(), reader.ReadByte());
+    }
+}
+
 public static class TrainerRequestMessage
 {
     public const byte CraftRaven = 1;

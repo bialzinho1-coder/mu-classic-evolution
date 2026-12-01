@@ -43,5 +43,6 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassFormulas.cs" Link="Scripts\Shared\ClassFormulas.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassicSkills.cs" Link="Scripts\Shared\ClassicSkills.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SummonRules.cs" Link="Scripts\Shared\SummonRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\QuestRules.cs" Link="Scripts\Shared\QuestRules.cs" />
   </ItemGroup>
 </Project>

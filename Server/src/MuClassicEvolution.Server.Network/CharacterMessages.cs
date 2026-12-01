@@ -8,7 +8,8 @@ public readonly record struct CharacterStats(
     int Level, long Experience, long ExperienceToNextLevel,
     int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
     int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0,
-    string LearnedSkills = ""); // decisão #79: ids das habilidades aprendidas, "1001,1002"
+    string LearnedSkills = "", // decisão #79: ids das habilidades aprendidas, "1001,1002"
+    int QuestState = 0); // decisão #87: missões de classe (QuestRules)
 
 public static class AllocatePointsRequestMessage
 {
@@ -57,6 +58,7 @@ public static class CharacterStatsResponseMessage
             writer.Write(s.CurrentAg);
             writer.Write(s.MaxAg);
             writer.Write(s.LearnedSkills ?? "");
+            writer.Write(s.QuestState);
         }
 
         return stream.ToArray();
@@ -75,7 +77,9 @@ public static class CharacterStatsResponseMessage
             reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
-        return (success, message, stream.Position < stream.Length ? stats with { LearnedSkills = reader.ReadString() } : stats);
+        if (stream.Position < stream.Length) stats = stats with { LearnedSkills = reader.ReadString() };
+        if (stream.Position < stream.Length) stats = stats with { QuestState = reader.ReadInt32() };
+        return (success, message, stats);
     }
 }
 

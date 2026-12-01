@@ -228,12 +228,14 @@ public static class InventoryRules
     /// esquerda. Devolve o motivo de não poder atirar (nulo = pode), se é arco, e a pilha que acabou
     /// (quem chama apaga do banco). Sem arco, nada muda.
     /// </summary>
-    public static (string? Problem, bool IsBow, Item? Emptied) ShootArrow(List<Item> items)
+    /// <param name="consume">Falso com a Flecha Infinita (decisão #87): precisa das flechas, mas não gasta.</param>
+    public static (string? Problem, bool IsBow, Item? Emptied) ShootArrow(List<Item> items, bool consume = true)
     {
         var weapon = items.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
         if (weapon is null || !ArcheryRules.IsBow(weapon.TemplateId)) return (null, false, null);
         var arrows = items.Find(IsEquippedArrows);
         if (arrows is null || arrows.Quantity < 1) return (ArcheryRules.NoArrows, true, null);
+        if (!consume) return (null, true, null);
         arrows.Quantity--;
         if (arrows.Quantity > 0) return (null, true, null);
         items.Remove(arrows);

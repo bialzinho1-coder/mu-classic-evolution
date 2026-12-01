@@ -86,6 +86,12 @@ public static class ItemCatalog
         [65] = new ItemTemplate(65, "Orbe: Penetração", EquipmentSlot.Consumable, 0, 0, 0, 130, AttributeType.Agility, 0, CharacterClass.FairyElf),
         [66] = new ItemTemplate(66, "Orbe: Flecha de Gelo", EquipmentSlot.Consumable, 0, 0, 0, 160, AttributeType.Agility, 0, CharacterClass.FairyElf),
 
+        // Itens das missões de classe (decisão #87): caem de monstros na faixa de nível do original pra quem está na missão.
+        [86] = new ItemTemplate(86, "Pergaminho do Imperador", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [87] = new ItemTemplate(87, "Espada Quebrada", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [88] = new ItemTemplate(88, "Fragmento da Alma do Mago", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [89] = new ItemTemplate(89, "Lágrima da Elfa", EquipmentSlot.Consumable, 0, 0, 0, 1),
+
         // Orbes de invocação da elfa (decisão #86, com a Elf Lala): Energia do original.
         [67] = new ItemTemplate(67, "Orbe: Invocar Goblin", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 90, CharacterClass.FairyElf),
         [68] = new ItemTemplate(68, "Orbe: Invocar Golem de Pedra", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 170, CharacterClass.FairyElf),

@@ -104,6 +104,8 @@ public sealed class PlayerStats
     public void Apply(CharacterStatsInfo s)
     {
         LearnedSkills = MuClassicEvolution.Server.Persistence.SkillLearningRules.Parse(s.LearnedSkills);
+        QuestState = s.QuestState; // decisão #87: missões de classe (2ª classe muda o nome)
+        if (QuestRules.EvolvedName(Class, QuestState) is { } evolved) ClassName = evolved;
         (Level, Experience, ExperienceToNext) = (s.Level, s.Experience, Math.Max(0, s.ExperienceToNextLevel));
         (Strength, Agility, Vitality, Energy, Command, FreePoints) = (s.Strength, s.Agility, s.Vitality, s.Energy, s.Command, s.FreePoints);
         if (s.MaxHp > 0)
@@ -207,6 +209,9 @@ public sealed class PlayerStats
         CurrentHp = Math.Min(MaxHp, CurrentHp + (int)Math.Ceiling(MaxHp * fraction));
         return CurrentHp - before;
     }
+
+    /// <summary>Missões de classe (decisão #87, QuestRules).</summary>
+    public int QuestState { get; private set; }
 
     /// <summary>Fortaleza Maior do DK (decisão #85): % a mais no HP máximo (offline; online vem do servidor).</summary>
     public double HpBonus { get; private set; }

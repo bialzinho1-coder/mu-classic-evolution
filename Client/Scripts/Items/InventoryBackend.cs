@@ -35,6 +35,9 @@ public interface IInventoryBackend
     /// <summary>Decisão #82 — Treinador: 1 criar corvo, 2 criar cavalo, 3 curar os pets.</summary>
     Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action);
 
+    /// <summary>Decisão #87: aceitar (1) ou entregar (2) a missão de classe.</summary>
+    Task<(bool Success, string Message, InventoryData Inventory)> QuestAsync(int npcId, byte action);
+
     // Decisão #69 — baú da conta. x = -1: primeiro lugar livre.
     Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0);
 }
@@ -63,6 +66,8 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
     public Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId) => connection.SendUseItemAsync(itemId);
     public Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId) => connection.SendApplyJewelAsync(jewelId, targetId);
     public Task<(bool Success, string Message, InventoryData Inventory)> ChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds) => connection.SendChaosMixAsync(npcId, itemIds);
+    public Task<(bool Success, string Message, InventoryData Inventory)> QuestAsync(int npcId, byte action) => connection.SendQuestAsync(npcId, action);
+
     public Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action) => connection.SendTrainerAsync(npcId, action);
     public Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0) =>
         connection.SendVaultAsync((ushort)action, npcId, itemId, x, y, zenAmount);
@@ -469,6 +474,9 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     }
 
     // --- Treinador e pets do Dark Lord (decisão #82): mesmas regras do servidor (InventoryRules.CraftPet/HealPets) ---
+
+    /// <summary>Offline as missões não existem (o Zen e o progresso ficam no servidor).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> QuestAsync(int npcId, byte action) => Done(false, "As missões de classe são só online.");
 
     public Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action)
     {

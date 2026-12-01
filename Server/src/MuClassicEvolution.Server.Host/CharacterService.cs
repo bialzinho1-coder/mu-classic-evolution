@@ -174,6 +174,6 @@ public sealed partial class CharacterService(
             CurrentHp: Math.Min(maxHp, healthRegistry.GetCurrentHp(c.Id, maxHp)), MaxHp: maxHp,
             CurrentMp: Math.Min(maxMp, manaRegistry.GetCurrentMana(c.Id, maxMp)), MaxMp: maxMp,
             CurrentAg: Math.Min(maxAg, abilityGaugeRegistry.GetCurrentAg(c.Id)), MaxAg: maxAg,
-            LearnedSkills: SkillLearningRules.Format(c.LearnedSkills));
+            LearnedSkills: SkillLearningRules.Format(c.LearnedSkills), QuestState: c.QuestState);
     }
 }

@@ -159,6 +159,8 @@ public static class SkillCatalog
             new(1106, "Flecha de Gelo", SkillType.Basic, CharacterClass.FairyElf, 160, AttributeType.Agility, 0, 0, 1.0, 0, 1500, SkillDamage: 50, ManaCost: 10),
             // Decisão #86: um atalho só pras invocações — chama a mais forte que ela aprendeu (o MP é o da invocação, SummonRules).
             new(1107, "Invocar", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 0, 0, 0, 0, 3000),
+            // Decisão #87: Flecha Infinita — a Muse Elf ganha no Status de Herói (Marlon); MP próprio.
+            new(1108, "Flecha Infinita", SkillType.Buff, CharacterClass.FairyElf, 220, AttributeType.Energy, 0, 0, 0, 0, 3000, ManaCost: 50),
 
             // Magic Gladiator — decisão #85: o Golpe de Poder vem com as espadas do MG; o Golpe Flamejante com orbe (nível,
             // MP e dano próprios: não está na referência clássica). O MG também usa os golpes da arma e o Golpe Giratório do

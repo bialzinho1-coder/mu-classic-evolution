@@ -316,9 +316,22 @@ public partial class Game
         }
     }
 
+    // Decisão #87: o Combo do Blade Knight (a mesma regra do servidor, só pra mostrar "Combo!").
+    private readonly QuestRules.ComboState _combo = new();
+
+    private void NoteCombo(SkillTemplate s)
+    {
+        if (!QuestRules.HasCombo((CharacterClass)GameSession.ActiveCharacterClass, _stats.QuestState)) return;
+        if (!QuestRules.RegisterCombo(_combo, s.SkillId, DateTimeOffset.UtcNow)) return;
+        _hud.Log("Combo!", UiStyle.Gold);
+        SkillEffects.Burst(this, _player.GlobalPosition + Vector3.Up * 1.4f, new Color(1f, 0.8f, 0.2f), 90, 0.8f, 3.5f);
+        SkillEffects.Ring(this, _player.GlobalPosition, new Color(1f, 0.8f, 0.2f), 2.5f);
+    }
+
     /// <summary>Começa a recarga e desconta MP/AG na hora (online, a ficha do servidor confirma em seguida).</summary>
     private void SpendSkill(SkillTemplate s)
     {
+        if (Online) NoteCombo(s); // só sai depois do servidor aceitar o golpe
         var total = CooldownSeconds(s);
         _skillCooldowns[s.SkillId] = (_clock + total, total);
         _stats.SpendOffline(ManaCost(s), s.AgCostFraction > 0 ? AgCost(s) : 0);

@@ -289,6 +289,12 @@ public sealed class GameTcpListener(
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.TrainerResponse,
                     id => itemService.TrainerAsync(id, npcId, action, cancellationToken), cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.QuestRequest)
+            {
+                var (questNpc, questAction) = QuestRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.QuestResponse,
+                    id => itemService.QuestAsync(id, questNpc, questAction, cancellationToken), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.RavenAttackRequest)
             {
                 var ravenTarget = AttackMonsterRequestMessage.Read(plaintext);

@@ -38,6 +38,11 @@ public partial class Game
         _shopWindow.BuyRequested += (npcId, templateId, quantity) => _ = ShopActionAsync(() => _inventory.BuyAsync(npcId, templateId, quantity));
         _shopWindow.HoldingItem = () => _inventoryWindow.Held is not null;
         _shopWindow.TrainerRequested += (npcId, action) => _ = ShopActionAsync(() => _inventory.TrainerAsync(npcId, action)); // decisão #82
+        _shopWindow.QuestRequested += async (npcId, action) => // decisão #87: missões de classe — a ficha muda (pontos, 2ª classe)
+        {
+            await ShopActionAsync(() => _inventory.QuestAsync(npcId, action));
+            await RefreshStatsAsync();
+        };
         _shopWindow.SellHeldRequested += () =>
         {
             if (_inventoryWindow.Held is not { } held || _shopNpc is null) return;
@@ -150,6 +155,8 @@ public partial class Game
     {
         _potionCooldown -= delta;
         foreach (var npc in _npcs.Values) npc.Tick(delta);
+        if (_shopWindow.IsQuestNpc) // decisão #87: o texto da missão segue a ficha
+            _shopWindow.SetQuestText(QuestRules.Describe((CharacterClass)GameSession.ActiveCharacterClass, _stats.QuestState, _shopWindow.NpcId));
         _vaultWindow.Tick();
         _chaosWindow!.Tick();
         if (_chaosNpc is { } chaosNpc && Flat(_player.GlobalPosition).DistanceTo(Flat(chaosNpc.Position)) > NpcLeaveDistance)
