@@ -121,6 +121,16 @@ public sealed class ShopService(
                 message = "Você voltou pra praça da cidade.";
                 break;
             }
+            case ConsumableEffect.LearnSkill: // decisão #79: pergaminho do mago / orbe da elfa
+            {
+                var skillId = (int)effect.Amount;
+                if (SkillLearningRules.LearnProblem(character.Class, character.Level, character.Strength, character.Agility,
+                        character.Vitality, character.Energy, character.LearnedSkills, skillId) is { } problem)
+                    return (false, problem, ItemService.Snapshot(character, items));
+                character.LearnedSkills = [.. character.LearnedSkills, skillId];
+                message = $"Você aprendeu {SkillCatalog.Templates[skillId].Name}!";
+                break;
+            }
             default:
                 return (false, "Esse item não pode ser usado.", ItemService.Snapshot(character, items));
         }

@@ -87,6 +87,9 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     private readonly Random _random = new();
     public long Zen { get; set; }
 
+    /// <summary>Habilidades aprendidas offline (decisão #79) — sobrevivem à troca de mapa junto com a mochila.</summary>
+    public List<int> LearnedSkills { get; } = new();
+
     public void GiveStarterKit()
     {
         // Arma da classe (decisão #78): espada, cajado ou arco com 100 flechas na mão esquerda.
@@ -95,6 +98,10 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         foreach (var (id, slot) in new[] { (weapon, Slots.Weapon), (2, Slots.Armor), (3, Slots.Helm), (4, Slots.Boots), (5, Slots.Gloves) })
             _items.Add(Make(id, slot, -1, -1));
         if (characterClass == CharacterClass.FairyElf) _items.Add(Make(ArcheryRules.Arrows, Slots.Shield, -1, -1, ArcheryRules.ArrowStack));
+        LearnedSkills.AddRange(SkillLearningRules.StarterSkills(characterClass));
+        // Pra testar o aprender (decisão #79): a elfa ganha o orbe do Disparo Élfico; o mago, o pergaminho da Nova Gélida (nível 60).
+        if (characterClass == CharacterClass.FairyElf) _items.Add(Make(SkillLearningRules.FirstOrb, 0, 2, 1));
+        if (characterClass == CharacterClass.DarkWizard) _items.Add(Make(SkillLearningRules.FirstScroll + 1, 0, 2, 1));
         // Na mochila, pra testar arrastar/equipar, requisitos em vermelho e as poções (Q/W).
         _items.Add(Make(901, 0, 0, 0));
         _items.Add(Make(15, 0, 1, 0));
@@ -321,9 +328,20 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         var index = _items.FindIndex(i => i.ItemId == itemId);
         if (index < 0 || !ConsumableCatalog.Definitions.ContainsKey(_items[index].TemplateId)) return Done(false, "Esse item não pode ser usado.");
         var item = _items[index];
+        var message = item.Name;
+        if (ConsumableCatalog.Definitions[item.TemplateId] is { Effect: ConsumableEffect.LearnSkill } learn)
+        {
+            // Pergaminho/orbe (decisão #79): mesmas recusas do servidor.
+            var skillId = (int)learn.Amount;
+            if (SkillLearningRules.LearnProblem((CharacterClass)GameSession.ActiveCharacterClass, stats.Level, stats.Strength, stats.Agility,
+                    stats.Vitality, stats.Energy, LearnedSkills, skillId) is { } problem)
+                return Done(false, problem);
+            LearnedSkills.Add(skillId);
+            message = $"Você aprendeu {SkillCatalog.Templates[skillId].Name}!";
+        }
         if (item.Quantity > 1) _items[index] = item with { Quantity = item.Quantity - 1 };
         else _items.RemoveAt(index);
-        return Done(true, item.Name);
+        return Done(true, message);
     }
 
     // --- baú (mesmas regras do VaultService; offline o baú dura só enquanto o jogo estiver aberto) ---

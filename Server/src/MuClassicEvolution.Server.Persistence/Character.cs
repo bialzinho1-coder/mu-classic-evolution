@@ -52,4 +52,7 @@ public sealed class Character
     public GuildRank? GuildRank { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>Habilidades aprendidas com pergaminho/orbe (decisão #79) — só o Dark Wizard e a Fairy Elf usam.</summary>
+    public List<int> LearnedSkills { get; set; } = new();
 }

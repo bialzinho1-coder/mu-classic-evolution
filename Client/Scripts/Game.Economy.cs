@@ -328,7 +328,8 @@ public partial class Game
             // Offline: mesmas recusas do servidor (HP/MP cheio), depois gasta 1 e aplica o efeito aqui.
             if (definition.Effect == ConsumableEffect.HealHpPercent && _stats.CurrentHp >= _stats.MaxHp) { _hud.Log("Seu HP já está cheio.", UiStyle.TextDim); return; }
             if (definition.Effect == ConsumableEffect.HealMpPercent && _stats.CurrentMp >= _stats.MaxMp) { _hud.Log("Seu MP já está cheio.", UiStyle.TextDim); return; }
-            if (!await RunInventoryActionAsync(() => _inventory.UseAsync(itemId), logSuccess: false)) return;
+            if (!await RunInventoryActionAsync(() => _inventory.UseAsync(itemId), logSuccess: definition.Effect == ConsumableEffect.LearnSkill)) return;
+            if (definition.Effect == ConsumableEffect.LearnSkill) _hud.HideTooltip(); // o pergaminho/orbe sumiu (decisão #79)
             switch (definition.Effect)
             {
                 case ConsumableEffect.HealHpPercent:
@@ -346,8 +347,9 @@ public partial class Game
             return;
         }
 
-        var ok = await RunInventoryActionAsync(() => _inventory.UseAsync(itemId), logSuccess: false);
+        var ok = await RunInventoryActionAsync(() => _inventory.UseAsync(itemId), logSuccess: definition.Effect == ConsumableEffect.LearnSkill);
         if (!ok) return;
+        if (definition.Effect == ConsumableEffect.LearnSkill) _hud.HideTooltip();
         switch (definition.Effect)
         {
             case ConsumableEffect.HealHpPercent:
@@ -450,6 +452,7 @@ public partial class Game
             [6] = ("eo", new Color(0.25f, 0.45f, 0.25f)),
             [7] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)),
             [8] = ("caren", new Color(0.25f, 0.35f, 0.65f)), // Devias (decisão #77)
+            [9] = ("pasi", new Color(0.7f, 0.15f, 0.15f)),   // Lorencia, a maga (decisão #79)
         };
 
         private readonly StaticBody3D _root;

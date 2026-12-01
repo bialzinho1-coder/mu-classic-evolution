@@ -55,6 +55,12 @@ public sealed class SkillService(
             return new SkillValidation(false, "Essa habilidade não é da sua classe.", 0, 0);
         }
 
+        // Decisão #79: mago e elfa só usam o que aprenderam com pergaminho/orbe.
+        if (!SkillLearningRules.Knows(character.Class, character.LearnedSkills, skillId))
+        {
+            return new SkillValidation(false, $"Você ainda não aprendeu {skill.Name}. {SkillLearningRules.WhereToLearn(skillId)}", 0, 0);
+        }
+
         if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff or SkillType.Mobility or SkillType.Aoe))
         {
             return new SkillValidation(false, $"Habilidade do tipo {skill.Type} ainda não implementada em combate.", 0, 0);
@@ -76,6 +82,17 @@ public sealed class SkillService(
         if (attributeValue < skill.RequiredAttributeAmount)
         {
             return new SkillValidation(false, $"Requer {skill.RequiredAttributeAmount} de {InventoryRules.AttributeName(skill.RequiredAttribute)} para usar essa habilidade.", 0, 0);
+        }
+
+        // Decisão #79: os tiros da elfa (habilidades de ataque) pedem arco e gastam uma flecha, como o ataque normal.
+        List<Item>? archery = null;
+        if (character.Class == CharacterClass.FairyElf && skill.Type is SkillType.Basic or SkillType.Aoe or SkillType.Advanced or SkillType.Signature)
+        {
+            archery = await db.Items.Where(i => i.CharacterId == character.Id && i.EquippedSlot != null).ToListAsync(cancellationToken);
+            if (archery.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight) is not { } bow || !ArcheryRules.IsBow(bow.TemplateId))
+                return new SkillValidation(false, $"Equipe um arco pra usar {skill.Name}.", 0, 0);
+            if (!archery.Any(i => i.EquippedSlot == EquipmentSlot.WeaponLeft && i.TemplateId == ArcheryRules.Arrows && i.Quantity > 0))
+                return new SkillValidation(false, ArcheryRules.NoArrows, 0, 0);
         }
 
         var maxMana = CombatFormulas.MP(character.Level, character.Energy);
@@ -119,6 +136,13 @@ public sealed class SkillService(
         if (skill.AgCostFraction > 0)
         {
             abilityGauge.TryConsume(character.Id, agCost);
+        }
+
+        if (archery is not null)
+        {
+            var (_, _, emptied) = InventoryRules.ShootArrow(archery);
+            if (emptied is not null) db.Items.Remove(emptied);
+            await db.SaveChangesAsync(cancellationToken);
         }
 
         return new SkillValidation(true, null, weaponDamage, skillAttack);

@@ -35,5 +35,6 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ChatRules.cs" Link="Scripts\Shared\ChatRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MapTravelRules.cs" Link="Scripts\Shared\MapTravelRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ArcheryRules.cs" Link="Scripts\Shared\ArcheryRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SkillLearningRules.cs" Link="Scripts\Shared\SkillLearningRules.cs" />
   </ItemGroup>
 </Project>

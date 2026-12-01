@@ -530,10 +530,12 @@ public sealed class ServerConnection : IDisposable
         if (!reader.ReadBoolean())
             return (success, message, null);
 
-        return (success, message, new CharacterStatsInfo(
+        var stats = new CharacterStatsInfo(
             reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
-            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+        // Decisão #79: habilidades aprendidas (pergaminho/orbe) no fim da ficha.
+        return (success, message, responseStream.Position < responseStream.Length ? stats with { LearnedSkills = reader.ReadString() } : stats);
     }
 
     /// <summary>GetInventoryRequest (1050) / Response (1051) — formato da decisão #63 (Zen + posição/tamanho/dica de cada item).</summary>
@@ -881,7 +883,8 @@ public sealed class ServerConnection : IDisposable
 public readonly record struct CharacterStatsInfo(
     int Level, long Experience, long ExperienceToNextLevel,
     int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
-    int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0);
+    int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0,
+    string LearnedSkills = "");
 
 /// <summary>
 /// Espelha InventoryItemInfo do servidor (decisão #63). EquippedSlot 0 = na mochila (GridX/GridY

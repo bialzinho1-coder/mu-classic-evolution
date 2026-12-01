@@ -94,6 +94,7 @@ public sealed partial class CharacterService(
             Energy = baseStats.Energy,
             Command = baseStats.Command,
             MapId = startMap,
+            LearnedSkills = SkillLearningRules.StarterSkills(characterClass).ToList(), // decisão #79: o mago já sabe a Bola de Energia
             PositionX = startX,
             PositionY = startY,
             CreatedAt = DateTimeOffset.UtcNow,
@@ -162,6 +163,7 @@ public sealed partial class CharacterService(
             c.Strength, c.Agility, c.Vitality, c.Energy, c.Command, c.FreePoints,
             CurrentHp: Math.Min(maxHp, healthRegistry.GetCurrentHp(c.Id, maxHp)), MaxHp: maxHp,
             CurrentMp: Math.Min(maxMp, manaRegistry.GetCurrentMana(c.Id, maxMp)), MaxMp: maxMp,
-            CurrentAg: Math.Min(maxAg, abilityGaugeRegistry.GetCurrentAg(c.Id)), MaxAg: maxAg);
+            CurrentAg: Math.Min(maxAg, abilityGaugeRegistry.GetCurrentAg(c.Id)), MaxAg: maxAg,
+            LearnedSkills: SkillLearningRules.Format(c.LearnedSkills));
     }
 }

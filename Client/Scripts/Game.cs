@@ -143,6 +143,7 @@ public partial class Game : Node3D
             }
             else _offlineCache.Rebind(_stats, position); // voltou de outro mapa (decisão #77)
             _offlineInventory = _offlineCache;
+            _stats.LearnedSkills = _offlineInventory.LearnedSkills; // decisão #79
             _inventory = _offlineInventory;
         }
         var mapId = GameSession.MapId;

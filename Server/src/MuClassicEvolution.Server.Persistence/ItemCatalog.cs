@@ -59,6 +59,21 @@ public static class ItemCatalog
         [49] = new ItemTemplate(49, "Asas do Céu", EquipmentSlot.Wings, 0, 0, 16, 180, RequiredClass: CharacterClass.DarkWizard),
         [50] = new ItemTemplate(50, "Asas da Elfa", EquipmentSlot.Wings, 0, 0, 16, 100, RequiredClass: CharacterClass.FairyElf),
 
+        // Pergaminhos do mago e orbes da elfa (decisão #79): usar ensina a habilidade (SkillLearningRules).
+        // Requisitos = os da habilidade (nível e Energia/Força), travados pela classe.
+        [51] = new ItemTemplate(51, "Pergaminho: Bola de Energia", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 1, CharacterClass.DarkWizard),
+        [52] = new ItemTemplate(52, "Pergaminho: Nova Gélida", EquipmentSlot.Consumable, 0, 0, 0, 60, AttributeType.Energy, 60, CharacterClass.DarkWizard),
+        [53] = new ItemTemplate(53, "Pergaminho: Passo Sombrio", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Energy, 120, CharacterClass.DarkWizard),
+        [54] = new ItemTemplate(54, "Pergaminho: Surto de Poder", EquipmentSlot.Consumable, 0, 0, 0, 180, AttributeType.Energy, 180, CharacterClass.DarkWizard),
+        [55] = new ItemTemplate(55, "Pergaminho: Raio Sombrio", EquipmentSlot.Consumable, 0, 0, 0, 250, AttributeType.Energy, 250, CharacterClass.DarkWizard),
+        [56] = new ItemTemplate(56, "Pergaminho: Explosão Arcana", EquipmentSlot.Consumable, 0, 0, 0, 350, AttributeType.Energy, 350, CharacterClass.DarkWizard),
+        [61] = new ItemTemplate(61, "Orbe: Disparo Élfico", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Strength, 1, CharacterClass.FairyElf),
+        [62] = new ItemTemplate(62, "Orbe: Chuva de Flechas", EquipmentSlot.Consumable, 0, 0, 0, 60, AttributeType.Strength, 60, CharacterClass.FairyElf),
+        [63] = new ItemTemplate(63, "Orbe: Salto da Floresta", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Strength, 120, CharacterClass.FairyElf),
+        [64] = new ItemTemplate(64, "Orbe: Bênção da Natureza", EquipmentSlot.Consumable, 0, 0, 0, 180, AttributeType.Strength, 180, CharacterClass.FairyElf),
+        [65] = new ItemTemplate(65, "Orbe: Flecha Perfurante", EquipmentSlot.Consumable, 0, 0, 0, 250, AttributeType.Strength, 250, CharacterClass.FairyElf),
+        [66] = new ItemTemplate(66, "Orbe: Tempestade de Flechas", EquipmentSlot.Consumable, 0, 0, 0, 350, AttributeType.Strength, 350, CharacterClass.FairyElf),
+
         /// <summary>Exemplo de Asas (decisão #34) — alimenta o Shield Defense junto com um escudo.</summary>
         [14] = new ItemTemplate(14, "Asas Iniciais", EquipmentSlot.Wings, MinDamage: 0, MaxDamage: 0, BaseDefense: 8, LevelRequirement: 10),
 

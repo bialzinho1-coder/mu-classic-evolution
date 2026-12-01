@@ -58,6 +58,8 @@ public partial class Game
     };
 
     private string? LockReason(SkillTemplate s) =>
+        !SkillLearningRules.Knows((CharacterClass)GameSession.ActiveCharacterClass, _stats.LearnedSkills, s.SkillId)
+            ? $"{s.Name} ainda não foi aprendida. {SkillLearningRules.WhereToLearn(s.SkillId)}" : // decisão #79
         _stats.Level < s.UnlockLevel ? $"{s.Name} libera no nível {s.UnlockLevel}." :
         AttributeValue(s.RequiredAttribute) < s.RequiredAttributeAmount ? $"{s.Name} pede {s.RequiredAttributeAmount} de {AttributeName(s.RequiredAttribute)}." : null;
 
@@ -99,6 +101,8 @@ public partial class Game
         if (CooldownLeft(s) > 0.05) { _hud.Log($"{s.Name} recarregando ({CooldownLeft(s):0.0}s).", UiStyle.TextDim); return; }
         if (_stats.CurrentMp < ManaCost(s)) { _hud.Log($"MP insuficiente pra {s.Name} ({_stats.CurrentMp}/{ManaCost(s)}).", UiStyle.TextDim); return; }
         if (s.AgCostFraction > 0 && _stats.CurrentAg < AgCost(s)) { _hud.Log($"AG insuficiente pra {s.Name} ({_stats.CurrentAg}/{AgCost(s)}).", UiStyle.TextDim); return; }
+        if (IsArcherySkill(s) && !HasBow) { _hud.Log($"Equipe um arco pra usar {s.Name}.", UiStyle.TextDim); return; }
+        if (IsArcherySkill(s) && !HasArrows) { _hud.Log(ArcheryRules.NoArrows, UiStyle.TextDim); return; }
 
         switch (s.Type)
         {
@@ -131,7 +135,7 @@ public partial class Game
         try
         {
             FaceTowards(target.Position);
-            Play("Attack", restart: true);
+            Play(SkillAnimation(s), restart: true);
             if (s.Type == SkillType.Mobility) Dash(target.Position);
 
             if (Online)
@@ -144,6 +148,7 @@ public partial class Game
                     return;
                 }
                 SpendSkill(s);
+                ConsumeSkillArrow(s);
                 ShowSkillEffect(s, target.Position);
                 await ApplyOnlineHitAsync(target, r.DamageDealt, r.WasCritical, r.WasExcellent, r.MonsterKilled, r.MonsterRemainingHp,
                     r.XpGained, r.ZenGained, r.LeveledUp, r.NewLevel, r.DroppedItemName, r.DroppedItemIsExcellent);
@@ -151,6 +156,7 @@ public partial class Game
             }
 
             SpendSkill(s);
+            ConsumeSkillArrow(s);
             ShowSkillEffect(s, target.Position);
             OfflineSkillHit(s, target);
         }
@@ -176,7 +182,7 @@ public partial class Game
         _skillInFlight = true;
         try
         {
-            Play("Attack", restart: true);
+            Play(SkillAnimation(s), restart: true);
             if (Online)
             {
                 var r = await GameSession.Connection!.SendUseSkillOnMonsterAsync(s.SkillId, inRange[0].SpawnId);
@@ -186,7 +192,8 @@ public partial class Game
                     return;
                 }
                 SpendSkill(s);
-                SkillEffects.Ring(this, _player.GlobalPosition, TypeColor(s.Type), AreaReach);
+                ConsumeSkillArrow(s);
+                ShowAreaEffect(s);
                 _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
                 await ApplyOnlineHitAsync(null, r.DamageDealt, r.WasCritical, r.WasExcellent, r.MonsterKilled, r.MonsterRemainingHp,
                     r.XpGained, r.ZenGained, r.LeveledUp, r.NewLevel, r.DroppedItemName, r.DroppedItemIsExcellent);
@@ -195,7 +202,8 @@ public partial class Game
             }
 
             SpendSkill(s);
-            SkillEffects.Ring(this, _player.GlobalPosition, TypeColor(s.Type), AreaReach);
+            ConsumeSkillArrow(s);
+            ShowAreaEffect(s);
             foreach (var m in inRange) OfflineSkillHit(s, m);
         }
         finally
@@ -258,8 +266,78 @@ public partial class Game
 
     // --- efeitos ---------------------------------------------------------------------------------
 
+    /// <summary>Tiros da elfa que pedem arco e gastam flecha (decisão #79) — a mesma regra do servidor.</summary>
+    private static bool IsArcherySkill(SkillTemplate s) =>
+        s.Class == CharacterClass.FairyElf && s.Type is SkillType.Basic or SkillType.Aoe or SkillType.Advanced or SkillType.Signature;
+
+    /// <summary>Gasta a flecha do tiro (offline) e atualiza a mochila (online o servidor já gastou).</summary>
+    private void ConsumeSkillArrow(SkillTemplate s)
+    {
+        if (!IsArcherySkill(s)) return;
+        if (!Online) _offlineInventory!.ShootArrow();
+        _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
+    }
+
+    /// <summary>O mago lança magia com a animação própria ("Cast"); os outros usam a do ataque.</summary>
+    private string SkillAnimation(SkillTemplate s) =>
+        s.Class == CharacterClass.DarkWizard && s.Type != SkillType.Mobility && _anim?.HasAnimation("Cast") == true ? "Cast" : "Attack";
+
+    private Vector3 HeroForward => new(Mathf.Sin(_model.Rotation.Y), 0, Mathf.Cos(_model.Rotation.Y));
+
+    /// <summary>Efeito próprio das magias do mago e dos tiros da elfa (decisão #79); falso = usa o genérico.</summary>
+    private bool ShowClassSkillEffect(SkillTemplate s, Vector3 target)
+    {
+        var hit = target + Vector3.Up * 1.0f;
+        var staff = _player.GlobalPosition + Vector3.Up * 1.55f + HeroForward * 0.5f;
+        var bow = _player.GlobalPosition + Vector3.Up * 1.35f + HeroForward * 0.4f;
+        const double CastDelay = 0.8, ShotDelay = 0.55;
+        var gold = new Color(1f, 0.85f, 0.35f);
+        switch (s.SkillId)
+        {
+            case 1001: // Bola de Energia
+                ClassSkillEffects.Orb(this, staff, hit, new Color(0.45f, 0.6f, 1f), 0.2f, CastDelay);
+                return true;
+            case 1005: // Raio Sombrio
+                ClassSkillEffects.Bolt(this, staff, hit, new Color(0.72f, 0.45f, 1f), CastDelay);
+                return true;
+            case 1006: // Explosão Arcana
+                ClassSkillEffects.Orb(this, staff, hit, new Color(1f, 0.4f, 0.85f), 0.38f, CastDelay);
+                GetTree().CreateTimer(CastDelay + 0.35).Timeout += () => SkillEffects.Ring(this, target, new Color(1f, 0.4f, 0.85f), 3.5f);
+                return true;
+            case 1101: // Disparo Élfico: três flechas
+                var side = HeroForward.Cross(Vector3.Up).Normalized();
+                for (var i = -1; i <= 1; i++) ClassSkillEffects.Arrow(this, bow, hit + side * (i * 0.7f), ShotDelay, i == 0 ? gold : null);
+                return true;
+            case 1105: // Flecha Perfurante
+                ClassSkillEffects.Arrow(this, bow, hit + (hit - bow).Normalized() * 2.5f, ShotDelay, new Color(0.5f, 1f, 0.45f));
+                return true;
+            case 1106: // Tempestade de Flechas
+                ClassSkillEffects.ArrowRain(this, target, 3.5f, 24, ShotDelay, gold);
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Efeito das habilidades em área: anel de gelo do mago, chuva de flechas da elfa, anel genérico pras outras.</summary>
+    private void ShowAreaEffect(SkillTemplate s)
+    {
+        switch (s.SkillId)
+        {
+            case 1002: // Nova Gélida
+                GetTree().CreateTimer(0.6).Timeout += () => ClassSkillEffects.IceNova(this, _player.GlobalPosition, AreaReach);
+                break;
+            case 1102: // Chuva de Flechas
+                ClassSkillEffects.ArrowRain(this, _player.GlobalPosition, AreaReach * 0.8f, 18, 0.55, new Color(0.5f, 1f, 0.45f));
+                break;
+            default:
+                SkillEffects.Ring(this, _player.GlobalPosition, TypeColor(s.Type), AreaReach);
+                break;
+        }
+    }
+
     private void ShowSkillEffect(SkillTemplate s, Vector3 target)
     {
+        if (ShowClassSkillEffect(s, target)) return;
         var color = TypeColor(s.Type);
         switch (s.Type)
         {

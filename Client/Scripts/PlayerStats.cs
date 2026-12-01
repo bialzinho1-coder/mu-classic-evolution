@@ -68,8 +68,12 @@ public sealed class PlayerStats
 
     public static long ExpNeeded(int level) => 500L * level * level + 1000L * level;
 
+    /// <summary>Habilidades aprendidas com pergaminho/orbe (decisão #79) — offline, é a lista do inventário offline.</summary>
+    public System.Collections.Generic.List<int> LearnedSkills { get; set; } = new();
+
     public void Apply(CharacterStatsInfo s)
     {
+        LearnedSkills = MuClassicEvolution.Server.Persistence.SkillLearningRules.Parse(s.LearnedSkills);
         (Level, Experience, ExperienceToNext) = (s.Level, s.Experience, Math.Max(0, s.ExperienceToNextLevel));
         (Strength, Agility, Vitality, Energy, Command, FreePoints) = (s.Strength, s.Agility, s.Vitality, s.Energy, s.Command, s.FreePoints);
         if (s.MaxHp > 0)

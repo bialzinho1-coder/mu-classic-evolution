@@ -8,6 +8,7 @@ public enum ConsumableEffect
     HealHpPercent = 1,
     HealMpPercent = 2,
     ReturnToTown = 3,
+    LearnSkill = 4, // Amount = id da habilidade (decisão #79)
 }
 
 /// <summary>O que cada consumível faz ao ser usado (decisão #68).</summary>
@@ -27,14 +28,28 @@ public static class ConsumableCatalog
         [33] = new(ConsumableEffect.HealMpPercent, 0.20), // Poção de Mana Pequena
         [34] = new(ConsumableEffect.HealMpPercent, 0.40), // Poção de Mana
         [35] = new(ConsumableEffect.ReturnToTown, 0),     // Pergaminho de Retorno
+        // Pergaminhos do mago e orbes da elfa (decisão #79): ensinam a habilidade; não empilham.
+        [51] = new(ConsumableEffect.LearnSkill, 1001),
+        [52] = new(ConsumableEffect.LearnSkill, 1002),
+        [53] = new(ConsumableEffect.LearnSkill, 1003),
+        [54] = new(ConsumableEffect.LearnSkill, 1004),
+        [55] = new(ConsumableEffect.LearnSkill, 1005),
+        [56] = new(ConsumableEffect.LearnSkill, 1006),
+        [61] = new(ConsumableEffect.LearnSkill, 1101),
+        [62] = new(ConsumableEffect.LearnSkill, 1102),
+        [63] = new(ConsumableEffect.LearnSkill, 1103),
+        [64] = new(ConsumableEffect.LearnSkill, 1104),
+        [65] = new(ConsumableEffect.LearnSkill, 1105),
+        [66] = new(ConsumableEffect.LearnSkill, 1106),
     };
 
     /// <summary>Empilha na mochila: os consumíveis e as flechas (decisão #78).</summary>
-    public static bool IsStackable(int templateId) => Definitions.ContainsKey(templateId) || templateId == ArcheryRules.Arrows;
+    public static bool IsStackable(int templateId) =>
+        Definitions.TryGetValue(templateId, out var d) && d.Effect != ConsumableEffect.LearnSkill || templateId == ArcheryRules.Arrows;
 
     /// <summary>Tamanho máximo da pilha desse item (1 = não empilha).</summary>
     public static int MaxStackOf(int templateId) =>
-        templateId == ArcheryRules.Arrows ? ArcheryRules.ArrowStack : Definitions.ContainsKey(templateId) ? MaxStack : 1;
+        templateId == ArcheryRules.Arrows ? ArcheryRules.ArrowStack : IsStackable(templateId) ? MaxStack : 1;
 
     /// <summary>Quantas unidades um clique na loja compra (flechas vêm de 10 em 10; Shift compra 10 cliques).</summary>
     public static int BuyBundle(int templateId) => templateId == ArcheryRules.Arrows ? 10 : 1;
@@ -70,11 +85,13 @@ public static class ShopCatalog
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 2, 3, 4, 5, 15, 901, 902]),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
+        // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
+        new(9, "Pasi", "Maga", 1, 442, 548, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56]),
         // Noria (decisão #76, Era 6e), como no original: o Chaos Goblin (decisão #71) com a máquina,
         // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
         // da grande árvore no centro da vila.
         new(4, "Chaos Goblin", "Máquina do Caos", 2, 590, 470, NpcKind.ChaosMachine, []),
-        new(5, "Elf Lala", "Poções e armaduras", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2, 3, 4, 5]),
+        new(5, "Elf Lala", "Poções, armaduras e orbes", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2, 3, 4, 5, 61, 62, 63, 64, 65, 66]),
         new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [8, 9, 1101, 1102]),
         new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
         // Devias (decisão #77): Caren, a garçonete — comida, poções e o pergaminho de volta pra cidade.
@@ -96,6 +113,7 @@ public static class ShopCatalog
     public static long PriceOf(int templateId)
     {
         if (Prices.TryGetValue(templateId, out var price)) return price;
+        if (SkillLearningRules.SkillTaughtBy(templateId) is { } skill) return SkillLearningRules.Price(skill); // decisão #79
         var level = ItemCatalog.Templates.TryGetValue(templateId, out var t) ? t.LevelRequirement : 1;
         return 200 + (long)level * level * 3;
     }

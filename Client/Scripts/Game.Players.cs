@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using MUClassicEvolution.Client.Effects;
 using MUClassicEvolution.Client.Network;
 using MUClassicEvolution.Client.Ui;
 using MuClassicEvolution.Server.Persistence;
@@ -80,37 +81,7 @@ public partial class Game
     /// <summary>A flecha voando do arco até o monstro (só visual; o dano vem do servidor ou da regra offline).</summary>
     private void ShootArrowVisual(Monster target)
     {
-        var arrow = new Node3D { Name = "Arrow", Visible = false };
-        var shaft = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0.018f, BottomRadius = 0.018f, Height = 0.75f, RadialSegments = 6 },
-            RotationDegrees = new Vector3(90, 0, 0),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.38f, 0.2f) },
-        };
-        var tip = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.04f, Height = 0.12f, RadialSegments = 6 },
-            RotationDegrees = new Vector3(-90, 0, 0), Position = new Vector3(0, 0, -0.42f),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.82f, 0.85f), Metallic = 0.6f },
-        };
-        var fletch = new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.09f, 0.005f, 0.14f) }, Position = new Vector3(0, 0, 0.32f),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.35f, 0.7f, 0.3f) },
-        };
-        arrow.AddChild(shaft);
-        arrow.AddChild(tip);
-        arrow.AddChild(fletch);
-        AddChild(arrow);
-        var start = _player.GlobalPosition + Vector3.Up * 1.35f;
-        var end = target.Position + Vector3.Up * 1.0f;
-        arrow.GlobalPosition = start;
-        if (start.DistanceTo(end) > 0.05f) arrow.LookAt(end, Vector3.Up);
-        var tween = CreateTween();
-        tween.TweenInterval(0.55); // a flecha sai quando a elfa solta a corda (meio da animação)
-        tween.TweenCallback(Callable.From(() => arrow.Visible = true));
-        tween.TweenProperty(arrow, "global_position", end, Math.Max(0.08, start.DistanceTo(end) / 40.0));
-        tween.TweenCallback(Callable.From(arrow.QueueFree));
+        ClassSkillEffects.Arrow(this, _player.GlobalPosition + Vector3.Up * 1.35f, target.Position + Vector3.Up * 1.0f, 0.55);
     }
 
     private static string ClassDisplayName(byte classId) =>

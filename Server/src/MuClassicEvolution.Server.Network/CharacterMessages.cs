@@ -7,7 +7,8 @@ namespace MuClassicEvolution.Server.Network;
 public readonly record struct CharacterStats(
     int Level, long Experience, long ExperienceToNextLevel,
     int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
-    int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0);
+    int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0,
+    string LearnedSkills = ""); // decisão #79: ids das habilidades aprendidas, "1001,1002"
 
 public static class AllocatePointsRequestMessage
 {
@@ -55,6 +56,7 @@ public static class CharacterStatsResponseMessage
             writer.Write(s.MaxMp);
             writer.Write(s.CurrentAg);
             writer.Write(s.MaxAg);
+            writer.Write(s.LearnedSkills ?? "");
         }
 
         return stream.ToArray();
@@ -69,10 +71,11 @@ public static class CharacterStatsResponseMessage
         if (!reader.ReadBoolean())
             return (success, message, null);
 
-        return (success, message, new CharacterStats(
+        var stats = new CharacterStats(
             reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt64(),
             reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
-            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+            reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+        return (success, message, stream.Position < stream.Length ? stats with { LearnedSkills = reader.ReadString() } : stats);
     }
 }
 
