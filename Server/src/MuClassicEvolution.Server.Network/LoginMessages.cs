@@ -92,6 +92,22 @@ public enum GameOpcode : ushort
     /// <summary>Decisão #65 — monstros do mapa (posição, HP, se estão te mirando) + golpes que você levou + morte.</summary>
     GetMonstersRequest = 1132,
     GetMonstersResponse = 1133,
+
+    /// <summary>Decisão #68 — estoque de um NPC de loja (itens + preços).</summary>
+    GetShopRequest = 1134,
+    GetShopResponse = 1135,
+
+    /// <summary>Decisão #68 — comprar de um NPC (resposta: inventário inteiro + Zen).</summary>
+    BuyItemRequest = 1136,
+    BuyItemResponse = 1137,
+
+    /// <summary>Decisão #68 — vender a um NPC (resposta: inventário inteiro + Zen).</summary>
+    SellItemRequest = 1138,
+    SellItemResponse = 1139,
+
+    /// <summary>Decisão #68 — usar consumível (poção, pergaminho).</summary>
+    UseItemRequest = 1140,
+    UseItemResponse = 1141,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

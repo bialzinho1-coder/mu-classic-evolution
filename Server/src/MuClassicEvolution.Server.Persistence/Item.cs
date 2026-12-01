@@ -24,5 +24,8 @@ public sealed class Item
 
     public int? GridY { get; set; }
 
+    /// <summary>Quantidade empilhada (decisão #68): poções e pergaminhos até <see cref="ConsumableCatalog.MaxStack"/>; equipamento é sempre 1.</summary>
+    public int Quantity { get; set; } = 1;
+
     public DateTimeOffset CreatedAt { get; set; }
 }

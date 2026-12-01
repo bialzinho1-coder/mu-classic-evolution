@@ -119,6 +119,63 @@ public static class InventoryRules
         .Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight and not EquipmentSlot.WeaponLeft)
         .Sum(i => ItemCatalog.Templates.TryGetValue(i.TemplateId, out var t) ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) : 0);
 
+    /// <summary>Onde colocar itens que entram na mochila (comprados ou pegos do chão).</summary>
+    public readonly record struct AddPlan(List<(Guid ItemId, int Add)> FillStacks, List<(int X, int Y, int Quantity)> NewStacks);
+
+    /// <summary>
+    /// Planeja a entrada de <paramref name="quantity"/> unidades de um item na mochila (decisão #68):
+    /// consumíveis completam pilhas iguais (sem upgrade/Excelente) até <see cref="ConsumableCatalog.MaxStack"/>
+    /// e o resto abre pilhas novas; equipamento ocupa uma célula por unidade. Nulo = não cabe tudo
+    /// (nada é aplicado — quem chama recusa a compra inteira).
+    /// </summary>
+    public static AddPlan? PlanAdd(List<Item> items, int templateId, int quantity, int upgradeLevel = 0, bool isExcellent = false)
+    {
+        if (quantity < 1 || !ItemCatalog.Templates.TryGetValue(templateId, out var template)) return null;
+        var plan = new AddPlan(new List<(Guid, int)>(), new List<(int, int, int)>());
+        var remaining = quantity;
+        var stackable = ConsumableCatalog.IsStackable(templateId);
+        var max = stackable ? ConsumableCatalog.MaxStack : 1;
+
+        if (stackable)
+        {
+            foreach (var stack in items.Where(i => i.EquippedSlot is null && i.GridX is not null && i.TemplateId == templateId
+                                                   && i.UpgradeLevel == upgradeLevel && i.IsExcellent == isExcellent && i.Quantity < max))
+            {
+                if (remaining == 0) break;
+                var add = Math.Min(max - stack.Quantity, remaining);
+                plan.FillStacks.Add((stack.Id, add));
+                remaining -= add;
+            }
+        }
+
+        var (w, h) = ItemCatalog.SizeOf(template);
+        var bag = BagItems(items);
+        while (remaining > 0)
+        {
+            if (InventoryGrid.FindFreeSpot(bag, w, h) is not { } spot) return null;
+            var amount = Math.Min(max, remaining);
+            plan.NewStacks.Add((spot.X, spot.Y, amount));
+            bag.Add(new GridItem(Guid.NewGuid(), spot.X, spot.Y, w, h));
+            remaining -= amount;
+        }
+        return plan;
+    }
+
+    /// <summary>Aplica um <see cref="AddPlan"/>: soma nas pilhas e devolve os itens novos (quem chama adiciona ao banco).</summary>
+    public static List<Item> ApplyAdd(List<Item> items, AddPlan plan, Guid characterId, int templateId, int upgradeLevel = 0, bool isExcellent = false)
+    {
+        foreach (var (id, add) in plan.FillStacks)
+            items.First(i => i.Id == id).Quantity += add;
+
+        var created = plan.NewStacks.Select(s => new Item
+        {
+            Id = Guid.NewGuid(), CharacterId = characterId, TemplateId = templateId, UpgradeLevel = upgradeLevel, IsExcellent = isExcellent,
+            GridX = s.X, GridY = s.Y, Quantity = s.Quantity, CreatedAt = DateTimeOffset.UtcNow,
+        }).ToList();
+        items.AddRange(created);
+        return created;
+    }
+
     public static List<GridItem> BagItems(IEnumerable<Item> items) => items
         .Where(i => i.EquippedSlot is null && i.GridX is not null && i.GridY is not null)
         .Select(i =>

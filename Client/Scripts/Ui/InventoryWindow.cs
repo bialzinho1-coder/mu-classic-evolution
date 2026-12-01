@@ -59,8 +59,12 @@ public sealed class InventoryWindow : GameWindow
 
     public InventoryData Data => _data;
 
+    /// <summary>Loja aberta (decisão #68): a dica do item mostra quanto o NPC paga por ele.</summary>
+    public bool ShopOpen { get; set; }
+
     public event Action<Guid, int, int>? MoveToGridRequested;
     public event Action<Guid, int>? EquipRequested;
+    public event Action<Guid>? UseRequested;
     public event Action<string>? Notice;
 
     public InventoryWindow(Vector2 position, PlayerStats stats, Hud hud) : base("Inventário", new Vector2(300, 556), position)
@@ -110,8 +114,8 @@ public sealed class InventoryWindow : GameWindow
         _zen = UiStyle.Label("Zen: —", 15, UiStyle.Gold, outline: true);
         _zen.Position = new Vector2(0, GridTop + GridRows * Cell + 8);
         Body.AddChild(_zen);
-        var hint = UiStyle.Label("botão direito: equipar", 11, UiStyle.TextDim);
-        hint.Position = new Vector2(150, GridTop + GridRows * Cell + 11);
+        var hint = UiStyle.Label("botão direito: equipar / usar", 11, UiStyle.TextDim);
+        hint.Position = new Vector2(122, GridTop + GridRows * Cell + 11);
         Body.AddChild(hint);
 
         _cursorIcon = new TextureRect
@@ -176,11 +180,19 @@ public sealed class InventoryWindow : GameWindow
         });
         var icon = new TextureRect
         {
-            Texture = ItemVisuals.Icon(item.ItemSlot), MouseFilter = Control.MouseFilterEnum.Ignore,
+            Texture = ItemVisuals.Icon(item.ItemSlot, item.TemplateId), MouseFilter = Control.MouseFilterEnum.Ignore,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             Position = new Vector2(2, 2), Size = frame.Size - new Vector2(4, 4),
         };
         frame.AddChild(icon);
+        if (item.Quantity > 1)
+        {
+            var count = UiStyle.Label(item.Quantity.ToString(), 11, UiStyle.Text, outline: true);
+            count.HorizontalAlignment = HorizontalAlignment.Right;
+            count.Size = new Vector2(frame.Size.X - 3, 14);
+            count.Position = new Vector2(0, frame.Size.Y - 16);
+            frame.AddChild(count);
+        }
         if (item.UpgradeLevel > 0)
         {
             var plus = UiStyle.Label($"+{item.UpgradeLevel}", 10, ItemVisuals.UpgradedName, outline: true);
@@ -269,7 +281,7 @@ public sealed class InventoryWindow : GameWindow
         Held = item;
         if (_views.TryGetValue(item.ItemId, out var origin)) origin.Modulate = new Color(1, 1, 1, 0.3f); // lugar de origem fica apagado
         _hud.HideTooltip();
-        _cursorIcon.Texture = ItemVisuals.Icon(item.ItemSlot);
+        _cursorIcon.Texture = ItemVisuals.Icon(item.ItemSlot, item.TemplateId);
         _cursorIcon.Size = new Vector2(item.Width * Cell, item.Height * Cell);
         _cursorIcon.Visible = true;
     }
@@ -287,7 +299,8 @@ public sealed class InventoryWindow : GameWindow
     {
         if (item.ItemSlot == Slots.Consumable)
         {
-            Notice?.Invoke($"{item.Name} é consumível — não se equipa.");
+            if (ConsumableCatalog.Definitions.ContainsKey(item.TemplateId)) UseRequested?.Invoke(item.ItemId);
+            else Notice?.Invoke($"{item.Name} não pode ser usado.");
             return;
         }
         var slot = item.ItemSlot is Slots.RingLeft or Slots.RingRight
@@ -376,6 +389,8 @@ public sealed class InventoryWindow : GameWindow
         };
         if (item.MaxDamage > 0) lines.Add(($"Dano: {item.MinDamage} – {item.MaxDamage}", UiStyle.Text));
         if (item.Defense > 0) lines.Add(($"Defesa: {item.Defense}", UiStyle.Text));
+        if (ShopWindow.ConsumableText(item.TemplateId) is { } effect) lines.Add((effect, UiStyle.Text));
+        if (item.Quantity > 1) lines.Add(($"Quantidade: {item.Quantity}", UiStyle.Text));
 
         var problems = RequirementProblems(item);
         if (item.LevelRequirement > 1)
@@ -384,7 +399,12 @@ public sealed class InventoryWindow : GameWindow
             lines.Add(($"{Slots.AttributeName(item.RequiredAttribute)} necessária: {item.RequiredAttributeAmount}",
                 problems.Any(p => p.Contains(Slots.AttributeName(item.RequiredAttribute))) ? ItemVisuals.Requirement : UiStyle.TextDim));
         if (item.IsExcellent) lines.Add(("Item Excelente", ItemVisuals.ExcellentName));
-        lines.Add((item.IsEquipped ? "Clique: pegar  ·  Direito: desequipar" : item.ItemSlot == Slots.Consumable ? "Clique: pegar" : "Clique: pegar  ·  Direito: equipar", UiStyle.GoldDim));
+        if (ShopOpen && !item.IsEquipped)
+            lines.Add(($"Vende por: {ShopCatalog.SellPriceOf(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Quantity).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} Zen", UiStyle.Gold));
+        var usable = ConsumableCatalog.Definitions.ContainsKey(item.TemplateId);
+        lines.Add((item.IsEquipped ? "Clique: pegar  ·  Direito: desequipar"
+            : usable ? "Clique: pegar  ·  Direito: usar"
+            : item.ItemSlot == Slots.Consumable ? "Clique: pegar" : "Clique: pegar  ·  Direito: equipar", UiStyle.GoldDim));
         return lines;
     }
 }

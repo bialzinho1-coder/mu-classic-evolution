@@ -27,7 +27,8 @@ public sealed class GameTcpListener(
     IEventService eventService,
     ISiegeService siegeService,
     ISkillService skillService,
-    IMonsterService monsterService) : BackgroundService
+    IMonsterService monsterService,
+    IShopService shopService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -207,6 +208,33 @@ public sealed class GameTcpListener(
                 var groundId = ItemIdRequestMessage.Read(plaintext);
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.PickUpItemResponse,
                     id => itemService.PickUpItemAsync(id, groundId, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.GetShopRequest)
+            {
+                var npcId = ShopRequestMessage.ReadNpc(plaintext);
+                var (success, message, items) = session.ActiveCharacterId is { } characterId
+                    ? await shopService.GetShopAsync(characterId, npcId, cancellationToken)
+                    : (false, "Nenhum personagem ativo.", new List<ShopItemInfo>());
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.GetShopResponse, session.SendSequence++,
+                    ShopResponseMessage.Write(success, message, npcId, items), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.BuyItemRequest)
+            {
+                var (npcId, templateId, quantity) = ShopRequestMessage.ReadBuy(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.BuyItemResponse,
+                    id => shopService.BuyAsync(id, npcId, templateId, quantity, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.SellItemRequest)
+            {
+                var (npcId, itemId) = ShopRequestMessage.ReadSell(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.SellItemResponse,
+                    id => shopService.SellAsync(id, npcId, itemId, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.UseItemRequest)
+            {
+                var itemId = ItemIdRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.UseItemResponse,
+                    id => shopService.UseItemAsync(id, itemId, cancellationToken), cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.GetMonstersRequest)
             {

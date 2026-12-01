@@ -65,6 +65,24 @@ public sealed class Hud
 
     public string HotbarTooltip(int index) => _hotbar[index].Cell.TooltipText;
 
+    // Atalhos de poção (decisão #68): Q = vida (ao lado da esfera de HP), W = mana (ao lado da de MP).
+    private readonly List<(Panel Cell, TextureRect Icon, Label Count)> _potions = new();
+
+    /// <summary>Clique num atalho de poção (0 = Q/vida, 1 = W/mana).</summary>
+    public event Action<int>? PotionPressed;
+
+    /// <summary>Mostra a poção do atalho e quantas sobram na mochila (0 = apagado).</summary>
+    public void SetPotionSlot(int index, Texture2D? icon, int count, string tooltip)
+    {
+        var (cell, iconRect, label) = _potions[index];
+        iconRect.Texture = icon;
+        iconRect.Modulate = count > 0 ? Colors.White : new Color(0.35f, 0.35f, 0.35f, 0.7f);
+        label.Text = count > 0 ? count.ToString(CultureInfo.InvariantCulture) : "";
+        cell.TooltipText = tooltip;
+    }
+
+    public string PotionCountText(int index) => _potions[index].Count.Text;
+
     /// <summary>Buffs ativos (ex.: "Grito de Guerra 12s").</summary>
     public void SetBuffs(string text) => _buffs.Text = text;
 
@@ -158,6 +176,37 @@ public sealed class Hud
             };
             frame.AddChild(cell);
             _hotbar.Add((cell, icon, abbr, shade, timer));
+        }
+
+        foreach (var (index, keyName, x) in new[] { (0, "Q", orb + 4f), (1, "W", width - orb - 4f - 38f) })
+        {
+            var cell = new Panel { Position = new Vector2(x, 2), Size = new Vector2(38, 38), MouseFilter = Control.MouseFilterEnum.Stop, Name = $"Potion{keyName}" };
+            cell.AddThemeStyleboxOverride("panel", UiStyle.Slot(highlighted: true));
+            var icon = new TextureRect
+            {
+                Position = new Vector2(2, 2), Size = new Vector2(34, 34), MouseFilter = Control.MouseFilterEnum.Ignore,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            };
+            cell.AddChild(icon);
+            var key = UiStyle.Label(keyName, 10, UiStyle.TextDim, outline: true);
+            key.Position = new Vector2(3, 0);
+            cell.AddChild(key);
+            var count = UiStyle.Label("", 11, UiStyle.Text, outline: true);
+            count.HorizontalAlignment = HorizontalAlignment.Right;
+            count.Size = new Vector2(35, 14);
+            count.Position = new Vector2(0, 23);
+            cell.AddChild(count);
+            var potionIndex = index;
+            cell.GuiInput += e =>
+            {
+                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+                {
+                    PotionPressed?.Invoke(potionIndex);
+                    cell.AcceptEvent();
+                }
+            };
+            bottom.AddChild(cell);
+            _potions.Add((cell, icon, count));
         }
 
         _buffs = UiStyle.Label("", 13, UiStyle.Gold, outline: true);

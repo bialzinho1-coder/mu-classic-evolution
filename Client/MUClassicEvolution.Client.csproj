@@ -23,5 +23,10 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\AttributeType.cs" Link="Scripts\Shared\AttributeType.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\BuffEffectCatalog.cs" Link="Scripts\Shared\BuffEffectCatalog.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\BuffEffectType.cs" Link="Scripts\Shared\BuffEffectType.cs" />
+    <!-- Lojas e consumíveis (decisão #68): mesmo catálogo de itens, preços e NPCs do servidor. -->
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ItemCatalog.cs" Link="Scripts\Shared\ItemCatalog.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\EquipmentSlot.cs" Link="Scripts\Shared\EquipmentSlot.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ShopCatalog.cs" Link="Scripts\Shared\ShopCatalog.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MapCatalog.cs" Link="Scripts\Shared\MapCatalog.cs" />
   </ItemGroup>
 </Project>

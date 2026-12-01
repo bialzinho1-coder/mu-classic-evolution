@@ -9,7 +9,7 @@ namespace MUClassicEvolution.Client.Items;
 
 /// <summary>
 /// De onde vem o inventário: do servidor (online) ou de uma simulação local com as mesmas regras
-/// (offline, F5 direto no Godot). O Game e a janela não precisam saber qual é qual.
+/// (offline, F5 direto no Godot). O Game e as janelas não precisam saber qual é qual.
 /// </summary>
 public interface IInventoryBackend
 {
@@ -19,6 +19,12 @@ public interface IInventoryBackend
     Task<(bool Success, string Message, InventoryData Inventory)> DropAsync(Guid itemId);
     Task<(bool Success, string Message, InventoryData Inventory)> PickUpAsync(Guid groundId);
     Task<(bool Success, string Message, List<GroundItemData> Items)> GroundItemsAsync();
+
+    // Decisão #68 — lojas e consumíveis.
+    Task<(bool Success, string Message, List<(InventoryItemData Item, long Price)> Items)> GetShopAsync(int npcId);
+    Task<(bool Success, string Message, InventoryData Inventory)> BuyAsync(int npcId, int templateId, int quantity);
+    Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId);
+    Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId);
 }
 
 public sealed class OnlineInventoryBackend(ServerConnection connection) : IInventoryBackend
@@ -29,31 +35,20 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
     public Task<(bool Success, string Message, InventoryData Inventory)> DropAsync(Guid itemId) => connection.SendDropItemAsync(itemId);
     public Task<(bool Success, string Message, InventoryData Inventory)> PickUpAsync(Guid groundId) => connection.SendPickUpItemAsync(groundId);
     public Task<(bool Success, string Message, List<GroundItemData> Items)> GroundItemsAsync() => connection.SendGetGroundItemsAsync();
+    public Task<(bool Success, string Message, List<(InventoryItemData Item, long Price)> Items)> GetShopAsync(int npcId) => connection.SendGetShopAsync(npcId);
+    public Task<(bool Success, string Message, InventoryData Inventory)> BuyAsync(int npcId, int templateId, int quantity) => connection.SendBuyAsync(npcId, templateId, quantity);
+    public Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId) => connection.SendSellAsync(npcId, itemId);
+    public Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId) => connection.SendUseItemAsync(itemId);
 }
 
 /// <summary>
-/// Inventário simulado do modo offline — mesma grade (InventoryGrid, arquivo compartilhado com o
-/// servidor), mesmas regras de troca e requisitos do servidor (InventoryRules), com um mini
-/// catálogo dos itens iniciais. Itens no chão ficam numa lista local.
+/// Inventário simulado do modo offline — mesma grade (InventoryGrid), mesmo catálogo de itens,
+/// preços e NPCs (ItemCatalog/ShopCatalog, arquivos compartilhados com o servidor), mesmas regras
+/// de troca, requisitos, pilhas e venda. O efeito dos consumíveis (curar, voltar pra cidade) é
+/// aplicado pelo Game, que conhece a ficha e a posição do herói.
 /// </summary>
 public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> playerLogicalPosition) : IInventoryBackend
 {
-    private readonly record struct Template(int Id, string Name, int Slot, int Min, int Max, int Defense, int Level, int Attribute, int AttributeAmount, int W, int H);
-
-    // Espelha ItemCatalog 1-6, 14, 15 e 901 do servidor (decisão #25/#52), com os tamanhos da decisão #63.
-    private static readonly Dictionary<int, Template> Catalog = new Template[]
-    {
-        new(1, "Espada Curta", Slots.Weapon, 12, 18, 0, 1, 0, 0, 1, 3),
-        new(2, "Armadura de Couro", Slots.Armor, 0, 0, 10, 1, 0, 0, 2, 3),
-        new(3, "Elmo de Couro", Slots.Helm, 0, 0, 5, 1, 0, 0, 2, 2),
-        new(4, "Botas de Couro", Slots.Boots, 0, 0, 3, 1, 0, 0, 2, 2),
-        new(5, "Luvas de Couro", Slots.Gloves, 0, 0, 3, 1, 0, 0, 2, 2),
-        new(6, "Convite do Diabo", Slots.Consumable, 0, 0, 0, 1, 0, 0, 1, 1),
-        new(14, "Asas Iniciais", Slots.Wings, 0, 0, 8, 10, 0, 0, 3, 2),
-        new(15, "Escudo de Ferro", Slots.Shield, 0, 0, 10, 10, 0, 0, 2, 2),
-        new(901, "Lâmina do Recruta", Slots.Weapon, 8, 18, 0, 20, 1, 24, 1, 3),
-    }.ToDictionary(t => t.Id);
-
     private const int GroundPickUpRange = 25;
     private readonly List<InventoryItemData> _items = new();
     private readonly List<GroundItemData> _ground = new();
@@ -64,19 +59,22 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     {
         foreach (var (id, slot) in new[] { (1, Slots.Weapon), (2, Slots.Armor), (3, Slots.Helm), (4, Slots.Boots), (5, Slots.Gloves) })
             _items.Add(Make(id, slot, -1, -1));
-        // Na mochila, pra testar arrastar/equipar e os requisitos em vermelho.
+        // Na mochila, pra testar arrastar/equipar, requisitos em vermelho e as poções (Q/W).
         _items.Add(Make(901, 0, 0, 0));
         _items.Add(Make(15, 0, 1, 0));
         _items.Add(Make(6, 0, 3, 0));
+        _items.Add(Make(31, 0, 4, 0, quantity: 5));
+        _items.Add(Make(33, 0, 5, 0, quantity: 3));
+        Zen = 2_000;
     }
 
     /// <summary>Drop de monstro no modo offline (chance maior que a do servidor, só pra dar pra testar sem caçar muito).</summary>
     public GroundItemData? RollOfflineDrop(int monsterLevel, int x, int y)
     {
         if (_random.NextDouble() >= 0.35) return null;
-        var pool = Catalog.Values.Where(t => t.Level <= monsterLevel + 15).ToArray();
+        var pool = ItemCatalog.Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + ItemCatalog.DropLevelMargin).ToArray();
         var t = pool[_random.Next(pool.Length)];
-        var drop = new GroundItemData(Guid.NewGuid(), t.Id, t.Name, 0, _random.NextDouble() < 0.1, x + _random.Next(-4, 5), y + _random.Next(-4, 5), t.Slot);
+        var drop = new GroundItemData(Guid.NewGuid(), t.TemplateId, t.Name, 0, _random.NextDouble() < 0.1, x + _random.Next(-4, 5), y + _random.Next(-4, 5), (int)t.Slot);
         _ground.Add(drop);
         return drop;
     }
@@ -135,7 +133,8 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         var item = _items[index];
         if (item.IsEquipped) return Done(false, "Desequipe o item antes de largar no chão.");
         var (px, py) = playerLogicalPosition();
-        _ground.Add(new GroundItemData(Guid.NewGuid(), item.TemplateId, item.Name, item.UpgradeLevel, item.IsExcellent, px + _random.Next(-3, 4), py + _random.Next(-3, 4), item.ItemSlot));
+        _ground.Add(new GroundItemData(Guid.NewGuid(), item.TemplateId, item.Name, item.UpgradeLevel, item.IsExcellent,
+            px + _random.Next(-3, 4), py + _random.Next(-3, 4), item.ItemSlot, item.Quantity));
         _items.RemoveAt(index);
         return Done(true, $"{item.Name} largado no chão.");
     }
@@ -148,25 +147,108 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         var (px, py) = playerLogicalPosition();
         if ((ground.X - px) * (ground.X - px) + (ground.Y - py) * (ground.Y - py) > GroundPickUpRange * GroundPickUpRange)
             return Done(false, "Chegue mais perto do item pra pegar.");
-        var template = Catalog[ground.TemplateId];
-        if (InventoryGrid.FindFreeSpot(Bag(), template.W, template.H) is not { } spot) return Done(false, "Inventário cheio — não cabe esse item.");
+        if (!TryAdd(ground.TemplateId, ground.Quantity, ground.IsExcellent)) return Done(false, "Inventário cheio — não cabe esse item.");
         _ground.RemoveAt(index);
-        _items.Add(Make(ground.TemplateId, 0, spot.X, spot.Y) with { IsExcellent = ground.IsExcellent });
-        return Done(true, $"Você pegou {template.Name}{(ground.IsExcellent ? " (Excelente)" : "")}.");
+        return Done(true, $"Você pegou {ground.Name}{(ground.Quantity > 1 ? $" ×{ground.Quantity}" : "")}{(ground.IsExcellent ? " (Excelente)" : "")}.");
     }
 
     public Task<(bool Success, string Message, List<GroundItemData> Items)> GroundItemsAsync() =>
         Task.FromResult((true, "OK", _ground.ToList()));
+
+    // --- loja (mesmas regras do ShopService) ------------------------------------------------------
+
+    public Task<(bool Success, string Message, List<(InventoryItemData Item, long Price)> Items)> GetShopAsync(int npcId)
+    {
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc)) return Task.FromResult((false, "Esse NPC não tem loja.", new List<(InventoryItemData, long)>()));
+        var list = npc.Stock.Where(ItemCatalog.Templates.ContainsKey).Select(id => (Make(id, 0, -1, -1) with { ItemId = Guid.Empty }, ShopCatalog.PriceOf(id))).ToList();
+        return Task.FromResult((true, $"{npc.Name}, {npc.Title}", list));
+    }
+
+    public Task<(bool Success, string Message, InventoryData Inventory)> BuyAsync(int npcId, int templateId, int quantity)
+    {
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || !npc.Stock.Contains(templateId)) return Done(false, "Esse item não está à venda aqui.");
+        var (px, py) = playerLogicalPosition();
+        if (!ShopCatalog.IsNear(npc, 1, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
+        quantity = ConsumableCatalog.IsStackable(templateId) ? Math.Clamp(quantity, 1, ConsumableCatalog.MaxStack) : 1;
+        var cost = ShopCatalog.PriceOf(templateId) * quantity;
+        if (Zen < cost) return Done(false, $"Zen insuficiente: custa {cost:N0}.");
+        if (!TryAdd(templateId, quantity, false)) return Done(false, "Sem espaço na mochila.");
+        Zen -= cost;
+        return Done(true, $"Comprou {(quantity > 1 ? $"{quantity}× " : "")}{ItemCatalog.Templates[templateId].Name} por {cost:N0} Zen.");
+    }
+
+    public Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId)
+    {
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc)) return Done(false, "Esse NPC não compra itens.");
+        var (px, py) = playerLogicalPosition();
+        if (!ShopCatalog.IsNear(npc, 1, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
+        var index = _items.FindIndex(i => i.ItemId == itemId);
+        if (index < 0) return Done(false, "Item não encontrado.");
+        var item = _items[index];
+        if (item.IsEquipped) return Done(false, "Desequipe o item antes de vender.");
+        var price = ShopCatalog.SellPriceOf(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Quantity);
+        Zen += price;
+        _items.RemoveAt(index);
+        return Done(true, $"Vendeu {item.Name}{(item.Quantity > 1 ? $" ×{item.Quantity}" : "")} por {price:N0} Zen.");
+    }
+
+    /// <summary>Offline: gasta uma unidade (o efeito é aplicado pelo Game).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId)
+    {
+        var index = _items.FindIndex(i => i.ItemId == itemId);
+        if (index < 0 || !ConsumableCatalog.Definitions.ContainsKey(_items[index].TemplateId)) return Done(false, "Esse item não pode ser usado.");
+        var item = _items[index];
+        if (item.Quantity > 1) _items[index] = item with { Quantity = item.Quantity - 1 };
+        else _items.RemoveAt(index);
+        return Done(true, item.Name);
+    }
+
+    /// <summary>Completa pilhas iguais e abre novas (mesma regra de InventoryRules.PlanAdd do servidor).</summary>
+    private bool TryAdd(int templateId, int quantity, bool excellent)
+    {
+        var stackable = ConsumableCatalog.IsStackable(templateId);
+        var max = stackable ? ConsumableCatalog.MaxStack : 1;
+        var bag = Bag();
+        var fills = new List<(int Index, int Add)>();
+        var created = new List<InventoryItemData>();
+        var remaining = quantity;
+        if (stackable)
+        {
+            for (var i = 0; i < _items.Count && remaining > 0; i++)
+            {
+                var s = _items[i];
+                if (s.IsEquipped || s.TemplateId != templateId || s.IsExcellent != excellent || s.UpgradeLevel != 0 || s.Quantity >= max) continue;
+                var add = Math.Min(max - s.Quantity, remaining);
+                fills.Add((i, add));
+                remaining -= add;
+            }
+        }
+        var (w, h) = ItemCatalog.SizeOf(ItemCatalog.Templates[templateId]);
+        while (remaining > 0)
+        {
+            if (InventoryGrid.FindFreeSpot(bag, w, h) is not { } spot) return false;
+            var amount = Math.Min(max, remaining);
+            var item = Make(templateId, 0, spot.X, spot.Y, amount) with { IsExcellent = excellent };
+            created.Add(item);
+            bag.Add(new GridItem(item.ItemId, spot.X, spot.Y, w, h));
+            remaining -= amount;
+        }
+        foreach (var (i, add) in fills) _items[i] = _items[i] with { Quantity = _items[i].Quantity + add };
+        _items.AddRange(created);
+        return true;
+    }
 
     private List<GridItem> Bag() => _items.Where(i => !i.IsEquipped).Select(i => new GridItem(i.ItemId, i.GridX, i.GridY, i.Width, i.Height)).ToList();
 
     private Task<(bool, string, InventoryData)> Done(bool success, string message) =>
         Task.FromResult((success, message, new InventoryData(Zen, _items.ToList())));
 
-    private static InventoryItemData Make(int templateId, int equippedSlot, int x, int y)
+    private static InventoryItemData Make(int templateId, int equippedSlot, int x, int y, int quantity = 1)
     {
-        var t = Catalog[templateId];
-        return new InventoryItemData(Guid.NewGuid(), t.Id, t.Name, 0, false, equippedSlot, x, y, t.W, t.H, t.Slot,
-            t.Min, t.Max, t.Defense, t.Level, t.Attribute, t.AttributeAmount);
+        var t = ItemCatalog.Templates[templateId];
+        var (w, h) = ItemCatalog.SizeOf(t);
+        var defense = t.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(t, 0) : 0;
+        return new InventoryItemData(Guid.NewGuid(), t.TemplateId, t.Name, 0, false, equippedSlot, x, y, w, h, (int)t.Slot,
+            t.MinDamage, t.MaxDamage, defense, t.LevelRequirement, (int)t.RequiredAttribute, t.RequiredAttributeAmount, quantity);
     }
 }

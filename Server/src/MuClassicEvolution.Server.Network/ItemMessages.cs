@@ -9,7 +9,7 @@ public readonly record struct InventoryItemInfo(
     Guid ItemId, int TemplateId, string TemplateName, int UpgradeLevel, bool IsExcellent, int EquippedSlot,
     int GridX = -1, int GridY = -1, int Width = 1, int Height = 1, int ItemSlot = 0,
     int MinDamage = 0, int MaxDamage = 0, int Defense = 0, int LevelRequirement = 0,
-    int RequiredAttribute = 0, int RequiredAttributeAmount = 0);
+    int RequiredAttribute = 0, int RequiredAttributeAmount = 0, int Quantity = 1);
 
 /// <summary>Mochila + equipamento + Zen do personagem — resposta de toda ação de inventário.</summary>
 public readonly record struct InventorySnapshot(long Zen, IReadOnlyList<InventoryItemInfo> Items)
@@ -19,7 +19,7 @@ public readonly record struct InventorySnapshot(long Zen, IReadOnlyList<Inventor
 
 /// <summary>Item caído no chão (decisão #63). X/Y em unidades lógicas do mapa.</summary>
 public readonly record struct GroundItemInfo(
-    Guid GroundId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int X, int Y, int ItemSlot);
+    Guid GroundId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int X, int Y, int ItemSlot, int Quantity = 1);
 
 public static class GetInventoryRequestMessage
 {
@@ -56,6 +56,7 @@ public static class GetInventoryResponseMessage
             writer.Write(item.LevelRequirement);
             writer.Write(item.RequiredAttribute);
             writer.Write(item.RequiredAttributeAmount);
+            writer.Write(item.Quantity);
         }
 
         return stream.ToArray();
@@ -75,7 +76,8 @@ public static class GetInventoryResponseMessage
             items.Add(new InventoryItemInfo(
                 new Guid(reader.ReadBytes(16)), reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadInt32(),
                 reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
-                reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
+                reader.ReadInt32()));
         }
 
         return (success, message, new InventorySnapshot(zen, items));
@@ -128,6 +130,7 @@ public static class GroundItemsResponseMessage
             writer.Write(item.X);
             writer.Write(item.Y);
             writer.Write(item.ItemSlot);
+            writer.Write(item.Quantity);
         }
 
         return stream.ToArray();
@@ -144,11 +147,103 @@ public static class GroundItemsResponseMessage
         for (var i = 0; i < count; i++)
         {
             items.Add(new GroundItemInfo(new Guid(reader.ReadBytes(16)), reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(),
-                reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+                reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
         }
 
         return (success, message, items);
     }
+}
+
+/// <summary>Item à venda num NPC (decisão #68): os dados de dica (mesmo formato do inventário) + preço por unidade.</summary>
+public readonly record struct ShopItemInfo(InventoryItemInfo Item, long Price);
+
+public static class ShopResponseMessage
+{
+    public static byte[] Write(bool success, string message, int npcId, IReadOnlyList<ShopItemInfo> items)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(success);
+        writer.Write(message);
+        writer.Write(npcId);
+        writer.Write(items.Count);
+        foreach (var s in items)
+        {
+            var i = s.Item;
+            writer.Write(i.TemplateId); writer.Write(i.TemplateName); writer.Write(i.Width); writer.Write(i.Height); writer.Write(i.ItemSlot);
+            writer.Write(i.MinDamage); writer.Write(i.MaxDamage); writer.Write(i.Defense); writer.Write(i.LevelRequirement);
+            writer.Write(i.RequiredAttribute); writer.Write(i.RequiredAttributeAmount); writer.Write(s.Price);
+        }
+        return stream.ToArray();
+    }
+
+    public static (bool Success, string Message, int NpcId, List<ShopItemInfo> Items) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var npcId = reader.ReadInt32();
+        var items = new List<ShopItemInfo>();
+        for (int k = 0, n = reader.ReadInt32(); k < n; k++)
+        {
+            var templateId = reader.ReadInt32();
+            var name = reader.ReadString();
+            var (w, h, slot) = (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            var (min, max, def, level) = (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            var (attr, attrAmount, price) = (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt64());
+            items.Add(new ShopItemInfo(new InventoryItemInfo(Guid.Empty, templateId, name, 0, false, 0, -1, -1, w, h, slot, min, max, def, level, attr, attrAmount), price));
+        }
+        return (success, message, npcId, items);
+    }
+}
+
+/// <summary>Pedidos de loja (decisão #68): ver estoque (1134), comprar (1136), vender (1138).</summary>
+public static class ShopRequestMessage
+{
+    public static byte[] WriteBuy(int npcId, int templateId, int quantity)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId); writer.Write(templateId); writer.Write(quantity);
+        return stream.ToArray();
+    }
+
+    public static (int NpcId, int TemplateId, int Quantity) ReadBuy(byte[] payload)
+    {
+        using var reader = new BinaryReader(new MemoryStream(payload));
+        return (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+    }
+
+    public static byte[] WriteSell(int npcId, Guid itemId)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId); writer.Write(itemId.ToByteArray());
+        return stream.ToArray();
+    }
+
+    public static (int NpcId, Guid ItemId) ReadSell(byte[] payload)
+    {
+        using var reader = new BinaryReader(new MemoryStream(payload));
+        return (reader.ReadInt32(), new Guid(reader.ReadBytes(16)));
+    }
+
+    public static byte[] WriteNpc(int npcId) => BitConverter.GetBytes(npcId);
+
+    public static int ReadNpc(byte[] payload) => BitConverter.ToInt32(payload, 0);
+}
+
+public interface IShopService
+{
+    Task<(bool Success, string Message, List<ShopItemInfo> Items)> GetShopAsync(Guid characterId, int npcId, CancellationToken cancellationToken);
+
+    Task<(bool Success, string Message, InventorySnapshot Inventory)> BuyAsync(Guid characterId, int npcId, int templateId, int quantity, CancellationToken cancellationToken);
+
+    Task<(bool Success, string Message, InventorySnapshot Inventory)> SellAsync(Guid characterId, int npcId, Guid itemId, CancellationToken cancellationToken);
+
+    /// <summary>Usar um consumível (poção, pergaminho) — decisão #68. Resposta: inventário atualizado.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory)> UseItemAsync(Guid characterId, Guid itemId, CancellationToken cancellationToken);
 }
 
 public static class ItemIdRequestMessage

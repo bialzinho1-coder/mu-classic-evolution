@@ -26,6 +26,7 @@ builder.Services.AddSingleton(sp => new MonsterAttackResolver(
     sp.GetRequiredService<PlayerHealthRegistry>(), sp.GetRequiredService<ManaRegistry>(), sp.GetRequiredService<AbilityGaugeRegistry>()));
 builder.Services.AddSingleton(sp => new MonsterWorld(sp.GetRequiredService<MonsterAttackResolver>()));
 builder.Services.AddSingleton<IMonsterService, MonsterService>();
+builder.Services.AddSingleton<IShopService, ShopService>();
 builder.Services.AddHostedService<MonsterWorldTicker>();
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();

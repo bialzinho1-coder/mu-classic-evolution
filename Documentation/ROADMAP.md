@@ -116,7 +116,10 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Pendências da Era 4b: Investida atordoar o monstro; ícones das habilidades das outras classes.
 - [x] **Era 4c — Modelos 3D dos monstros** (decisão #67): Bull Fighter, Hound e Spider (Tripo + Blender) seguindo o design dos originais do MU em estilo próprio, animados (Bull e Hound com parado/andar/golpe/queda; Spider com andar da Tripo e ataque/morte por código), monstros mantendo distância entre si. Testado offline e online. **Era 4 concluída.**
 - [ ] Pendências da Era 4: monstros conhecerem as paredes (malha de navegação no servidor); animações de ataque/morte de verdade pra Spider.
-- [ ] **Era 5 — Economia**: NPCs de loja e baú, comprar/vender, joias de Bless/Soul (+0 a +15 com chance de falha).
+- [x] **Era 5a — Lojas e consumíveis** (decisão #68): Hanzo (ferreiro) e Lumen (poções e pergaminho) com modelo 3D seguindo os NPCs originais, comprar/vender validado no servidor (vender soltando o item na loja), pilhas de até 20, poções em Q/W e botão direito, Pergaminho de Retorno. Testado offline e online.
+- [ ] Pendências da Era 5a: Hanzo consertar itens; cura de poção vista online (só em teste de unidade até agora).
+- [ ] **Era 5b — Baú da conta**: NPC do baú, guardar/retirar itens e Zen, compartilhado entre os personagens da conta.
+- [ ] **Era 5c — Joias de Bless/Soul**: drop dos monstros; Bless +1..+6 sempre; Soul +7..+9 50% (falha volta a +0); +10..+15 de 45% a 20% (falha volta a +0), como no original.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

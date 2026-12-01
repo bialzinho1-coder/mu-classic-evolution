@@ -1,0 +1,162 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Godot;
+using MUClassicEvolution.Client.Items;
+using MUClassicEvolution.Client.Network;
+
+namespace MUClassicEvolution.Client.Ui;
+
+/// <summary>
+/// Janela de loja de NPC (decisão #68, Era 5a). Lista o que o NPC vende com ícone e preço;
+/// clique compra 1, Shift+clique compra 10 (só itens que empilham). Pra vender, pega o item na
+/// mochila e solta em cima desta janela (como no MU) — o preço de venda aparece na dica do item.
+/// Quem decide é o servidor (ou a simulação offline com as mesmas regras do ShopCatalog).
+/// </summary>
+public sealed class ShopWindow : GameWindow
+{
+    private const float RowHeight = 44;
+    private readonly Hud _hud;
+    private readonly Label _subtitle;
+    private readonly VBoxContainer _list;
+    private readonly ScrollContainer _scroll;
+
+    public int NpcId { get; private set; }
+
+    public event Action<int, int, int>? BuyRequested;   // npcId, templateId, quantidade
+    public event Action? Closed;
+
+    /// <summary>Tem item preso ao mouse? Se tiver, clicar na janela é "vender" em vez de comprar.</summary>
+    public Func<bool>? HoldingItem { get; set; }
+    public event Action? SellHeldRequested;
+
+    public ShopWindow(Vector2 position, Hud hud) : base("Loja", new Vector2(300, 480), position)
+    {
+        _hud = hud;
+        _subtitle = UiStyle.Label("", 14, UiStyle.Gold, outline: true);
+        _subtitle.Position = new Vector2(0, 0);
+        Body.AddChild(_subtitle);
+
+        _scroll = new ScrollContainer
+        {
+            Position = new Vector2(0, 26), Size = new Vector2(276, 360),
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, MouseFilter = Control.MouseFilterEnum.Pass,
+        };
+        Body.AddChild(_scroll);
+        _list = new VBoxContainer { CustomMinimumSize = new Vector2(266, 0), MouseFilter = Control.MouseFilterEnum.Pass };
+        _list.AddThemeConstantOverride("separation", 4);
+        _scroll.AddChild(_list);
+
+        var hint = UiStyle.Label("Clique: comprar · Shift+clique: 10 poções\nVender: solte o item da mochila aqui", 11, UiStyle.TextDim);
+        hint.Position = new Vector2(0, 394);
+        Body.AddChild(hint);
+
+        Root.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && HoldingItem?.Invoke() == true)
+            {
+                SellHeldRequested?.Invoke();
+                Root.AcceptEvent();
+            }
+        };
+    }
+
+    /// <summary>A janela inteira (pra saber se o item preso ao mouse foi solto nela = vender).</summary>
+    public bool ContainsScreenPoint(Vector2 point) => Visible && Root.GetGlobalRect().HasPoint(point);
+
+    public void Open(int npcId, string title, List<(InventoryItemData Item, long Price)> stock)
+    {
+        NpcId = npcId;
+        _subtitle.Text = title;
+        foreach (var child in _list.GetChildren()) child.QueueFree();
+        foreach (var (item, price) in stock) _list.AddChild(Row(item, price));
+        if (!Visible) Toggle();
+        else Root.MoveToFront();
+    }
+
+    public void Close()
+    {
+        if (Visible) Toggle();
+    }
+
+    protected override void OnClosed()
+    {
+        _hud.HideTooltip();
+        NpcId = 0;
+        Closed?.Invoke();
+    }
+
+    private Control Row(InventoryItemData item, long price)
+    {
+        var row = new Panel { CustomMinimumSize = new Vector2(266, RowHeight), MouseFilter = Control.MouseFilterEnum.Stop, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        var normal = UiStyle.Slot();
+        var hover = UiStyle.Slot(highlighted: true);
+        row.AddThemeStyleboxOverride("panel", normal);
+
+        var icon = new TextureRect
+        {
+            Texture = ItemVisuals.Icon(item.ItemSlot, item.TemplateId), MouseFilter = Control.MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Position = new Vector2(4, 4), Size = new Vector2(36, 36),
+        };
+        row.AddChild(icon);
+        var name = UiStyle.Label(item.Name, 13, ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel));
+        name.Position = new Vector2(48, 4);
+        row.AddChild(name);
+        var cost = UiStyle.Label($"{price.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} Zen", 12, UiStyle.Gold);
+        cost.Position = new Vector2(48, 22);
+        row.AddChild(cost);
+        if (item.LevelRequirement > 1)
+        {
+            var req = UiStyle.Label($"nível {item.LevelRequirement}", 11, UiStyle.TextDim);
+            req.Position = new Vector2(200, 22);
+            row.AddChild(req);
+        }
+
+        var stackable = MuClassicEvolution.Server.Persistence.ConsumableCatalog.IsStackable(item.TemplateId);
+        row.MouseEntered += () => row.AddThemeStyleboxOverride("panel", hover);
+        row.MouseExited += () =>
+        {
+            row.AddThemeStyleboxOverride("panel", normal);
+            _hud.HideTooltip();
+        };
+        row.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
+            {
+                if (HoldingItem?.Invoke() == true) SellHeldRequested?.Invoke();
+                else BuyRequested?.Invoke(NpcId, item.TemplateId, click.ShiftPressed && stackable ? 10 : 1);
+                row.AcceptEvent();
+            }
+            else if (e is InputEventMouseMotion motion)
+            {
+                var lines = new List<(string, Color)>
+                {
+                    (item.Name, ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel)),
+                    ($"{Slots.Name(item.ItemSlot)}  ·  {item.Width}×{item.Height}", UiStyle.TextDim),
+                };
+                if (item.MaxDamage > 0) lines.Add(($"Dano: {item.MinDamage} – {item.MaxDamage}", UiStyle.Text));
+                if (item.Defense > 0) lines.Add(($"Defesa: {item.Defense}", UiStyle.Text));
+                if (ConsumableText(item.TemplateId) is { } effect) lines.Add((effect, UiStyle.Text));
+                if (item.LevelRequirement > 1) lines.Add(($"Nível necessário: {item.LevelRequirement}", UiStyle.TextDim));
+                lines.Add(($"Preço: {price.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} Zen", UiStyle.Gold));
+                lines.Add((stackable ? "Clique: 1  ·  Shift+clique: 10" : "Clique: comprar", UiStyle.GoldDim));
+                _hud.ShowTooltip(lines, motion.GlobalPosition);
+            }
+        };
+        return row;
+    }
+
+    /// <summary>Texto do efeito do consumível (mesmos valores do ConsumableCatalog do servidor).</summary>
+    public static string? ConsumableText(int templateId)
+    {
+        if (!MuClassicEvolution.Server.Persistence.ConsumableCatalog.Definitions.TryGetValue(templateId, out var c)) return null;
+        return c.Effect switch
+        {
+            MuClassicEvolution.Server.Persistence.ConsumableEffect.HealHpPercent => $"Recupera {c.Amount * 100:0}% da Vida",
+            MuClassicEvolution.Server.Persistence.ConsumableEffect.HealMpPercent => $"Recupera {c.Amount * 100:0}% da Mana",
+            MuClassicEvolution.Server.Persistence.ConsumableEffect.ReturnToTown => "Leva de volta à cidade",
+            _ => null,
+        };
+    }
+}

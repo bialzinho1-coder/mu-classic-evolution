@@ -124,6 +124,28 @@ public class MonsterAiTests
     }
 
     [Fact]
+    public void World_ReturnScroll_DropsAggro_AndOnlyStaleMovesAreRefused()
+    {
+        var world = new MonsterWorld(new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry()), random: new FixedRandom(0.5));
+        var hero = Guid.NewGuid();
+        var spider = MonsterCatalog.SpawnsByMap[1].First(s => s.Name == "Spider");
+        world.UpdatePresence(hero, 1, spider.HomeX, spider.HomeY + 10);
+        world.UpdateStats(hero, new DefenderStats(1, 20, 25, 0));
+        for (var i = 0; i < 10; i++) world.Tick(0.1);
+        Assert.Contains(world.Poll(hero).Monsters, m => m.TargetingYou);
+
+        var town = MapCatalog.RespawnPoint(1);
+        world.Relocate(hero, town.MapId, town.X, town.Y);
+
+        Assert.DoesNotContain(world.Poll(hero).Monsters, m => m.TargetingYou);
+        Assert.Equal(town, world.RecentRelocation(hero));
+        // Movimento que ainda vinha de perto da aranha: velho, recusado.
+        Assert.True(MonsterWorld.IsStaleMove(town.X, town.Y, spider.HomeX, spider.HomeY + 10, 50));
+        // Primeiro passo saindo da praça: vale.
+        Assert.False(MonsterWorld.IsStaleMove(town.X, town.Y, town.X + 8, town.Y + 4, 50));
+    }
+
+    [Fact]
     public void World_PlayerHits_AggroAndKill_AndEventMapsAreNotLiving()
     {
         var world = new MonsterWorld(new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry()));

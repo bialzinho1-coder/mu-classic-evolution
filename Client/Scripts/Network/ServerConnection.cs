@@ -514,7 +514,7 @@ public sealed class ServerConnection : IDisposable
         for (var i = 0; i < count; i++)
         {
             items.Add(new GroundItemData(new Guid(reader.ReadBytes(16)), reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(),
-                reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+                reader.ReadBoolean(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
         }
 
         return (success, message, items);
@@ -536,11 +536,59 @@ public sealed class ServerConnection : IDisposable
             items.Add(new InventoryItemData(
                 new Guid(reader.ReadBytes(16)), reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadInt32(),
                 reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
-                reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
+                reader.ReadInt32()));
         }
 
         return (success, message, new InventoryData(zen, items));
     }
+
+    /// <summary>Decisão #68 — GetShopRequest (1134): estoque de um NPC (dados de dica + preço).</summary>
+    public async Task<(bool Success, string Message, List<(InventoryItemData Item, long Price)> Items)> SendGetShopAsync(int npcId, CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1134, BitConverter.GetBytes(npcId), cancellationToken);
+        using var reader = new BinaryReader(new MemoryStream(plaintext));
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        reader.ReadInt32(); // npcId
+        var items = new List<(InventoryItemData, long)>();
+        for (int k = 0, n = reader.ReadInt32(); k < n; k++)
+        {
+            var templateId = reader.ReadInt32();
+            var name = reader.ReadString();
+            var (w, h, slot) = (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            var (min, max, def, level) = (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            var (attr, attrAmount, price) = (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt64());
+            items.Add((new InventoryItemData(Guid.Empty, templateId, name, 0, false, 0, -1, -1, w, h, slot, min, max, def, level, attr, attrAmount, 1), price));
+        }
+        return (success, message, items);
+    }
+
+    /// <summary>Decisão #68 — BuyItemRequest (1136).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendBuyAsync(int npcId, int templateId, int quantity, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(npcId); writer.Write(templateId); writer.Write(quantity);
+        }
+        return SendInventoryRequestAsync(1136, stream.ToArray(), cancellationToken);
+    }
+
+    /// <summary>Decisão #68 — SellItemRequest (1138).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendSellAsync(int npcId, Guid itemId, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(npcId); writer.Write(itemId.ToByteArray());
+        }
+        return SendInventoryRequestAsync(1138, stream.ToArray(), cancellationToken);
+    }
+
+    /// <summary>Decisão #68 — UseItemRequest (1140): poção, pergaminho.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendUseItemAsync(Guid itemId, CancellationToken cancellationToken = default) =>
+        SendInventoryRequestAsync(1140, itemId.ToByteArray(), cancellationToken);
 
     /// <summary>Envia um EquipItemRequest (1060) ou UnequipItemRequest (1062) e lê a resposta correspondente.</summary>
     public async Task<(bool Success, string Message)> SendEquipItemAsync(Guid itemId, bool equip, CancellationToken cancellationToken = default)
@@ -737,7 +785,7 @@ public readonly record struct CharacterStatsInfo(
 public readonly record struct InventoryItemData(
     Guid ItemId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int EquippedSlot,
     int GridX, int GridY, int Width, int Height, int ItemSlot,
-    int MinDamage, int MaxDamage, int Defense, int LevelRequirement, int RequiredAttribute, int RequiredAttributeAmount)
+    int MinDamage, int MaxDamage, int Defense, int LevelRequirement, int RequiredAttribute, int RequiredAttributeAmount, int Quantity = 1)
 {
     public bool IsEquipped => EquippedSlot != 0;
 }
@@ -755,4 +803,4 @@ public readonly record struct MonsterCounterInfo(
     int Damage, bool Missed, int PlayerHp, int PlayerMaxHp, bool PlayerDied, int RespawnMapId, int RespawnX, int RespawnY);
 
 /// <summary>Espelha GroundItemInfo do servidor (decisão #63). X/Y em unidades lógicas do mapa.</summary>
-public readonly record struct GroundItemData(Guid GroundId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int X, int Y, int ItemSlot);
+public readonly record struct GroundItemData(Guid GroundId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int X, int Y, int ItemSlot, int Quantity = 1);

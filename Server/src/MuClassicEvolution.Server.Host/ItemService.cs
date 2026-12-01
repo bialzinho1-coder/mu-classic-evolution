@@ -93,7 +93,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         if (item.EquippedSlot is not null) return (false, "Desequipe o item antes de largar no chão.", Snapshot(character, items));
 
         groundItems.Drop(character.MapId, character.PositionX + _random.Next(-3, 4), character.PositionY + _random.Next(-3, 4),
-            item.TemplateId, item.UpgradeLevel, item.IsExcellent);
+            item.TemplateId, item.UpgradeLevel, item.IsExcellent, quantity: item.Quantity);
         db.Items.Remove(item);
         items.Remove(item);
         await db.SaveChangesAsync(cancellationToken);
@@ -112,28 +112,17 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         if (!taken || ground is null) return (false, message, Snapshot(character, items));
 
         var template = ItemCatalog.Templates[ground.TemplateId];
-        var (w, h) = ItemCatalog.SizeOf(template);
-        if (InventoryGrid.FindFreeSpot(InventoryRules.BagItems(items), w, h) is not { } spot)
+        // Decisão #68: poção pega do chão completa pilhas que já existem na mochila.
+        if (InventoryRules.PlanAdd(items, ground.TemplateId, ground.Quantity, ground.UpgradeLevel, ground.IsExcellent) is not { } plan)
         {
             groundItems.Restore(ground);
             return (false, "Inventário cheio — não cabe esse item.", Snapshot(character, items));
         }
 
-        var item = new Item
-        {
-            Id = Guid.NewGuid(),
-            CharacterId = characterId,
-            TemplateId = ground.TemplateId,
-            UpgradeLevel = ground.UpgradeLevel,
-            IsExcellent = ground.IsExcellent,
-            GridX = spot.X,
-            GridY = spot.Y,
-            CreatedAt = DateTimeOffset.UtcNow,
-        };
-        db.Items.Add(item);
-        items.Add(item);
+        foreach (var created in InventoryRules.ApplyAdd(items, plan, characterId, ground.TemplateId, ground.UpgradeLevel, ground.IsExcellent))
+            db.Items.Add(created);
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"Você pegou {template.Name}{(ground.IsExcellent ? " (Excelente)" : "")}.", Snapshot(character, items));
+        return (true, $"Você pegou {template.Name}{(ground.Quantity > 1 ? $" ×{ground.Quantity}" : "")}{(ground.IsExcellent ? " (Excelente)" : "")}.", Snapshot(character, items));
     }
 
     public async Task<(bool Success, string Message, IReadOnlyList<GroundItemInfo> Items)> GetGroundItemsAsync(
@@ -146,12 +135,12 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         var list = groundItems.ListMap(character.MapId)
             .Where(g => ItemCatalog.Templates.ContainsKey(g.TemplateId))
             .Select(g => new GroundItemInfo(g.GroundId, g.TemplateId, ItemCatalog.Templates[g.TemplateId].Name, g.UpgradeLevel, g.IsExcellent,
-                g.X, g.Y, (int)ItemCatalog.Templates[g.TemplateId].Slot))
+                g.X, g.Y, (int)ItemCatalog.Templates[g.TemplateId].Slot, g.Quantity))
             .ToList();
         return (true, "OK", list);
     }
 
-    private static InventorySnapshot Snapshot(Character character, IEnumerable<Item> items) => new(
+    public static InventorySnapshot Snapshot(Character character, IEnumerable<Item> items) => new(
         character.Zen,
         items.Where(i => i.EquippedSlot is not null || (i.GridX is not null && i.GridY is not null)).Select(ToInfo).ToList());
 
@@ -168,6 +157,6 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
             hasDamage ? t.MinDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade : 0,
             hasDamage ? t.MaxDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade : 0,
             t.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) : 0,
-            t.LevelRequirement, (int)t.RequiredAttribute, t.RequiredAttributeAmount);
+            t.LevelRequirement, (int)t.RequiredAttribute, t.RequiredAttributeAmount, Math.Max(1, i.Quantity));
     }
 }

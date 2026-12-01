@@ -164,6 +164,21 @@ public sealed class PlayerStats
         }
     }
 
+    /// <summary>Poção (decisão #68): cura uma fração do máximo, arredondada pra cima como no servidor. Devolve quanto subiu.</summary>
+    public int HealHpFraction(double fraction)
+    {
+        var before = CurrentHp;
+        CurrentHp = Math.Min(MaxHp, CurrentHp + (int)Math.Ceiling(MaxHp * fraction));
+        return CurrentHp - before;
+    }
+
+    public int HealMpFraction(double fraction)
+    {
+        var before = CurrentMp;
+        CurrentMp = Math.Min(MaxMp, CurrentMp + (int)Math.Ceiling(MaxMp * fraction));
+        return CurrentMp - before;
+    }
+
     /// <summary>Renascer: HP e MP cheios.</summary>
     public void Revive()
     {

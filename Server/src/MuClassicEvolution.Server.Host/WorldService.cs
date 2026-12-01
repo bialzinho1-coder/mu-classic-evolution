@@ -42,11 +42,16 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
             return (false, "Personagem não encontrado.", 0, 0);
         }
 
-        // Decisão #65: acabou de morrer pra um monstro — o servidor já o levou pra cidade; um
-        // movimento que ainda vinha do lugar antigo é recusado (o cliente se ajusta à resposta).
-        if (monsterWorld.RecentDeath(characterId) is { } respawn)
+        // Decisão #65/#68: acabou de morrer ou de usar o Pergaminho de Retorno — o servidor já o
+        // levou pra cidade. Um movimento que ainda vinha do lugar antigo é recusado (o cliente se
+        // ajusta à resposta); um que sai do lugar novo é aceito, a partir de lá.
+        if (monsterWorld.RecentRelocation(characterId) is { } moved)
         {
-            return (false, "Você morreu e renasceu na cidade.", respawn.X, respawn.Y);
+            if (MonsterWorld.IsStaleMove(moved.X, moved.Y, targetX, targetY, MaxMoveDistancePerRequest))
+            {
+                return (false, "Você foi levado pra cidade.", moved.X, moved.Y);
+            }
+            (character.MapId, character.PositionX, character.PositionY) = moved;
         }
 
         var clampedX = Math.Clamp(targetX, 0, MapCatalog.PlaceholderMapSize - 1);

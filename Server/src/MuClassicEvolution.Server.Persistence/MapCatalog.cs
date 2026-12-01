@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MuClassicEvolution.Server.Persistence;
 
 /// <summary>Os 12 mapas aprovados (decisão #24, ver Documentation/WORLD_CONTENT.md). IDs são só a ordem da tabela — não fazem parte da decisão original.</summary>

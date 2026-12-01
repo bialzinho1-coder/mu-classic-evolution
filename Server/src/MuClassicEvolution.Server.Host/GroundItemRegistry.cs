@@ -5,7 +5,7 @@ namespace MuClassicEvolution.Server.Host;
 /// <summary>Item caído no chão de um mapa (decisão #63). Posição em unidades lógicas do mapa (0-999).</summary>
 public sealed record GroundItem(
     Guid GroundId, int MapId, int X, int Y, int TemplateId, int UpgradeLevel, bool IsExcellent,
-    DateTimeOffset DroppedAt, Guid? ReservedFor, DateTimeOffset ReservedUntil);
+    DateTimeOffset DroppedAt, Guid? ReservedFor, DateTimeOffset ReservedUntil, int Quantity = 1);
 
 /// <summary>
 /// Itens no chão (decisão #63, Era 2) — efêmeros em memória, como no MU: somem depois de
@@ -24,11 +24,11 @@ public sealed class GroundItemRegistry(Func<DateTimeOffset>? clock = null)
     private readonly Dictionary<Guid, GroundItem> _items = new();
     private readonly Lock _lock = new();
 
-    public GroundItem Drop(int mapId, int x, int y, int templateId, int upgradeLevel, bool isExcellent, Guid? reservedFor = null)
+    public GroundItem Drop(int mapId, int x, int y, int templateId, int upgradeLevel, bool isExcellent, Guid? reservedFor = null, int quantity = 1)
     {
         var now = _clock();
         var item = new GroundItem(Guid.NewGuid(), mapId, Math.Clamp(x, 0, 999), Math.Clamp(y, 0, 999), templateId, upgradeLevel, isExcellent,
-            now, reservedFor, reservedFor is null ? now : now + OwnerPriority);
+            now, reservedFor, reservedFor is null ? now : now + OwnerPriority, Math.Max(1, quantity));
         lock (_lock) _items[item.GroundId] = item;
         return item;
     }

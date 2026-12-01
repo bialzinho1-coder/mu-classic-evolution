@@ -1,0 +1,341 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using MUClassicEvolution.Client.Items;
+using MUClassicEvolution.Client.Network;
+using MUClassicEvolution.Client.Ui;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MUClassicEvolution.Client;
+
+/// <summary>
+/// Economia da Era 5a (decisão #68): NPCs de loja de Lorencia (Hanzo e Lumen), janela de loja,
+/// venda soltando o item na janela, e consumíveis — poções em Q/W ou botão direito na mochila,
+/// pergaminho de retorno. As regras e preços são os do ShopCatalog/ConsumableCatalog (mesmos
+/// arquivos do servidor); online quem decide é o servidor.
+/// </summary>
+public partial class Game
+{
+    private const float NpcTalkDistance = 3.2f;          // o herói anda até aqui antes de abrir a loja
+    private const float NpcLeaveDistance = ShopCatalog.InteractRange * WorldScale; // longe disso a loja fecha (6 m)
+    private const double PotionCooldown = 0.35;
+    private static readonly Color HealColor = new(0.35f, 0.95f, 0.35f);
+
+    private readonly Dictionary<int, Npc> _npcs = new();
+    private ShopWindow _shopWindow = null!;
+    private Npc? _npcTarget;
+    private Npc? _shopNpc;
+    private double _potionCooldown;
+
+    private void BuildEconomy()
+    {
+        _shopWindow = new ShopWindow(new Vector2(GetViewport().GetVisibleRect().Size.X - 300 - 8 - 300 - 8, 40), _hud);
+        _shopWindow.BuyRequested += (npcId, templateId, quantity) => _ = ShopActionAsync(() => _inventory.BuyAsync(npcId, templateId, quantity));
+        _shopWindow.HoldingItem = () => _inventoryWindow.Held is not null;
+        _shopWindow.SellHeldRequested += () =>
+        {
+            if (_inventoryWindow.Held is not { } held || _shopNpc is null) return;
+            if (held.IsEquipped)
+            {
+                _hud.Log("Desequipe o item antes de vender.", UiStyle.TextDim);
+                _inventoryWindow.CancelHold();
+                return;
+            }
+            var npcId = _shopNpc.Template.NpcId;
+            _ = ShopActionAsync(() => _inventory.SellAsync(npcId, held.ItemId));
+        };
+        _shopWindow.Closed += () =>
+        {
+            _shopNpc = null;
+            _inventoryWindow.ShopOpen = false;
+        };
+        _hud.AddWindow(_shopWindow);
+
+        _inventoryWindow.UseRequested += id => _ = UseItemAsync(id);
+        _hud.PotionPressed += UsePotion;
+        UpdatePotionSlots();
+    }
+
+    private void SpawnNpcs(int mapId)
+    {
+        foreach (var npc in ShopCatalog.Npcs.Values.Where(n => n.MapId == mapId))
+            _npcs[npc.NpcId] = new Npc(this, npc);
+    }
+
+    /// <summary>Clique num NPC: anda até ele; perto, abre a loja (ver <see cref="TickNpcInteraction"/>).</summary>
+    private bool TryClickNpc(Node? collider)
+    {
+        if (collider is null || !collider.HasMeta("npc")) return false;
+        if (!_npcs.TryGetValue(collider.GetMeta("npc").AsInt32(), out var npc)) return false;
+        _npcTarget = npc;
+        _attackTarget = null;
+        _pickupTarget = null;
+        _moveTarget = null;
+        return true;
+    }
+
+    /// <summary>Todo quadro de física: destino até o NPC clicado (ou null quando chegou e a loja abriu).</summary>
+    private Vector3? TickNpcInteraction()
+    {
+        if (_npcTarget is not { } npc) return null;
+        if (Flat(_player.GlobalPosition).DistanceTo(Flat(npc.Position)) > NpcTalkDistance) return npc.Position;
+        _npcTarget = null;
+        FaceTowards(npc.Position);
+        npc.FaceTowards(_player.GlobalPosition);
+        _ = OpenShopAsync(npc);
+        return null;
+    }
+
+    private void TickEconomy(double delta)
+    {
+        _potionCooldown -= delta;
+        foreach (var npc in _npcs.Values) npc.Tick(delta);
+        // Afastou da loja (andou, morreu, voltou pra cidade de pergaminho): fecha, como no MU.
+        if (_shopNpc is { } open && Flat(_player.GlobalPosition).DistanceTo(Flat(open.Position)) > NpcLeaveDistance)
+            _shopWindow.Close();
+    }
+
+    private async System.Threading.Tasks.Task OpenShopAsync(Npc npc)
+    {
+        await SyncPositionAsync();
+        var (success, message, stock) = await _inventory.GetShopAsync(npc.Template.NpcId);
+        if (!success)
+        {
+            _hud.Log(message, UiStyle.TextDim);
+            return;
+        }
+        _shopNpc = npc;
+        _inventoryWindow.ShopOpen = true;
+        _shopWindow.Open(npc.Template.NpcId, message, stock);
+        if (!_inventoryWindow.Visible) _inventoryWindow.Toggle(); // a mochila abre junto, pra vender arrastando
+        npc.Greet();
+    }
+
+    /// <summary>Compra/venda: o servidor confere a distância pela posição que ele conhece — manda a atual antes.</summary>
+    private async System.Threading.Tasks.Task ShopActionAsync(
+        Func<System.Threading.Tasks.Task<(bool Success, string Message, InventoryData Inventory)>> action)
+    {
+        await SyncPositionAsync();
+        await RunInventoryActionAsync(action);
+    }
+
+    private async System.Threading.Tasks.Task SyncPositionAsync()
+    {
+        if (!Online) return;
+        var logical = WorldToLogical(_player.GlobalPosition);
+        if (logical != _lastSentLogical) await SendMoveAsync(logical);
+    }
+
+    // --- consumíveis ----------------------------------------------------------------------------
+
+    /// <summary>Q (0) usa a primeira poção de vida da mochila; W (1), a primeira de mana.</summary>
+    private void UsePotion(int index)
+    {
+        if (_dead || _potionCooldown > 0) return;
+        if (PotionStack(index) is not { } stack)
+        {
+            _hud.Log(index == 0 ? "Sem poção de vida na mochila (Lumen vende, perto da fonte)." : "Sem poção de mana na mochila (Lumen vende, perto da fonte).", UiStyle.TextDim);
+            return;
+        }
+        _ = UseItemAsync(stack.ItemId);
+    }
+
+    /// <summary>Pilha que o atalho usa: a poção mais fraca primeiro (guarda as grandes), maçã por último.</summary>
+    private InventoryItemData? PotionStack(int index)
+    {
+        var effect = index == 0 ? ConsumableEffect.HealHpPercent : ConsumableEffect.HealMpPercent;
+        var candidates = _inventoryWindow.Data.Items
+            .Where(i => !i.IsEquipped && ConsumableCatalog.Definitions.TryGetValue(i.TemplateId, out var c) && c.Effect == effect)
+            .OrderBy(i => i.TemplateId == 30 ? 1 : 0).ThenBy(i => i.TemplateId).ThenBy(i => i.GridY).ThenBy(i => i.GridX)
+            .ToList();
+        return candidates.Count > 0 ? candidates[0] : null;
+    }
+
+    private void UpdatePotionSlots()
+    {
+        for (var index = 0; index < 2; index++)
+        {
+            var effect = index == 0 ? ConsumableEffect.HealHpPercent : ConsumableEffect.HealMpPercent;
+            var total = _inventoryWindow.Data.Items
+                .Where(i => !i.IsEquipped && ConsumableCatalog.Definitions.TryGetValue(i.TemplateId, out var c) && c.Effect == effect)
+                .Sum(i => i.Quantity);
+            var next = PotionStack(index);
+            var icon = ItemVisuals.Icon(Items.Slots.Consumable, next?.TemplateId ?? (index == 0 ? 31 : 33));
+            var name = index == 0 ? "Poção de vida" : "Poção de mana";
+            _hud.SetPotionSlot(index, icon, total, $"{(index == 0 ? "Q" : "W")} — {name}: {total} na mochila{(next is { } n ? $"\nPróxima: {n.Name}" : "")}");
+        }
+    }
+
+    private async System.Threading.Tasks.Task UseItemAsync(Guid itemId)
+    {
+        if (_dead) return;
+        var item = _inventoryWindow.Data.Items.FirstOrDefault(i => i.ItemId == itemId);
+        if (item.ItemId == Guid.Empty || !ConsumableCatalog.Definitions.TryGetValue(item.TemplateId, out var definition)) return;
+        _potionCooldown = PotionCooldown;
+
+        if (!Online)
+        {
+            // Offline: mesmas recusas do servidor (HP/MP cheio), depois gasta 1 e aplica o efeito aqui.
+            if (definition.Effect == ConsumableEffect.HealHpPercent && _stats.CurrentHp >= _stats.MaxHp) { _hud.Log("Seu HP já está cheio.", UiStyle.TextDim); return; }
+            if (definition.Effect == ConsumableEffect.HealMpPercent && _stats.CurrentMp >= _stats.MaxMp) { _hud.Log("Seu MP já está cheio.", UiStyle.TextDim); return; }
+            if (!await RunInventoryActionAsync(() => _inventory.UseAsync(itemId), logSuccess: false)) return;
+            switch (definition.Effect)
+            {
+                case ConsumableEffect.HealHpPercent:
+                    ShowHeal($"+{_stats.HealHpFraction(definition.Amount)}", HealColor);
+                    break;
+                case ConsumableEffect.HealMpPercent:
+                    ShowHeal($"+{_stats.HealMpFraction(definition.Amount)}", UiStyle.Mp);
+                    break;
+                case ConsumableEffect.ReturnToTown:
+                    var (_, x, y) = MapCatalog.RespawnPoint(1);
+                    ReturnToTown(new Vector2I(x, y));
+                    break;
+            }
+            RefreshStatsUi();
+            return;
+        }
+
+        var ok = await RunInventoryActionAsync(() => _inventory.UseAsync(itemId), logSuccess: false);
+        if (!ok) return;
+        switch (definition.Effect)
+        {
+            case ConsumableEffect.HealHpPercent:
+                ShowHeal("+HP", HealColor);
+                break;
+            case ConsumableEffect.HealMpPercent:
+                ShowHeal("+MP", UiStyle.Mp);
+                break;
+            case ConsumableEffect.ReturnToTown:
+                var (_, x, y) = MapCatalog.RespawnPoint(GameSession.MapId);
+                ReturnToTown(new Vector2I(x, y));
+                break;
+        }
+        await RefreshStatsAsync();
+    }
+
+    /// <summary>Pergaminho de retorno: o servidor já mudou a posição; aqui o herói "teleporta" e para tudo.</summary>
+    private void ReturnToTown(Vector2I logical)
+    {
+        _attackTarget = null;
+        _pickupTarget = null;
+        _npcTarget = null;
+        _moveTarget = null;
+        _player.Velocity = Vector3.Zero;
+        _player.GlobalPosition = LogicalToWorld(logical.X, logical.Y);
+        _spawnSnapped = false; // reencaixa na malha de navegação
+        _spawnWaitFrames = 0;
+        GameSession.PositionX = logical.X;
+        GameSession.PositionY = logical.Y;
+        _lastSentLogical = logical;
+        UpdateCamera(0);
+        Play("Idle", restart: true);
+        _hud.Log("Você voltou pra praça de Lorencia.", UiStyle.Gold);
+        ShowHeal("Retorno", UiStyle.Gold);
+    }
+
+    /// <summary>Número verde/azul subindo sobre o herói (cura) — o mesmo estilo do número de dano.</summary>
+    private void ShowHeal(string text, Color color)
+    {
+        var label = new Label3D
+        {
+            Text = text, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 52, OutlineSize = 12,
+            Modulate = color.Lightened(0.25f), NoDepthTest = true,
+        };
+        AddChild(label);
+        label.GlobalPosition = _player.GlobalPosition + new Vector3(-0.4f, 2.3f, 0);
+        var tween = label.CreateTween();
+        tween.TweenProperty(label, "global_position", label.GlobalPosition + new Vector3(0, 1.1f, 0), 0.9);
+        tween.Parallel().TweenProperty(label, "modulate:a", 0f, 0.9);
+        tween.TweenCallback(Callable.From(label.QueueFree));
+    }
+
+    /// <summary>
+    /// NPC fixo de Lorencia (decisão #68). Modelo 3D animado em Assets/Models/Npcs/{arquivo}.glb
+    /// (gerado na Tripo seguindo a aparência do NPC original, só no nosso estilo — decisão #67),
+    /// nome e função em cima, clicável. Sem o arquivo, um boneco provisório colorido.
+    /// </summary>
+    private sealed class Npc
+    {
+        private static readonly Dictionary<int, (string File, Color Placeholder)> Looks = new()
+        {
+            [1] = ("hanzo", new Color(0.45f, 0.28f, 0.16f)),
+            [2] = ("lumen", new Color(0.70f, 0.14f, 0.14f)),
+        };
+
+        private readonly StaticBody3D _root;
+        private readonly Node3D _visual;
+        private readonly AnimationPlayer? _anim;
+        private float _targetYaw;
+
+        public NpcTemplate Template { get; }
+        public Vector3 Position => _root.GlobalPosition;
+
+        public Npc(Game game, NpcTemplate template)
+        {
+            Template = template;
+            (string File, Color Placeholder) look = Looks.TryGetValue(template.NpcId, out var l) ? l : ("", new Color(0.5f, 0.5f, 0.5f));
+            _root = new StaticBody3D { Name = $"Npc_{template.Name}" };
+            _root.SetMeta("npc", template.NpcId);
+            _root.AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.45f, Height = 1.9f }, Position = new Vector3(0, 0.95f, 0) });
+
+            var path = $"res://Assets/Models/Npcs/{look.File}.glb";
+            if (look.File != "" && ResourceLoader.Exists(path))
+            {
+                _visual = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+                _anim = _visual.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+                if (_anim is not null && _anim.HasAnimation("Idle"))
+                {
+                    _anim.GetAnimation("Idle").LoopMode = Animation.LoopModeEnum.Linear;
+                    _anim.Play("Idle");
+                    _anim.Seek(template.NpcId * 0.7, true); // os dois não respiram em sincronia
+                }
+            }
+            else
+            {
+                _visual = new Node3D();
+                var material = new StandardMaterial3D { AlbedoColor = look.Placeholder, Roughness = 0.8f };
+                _visual.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.35f, Height = 1.5f }, Position = new Vector3(0, 0.75f, 0), MaterialOverride = material });
+                _visual.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.22f, Height = 0.44f }, Position = new Vector3(0, 1.65f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.9f, 0.75f, 0.6f) } });
+            }
+            _visual.Name = "Visual";
+            _root.AddChild(_visual);
+
+            var label = new Label3D
+            {
+                Text = $"{template.Name}\n<{template.Title}>", Position = new Vector3(0, 2.25f, 0),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, OutlineSize = 9,
+                Modulate = new Color(0.55f, 0.85f, 1f), NoDepthTest = true,
+            };
+            _root.AddChild(label);
+
+            game.AddChild(_root);
+            _root.GlobalPosition = LogicalToWorld(template.X, template.Y) with { Y = 0 };
+            // Olham pra praça (sul, +Z), onde o herói nasce.
+            _targetYaw = 0;
+            _root.Rotation = Vector3.Zero;
+        }
+
+        public void FaceTowards(Vector3 point)
+        {
+            var d = new Vector2(point.X - _root.GlobalPosition.X, point.Z - _root.GlobalPosition.Z);
+            if (d.LengthSquared() > 0.0001f) _targetYaw = Mathf.Atan2(d.X, d.Y);
+        }
+
+        public void Greet()
+        {
+            if (_anim is not null && _anim.HasAnimation("Greet"))
+            {
+                _anim.Play("Greet", customBlend: 0.2);
+                _anim.Queue("Idle");
+            }
+        }
+
+        public void Tick(double delta)
+        {
+            var yaw = Mathf.LerpAngle(_root.Rotation.Y, _targetYaw, (float)Math.Min(1, delta * 6));
+            _root.Rotation = new Vector3(0, yaw, 0);
+        }
+    }
+}

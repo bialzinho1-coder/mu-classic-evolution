@@ -135,6 +135,7 @@ public partial class Game : Node3D
         if (MonsterCatalog.SpawnsByMap.TryGetValue(mapId, out var spawns))
             foreach (var template in spawns.Where(s => s.HasHome))
                 _monsters[template.SpawnId] = new Monster(this, template);
+        SpawnNpcs(mapId);
 
         _player.GlobalPosition = Online
             ? LogicalToWorld(GameSession.PositionX, GameSession.PositionY)
@@ -147,7 +148,8 @@ public partial class Game : Node3D
         _hud.SetHeader(Online ? $"{GameSession.ActiveCharacterName} — {GameSession.MapName}" : "Modo offline (sem servidor) — Lorencia");
         _hud.Log($"Bem-vindo a {(Online ? GameSession.MapName : "Lorencia")}!", UiStyle.Gold);
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
-        _hud.Log("Teclas: C personagem · V/I inventário · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
+        _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
+        _hud.Log("Hanzo (ferreiro) e Lumen (poções) ficam perto da fonte — clique neles pra comprar e vender.", UiStyle.TextDim);
         SetupSkillBar();
         _ = RefreshStatsAsync();
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
@@ -158,6 +160,7 @@ public partial class Game : Node3D
     {
         _hud.Tick(delta);
         _inventoryWindow.Tick();
+        TickEconomy(delta);
         if (_attackTarget is { Alive: true } target) _hud.SetTarget(target.Name, target.Level, target.Hp, target.MaxHp);
         else _hud.ClearTarget();
 
@@ -327,6 +330,8 @@ public partial class Game : Node3D
         _attackTarget = null;
         _pickupTarget = null;
         _moveTarget = null;
+        _npcTarget = null;
+        _shopWindow.Close();
         _inventoryWindow.CancelHold();
         Play("Death", restart: true);
         _hud.ShowBanner("Você morreu");
@@ -366,12 +371,15 @@ public partial class Game : Node3D
                 case Key.Key0: UseSkillSlot(9); return;
                 case Key.C: _characterWindow.Toggle(); return;
                 case Key.V or Key.I: _inventoryWindow.Toggle(); return;
+                case Key.Q: UsePotion(0); return;
+                case Key.W: UsePotion(1); return;
                 case Key.Escape:
                     if (_inventoryWindow.Held is not null)
                     {
                         _inventoryWindow.CancelHold();
                         return;
                     }
+                    _shopWindow.Close();
                     if (_characterWindow.Visible) _characterWindow.Toggle();
                     if (_inventoryWindow.Visible) _inventoryWindow.Toggle();
                     return;
@@ -405,6 +413,8 @@ public partial class Game : Node3D
         if (hit.Count == 0) return;
 
         var collider = hit["collider"].As<Node>();
+        if (TryClickNpc(collider)) return;
+        _npcTarget = null;
         if (collider is not null && collider.HasMeta("monster"))
         {
             if (!_monsters.TryGetValue(collider.GetMeta("monster").AsInt32(), out var clicked)) return;
@@ -444,7 +454,11 @@ public partial class Game : Node3D
         foreach (var m in _monsters.Values) m.Tick(delta);
 
         Vector3? destination = _moveTarget;
-        if (_pickupTarget is { } pickup)
+        if (_npcTarget is not null)
+        {
+            destination = TickNpcInteraction();
+        }
+        else if (_pickupTarget is { } pickup)
         {
             if (!_groundViews.ContainsKey(pickup.GroundId)) _pickupTarget = null;
             else if (Flat(_player.GlobalPosition).DistanceTo(Flat(pickup.Position)) > PickUpDistance) destination = pickup.Position;
@@ -714,6 +728,7 @@ public partial class Game : Node3D
         _stats.SetEquipment(weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0, defense);
         RefreshStatsUi();
         ApplyEquipmentVisuals();
+        UpdatePotionSlots();
     }
 
     /// <summary>Elmo e espada do modelo 3D acompanham o inventário (armadura/luvas/botas ainda não: falta o corpo "sem armadura").</summary>
@@ -882,6 +897,7 @@ public partial class Game : Node3D
         _inventoryWindow.EquipRequested += (id, slot) => _ = RunInventoryActionAsync(() => _inventory.EquipAsync(id, slot));
         _inventoryWindow.Notice += text => _hud.Log(text, UiStyle.TextDim);
         _hud.AddWindow(_inventoryWindow);
+        BuildEconomy();
         RefreshStatsUi();
     }
 

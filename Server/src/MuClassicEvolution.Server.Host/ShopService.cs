@@ -1,0 +1,138 @@
+using Microsoft.EntityFrameworkCore;
+using MuClassicEvolution.Server.Network;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MuClassicEvolution.Server.Host;
+
+/// <summary>
+/// Lojas de NPC e consumíveis (decisão #68, Era 5a). Comprar e vender exigem estar perto do NPC
+/// (<see cref="ShopCatalog.InteractRange"/>); a compra é tudo-ou-nada (Zen e espaço conferidos
+/// antes de mexer em qualquer coisa); vender paga 1/3 do preço. Usar poção cura pelo
+/// <see cref="PlayerHealthRegistry"/>/<see cref="ManaRegistry"/>; o Pergaminho de Retorno leva pra
+/// praça da cidade, como a morte, mas sem perder nada.
+/// </summary>
+public sealed class ShopService(
+    IDbContextFactory<MuDbContext> dbContextFactory, PlayerHealthRegistry health, ManaRegistry mana, MonsterWorld monsterWorld) : IShopService
+{
+    public const int MaxBuyQuantity = ConsumableCatalog.MaxStack;
+
+    public Task<(bool Success, string Message, List<ShopItemInfo> Items)> GetShopAsync(Guid characterId, int npcId, CancellationToken cancellationToken)
+    {
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop)
+            return Task.FromResult((false, "Esse NPC não tem loja.", new List<ShopItemInfo>()));
+
+        var items = npc.Stock
+            .Where(ItemCatalog.Templates.ContainsKey)
+            .Select(id => new ShopItemInfo(ItemService.ToInfo(new Item { Id = Guid.Empty, TemplateId = id }), ShopCatalog.PriceOf(id)))
+            .ToList();
+        return Task.FromResult((true, $"{npc.Name}, {npc.Title}", items));
+    }
+
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> BuyAsync(
+        Guid characterId, int npcId, int templateId, int quantity, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        var snapshot = () => ItemService.Snapshot(character, items);
+
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop || !npc.Stock.Contains(templateId))
+            return (false, "Esse item não está à venda aqui.", snapshot());
+        if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
+            return (false, $"Chegue mais perto de {npc.Name}.", snapshot());
+
+        var stackable = ConsumableCatalog.IsStackable(templateId);
+        quantity = stackable ? Math.Clamp(quantity, 1, MaxBuyQuantity) : 1;
+        var cost = ShopCatalog.PriceOf(templateId) * quantity;
+        if (character.Zen < cost) return (false, $"Zen insuficiente: custa {cost:N0}.", snapshot());
+
+        if (InventoryRules.PlanAdd(items, templateId, quantity) is not { } plan)
+            return (false, "Sem espaço na mochila.", snapshot());
+
+        character.Zen -= cost;
+        foreach (var created in InventoryRules.ApplyAdd(items, plan, characterId, templateId)) db.Items.Add(created);
+        await db.SaveChangesAsync(cancellationToken);
+        var name = ItemCatalog.Templates[templateId].Name;
+        return (true, $"Comprou {(quantity > 1 ? $"{quantity}× " : "")}{name} por {cost:N0} Zen.", snapshot());
+    }
+
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> SellAsync(
+        Guid characterId, int npcId, Guid itemId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop)
+            return (false, "Esse NPC não compra itens.", ItemService.Snapshot(character, items));
+        if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
+            return (false, $"Chegue mais perto de {npc.Name}.", ItemService.Snapshot(character, items));
+
+        var item = items.Find(i => i.Id == itemId);
+        if (item is null) return (false, "Item não encontrado no seu inventário.", ItemService.Snapshot(character, items));
+        if (item.EquippedSlot is not null) return (false, "Desequipe o item antes de vender.", ItemService.Snapshot(character, items));
+
+        var price = ShopCatalog.SellPriceOf(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Quantity);
+        character.Zen += price;
+        db.Items.Remove(item);
+        items.Remove(item);
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"Vendeu {InventoryRules.NameOf(item.TemplateId)}{(item.Quantity > 1 ? $" ×{item.Quantity}" : "")} por {price:N0} Zen.", ItemService.Snapshot(character, items));
+    }
+
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> UseItemAsync(Guid characterId, Guid itemId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+
+        var item = items.Find(i => i.Id == itemId);
+        if (item is null || !ConsumableCatalog.Definitions.TryGetValue(item.TemplateId, out var effect))
+            return (false, "Esse item não pode ser usado.", ItemService.Snapshot(character, items));
+
+        string message;
+        switch (effect.Effect)
+        {
+            case ConsumableEffect.HealHpPercent:
+            {
+                var maxHp = CombatFormulas.CharacterMaxHp(character.Level, character.Vitality);
+                var before = health.GetCurrentHp(characterId, maxHp);
+                if (before >= maxHp) return (false, "Seu HP já está cheio.", ItemService.Snapshot(character, items));
+                var after = health.Heal(characterId, maxHp, (int)Math.Ceiling(maxHp * effect.Amount));
+                message = $"+{after - before} HP";
+                break;
+            }
+            case ConsumableEffect.HealMpPercent:
+            {
+                var maxMp = CombatFormulas.MP(character.Level, character.Energy);
+                var before = mana.GetCurrentMana(characterId, maxMp);
+                if (before >= maxMp) return (false, "Seu MP já está cheio.", ItemService.Snapshot(character, items));
+                mana.Restore(characterId, maxMp, (int)Math.Ceiling(maxMp * effect.Amount));
+                message = $"+{mana.GetCurrentMana(characterId, maxMp) - before} MP";
+                break;
+            }
+            case ConsumableEffect.ReturnToTown:
+            {
+                var (mapId, x, y) = MapCatalog.RespawnPoint(character.MapId);
+                (character.MapId, character.PositionX, character.PositionY) = (mapId, x, y);
+                monsterWorld.Relocate(characterId, mapId, x, y);
+                message = "Você voltou pra praça da cidade.";
+                break;
+            }
+            default:
+                return (false, "Esse item não pode ser usado.", ItemService.Snapshot(character, items));
+        }
+
+        item.Quantity--;
+        if (item.Quantity <= 0)
+        {
+            db.Items.Remove(item);
+            items.Remove(item);
+        }
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, message, ItemService.Snapshot(character, items));
+    }
+}

@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace MuClassicEvolution.Server.Persistence;
 
 public readonly record struct ItemTemplate(
@@ -25,6 +29,14 @@ public static class ItemCatalog
 
         /// <summary>Ticket consumível do Devil Square (decisão #25/#30, Documentation/COMBAT_AND_ITEMS.md).</summary>
         [6] = new ItemTemplate(6, "Convite do Diabo", EquipmentSlot.Consumable, MinDamage: 0, MaxDamage: 0, BaseDefense: 0, LevelRequirement: 1),
+
+        // Consumíveis da loja da Lumen (decisão #68) — efeito em ConsumableCatalog, preço em ShopCatalog.
+        [30] = new ItemTemplate(30, "Maçã", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [31] = new ItemTemplate(31, "Poção de Vida Pequena", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [32] = new ItemTemplate(32, "Poção de Vida", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [33] = new ItemTemplate(33, "Poção de Mana Pequena", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [34] = new ItemTemplate(34, "Poção de Mana", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [35] = new ItemTemplate(35, "Pergaminho de Retorno", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
         /// <summary>Exemplo de Asas (decisão #34) — alimenta o Shield Defense junto com um escudo.</summary>
         [14] = new ItemTemplate(14, "Asas Iniciais", EquipmentSlot.Wings, MinDamage: 0, MaxDamage: 0, BaseDefense: 8, LevelRequirement: 10),

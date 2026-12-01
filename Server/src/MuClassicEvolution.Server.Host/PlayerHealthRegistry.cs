@@ -38,6 +38,20 @@ public sealed class PlayerHealthRegistry(Func<DateTimeOffset>? clock = null)
         }
     }
 
+    /// <summary>Cura (poção, decisão #68): soma ao HP atual sem passar do máximo. Não mexe no atraso de regeneração.</summary>
+    public int Heal(Guid characterId, int maxHp, int amount)
+    {
+        lock (_lock)
+        {
+            var now = _clock();
+            var current = Current(characterId, maxHp);
+            var hp = Math.Min(maxHp, current + Math.Max(0, amount));
+            if (hp >= maxHp) _hp.Remove(characterId);
+            else _hp[characterId] = (hp, now, _hp.TryGetValue(characterId, out var s) ? s.LastDamage : DateTimeOffset.MinValue);
+            return (int)Math.Ceiling(hp);
+        }
+    }
+
     /// <summary>Renascer: HP cheio de novo.</summary>
     public void Revive(Guid characterId)
     {

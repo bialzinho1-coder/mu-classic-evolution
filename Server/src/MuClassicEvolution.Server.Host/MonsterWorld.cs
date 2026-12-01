@@ -37,6 +37,7 @@ public sealed class MonsterWorld
         public DefenderStats Stats { get; set; }
         public DateTimeOffset StatsAt { get; set; }
         public DateTimeOffset DiedAt { get; set; } = DateTimeOffset.MinValue;
+        public DateTimeOffset RelocatedAt { get; set; } = DateTimeOffset.MinValue;
         public List<MonsterHitInfo> PendingHits { get; } = new();
         public (int MapId, int X, int Y)? PendingDeath { get; set; }
     }
@@ -97,6 +98,45 @@ public sealed class MonsterWorld
     {
         lock (_lock)
             return _players.TryGetValue(characterId, out var p) && _clock() - p.DiedAt < DeathGrace ? (p.MapId, (int)p.X, (int)p.Y) : null;
+    }
+
+    /// <summary>Morreu ou usou o Pergaminho de Retorno há pouco? (decisão #68) Movimento antigo é recusado nesse intervalo.</summary>
+    public (int MapId, int X, int Y)? RecentRelocation(Guid characterId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(characterId, out var p)) return null;
+            var now = _clock();
+            return now - p.DiedAt < DeathGrace || now - p.RelocatedAt < DeathGrace ? (p.MapId, (int)p.X, (int)p.Y) : null;
+        }
+    }
+
+    /// <summary>
+    /// Logo depois de morrer ou usar o Pergaminho de Retorno, um movimento pedido longe do lugar
+    /// novo é "velho" (o cliente ainda não sabia da mudança) e é recusado. Um movimento perto do
+    /// lugar novo é o herói andando de lá — esse vale (decisão #68; antes até ele era recusado).
+    /// </summary>
+    public static bool IsStaleMove(int relocatedX, int relocatedY, int targetX, int targetY, double maxStep)
+    {
+        var dx = targetX - relocatedX;
+        var dy = targetY - relocatedY;
+        return dx * dx + dy * dy > maxStep * maxStep;
+    }
+
+    /// <summary>Teleporte (Pergaminho de Retorno): monstros largam o alvo e a posição muda na hora.</summary>
+    public void Relocate(Guid characterId, int mapId, int x, int y)
+    {
+        lock (_lock)
+        {
+            var p = GetOrAddPresence(characterId);
+            (p.MapId, p.X, p.Y, p.RelocatedAt, p.LastSeen) = (mapId, x, y, _clock(), _clock());
+            foreach (var monsters in _maps.Values)
+            foreach (var m in monsters.Values.Where(m => m.Target == characterId))
+            {
+                m.Target = null;
+                m.Returning = true;
+            }
+        }
     }
 
     // --- golpes do jogador ---------------------------------------------------------------------

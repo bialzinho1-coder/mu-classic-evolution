@@ -194,6 +194,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<bool>("IsExcellent")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TemplateId")
                         .HasColumnType("integer");
 

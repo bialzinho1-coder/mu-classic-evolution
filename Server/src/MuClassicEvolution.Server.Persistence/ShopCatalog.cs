@@ -1,0 +1,95 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MuClassicEvolution.Server.Persistence;
+
+public enum ConsumableEffect
+{
+    HealHpPercent = 1,
+    HealMpPercent = 2,
+    ReturnToTown = 3,
+}
+
+/// <summary>O que cada consumível faz ao ser usado (decisão #68).</summary>
+public readonly record struct ConsumableDefinition(ConsumableEffect Effect, double Amount);
+
+/// <summary>Consumíveis da Era 5a (decisão #68): poções curam uma fração do máximo; o pergaminho leva pra praça.</summary>
+public static class ConsumableCatalog
+{
+    /// <summary>Quantos cabem num espaço da mochila (o MU clássico empilhava 3; aqui 20, pra mochila de 8×8 não lotar de poção).</summary>
+    public const int MaxStack = 20;
+
+    public static readonly Dictionary<int, ConsumableDefinition> Definitions = new()
+    {
+        [30] = new(ConsumableEffect.HealHpPercent, 0.10), // Maçã
+        [31] = new(ConsumableEffect.HealHpPercent, 0.20), // Poção de Vida Pequena
+        [32] = new(ConsumableEffect.HealHpPercent, 0.40), // Poção de Vida
+        [33] = new(ConsumableEffect.HealMpPercent, 0.20), // Poção de Mana Pequena
+        [34] = new(ConsumableEffect.HealMpPercent, 0.40), // Poção de Mana
+        [35] = new(ConsumableEffect.ReturnToTown, 0),     // Pergaminho de Retorno
+    };
+
+    public static bool IsStackable(int templateId) => Definitions.ContainsKey(templateId);
+}
+
+public enum NpcKind
+{
+    Shop = 1,
+    Vault = 2,
+}
+
+/// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
+public readonly record struct NpcTemplate(int NpcId, string Name, string Title, int MapId, int X, int Y, NpcKind Kind, int[] Stock);
+
+/// <summary>
+/// NPCs e preços (decisão #68, Era 5a). Lorencia segue os NPCs do MU original: Hanzo, o ferreiro,
+/// vende armas e armaduras de cavaleiro; Lumen, a garçonete, vende comida, poções e o pergaminho
+/// de volta pra cidade (no original ela vende bebida e pergaminho; as poções vieram pra ela porque
+/// é a loja de "consumíveis" da praça). Pasi, a maga, entra com o Dark Wizard (Era 7).
+/// </summary>
+public static class ShopCatalog
+{
+    /// <summary>Distância máxima (unidades lógicas) pra negociar com um NPC — 50 = 6 m.</summary>
+    public const int InteractRange = 50;
+
+    /// <summary>Vender devolve 1/3 do preço de compra, como no MU.</summary>
+    public const int SellDivisor = 3;
+
+    public static readonly Dictionary<int, NpcTemplate> Npcs = new NpcTemplate[]
+    {
+        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 2, 3, 4, 5, 15, 901, 902]),
+        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
+    }.ToDictionary(n => n.NpcId);
+
+    /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>
+    public static readonly Dictionary<int, long> Prices = new()
+    {
+        [1] = 800, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
+        [30] = 10, [31] = 40, [32] = 150, [33] = 40, [34] = 150, [35] = 750, [6] = 20_000,
+    };
+
+    /// <summary>Preço de compra de um item (por unidade). Sem preço fixo: cresce com o nível exigido.</summary>
+    public static long PriceOf(int templateId)
+    {
+        if (Prices.TryGetValue(templateId, out var price)) return price;
+        var level = ItemCatalog.Templates.TryGetValue(templateId, out var t) ? t.LevelRequirement : 1;
+        return 200 + (long)level * level * 3;
+    }
+
+    /// <summary>Quanto o NPC paga por um item: 1/3 do preço, ×2 se Excelente, mais um pouco por nível de upgrade.</summary>
+    public static long SellPriceOf(int templateId, int upgradeLevel, bool isExcellent, int quantity)
+    {
+        var unit = PriceOf(templateId) / SellDivisor;
+        if (isExcellent) unit *= 2;
+        unit += unit * upgradeLevel / 5;
+        return System.Math.Max(1, unit) * System.Math.Max(1, quantity);
+    }
+
+    public static bool IsNear(NpcTemplate npc, int mapId, int x, int y)
+    {
+        if (npc.MapId != mapId) return false;
+        var dx = npc.X - x;
+        var dy = npc.Y - y;
+        return dx * dx + dy * dy <= InteractRange * InteractRange;
+    }
+}

@@ -45,6 +45,18 @@ public static class ItemVisuals
     public static readonly Color ExcellentName = new(0.35f, 0.95f, 0.35f);
     public static readonly Color Requirement = new(0.95f, 0.30f, 0.25f);
 
+    /// <summary>Ícone do item: primeiro um específico do modelo (Assets/Icons/item_{id}.png — poções, decisão #68), senão o do espaço.</summary>
+    public static Texture2D? Icon(int itemSlot, int templateId)
+    {
+        var specific = $"item_{templateId}";
+        if (!Cache.TryGetValue(specific, out var texture))
+        {
+            texture = ResourceLoader.Exists($"res://Assets/Icons/{specific}.png") ? GD.Load<Texture2D>($"res://Assets/Icons/{specific}.png") : null;
+            Cache[specific] = texture;
+        }
+        return texture ?? Icon(itemSlot);
+    }
+
     public static Texture2D? Icon(int itemSlot)
     {
         var file = itemSlot switch
