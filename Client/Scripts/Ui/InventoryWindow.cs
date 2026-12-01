@@ -75,6 +75,26 @@ public sealed class InventoryWindow : GameWindow
     public event Action<Guid>? UseRequested;
     public event Action<string>? Notice;
 
+    /// <summary>Máquina do Caos aberta (decisão #71): botão direito coloca/tira o item da máquina.</summary>
+    public bool ChaosOpen { get; set; }
+
+    /// <summary>Item da mochila que está na máquina do Caos (fica apagado; clicar nele tira de lá).</summary>
+    public Func<Guid, bool>? InMachine { get; set; }
+    public event Action<Guid>? MachineAddRequested;
+    public event Action<Guid>? MachineRemoveRequested;
+
+    /// <summary>Apaga na mochila os itens que estão na máquina do Caos.</summary>
+    public void RefreshMachineMarks()
+    {
+        foreach (var (id, view) in _views)
+        {
+            if (Held is { } held && held.ItemId == id) continue;
+            view.Modulate = InMachine?.Invoke(id) == true ? new Color(1, 1, 1, 0.25f) : Colors.White;
+        }
+    }
+
+    private bool IsInMachine(InventoryItemData item) => InMachine?.Invoke(item.ItemId) == true;
+
     /// <summary>Joia presa ao mouse solta em cima de outro item da mochila (decisão #70): joia, alvo.</summary>
     public event Action<Guid, Guid>? JewelRequested;
     private bool _jewelTip;
@@ -173,6 +193,7 @@ public sealed class InventoryWindow : GameWindow
             panel.AddChild(view);
             _views[equipped.ItemId] = view;
         }
+        RefreshMachineMarks();
     }
 
     public InventoryItemData? EquippedIn(int slot)
@@ -254,6 +275,10 @@ public sealed class InventoryWindow : GameWindow
                     var origin = DropOrigin(button.Position, external);
                     ExternalDropRequested?.Invoke(origin.X, origin.Y);
                 }
+                else if (BagItemAt(cell) is { } inMachine && IsInMachine(inMachine))
+                {
+                    MachineRemoveRequested?.Invoke(inMachine.ItemId);
+                }
                 else if (BagItemAt(cell) is { } item)
                 {
                     Pick(item);
@@ -262,6 +287,11 @@ public sealed class InventoryWindow : GameWindow
             else if (button.ButtonIndex == MouseButton.Right)
             {
                 if (Held is not null) CancelHold();
+                else if (ChaosOpen && BagItemAt(cell) is { } forMachine)
+                {
+                    if (IsInMachine(forMachine)) MachineRemoveRequested?.Invoke(forMachine.ItemId);
+                    else MachineAddRequested?.Invoke(forMachine.ItemId);
+                }
                 else if (BagItemAt(cell) is { } item && VaultOpen) DepositRequested?.Invoke(item.ItemId);
                 else if (BagItemAt(cell) is { } item2) QuickEquip(item2);
             }
@@ -319,6 +349,7 @@ public sealed class InventoryWindow : GameWindow
         _cursorIcon.Visible = false;
         _highlight.Visible = false;
         ResetSlotHighlights();
+        RefreshMachineMarks();
     }
 
     private void QuickEquip(InventoryItemData item)
@@ -462,6 +493,11 @@ public sealed class InventoryWindow : GameWindow
         if (ShopOpen && !item.IsEquipped)
             lines.Add(($"Vende por: {ShopCatalog.SellPriceOf(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Quantity).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} Zen", UiStyle.Gold));
         var usable = ConsumableCatalog.Definitions.ContainsKey(item.TemplateId);
+        if (ChaosOpen && !item.IsEquipped)
+        {
+            lines.Add((IsInMachine(item) ? "Na máquina do Caos  ·  Clique: tirar de lá" : "Clique: pegar  ·  Direito: colocar na máquina", UiStyle.GoldDim));
+            return lines;
+        }
         if (VaultOpen && !item.IsEquipped)
         {
             lines.Add(("Clique: pegar  ·  Direito: guardar no baú", UiStyle.GoldDim));

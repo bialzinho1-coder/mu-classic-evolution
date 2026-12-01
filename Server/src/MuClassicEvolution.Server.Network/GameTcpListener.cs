@@ -254,6 +254,12 @@ public sealed class GameTcpListener(
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.ApplyJewelResponse,
                     id => itemService.ApplyJewelAsync(id, jewelId, targetId, cancellationToken), cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.ChaosMixRequest)
+            {
+                var (npcId, itemIds) = ChaosMixRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.ChaosMixResponse,
+                    id => itemService.ChaosMixAsync(id, npcId, itemIds, cancellationToken), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.UseItemRequest)
             {
                 var itemId = ItemIdRequestMessage.Read(plaintext);

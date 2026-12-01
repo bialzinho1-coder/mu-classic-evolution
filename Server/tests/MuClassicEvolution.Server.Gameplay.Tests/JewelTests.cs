@@ -2,7 +2,7 @@ using MuClassicEvolution.Server.Persistence;
 
 namespace MuClassicEvolution.Server.Gameplay.Tests;
 
-/// <summary>Decisão #70 (Era 5c): Joia da Bênção e Joia da Alma, com as regras do MU original.</summary>
+/// <summary>Decisão #70 (Era 5c), revisada na #71: Joia da Bênção e Joia da Alma, com as regras do MU original.</summary>
 public class JewelTests
 {
     private static Item Bag(int templateId, int x, int y, int level = 0) =>
@@ -16,9 +16,7 @@ public class JewelTests
 
         Assert.Equal(0, JewelRules.SuccessChance(JewelRules.Soul, 5));
         for (var level = 6; level < 9; level++) Assert.Equal(0.5, JewelRules.SuccessChance(JewelRules.Soul, level));
-        double[] high = [0.45, 0.40, 0.35, 0.30, 0.25, 0.20]; // +10 … +15
-        for (var i = 0; i < high.Length; i++) Assert.Equal(high[i], JewelRules.SuccessChance(JewelRules.Soul, 9 + i), 6);
-        Assert.Equal(0, JewelRules.SuccessChance(JewelRules.Soul, 15));
+        for (var level = 9; level <= 15; level++) Assert.Equal(0, JewelRules.SuccessChance(JewelRules.Soul, level)); // decisão #71: +10 em diante é na máquina
     }
 
     [Fact]
@@ -30,8 +28,9 @@ public class JewelTests
         Assert.NotNull(JewelRules.Problem(JewelRules.Bless, sword, 6));
         Assert.NotNull(JewelRules.Problem(JewelRules.Soul, sword, 5));
         Assert.Null(JewelRules.Problem(JewelRules.Soul, sword, 6));
-        Assert.Null(JewelRules.Problem(JewelRules.Soul, sword, 14));
-        Assert.NotNull(JewelRules.Problem(JewelRules.Soul, sword, 15));
+        Assert.Null(JewelRules.Problem(JewelRules.Soul, sword, 8));
+        Assert.NotNull(JewelRules.Problem(JewelRules.Soul, sword, 9));   // máquina do Caos
+        Assert.NotNull(JewelRules.Problem(ChaosMixRules.Chaos, sword, 0)); // Caos não vai direto no item
         Assert.NotNull(JewelRules.Problem(JewelRules.Bless, ItemCatalog.Templates[31], 0)); // poção
         Assert.NotNull(JewelRules.Problem(31, sword, 0));                                     // poção não é joia
     }
@@ -63,12 +62,12 @@ public class JewelTests
         Assert.Equal(0, armor.UpgradeLevel);
         Assert.Single(items);
 
-        armor.UpgradeLevel = 12; // +13 tem 30%
+        armor.UpgradeLevel = 7;
         var soul2 = Bag(JewelRules.Soul, 0, 0);
         items.Add(soul2);
-        (_, _, outcome, _) = InventoryRules.ApplyJewel(items, soul2.Id, armor.Id, new FixedRandom(0.29));
+        (_, _, outcome, _) = InventoryRules.ApplyJewel(items, soul2.Id, armor.Id, new FixedRandom(0.49));
         Assert.Equal(JewelOutcome.Upgraded, outcome);
-        Assert.Equal(13, armor.UpgradeLevel);
+        Assert.Equal(8, armor.UpgradeLevel);
     }
 
     [Fact]
@@ -97,9 +96,12 @@ public class JewelTests
     [Fact]
     public void Drops_AreRare_AndJewelsStayOutOfTheNormalPool()
     {
-        Assert.Equal(JewelRules.Bless, JewelRules.RollDrop(new FixedRandom(0.004)));
-        Assert.Equal(JewelRules.Soul, JewelRules.RollDrop(new FixedRandom(0.006)));
-        Assert.Null(JewelRules.RollDrop(new FixedRandom(0.0075)));
+        Assert.Equal(JewelRules.Bless, ItemCatalog.RollSpecialDrop(new FixedRandom(0.004)));
+        Assert.Equal(JewelRules.Soul, ItemCatalog.RollSpecialDrop(new FixedRandom(0.006)));
+        Assert.Equal(ChaosMixRules.Chaos, ItemCatalog.RollSpecialDrop(new FixedRandom(0.0076)));
+        Assert.Equal(ChaosMixRules.DevilEye, ItemCatalog.RollSpecialDrop(new FixedRandom(0.014)));
+        Assert.Equal(ChaosMixRules.DevilKey, ItemCatalog.RollSpecialDrop(new FixedRandom(0.017)));
+        Assert.Null(ItemCatalog.RollSpecialDrop(new FixedRandom(0.02)));
 
         // Monstro derruba joia antes do sorteio normal…
         Assert.Equal((JewelRules.Bless, false), ItemCatalog.RollMonsterDrop(5, new FixedRandom(0.001)));
@@ -109,18 +111,18 @@ public class JewelTests
         {
             var drop = ItemCatalog.RollMonsterDrop(10, new SequenceRandom([0.9, 0.0], index));
             Assert.NotNull(drop);
-            Assert.False(JewelRules.IsJewel(drop!.Value.TemplateId));
+            Assert.False(ItemCatalog.IsSpecialOrCrafted(drop!.Value.TemplateId));
         }
     }
 
     [Fact]
     public void Jewels_AreSmallUnstackableAndSellable()
     {
-        foreach (var id in new[] { JewelRules.Bless, JewelRules.Soul })
+        foreach (var id in new[] { JewelRules.Bless, JewelRules.Soul, ChaosMixRules.Chaos, ChaosMixRules.DevilEye, ChaosMixRules.DevilKey })
         {
             Assert.Equal((1, 1), ItemCatalog.SizeOf(ItemCatalog.Templates[id]));
             Assert.False(ConsumableCatalog.IsStackable(id));
-            Assert.True(ShopCatalog.SellPriceOf(id, 0, false, 1) >= 10_000);
+            Assert.True(ShopCatalog.SellPriceOf(id, 0, false, 1) >= 2_000);
         }
     }
 

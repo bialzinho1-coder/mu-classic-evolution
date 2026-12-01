@@ -210,6 +210,71 @@ public static class InventoryRules
             : (true, $"{jewelName} falhou — {template.Name} voltou pra +0.", outcome, consumed);
     }
 
+    /// <summary>Resultado de uma combinação na máquina do Caos.</summary>
+    public readonly record struct ChaosMixResult(bool Success, string Message, bool? Succeeded, List<Item> Removed, List<Item> Created);
+
+    /// <summary>
+    /// Máquina do Caos (decisão #71): combina os itens da mochila pedidos. Confere a receita
+    /// (<see cref="ChaosMixRules.Evaluate"/>), o Zen e o espaço pro resultado; cobra o Zen e sorteia.
+    /// Deu certo: os ingredientes somem e o resultado entra na mochila (no upgrade, o próprio item
+    /// sobe 1). Deu errado: tudo o que foi colocado some — inclusive o item de +10 a +15.
+    /// </summary>
+    public static ChaosMixResult ChaosMix(Character character, List<Item> items, IReadOnlyList<Guid> itemIds, Random random)
+    {
+        var none = new List<Item>();
+        if (itemIds.Count == 0 || itemIds.Distinct().Count() != itemIds.Count) return new(false, "Coloque os itens na máquina.", null, none, none);
+        var inputs = new List<Item>();
+        foreach (var id in itemIds)
+        {
+            var item = items.Find(i => i.Id == id);
+            if (item is null) return new(false, "Item não encontrado na sua mochila.", null, none, none);
+            if (item.EquippedSlot is not null) return new(false, "Desequipe o item antes de colocar na máquina.", null, none, none);
+            inputs.Add(item);
+        }
+
+        var plan = ChaosMixRules.Evaluate(inputs.Select(i => new MixInput(i.TemplateId, i.UpgradeLevel, i.IsExcellent)).ToList());
+        if (!plan.Valid) return new(false, plan.Error ?? "Combinação inválida.", null, none, none);
+        if (character.Zen < plan.Zen) return new(false, $"Zen insuficiente: a combinação custa {plan.Zen:N0}.", null, none, none);
+
+        var upgraded = plan.Recipe == ChaosRecipe.ItemUpgrade ? inputs.Single(i => ItemCatalog.Templates[i.TemplateId].Slot != EquipmentSlot.Consumable) : null;
+        var bagWithoutInputs = BagItems(items.Where(i => !inputs.Contains(i) || i == upgraded)).ToList();
+        if (upgraded is null)
+        {
+            var (w, h) = ChaosMixRules.LargestResult(plan.Recipe);
+            if (InventoryGrid.FindFreeSpot(bagWithoutInputs, w, h) is null)
+                return new(false, "Sem espaço na mochila pro resultado da combinação.", null, none, none);
+        }
+
+        character.Zen -= plan.Zen;
+        var succeeded = ChaosMixRules.Roll(plan, random);
+        var removed = new List<Item>();
+        foreach (var input in inputs.Where(i => i != upgraded || !succeeded))
+        {
+            items.Remove(input);
+            removed.Add(input);
+        }
+
+        if (!succeeded)
+            return new(true, $"A combinação falhou ({plan.ChancePercent}%) — os itens colocados na máquina se perderam.", false, removed, none);
+
+        if (upgraded is not null)
+        {
+            upgraded.UpgradeLevel++;
+            return new(true, $"Sucesso! {NameOf(upgraded.TemplateId)} agora é +{upgraded.UpgradeLevel}.", true, removed, none);
+        }
+
+        var resultId = ChaosMixRules.ResultTemplate(plan.Recipe, random);
+        var (rw, rh) = ItemCatalog.SizeOf(ItemCatalog.Templates[resultId]);
+        var spot = InventoryGrid.FindFreeSpot(BagItems(items), rw, rh)!.Value;
+        var created = new Item
+        {
+            Id = Guid.NewGuid(), CharacterId = character.Id, TemplateId = resultId, GridX = spot.X, GridY = spot.Y,
+            Quantity = 1, CreatedAt = DateTimeOffset.UtcNow,
+        };
+        items.Add(created);
+        return new(true, $"Sucesso! A máquina do Caos criou: {NameOf(resultId)}.", true, removed, [created]);
+    }
+
     public static List<GridItem> BagItems(IEnumerable<Item> items) => items
         .Where(i => i.EquippedSlot is null && i.GridX is not null && i.GridY is not null)
         .Select(i =>

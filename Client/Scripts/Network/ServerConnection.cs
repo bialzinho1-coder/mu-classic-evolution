@@ -621,6 +621,17 @@ public sealed class ServerConnection : IDisposable
     public Task<(bool Success, string Message, InventoryData Inventory)> SendApplyJewelAsync(Guid jewelId, Guid targetId, CancellationToken cancellationToken = default) =>
         SendInventoryRequestAsync(1152, [.. jewelId.ToByteArray(), .. targetId.ToByteArray()], cancellationToken);
 
+    /// <summary>Decisão #71 — ChaosMixRequest (1154): NPC da máquina + itens da mochila colocados nela.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(itemIds.Count);
+        foreach (var id in itemIds) writer.Write(id.ToByteArray());
+        return SendInventoryRequestAsync(1154, stream.ToArray(), cancellationToken);
+    }
+
     /// <summary>Envia um EquipItemRequest (1060) ou UnequipItemRequest (1062) e lê a resposta correspondente.</summary>
     public async Task<(bool Success, string Message)> SendEquipItemAsync(Guid itemId, bool equip, CancellationToken cancellationToken = default)
     {

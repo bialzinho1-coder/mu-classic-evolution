@@ -266,6 +266,33 @@ public static class ApplyJewelRequestMessage
     }
 }
 
+/// <summary>Máquina do Caos (1154, decisão #71): o NPC e os itens da mochila colocados na máquina. Resposta = inventário.</summary>
+public static class ChaosMixRequestMessage
+{
+    public const int MaxItems = 32; // grade 8×4
+
+    public static byte[] Write(int npcId, IReadOnlyList<Guid> itemIds)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(itemIds.Count);
+        foreach (var id in itemIds) writer.Write(id.ToByteArray());
+        return stream.ToArray();
+    }
+
+    public static (int NpcId, List<Guid> ItemIds) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        var npcId = reader.ReadInt32();
+        var count = Math.Clamp(reader.ReadInt32(), 0, MaxItems);
+        var ids = new List<Guid>(count);
+        for (var i = 0; i < count; i++) ids.Add(new Guid(reader.ReadBytes(16)));
+        return (npcId, ids);
+    }
+}
+
 public static class ItemIdRequestMessage
 {
     public static byte[] Write(Guid itemId)

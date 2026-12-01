@@ -26,6 +26,8 @@ public partial class Game
     private ShopWindow _shopWindow = null!;
     private VaultWindow _vaultWindow = null!;
     private Npc? _vaultNpc;
+    private ChaosMachineWindow? _chaosWindow;
+    private Npc? _chaosNpc;
     private Npc? _npcTarget;
     private Npc? _shopNpc;
     private double _potionCooldown;
@@ -75,6 +77,36 @@ public partial class Game
         };
         _inventoryWindow.DepositRequested += id => _ = VaultActionAsync(VaultAction.Deposit, id);
 
+        // Máquina do Caos (decisão #71): mesma posição do baú, à esquerda da mochila.
+        var chaos = new ChaosMachineWindow(new Vector2(GetViewport().GetVisibleRect().Size.X - 300 - 8 - (ChaosMixRules.Columns * ChaosMachineWindow.Cell + 24) - 8, 40), _hud);
+        _chaosWindow = chaos;
+        chaos.BagHeld = () => _inventoryWindow.Held;
+        chaos.Tooltip = _inventoryWindow.TooltipLines;
+        chaos.CharacterZen = () => _inventoryWindow.Data.Zen;
+        chaos.AddRequested += (item, x, y) =>
+        {
+            if (item.IsEquipped) _hud.Log("Desequipe o item antes de colocar na máquina.", UiStyle.TextDim);
+            else if (!chaos.Add(item, x, y)) _hud.Log("Não cabe nesse lugar da máquina.", UiStyle.TextDim);
+            _inventoryWindow.CancelHold();
+        };
+        chaos.RemoveRequested += chaos.Remove;
+        chaos.Changed += () => _inventoryWindow.RefreshMachineMarks();
+        chaos.MixRequested += (npcId, ids) => _ = ChaosMixAsync(npcId, ids);
+        chaos.Closed += () =>
+        {
+            _chaosNpc = null;
+            _inventoryWindow.ChaosOpen = false;
+            _inventoryWindow.RefreshMachineMarks();
+        };
+        _hud.AddWindow(chaos);
+        _inventoryWindow.InMachine = chaos.Contains;
+        _inventoryWindow.MachineAddRequested += id =>
+        {
+            var item = _inventoryWindow.Data.Items.FirstOrDefault(i => i.ItemId == id);
+            if (item.ItemId != Guid.Empty && !chaos.Add(item)) _hud.Log("A máquina do Caos está cheia.", UiStyle.TextDim);
+        };
+        _inventoryWindow.MachineRemoveRequested += chaos.Remove;
+
         _inventoryWindow.UseRequested += id => _ = UseItemAsync(id);
         _inventoryWindow.JewelRequested += (jewel, target) => _ = ApplyJewelAsync(jewel, target);
         _hud.PotionPressed += UsePotion;
@@ -108,6 +140,7 @@ public partial class Game
         FaceTowards(npc.Position);
         npc.FaceTowards(_player.GlobalPosition);
         if (npc.Template.Kind == NpcKind.Vault) _ = OpenVaultAsync(npc);
+        else if (npc.Template.Kind == NpcKind.ChaosMachine) OpenChaosMachine(npc);
         else _ = OpenShopAsync(npc);
         return null;
     }
@@ -117,6 +150,9 @@ public partial class Game
         _potionCooldown -= delta;
         foreach (var npc in _npcs.Values) npc.Tick(delta);
         _vaultWindow.Tick();
+        _chaosWindow!.Tick();
+        if (_chaosNpc is { } chaosNpc && Flat(_player.GlobalPosition).DistanceTo(Flat(chaosNpc.Position)) > NpcLeaveDistance)
+            _chaosWindow.Close();
         if (_vaultNpc is { } vaultNpc && Flat(_player.GlobalPosition).DistanceTo(Flat(vaultNpc.Position)) > NpcLeaveDistance)
             _vaultWindow.Close();
         // Afastou da loja (andou, morreu, voltou pra cidade de pergaminho): fecha, como no MU.
@@ -138,6 +174,45 @@ public partial class Game
         _shopWindow.Open(npc.Template.NpcId, message, stock);
         if (!_inventoryWindow.Visible) _inventoryWindow.Toggle(); // a mochila abre junto, pra vender arrastando
         npc.Greet();
+    }
+
+    /// <summary>Chaos Goblin (decisão #71): abre a máquina e a mochila; nada vai pro servidor até "Combinar".</summary>
+    private void OpenChaosMachine(Npc npc)
+    {
+        _shopWindow.Close();
+        _vaultWindow.Close();
+        _inventoryWindow.CancelHold();
+        _chaosNpc = npc;
+        _inventoryWindow.ChaosOpen = true;
+        _chaosWindow!.Open(npc.Template.NpcId);
+        if (!_inventoryWindow.Visible) _inventoryWindow.Toggle();
+        npc.Greet();
+    }
+
+    /// <summary>
+    /// "Combinar": o servidor (ou a simulação offline) sorteia. Deu certo se apareceu item novo na
+    /// mochila ou se o item do upgrade subiu de nível; senão, falhou (os itens se perderam).
+    /// </summary>
+    private async System.Threading.Tasks.Task ChaosMixAsync(int npcId, List<Guid> itemIds)
+    {
+        if (_dead) return;
+        await SyncPositionAsync();
+        var before = _inventoryWindow.Data.Items.ToDictionary(i => i.ItemId, i => i.UpgradeLevel);
+        var message = "";
+        var ok = await RunInventoryActionAsync(async () =>
+        {
+            var result = await _inventory.ChaosMixAsync(npcId, itemIds);
+            message = result.Message;
+            return result;
+        }, logSuccess: false);
+        if (!ok) return;
+
+        var after = _inventoryWindow.Data.Items;
+        var succeeded = after.Any(i => !before.ContainsKey(i.ItemId) || (itemIds.Contains(i.ItemId) && i.UpgradeLevel > before[i.ItemId]));
+        _chaosWindow!.Clear();
+        _hud.HideTooltip(); // a dica do item que estava na máquina não fica presa
+        _hud.Log(message, succeeded ? UiStyle.Gold : JewelFailColor);
+        ShowHeal(succeeded ? "Sucesso!" : "Falhou", succeeded ? UiStyle.Gold : JewelFailColor);
     }
 
     private async System.Threading.Tasks.Task OpenVaultAsync(Npc npc)
@@ -369,6 +444,7 @@ public partial class Game
             [1] = ("hanzo", new Color(0.45f, 0.28f, 0.16f)),
             [2] = ("lumen", new Color(0.70f, 0.14f, 0.14f)),
             [3] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)),
+            [4] = ("chaos_goblin", new Color(0.30f, 0.55f, 0.25f)), // modelo chega com o cenário de Noria (Era 6)
         };
 
         private readonly StaticBody3D _root;

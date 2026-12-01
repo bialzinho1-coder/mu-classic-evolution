@@ -42,6 +42,17 @@ public static class ItemCatalog
         [40] = new ItemTemplate(40, "Joia da Bênção", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [41] = new ItemTemplate(41, "Joia da Alma", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
+        // Máquina do Caos (decisão #71) — ingredientes que caem dos monstros e o que só sai da máquina.
+        [42] = new ItemTemplate(42, "Joia do Caos", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [43] = new ItemTemplate(43, "Olho do Diabo", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [44] = new ItemTemplate(44, "Chave do Diabo", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [45] = new ItemTemplate(45, "Machado do Dragão do Caos", EquipmentSlot.WeaponRight, 30, 52, 0, 70, AttributeType.Strength, 110),
+        [46] = new ItemTemplate(46, "Arco da Natureza do Caos", EquipmentSlot.WeaponRight, 30, 52, 0, 70, AttributeType.Strength, 110),
+        [47] = new ItemTemplate(47, "Cajado do Relâmpago do Caos", EquipmentSlot.WeaponRight, 30, 52, 0, 70, AttributeType.Energy, 110),
+        [48] = new ItemTemplate(48, "Asas de Satã", EquipmentSlot.Wings, 0, 0, 16, 180, RequiredClass: CharacterClass.DarkKnight),
+        [49] = new ItemTemplate(49, "Asas do Céu", EquipmentSlot.Wings, 0, 0, 16, 180, RequiredClass: CharacterClass.DarkWizard),
+        [50] = new ItemTemplate(50, "Asas da Elfa", EquipmentSlot.Wings, 0, 0, 16, 100, RequiredClass: CharacterClass.FairyElf),
+
         /// <summary>Exemplo de Asas (decisão #34) — alimenta o Shield Defense junto com um escudo.</summary>
         [14] = new ItemTemplate(14, "Asas Iniciais", EquipmentSlot.Wings, MinDamage: 0, MaxDamage: 0, BaseDefense: 8, LevelRequirement: 10),
 
@@ -181,8 +192,8 @@ public static class ItemCatalog
     public static int EffectiveDefense(ItemTemplate template, int upgradeLevel) =>
         template.BaseDefense + upgradeLevel * DefenseBonusPerUpgrade;
 
-    // Arcos ocupam 2 colunas (como no MU clássico); as demais armas, 1×3.
-    private static readonly HashSet<int> TwoColumnWeapons = [1101, 1102, 1103, 1104];
+    // Arcos e o machado do Caos ocupam 2 colunas (como no MU clássico); as demais armas, 1×3.
+    private static readonly HashSet<int> TwoColumnWeapons = [1101, 1102, 1103, 1104, 45, 46];
 
     /// <summary>
     /// Tamanho do item na mochila 8×8 (decisão #63), no estilo do MU clássico: arma 1×3 (arco 2×3),
@@ -213,14 +224,44 @@ public static class ItemCatalog
     public const int DropLevelMargin = 15;
 
     /// <summary>
-    /// Sorteia o drop de um monstro abatido; nulo = não caiu nada. Primeiro a joia (decisão #70,
-    /// sorteio próprio e raro), senão o drop normal — que não inclui joias.
+    /// Drops especiais, cada um com chance própria por monstro abatido (decisões #70/#71): joias e os
+    /// ingredientes do Convite do Devil Square. Sorteados antes do drop normal, que não os inclui.
+    /// </summary>
+    public static readonly (int TemplateId, double Chance)[] SpecialDrops =
+    [
+        (JewelRules.Bless, 0.005),
+        (JewelRules.Soul, 0.0025),
+        (ChaosMixRules.Chaos, 0.006),
+        (ChaosMixRules.DevilEye, 0.003),
+        (ChaosMixRules.DevilKey, 0.003),
+    ];
+
+    /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>
+    public static bool IsSpecialOrCrafted(int templateId) =>
+        JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId);
+
+    /// <summary>Um sorteio só pros drops especiais (faixas acumuladas); nulo = nenhum.</summary>
+    public static int? RollSpecialDrop(Random random)
+    {
+        var roll = random.NextDouble();
+        var edge = 0.0;
+        foreach (var (templateId, chance) in SpecialDrops)
+        {
+            edge += chance;
+            if (roll < edge) return templateId;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Sorteia o drop de um monstro abatido; nulo = não caiu nada. Primeiro os drops especiais
+    /// (joias, Olho/Chave do Diabo), senão o drop normal — que não inclui esses nem os itens da máquina.
     /// </summary>
     public static (int TemplateId, bool IsExcellent)? RollMonsterDrop(int monsterLevel, Random random)
     {
-        if (JewelRules.RollDrop(random) is { } jewel) return (jewel, false);
+        if (RollSpecialDrop(random) is { } special) return (special, false);
         if (random.NextDouble() >= DropChance) return null;
-        var pool = Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + DropLevelMargin && !JewelRules.IsJewel(t.TemplateId))
+        var pool = Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + DropLevelMargin && !IsSpecialOrCrafted(t.TemplateId))
             .Select(t => t.TemplateId).ToArray();
         if (pool.Length == 0) return null;
         return (pool[random.Next(pool.Length)], random.NextDouble() < ExcellentChance);

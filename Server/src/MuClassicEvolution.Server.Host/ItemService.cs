@@ -142,6 +142,29 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         return (success, message, Snapshot(character, items));
     }
 
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> ChaosMixAsync(
+        Guid characterId, int npcId, IReadOnlyList<Guid> itemIds, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.ChaosMachine)
+            return (false, "Esse NPC não tem máquina do Caos.", Snapshot(character, items));
+        if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
+            return (false, $"Chegue mais perto do {npc.Name}.", Snapshot(character, items));
+
+        var result = InventoryRules.ChaosMix(character, items, itemIds, _random);
+        if (result.Success)
+        {
+            db.Items.RemoveRange(result.Removed);
+            db.Items.AddRange(result.Created);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        return (result.Success, result.Message, Snapshot(character, items));
+    }
+
     public async Task<(bool Success, string Message, IReadOnlyList<GroundItemInfo> Items)> GetGroundItemsAsync(
         Guid characterId, CancellationToken cancellationToken)
     {

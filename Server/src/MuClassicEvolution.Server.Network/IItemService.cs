@@ -19,5 +19,8 @@ public interface IItemService
     /// <summary>Decisão #70 — usa a joia (Bênção/Alma) no equipamento alvo; os dois na mochila.</summary>
     Task<(bool Success, string Message, InventorySnapshot Inventory)> ApplyJewelAsync(Guid characterId, Guid jewelId, Guid targetId, CancellationToken cancellationToken);
 
+    /// <summary>Decisão #71 — combina na máquina do Caos (perto do Chaos Goblin) os itens da mochila pedidos.</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory)> ChaosMixAsync(Guid characterId, int npcId, IReadOnlyList<Guid> itemIds, CancellationToken cancellationToken);
+
     Task<(bool Success, string Message, IReadOnlyList<GroundItemInfo> Items)> GetGroundItemsAsync(Guid characterId, CancellationToken cancellationToken);
 }

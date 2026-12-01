@@ -29,6 +29,9 @@ public interface IInventoryBackend
     // Decisão #70 — joia solta num equipamento da mochila.
     Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId);
 
+    // Decisão #71 — máquina do Caos.
+    Task<(bool Success, string Message, InventoryData Inventory)> ChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds);
+
     // Decisão #69 — baú da conta. x = -1: primeiro lugar livre.
     Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0);
 }
@@ -56,6 +59,7 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
     public Task<(bool Success, string Message, InventoryData Inventory)> SellAsync(int npcId, Guid itemId) => connection.SendSellAsync(npcId, itemId);
     public Task<(bool Success, string Message, InventoryData Inventory)> UseAsync(Guid itemId) => connection.SendUseItemAsync(itemId);
     public Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId) => connection.SendApplyJewelAsync(jewelId, targetId);
+    public Task<(bool Success, string Message, InventoryData Inventory)> ChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds) => connection.SendChaosMixAsync(npcId, itemIds);
     public Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0) =>
         connection.SendVaultAsync((ushort)action, npcId, itemId, x, y, zenAmount);
 }
@@ -88,7 +92,10 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         _items.Add(Make(33, 0, 5, 0, quantity: 3));
         _items.Add(Make(JewelRules.Bless, 0, 6, 0));
         _items.Add(Make(JewelRules.Soul, 0, 7, 0));
-        Zen = 2_000;
+        _items.Add(Make(ChaosMixRules.Chaos, 0, 3, 1));
+        _items.Add(Make(ChaosMixRules.DevilEye, 0, 4, 1));
+        _items.Add(Make(ChaosMixRules.DevilKey, 0, 5, 1));
+        Zen = 200_000; // dá pra testar a máquina do Caos offline (decisão #71)
     }
 
     /// <summary>Drop de monstro no modo offline (chance maior que a do servidor, só pra dar pra testar sem caçar muito).</summary>
@@ -96,8 +103,8 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     {
         var roll = _random.NextDouble();
         if (roll >= 0.35) return null;
-        var pool = ItemCatalog.Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + ItemCatalog.DropLevelMargin && !JewelRules.IsJewel(t.TemplateId)).ToArray();
-        var t = roll < 0.05 ? ItemCatalog.Templates[roll < 0.033 ? JewelRules.Bless : JewelRules.Soul] : pool[_random.Next(pool.Length)];
+        var pool = ItemCatalog.Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + ItemCatalog.DropLevelMargin && !ItemCatalog.IsSpecialOrCrafted(t.TemplateId)).ToArray();
+        var t = roll < 0.05 ? ItemCatalog.Templates[ItemCatalog.SpecialDrops[_random.Next(ItemCatalog.SpecialDrops.Length)].TemplateId] : pool[_random.Next(pool.Length)];
         var drop = new GroundItemData(Guid.NewGuid(), t.TemplateId, t.Name, 0, _random.NextDouble() < 0.1, x + _random.Next(-4, 5), y + _random.Next(-4, 5), (int)t.Slot);
         _ground.Add(drop);
         return drop;
@@ -192,7 +199,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     {
         if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop || !npc.Stock.Contains(templateId)) return Done(false, "Esse item não está à venda aqui.");
         var (px, py) = playerLogicalPosition();
-        if (!ShopCatalog.IsNear(npc, 1, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
+        if (!ShopCatalog.IsNear(npc, GameSession.MapId, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
         quantity = ConsumableCatalog.IsStackable(templateId) ? Math.Clamp(quantity, 1, ConsumableCatalog.MaxStack) : 1;
         var cost = ShopCatalog.PriceOf(templateId) * quantity;
         if (Zen < cost) return Done(false, $"Zen insuficiente: custa {cost:N0}.");
@@ -205,7 +212,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     {
         if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop) return Done(false, "Esse NPC não compra itens.");
         var (px, py) = playerLogicalPosition();
-        if (!ShopCatalog.IsNear(npc, 1, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
+        if (!ShopCatalog.IsNear(npc, GameSession.MapId, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
         var index = _items.FindIndex(i => i.ItemId == itemId);
         if (index < 0) return Done(false, "Item não encontrado.");
         var item = _items[index];
@@ -229,17 +236,72 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         if (JewelRules.Problem(jewel.TemplateId, template, target.UpgradeLevel) is { } problem) return Done(false, problem);
 
         var (outcome, level) = JewelRules.Roll(jewel.TemplateId, target.UpgradeLevel, _random);
-        _items[targetIndex] = target with
-        {
-            UpgradeLevel = level,
-            MinDamage = template.MaxDamage > 0 ? template.MinDamage + level * ItemCatalog.DamageBonusPerUpgrade : 0,
-            MaxDamage = template.MaxDamage > 0 ? template.MaxDamage + level * ItemCatalog.DamageBonusPerUpgrade : 0,
-            Defense = template.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(template, level) : 0,
-        };
+        _items[targetIndex] = WithLevel(target, level);
         _items.RemoveAt(jewelIndex);
         return Done(true, outcome == JewelOutcome.Upgraded
             ? $"{jewel.Name}: sucesso! {template.Name} agora é +{level}."
             : $"{jewel.Name} falhou — {template.Name} voltou pra +0.");
+    }
+
+    /// <summary>Máquina do Caos (mesmas regras de InventoryRules.ChaosMix do servidor).</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> ChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds)
+    {
+        if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.ChaosMachine) return Done(false, "Esse NPC não tem máquina do Caos.");
+        var (px, py) = playerLogicalPosition();
+        if (!ShopCatalog.IsNear(npc, GameSession.MapId, px, py)) return Done(false, $"Chegue mais perto do {npc.Name}.");
+        if (itemIds.Count == 0 || itemIds.Distinct().Count() != itemIds.Count) return Done(false, "Coloque os itens na máquina.");
+        var inputs = new List<InventoryItemData>();
+        foreach (var id in itemIds)
+        {
+            var index = _items.FindIndex(i => i.ItemId == id);
+            if (index < 0) return Done(false, "Item não encontrado na sua mochila.");
+            if (_items[index].IsEquipped) return Done(false, "Desequipe o item antes de colocar na máquina.");
+            inputs.Add(_items[index]);
+        }
+
+        var plan = ChaosMixRules.Evaluate(inputs.Select(i => new MixInput(i.TemplateId, i.UpgradeLevel, i.IsExcellent)).ToList());
+        if (!plan.Valid) return Done(false, plan.Error ?? "Combinação inválida.");
+        if (Zen < plan.Zen) return Done(false, $"Zen insuficiente: a combinação custa {plan.Zen:N0}.");
+
+        var upgraded = plan.Recipe == ChaosRecipe.ItemUpgrade ? inputs.Single(i => i.ItemSlot != Slots.Consumable) : (InventoryItemData?)null;
+        if (upgraded is null)
+        {
+            var (w, h) = ChaosMixRules.LargestResult(plan.Recipe);
+            var bag = Bag().Where(g => !itemIds.Contains(g.Id)).ToList();
+            if (InventoryGrid.FindFreeSpot(bag, w, h) is null) return Done(false, "Sem espaço na mochila pro resultado da combinação.");
+        }
+
+        Zen -= plan.Zen;
+        var succeeded = ChaosMixRules.Roll(plan, _random);
+        _items.RemoveAll(i => itemIds.Contains(i.ItemId) && (!succeeded || upgraded is null || i.ItemId != upgraded.Value.ItemId));
+        if (!succeeded) return Done(true, $"A combinação falhou ({plan.ChancePercent}%) — os itens colocados na máquina se perderam.");
+
+        if (upgraded is { } up)
+        {
+            var index = _items.FindIndex(i => i.ItemId == up.ItemId);
+            _items[index] = WithLevel(up, up.UpgradeLevel + 1);
+            return Done(true, $"Sucesso! {up.Name} agora é +{up.UpgradeLevel + 1}.");
+        }
+
+        var resultId = ChaosMixRules.ResultTemplate(plan.Recipe, _random);
+        var template = ItemCatalog.Templates[resultId];
+        var (rw, rh) = ItemCatalog.SizeOf(template);
+        var spot = InventoryGrid.FindFreeSpot(Bag(), rw, rh)!.Value;
+        _items.Add(Make(resultId, 0, spot.X, spot.Y));
+        return Done(true, $"Sucesso! A máquina do Caos criou: {template.Name}.");
+    }
+
+    /// <summary>Mesmo item com outro nível de upgrade (dano/defesa recalculados como no ItemService.ToInfo).</summary>
+    private static InventoryItemData WithLevel(InventoryItemData item, int level)
+    {
+        var t = ItemCatalog.Templates[item.TemplateId];
+        return item with
+        {
+            UpgradeLevel = level,
+            MinDamage = t.MaxDamage > 0 ? t.MinDamage + level * ItemCatalog.DamageBonusPerUpgrade : 0,
+            MaxDamage = t.MaxDamage > 0 ? t.MaxDamage + level * ItemCatalog.DamageBonusPerUpgrade : 0,
+            Defense = t.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(t, level) : 0,
+        };
     }
 
     /// <summary>Offline: gasta uma unidade (o efeito é aplicado pelo Game).</summary>
@@ -262,7 +324,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
 
         if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Vault) return Task.FromResult(Result(false, "Esse NPC não guarda itens."));
         var (px, py) = playerLogicalPosition();
-        if (!ShopCatalog.IsNear(npc, 1, px, py)) return Task.FromResult(Result(false, $"Chegue mais perto do {npc.Name}."));
+        if (!ShopCatalog.IsNear(npc, GameSession.MapId, px, py)) return Task.FromResult(Result(false, $"Chegue mais perto do {npc.Name}."));
 
         switch (action)
         {

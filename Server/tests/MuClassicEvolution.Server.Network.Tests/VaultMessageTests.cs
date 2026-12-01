@@ -21,6 +21,19 @@ public class VaultMessageTests
     }
 
     [Fact]
+    public void ChaosMixRequest_RoundTrip_AndCapsTheItemCount()
+    {
+        var ids = new List<Guid> { Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid() };
+        var (npc, read) = ChaosMixRequestMessage.Read(ChaosMixRequestMessage.Write(4, ids));
+        Assert.Equal(4, npc);
+        Assert.Equal(ids, read);
+        Assert.Equal(1154, (int)GameOpcode.ChaosMixRequest);
+
+        var many = Enumerable.Range(0, 40).Select(_ => Guid.NewGuid()).ToList();
+        Assert.Equal(ChaosMixRequestMessage.MaxItems, ChaosMixRequestMessage.Read(ChaosMixRequestMessage.Write(4, many)).ItemIds.Count);
+    }
+
+    [Fact]
     public void Response_CarriesInventoryAndVault()
     {
         var inventory = new InventorySnapshot(1_234, [new InventoryItemInfo(Guid.NewGuid(), 31, "Poção de Vida Pequena", 0, false, 0, 4, 0, 1, 1, 13, Quantity: 7)]);

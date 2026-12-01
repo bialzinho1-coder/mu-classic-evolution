@@ -131,7 +131,8 @@ public partial class Game : Node3D
             _offlineInventory.GiveStarterKit();
             _inventory = _offlineInventory;
         }
-        var mapId = Online ? GameSession.MapId : 1;
+        if (!Online && GameSession.MapId == 0) GameSession.MapId = 1; // offline começa em Lorencia
+        var mapId = GameSession.MapId;
         if (MonsterCatalog.SpawnsByMap.TryGetValue(mapId, out var spawns))
             foreach (var template in spawns.Where(s => s.HasHome))
                 _monsters[template.SpawnId] = new Monster(this, template);
@@ -333,6 +334,7 @@ public partial class Game : Node3D
         _npcTarget = null;
         _shopWindow.Close();
         _vaultWindow.Close();
+        _chaosWindow.Close();
         _inventoryWindow.CancelHold();
         Play("Death", restart: true);
         _hud.ShowBanner("Você morreu");
@@ -383,6 +385,7 @@ public partial class Game : Node3D
                     }
                     _shopWindow.Close();
                     _vaultWindow.Close();
+                    _chaosWindow.Close();
                     if (_characterWindow.Visible) _characterWindow.Toggle();
                     if (_inventoryWindow.Visible) _inventoryWindow.Toggle();
                     return;
@@ -729,6 +732,7 @@ public partial class Game : Node3D
 
     private void ApplyInventory(InventoryData inventory)
     {
+        _chaosWindow?.Sync(inventory); // antes da mochila: ela apaga o que ainda está na máquina
         _inventoryWindow.SetInventory(inventory);
 
         var weapon = _inventoryWindow.EquippedIn(Items.Slots.Weapon);

@@ -36,6 +36,7 @@ public enum NpcKind
 {
     Shop = 1,
     Vault = 2,
+    ChaosMachine = 3,
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -60,6 +61,9 @@ public static class ShopCatalog
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 2, 3, 4, 5, 15, 901, 902]),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
+        // Decisão #71: o Chaos Goblin fica em Noria, como no original — aparece quando o mapa de
+        // Noria chegar (Era 6). Posição provisória; o modelo 3D vem junto com o cenário.
+        new(4, "Chaos Goblin", "Máquina do Caos", 2, 500, 540, NpcKind.ChaosMachine, []),
     }.ToDictionary(n => n.NpcId);
 
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>
@@ -68,6 +72,9 @@ public static class ShopCatalog
         [1] = 800, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
         [30] = 10, [31] = 40, [32] = 150, [33] = 40, [34] = 150, [35] = 750, [6] = 20_000,
         [40] = 30_000, [41] = 45_000, // joias (decisão #70): ninguém vende, mas o NPC compra por 1/3
+        // Máquina do Caos (decisão #71): o preço também é o "valor" que pesa na chance das combinações.
+        [42] = 24_000, [43] = 6_000, [44] = 6_000,
+        [45] = 150_000, [46] = 150_000, [47] = 150_000, [48] = 450_000, [49] = 450_000, [50] = 450_000,
     };
 
     /// <summary>Preço de compra de um item (por unidade). Sem preço fixo: cresce com o nível exigido.</summary>
