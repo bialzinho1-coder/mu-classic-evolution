@@ -15,7 +15,7 @@ public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
-    GroundItemRegistry groundItems, MonsterWorld monsterWorld) : ISkillService
+    GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience) : ISkillService
 {
     private static bool InReach(Character character, MonsterView monster, float reach) =>
         MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
@@ -218,7 +218,7 @@ public sealed class SkillService(
             zenGained = CombatFormulas.ZenDrop(monster.Level, _random);
 
             character.Zen += zenGained;
-            leveledUp = LevelProgression.ApplyExperience(character, xpGained) > 0;
+            (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken); // decisão #74
 
             if (DropOnGround(character, monster.Level) is { } drop)
             {
@@ -328,13 +328,12 @@ public sealed class SkillService(
             if (killed)
             {
                 anyKilled = true;
-                var xp = CombatFormulas.MonsterXpReward(monster.Level);
                 var zen = CombatFormulas.ZenDrop(monster.Level, _random);
+                var (xp, up) = await partyExperience.AwardAsync(db, character, CombatFormulas.MonsterXpReward(monster.Level), cancellationToken); // decisão #74
                 totalXp += xp;
                 totalZen += zen;
                 character.Zen += zen;
-                if (LevelProgression.ApplyExperience(character, xp) > 0)
-                    leveledUp = true;
+                if (up) leveledUp = true;
 
                 if (DropOnGround(character, monster.Level) is { } drop)
                 {

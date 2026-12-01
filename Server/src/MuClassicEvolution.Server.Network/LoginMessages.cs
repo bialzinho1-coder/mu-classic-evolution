@@ -132,6 +132,10 @@ public enum GameOpcode : ushort
     // Decisão #73 (Era 6b) — chat.
     ChatRequest = 1156,
     ChatResponse = 1157,
+
+    // Decisão #74 (Era 6c) — party.
+    PartyRequest = 1158,
+    PartyResponse = 1159,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

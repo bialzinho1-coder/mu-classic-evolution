@@ -30,7 +30,8 @@ public sealed class GameTcpListener(
     IMonsterService monsterService,
     IShopService shopService,
     IVaultService vaultService,
-    IChatService chatService) : BackgroundService
+    IChatService chatService,
+    IPartyService partyService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -254,6 +255,15 @@ public sealed class GameTcpListener(
                 var (jewelId, targetId) = ApplyJewelRequestMessage.Read(plaintext);
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.ApplyJewelResponse,
                     id => itemService.ApplyJewelAsync(id, jewelId, targetId, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.PartyRequest)
+            {
+                var (action, name, otherId) = PartyRequestMessage.Read(plaintext);
+                var (success, message) = session.ActiveCharacterId is { } characterId
+                    ? await partyService.ActAsync(characterId, action, name, otherId, cancellationToken)
+                    : (false, "Nenhum personagem ativo.");
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.PartyResponse, session.SendSequence++,
+                    ItemActionResponseMessage.Write(success, message), cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.ChatRequest)
             {

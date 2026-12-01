@@ -128,7 +128,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Pendências da Era 6a: modelo por classe (Era 7); equipamento/elmo dos outros; clicar no outro jogador; animar ataque dos outros; sumir na hora ao desconectar.
 - [x] **Era 6b — Chat** (decisão #73): Enter abre/manda; fala normal pra quem está perto com balão em cima da cabeça; /w Nome texto (sussurro em qualquer mapa); @texto (guilda); 60 letras e anti-spam. Testado com dois jogos abertos.
 - [ ] Pendências da Era 6b: chat de party (6c); histórico e abas; bloqueados; filtro de palavrões; anúncios do sistema.
-- [ ] Era 6c party · 6d minimapa · 6e Noria · 6f Devias e teleporte.
+- [x] **Era 6c — Party** (decisão #74): até 5, convite pelo clique no jogador ou /party Nome (Aceitar/Recusar, 15 s), líder, sair/expulsar, lista com HP no canto, XP dividida pelo nível com +5% por membro (vivos, mesmo mapa, até 36 m), chat ~. Testado com dois jogos abertos.
+- [ ] Pendências da Era 6c: bônus de party do original (classes diferentes); party em eventos; membros no minimapa; convite exigir estar perto.
+- [ ] Era 6d minimapa · 6e Noria · 6f Devias e teleporte.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

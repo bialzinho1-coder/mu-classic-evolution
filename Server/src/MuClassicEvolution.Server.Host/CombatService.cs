@@ -12,7 +12,7 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
-    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld) : ICombatService
+    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -127,7 +127,8 @@ public sealed class CombatService(
             zenGained = CombatFormulas.ZenDrop(template.Level, _random);
 
             character.Zen += zenGained;
-            leveledUp = LevelProgression.ApplyExperience(character, xpGained) > 0;
+            // Decisão #74: com party, a XP é dividida com os membros perto (quem matou fica com a parte dele).
+            (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken);
 
             // Taxa de drop de item "normal" (3%) e, dentro dela, chance de nascer Excelente (~1%) — decisão #25.
             // Desde a decisão #63 o item cai no chão (reservado por 15 s pra quem matou), não direto na mochila.

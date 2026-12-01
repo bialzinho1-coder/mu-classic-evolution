@@ -35,6 +35,21 @@ public class MonsterMessageTests
     }
 
     [Fact]
+    public void Snapshot_CarriesPartyAndInvite_AndPartyRequestRoundTrips()
+    {
+        var party = new List<PartyMemberView> { new(Guid.NewGuid(), "Ana", 10, 80, 120, true, true), new(Guid.NewGuid(), "Bia", 12, 0, 150, false, false) };
+        var invite = new PartyInviteView(Guid.NewGuid(), "Cris");
+        var (_, _, read, _, _) = MonstersResponseMessage.Read(MonstersResponseMessage.Write(true, "OK", new MonstersSnapshot([], [], null, [], [], party, invite), 1, 1));
+        Assert.Equal(party, read.Party);
+        Assert.Equal(invite, read.Invite);
+
+        var id = Guid.NewGuid();
+        Assert.Equal((PartyAction.Accept, "", id), PartyRequestMessage.Read(PartyRequestMessage.Write(PartyAction.Accept, "", id)));
+        Assert.Equal((PartyAction.Invite, "TesteNovato", Guid.Empty), PartyRequestMessage.Read(PartyRequestMessage.Write(PartyAction.Invite, "TesteNovato")));
+        Assert.Equal(1158, (int)GameOpcode.PartyRequest);
+    }
+
+    [Fact]
     public void Snapshot_CarriesOtherPlayers()
     {
         var players = new List<PlayerView> { new(Guid.NewGuid(), "TesteVeterano", 1, 380, 520.5f, 560f, false), new(Guid.NewGuid(), "Caído", 3, 12, 510f, 580f, true) };

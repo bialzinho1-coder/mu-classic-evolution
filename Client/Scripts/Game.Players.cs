@@ -81,6 +81,12 @@ public partial class Game
                 if (_anim.HasAnimation("Death")) _anim.GetAnimation("Death").LoopMode = Animation.LoopModeEnum.None;
             }
 
+            // Corpo só pra ser clicado (camada 2): o herói não esbarra nele, o clique acha (decisão #74).
+            var body = new StaticBody3D { Name = "ClickBody", CollisionLayer = 2, CollisionMask = 0 };
+            body.SetMeta("player", view.Name);
+            body.AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.45f, Height = 1.9f }, Position = new Vector3(0, 0.95f, 0) });
+            _root.AddChild(body);
+
             _label = new Label3D
             {
                 Position = new Vector3(0, 2.35f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,

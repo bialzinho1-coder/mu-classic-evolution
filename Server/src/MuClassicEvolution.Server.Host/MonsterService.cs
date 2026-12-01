@@ -9,7 +9,7 @@ namespace MuClassicEvolution.Server.Host;
 /// com a ficha de combate em dia (relida do banco a cada 2 s, ou quando ele reaparece) e devolve
 /// o que o cliente precisa pra desenhar o mapa e o próprio HP.
 /// </summary>
-public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health) : IMonsterService
+public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health, PartyRegistry parties) : IMonsterService
 {
     private static readonly TimeSpan StatsMaxAge = TimeSpan.FromSeconds(2);
 
@@ -27,10 +27,32 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped)));
         }
 
-        var snapshot = world.Poll(characterId);
+        PartyService.DropOffline(parties, world, characterId);
+        var snapshot = world.Poll(characterId) with { Party = PartyView(characterId), Invite = InviteView(characterId) };
         var maxHp = world.MaxHpOf(characterId);
         return (snapshot, maxHp > 0 ? health.GetCurrentHp(characterId, maxHp) : 0, maxHp);
     }
+
+    /// <summary>A party de quem consulta (decisão #74): nome, nível, HP e se está perto (divide a XP).</summary>
+    private List<PartyMemberView> PartyView(Guid viewerId)
+    {
+        var members = parties.MembersOf(viewerId);
+        if (members.Count == 0) return [];
+        var me = world.Info(viewerId);
+        var list = new List<PartyMemberView>();
+        for (var i = 0; i < members.Count; i++)
+        {
+            if (world.Info(members[i]) is not { } info) continue;
+            var maxHp = world.MaxHpOf(members[i]);
+            var near = me is { } m && info.MapId == m.MapId
+                       && (info.X - m.X) * (info.X - m.X) + (info.Y - m.Y) * (info.Y - m.Y) <= MonsterWorld.PlayerViewRange * MonsterWorld.PlayerViewRange;
+            list.Add(new PartyMemberView(members[i], info.Name, info.Level, maxHp > 0 ? health.GetCurrentHp(members[i], maxHp) : 0, maxHp, near, i == 0));
+        }
+        return list;
+    }
+
+    private PartyInviteView? InviteView(Guid viewerId) =>
+        parties.PendingInvite(viewerId) is { } inviter && world.Info(inviter) is { } info ? new PartyInviteView(inviter, info.Name) : null;
 }
 
 /// <summary>Relógio do mundo dos monstros: 10 passos por segundo; grava no banco a ida pra cidade de quem morreu.</summary>

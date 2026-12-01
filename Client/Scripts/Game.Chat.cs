@@ -22,6 +22,15 @@ public partial class Game
 
     private void OnChatSubmitted(string text)
     {
+        // "/party Nome" convida pra party (decisão #74) — não é mensagem de chat.
+        var trimmed = text.Trim();
+        if (trimmed.StartsWith("/party", StringComparison.OrdinalIgnoreCase))
+        {
+            var name = trimmed.Length > 6 ? trimmed[6..].Trim() : "";
+            if (name.Length == 0) _hud.Log("Party: /party Nome", UiStyle.TextDim);
+            else InviteToParty(name);
+            return;
+        }
         var (command, error) = ChatRules.Parse(text);
         if (command is not { } cmd)
         {
@@ -67,6 +76,9 @@ public partial class Game
                 break;
             case ChatKind.Party:
                 _hud.Log($"[Party] {line.From}: {line.Text}", PartyColor);
+                break;
+            case ChatKind.System:
+                _hud.Log(line.Text, PartyColor);
                 break;
             default:
                 _hud.Log($"{line.From}: {line.Text}", UiStyle.Text);

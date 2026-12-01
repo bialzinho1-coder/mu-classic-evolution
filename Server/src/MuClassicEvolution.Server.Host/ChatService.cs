@@ -10,7 +10,7 @@ namespace MuClassicEvolution.Server.Host;
 /// pelo nome, em qualquer mapa, e uma cópia pro autor; guilda = os membros conectados. As linhas
 /// ficam no <see cref="MonsterWorld"/> e chegam na próxima consulta do mundo de cada um (~5×/s).
 /// </summary>
-public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, Func<DateTimeOffset>? clock = null) : IChatService
+public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PartyRegistry parties, Func<DateTimeOffset>? clock = null) : IChatService
 {
     private readonly Dictionary<Guid, Queue<DateTimeOffset>> _recent = new();
     private readonly Lock _lock = new();
@@ -30,7 +30,7 @@ public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory,
         if (cmd.Kind == ChatKind.Guild && sender.GuildId is { } guildId)
             guildMembers = await db.Characters.Where(c => c.GuildId == guildId).Select(c => c.Id).ToListAsync(cancellationToken);
 
-        var (recipients, line, routeError) = Route(world, characterId, sender.Name, sender.GuildId, cmd, guildMembers);
+        var (recipients, line, routeError) = Route(world, characterId, sender.Name, sender.GuildId, cmd, guildMembers, parties.MembersOf(characterId));
         if (routeError is not null) return (false, routeError);
         world.EnqueueChat(recipients, line);
         return (true, "OK");
@@ -38,7 +38,8 @@ public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory,
 
     /// <summary>Quem recebe e a linha que vai (sem banco — testável). Erro = nada é enviado.</summary>
     public static (List<Guid> Recipients, ChatLine Line, string? Error) Route(
-        MonsterWorld world, Guid senderId, string senderName, Guid? senderGuild, ChatCommand command, IReadOnlyCollection<Guid> guildMembers)
+        MonsterWorld world, Guid senderId, string senderName, Guid? senderGuild, ChatCommand command, IReadOnlyCollection<Guid> guildMembers,
+        IReadOnlyCollection<Guid>? partyMembers = null)
     {
         var line = new ChatLine((byte)command.Kind, senderId, senderName, "", command.Text);
         switch (command.Kind)
@@ -56,8 +57,12 @@ public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory,
                 var online = world.OnlineIds();
                 return ([senderId, .. guildMembers.Where(online.Contains)], line, null);
 
+            case ChatKind.Party:
+                if (partyMembers is null || partyMembers.Count == 0) return ([], line, "Você não está numa party.");
+                return ([senderId, .. partyMembers], line, null);
+
             default:
-                return ([], line, "Você não está numa party (a party chega na Era 6c).");
+                return ([], line, "Tipo de mensagem inválido.");
         }
     }
 

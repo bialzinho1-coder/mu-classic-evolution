@@ -10,6 +10,8 @@ public enum ChatKind : byte
     Whisper = 2,
     Guild = 3,
     Party = 4,
+    /// <summary>Aviso do jogo (party: entrou, saiu, recusou...) — sem autor (decisão #74).</summary>
+    System = 5,
 }
 
 /// <summary>O que o jogador digitou, já entendido: tipo, destinatário (sussurro) e o texto limpo.</summary>
@@ -18,7 +20,7 @@ public readonly record struct ChatCommand(ChatKind Kind, string Target, string T
 /// <summary>
 /// Chat (decisão #73, Era 6b), no estilo do MU: texto normal fala com quem está perto (balão em cima
 /// da cabeça); "/w Nome texto" sussurra pra uma pessoa em qualquer lugar; "@texto" vai pra guilda;
-/// "~texto" pra party (chega na Era 6c). Arquivo puro, compartilhado com o cliente.
+/// "~texto" pra party (Era 6c, decisão #74). Arquivo puro, compartilhado com o cliente.
 /// </summary>
 public static class ChatRules
 {
@@ -45,7 +47,7 @@ public static class ChatRules
             if (body.Length == 0) return (null, "Sussurro: /w Nome mensagem");
             return Checked(new ChatCommand(ChatKind.Whisper, target, body));
         }
-        if (text.StartsWith('/')) return (null, "Comando desconhecido. Sussurro: /w Nome mensagem · guilda: @mensagem");
+        if (text.StartsWith('/')) return (null, "Comando desconhecido. Sussurro: /w Nome mensagem · party: /party Nome · guilda: @mensagem");
         if (text.StartsWith('@')) return Checked(new ChatCommand(ChatKind.Guild, "", text[1..].Trim()));
         if (text.StartsWith('~')) return Checked(new ChatCommand(ChatKind.Party, "", text[1..].Trim()));
         return Checked(new ChatCommand(ChatKind.Normal, "", text));

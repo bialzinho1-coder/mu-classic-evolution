@@ -115,6 +115,39 @@ public sealed class MonsterWorld
                 : null;
     }
 
+    public bool IsOnline(Guid characterId)
+    {
+        lock (_lock) return _players.TryGetValue(characterId, out var p) && p.Name != "";
+    }
+
+    /// <summary>Nome, nível e onde está um personagem conectado (party, decisão #74), ou nulo.</summary>
+    public (string Name, int Level, int MapId, float X, float Y, bool Dead)? Info(Guid characterId)
+    {
+        lock (_lock)
+            return _players.TryGetValue(characterId, out var p) && p.Name != ""
+                ? (p.Name, p.Stats.Level, p.MapId, p.X, p.Y, _clock() - p.DiedAt < DeathGrace)
+                : null;
+    }
+
+    /// <summary>Membros que dividem a XP de uma morte (decisão #74): conectados, vivos, no mapa de quem matou e a até <see cref="PlayerViewRange"/>.</summary>
+    public List<(Guid Id, int Level)> PartyEligible(Guid killerId, IEnumerable<Guid> members)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(killerId, out var killer)) return [(killerId, 1)];
+            var now = _clock();
+            var list = new List<(Guid, int)>();
+            foreach (var id in members.Distinct())
+            {
+                if (!_players.TryGetValue(id, out var p) || p.MapId != killer.MapId || now - p.DiedAt < DeathGrace) continue;
+                if (id != killerId && (p.X - killer.X) * (p.X - killer.X) + (p.Y - killer.Y) * (p.Y - killer.Y) > PlayerViewRange * PlayerViewRange) continue;
+                list.Add((id, Math.Max(1, p.Stats.Level)));
+            }
+            if (!list.Exists(e => e.Item1 == killerId)) list.Add((killerId, Math.Max(1, killer.Stats.Level)));
+            return list;
+        }
+    }
+
     /// <summary>Quem está conectado agora (pro chat de guilda).</summary>
     public HashSet<Guid> OnlineIds()
     {

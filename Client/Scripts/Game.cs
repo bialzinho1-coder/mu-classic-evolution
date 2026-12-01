@@ -151,7 +151,7 @@ public partial class Game : Node3D
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
         _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
         _hud.Log("Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.", UiStyle.TextDim);
-        _hud.Log("Enter: chat  ·  /w Nome texto = sussurro  ·  @texto = guilda", UiStyle.TextDim);
+        _hud.Log("Enter: chat  ·  /w Nome texto = sussurro  ·  @texto = guilda  ·  ~texto = party  ·  /party Nome = convidar", UiStyle.TextDim);
         SetupSkillBar();
         _ = RefreshStatsAsync();
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
@@ -168,6 +168,7 @@ public partial class Game : Node3D
 
         foreach (var view in _groundViews.Values) view.Tick(delta);
         TickOtherPlayers(delta);
+        _partyInvite.Tick(delta);
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
             _groundPollTimer = GroundPollInterval;
@@ -258,12 +259,13 @@ public partial class Game : Node3D
         _monsterPollInFlight = true;
         try
         {
-            var (success, monsters, hits, died, hp, maxHp, players, chat) = await GameSession.Connection!.SendGetMonstersAsync();
+            var (success, monsters, hits, died, hp, maxHp, players, chat, party, invite) = await GameSession.Connection!.SendGetMonstersAsync();
             if (!success) return;
             foreach (var view in monsters)
                 if (_monsters.TryGetValue(view.SpawnId, out var monster)) monster.ApplyServer(view);
             ApplyOtherPlayers(players);
             foreach (var line in chat) ShowChatLine(line);
+            ApplyParty(party, invite);
             if (_dead) return;
 
             foreach (var hit in hits)
@@ -433,6 +435,11 @@ public partial class Game : Node3D
         var collider = hit["collider"].As<Node>();
         if (TryClickNpc(collider)) return;
         _npcTarget = null;
+        if (collider is not null && collider.HasMeta("player"))
+        {
+            ShowPlayerMenu(collider.GetMeta("player").AsString(), screenPosition); // decisão #74
+            return;
+        }
         if (collider is not null && collider.HasMeta("monster"))
         {
             if (!_monsters.TryGetValue(collider.GetMeta("monster").AsInt32(), out var clicked)) return;
@@ -904,6 +911,7 @@ public partial class Game : Node3D
     {
         _hud = new Hud(this);
         _hud.ChatSubmitted += OnChatSubmitted;
+        BuildParty();
         _hud.CharacterPressed += () => _characterWindow.Toggle();
         _hud.InventoryPressed += () => _inventoryWindow.Toggle();
         _hud.HelmetPressed += ToggleHelmet;

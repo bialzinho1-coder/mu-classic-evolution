@@ -330,7 +330,8 @@ public sealed class ServerConnection : IDisposable
     }
 
     /// <summary>Decisão #65 — GetMonstersRequest (1132): monstros do mapa, golpes levados desde a última consulta, morte e HP atual.</summary>
-    public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp, List<PlayerViewData> Players, List<ChatLineData> Chat)> SendGetMonstersAsync(
+    public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp, List<PlayerViewData> Players, List<ChatLineData> Chat,
+        List<PartyMemberData> Party, (Guid InviterId, string InviterName)? Invite)> SendGetMonstersAsync(
         CancellationToken cancellationToken = default)
     {
         var (_, plaintext) = await SendRequestAsync(1132, Array.Empty<byte>(), cancellationToken);
@@ -361,7 +362,33 @@ public sealed class ServerConnection : IDisposable
         if (responseStream.Position < responseStream.Length)
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 chat.Add(new ChatLineData(reader.ReadByte(), new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadString()));
-        return (success, monsters, hits, died, hp, maxHp, players, chat);
+        // Decisão #74: a party e o convite em aberto.
+        var party = new List<PartyMemberData>();
+        (Guid, string)? invite = null;
+        if (responseStream.Position < responseStream.Length)
+        {
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+                party.Add(new PartyMemberData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
+                    reader.ReadBoolean(), reader.ReadBoolean()));
+            if (reader.ReadBoolean()) invite = (new Guid(reader.ReadBytes(16)), reader.ReadString());
+        }
+        return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite);
+    }
+
+    /// <summary>Decisão #74 — PartyRequest (1158): 1 convidar (nome), 2 aceitar / 3 recusar (id de quem convidou), 4 sair, 5 expulsar (nome).</summary>
+    public async Task<(bool Success, string Message)> SendPartyAsync(byte action, string name = "", Guid otherId = default, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(action);
+            writer.Write(name);
+            writer.Write(otherId.ToByteArray());
+        }
+        var (_, plaintext) = await SendRequestAsync(1158, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
     }
 
     /// <summary>Decisão #73 — ChatRequest (1156): o texto como foi digitado; o servidor entende e entrega.</summary>
@@ -858,6 +885,9 @@ public readonly record struct InventoryData(long Zen, List<InventoryItemData> It
 
 /// <summary>Baú da conta (decisão #69): Zen guardado + itens (GridX/GridY na grade 8×15 do baú).</summary>
 public readonly record struct VaultData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha PartyMemberView do servidor (decisão #74). Near = perto e no mesmo mapa (divide a XP).</summary>
+public readonly record struct PartyMemberData(Guid CharacterId, string Name, int Level, int Hp, int MaxHp, bool Near, bool Leader);
 
 /// <summary>Espelha ChatLine do servidor (decisão #73). Kind = ChatKind (1 normal, 2 sussurro, 3 guilda, 4 party).</summary>
 public readonly record struct ChatLineData(byte Kind, Guid FromId, string From, string To, string Text);

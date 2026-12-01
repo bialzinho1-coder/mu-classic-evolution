@@ -22,9 +22,56 @@ public readonly record struct PlayerView(Guid CharacterId, string Name, byte Cla
 /// </summary>
 public readonly record struct ChatLine(byte Kind, Guid FromId, string From, string To, string Text);
 
-/// <summary>Consulta do mundo: monstros, golpes levados, morte, (decisão #72) os outros jogadores por perto e (#73) o chat.</summary>
+/// <summary>Membro da party como o cliente vê (decisão #74). <see cref="Near"/> = no mesmo mapa e perto (divide a XP).</summary>
+public readonly record struct PartyMemberView(Guid CharacterId, string Name, int Level, int Hp, int MaxHp, bool Near, bool Leader);
+
+/// <summary>Convite de party esperando resposta (decisão #74).</summary>
+public readonly record struct PartyInviteView(Guid InviterId, string InviterName);
+
+/// <summary>
+/// Consulta do mundo: monstros, golpes levados, morte, (decisão #72) os outros jogadores por perto,
+/// (#73) o chat e (#74) a party e o convite em aberto.
+/// </summary>
 public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monsters, IReadOnlyList<MonsterHitInfo> Hits, RespawnInfo? Died,
-    IReadOnlyList<PlayerView>? Players = null, IReadOnlyList<ChatLine>? Chat = null);
+    IReadOnlyList<PlayerView>? Players = null, IReadOnlyList<ChatLine>? Chat = null,
+    IReadOnlyList<PartyMemberView>? Party = null, PartyInviteView? Invite = null);
+
+public enum PartyAction : byte
+{
+    Invite = 1,  // nome
+    Accept = 2,  // id de quem convidou
+    Decline = 3, // id de quem convidou
+    Leave = 4,
+    Kick = 5,    // nome
+}
+
+public interface IPartyService
+{
+    Task<(bool Success, string Message)> ActAsync(Guid characterId, PartyAction action, string name, Guid otherId, CancellationToken cancellationToken);
+}
+
+/// <summary>Pedido de party (1158): ação, nome (convidar/expulsar) e id (aceitar/recusar). Resposta (1159): sucesso + mensagem.</summary>
+public static class PartyRequestMessage
+{
+    public static byte[] Write(PartyAction action, string name = "", Guid otherId = default)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write((byte)action);
+        writer.Write(name);
+        writer.Write(otherId.ToByteArray());
+        return stream.ToArray();
+    }
+
+    public static (PartyAction Action, string Name, Guid OtherId) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        var action = (PartyAction)reader.ReadByte();
+        var name = reader.ReadString();
+        return (action, name.Length > 20 ? name[..20] : name, new Guid(reader.ReadBytes(16)));
+    }
+}
 
 public interface IChatService
 {
@@ -119,6 +166,24 @@ public static class MonstersResponseMessage
             writer.Write(c.To);
             writer.Write(c.Text);
         }
+        var party = snapshot.Party ?? [];
+        writer.Write(party.Count);
+        foreach (var m in party)
+        {
+            writer.Write(m.CharacterId.ToByteArray());
+            writer.Write(m.Name);
+            writer.Write(m.Level);
+            writer.Write(m.Hp);
+            writer.Write(m.MaxHp);
+            writer.Write(m.Near);
+            writer.Write(m.Leader);
+        }
+        writer.Write(snapshot.Invite.HasValue);
+        if (snapshot.Invite is { } invite)
+        {
+            writer.Write(invite.InviterId.ToByteArray());
+            writer.Write(invite.InviterName);
+        }
         return stream.ToArray();
     }
 
@@ -147,6 +212,11 @@ public static class MonstersResponseMessage
         var chat = new List<ChatLine>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             chat.Add(new ChatLine(reader.ReadByte(), new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadString()));
-        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat), hp, maxHp);
+        var party = new List<PartyMemberView>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            party.Add(new PartyMemberView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
+                reader.ReadBoolean(), reader.ReadBoolean()));
+        PartyInviteView? invite = reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
+        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite), hp, maxHp);
     }
 }
