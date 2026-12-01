@@ -137,6 +137,8 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Era 6f — Devias e viagem entre mapas** (decisão #77): portões nas estradas (Lorencia norte ↔ Devias, Lorencia leste ↔ Noria), /move Nome por 2.000 Zen, nível 10 pra Noria e Devias; Devias com cenário de neve próprio, Caren, Worms, Ice Monsters e Hommerds. Testado offline e online com dois jogos.
 - [ ] Pendências da Era 6f: outros monstros e NPCs de Devias (Ice Queen); outros portões; janela de teleporte.
 - [x] **Era 6 concluída** (decisões #72–#77).
+- [x] **Era 7a — Dark Wizard e Fairy Elf** (decisão #78): modelos próprios (cajado com caveira, arco curto), kit inicial por classe, a elfa nasce em Noria, arco atira de longe e gasta flechas (pilha de 100 na mão esquerda), flechas à venda com Hanzo e Eo. Testado offline e online.
+- [ ] Pendências da Era 7a: habilidades da elfa gastando flecha; magia no ataque normal do mago; sets de armadura por classe/tier; outras classes; maga Pasi.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

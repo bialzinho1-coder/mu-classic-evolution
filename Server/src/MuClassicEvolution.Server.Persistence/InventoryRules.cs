@@ -134,11 +134,12 @@ public static class InventoryRules
         var plan = new AddPlan(new List<(Guid, int)>(), new List<(int, int, int)>());
         var remaining = quantity;
         var stackable = ConsumableCatalog.IsStackable(templateId);
-        var max = stackable ? ConsumableCatalog.MaxStack : 1;
+        var max = ConsumableCatalog.MaxStackOf(templateId);
 
         if (stackable)
         {
-            foreach (var stack in items.Where(i => i.EquippedSlot is null && i.GridX is not null && i.TemplateId == templateId
+            // Flechas compradas enchem primeiro a pilha equipada na mão esquerda (decisão #78).
+            foreach (var stack in items.Where(i => (i.EquippedSlot is null && i.GridX is not null || IsEquippedArrows(i)) && i.TemplateId == templateId
                                                    && i.UpgradeLevel == upgradeLevel && i.IsExcellent == isExcellent && i.Quantity < max))
             {
                 if (remaining == 0) break;
@@ -159,6 +160,25 @@ public static class InventoryRules
             remaining -= amount;
         }
         return plan;
+    }
+
+    private static bool IsEquippedArrows(Item i) => i.TemplateId == ArcheryRules.Arrows && i.EquippedSlot == EquipmentSlot.WeaponLeft;
+
+    /// <summary>
+    /// Tiro de arco (decisão #78): com arco na mão direita, gasta uma flecha da pilha equipada na
+    /// esquerda. Devolve o motivo de não poder atirar (nulo = pode), se é arco, e a pilha que acabou
+    /// (quem chama apaga do banco). Sem arco, nada muda.
+    /// </summary>
+    public static (string? Problem, bool IsBow, Item? Emptied) ShootArrow(List<Item> items)
+    {
+        var weapon = items.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
+        if (weapon is null || !ArcheryRules.IsBow(weapon.TemplateId)) return (null, false, null);
+        var arrows = items.Find(IsEquippedArrows);
+        if (arrows is null || arrows.Quantity < 1) return (ArcheryRules.NoArrows, true, null);
+        arrows.Quantity--;
+        if (arrows.Quantity > 0) return (null, true, null);
+        items.Remove(arrows);
+        return (null, true, arrows);
     }
 
     /// <summary>Aplica um <see cref="AddPlan"/>: soma nas pilhas e devolve os itens novos (quem chama adiciona ao banco).</summary>

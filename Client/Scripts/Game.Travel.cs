@@ -29,7 +29,7 @@ public partial class Game
         var here = WorldToLogical(_player.GlobalPosition);
         if (MapTravelRules.GateAt(GameSession.MapId, here.X, here.Y) is not { } gate) return;
 
-        if (MapTravelRules.Problem(_stats.Level, gate.ToMap) is { } problem)
+        if (MapTravelRules.Problem(_stats.Level, gate.ToMap, characterClass: (CharacterClass)GameSession.ActiveCharacterClass) is { } problem)
         {
             if (_gateNoticeCooldown <= 0) _hud.Log(problem, UiStyle.TextDim);
             _gateNoticeCooldown = 3;
@@ -97,7 +97,7 @@ public partial class Game
             (toMap, toX, toY) = MapCatalog.RespawnPoint(targetMapId);
             cost = MapTravelRules.FindMove(MapCatalog.Names[targetMapId])?.Zen ?? 0;
         }
-        if (MapTravelRules.Problem(_stats.Level, toMap, _offlineInventory!.Zen, cost) is { } problem)
+        if (MapTravelRules.Problem(_stats.Level, toMap, _offlineInventory!.Zen, cost, (CharacterClass)GameSession.ActiveCharacterClass) is { } problem)
         {
             _hud.Log(problem, UiStyle.TextDim);
             _traveling = false;

@@ -85,7 +85,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
         if (character is null) return (false, "Personagem não encontrado.", 0, "", 0, 0);
 
         var plan = PlanTravel(character.MapId, character.PositionX, character.PositionY, character.Level, character.Zen,
-            (TravelKind)kind, targetMapId, monsterWorld.RecentDeath(characterId) is not null);
+            (TravelKind)kind, targetMapId, monsterWorld.RecentDeath(characterId) is not null, character.Class);
         if (plan.Error is { } error)
             return (false, error, character.MapId, MapCatalog.Names.GetValueOrDefault(character.MapId, ""), character.PositionX, character.PositionY);
 
@@ -100,21 +100,22 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
 
     /// <summary>Plano da viagem (sem banco — testável): destino, custo ou o motivo de não poder.</summary>
     public static (string? Error, int MapId, int X, int Y, long Cost) PlanTravel(
-        int mapId, int x, int y, int level, long zen, TravelKind kind, int targetMapId, bool dead)
+        int mapId, int x, int y, int level, long zen, TravelKind kind, int targetMapId, bool dead,
+        CharacterClass characterClass = CharacterClass.DarkKnight)
     {
         if (dead) return ("Você está caído.", 0, 0, 0, 0);
         if (!MapCatalog.Names.ContainsKey(mapId)) return ("Não dá pra viajar daqui.", 0, 0, 0, 0); // mapas de evento
         if (kind == TravelKind.Gate)
         {
             if (MapTravelRules.GateAt(mapId, x, y, GateTolerance) is not { } gate) return ("Não há saída aqui.", 0, 0, 0, 0);
-            if (MapTravelRules.Problem(level, gate.ToMap) is { } gateError) return (gateError, 0, 0, 0, 0);
+            if (MapTravelRules.Problem(level, gate.ToMap, characterClass: characterClass) is { } gateError) return (gateError, 0, 0, 0, 0);
             return (null, gate.ToMap, gate.ToX, gate.ToY, 0);
         }
         if (kind != TravelKind.Move) return ("Viagem inválida.", 0, 0, 0, 0);
         var target = MapTravelRules.MoveTargets.Cast<MoveTarget?>().FirstOrDefault(t => t!.Value.MapId == targetMapId);
         if (target is not { } t) return ($"Destinos: {MapTravelRules.MoveList}.", 0, 0, 0, 0);
         if (!MapCatalog.HasScenery(t.MapId)) return ("Esse mapa ainda não existe.", 0, 0, 0, 0);
-        if (MapTravelRules.Problem(level, t.MapId, zen, t.Zen) is { } moveError) return (moveError, 0, 0, 0, 0);
+        if (MapTravelRules.Problem(level, t.MapId, zen, t.Zen, characterClass) is { } moveError) return (moveError, 0, 0, 0, 0);
         var (toMap, toX, toY) = MapCatalog.RespawnPoint(t.MapId);
         return (null, toMap, toX, toY, t.Zen);
     }

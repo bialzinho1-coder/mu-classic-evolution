@@ -42,8 +42,7 @@ public sealed class ShopService(
         if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
             return (false, $"Chegue mais perto de {npc.Name}.", snapshot());
 
-        var stackable = ConsumableCatalog.IsStackable(templateId);
-        quantity = stackable ? Math.Clamp(quantity, 1, MaxBuyQuantity) : 1;
+        quantity = Math.Clamp(quantity, 1, ConsumableCatalog.MaxStackOf(templateId));
         var cost = ShopCatalog.PriceOf(templateId) * quantity;
         if (character.Zen < cost) return (false, $"Zen insuficiente: custa {cost:N0}.", snapshot());
 

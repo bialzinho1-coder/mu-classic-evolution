@@ -43,9 +43,10 @@ public static class MapTravelRules
         new("devias", 3, 2_000),
     ];
 
-    /// <summary>Nível mínimo pra entrar no mapa (portão ou /move).</summary>
-    public static int MinLevel(int mapId) => mapId switch
+    /// <summary>Nível mínimo pra entrar no mapa (portão ou /move). Noria é a cidade natal da elfa (decisão #78): pra ela, nível 1.</summary>
+    public static int MinLevel(int mapId, CharacterClass characterClass = CharacterClass.DarkKnight) => mapId switch
     {
+        2 when characterClass == CharacterClass.FairyElf => 1,
         2 or 3 => 10,
         _ => 1,
     };
@@ -60,9 +61,10 @@ public static class MapTravelRules
     public static string MoveList => string.Join(", ", MoveTargets.Select(t => $"{MapCatalog.Names[t.MapId]} ({t.Zen:N0} Zen)"));
 
     /// <summary>Por que não pode ir (nulo = pode).</summary>
-    public static string? Problem(int level, int toMap, long zen = 0, long cost = 0)
+    public static string? Problem(int level, int toMap, long zen = 0, long cost = 0, CharacterClass characterClass = CharacterClass.DarkKnight)
     {
-        if (level < MinLevel(toMap)) return $"{MapCatalog.Names[toMap]} exige nível {MinLevel(toMap)}.";
+        var min = MinLevel(toMap, characterClass);
+        if (level < min) return $"{MapCatalog.Names[toMap]} exige nível {min}.";
         if (zen < cost) return $"O teleporte custa {cost:N0} Zen.";
         return null;
     }

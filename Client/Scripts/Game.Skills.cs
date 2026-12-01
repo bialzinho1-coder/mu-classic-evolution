@@ -34,7 +34,7 @@ public partial class Game
 
     private void SetupSkillBar()
     {
-        var characterClass = (CharacterClass)(Online ? GameSession.ActiveCharacterClass : (byte)CharacterClass.DarkKnight);
+        var characterClass = (CharacterClass)GameSession.ActiveCharacterClass; // offline também segue a classe escolhida (decisão #78)
         _skills.Clear();
         _skills.AddRange(SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Take(Hud.HotbarSlots));
         for (var i = 0; i < _skills.Count; i++)

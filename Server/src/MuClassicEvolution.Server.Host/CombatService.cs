@@ -60,8 +60,15 @@ public sealed class CombatService(
             return new AttackResult(false, "Monstro não encontrado neste mapa.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
+        // Decisão #78: com arco, o tiro vai de longe e gasta uma flecha; sem flechas, não atira.
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        var (arrowProblem, isBow, emptiedArrows) = InventoryRules.ShootArrow(items);
+        if (arrowProblem is not null)
+            return new AttackResult(false, arrowProblem, 0, false, false, false, 0, 0, 0, 0, false, 0);
+        var reach = isBow ? ArcheryRules.BowReach : PlayerReach.Melee;
+
         // Decisão #65: nos mapas com monstros vivos, o monstro tem posição e pode estar morto
-        // (esperando renascer); o golpe só vale de perto. Mapas de evento seguem o registro antigo.
+        // (esperando renascer); o golpe só vale de perto (ou no alcance do arco). Mapas de evento seguem o registro antigo.
         var living = monsterWorld.Manages(character.MapId);
         var (dropX, dropY) = (character.PositionX, character.PositionY);
         if (living)
@@ -70,7 +77,7 @@ public sealed class CombatService(
                 return new AttackResult(false, "Monstro não encontrado neste mapa.", 0, false, false, false, 0, 0, 0, 0, false, 0);
             if (!view.Alive)
                 return new AttackResult(false, $"{template.Name} já foi derrotado — espere ele voltar.", 0, false, false, false, 0, view.MaxHp, 0, 0, false, 0);
-            if (MonsterBrain.Distance(character.PositionX, character.PositionY, view.X, view.Y) > PlayerReach.Melee)
+            if (MonsterBrain.Distance(character.PositionX, character.PositionY, view.X, view.Y) > reach)
                 return new AttackResult(false, $"Chegue mais perto de {template.Name}.", 0, false, false, false, view.Hp, view.MaxHp, 0, 0, false, 0);
             (dropX, dropY) = ((int)view.X, (int)view.Y);
         }
@@ -82,8 +89,8 @@ public sealed class CombatService(
             currentHp = maxHp; // mapas de evento: "respawn" simplificado — ver pendência em MonsterSpawnRegistry
         }
 
-        var equippedItems = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken);
-        var equippedWeapon = equippedItems.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
+        var equippedWeapon = items.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
+        if (emptiedArrows is not null) db.Items.Remove(emptiedArrows);
 
         var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
         if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
@@ -144,9 +151,10 @@ public sealed class CombatService(
 
             if (!living) spawnRegistry.SetCurrentHp(character.MapId, spawnId, maxHp); // evento: respawn instantâneo
         }
-        else if (!living)
+        else
         {
-            spawnRegistry.SetCurrentHp(character.MapId, spawnId, currentHp);
+            if (!living) spawnRegistry.SetCurrentHp(character.MapId, spawnId, currentHp);
+            if (isBow) await db.SaveChangesAsync(cancellationToken); // a flecha gasta
         }
 
         // Desde a decisão #65 o monstro ataca sozinho (MonsterWorld) — não há mais revide "na hora".

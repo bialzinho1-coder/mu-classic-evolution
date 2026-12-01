@@ -16,7 +16,7 @@ public sealed partial class CharacterService(
 {
     private const int MaxCharactersPerAccount = 5;
 
-    /// <summary>Espada Curta + Armadura/Elmo/Botas/Luvas de Couro (ItemCatalog 1-5), equipados ao criar o personagem.</summary>
+    /// <summary>Espada Curta + Armadura/Elmo/Botas/Luvas de Couro (ItemCatalog 1-5): o kit do Dark Knight (e das classes sem kit próprio ainda).</summary>
     public static readonly (int TemplateId, EquipmentSlot Slot)[] StarterKit =
     [
         (1, EquipmentSlot.WeaponRight),
@@ -25,6 +25,25 @@ public sealed partial class CharacterService(
         (4, EquipmentSlot.Boots),
         (5, EquipmentSlot.Gloves),
     ];
+
+    /// <summary>
+    /// Kit inicial por classe (decisão #78, Era 7a), como no MU original: o Dark Wizard troca a espada
+    /// por um cajado; a Fairy Elf, por um arco curto e 100 flechas na mão esquerda. Couro pra todos.
+    /// </summary>
+    public static (int TemplateId, EquipmentSlot Slot, int Quantity)[] StarterKitFor(CharacterClass characterClass)
+    {
+        var armor = StarterKit.Where(k => k.Slot != EquipmentSlot.WeaponRight).Select(k => (k.TemplateId, k.Slot, 1));
+        (int, EquipmentSlot, int)[] weapons = characterClass switch
+        {
+            CharacterClass.DarkWizard => [(7, EquipmentSlot.WeaponRight, 1)],
+            CharacterClass.FairyElf => [(8, EquipmentSlot.WeaponRight, 1), (ArcheryRules.Arrows, EquipmentSlot.WeaponLeft, ArcheryRules.ArrowStack)],
+            _ => [(1, EquipmentSlot.WeaponRight, 1)],
+        };
+        return weapons.Concat(armor).ToArray();
+    }
+
+    /// <summary>Onde a classe nasce: a elfa em Noria, as outras em Lorencia (como no original).</summary>
+    public static int StartMap(CharacterClass characterClass) => characterClass == CharacterClass.FairyElf ? 2 : 1;
 
     [GeneratedRegex("^[A-Za-z0-9]{4,10}$")]
     private static partial Regex NamePattern();
@@ -59,6 +78,7 @@ public sealed partial class CharacterService(
         }
 
         var baseStats = ClassBaseStatsTable.Values[characterClass];
+        var (startMap, startX, startY) = MapCatalog.RespawnPoint(StartMap(characterClass));
 
         var character = new Character
         {
@@ -73,13 +93,16 @@ public sealed partial class CharacterService(
             Vitality = baseStats.Vitality,
             Energy = baseStats.Energy,
             Command = baseStats.Command,
+            MapId = startMap,
+            PositionX = startX,
+            PositionY = startY,
             CreatedAt = DateTimeOffset.UtcNow,
         };
 
         db.Characters.Add(character);
 
-        // Kit inicial (decisão #63): espada e conjunto de couro já equipados, todos de nível 1.
-        foreach (var (templateId, slot) in StarterKit)
+        // Kit inicial (decisões #63/#78): arma da classe e conjunto de couro já equipados, todos de nível 1.
+        foreach (var (templateId, slot, quantity) in StarterKitFor(characterClass))
         {
             db.Items.Add(new Item
             {
@@ -87,6 +110,7 @@ public sealed partial class CharacterService(
                 CharacterId = character.Id,
                 TemplateId = templateId,
                 EquippedSlot = slot,
+                Quantity = quantity,
                 CreatedAt = DateTimeOffset.UtcNow,
             });
         }

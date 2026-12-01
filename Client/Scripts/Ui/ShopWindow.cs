@@ -125,7 +125,7 @@ public sealed class ShopWindow : GameWindow
             if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
             {
                 if (HoldingItem?.Invoke() == true) SellHeldRequested?.Invoke();
-                else BuyRequested?.Invoke(NpcId, item.TemplateId, click.ShiftPressed && stackable ? 10 : 1);
+                else BuyRequested?.Invoke(NpcId, item.TemplateId, (click.ShiftPressed && stackable ? 10 : 1) * MuClassicEvolution.Server.Persistence.ConsumableCatalog.BuyBundle(item.TemplateId));
                 row.AcceptEvent();
             }
             else if (e is InputEventMouseMotion motion)

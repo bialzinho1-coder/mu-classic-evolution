@@ -29,7 +29,15 @@ public static class ConsumableCatalog
         [35] = new(ConsumableEffect.ReturnToTown, 0),     // Pergaminho de Retorno
     };
 
-    public static bool IsStackable(int templateId) => Definitions.ContainsKey(templateId);
+    /// <summary>Empilha na mochila: os consumíveis e as flechas (decisão #78).</summary>
+    public static bool IsStackable(int templateId) => Definitions.ContainsKey(templateId) || templateId == ArcheryRules.Arrows;
+
+    /// <summary>Tamanho máximo da pilha desse item (1 = não empilha).</summary>
+    public static int MaxStackOf(int templateId) =>
+        templateId == ArcheryRules.Arrows ? ArcheryRules.ArrowStack : Definitions.ContainsKey(templateId) ? MaxStack : 1;
+
+    /// <summary>Quantas unidades um clique na loja compra (flechas vêm de 10 em 10; Shift compra 10 cliques).</summary>
+    public static int BuyBundle(int templateId) => templateId == ArcheryRules.Arrows ? 10 : 1;
 }
 
 public enum NpcKind
@@ -58,7 +66,8 @@ public static class ShopCatalog
 
     public static readonly Dictionary<int, NpcTemplate> Npcs = new NpcTemplate[]
     {
-        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 2, 3, 4, 5, 15, 901, 902]),
+        // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
+        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 2, 3, 4, 5, 15, 901, 902]),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Noria (decisão #76, Era 6e), como no original: o Chaos Goblin (decisão #71) com a máquina,
@@ -66,7 +75,7 @@ public static class ShopCatalog
         // da grande árvore no centro da vila.
         new(4, "Chaos Goblin", "Máquina do Caos", 2, 590, 470, NpcKind.ChaosMachine, []),
         new(5, "Elf Lala", "Poções e armaduras", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2, 3, 4, 5]),
-        new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [1101, 1102]),
+        new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [8, 9, 1101, 1102]),
         new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
         // Devias (decisão #77): Caren, a garçonete — comida, poções e o pergaminho de volta pra cidade.
         new(8, "Caren", "Garçonete", 3, 455, 540, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
@@ -75,7 +84,7 @@ public static class ShopCatalog
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>
     public static readonly Dictionary<int, long> Prices = new()
     {
-        [1] = 800, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
+        [1] = 800, [7] = 800, [8] = 800, [9] = 3, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
         [30] = 10, [31] = 40, [32] = 150, [33] = 40, [34] = 150, [35] = 750, [6] = 20_000,
         [40] = 30_000, [41] = 45_000, // joias (decisão #70): ninguém vende, mas o NPC compra por 1/3
         // Máquina do Caos (decisão #71): o preço também é o "valor" que pesa na chance das combinações.

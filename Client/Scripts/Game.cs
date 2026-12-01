@@ -23,6 +23,9 @@ public partial class Game : Node3D
     private const float MapHalfSize = 59f;
     private const float WalkSpeed = 4.5f;
     private const float AttackRange = 2.4f;
+
+    /// <summary>Alcance do arco (decisão #78): 7,6 m — o servidor aceita até 8,4 m (ArcheryRules.BowReach).</summary>
+    private const float BowRange = 7.6f;
     private const double MoveSyncInterval = 0.25;
     private const double OfflineAttackCooldown = 0.9;
     private static readonly Vector3 CameraOffset = new(0, 8.5f, 6.5f);
@@ -97,7 +100,7 @@ public partial class Game : Node3D
 
         // Cenário do mapa (decisão #76): Lorencia vem na cena; os outros mapas trocam o cenário
         // antes de gerar a malha de navegação. Offline começa em Lorencia.
-        if (!Online && GameSession.MapId == 0) GameSession.MapId = 1;
+        if (!Online && GameSession.MapId == 0) GameSession.MapId = GameSession.ActiveCharacterClass == (byte)CharacterClass.FairyElf ? 2 : 1; // a elfa nasce em Noria (decisão #78)
         var navRegion = GetNode<NavigationRegion3D>("Navigation");
         LoadScenery(navRegion, GameSession.MapId);
 
@@ -107,7 +110,7 @@ public partial class Game : Node3D
 
         // O modelo da Tripo vem com 1 m de altura e olhando pro +X; aqui vira 1,8 m olhando pro +Z
         // (rotação 0 = frente pra +Z, a convenção usada por FaceTowards).
-        var hero = GetNode<Node3D>("Player/Model/Hero");
+        var hero = SwapHeroModel();
         hero.RotationDegrees = new Vector3(0, -90, 0);
         hero.Scale = Vector3.One * 1.8f;
         _anim = _model.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
@@ -125,7 +128,7 @@ public partial class Game : Node3D
         // Elmo e espada: peças separadas presas aos ossos (vindas do GLB). Desde a Era 2 elas
         // aparecem conforme o que está equipado no inventário.
         _helmet = _model.FindChild("Helmet", true, false) as Node3D;
-        _sword = _model.FindChild("Weapon_Sword", true, false) as Node3D;
+        _sword = _model.FindChild("Weapon_*", true, false) as Node3D; // espada, cajado ou arco (decisão #78)
         if (Online)
         {
             _inventory = new OnlineInventoryBackend(GameSession.Connection!);
@@ -519,7 +522,7 @@ public partial class Game : Node3D
         }
         else if (_attackTarget is { Alive: true } target)
         {
-            if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) > AttackRange)
+            if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) > (HasBow ? BowRange : AttackRange))
                 destination = target.Position;
             else
             {
@@ -589,9 +592,16 @@ public partial class Game : Node3D
     private void TryAttack(Monster target)
     {
         if (_attackCooldown > 0 || _attackInFlight) return;
+        if (HasBow && !HasArrows) // decisão #78: arco sem flechas não atira
+        {
+            _hud.Log(ArcheryRules.NoArrows, UiStyle.TextDim);
+            _attackTarget = null;
+            return;
+        }
         // Mesmo intervalo do servidor (CombatFormulas.AttackCooldownMs) + folga da rede — senão ele recusa com "aguarde o cooldown".
         _attackCooldown = Math.Max(OfflineAttackCooldown, _stats.AttackCooldownMs / 1000.0 + 0.06);
         Play("Attack", restart: true);
+        if (HasBow) ShootArrowVisual(target);
 
         if (Online) _ = AttackOnlineAsync(target);
         else AttackOffline(target);
@@ -612,9 +622,12 @@ public partial class Game : Node3D
                     _attackTarget = null; // normalmente foi uma habilidade sua que acabou de matar: sem aviso
                     return;
                 }
+                if (r.Message == ArcheryRules.NoArrows) _attackTarget = null;
                 _hud.Log(r.Message, UiStyle.TextDim);
                 return;
             }
+            // A flecha gasta (decisão #78): a mochila mostra quantas sobraram.
+            if (HasBow && !r.MonsterKilled) _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
 
             await ApplyOnlineHitAsync(target, r.DamageDealt, r.WasCritical, r.WasExcellent, r.MonsterKilled, r.MonsterRemainingHp,
                 r.XpGained, r.ZenGained, r.LeveledUp, r.NewLevel, r.DroppedItemName, r.DroppedItemIsExcellent);
@@ -658,6 +671,13 @@ public partial class Game : Node3D
 
     private void AttackOffline(Monster target)
     {
+        if (_offlineInventory!.ShootArrow() is { } noArrows) // mesma regra do servidor (decisão #78)
+        {
+            _hud.Log(noArrows, UiStyle.TextDim);
+            _attackTarget = null;
+            return;
+        }
+        if (HasBow) _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
         var damage = Math.Max(1, (int)(_stats.RollPhysicalAttack(_random) * OfflineDamageBuff) - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;

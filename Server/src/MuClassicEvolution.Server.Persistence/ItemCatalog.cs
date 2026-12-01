@@ -27,6 +27,12 @@ public static class ItemCatalog
         [4] = new ItemTemplate(4, "Botas de Couro", EquipmentSlot.Boots, MinDamage: 0, MaxDamage: 0, BaseDefense: 3, LevelRequirement: 1),
         [5] = new ItemTemplate(5, "Luvas de Couro", EquipmentSlot.Gloves, MinDamage: 0, MaxDamage: 0, BaseDefense: 3, LevelRequirement: 1),
 
+        // Armas iniciais da Era 7a (decisão #78), como no MU original: o Dark Wizard começa com um
+        // cajado e a Fairy Elf com um arco curto e uma pilha de flechas (ArcheryRules).
+        [7] = new ItemTemplate(7, "Cajado Curto", EquipmentSlot.WeaponRight, MinDamage: 6, MaxDamage: 11, BaseDefense: 0, LevelRequirement: 1),
+        [8] = new ItemTemplate(8, "Arco Curto", EquipmentSlot.WeaponRight, MinDamage: 8, MaxDamage: 13, BaseDefense: 0, LevelRequirement: 1),
+        [9] = new ItemTemplate(9, "Flechas", EquipmentSlot.WeaponLeft, 0, 0, 0, 1),
+
         /// <summary>Ticket consumível do Devil Square (decisão #25/#30, Documentation/COMBAT_AND_ITEMS.md).</summary>
         [6] = new ItemTemplate(6, "Convite do Diabo", EquipmentSlot.Consumable, MinDamage: 0, MaxDamage: 0, BaseDefense: 0, LevelRequirement: 1),
 
@@ -193,13 +199,13 @@ public static class ItemCatalog
         template.BaseDefense + upgradeLevel * DefenseBonusPerUpgrade;
 
     // Arcos e o machado do Caos ocupam 2 colunas (como no MU clássico); as demais armas, 1×3.
-    private static readonly HashSet<int> TwoColumnWeapons = [1101, 1102, 1103, 1104, 45, 46];
+    private static readonly HashSet<int> TwoColumnWeapons = [8, 1101, 1102, 1103, 1104, 45, 46];
 
     /// <summary>
     /// Tamanho do item na mochila 8×8 (decisão #63), no estilo do MU clássico: arma 1×3 (arco 2×3),
     /// armadura 2×3, elmo/calça/luvas/botas/escudo 2×2, asas 3×2, anel/colar/pet/consumível 1×1.
     /// </summary>
-    public static (int Width, int Height) SizeOf(ItemTemplate template) => template.Slot switch
+    public static (int Width, int Height) SizeOf(ItemTemplate template) => template.TemplateId == ArcheryRules.Arrows ? (1, 2) : template.Slot switch
     {
         EquipmentSlot.WeaponRight => TwoColumnWeapons.Contains(template.TemplateId) ? (2, 3) : (1, 3),
         EquipmentSlot.Armor => (2, 3),

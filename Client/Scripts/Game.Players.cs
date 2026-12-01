@@ -46,6 +46,73 @@ public partial class Game
         foreach (var other in _others.Values) other.Tick(delta);
     }
 
+    /// <summary>Modelo de cada classe (decisão #78): Dark Wizard e Fairy Elf têm o próprio; as outras usam o do cavaleiro.</summary>
+    private static string HeroModelFor(byte classId)
+    {
+        var path = classId switch
+        {
+            (byte)CharacterClass.DarkWizard => "res://Assets/Models/hero_wizard.glb",
+            (byte)CharacterClass.FairyElf => "res://Assets/Models/hero_elf.glb",
+            _ => HeroScene,
+        };
+        return ResourceLoader.Exists(path) ? path : HeroScene;
+    }
+
+    /// <summary>Troca o modelo do herói da cena (o do cavaleiro) pelo da classe do personagem.</summary>
+    private Node3D SwapHeroModel()
+    {
+        var old = GetNode<Node3D>("Player/Model/Hero");
+        var path = HeroModelFor(GameSession.ActiveCharacterClass);
+        if (path == HeroScene) return old;
+        var parent = old.GetParent();
+        parent.RemoveChild(old);
+        old.QueueFree();
+        var hero = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+        hero.Name = "Hero";
+        parent.AddChild(hero);
+        return hero;
+    }
+
+    private bool HasBow => _inventoryWindow.EquippedIn(Items.Slots.Weapon) is { } w && ArcheryRules.IsBow(w.TemplateId);
+
+    private bool HasArrows => _inventoryWindow.EquippedIn(Items.Slots.Shield) is { TemplateId: ArcheryRules.Arrows, Quantity: > 0 };
+
+    /// <summary>A flecha voando do arco até o monstro (só visual; o dano vem do servidor ou da regra offline).</summary>
+    private void ShootArrowVisual(Monster target)
+    {
+        var arrow = new Node3D { Name = "Arrow", Visible = false };
+        var shaft = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0.018f, BottomRadius = 0.018f, Height = 0.75f, RadialSegments = 6 },
+            RotationDegrees = new Vector3(90, 0, 0),
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.38f, 0.2f) },
+        };
+        var tip = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.04f, Height = 0.12f, RadialSegments = 6 },
+            RotationDegrees = new Vector3(-90, 0, 0), Position = new Vector3(0, 0, -0.42f),
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.82f, 0.85f), Metallic = 0.6f },
+        };
+        var fletch = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.09f, 0.005f, 0.14f) }, Position = new Vector3(0, 0, 0.32f),
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.35f, 0.7f, 0.3f) },
+        };
+        arrow.AddChild(shaft);
+        arrow.AddChild(tip);
+        arrow.AddChild(fletch);
+        AddChild(arrow);
+        var start = _player.GlobalPosition + Vector3.Up * 1.35f;
+        var end = target.Position + Vector3.Up * 1.0f;
+        arrow.GlobalPosition = start;
+        if (start.DistanceTo(end) > 0.05f) arrow.LookAt(end, Vector3.Up);
+        var tween = CreateTween();
+        tween.TweenInterval(0.55); // a flecha sai quando a elfa solta a corda (meio da animação)
+        tween.TweenCallback(Callable.From(() => arrow.Visible = true));
+        tween.TweenProperty(arrow, "global_position", end, Math.Max(0.08, start.DistanceTo(end) / 40.0));
+        tween.TweenCallback(Callable.From(arrow.QueueFree));
+    }
+
     private static string ClassDisplayName(byte classId) =>
         Enum.IsDefined(typeof(CharacterClass), (int)classId)
             ? System.Text.RegularExpressions.Regex.Replace(((CharacterClass)classId).ToString(), "(?<=[a-z])(?=[A-Z])", " ")
@@ -68,7 +135,7 @@ public partial class Game
         {
             _root = new Node3D { Name = $"Player_{view.Name}" };
             // Mesmo ajuste do herói local: o modelo vem com 1 m olhando pro +X; vira 1,8 m olhando pro +Z.
-            var model = GD.Load<PackedScene>(HeroScene).Instantiate<Node3D>();
+            var model = GD.Load<PackedScene>(HeroModelFor(view.ClassId)).Instantiate<Node3D>();
             model.Name = "Visual";
             model.RotationDegrees = new Vector3(0, -90, 0);
             model.Scale = Vector3.One * 1.8f;

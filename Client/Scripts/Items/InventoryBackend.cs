@@ -89,8 +89,12 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
 
     public void GiveStarterKit()
     {
-        foreach (var (id, slot) in new[] { (1, Slots.Weapon), (2, Slots.Armor), (3, Slots.Helm), (4, Slots.Boots), (5, Slots.Gloves) })
+        // Arma da classe (decisão #78): espada, cajado ou arco com 100 flechas na mão esquerda.
+        var characterClass = (CharacterClass)GameSession.ActiveCharacterClass;
+        var weapon = characterClass switch { CharacterClass.DarkWizard => 7, CharacterClass.FairyElf => 8, _ => 1 };
+        foreach (var (id, slot) in new[] { (weapon, Slots.Weapon), (2, Slots.Armor), (3, Slots.Helm), (4, Slots.Boots), (5, Slots.Gloves) })
             _items.Add(Make(id, slot, -1, -1));
+        if (characterClass == CharacterClass.FairyElf) _items.Add(Make(ArcheryRules.Arrows, Slots.Shield, -1, -1, ArcheryRules.ArrowStack));
         // Na mochila, pra testar arrastar/equipar, requisitos em vermelho e as poções (Q/W).
         _items.Add(Make(901, 0, 0, 0));
         _items.Add(Make(15, 0, 1, 0));
@@ -207,7 +211,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop || !npc.Stock.Contains(templateId)) return Done(false, "Esse item não está à venda aqui.");
         var (px, py) = playerLogicalPosition();
         if (!ShopCatalog.IsNear(npc, GameSession.MapId, px, py)) return Done(false, $"Chegue mais perto de {npc.Name}.");
-        quantity = ConsumableCatalog.IsStackable(templateId) ? Math.Clamp(quantity, 1, ConsumableCatalog.MaxStack) : 1;
+        quantity = Math.Clamp(quantity, 1, ConsumableCatalog.MaxStackOf(templateId));
         var cost = ShopCatalog.PriceOf(templateId) * quantity;
         if (Zen < cost) return Done(false, $"Zen insuficiente: custa {cost:N0}.");
         if (!TryAdd(templateId, quantity, false)) return Done(false, "Sem espaço na mochila.");
@@ -394,7 +398,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     private bool TryAdd(int templateId, int quantity, bool excellent)
     {
         var stackable = ConsumableCatalog.IsStackable(templateId);
-        var max = stackable ? ConsumableCatalog.MaxStack : 1;
+        var max = ConsumableCatalog.MaxStackOf(templateId);
         var bag = Bag();
         var fills = new List<(int Index, int Add)>();
         var created = new List<InventoryItemData>();
@@ -404,7 +408,8 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
             for (var i = 0; i < _items.Count && remaining > 0; i++)
             {
                 var s = _items[i];
-                if (s.IsEquipped || s.TemplateId != templateId || s.IsExcellent != excellent || s.UpgradeLevel != 0 || s.Quantity >= max) continue;
+                var quiver = s.EquippedSlot == Slots.Shield && s.TemplateId == ArcheryRules.Arrows; // flechas enchem a aljava equipada primeiro
+                if (s.IsEquipped && !quiver || s.TemplateId != templateId || s.IsExcellent != excellent || s.UpgradeLevel != 0 || s.Quantity >= max) continue;
                 var add = Math.Min(max - s.Quantity, remaining);
                 fills.Add((i, add));
                 remaining -= add;
@@ -423,6 +428,17 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         foreach (var (i, add) in fills) _items[i] = _items[i] with { Quantity = _items[i].Quantity + add };
         _items.AddRange(created);
         return true;
+    }
+
+    /// <summary>Tiro de arco offline (mesma regra de InventoryRules.ShootArrow): gasta uma flecha; nulo = pode atirar (ou não é arco).</summary>
+    public string? ShootArrow()
+    {
+        if (!_items.Any(i => i.EquippedSlot == Slots.Weapon && ArcheryRules.IsBow(i.TemplateId))) return null;
+        var index = _items.FindIndex(i => i.EquippedSlot == Slots.Shield && i.TemplateId == ArcheryRules.Arrows);
+        if (index < 0 || _items[index].Quantity < 1) return ArcheryRules.NoArrows;
+        if (_items[index].Quantity == 1) _items.RemoveAt(index);
+        else _items[index] = _items[index] with { Quantity = _items[index].Quantity - 1 };
+        return null;
     }
 
     private List<GridItem> Bag() => _items.Where(i => !i.IsEquipped).Select(i => new GridItem(i.ItemId, i.GridX, i.GridY, i.Width, i.Height)).ToList();
