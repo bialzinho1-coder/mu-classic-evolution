@@ -4,10 +4,11 @@ namespace MuClassicEvolution.Server.Host;
 
 /// <summary>Ficha de combate de um personagem do ponto de vista de quem o ataca.</summary>
 public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0,
-    CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0, double HpBonus = 0)
+    CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0, double HpBonus = 0,
+    double MpBonus = 0, double DamageReduction = 0, double Reflect = 0, double EvasionBonus = 0) // decisão #91: opções Excelentes de defesa
 {
     /// <summary>MP máximo (a Barreira de Alma cobra 2% dele por golpe segurado).</summary>
-    public int MaxMp => CombatFormulas.MP(Class, Level, Energy);
+    public int MaxMp => (int)(CombatFormulas.MP(Class, Level, Energy) * (1 + MpBonus));
 
     /// <summary>HP máximo, com a Fortaleza Maior do DK (decisão #85).</summary>
     public int MaxHp => ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(Class, Level, Vitality), HpBonus);
@@ -15,7 +16,8 @@ public readonly record struct DefenderStats(int Level, int Agility, int Vitality
 }
 
 /// <summary>Resultado de um ataque de monstro num personagem.</summary>
-public readonly record struct MonsterHitResult(int Damage, bool Missed, int Hp, int MaxHp, bool Died, bool MountWorn = false, bool ArmorWorn = false);
+public readonly record struct MonsterHitResult(int Damage, bool Missed, int Hp, int MaxHp, bool Died, bool MountWorn = false, bool ArmorWorn = false,
+    int Reflected = 0); // decisão #91: dano devolvido ao monstro
 
 /// <summary>
 /// Ataque de monstro em personagem (decisão #64, reaproveitado pela #65): esquiva pela Agilidade
@@ -30,7 +32,7 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
     public MonsterHitResult Resolve(Guid characterId, DefenderStats defender, int monsterLevel)
     {
         var maxHp = defender.MaxHp;
-        if (_random.NextDouble() < CombatFormulas.BaseEvasionChance(defender.Class, defender.Agility))
+        if (_random.NextDouble() < CombatFormulas.BaseEvasionChance(defender.Class, defender.Agility) * (1 + defender.EvasionBonus)) // #91: Esquiva +10%
             return new MonsterHitResult(0, true, health.GetCurrentHp(characterId, maxHp), maxHp, false);
 
         var damage = CombatFormulas.MonsterDamage(monsterLevel, defender.Defense);
@@ -41,6 +43,9 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
             damage = Math.Max(1, (int)(damage * (1 - defender.Absorb)));
             worn = _random.NextDouble() < PetRules.WearChance;
         }
+        if (defender.DamageReduction > 0) damage = Math.Max(1, (int)(damage * (1 - defender.DamageReduction))); // decisão #91: dano recebido −4%
+        var reflected = defender.Reflect > 0 ? Math.Max(1, (int)(damage * defender.Reflect)) : 0; // decisão #91: reflete 5% (mínimo 1)
+
         // Decisão #84: a Barreira de Alma do mago segura parte do dano, pagando MP.
         if (defender.SoulBarrier > 0)
         {
@@ -51,6 +56,7 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
         abilityGauge.GainOnAttackTaken(characterId, CombatFormulas.AbilityGaugeMax(defender.Level));
         var (hp, died) = health.ApplyDamage(characterId, maxHp, damage);
         if (died) mana.Refill(characterId);
-        return new MonsterHitResult(damage, false, hp, maxHp, died, worn, ArmorWorn: _random.NextDouble() < 1.0 / DurabilityRules.HitsPerArmorPoint); // decisão #89
+        return new MonsterHitResult(damage, false, hp, maxHp, died, worn, ArmorWorn: _random.NextDouble() < 1.0 / DurabilityRules.HitsPerArmorPoint, // decisão #89
+            Reflected: reflected);
     }
 }

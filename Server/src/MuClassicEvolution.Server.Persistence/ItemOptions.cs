@@ -96,4 +96,62 @@ public static class ItemOptions
     public static double CriticalBonus(IEnumerable<int> equippedOptions) => equippedOptions.Count(HasLuck) * LuckCritical;
 
     private static int BitCount(int v) { var c = 0; while (v != 0) { c += v & 1; v >>= 1; } return c; }
+
+    // --- efeitos das opções Excelentes (decisão #91, Era 10c) -----------------------------------
+
+    /// <summary>Velocidade de ataque +7 do original ≈ 150 ms a menos no intervalo de ataque aqui (próprio).</summary>
+    public const int SpeedMsPerOption = 150;
+
+    /// <summary>Soma das opções dos itens equipados (itens quebrados não contam).</summary>
+    public static GearBonuses Gear(IEnumerable<GearPiece> equipped)
+    {
+        var g = new GearBonuses();
+        foreach (var p in equipped)
+        {
+            if (p.Broken) continue;
+            var options = Effective(p.Options, p.IsExcellent);
+            if (HasLuck(options)) g = g with { CriticalBonus = g.CriticalBonus + LuckCritical };
+            var group = GroupOf(p.TemplateId);
+            for (var bit = 0; bit < 6; bit++)
+            {
+                if ((Excellent(options) & (1 << bit)) == 0) continue;
+                g = (group, bit) switch
+                {
+                    (OptionGroup.Weapon, 0) => g with { ExcellentChance = g.ExcellentChance + 0.10 },
+                    (OptionGroup.Weapon, 1) => g with { DamagePerLevel = g.DamagePerLevel + 1 },
+                    (OptionGroup.Weapon, 2) => g with { DamagePercent = g.DamagePercent + 0.02 },
+                    (OptionGroup.Weapon, 3) => g with { SpeedMs = g.SpeedMs + SpeedMsPerOption },
+                    (OptionGroup.Weapon, 4) => g with { HpOnKill = true },
+                    (OptionGroup.Weapon, 5) => g with { MpOnKill = true },
+                    (OptionGroup.Defense, 0) => g with { HpPercent = g.HpPercent + 0.04 },
+                    (OptionGroup.Defense, 1) => g with { MpPercent = g.MpPercent + 0.04 },
+                    (OptionGroup.Defense, 2) => g with { DamageReduction = Math.Min(0.4, g.DamageReduction + 0.04) },
+                    (OptionGroup.Defense, 3) => g with { Reflect = g.Reflect + 0.05 },
+                    (OptionGroup.Defense, 4) => g with { EvasionBonus = g.EvasionBonus + 0.10 },
+                    (OptionGroup.Defense, 5) => g with { ZenPercent = g.ZenPercent + 0.40 },
+                    _ => g,
+                };
+            }
+        }
+        return g;
+    }
+
+    /// <summary>Ataque com "Dano +nível/20" (na escala de dano do jogo, × 9,6) e "Dano +2%".</summary>
+    public static int ApplyDamage(int attack, GearBonuses g, int level) =>
+        (int)((attack + g.DamagePerLevel * level / 20.0 * ClassFormulas.DamageScale) * (1 + g.DamagePercent));
+
+    /// <summary>Zen do monstro com "Zen +40%".</summary>
+    public static long ApplyZen(long zen, GearBonuses g) => (long)(zen * (1 + g.ZenPercent));
 }
+
+/// <summary>Um item equipado, pras opções (quebrado não conta).</summary>
+public readonly record struct GearPiece(int TemplateId, int Options, bool IsExcellent, bool Broken = false);
+
+/// <summary>
+/// O que as opções dos itens equipados dão (decisão #91): arma — chance de dano Excelente, dano por nível, dano %,
+/// velocidade, HP/MP ao matar; defesa — HP/MP máximos %, dano recebido −%, reflexo, esquiva, Zen %; Sorte — crítico.
+/// </summary>
+public readonly record struct GearBonuses(
+    double ExcellentChance = 0, int DamagePerLevel = 0, double DamagePercent = 0, int SpeedMs = 0, bool HpOnKill = false, bool MpOnKill = false,
+    double HpPercent = 0, double MpPercent = 0, double DamageReduction = 0, double Reflect = 0, double EvasionBonus = 0, double ZenPercent = 0,
+    double CriticalBonus = 0);

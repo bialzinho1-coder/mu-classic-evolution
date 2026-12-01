@@ -27,10 +27,12 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             world.UpdateIdentity(characterId, character.Name, (byte)character.Class);
             // Decisão #82: montado no Cavalo Sombrio (vivo), o Dark Lord ganha defesa e absorve parte do dano.
             var horse = equipped.Find(i => i.TemplateId == PetRules.Horse && i.EquippedSlot == EquipmentSlot.Pet && i.PetLife > 0);
+            var gear = PlayerGear.Of(equipped); // decisão #91: opções Excelentes de defesa
             world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped),
                 (horse is null ? 0 : PetRules.HorseDefense(character.Agility)) + (int)buffs.GetMagnitude(characterId, BuffEffectType.DefenseFlat), // decisão #84: Defesa Maior
                 horse is null ? 0 : PetRules.HorseAbsorb, character.Class, buffs.GetMagnitude(characterId, BuffEffectType.SoulBarrier), character.Energy,
-                buffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent))); // decisão #85: Fortaleza Maior
+                buffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent) + gear.HpPercent, // decisão #85: Fortaleza Maior; #91: HP +4%
+                gear.MpPercent, gear.DamageReduction, gear.Reflect, gear.EvasionBonus));
         }
 
         if (world.TakeArmorWear(characterId) is var armorWear and > 0) // decisão #89: peças gastando por apanhar
@@ -127,7 +129,8 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                         groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, drop.TemplateId, 0, drop.IsExcellent, reservedFor: owner.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
                     await db.SaveChangesAsync(stoppingToken);
                     world.EnqueueChat([owner.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "",
-                        $"{kill.SummonName} derrotou {kill.MonsterName}: +{xp} XP, +{zen} Zen."));
+                        kill.SummonName == "" ? $"{kill.MonsterName} caiu com o dano refletido: +{xp} XP, +{zen} Zen." // decisão #91
+                                          : $"{kill.SummonName} derrotou {kill.MonsterName}: +{xp} XP, +{zen} Zen."));
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException)

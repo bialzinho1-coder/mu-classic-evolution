@@ -137,7 +137,7 @@ public sealed partial class CharacterService(
         var character = await db.Characters.FindAsync([characterId], cancellationToken);
         return character is null
             ? (false, "Personagem não encontrado.", null)
-            : (true, "OK", ToStats(character));
+            : (true, "OK", ToStats(character, await PlayerGear.LoadAsync(db, character.Id, cancellationToken)));
     }
 
     public async Task<(bool Success, string Message, CharacterStats? Stats)> AllocatePointsAsync(
@@ -159,14 +159,13 @@ public sealed partial class CharacterService(
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        return (success, message, ToStats(character));
+        return (success, message, ToStats(character, await PlayerGear.LoadAsync(db, character.Id, cancellationToken)));
     }
 
-    private CharacterStats ToStats(Character c)
+    private CharacterStats ToStats(Character c, GearBonuses gear)
     {
-        var maxHp = ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(c.Class, c.Level, c.Vitality),
-            activeBuffs.GetMagnitude(c.Id, BuffEffectType.MaxHpPercent)); // decisão #85: Fortaleza Maior
-        var maxMp = CombatFormulas.MP(c.Class, c.Level, c.Energy);
+        var maxHp = PlayerGear.MaxHp(c, gear, activeBuffs); // decisão #85 (Fortaleza Maior) e #91 (HP +4% das peças)
+        var maxMp = PlayerGear.MaxMp(c, gear);
         var maxAg = CombatFormulas.AbilityGaugeMax(c.Level);
         return new CharacterStats(
             c.Level, c.Experience, c.Level < LevelProgression.MaxLevel ? CombatFormulas.ExpNeeded(c.Level) : 0,

@@ -67,13 +67,14 @@ public sealed class PlayerStats
 
     // Decisão #83: cada classe tira o dano, a defesa, a esquiva e a velocidade dos atributos do jeito dela (ClassFormulas, compartilhado com o servidor).
     public int AttributeAttack => ClassFormulas.AttributeAttack(Class, Strength, Agility, Energy, WithBow);
-    public int PhysicalAttackMin => AttributeAttack + WeaponMin;
-    public int PhysicalAttackMax => AttributeAttack + WeaponMax;
+    // Decisão #91: "Dano +nível/20" e "Dano +2%" da arma Excelente entram no ataque, como no servidor.
+    public int PhysicalAttackMin => ItemOptions.ApplyDamage(AttributeAttack + WeaponMin, Gear, Level);
+    public int PhysicalAttackMax => ItemOptions.ApplyDamage(AttributeAttack + WeaponMax, Gear, Level);
     public int PhysicalAttack => (PhysicalAttackMin + PhysicalAttackMax) / 2;
 
     /// <summary>Dano mágico (habilidades de Energia): a parte da Energia + o cajado.</summary>
-    public int MagicAttackMin => ClassFormulas.AttributeMagic(Class, Energy) + WeaponMin;
-    public int MagicAttackMax => ClassFormulas.AttributeMagic(Class, Energy) + WeaponMax;
+    public int MagicAttackMin => ItemOptions.ApplyDamage(ClassFormulas.AttributeMagic(Class, Energy) + WeaponMin, Gear, Level);
+    public int MagicAttackMax => ItemOptions.ApplyDamage(ClassFormulas.AttributeMagic(Class, Energy) + WeaponMax, Gear, Level);
 
     /// <summary>Classes que lutam com magia no original (a ficha mostra o dano mágico).</summary>
     public bool UsesMagic => Class is CharacterClass.DarkWizard or CharacterClass.MagicGladiator;
@@ -91,11 +92,17 @@ public sealed class PlayerStats
 
     public int RollPhysicalAttack(Random random) => random.Next(PhysicalAttackMin, PhysicalAttackMax + 1);
     public int RollMagicAttack(Random random) => random.Next(MagicAttackMin, MagicAttackMax + 1);
-    /// <summary>Decisão #90: +5% de crítico por item equipado com Sorte.</summary>
-    public double LuckBonus { get; set; }
+    /// <summary>Decisões #90/#91: o que a Sorte e as opções Excelentes dos itens equipados dão (ItemOptions.Gear).</summary>
+    public GearBonuses Gear { get; private set; }
 
-    public double CriticalChance => Math.Min(0.30, Agility / 500.0) + LuckBonus;
-    public int AttackCooldownMs => Math.Max(300, 1000 - (int)(ClassFormulas.SpeedAgility(Class, Agility) * 1.5));
+    public void SetGear(GearBonuses gear)
+    {
+        Gear = gear;
+        RecomputeVitals(fill: false);
+    }
+
+    public double CriticalChance => Math.Min(0.30, Agility / 500.0) + Gear.CriticalBonus;
+    public int AttackCooldownMs => Math.Max(300, 1000 - (int)(ClassFormulas.SpeedAgility(Class, Agility) * 1.5) - Gear.SpeedMs);
 
     public PlayerStats() => RecomputeVitals(fill: true);
 
@@ -249,8 +256,8 @@ public sealed class PlayerStats
 
     private void RecomputeVitals(bool fill)
     {
-        MaxHp = ClassicSkills.WithHpBonus(ClassFormulas.MaxHp(Class, Level, Vitality), HpBonus);
-        MaxMp = ClassFormulas.MaxMp(Class, Level, Energy);
+        MaxHp = ClassicSkills.WithHpBonus(ClassFormulas.MaxHp(Class, Level, Vitality), HpBonus + Gear.HpPercent);
+        MaxMp = (int)(ClassFormulas.MaxMp(Class, Level, Energy) * (1 + Gear.MpPercent)); // decisão #91
         MaxAg = Level * 2;
         CurrentHp = fill ? MaxHp : Math.Min(CurrentHp, MaxHp);
         CurrentMp = fill ? MaxMp : Math.Min(CurrentMp, MaxMp);

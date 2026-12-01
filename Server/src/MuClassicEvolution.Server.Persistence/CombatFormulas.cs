@@ -94,7 +94,9 @@ public static class CombatFormulas
     public static int ApplyCriticalBonus(int damage, bool wasCritical, double criticalDamageBonus) =>
         wasCritical && criticalDamageBonus > 0 ? (int)(damage * (1 + criticalDamageBonus)) : damage;
 
-    public static (int Damage, bool WasCritical, bool WasExcellent) ComputeDamage(int attack, int defense, int attackerAgility, Random random, double criticalBonus = 0)
+    /// <param name="excellentChance">Decisão #91: como no original, dano Excelente só sai da opção "chance de dano Excelente +10%" da arma.</param>
+    public static (int Damage, bool WasCritical, bool WasExcellent) ComputeDamage(int attack, int defense, int attackerAgility, Random random, double criticalBonus = 0,
+        double excellentChance = 0)
     {
         double baseDamage = Math.Max(1, attack - defense);
 
@@ -102,7 +104,7 @@ public static class CombatFormulas
         if (wasCritical)
             baseDamage *= 2;
 
-        var wasExcellent = random.NextDouble() < ExcellentChance;
+        var wasExcellent = random.NextDouble() < excellentChance;
         if (wasExcellent)
             baseDamage *= 1 + ExcellentDamageBonus;
 

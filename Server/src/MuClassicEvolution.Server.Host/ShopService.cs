@@ -98,8 +98,7 @@ public sealed class ShopService(
         {
             case ConsumableEffect.HealHpPercent:
             {
-                var maxHp = ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(character.Class, character.Level, character.Vitality),
-                    activeBuffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent)); // decisão #85: Fortaleza Maior
+                var maxHp = PlayerGear.MaxHp(character, PlayerGear.Of(items), activeBuffs); // decisão #85/#91
                 var before = health.GetCurrentHp(characterId, maxHp);
                 if (before >= maxHp) return (false, "Seu HP já está cheio.", ItemService.Snapshot(character, items));
                 var after = health.Heal(characterId, maxHp, (int)Math.Ceiling(maxHp * effect.Amount));
@@ -108,7 +107,7 @@ public sealed class ShopService(
             }
             case ConsumableEffect.HealMpPercent:
             {
-                var maxMp = CombatFormulas.MP(character.Class, character.Level, character.Energy);
+                var maxMp = PlayerGear.MaxMp(character, PlayerGear.Of(items)); // decisão #91
                 var before = mana.GetCurrentMana(characterId, maxMp);
                 if (before >= maxMp) return (false, "Seu MP já está cheio.", ItemService.Snapshot(character, items));
                 mana.Restore(characterId, maxMp, (int)Math.Ceiling(maxMp * effect.Amount));

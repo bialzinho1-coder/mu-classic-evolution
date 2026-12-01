@@ -348,7 +348,9 @@ public partial class Game
         var damage = Math.Max(1, attack - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
-        target.ShowDamage(damage, crit, false);
+        var excellent = _random.NextDouble() < _stats.Gear.ExcellentChance; // decisão #91
+        if (excellent) damage = (int)(damage * 1.3);
+        target.ShowDamage(damage, crit, excellent);
         _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
         if (MonsterBrain.ApplyDamage(target.State, damage, LocalHeroId)) OfflineMonsterKilled(target);
         else if (s.SkillId == ClassicSkills.Ice) MonsterBrain.Chill(target.State, ClassicSkills.IceSlowSeconds, freeze: false);

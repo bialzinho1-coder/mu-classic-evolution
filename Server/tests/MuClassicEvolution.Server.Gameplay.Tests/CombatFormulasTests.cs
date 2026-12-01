@@ -53,7 +53,8 @@ public class CombatFormulasTests
     public void ComputeDamage_CritAndExcellentStack()
     {
         // NextDouble = 0 → passa em qualquer chance > 0: crítico (x2) e excelente (+30%).
-        var (damage, crit, excellent) = CombatFormulas.ComputeDamage(400, 100, attackerAgility: 100, new FixedRandom(0.0));
+        // Decisão #91: o dano Excelente só vem da opção da arma (chance passada por quem chama).
+        var (damage, crit, excellent) = CombatFormulas.ComputeDamage(400, 100, attackerAgility: 100, new FixedRandom(0.0), excellentChance: 0.1);
         Assert.True(crit);
         Assert.True(excellent);
         Assert.Equal((int)(300 * 2 * 1.3), damage);

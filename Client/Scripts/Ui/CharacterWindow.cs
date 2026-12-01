@@ -34,7 +34,7 @@ public sealed class CharacterWindow : GameWindow
     /// <summary>Atributo (1=STR, 2=AGI, 3=VIT, 4=ENE, 5=Comando) e quantidade.</summary>
     public event Action<byte, int>? AddPointRequested;
 
-    public CharacterWindow(Vector2 position) : base("Personagem", new Vector2(310, 470), position)
+    public CharacterWindow(Vector2 position) : base("Personagem", new Vector2(310, 530), position) // decisão #91: espaço pras linhas das opções
     {
         _name = UiStyle.Label("", 20, UiStyle.Gold, outline: true);
         _name.Position = new Vector2(0, 0);
@@ -79,6 +79,8 @@ public sealed class CharacterWindow : GameWindow
 
         _derived = UiStyle.Label("", 13, UiStyle.TextDim);
         _derived.Position = new Vector2(0, 272);
+        _derived.Size = new Vector2(286, 0);
+        _derived.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         Body.AddChild(_derived);
     }
 
@@ -108,7 +110,20 @@ public sealed class CharacterWindow : GameWindow
             (s.UsesMagic ? $"Ataque mágico: {s.MagicAttackMin} – {s.MagicAttackMax}\n" : "") +
             $"Defesa: {s.Defense}" + (s.ArmorDefense > 0 ? $"  ({s.AgilityDefense} + {s.ArmorDefense} dos itens)" : "") + "\n" +
             $"Chance de crítico: {(s.CriticalChance * 100).ToString("0.0", Pt)}%\n" +
+            (s.Gear.ExcellentChance > 0 ? $"Chance de dano Excelente: {(s.Gear.ExcellentChance * 100).ToString("0", Pt)}%\n" : "") + // decisão #91
+            GearLine(s.Gear) +
             $"Intervalo de ataque: {s.AttackCooldownMs} ms\n" +
             $"HP {s.MaxHp}   ·   MP {s.MaxMp}   ·   AG {s.MaxAg}";
+    }
+
+    /// <summary>Decisão #91: o que as peças Excelentes dão ao apanhar (só aparece quando tem).</summary>
+    private static string GearLine(MuClassicEvolution.Server.Persistence.GearBonuses g)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        if (g.DamageReduction > 0) parts.Add($"dano recebido −{g.DamageReduction * 100:0}%");
+        if (g.Reflect > 0) parts.Add($"reflete {g.Reflect * 100:0}%");
+        if (g.EvasionBonus > 0) parts.Add($"esquiva +{g.EvasionBonus * 100:0}%");
+        if (g.ZenPercent > 0) parts.Add($"Zen +{g.ZenPercent * 100:0}%");
+        return parts.Count == 0 ? "" : "Itens: " + string.Join(" · ", parts) + "\n";
     }
 }

@@ -23,7 +23,15 @@ public sealed class SkillService(
 
     private readonly Random _random = new();
 
-    private readonly record struct SkillValidation(bool Success, string? ErrorMessage, int WeaponDamage, int SkillAttack, double CriticalBonus = 0);
+    private readonly record struct SkillValidation(bool Success, string? ErrorMessage, int WeaponDamage, int SkillAttack, double CriticalBonus = 0,
+        GearBonuses Gear = default);
+
+    /// <summary>Decisão #91: "Recupera HP/MP ao matar" — 1/8 do máximo.</summary>
+    private void RecoverOnKill(Character character, GearBonuses gear)
+    {
+        if (gear.HpOnKill) { var maxHp = PlayerGear.MaxHp(character, gear, activeBuffRegistry); health.Heal(character.Id, maxHp, maxHp / 8); }
+        if (gear.MpOnKill) { var maxMp = PlayerGear.MaxMp(character, gear); manaRegistry.Restore(character.Id, maxMp, maxMp / 8); }
+    }
 
     /// <summary>Drop de monstro abatido por habilidade: cai no chão perto do personagem, reservado pra ele (decisão #63).</summary>
     private (int TemplateId, bool IsExcellent)? DropOnGround(Character character, int monsterLevel)
@@ -113,7 +121,8 @@ public sealed class SkillService(
             return new SkillValidation(false, "O Terremoto só sai montado no Cavalo Sombrio.", 0, 0);
         }
 
-        var maxMana = CombatFormulas.MP(character.Class, character.Level, character.Energy);
+        var gear = await PlayerGear.LoadAsync(db, character.Id, cancellationToken); // decisão #91: opções dos itens
+        var maxMana = PlayerGear.MaxMp(character, gear);
         var manaCost = skill.ManaCostFor(maxMana); // decisão #84: MP fixo do original no mago e na elfa
         var currentMana = manaRegistry.GetCurrentMana(character.Id, maxMana);
         if (currentMana < manaCost)
@@ -172,9 +181,9 @@ public sealed class SkillService(
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        // Decisão #90: Sorte dos itens equipados (+5% de crítico cada).
-        var luck = ItemOptions.CriticalBonus(await db.Items.Where(i => i.CharacterId == character.Id && i.EquippedSlot != null).Select(i => i.Options).ToListAsync(cancellationToken));
-        return new SkillValidation(true, null, weaponDamage, skillAttack, luck);
+        // Decisão #90/#91: Sorte (crítico) e as opções Excelentes de dano.
+        skillAttack = ItemOptions.ApplyDamage(skillAttack, gear, character.Level);
+        return new SkillValidation(true, null, weaponDamage, skillAttack, gear.CriticalBonus, gear);
     }
 
     public async Task<AttackResult> UseSkillOnMonsterAsync(Guid characterId, int skillId, int spawnId, CancellationToken cancellationToken)
@@ -217,7 +226,7 @@ public sealed class SkillService(
             // Decisão #84: em volta do alvo, em linha ou em leque — a direção é a do monstro escolhido.
             var aim = living ? monsterWorld.Get(character.MapId, spawnId) : null;
             return await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken,
-                shape, aim?.X ?? character.PositionX, aim?.Y ?? character.PositionY, validation.CriticalBonus);
+                shape, aim?.X ?? character.PositionX, aim?.Y ?? character.PositionY, validation.CriticalBonus, validation.Gear);
         }
 
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns))
@@ -254,7 +263,7 @@ public sealed class SkillService(
         skillAttack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var defense = CombatFormulas.MonsterDefense(monster.Level);
-        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, validation.CriticalBonus); // decisão #90: Sorte
+        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, validation.CriticalBonus, validation.Gear.ExcellentChance); // #90/#91
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent));
 
         bool killed;
@@ -280,7 +289,8 @@ public sealed class SkillService(
         if (killed)
         {
             xpGained = CombatFormulas.MonsterXpReward(monster.Level);
-            zenGained = CombatFormulas.ZenDrop(monster.Level, _random);
+            zenGained = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(monster.Level, _random), validation.Gear); // decisão #91
+            RecoverOnKill(character, validation.Gear);
 
             character.Zen += zenGained;
             (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken); // decisão #74
@@ -328,7 +338,7 @@ public sealed class SkillService(
     /// única vez em <see cref="ValidateAndConsumeAsync"/>, antes deste método ser chamado.
     /// </summary>
     private async Task<AttackResult> ApplyAoeToMonstersAsync(MuDbContext db, Character character, SkillTemplate skill, int skillAttack, CancellationToken cancellationToken,
-        SkillShape shape = SkillShape.AroundCaster, float aimX = 0, float aimY = 0, double criticalBonus = 0)
+        SkillShape shape = SkillShape.AroundCaster, float aimX = 0, float aimY = 0, double criticalBonus = 0, GearBonuses gear = default)
     {
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns) || spawns.Count == 0)
         {
@@ -381,7 +391,7 @@ public sealed class SkillService(
             }
 
             var defense = CombatFormulas.MonsterDefense(monster.Level);
-            var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, criticalBonus); // decisão #90: Sorte
+            var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, criticalBonus, gear.ExcellentChance); // #90/#91
             damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.CriticalDamagePercent));
             anyCritical |= wasCritical;
             anyExcellent |= wasExcellent;
@@ -405,7 +415,8 @@ public sealed class SkillService(
             if (killed)
             {
                 anyKilled = true;
-                var zen = CombatFormulas.ZenDrop(monster.Level, _random);
+                var zen = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(monster.Level, _random), gear); // decisão #91
+                RecoverOnKill(character, gear);
                 var (xp, up) = await partyExperience.AwardAsync(db, character, CombatFormulas.MonsterXpReward(monster.Level), cancellationToken); // decisão #74
                 totalXp += xp;
                 totalZen += zen;
@@ -884,7 +895,7 @@ public sealed class SkillService(
         if (!monsterWorld.Manages(character.MapId)) return (false, "Não dá pra invocar aqui.");
         if (SummonRules.Best(character.LearnedSkills, character.Energy) is not { } kind)
             return (false, "Você ainda não sabe nenhuma invocação (ou falta Energia). Compre um orbe com a Elf Lala, em Noria.");
-        var maxMana = CombatFormulas.MP(character.Class, character.Level, character.Energy);
+        var maxMana = PlayerGear.MaxMp(character, await PlayerGear.LoadAsync(db, character.Id, cancellationToken)); // decisão #91
         var current = manaRegistry.GetCurrentMana(character.Id, maxMana);
         if (current < kind.Mana) return (false, $"Mana insuficiente pra invocar {kind.Name} ({current}/{kind.Mana}).");
 
@@ -929,8 +940,7 @@ public sealed class SkillService(
         string effectText;
         if (skillId == ClassicSkills.Heal)
         {
-            var maxHp = ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality),
-                activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.MaxHpPercent)); // decisão #85: Fortaleza Maior
+            var maxHp = PlayerGear.MaxHp(target, await PlayerGear.LoadAsync(db, target.Id, cancellationToken), activeBuffRegistry); // #85/#91
             var amount = ClassicSkills.HealAmount(caster.Energy);
             if (eventSessions.TryGet(target.Id, out var session) && session.EventType is EventType.ChaosCastle or EventType.CastleSiege)
             {

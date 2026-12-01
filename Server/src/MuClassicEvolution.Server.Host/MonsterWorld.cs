@@ -339,6 +339,10 @@ public sealed class MonsterWorld
                     p.PendingHits.Add(new MonsterHitInfo(attack.SpawnId, hit.Damage, hit.Missed));
                     if (hit.MountWorn) p.MountWear++;
                     if (hit.ArmorWorn) p.ArmorWear++;
+                    // Decisão #91: o dano refletido volta pro monstro; se ele morrer, conta como morte do personagem.
+                    if (hit.Reflected > 0 && monsters.TryGetValue(attack.SpawnId, out var reflector) && reflector.Alive
+                        && MonsterBrain.ApplyDamage(reflector, hit.Reflected, p.CharacterId))
+                        _summonKills.Add(new SummonKill(p.CharacterId, mapId, reflector.Level, reflector.Name, reflector.X, reflector.Y, ""));
                     if (!hit.Died) continue;
 
                     var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);

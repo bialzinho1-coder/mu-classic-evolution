@@ -13,9 +13,16 @@ public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
     ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience,
-    RavenCooldownRegistry ravenCooldown) : ICombatService
+    RavenCooldownRegistry ravenCooldown, PlayerHealthRegistry health, ManaRegistry mana) : ICombatService
 {
     private readonly Random _random = new();
+
+    /// <summary>Decisão #91: "Recupera HP/MP ao matar" — 1/8 do máximo.</summary>
+    private void RecoverOnKill(Character character, GearBonuses gear)
+    {
+        if (gear.HpOnKill) { var maxHp = PlayerGear.MaxHp(character, gear, activeBuffRegistry); health.Heal(character.Id, maxHp, maxHp / 8); }
+        if (gear.MpOnKill) { var maxMp = PlayerGear.MaxMp(character, gear); mana.Restore(character.Id, maxMp, maxMp / 8); }
+    }
 
     /// <summary>
     /// Decisão #82 — o Corvo Sombrio ataca: Dark Lord com o corvo na mão esquerda, vivo e com Comando pro
@@ -114,6 +121,10 @@ public sealed class CombatService(
             attackCooldownMs = CombatFormulas.ApplyPercentBonus(attackCooldownMs, slowMagnitude.Value);
         }
 
+        // Decisão #91: as opções dos itens equipados (velocidade, dano, Excelente, Sorte, HP/MP ao matar, Zen).
+        var gear = await PlayerGear.LoadAsync(db, characterId, cancellationToken);
+        attackCooldownMs = Math.Max(300, attackCooldownMs - gear.SpeedMs);
+
         if (!attackCooldown.TryConsumeAttack(characterId, attackCooldownMs))
         {
             return new AttackResult(false, "Aguarde o cooldown de ataque.", 0, false, false, false, 0, 0, 0, 0, false, 0);
@@ -177,9 +188,9 @@ public sealed class CombatService(
         }
         attack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
+        attack = ItemOptions.ApplyDamage(attack, gear, character.Level); // decisão #91: "Dano +nível/20" e "Dano +2%"
         var defense = CombatFormulas.MonsterDefense(template.Level);
-        var luck = ItemOptions.CriticalBonus(items.Where(i => i.EquippedSlot is not null).Select(i => i.Options)); // decisão #90
-        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random, luck);
+        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random, gear.CriticalBonus, gear.ExcellentChance);
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
         abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
         if (damage > 0 && DurabilityRules.WearWeapon(items, _random) is not null) await db.SaveChangesAsync(cancellationToken); // decisão #89
@@ -206,7 +217,8 @@ public sealed class CombatService(
         if (killed)
         {
             xpGained = CombatFormulas.MonsterXpReward(template.Level);
-            zenGained = CombatFormulas.ZenDrop(template.Level, _random);
+            zenGained = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(template.Level, _random), gear); // decisão #91: Zen +40%
+            RecoverOnKill(character, gear);
 
             character.Zen += zenGained;
             // Decisão #74: com party, a XP é dividida com os membros perto (quem matou fica com a parte dele).

@@ -705,7 +705,9 @@ public partial class Game : Node3D
         var damage = Math.Max(1, (int)(_stats.RollPhysicalAttack(_random) * OfflineDamageBuff) - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
-        target.ShowDamage(damage, crit, false);
+        var excellent = _random.NextDouble() < _stats.Gear.ExcellentChance; // decisão #91: só com a opção da arma
+        if (excellent) damage = (int)(damage * 1.3);
+        target.ShowDamage(damage, crit, excellent);
         _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
         if (MonsterBrain.ApplyDamage(target.State, damage, LocalHeroId)) // mesmo cérebro do servidor: passa a te perseguir, ou morre
             OfflineMonsterKilled(target);
@@ -717,7 +719,9 @@ public partial class Game : Node3D
     {
         if (_attackTarget == target) _attackTarget = null;
         var xpGain = (long)(PlayerStats.ExpNeeded(target.Level) * 0.025);
-        var zenGain = (long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)); // CombatFormulas.ZenDrop
+        var zenGain = ItemOptions.ApplyZen((long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)), _stats.Gear); // CombatFormulas.ZenDrop; #91
+        if (_stats.Gear.HpOnKill) _stats.HealHpFraction(1 / 8.0); // decisão #91: recupera 1/8 ao matar
+        if (_stats.Gear.MpOnKill) _stats.HealMpFraction(1 / 8.0);
         _offlineInventory!.Zen += zenGain;
         var levels = _stats.GainExperienceOffline(xpGain);
         if (_stats.Class == CharacterClass.DarkLord) _offlineInventory.FeedPets(xpGain, _stats.Command); // decisão #82
@@ -845,7 +849,8 @@ public partial class Game : Node3D
             : (weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0);
         _stats.SetEquipment(weaponMin, weaponMax, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId));
         WarnDurability(inventory);
-        _stats.LuckBonus = ItemOptions.CriticalBonus(inventory.Items.Where(i => i.IsEquipped).Select(i => i.Options)); // decisão #90
+        _stats.SetGear(ItemOptions.Gear(inventory.Items.Where(i => i.IsEquipped).Select(i => // decisões #90/#91: Sorte e opções Excelentes
+            new GearPiece(i.TemplateId, i.Options, i.IsExcellent, i.MaxDurability > 0 && i.Durability <= 0))));
         RebuildSkillBar(); // decisão #85: o golpe da arma muda com a arma
         RefreshStatsUi();
         ApplyEquipmentVisuals();
