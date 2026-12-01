@@ -17,6 +17,7 @@ public static class PlayerReach
 /// a cada <see cref="Tick"/>. Também sabe onde estão os personagens conectados (presença,
 /// atualizada por entrar no mundo, andar e consultar os monstros) e guarda, por personagem, os
 /// golpes que ele levou desde a última consulta — o cliente recebe tudo na consulta seguinte.
+/// Desde a decisão #72 (Era 6a) a mesma consulta devolve os outros jogadores por perto.
 /// Tudo em memória; morte é devolvida por <see cref="Tick"/> pra quem chama gravar a posição.
 /// </summary>
 public sealed class MonsterWorld
@@ -30,6 +31,8 @@ public sealed class MonsterWorld
     private sealed class Presence
     {
         public required Guid CharacterId { get; init; }
+        public string Name { get; set; } = "";
+        public byte ClassId { get; set; }
         public int MapId { get; set; }
         public float X { get; set; }
         public float Y { get; set; }
@@ -70,6 +73,36 @@ public sealed class MonsterWorld
             var p = GetOrAddPresence(characterId);
             (p.MapId, p.X, p.Y, p.LastSeen) = (mapId, x, y, _clock());
         }
+    }
+
+    /// <summary>Nome e classe pra quem vê o personagem (decisão #72).</summary>
+    public void UpdateIdentity(Guid characterId, string name, byte classId)
+    {
+        lock (_lock)
+        {
+            var p = GetOrAddPresence(characterId);
+            (p.Name, p.ClassId) = (name, classId);
+        }
+    }
+
+    /// <summary>Até onde se vê outro jogador (unidades lógicas — 300 = 36 m, mais que a tela).</summary>
+    public const float PlayerViewRange = 300f;
+
+    /// <summary>Outros jogadores no mesmo mapa e perto de quem consulta (decisão #72).</summary>
+    public List<PlayerView> PlayersNear(Guid viewerId)
+    {
+        lock (_lock) return PlayersNearLocked(viewerId);
+    }
+
+    private List<PlayerView> PlayersNearLocked(Guid viewerId)
+    {
+        if (!_players.TryGetValue(viewerId, out var viewer)) return [];
+        var now = _clock();
+        return _players.Values
+            .Where(p => p.CharacterId != viewerId && p.MapId == viewer.MapId && p.Name != ""
+                        && (p.X - viewer.X) * (p.X - viewer.X) + (p.Y - viewer.Y) * (p.Y - viewer.Y) <= PlayerViewRange * PlayerViewRange)
+            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace))
+            .ToList();
     }
 
     public void UpdateStats(Guid characterId, DefenderStats stats)
@@ -219,7 +252,7 @@ public sealed class MonsterWorld
             var death = p.PendingDeath;
             p.PendingHits.Clear();
             p.PendingDeath = null;
-            return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null);
+            return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null, PlayersNearLocked(characterId));
         }
     }
 

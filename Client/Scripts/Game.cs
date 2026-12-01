@@ -166,6 +166,7 @@ public partial class Game : Node3D
         else _hud.ClearTarget();
 
         foreach (var view in _groundViews.Values) view.Tick(delta);
+        TickOtherPlayers(delta);
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
             _groundPollTimer = GroundPollInterval;
@@ -256,10 +257,11 @@ public partial class Game : Node3D
         _monsterPollInFlight = true;
         try
         {
-            var (success, monsters, hits, died, hp, maxHp) = await GameSession.Connection!.SendGetMonstersAsync();
+            var (success, monsters, hits, died, hp, maxHp, players) = await GameSession.Connection!.SendGetMonstersAsync();
             if (!success) return;
             foreach (var view in monsters)
                 if (_monsters.TryGetValue(view.SpawnId, out var monster)) monster.ApplyServer(view);
+            ApplyOtherPlayers(players);
             if (_dead) return;
 
             foreach (var hit in hits)

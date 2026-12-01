@@ -10,7 +10,15 @@ public readonly record struct MonsterHitInfo(int SpawnId, int Damage, bool Misse
 /// <summary>O personagem morreu e o servidor o levou pra cá.</summary>
 public readonly record struct RespawnInfo(int MapId, int X, int Y);
 
-public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monsters, IReadOnlyList<MonsterHitInfo> Hits, RespawnInfo? Died);
+/// <summary>
+/// Outro jogador perto (decisão #72, Era 6a): quem é e onde está. X/Y em unidades lógicas. <see cref="Dead"/>
+/// = caiu há pouco (o cliente mostra a animação de morte até ele renascer).
+/// </summary>
+public readonly record struct PlayerView(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead);
+
+/// <summary>Consulta do mundo: monstros, golpes levados, morte e (decisão #72) os outros jogadores por perto.</summary>
+public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monsters, IReadOnlyList<MonsterHitInfo> Hits, RespawnInfo? Died,
+    IReadOnlyList<PlayerView>? Players = null);
 
 public interface IMonsterService
 {
@@ -57,6 +65,18 @@ public static class MonstersResponseMessage
             writer.Write(d.X);
             writer.Write(d.Y);
         }
+        var players = snapshot.Players ?? [];
+        writer.Write(players.Count);
+        foreach (var p in players)
+        {
+            writer.Write(p.CharacterId.ToByteArray());
+            writer.Write(p.Name);
+            writer.Write(p.ClassId);
+            writer.Write(p.Level);
+            writer.Write(p.X);
+            writer.Write(p.Y);
+            writer.Write(p.Dead);
+        }
         return stream.ToArray();
     }
 
@@ -78,6 +98,10 @@ public static class MonstersResponseMessage
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             hits.Add(new MonsterHitInfo(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean()));
         RespawnInfo? died = reader.ReadBoolean() ? new RespawnInfo(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
-        return (success, message, new MonstersSnapshot(monsters, hits, died), hp, maxHp);
+        var players = new List<PlayerView>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            players.Add(new PlayerView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
+                reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean()));
+        return (success, message, new MonstersSnapshot(monsters, hits, died, players), hp, maxHp);
     }
 }

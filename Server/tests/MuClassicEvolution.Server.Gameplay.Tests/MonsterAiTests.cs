@@ -161,4 +161,24 @@ public class MonsterAiTests
         Assert.Null(world.Hit(1, 0, 10, hero));                        // morto: golpe não vale
         Assert.False(world.Get(1, 0)!.Value.Alive);
     }
+
+    [Fact]
+    public void World_SeesOtherPlayers_OnlySameMapAndInRange()
+    {
+        var world = new MonsterWorld(new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry()), random: new FixedRandom(0.5));
+        var (me, near, far, elsewhere, nameless) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        foreach (var (id, name, map, x, y) in new[] { (me, "Eu", 1, 500, 575), (near, "Perto", 1, 540, 600), (far, "Longe", 1, 500, 200), (elsewhere, "Noria", 2, 500, 575) })
+        {
+            world.UpdatePresence(id, map, x, y);
+            world.UpdateIdentity(id, name, 1);
+            world.UpdateStats(id, new DefenderStats(7, 20, 25, 0));
+        }
+        world.UpdatePresence(nameless, 1, 505, 575); // ainda sem nome (não consultou): não aparece
+
+        var seen = world.Poll(me).Players!;
+        var only = Assert.Single(seen);
+        Assert.Equal(("Perto", 7, 540f, 600f, false), (only.Name, only.Level, only.X, only.Y, only.Dead));
+        Assert.DoesNotContain(world.PlayersNear(near), p => p.Name == "Longe");
+        Assert.Contains(world.PlayersNear(near), p => p.Name == "Eu");
+    }
 }

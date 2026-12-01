@@ -330,7 +330,7 @@ public sealed class ServerConnection : IDisposable
     }
 
     /// <summary>Decisão #65 — GetMonstersRequest (1132): monstros do mapa, golpes levados desde a última consulta, morte e HP atual.</summary>
-    public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp)> SendGetMonstersAsync(
+    public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp, List<PlayerViewData> Players)> SendGetMonstersAsync(
         CancellationToken cancellationToken = default)
     {
         var (_, plaintext) = await SendRequestAsync(1132, Array.Empty<byte>(), cancellationToken);
@@ -350,7 +350,13 @@ public sealed class ServerConnection : IDisposable
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             hits.Add(new MonsterHitData(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean()));
         (int, int, int)? died = reader.ReadBoolean() ? (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
-        return (success, monsters, hits, died, hp, maxHp);
+        // Decisão #72: os outros jogadores por perto vêm no fim da mesma resposta.
+        var players = new List<PlayerViewData>();
+        if (responseStream.Position < responseStream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+                players.Add(new PlayerViewData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
+                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean()));
+        return (success, monsters, hits, died, hp, maxHp, players);
     }
 
     /// <summary>Revide do monstro no fim da resposta de ataque (decisão #64).</summary>
@@ -836,6 +842,9 @@ public readonly record struct InventoryData(long Zen, List<InventoryItemData> It
 
 /// <summary>Baú da conta (decisão #69): Zen guardado + itens (GridX/GridY na grade 8×15 do baú).</summary>
 public readonly record struct VaultData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha PlayerView do servidor (decisão #72): outro jogador por perto. X/Y em unidades lógicas.</summary>
+public readonly record struct PlayerViewData(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead);
 
 /// <summary>Espelha MonsterView do servidor (decisão #65). X/Y em unidades lógicas.</summary>
 public readonly record struct MonsterViewData(int SpawnId, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Alive, bool Moving, bool TargetingYou);

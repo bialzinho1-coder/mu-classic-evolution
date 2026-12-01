@@ -124,6 +124,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Pendências da Era 5c: Joia da Vida; sorte do item na chance da Alma.
 - [x] **Era 5d — Máquina do Caos** (decisão #71): Chaos Goblin em Noria (aparece com o mapa, Era 6); +10 a +15 (60% → 35%, falha destrói o item), Arma do Caos, Asas nível 1 e Convite do Devil Square; Joia do Caos, Olho e Chave do Diabo caem dos monstros. Testado offline e online.
 - [ ] Pendências da Era 5d: modelo e posição do Chaos Goblin em Noria; sorte do item; Magic Gladiator nas receitas; modelos das Armas do Caos e Asas no herói; Dinorant, frutas e capa; revisar custos em Zen.
+- [x] **Era 6a — Ver os outros jogadores** (decisão #72): jogadores no mesmo mapa e a até 36 m aparecem com modelo, nome, classe e nível, andando, caindo e renascendo; vêm na mesma consulta dos monstros. Testado com dois jogos abertos ao mesmo tempo.
+- [ ] Pendências da Era 6a: modelo por classe (Era 7); equipamento/elmo dos outros; clicar no outro jogador; animar ataque dos outros; sumir na hora ao desconectar.
+- [ ] Era 6b chat · 6c party · 6d minimapa · 6e Noria · 6f Devias e teleporte.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

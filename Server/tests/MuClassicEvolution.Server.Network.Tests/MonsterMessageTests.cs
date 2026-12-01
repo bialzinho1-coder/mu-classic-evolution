@@ -23,4 +23,16 @@ public class MonsterMessageTests
         Assert.Equal(hits, read.Hits);
         Assert.Equal(snapshot.Died, read.Died);
     }
+
+    [Fact]
+    public void Snapshot_CarriesOtherPlayers()
+    {
+        var players = new List<PlayerView> { new(Guid.NewGuid(), "TesteVeterano", 1, 380, 520.5f, 560f, false), new(Guid.NewGuid(), "Caído", 3, 12, 510f, 580f, true) };
+        var snapshot = new MonstersSnapshot([], [], null, players);
+        var (_, _, read, _, _) = MonstersResponseMessage.Read(MonstersResponseMessage.Write(true, "OK", snapshot, 1, 1));
+        Assert.Equal(players, read.Players);
+
+        var (_, _, empty, _, _) = MonstersResponseMessage.Read(MonstersResponseMessage.Write(true, "OK", new MonstersSnapshot([], [], null), 1, 1));
+        Assert.Empty(empty.Players!);
+    }
 }

@@ -23,6 +23,7 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             var equipped = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken);
             if (world.RecentRelocation(characterId) is null)
                 world.UpdatePresence(characterId, character.MapId, character.PositionX, character.PositionY);
+            world.UpdateIdentity(characterId, character.Name, (byte)character.Class);
             world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped)));
         }
 

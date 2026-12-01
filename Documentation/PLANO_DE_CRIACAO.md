@@ -19,7 +19,7 @@
 | 3 ✅ | **Personagem vivo** — concluída (decisão #64) | Atributos (C) completos, regeneração de HP/MP/SD no servidor, morte e renascimento na cidade. |
 | 4 ✅ | **Combate de verdade** — concluída: 4a monstros vivos (decisão #65), 4b habilidades (decisão #66), 4c modelos dos monstros (decisão #67) | Monstros com modelo 3D, posição no servidor, que andam e atacam; habilidades na barra de atalhos (as 96 já existem no servidor); efeitos visuais; animações de dano e morte em uso. |
 | 5 | **Economia** ✅ — 5a lojas e consumíveis (decisão #68), 5b baú da conta (decisão #69), 5c joias de Bless/Soul (decisão #70), 5d máquina do Caos (decisão #71) | NPCs de loja e baú, comprar/vender, joias de Bless/Soul (+0 a +15 com chance de falha, regras do original). |
-| 6 | **Mundo e multiplayer** | Ver outros jogadores, chat, party, minimapa, Noria e Devias, teleporte entre mapas. |
+| 6 | **Mundo e multiplayer** — em andamento: 6a outros jogadores ✅ (decisão #72), 6b chat, 6c party, 6d minimapa, 6e Noria, 6f Devias e teleporte | Ver outros jogadores, chat, party, minimapa, Noria e Devias, teleporte entre mapas. |
 | 7 | **Outras classes** | Repetir o pipeline do herói (Dark Wizard e Fairy Elf primeiro), sets de armadura por classe e tier. |
 | 8 | **Eventos, guildas e acabamento** | Interface dos eventos e guildas (já existem no servidor), som, polimento. |
 
