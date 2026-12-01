@@ -13,7 +13,8 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class EventService(
     IDbContextFactory<MuDbContext> dbContextFactory, EventSessionRegistry sessions, AttackCooldownRegistry attackCooldown,
-    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry) : IEventService
+    AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
+    WorldPvpService worldPvp) : IEventService
 {
     private static async Task<int> ComputeMaxShieldDefenseAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
     {
@@ -127,7 +128,9 @@ public sealed class EventService(
     public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> AttackPlayerAsync(
         Guid attackerCharacterId, string targetCharacterName, CancellationToken cancellationToken)
     {
-        if (!sessions.TryGet(attackerCharacterId, out var attackerSession) || attackerSession.EventType != EventType.ChaosCastle)
+        if (!sessions.TryGet(attackerCharacterId, out var attackerSession))
+            return await worldPvp.AttackAsync(attackerCharacterId, targetCharacterName, cancellationToken); // decisão #94: PvP no mundo aberto
+        if (attackerSession.EventType != EventType.ChaosCastle)
         {
             return (false, "Você precisa estar no Chaos Castle para atacar outro jogador.", 0, false);
         }

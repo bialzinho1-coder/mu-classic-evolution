@@ -35,6 +35,9 @@ builder.Services.AddSingleton<IPartyService, PartyService>();
 builder.Services.AddSingleton<IChatService>(sp => new ChatService(
     sp.GetRequiredService<IDbContextFactory<MuDbContext>>(), sp.GetRequiredService<MonsterWorld>(), sp.GetRequiredService<PartyRegistry>()));
 builder.Services.AddHostedService<MonsterWorldTicker>();
+builder.Services.AddSingleton(_ => new SelfDefenseRegistry()); // decisão #94
+builder.Services.AddSingleton<WorldPvpService>();
+builder.Services.AddHostedService<PkTicker>();
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();
 builder.Services.AddSingleton<ComboRegistry>(); // decisão #87

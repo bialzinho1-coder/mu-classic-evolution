@@ -392,7 +392,7 @@ public sealed class ServerConnection : IDisposable
         if (responseStream.Position < responseStream.Length)
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 players.Add(new PlayerViewData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
-                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean()));
+                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte())); // #94: PK
         // Decisão #73: as linhas de chat que chegaram desde a última consulta.
         var chat = new List<ChatLineData>();
         if (responseStream.Position < responseStream.Length)
@@ -615,6 +615,7 @@ public sealed class ServerConnection : IDisposable
         // Decisão #79: habilidades aprendidas (pergaminho/orbe) no fim da ficha; #87: missões de classe.
         if (responseStream.Position < responseStream.Length) stats = stats with { LearnedSkills = reader.ReadString() };
         if (responseStream.Position < responseStream.Length) stats = stats with { QuestState = reader.ReadInt32() };
+        if (responseStream.Position < responseStream.Length) stats = stats with { PkLevel = reader.ReadInt32(), PkSecondsLeft = reader.ReadInt32() }; // #94
         return (success, message, stats);
     }
 
@@ -986,7 +987,8 @@ public readonly record struct CharacterStatsInfo(
     int Strength, int Agility, int Vitality, int Energy, int Command, int FreePoints,
     int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0,
     string LearnedSkills = "",
-    int QuestState = 0); // decisão #87: missões de classe
+    int QuestState = 0, // decisão #87: missões de classe
+    int PkLevel = 0, int PkSecondsLeft = 0); // decisão #94: PK
 
 /// <summary>
 /// Espelha InventoryItemInfo do servidor (decisão #63). EquippedSlot 0 = na mochila (GridX/GridY
@@ -1017,7 +1019,8 @@ public readonly record struct PartyMemberData(Guid CharacterId, string Name, int
 public readonly record struct ChatLineData(byte Kind, Guid FromId, string From, string To, string Text);
 
 /// <summary>Espelha PlayerView do servidor (decisão #72): outro jogador por perto. X/Y em unidades lógicas.</summary>
-public readonly record struct PlayerViewData(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead);
+public readonly record struct PlayerViewData(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead,
+    byte PkLevel = 0); // decisão #94
 
 /// <summary>Espelha MonsterView do servidor (decisão #65). X/Y em unidades lógicas.</summary>
 /// <summary>Invocação da elfa por perto (decisão #86).</summary>

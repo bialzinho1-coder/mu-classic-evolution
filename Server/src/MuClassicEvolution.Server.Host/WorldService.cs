@@ -86,6 +86,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
 
         var plan = PlanTravel(character.MapId, character.PositionX, character.PositionY, character.Level, character.Zen,
             (TravelKind)kind, targetMapId, monsterWorld.RecentDeath(characterId) is not null, character.Class);
+        if (plan.Error is null && plan.Cost > 0 && PkRules.IsOutlaw(character.PkLevel)) plan = plan with { Error = "Assassinos não usam o teletransporte." }; // decisão #94
         if (plan.Error is { } error)
             return (false, error, character.MapId, MapCatalog.Names.GetValueOrDefault(character.MapId, ""), character.PositionX, character.PositionY);
 

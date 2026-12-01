@@ -86,6 +86,15 @@ public partial class Game
         ClassSkillEffects.Arrow(this, _player.GlobalPosition + Vector3.Up * 1.35f, target.Position + Vector3.Up * 1.0f, 0.55);
     }
 
+    /// <summary>Decisão #94: cor do nome pelo degrau de PK, como no original.</summary>
+    public static Color PkColor(int pkLevel) => pkLevel switch
+    {
+        PkRules.Warning => new Color(1f, 0.65f, 0.25f),
+        PkRules.Outlaw1 => new Color(1f, 0.4f, 0.25f),
+        PkRules.Outlaw2 => new Color(1f, 0.18f, 0.15f),
+        _ => new Color(0.95f, 0.95f, 0.88f),
+    };
+
     private static string ClassDisplayName(byte classId) =>
         Enum.IsDefined(typeof(CharacterClass), (int)classId)
             ? System.Text.RegularExpressions.Regex.Replace(((CharacterClass)classId).ToString(), "(?<=[a-z])(?=[A-Z])", " ")
@@ -101,6 +110,7 @@ public partial class Game
         private bool _placed;
 
         public string Name { get; private set; } = "";
+        public bool Dead => _dead;
         public Vector3 Position => _root.GlobalPosition;
         public Node3D Root => _root;
 
@@ -141,7 +151,8 @@ public partial class Game
         public void Apply(PlayerViewData view)
         {
             Name = view.Name;
-            _label.Text = $"{view.Name}\n{ClassDisplayName(view.ClassId)} · Nv. {view.Level}";
+            _label.Text = $"{view.Name}\n{ClassDisplayName(view.ClassId)} · Nv. {view.Level}" + (view.PkLevel > 0 ? $"\n{PkRules.Label(view.PkLevel)}" : "");
+            _label.Modulate = PkColor(view.PkLevel); // decisão #94: aviso laranja, PK vermelho
             _target = LogicalToWorld((int)MathF.Round(view.X), (int)MathF.Round(view.Y)) with { Y = 0 };
             if (!_placed)
             {

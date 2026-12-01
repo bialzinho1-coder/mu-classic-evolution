@@ -96,6 +96,9 @@ public sealed class PartyExperience(PartyRegistry parties, MonsterWorld world)
 {
     public async Task<(long KillerXp, bool KillerLeveledUp)> AwardAsync(MuDbContext db, Character killer, long xp, CancellationToken cancellationToken)
     {
+        // Decisão #94: matar monstro encurta o tempo de PK.
+        if (killer.PkLevel > PkRules.Normal)
+            (killer.PkLevel, killer.PkSecondsLeft, killer.PkKills) = PkRules.Elapse(killer.PkLevel, killer.PkSecondsLeft, killer.PkKills, PkRules.MonsterKillSeconds);
         var members = parties.MembersOf(killer.Id);
         if (members.Count == 0)
         {

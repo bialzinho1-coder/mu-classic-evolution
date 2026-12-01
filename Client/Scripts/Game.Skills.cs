@@ -115,6 +115,8 @@ public partial class Game
         }
 
         var buffs = new List<string>();
+        if (_stats.PkLevel > 0) // decisão #94: o próprio PK e quanto falta pra baixar
+            buffs.Add($"{PkRules.Label(_stats.PkLevel)} ({_stats.PkSecondsLeft / 3600}h{_stats.PkSecondsLeft % 3600 / 60:00})");
         if (_clock < _buffUntil) buffs.Add($"{_buffName} {Math.Ceiling(_buffUntil - _clock):0}s");
         if (_clock < _barrierUntil) buffs.Add($"Barreira de Alma {_barrierReduction:P0} {Math.Ceiling(_barrierUntil - _clock):0}s"); // decisão #84
         if (_clock < _elfDefenseUntil) buffs.Add($"Defesa Maior +{_elfDefenseBonus} {Math.Ceiling(_elfDefenseUntil - _clock):0}s");
@@ -161,6 +163,7 @@ public partial class Game
         if (s.Type == SkillType.Buff) { _ = CastBuffAsync(s); return; }
         if (!ClassicSkills.NeedsTarget(s.SkillId, s.Type)) { _ = CastAreaAsync(s); return; } // em volta (o Terremoto também)
 
+        if (_pvpTarget is { Dead: false } pvp && Online) { _ = CastOnPlayerAsync(s, pvp); return; } // decisão #94
         var target = _attackTarget is { Alive: true } t ? t : MonsterUnderMouse() ?? NearestMonster(AutoTargetRange);
         if (target is null)
         {

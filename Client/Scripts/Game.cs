@@ -272,7 +272,7 @@ public partial class Game : Node3D
         {
             _stats.SetHp(0, counter.PlayerMaxHp);
             _hud.UpdateStats(_stats);
-            Die(monsterName, new Vector2I(counter.RespawnX, counter.RespawnY));
+            Die($"{monsterName} te derrotou.", new Vector2I(counter.RespawnX, counter.RespawnY));
             return;
         }
         _stats.SetHp(counter.PlayerHp, counter.PlayerMaxHp);
@@ -309,7 +309,8 @@ public partial class Game : Node3D
 
             if (died is { } respawn)
             {
-                var killer = hits.Count > 0 && _monsters.TryGetValue(hits[^1].SpawnId, out var k) ? k.Name : "Um monstro";
+                // Decisão #94: sem golpe de monstro foi outro jogador — o servidor já disse quem foi no chat.
+                var killer = hits.Count > 0 && _monsters.TryGetValue(hits[^1].SpawnId, out var k) ? $"{k.Name} te derrotou." : "Você caiu.";
                 Die(killer, new Vector2I(respawn.X, respawn.Y));
             }
         }
@@ -370,7 +371,7 @@ public partial class Game : Node3D
         if (died)
         {
             var (_, rx, ry) = MapCatalog.RespawnPoint(GameSession.MapId);
-            Die(monster.Name, new Vector2I(rx, ry));
+            Die($"{monster.Name} te derrotou.", new Vector2I(rx, ry));
         }
     }
 
@@ -389,7 +390,7 @@ public partial class Game : Node3D
         _inventoryWindow.CancelHold();
         Play("Death", restart: true);
         _hud.ShowBanner("Você morreu");
-        _hud.Log($"{killer} te derrotou. Você vai renascer na cidade.", UiStyle.Hp);
+        _hud.Log($"{killer} Você vai renascer na cidade.", UiStyle.Hp);
 
         // O servidor já levou o personagem pra cidade: não manda mais a posição antiga.
         GameSession.PositionX = respawnLogical.X;
@@ -475,8 +476,15 @@ public partial class Game : Node3D
     private void HandleClick(Vector2 screenPosition)
     {
         if (_dead) return;
+        _pvpTarget = null; // decisão #94: qualquer clique larga o alvo de PvP (o Ctrl+clique abaixo escolhe de novo)
         var from = _camera.ProjectRayOrigin(screenPosition);
         var to = from + _camera.ProjectRayNormal(screenPosition) * 300f;
+        // Decisão #94: Ctrl+clique mira só nos jogadores (camada 2) — monstro na frente não atrapalha.
+        if (Input.IsKeyPressed(Key.Ctrl) && Online)
+        {
+            var playerHit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, collisionMask: 2));
+            if (playerHit.Count > 0 && playerHit["collider"].As<Node>() is { } p && p.HasMeta("player") && StartPvp(p.GetMeta("player").AsString())) return;
+        }
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
         if (hit.Count == 0) return;
 
@@ -485,6 +493,7 @@ public partial class Game : Node3D
         _npcTarget = null;
         if (collider is not null && collider.HasMeta("player"))
         {
+            if (Input.IsKeyPressed(Key.Ctrl) && StartPvp(collider.GetMeta("player").AsString())) return; // decisão #94
             ShowPlayerMenu(collider.GetMeta("player").AsString(), screenPosition); // decisão #74
             return;
         }
@@ -542,6 +551,18 @@ public partial class Game : Node3D
                 destination = null;
                 _pickupTarget = null;
                 _ = PickUpAsync(pickup.GroundId);
+            }
+        }
+        else if (_pvpTarget is { } pvp) // decisão #94: Ctrl+clique num jogador
+        {
+            if (pvp.Dead || !_others.ContainsValue(pvp)) _pvpTarget = null;
+            else if (Flat(_player.GlobalPosition).DistanceTo(Flat(pvp.Position)) > (HasBow ? BowRange : AttackRange))
+                destination = pvp.Position;
+            else
+            {
+                destination = null;
+                FaceTowards(pvp.Position);
+                TryAttackPlayer(pvp);
             }
         }
         else if (_attackTarget is { Alive: true } target)

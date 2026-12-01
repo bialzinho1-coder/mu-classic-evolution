@@ -122,6 +122,15 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("PkKills")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PkLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PkSecondsLeft")
+                        .HasColumnType("integer");
+
                     b.Property<int>("PositionX")
                         .HasColumnType("integer");
 

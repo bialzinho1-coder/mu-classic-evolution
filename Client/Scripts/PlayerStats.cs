@@ -122,6 +122,7 @@ public sealed class PlayerStats
     {
         LearnedSkills = MuClassicEvolution.Server.Persistence.SkillLearningRules.Parse(s.LearnedSkills);
         QuestState = s.QuestState; // decisão #87: missões de classe (2ª classe muda o nome)
+        (PkLevel, PkSecondsLeft) = (s.PkLevel, s.PkSecondsLeft); // decisão #94
         if (QuestRules.EvolvedName(Class, QuestState) is { } evolved) ClassName = evolved;
         (Level, Experience, ExperienceToNext) = (s.Level, s.Experience, Math.Max(0, s.ExperienceToNextLevel));
         (Strength, Agility, Vitality, Energy, Command, FreePoints) = (s.Strength, s.Agility, s.Vitality, s.Energy, s.Command, s.FreePoints);
@@ -226,6 +227,10 @@ public sealed class PlayerStats
         CurrentHp = Math.Min(MaxHp, CurrentHp + (int)Math.Ceiling(MaxHp * fraction));
         return CurrentHp - before;
     }
+
+    /// <summary>Decisão #94: degrau de PK (PkRules) e quanto falta pra baixar (segundos jogando).</summary>
+    public int PkLevel { get; private set; }
+    public int PkSecondsLeft { get; private set; }
 
     /// <summary>Missões de classe (decisão #87, QuestRules).</summary>
     public int QuestState { get; private set; }

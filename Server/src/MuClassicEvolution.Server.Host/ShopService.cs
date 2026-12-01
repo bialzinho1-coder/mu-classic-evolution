@@ -40,6 +40,7 @@ public sealed class ShopService(
 
         if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop || !npc.Stock.Contains(templateId))
             return (false, "Esse item não está à venda aqui.", snapshot());
+        if (PkRules.IsOutlaw(character.PkLevel)) return (false, $"{npc.Name} não negocia com assassinos.", snapshot()); // decisão #94
         if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
             return (false, $"Chegue mais perto de {npc.Name}.", snapshot());
 

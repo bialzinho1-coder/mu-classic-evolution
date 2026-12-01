@@ -50,6 +50,8 @@ public sealed class MonsterWorld
         public (int MapId, int X, int Y)? PendingTeleport { get; set; }
         public int MountWear { get; set; }
         public int ArmorWear { get; set; } // decisão #89: golpes que gastaram uma peça de defesa
+        public int PkLevel { get; set; } // decisão #94
+        public (int MapId, float X, float Y)? DeathSpot { get; set; } // decisão #94: onde caiu (o PK pode deixar item lá)
     }
 
     /// <summary>Decisão #82: o Dark Lord convocou — leva o personagem e avisa o cliente na próxima consulta.</summary>
@@ -128,6 +130,45 @@ public sealed class MonsterWorld
         }
     }
 
+    /// <summary>Decisão #94: degrau de PK de quem está conectado (os outros veem a cor do nome).</summary>
+    public void UpdatePk(Guid characterId, int pkLevel)
+    {
+        lock (_lock)
+            if (_players.TryGetValue(characterId, out var p)) p.PkLevel = pkLevel;
+    }
+
+    /// <summary>Decisão #94: caiu em PvP — renasce na cidade do mapa, como quando um monstro mata.</summary>
+    public (int MapId, int X, int Y) KillPlayer(Guid characterId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(characterId, out var p)) return MapCatalog.RespawnPoint(1);
+            var respawn = MapCatalog.RespawnPoint(p.MapId);
+            p.DeathSpot = (p.MapId, p.X, p.Y);
+            (p.MapId, p.X, p.Y, p.DiedAt, p.PendingDeath) = (respawn.MapId, respawn.X, respawn.Y, _clock(), respawn);
+            _summons.Remove(characterId);
+            foreach (var map in _maps.Values)
+            foreach (var m in map.Values.Where(m => m.Target == characterId))
+            {
+                m.Target = null;
+                m.Returning = true;
+            }
+            return respawn;
+        }
+    }
+
+    /// <summary>Onde o personagem caiu da última vez (e esquece).</summary>
+    public (int MapId, float X, float Y)? TakeDeathSpot(Guid characterId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(characterId, out var p)) return null;
+            var spot = p.DeathSpot;
+            p.DeathSpot = null;
+            return spot;
+        }
+    }
+
     /// <summary>Até onde se vê outro jogador (unidades lógicas — 300 = 36 m, mais que a tela).</summary>
     public const float PlayerViewRange = 300f;
 
@@ -144,7 +185,7 @@ public sealed class MonsterWorld
         return _players.Values
             .Where(p => p.CharacterId != viewerId && p.MapId == viewer.MapId && p.Name != ""
                         && (p.X - viewer.X) * (p.X - viewer.X) + (p.Y - viewer.Y) * (p.Y - viewer.Y) <= PlayerViewRange * PlayerViewRange)
-            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace))
+            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace, (byte)p.PkLevel))
             .ToList();
     }
 
@@ -346,6 +387,7 @@ public sealed class MonsterWorld
                     if (!hit.Died) continue;
 
                     var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);
+                    p.DeathSpot = (p.MapId, p.X, p.Y); // decisão #94
                     (p.MapId, p.X, p.Y, p.DiedAt, p.PendingDeath) = (rMap, rx, ry, now, (rMap, rx, ry));
                     deaths.Add((p.CharacterId, rMap, rx, ry));
                     _summons.Remove(p.CharacterId); // decisão #86: a invocação some quando a dona cai

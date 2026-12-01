@@ -16,7 +16,7 @@ public sealed class SkillService(
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
     GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience, PartyRegistry parties,
-    PlayerHealthRegistry health, ComboRegistry combos) : ISkillService
+    PlayerHealthRegistry health, ComboRegistry combos, WorldPvpService worldPvp) : ISkillService
 {
     private static bool InReach(Character character, MonsterView monster, float reach) =>
         MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
@@ -466,11 +466,30 @@ public sealed class SkillService(
             firstDropName, firstDropExcellent);
     }
 
+    /// <summary>Decisão #94: habilidade de alvo único em outro jogador no mundo aberto (o dano é resolvido pelo <see cref="WorldPvpService"/>).</summary>
+    private async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerInWorldAsync(
+        Guid characterId, int skillId, string targetName, CancellationToken cancellationToken)
+    {
+        if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill)) return (false, "Habilidade desconhecida.", 0, false);
+        if (skill.Type is SkillType.Buff || ClassicSkills.TargetsAlly(skillId) || ClassicSkills.HitsMany(skillId, skill.Type))
+            return (false, $"{skill.Name} não se usa em outro jogador.", 0, false);
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var attacker = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        var target = await db.Characters.FirstOrDefaultAsync(c => c.Name == targetName, cancellationToken);
+        if (attacker is null || target is null) return (false, "Personagem não encontrado.", 0, false);
+        if (worldPvp.Problem(attacker, target, PlayerReach.Skill) is { } problem) return (false, problem, 0, false);
+        var validation = await ValidateAndConsumeAsync(db, attacker, skillId, cancellationToken);
+        if (!validation.Success) return (false, validation.ErrorMessage!, 0, false);
+        var attack = validation.SkillAttack + (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat);
+        return await worldPvp.HitAsync(db, attacker, target, attack, validation.Gear, skill.Name, cancellationToken);
+    }
+
     public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerAsync(
         Guid characterId, int skillId, string targetCharacterName, CancellationToken cancellationToken)
     {
-        if (!eventSessions.TryGet(characterId, out var attackerSession) ||
-            attackerSession.EventType is not (EventType.ChaosCastle or EventType.CastleSiege))
+        if (!eventSessions.TryGet(characterId, out var attackerSession))
+            return await UseSkillOnPlayerInWorldAsync(characterId, skillId, targetCharacterName, cancellationToken); // decisão #94
+        if (attackerSession.EventType is not (EventType.ChaosCastle or EventType.CastleSiege))
         {
             return (false, "Você precisa estar no Chaos Castle ou no Castle Siege para usar uma habilidade contra outro jogador.", 0, false);
         }

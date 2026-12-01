@@ -25,6 +25,7 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             if (world.RecentRelocation(characterId) is null)
                 world.UpdatePresence(characterId, character.MapId, character.PositionX, character.PositionY);
             world.UpdateIdentity(characterId, character.Name, (byte)character.Class);
+            world.UpdatePk(characterId, character.PkLevel); // decisão #94
             // Decisão #82: montado no Cavalo Sombrio (vivo), o Dark Lord ganha defesa e absorve parte do dano.
             var horse = equipped.Find(i => i.TemplateId == PetRules.Horse && i.EquippedSlot == EquipmentSlot.Pet && i.PetLife > 0);
             var gear = character.Gear = PlayerGear.Of(equipped); // decisões #91/#93: opções Excelentes e itens Ancient
@@ -112,7 +113,12 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, stoppingToken);
                     if (character is null) continue;
                     (character.MapId, character.PositionX, character.PositionY) = (mapId, x, y);
+                    // Decisão #94: penalidade de morte (XP, Zen e, pro PK, um item equipado no chão).
+                    var spot = world.TakeDeathSpot(characterId) ?? (mapId, x, y);
+                    var equipped = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(stoppingToken);
+                    var penalty = DeathPenalty.Apply(character, equipped, spot.MapId, (int)spot.X, (int)spot.Y, groundItems, db, _random);
                     await db.SaveChangesAsync(stoppingToken);
+                    world.EnqueueChat([characterId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"Você morreu e renasceu na cidade.{penalty}"));
                     logger.LogInformation("{Name} morreu pra um monstro e renasceu na cidade.", character.Name);
                 }
 

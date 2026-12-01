@@ -40,6 +40,11 @@ public sealed class Character
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public GearBonuses Gear { get; set; }
 
+    /// <summary>Decisão #94: degrau de PK (<see cref="PkRules"/>: 0 normal, 1 aviso, 2 PK 1, 3 PK 2), o tempo que falta no degrau (s, jogando) e as mortes.</summary>
+    public int PkLevel { get; set; }
+    public int PkSecondsLeft { get; set; }
+    public int PkKills { get; set; }
+
     public int TotalStrength => Strength + Gear.Strength;
     public int TotalAgility => Agility + Gear.Agility;
     public int TotalVitality => Vitality + Gear.Vitality;
