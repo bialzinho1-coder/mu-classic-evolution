@@ -23,6 +23,7 @@ public static class ItemCatalog
     static ItemCatalog()
     {
         foreach (var template in ArmorSetRules.Templates()) Templates[template.TemplateId] = template;
+        foreach (var template in ShieldRules.Templates()) Templates[template.TemplateId] = template; // decisão #92: escudos do original
     }
 
     public static readonly Dictionary<int, ItemTemplate> Templates = new()
@@ -63,9 +64,19 @@ public static class ItemCatalog
         [45] = new ItemTemplate(45, "Machado do Dragão do Caos", EquipmentSlot.WeaponRight, 30, 52, 0, 70, AttributeType.Strength, 110),
         [46] = new ItemTemplate(46, "Arco da Natureza do Caos", EquipmentSlot.WeaponRight, 30, 52, 0, 70, AttributeType.Strength, 110),
         [47] = new ItemTemplate(47, "Cajado do Relâmpago do Caos", EquipmentSlot.WeaponRight, 30, 52, 0, 70, AttributeType.Energy, 110),
-        [48] = new ItemTemplate(48, "Asas de Satã", EquipmentSlot.Wings, 0, 0, 16, 180, RequiredClass: CharacterClass.DarkKnight),
-        [49] = new ItemTemplate(49, "Asas do Céu", EquipmentSlot.Wings, 0, 0, 16, 180, RequiredClass: CharacterClass.DarkWizard),
-        [50] = new ItemTemplate(50, "Asas da Elfa", EquipmentSlot.Wings, 0, 0, 16, 100, RequiredClass: CharacterClass.FairyElf),
+        // Decisão #92: defesa das asas como no original (Satã 20, Céu e Elfa 10); quem usa cada uma está em ItemClassRules (Satã e Céu servem pro MG).
+        [48] = new ItemTemplate(48, "Asas de Satã", EquipmentSlot.Wings, 0, 0, 20, 180, RequiredClass: CharacterClass.DarkKnight),
+        [49] = new ItemTemplate(49, "Asas do Céu", EquipmentSlot.Wings, 0, 0, 10, 180, RequiredClass: CharacterClass.DarkWizard),
+        [50] = new ItemTemplate(50, "Asas da Elfa", EquipmentSlot.Wings, 0, 0, 10, 100, RequiredClass: CharacterClass.FairyElf),
+
+        // Decisão #92: asas de 2º nível e a Capa do Lorde (máquina do Caos, com a Pena de Loch ou o Brasão do Monarca).
+        [3101] = new ItemTemplate(3101, "Asas dos Espíritos", EquipmentSlot.Wings, 0, 0, 30, 215, RequiredClass: CharacterClass.FairyElf),
+        [3102] = new ItemTemplate(3102, "Asas da Alma", EquipmentSlot.Wings, 0, 0, 30, 215, RequiredClass: CharacterClass.DarkWizard),
+        [3103] = new ItemTemplate(3103, "Asas do Dragão", EquipmentSlot.Wings, 0, 0, 45, 215, RequiredClass: CharacterClass.DarkKnight),
+        [3104] = new ItemTemplate(3104, "Asas das Trevas", EquipmentSlot.Wings, 0, 0, 40, 215, RequiredClass: CharacterClass.MagicGladiator),
+        [3105] = new ItemTemplate(3105, "Capa do Lorde", EquipmentSlot.Wings, 0, 0, 15, 180, RequiredClass: CharacterClass.DarkLord),
+        [91] = new ItemTemplate(91, "Pena de Loch", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [92] = new ItemTemplate(92, "Brasão do Monarca", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
         // Pergaminhos do mago e orbes da elfa (decisão #79; habilidades do original desde a #84): usar ensina a habilidade
         // (SkillLearningRules). Requisitos = os da habilidade (nível e Energia/Agilidade), travados pela classe.
@@ -257,7 +268,7 @@ public static class ItemCatalog
         random.Next(template.MinDamage, template.MaxDamage + 1) + upgradeLevel * DamageBonusPerUpgrade;
 
     public static int EffectiveDefense(ItemTemplate template, int upgradeLevel) =>
-        template.BaseDefense + upgradeLevel * DefenseBonusPerUpgrade;
+        template.BaseDefense + upgradeLevel * (ShieldRules.IsShield(template.TemplateId) ? ShieldRules.DefensePerLevel : DefenseBonusPerUpgrade); // #92: escudo +1/nível
 
     // Arcos e o machado do Caos ocupam 2 colunas (como no MU clássico); as demais armas, 1×3.
     private static readonly HashSet<int> TwoColumnWeapons = [8, 1101, 1102, 1103, 1104, 45, 46];
@@ -266,7 +277,8 @@ public static class ItemCatalog
     /// Tamanho do item na mochila 8×8 (decisão #63), no estilo do MU clássico: arma 1×3 (arco 2×3),
     /// armadura 2×3, elmo/calça/luvas/botas/escudo 2×2, asas 3×2, anel/colar/pet/consumível 1×1.
     /// </summary>
-    public static (int Width, int Height) SizeOf(ItemTemplate template) => template.TemplateId == ArcheryRules.Arrows ? (1, 2) : PetRules.IsPet(template.TemplateId) ? (1, 1) : template.Slot switch
+    public static (int Width, int Height) SizeOf(ItemTemplate template) => template.TemplateId == ArcheryRules.Arrows ? (1, 2) : PetRules.IsPet(template.TemplateId) ? (1, 1)
+        : template.TemplateId == 3014 ? (2, 3) /* Escudo Lendário, como no original */ : template.Slot switch
     {
         EquipmentSlot.WeaponRight => TwoColumnWeapons.Contains(template.TemplateId) ? (2, 3) : (1, 3),
         EquipmentSlot.Armor => (2, 3),
@@ -304,6 +316,7 @@ public static class ItemCatalog
         (PetRules.SpiritRaven, 0.002), // decisão #82
         (PetRules.SpiritHorse, 0.001),
         (JewelRules.Life, 0.002), // decisão #90
+        (WingRules.LochFeather, 0.001), (WingRules.MonarchCrest, 0.0005), // decisão #92 (no original, de Icarus — mapa que ainda não temos)
     ];
 
     /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>

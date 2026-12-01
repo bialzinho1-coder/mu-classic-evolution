@@ -5,7 +5,8 @@ namespace MuClassicEvolution.Server.Host;
 /// <summary>Ficha de combate de um personagem do ponto de vista de quem o ataca.</summary>
 public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0,
     CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0, double HpBonus = 0,
-    double MpBonus = 0, double DamageReduction = 0, double Reflect = 0, double EvasionBonus = 0) // decisão #91: opções Excelentes de defesa
+    double MpBonus = 0, double DamageReduction = 0, double Reflect = 0, double EvasionBonus = 0, // decisão #91: opções Excelentes de defesa
+    double WingAbsorb = 0, double ShieldBlock = 0) // decisão #92: asas absorvem, escudo bloqueia
 {
     /// <summary>MP máximo (a Barreira de Alma cobra 2% dele por golpe segurado).</summary>
     public int MaxMp => (int)(CombatFormulas.MP(Class, Level, Energy) * (1 + MpBonus));
@@ -32,7 +33,9 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
     public MonsterHitResult Resolve(Guid characterId, DefenderStats defender, int monsterLevel)
     {
         var maxHp = defender.MaxHp;
-        if (_random.NextDouble() < CombatFormulas.BaseEvasionChance(defender.Class, defender.Agility) * (1 + defender.EvasionBonus)) // #91: Esquiva +10%
+        var evasion = Math.Min(ShieldRules.MaxEvasion, // #91: Esquiva +10%; #92: o escudo bloqueia por fora do teto da Agilidade
+            CombatFormulas.BaseEvasionChance(defender.Class, defender.Agility) * (1 + defender.EvasionBonus) + defender.ShieldBlock);
+        if (_random.NextDouble() < evasion)
             return new MonsterHitResult(0, true, health.GetCurrentHp(characterId, maxHp), maxHp, false);
 
         var damage = CombatFormulas.MonsterDamage(monsterLevel, defender.Defense);
@@ -44,6 +47,7 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
             worn = _random.NextDouble() < PetRules.WearChance;
         }
         if (defender.DamageReduction > 0) damage = Math.Max(1, (int)(damage * (1 - defender.DamageReduction))); // decisão #91: dano recebido −4%
+        if (defender.WingAbsorb > 0) damage = Math.Max(1, (int)(damage * (1 - Math.Min(0.9, defender.WingAbsorb)))); // decisão #92: as asas absorvem
         var reflected = defender.Reflect > 0 ? Math.Max(1, (int)(damage * defender.Reflect)) : 0; // decisão #91: reflete 5% (mínimo 1)
 
         // Decisão #84: a Barreira de Alma do mago segura parte do dano, pagando MP.

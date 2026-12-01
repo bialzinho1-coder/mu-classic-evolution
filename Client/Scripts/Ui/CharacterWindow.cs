@@ -124,6 +124,8 @@ public sealed class CharacterWindow : GameWindow
         if (g.Reflect > 0) parts.Add($"reflete {g.Reflect * 100:0}%");
         if (g.EvasionBonus > 0) parts.Add($"esquiva +{g.EvasionBonus * 100:0}%");
         if (g.ZenPercent > 0) parts.Add($"Zen +{g.ZenPercent * 100:0}%");
+        if (g.WingDamage > 0) parts.Add($"asas: dano +{g.WingDamage * 100:0}%, absorve {g.WingAbsorb * 100:0}%"); // decisão #92
+        if (g.ShieldBlock > 0) parts.Add($"escudo: bloqueia {g.ShieldBlock * 100:0.#}%");
         return parts.Count == 0 ? "" : "Itens: " + string.Join(" · ", parts) + "\n";
     }
 }

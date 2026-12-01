@@ -11,7 +11,7 @@ public static class PlayerGear
 {
     public static GearBonuses Of(IEnumerable<Item> items) => ItemOptions.Gear(items
         .Where(i => i.EquippedSlot != null)
-        .Select(i => new GearPiece(i.TemplateId, i.Options, i.IsExcellent, DurabilityRules.Max(i) > 0 && DurabilityRules.Current(i) <= 0)));
+        .Select(i => new GearPiece(i.TemplateId, i.Options, i.IsExcellent, DurabilityRules.Max(i) > 0 && DurabilityRules.Current(i) <= 0, i.UpgradeLevel)));
 
     public static async Task<GearBonuses> LoadAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken) =>
         Of(await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken));

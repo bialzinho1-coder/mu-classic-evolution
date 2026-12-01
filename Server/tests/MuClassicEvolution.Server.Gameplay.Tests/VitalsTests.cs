@@ -101,17 +101,17 @@ public class VitalsTests
     }
 
     [Fact]
-    public void EquippedArmorDefense_IgnoresWeaponsAndShield()
+    public void EquippedArmorDefense_IgnoresWeapons_ButCountsTheShield()
     {
         var items = new List<Item>
         {
             new() { Id = Guid.NewGuid(), TemplateId = 2, EquippedSlot = EquipmentSlot.Armor },        // 10
             new() { Id = Guid.NewGuid(), TemplateId = 3, EquippedSlot = EquipmentSlot.Helm, UpgradeLevel = 2 }, // 5 + 6
-            new() { Id = Guid.NewGuid(), TemplateId = 15, EquippedSlot = EquipmentSlot.WeaponLeft },  // escudo: fora
+            new() { Id = Guid.NewGuid(), TemplateId = 15, EquippedSlot = EquipmentSlot.WeaponLeft, UpgradeLevel = 2 },  // escudo: 10 + 2 (decisão #92)
             new() { Id = Guid.NewGuid(), TemplateId = 1, EquippedSlot = EquipmentSlot.WeaponRight },   // arma: fora
             new() { Id = Guid.NewGuid(), TemplateId = 4, GridX = 0, GridY = 0 },                       // na mochila: fora
         };
 
-        Assert.Equal(21, InventoryRules.EquippedArmorDefense(items));
+        Assert.Equal(33, InventoryRules.EquippedArmorDefense(items));
     }
 }

@@ -67,9 +67,10 @@ public static class InventoryRules
     {
         if (character.Level < template.LevelRequirement) return $"Requer nível {template.LevelRequirement} para equipar.";
         // Decisão #85: pergaminho/orbe que ensina uma habilidade que a classe pode usar (o MG usa os do mago e do DK) não é exclusivo.
-        if (template.RequiredClass is { } cls && cls != character.Class
+        // Decisão #92: asas e escudos que mais de uma classe usa (ItemClassRules).
+        if (ItemClassRules.Problem(template, character.Class) is { } classProblem
             && !(SkillLearningRules.SkillTaughtBy(template.TemplateId) is { } taught && SkillCatalog.Templates.TryGetValue(taught, out var skill) && ClassicSkills.UsableBy(skill, character.Class)))
-            return $"Esse item é exclusivo da classe {cls}.";
+            return classProblem;
         if (template.Slot == EquipmentSlot.Helm && !ArmorSetRules.UsesHelm(character.Class)) return "O Magic Gladiator não usa elmo."; // decisão #81
         if (template.RequiredAttribute == AttributeType.None) return null;
 
@@ -118,10 +119,10 @@ public static class InventoryRules
 
     /// <summary>
     /// Defesa vinda do equipamento, como a <c>EventService</c> já fazia no PvP: soma das peças
-    /// equipadas, menos armas e escudo (o escudo alimenta o Shield Defense, decisão #34).
+    /// equipadas, menos a arma. Desde a decisão #92 o escudo também conta, como no original (antes só ia pro Shield Defense).
     /// </summary>
     public static int EquippedArmorDefense(IEnumerable<Item> items) => items
-        .Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight and not EquipmentSlot.WeaponLeft)
+        .Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight)
         .Sum(i => ItemCatalog.Templates.TryGetValue(i.TemplateId, out var t) ? DurabilityRules.Defense(t, i) : 0); // decisão #89: com a durabilidade
 
     /// <summary>Onde colocar itens que entram na mochila (comprados ou pegos do chão).</summary>

@@ -32,7 +32,7 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
                 (horse is null ? 0 : PetRules.HorseDefense(character.Agility)) + (int)buffs.GetMagnitude(characterId, BuffEffectType.DefenseFlat), // decisão #84: Defesa Maior
                 horse is null ? 0 : PetRules.HorseAbsorb, character.Class, buffs.GetMagnitude(characterId, BuffEffectType.SoulBarrier), character.Energy,
                 buffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent) + gear.HpPercent, // decisão #85: Fortaleza Maior; #91: HP +4%
-                gear.MpPercent, gear.DamageReduction, gear.Reflect, gear.EvasionBonus));
+                gear.MpPercent, gear.DamageReduction, gear.Reflect, gear.EvasionBonus, gear.WingAbsorb, gear.ShieldBlock)); // #92: asas e escudo
         }
 
         if (world.TakeArmorWear(characterId) is var armorWear and > 0) // decisão #89: peças gastando por apanhar

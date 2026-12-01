@@ -11,6 +11,8 @@ public enum ChaosRecipe
     ChaosWeapon = 2,
     Wings = 3,
     DevilInvitation = 4,
+    SecondWings = 5, // decisão #92
+    CapeOfLord = 6,
 }
 
 /// <summary>Um item colocado na máquina.</summary>
@@ -57,11 +59,16 @@ public static class ChaosMixRules
     public const int WingsMaxChance = 90;
     public const long WingsZenPerPercent = 20_000;
 
+    /// <summary>Decisão #92: asas de 2º nível / Capa do Lorde — chance pelo valor (as asas de 1º nível sozinhas dão ~22%), até 90%.</summary>
+    public const int SecondWingsValuePerPercent = 20_000;
+    public const long SecondWingsZenPerPercent = 50_000;
+
     public const int InvitationChance = 80;
     public const long InvitationZen = 100_000;
 
-    public static bool IsIngredient(int templateId) => templateId is Chaos or DevilEye or DevilKey;
-    public static bool IsCraftedOnly(int templateId) => ChaosWeapons.Contains(templateId) || Wings.Contains(templateId);
+    public static bool IsIngredient(int templateId) => templateId is Chaos or DevilEye or DevilKey or WingRules.LochFeather or WingRules.MonarchCrest;
+    public static bool IsCraftedOnly(int templateId) => ChaosWeapons.Contains(templateId) || Wings.Contains(templateId)
+        || WingRules.SecondLevel.Contains(templateId) || templateId == WingRules.CapeOfLord;
 
     private static bool IsEquipment(int templateId) =>
         ItemCatalog.Templates.TryGetValue(templateId, out var t) && t.Slot != EquipmentSlot.Consumable;
@@ -85,8 +92,10 @@ public static class ChaosMixRules
         var soul = items.Count(i => i.TemplateId == JewelRules.Soul);
         var eye = items.Count(i => i.TemplateId == DevilEye);
         var key = items.Count(i => i.TemplateId == DevilKey);
+        var feather = items.Count(i => i.TemplateId == WingRules.LochFeather);
+        var crest = items.Count(i => i.TemplateId == WingRules.MonarchCrest);
         var equipment = items.Where(i => IsEquipment(i.TemplateId)).ToList();
-        var others = items.Count - chaos - bless - soul - eye - key - equipment.Count;
+        var others = items.Count - chaos - bless - soul - eye - key - feather - crest - equipment.Count;
 
         if (others > 0) return Invalid("Esse item não entra em nenhuma combinação.");
         if (chaos != 1) return Invalid(chaos == 0 ? "Toda combinação precisa de uma Joia do Caos." : "Use só uma Joia do Caos.");
@@ -97,6 +106,22 @@ public static class ChaosMixRules
             if (eye != 1 || key != 1 || bless + soul > 0 || equipment.Count > 0)
                 return Invalid("Convite do Devil Square: um Olho do Diabo, uma Chave do Diabo e uma Joia do Caos.");
             return new(ChaosRecipe.DevilInvitation, InvitationChance, InvitationZen, "Convite do Devil Square", null);
+        }
+
+        // Decisão #92: asas de 1º nível + Pena de Loch (asas de 2º nível) ou Brasão do Monarca (Capa do Lorde) + Caos,
+        // como no original; outros equipamentos sobem a chance. Qual asa de 2º nível sai é sorteado, como no original.
+        if (feather > 0 || crest > 0)
+        {
+            if (feather + crest != 1 || bless + soul > 0)
+                return Invalid("Asas de 2º nível: umas asas de 1º nível, uma Pena de Loch (ou um Brasão do Monarca, pra Capa do Lorde) e uma Joia do Caos.");
+            var wings = equipment.Count(i => Wings.Contains(i.TemplateId));
+            if (wings != 1) return Invalid("Coloque umas asas de 1º nível (Satã, Céu ou Elfa) — só uma.");
+            if (equipment.Any(i => ChaosWeapons.Contains(i.TemplateId) || WingRules.IsWing(i.TemplateId) && !Wings.Contains(i.TemplateId)))
+                return Invalid("Asas de 2º nível: além das asas de 1º nível, só outros equipamentos pra subir a chance.");
+            var chance = (int)Math.Min(WingsMaxChance, equipment.Sum(ValueOf) / SecondWingsValuePerPercent);
+            return crest == 1
+                ? Chanced(ChaosRecipe.CapeOfLord, chance, chance * SecondWingsZenPerPercent, "Capa do Lorde")
+                : Chanced(ChaosRecipe.SecondWings, chance, chance * SecondWingsZenPerPercent, "Asas de 2º nível");
         }
 
         // +10 a +15: o item +9..+14 + N Bênçãos + N Almas + Caos (N = 1 no +10, 2 no +11 ...).
@@ -144,6 +169,8 @@ public static class ChaosMixRules
     {
         ChaosRecipe.ChaosWeapon => ChaosWeapons[random.Next(0, ChaosWeapons.Length)],
         ChaosRecipe.Wings => Wings[random.Next(0, Wings.Length)],
+        ChaosRecipe.SecondWings => WingRules.SecondLevel[random.Next(0, WingRules.SecondLevel.Length)],
+        ChaosRecipe.CapeOfLord => WingRules.CapeOfLord,
         ChaosRecipe.DevilInvitation => DevilInvitation,
         _ => 0,
     };
@@ -152,7 +179,7 @@ public static class ChaosMixRules
     public static (int Width, int Height) LargestResult(ChaosRecipe recipe) => recipe switch
     {
         ChaosRecipe.ChaosWeapon => ChaosWeapons.Select(id => ItemCatalog.SizeOf(ItemCatalog.Templates[id])).OrderByDescending(s => s.Width * s.Height).First(),
-        ChaosRecipe.Wings => ItemCatalog.SizeOf(ItemCatalog.Templates[Wings[0]]),
+        ChaosRecipe.Wings or ChaosRecipe.SecondWings or ChaosRecipe.CapeOfLord => ItemCatalog.SizeOf(ItemCatalog.Templates[Wings[0]]),
         _ => (1, 1),
     };
 }

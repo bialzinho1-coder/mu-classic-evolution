@@ -132,20 +132,24 @@ public static class ItemOptions
                     _ => g,
                 };
             }
+            // Decisão #92: asas (dano a mais e absorção) e escudo (bloqueio), pelo nível do item.
+            if (WingRules.IsWing(p.TemplateId))
+                g = g with { WingDamage = g.WingDamage + WingRules.Damage(p.TemplateId, p.Level), WingAbsorb = g.WingAbsorb + WingRules.Absorb(p.TemplateId, p.Level) };
+            if (ShieldRules.IsShield(p.TemplateId)) g = g with { ShieldBlock = g.ShieldBlock + ShieldRules.Block(p.TemplateId, p.Level) };
         }
         return g;
     }
 
-    /// <summary>Ataque com "Dano +nível/20" (na escala de dano do jogo, × 9,6) e "Dano +2%".</summary>
+    /// <summary>Ataque com "Dano +nível/20" (na escala de dano do jogo, × 9,6), "Dano +2%" e o dano a mais das asas (decisão #92).</summary>
     public static int ApplyDamage(int attack, GearBonuses g, int level) =>
-        (int)((attack + g.DamagePerLevel * level / 20.0 * ClassFormulas.DamageScale) * (1 + g.DamagePercent));
+        (int)((attack + g.DamagePerLevel * level / 20.0 * ClassFormulas.DamageScale) * (1 + g.DamagePercent) * (1 + g.WingDamage));
 
     /// <summary>Zen do monstro com "Zen +40%".</summary>
     public static long ApplyZen(long zen, GearBonuses g) => (long)(zen * (1 + g.ZenPercent));
 }
 
 /// <summary>Um item equipado, pras opções (quebrado não conta).</summary>
-public readonly record struct GearPiece(int TemplateId, int Options, bool IsExcellent, bool Broken = false);
+public readonly record struct GearPiece(int TemplateId, int Options, bool IsExcellent, bool Broken = false, int Level = 0);
 
 /// <summary>
 /// O que as opções dos itens equipados dão (decisão #91): arma — chance de dano Excelente, dano por nível, dano %,
@@ -154,4 +158,5 @@ public readonly record struct GearPiece(int TemplateId, int Options, bool IsExce
 public readonly record struct GearBonuses(
     double ExcellentChance = 0, int DamagePerLevel = 0, double DamagePercent = 0, int SpeedMs = 0, bool HpOnKill = false, bool MpOnKill = false,
     double HpPercent = 0, double MpPercent = 0, double DamageReduction = 0, double Reflect = 0, double EvasionBonus = 0, double ZenPercent = 0,
-    double CriticalBonus = 0);
+    double CriticalBonus = 0,
+    double WingDamage = 0, double WingAbsorb = 0, double ShieldBlock = 0); // decisão #92: asas e escudo

@@ -104,7 +104,8 @@ public static class ShopCatalog
         // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
         // Decisão #80: os sets do cavaleiro (couro com a calça nova e bronze); escamas só caem de monstro.
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
-            2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85) */),
+            2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78,
+            3000, 3004, 3001, 3002] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85); escudos de entrada do original (#92) */),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
@@ -138,6 +139,8 @@ public static class ShopCatalog
         [70] = 300_000, [71] = 1_000_000, // espíritos (decisão #82): à venda só pra teste
         [86] = 100_000, [87] = 100_000, [88] = 100_000, [89] = 100_000, // itens das missões (decisão #87): à venda só pra teste
         [45] = 150_000, [46] = 150_000, [47] = 150_000, [48] = 450_000, [49] = 450_000, [50] = 450_000,
+        // Decisão #92: ingredientes e asas de 2º nível (ninguém vende; o valor pesa na chance da máquina).
+        [91] = 300_000, [92] = 300_000, [3101] = 1_500_000, [3102] = 1_500_000, [3103] = 1_500_000, [3104] = 1_500_000, [3105] = 1_500_000,
     };
 
     /// <summary>Preço de compra de um item (por unidade). Sem preço fixo: cresce com o nível exigido.</summary>

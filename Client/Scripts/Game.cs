@@ -841,7 +841,7 @@ public partial class Game : Node3D
         var weapon = _inventoryWindow.EquippedIn(Items.Slots.Weapon);
         var defense = 0;
         foreach (var item in inventory.Items)
-            if (item.IsEquipped && item.EquippedSlot is not (Items.Slots.Weapon or Items.Slots.Shield)) // escudo vai pro Shield Defense (PvP), como no servidor
+            if (item.IsEquipped && item.EquippedSlot is not Items.Slots.Weapon) // decisão #92: o escudo também conta, como no servidor
                 defense += (int)(item.Defense * DurabilityRules.Factor(item.Durability, item.MaxDurability)); // decisão #89
         var weaponFactor = weapon is { } wf ? DurabilityRules.Factor(wf.Durability, wf.MaxDurability) : 1;
         var (weaponMin, weaponMax) = weapon is { } wd && weaponFactor < 1
@@ -850,7 +850,7 @@ public partial class Game : Node3D
         _stats.SetEquipment(weaponMin, weaponMax, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId));
         WarnDurability(inventory);
         _stats.SetGear(ItemOptions.Gear(inventory.Items.Where(i => i.IsEquipped).Select(i => // decisões #90/#91: Sorte e opções Excelentes
-            new GearPiece(i.TemplateId, i.Options, i.IsExcellent, i.MaxDurability > 0 && i.Durability <= 0))));
+            new GearPiece(i.TemplateId, i.Options, i.IsExcellent, i.MaxDurability > 0 && i.Durability <= 0, i.UpgradeLevel)))); // #92: nível das asas/escudo
         RebuildSkillBar(); // decisão #85: o golpe da arma muda com a arma
         RefreshStatsUi();
         ApplyEquipmentVisuals();

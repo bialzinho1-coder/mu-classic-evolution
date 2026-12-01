@@ -473,6 +473,9 @@ public sealed class InventoryWindow : GameWindow
     {
         var problems = new List<string>();
         if (_stats.Level < item.LevelRequirement) problems.Add($"Requer nível {item.LevelRequirement}");
+        if (ItemCatalog.Templates.TryGetValue(item.TemplateId, out var template) // decisão #92
+            && ItemClassRules.Problem(template, (CharacterClass)GameSession.ActiveCharacterClass) is not null)
+            problems.Add($"Só {ItemClassRules.Who(template)}");
         var have = item.RequiredAttribute switch { 1 => _stats.Strength, 2 => _stats.Agility, 3 => _stats.Vitality, 4 => _stats.Energy, _ => int.MaxValue };
         if (item.RequiredAttribute != 0 && have < item.RequiredAttributeAmount)
             problems.Add($"Requer {item.RequiredAttributeAmount} de {Slots.AttributeName(item.RequiredAttribute)}");
@@ -488,6 +491,11 @@ public sealed class InventoryWindow : GameWindow
         };
         if (item.MaxDamage > 0) lines.Add(($"Dano: {item.MinDamage} – {item.MaxDamage}", UiStyle.Text));
         if (item.Defense > 0) lines.Add(($"Defesa: {item.Defense}", UiStyle.Text));
+        // Decisão #92: o que as asas e o escudo dão, no nível do item.
+        if (WingRules.IsWing(item.TemplateId))
+            lines.Add(($"Dano +{WingRules.Damage(item.TemplateId, item.UpgradeLevel) * 100:0}%  ·  absorve {WingRules.Absorb(item.TemplateId, item.UpgradeLevel) * 100:0}% do dano", UiStyle.Text));
+        if (ShieldRules.IsShield(item.TemplateId))
+            lines.Add(($"Taxa de defesa: {ShieldRules.DefenseRate(item.TemplateId, item.UpgradeLevel)}  (bloqueia {ShieldRules.Block(item.TemplateId, item.UpgradeLevel) * 100:0.#}% dos golpes)", UiStyle.Text));
         if (item.MaxDurability > 0) // decisão #89
         {
             var factor = DurabilityRules.Factor(item.Durability, item.MaxDurability);
@@ -523,6 +531,9 @@ public sealed class InventoryWindow : GameWindow
         if (item.RequiredAttribute != 0)
             lines.Add(($"{Slots.AttributeName(item.RequiredAttribute)} necessária: {item.RequiredAttributeAmount}",
                 problems.Any(p => p.Contains(Slots.AttributeName(item.RequiredAttribute))) ? ItemVisuals.Requirement : UiStyle.TextDim));
+        // Decisão #92: quem usa o item (asas e escudos de mais de uma classe), em vermelho se não é a sua.
+        if (item.ItemSlot != Slots.Consumable && ItemCatalog.Templates.TryGetValue(item.TemplateId, out var classTemplate) && ItemClassRules.Who(classTemplate) is { } who)
+            lines.Add(($"Classe: {who}", problems.Any(p => p.StartsWith("Só ")) ? ItemVisuals.Requirement : UiStyle.TextDim));
         if (item.IsExcellent) lines.Add(("Item Excelente", ItemVisuals.ExcellentName));
         if (ShopOpen && !item.IsEquipped)
             lines.Add(($"Vende por: {ShopCatalog.SellPriceOf(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Quantity).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} Zen", UiStyle.Gold));
