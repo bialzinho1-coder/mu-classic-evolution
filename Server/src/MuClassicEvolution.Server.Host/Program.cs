@@ -18,8 +18,11 @@ builder.Services.AddSingleton<ICombatService, CombatService>();
 builder.Services.AddSingleton<IItemService, ItemService>();
 builder.Services.AddSingleton<GuildService>();
 builder.Services.AddSingleton<IGuildService>(sp => sp.GetRequiredService<GuildService>());
+builder.Services.AddSingleton(sp => new GuildWarService(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<MuDbContext>>(),
+    sp.GetRequiredService<MonsterWorld>())); // decisão #98
+builder.Services.AddHostedService<GuildWarTicker>();
 builder.Services.AddSingleton(sp => new GuildWorldService(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<MuDbContext>>(),
-    sp.GetRequiredService<GuildService>(), sp.GetRequiredService<MonsterWorld>())); // decisão #97
+    sp.GetRequiredService<GuildService>(), sp.GetRequiredService<MonsterWorld>(), sp.GetRequiredService<GuildWarService>())); // decisão #97
 builder.Services.AddSingleton<IGuildWorldService>(sp => sp.GetRequiredService<GuildWorldService>());
 builder.Services.AddSingleton<EventSessionRegistry>();
 builder.Services.AddSingleton<IEventService, EventService>();

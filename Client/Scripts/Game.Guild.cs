@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using MUClassicEvolution.Client.Network;
 using MUClassicEvolution.Client.Ui;
 
 namespace MUClassicEvolution.Client;
@@ -10,7 +11,13 @@ namespace MUClassicEvolution.Client;
 /// </summary>
 public partial class Game
 {
-    private const byte GuildGet = 0, GuildCreate = 1, GuildInviteAction = 2, GuildAccept = 3, GuildDecline = 4, GuildKick = 5, GuildLeave = 6, GuildNotice = 7;
+    private const byte GuildGet = 0, GuildCreate = 1, GuildInviteAction = 2, GuildAccept = 3, GuildDecline = 4, GuildKick = 5, GuildLeave = 6, GuildNotice = 7,
+        GuildDeclareWar = 8, GuildAcceptWar = 9, GuildDeclineWar = 10;
+
+    /// <summary>Decisão #98: guilda inimiga na guerra (os membros dela aparecem com o nome em vermelho) e o placar pro HUD.</summary>
+    private static string _warEnemy = "";
+    private GuildViewData _guildView = GuildViewData.None;
+    private double _guildPollTimer;
 
     private GuildCreateWindow _guildCreateWindow = null!;
     private GuildWindow _guildWindow = null!;
@@ -25,6 +32,8 @@ public partial class Game
         _guildWindow.NoticeRequested += text => _ = GuildAsync(GuildNotice, text);
         _guildWindow.KickRequested += name => _ = GuildAsync(GuildKick, name);
         _guildWindow.LeaveRequested += () => _ = GuildAsync(GuildLeave);
+        _guildWindow.DeclareWarRequested += rival => _ = GuildAsync(GuildDeclareWar, rival);
+        _guildWindow.WarAnswered += accept => _ = GuildAsync(accept ? GuildAcceptWar : GuildDeclineWar);
         _hud.AddWindow(_guildWindow);
         _guildInvite = new PartyInviteDialog(_hud.Overlay, "{0} te convida pra guilda.");
         _guildInvite.Accepted += id => _ = GuildAsync(GuildAccept, id: id);
@@ -37,7 +46,18 @@ public partial class Game
         if (invite is { } i) _guildInvite.Show(i.InviterId, i.InviterName);
     }
 
-    private void TickGuild(double delta) => _guildInvite.Tick(delta);
+    private void TickGuild(double delta)
+    {
+        _guildInvite.Tick(delta);
+        // Decisão #98: consulta a guilda a cada 5 s (placar da guerra, declaração recebida, quem está conectado).
+        if (!Online || (_guildPollTimer -= delta) > 0) return;
+        _guildPollTimer = 5;
+        _ = GuildAsync(GuildGet, quiet: true);
+    }
+
+    /// <summary>Linha do HUD com a guerra em andamento.</summary>
+    private string GuildWarStatus => _guildView.WarEnemy == "" ? ""
+        : $"Guerra × {_guildView.WarEnemy}: {_guildView.WarMine} × {_guildView.WarTheirs} ({_guildView.WarSecondsLeft / 60} min)";
 
     /// <summary>Tecla G: a janela da guilda.</summary>
     private void ToggleGuildWindow()
@@ -52,14 +72,17 @@ public partial class Game
 
     private void InviteToGuild(string name) => _ = GuildAsync(GuildInviteAction, name);
 
-    private async System.Threading.Tasks.Task GuildAsync(byte action, string text = "", string text2 = "", Guid id = default, bool open = false, bool openCreate = false)
+    private async System.Threading.Tasks.Task GuildAsync(byte action, string text = "", string text2 = "", Guid id = default, bool open = false, bool openCreate = false,
+        bool quiet = false)
     {
         if (!Online) return;
         try
         {
             var (success, message, view) = await GameSession.Connection!.SendGuildAsync(action, text, text2, id);
-            if (message != "") _hud.Log(message, success ? UiStyle.Text : UiStyle.TextDim);
-            _guildWindow.Set(view);
+            if (message != "" && !quiet) _hud.Log(message, success ? UiStyle.Text : UiStyle.TextDim);
+            _guildView = view;
+            _warEnemy = view.WarEnemy;
+            if (!quiet || _guildWindow.Visible) _guildWindow.Set(view);
             if (openCreate)
             {
                 if (view.InGuild) _guildWindow.Open();

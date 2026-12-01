@@ -699,7 +699,8 @@ public sealed class ServerConnection : IDisposable
         var members = new List<GuildMemberData>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             members.Add(new GuildMemberData(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadBoolean()));
-        return (success, message, new GuildViewData(inGuild, name, notice, emblem, isMaster, members));
+        var (enemy, mine, theirs, left, pending) = (reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadString()); // #98
+        return (success, message, new GuildViewData(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending));
     }
 
     /// <summary>Decisão #95 — TradeRequest (1174) → TradeResponse (1175): a troca e a própria mochila.</summary>
@@ -1095,7 +1096,8 @@ public readonly record struct InventoryData(long Zen, List<InventoryItemData> It
 /// <summary>Espelha GuildView do servidor (decisão #97).</summary>
 public readonly record struct GuildMemberData(string Name, int Level, byte ClassId, bool IsMaster, bool Online);
 
-public readonly record struct GuildViewData(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, List<GuildMemberData> Members)
+public readonly record struct GuildViewData(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, List<GuildMemberData> Members,
+    string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "") // decisão #98
 {
     public static readonly GuildViewData None = new(false, "", "", "", false, new());
 }

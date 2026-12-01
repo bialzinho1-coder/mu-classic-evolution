@@ -20,12 +20,17 @@ public enum GuildAction : byte
     Kick = 5,
     Leave = 6,
     SetNotice = 7,
+    // Decisão #98: guerra de guildas.
+    DeclareWar = 8,
+    AcceptWar = 9,
+    DeclineWar = 10,
 }
 
 public readonly record struct GuildMemberView(string Name, int Level, byte ClassId, bool IsMaster, bool Online);
 
 /// <summary>A guilda de quem consulta.</summary>
-public sealed record GuildView(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, IReadOnlyList<GuildMemberView> Members)
+public sealed record GuildView(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, IReadOnlyList<GuildMemberView> Members,
+    string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "") // decisão #98
 {
     public static readonly GuildView None = new(false, "", "", "", false, []);
 }
@@ -73,6 +78,11 @@ public static class GuildResponseMessage
             writer.Write(m.IsMaster);
             writer.Write(m.Online);
         }
+        writer.Write(view.WarEnemy);
+        writer.Write(view.WarMine);
+        writer.Write(view.WarTheirs);
+        writer.Write(view.WarSecondsLeft);
+        writer.Write(view.PendingWarFrom);
         return stream.ToArray();
     }
 
@@ -86,6 +96,7 @@ public static class GuildResponseMessage
         var members = new List<GuildMemberView>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             members.Add(new GuildMemberView(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadBoolean()));
-        return (success, message, new GuildView(inGuild, name, notice, emblem, isMaster, members));
+        var (enemy, mine, theirs, left, pending) = (reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadString());
+        return (success, message, new GuildView(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending));
     }
 }

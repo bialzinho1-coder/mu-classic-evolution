@@ -10,7 +10,7 @@ namespace MuClassicEvolution.Server.Host;
 /// e o aviso do dia. A janela mostra quem está conectado; o nome e o emblema da guilda aparecem em cima do personagem.
 /// </summary>
 public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFactory, GuildService guilds, MonsterWorld world,
-    Func<DateTimeOffset>? clock = null) : IGuildWorldService
+    GuildWarService wars, Func<DateTimeOffset>? clock = null) : IGuildWorldService
 {
     public const int GuildMasterNpcId = 20;
     public const int InviteSeconds = 30;
@@ -43,6 +43,8 @@ public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFa
             GuildAction.Kick => await guilds.KickFromGuildAsync(characterId, text, cancellationToken),
             GuildAction.Leave => await guilds.LeaveGuildAsync(characterId, cancellationToken),
             GuildAction.SetNotice => await SetNoticeAsync(characterId, text, cancellationToken),
+            GuildAction.DeclareWar => await DeclareWarAsync(characterId, text, cancellationToken), // decisão #98
+            GuildAction.AcceptWar or GuildAction.DeclineWar => await RespondWarAsync(characterId, action == GuildAction.AcceptWar, cancellationToken),
             _ => (false, "Ação de guilda desconhecida."),
         };
         return (result.Item1, result.Item2, await ViewAsync(characterId, cancellationToken));
@@ -115,6 +117,40 @@ public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFa
         return (true, "Aviso da guilda atualizado.");
     }
 
+    /// <summary>Decisão #98: o mestre declara guerra a outra guilda (o mestre dela precisa aceitar).</summary>
+    private async Task<(bool, string)> DeclareWarAsync(Guid characterId, string targetGuild, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (me?.GuildId is null || me.GuildRank != GuildRank.Master) return (false, "Só o mestre da guilda declara guerra.");
+        var mine = await db.Guilds.FirstAsync(g => g.Id == me.GuildId, cancellationToken);
+        var target = await db.Guilds.FirstOrDefaultAsync(g => g.Name == targetGuild, cancellationToken);
+        if (target is null) return (false, $"Guilda {targetGuild} não encontrada.");
+        var rivalMaster = await db.Characters.FirstOrDefaultAsync(c => c.GuildId == target.Id && c.GuildRank == GuildRank.Master, cancellationToken);
+        if (rivalMaster is null || !world.IsOnline(rivalMaster.Id)) return (false, $"O mestre da {target.Name} precisa estar conectado pra aceitar.");
+        if (wars.Declare(mine.Id, mine.Name, target.Id) is { } problem) return (false, problem);
+        world.EnqueueChat([rivalMaster.Id], System($"A guilda {mine.Name} declarou guerra à {target.Name}! Aceite na janela da guilda (G)."));
+        return (true, $"Guerra declarada à {target.Name} — esperando o mestre deles aceitar.");
+    }
+
+    private async Task<(bool, string)> RespondWarAsync(Guid characterId, bool accept, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (me?.GuildId is null || me.GuildRank != GuildRank.Master) return (false, "Só o mestre da guilda responde a guerra.");
+        var mine = await db.Guilds.FirstAsync(g => g.Id == me.GuildId, cancellationToken);
+        var pending = wars.PendingFor(mine.Id);
+        var (war, error) = wars.Respond(mine.Id, mine.Name, accept);
+        if (error is not null) return (false, error);
+        if (war is null)
+        {
+            if (pending is { } p) await wars.AnnounceAsync([p.From], $"A {mine.Name} recusou a guerra.", cancellationToken);
+            return (true, "Guerra recusada.");
+        }
+        await wars.AnnounceAsync([war.A, war.B], $"Começou a guerra {war.AName} × {war.BName}! 60 minutos: os membros podem se atacar fora da cidade sem virar PK.", cancellationToken);
+        return (true, "Guerra aceita!");
+    }
+
     public async Task<GuildView> ViewAsync(Guid characterId, CancellationToken cancellationToken)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -125,8 +161,15 @@ public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFa
         var members = await db.Characters.Where(c => c.GuildId == guild.Id)
             .Select(c => new { c.Id, c.Name, c.Level, c.Class, c.GuildRank }).ToListAsync(cancellationToken);
         var online = world.OnlineIds();
+        var war = wars.WarOf(guild.Id); // decisão #98
+        var mineIsA = war?.A == guild.Id;
         return new GuildView(true, guild.Name, guild.Notice, guild.Emblem, me.GuildRank == GuildRank.Master,
             members.OrderByDescending(m => m.GuildRank == GuildRank.Master).ThenByDescending(m => online.Contains(m.Id)).ThenBy(m => m.Name)
-                .Select(m => new GuildMemberView(m.Name, m.Level, (byte)m.Class, m.GuildRank == GuildRank.Master, online.Contains(m.Id))).ToList());
+                .Select(m => new GuildMemberView(m.Name, m.Level, (byte)m.Class, m.GuildRank == GuildRank.Master, online.Contains(m.Id))).ToList(),
+            war is null ? "" : mineIsA ? war.BName : war.AName,
+            war is null ? 0 : mineIsA ? war.KillsA : war.KillsB,
+            war is null ? 0 : mineIsA ? war.KillsB : war.KillsA,
+            war is null ? 0 : (int)Math.Max(0, (war.Ends - _clock()).TotalSeconds),
+            wars.PendingFor(guild.Id)?.FromName ?? "");
     }
 }

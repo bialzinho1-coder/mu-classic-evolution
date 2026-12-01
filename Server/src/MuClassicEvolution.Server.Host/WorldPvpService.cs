@@ -25,7 +25,7 @@ public sealed class SelfDefenseRegistry(Func<DateTimeOffset>? clock = null)
 public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health,
     ManaRegistry mana, ActiveBuffRegistry buffs, ActiveControlRegistry controls, AttackCooldownRegistry attackCooldown,
     SelfDefenseRegistry selfDefense, GroundItemRegistry groundItems, PartyRegistry parties, ILogger<WorldPvpService> logger,
-    PersonalStoreService stores)
+    PersonalStoreService stores, GuildWarService wars)
 {
     private readonly Random _random = new();
 
@@ -104,9 +104,13 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         var (rMap, rx, ry) = world.KillPlayer(target.Id);
         stores.Close(target.Id); // decisão #96
         (target.MapId, target.PositionX, target.PositionY) = (rMap, rx, ry);
-        var penalty = DeathPenalty.Apply(target, targetItems, deathMap, (int)dx, (int)dy, groundItems, db, _random);
+        // Decisão #98: guerra de guildas — sem PK e sem penalidade de morte; o abate vai pro placar.
+        var atWar = wars.AtWar(attacker.GuildId, target.GuildId);
+        var penalty = atWar ? "" : DeathPenalty.Apply(target, targetItems, deathMap, (int)dx, (int)dy, groundItems, db, _random);
+        if (atWar && wars.RecordKill(attacker.GuildId!.Value, target.GuildId!.Value) is { } war)
+            await wars.AnnounceAsync([war.A, war.B], $"Guerra: {attacker.Name} derrubou {target.Name}. Placar {war.AName} {war.KillsA} × {war.KillsB} {war.BName}.", cancellationToken);
 
-        var counts = PkRules.KillCounts(target.PkLevel, selfDefense.Has(attacker.Id, target.Id));
+        var counts = !atWar && PkRules.KillCounts(target.PkLevel, selfDefense.Has(attacker.Id, target.Id));
         var pkNote = "";
         if (counts)
         {

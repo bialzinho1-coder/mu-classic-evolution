@@ -165,7 +165,7 @@ public partial class Game
             _label.Text = (view.StoreName != "" ? $"[Loja] {view.StoreName}\n" : "") // decisão #96: nome da loja em cima, como no original
                           + (view.GuildName != "" ? $"<{view.GuildName}>\n" : "") // decisão #97
                           + $"{view.Name}\n{ClassDisplayName(view.ClassId)} · Nv. {view.Level}" + (view.PkLevel > 0 ? $"\n{PkRules.Label(view.PkLevel)}" : "");
-            _label.Modulate = PkColor(view.PkLevel); // decisão #94: aviso laranja, PK vermelho
+            _label.Modulate = view.GuildName != "" && view.GuildName == _warEnemy ? new Color(1f, 0.3f, 0.5f) : PkColor(view.PkLevel); // #98: inimigo de guerra; #94: PK
             _target = LogicalToWorld((int)MathF.Round(view.X), (int)MathF.Round(view.Y)) with { Y = 0 };
             if (!_placed)
             {

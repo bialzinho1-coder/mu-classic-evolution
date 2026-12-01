@@ -140,8 +140,15 @@ public sealed class GuildWindow : GameWindow
     private readonly Button _saveNotice;
     private readonly VBoxContainer _members;
     private readonly Button _leave;
+    private readonly Label _war;
+    private readonly LineEdit _rival;
+    private readonly Button _declare;
+    private readonly Button _acceptWar;
+    private readonly Button _declineWar;
     private GuildViewData _view = GuildViewData.None;
 
+    public event Action<string>? DeclareWarRequested; // decisão #98
+    public event Action<bool>? WarAnswered;
     public event Action<string>? NoticeRequested;
     public event Action<string>? KickRequested;
     public event Action? LeaveRequested;
@@ -166,7 +173,32 @@ public sealed class GuildWindow : GameWindow
         _saveNotice.Pressed += () => NoticeRequested?.Invoke(_noticeEdit.Text);
         Body.AddChild(_saveNotice);
 
-        var scroll = new ScrollContainer { Position = new Vector2(0, 110), Size = new Vector2(276, 270), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        // Decisão #98: guerra de guildas — placar, declarar (mestre) e aceitar/recusar a declaração recebida.
+        _war = UiStyle.Label("", 13, new Color(1f, 0.45f, 0.3f), outline: true);
+        _war.Position = new Vector2(0, 108);
+        _war.Size = new Vector2(276, 20);
+        Body.AddChild(_war);
+        _rival = new LineEdit { Position = new Vector2(0, 108), Size = new Vector2(150, 28), PlaceholderText = "Guilda rival", MaxLength = 8, Name = "GuildRivalField" };
+        Body.AddChild(_rival);
+        _declare = UiStyle.Button("Declarar guerra", 12);
+        _declare.Name = "GuildDeclareWar";
+        _declare.Position = new Vector2(156, 108);
+        _declare.Size = new Vector2(120, 28);
+        _declare.Pressed += () => DeclareWarRequested?.Invoke(_rival.Text.Trim());
+        Body.AddChild(_declare);
+        _acceptWar = UiStyle.Button("Aceitar guerra", 12);
+        _acceptWar.Name = "GuildAcceptWar";
+        _acceptWar.Position = new Vector2(0, 132);
+        _acceptWar.Size = new Vector2(134, 26);
+        _acceptWar.Pressed += () => WarAnswered?.Invoke(true);
+        Body.AddChild(_acceptWar);
+        _declineWar = UiStyle.Button("Recusar", 12);
+        _declineWar.Position = new Vector2(142, 132);
+        _declineWar.Size = new Vector2(134, 26);
+        _declineWar.Pressed += () => WarAnswered?.Invoke(false);
+        Body.AddChild(_declineWar);
+
+        var scroll = new ScrollContainer { Position = new Vector2(0, 164), Size = new Vector2(276, 216), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _members = new VBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
         _members.AddThemeConstantOverride("separation", 2);
         scroll.AddChild(_members);
@@ -192,6 +224,12 @@ public sealed class GuildWindow : GameWindow
         foreach (var child in _members.GetChildren()) child.QueueFree();
         _noticeEdit.Visible = _saveNotice.Visible = view.InGuild && view.IsMaster;
         _leave.Visible = view.InGuild;
+        var atWar = view.WarEnemy != "";
+        _war.Visible = atWar || view.PendingWarFrom != "";
+        _war.Text = atWar ? $"Guerra × {view.WarEnemy}: {view.WarMine} × {view.WarTheirs} · {view.WarSecondsLeft / 60} min"
+            : view.PendingWarFrom != "" ? $"{view.PendingWarFrom} declarou guerra!" : "";
+        _rival.Visible = _declare.Visible = view.InGuild && view.IsMaster && !atWar && view.PendingWarFrom == "";
+        _acceptWar.Visible = _declineWar.Visible = view.IsMaster && !atWar && view.PendingWarFrom != "";
         if (!view.InGuild)
         {
             _title.Text = "Sem guilda";

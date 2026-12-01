@@ -115,6 +115,7 @@ public partial class Game
         }
 
         var buffs = new List<string>();
+        buffs.Add(GuildWarStatus); // decisão #98
         if (_stats.PkLevel > 0) // decisão #94: o próprio PK e quanto falta pra baixar
             buffs.Add($"{PkRules.Label(_stats.PkLevel)} ({_stats.PkSecondsLeft / 3600}h{_stats.PkSecondsLeft % 3600 / 60:00})");
         if (_clock < _buffUntil) buffs.Add($"{_buffName} {Math.Ceiling(_buffUntil - _clock):0}s");
