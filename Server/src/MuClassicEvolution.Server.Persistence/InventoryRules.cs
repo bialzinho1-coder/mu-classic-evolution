@@ -66,6 +66,7 @@ public static class InventoryRules
     {
         if (character.Level < template.LevelRequirement) return $"Requer nível {template.LevelRequirement} para equipar.";
         if (template.RequiredClass is { } cls && cls != character.Class) return $"Esse item é exclusivo da classe {cls}.";
+        if (template.Slot == EquipmentSlot.Helm && !ArmorSetRules.UsesHelm(character.Class)) return "O Magic Gladiator não usa elmo."; // decisão #81
         if (template.RequiredAttribute == AttributeType.None) return null;
 
         var value = template.RequiredAttribute switch

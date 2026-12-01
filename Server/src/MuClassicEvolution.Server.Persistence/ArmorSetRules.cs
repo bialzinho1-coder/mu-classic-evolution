@@ -27,13 +27,23 @@ public static class ArmorSetRules
         [CharacterClass.DarkKnight] = ["de Couro", "de Bronze", "de Escamas"],
         [CharacterClass.DarkWizard] = ["Pad", "de Osso", "da Esfinge"],
         [CharacterClass.FairyElf] = ["de Vinha", "de Seda", "do Vento"],
+        // Decisão #81 (Era 7d): os sets próprios do Magic Gladiator (sem elmo) e do Dark Lord no original.
+        [CharacterClass.MagicGladiator] = ["do Gladiador", "do Corvo da Tempestade", "do Falcão do Trovão"],
+        [CharacterClass.DarkLord] = ["do Lorde", "de Placa Leve", "de Adamantina"],
     };
+
+    /// <summary>O Magic Gladiator não usa elmo, como no original (decisão #81).</summary>
+    public static bool UsesHelm(CharacterClass c) => c != CharacterClass.MagicGladiator;
+
+    /// <summary>Peças que o set da classe tem (o MG não tem elmo).</summary>
+    public static IEnumerable<EquipmentSlot> PiecesFor(CharacterClass c) => Pieces.Where(s => s != EquipmentSlot.Helm || UsesHelm(c));
 
     /// <summary>Quanto da defesa do cavaleiro cada classe tem (mago de pano, elfa de couro leve).</summary>
     private static double DefenseFactor(CharacterClass c) => c switch
     {
         CharacterClass.DarkWizard => 0.7,
         CharacterClass.FairyElf => 0.85,
+        CharacterClass.MagicGladiator or CharacterClass.DarkLord => 0.95,
         _ => 1.0,
     };
 
@@ -60,7 +70,9 @@ public static class ArmorSetRules
     {
         CharacterClass.DarkKnight => 1,
         CharacterClass.DarkWizard => 2,
-        _ => 3,
+        CharacterClass.FairyElf => 3,
+        CharacterClass.MagicGladiator => 4,
+        _ => 5,
     };
 
     /// <summary>
@@ -86,7 +98,7 @@ public static class ArmorSetRules
     public static ArmorPiece? PieceOf(int templateId) => ById.TryGetValue(templateId, out var piece) ? piece : null;
 
     private static readonly Dictionary<int, ArmorPiece> ById = SetNames.Keys
-        .SelectMany(c => Enumerable.Range(0, TierLevels.Length).SelectMany(t => Pieces.Select(s => (Id: ItemId(c, t, s), Piece: new ArmorPiece(c, t, s)))))
+        .SelectMany(c => Enumerable.Range(0, TierLevels.Length).SelectMany(t => PiecesFor(c).Select(s => (Id: ItemId(c, t, s), Piece: new ArmorPiece(c, t, s)))))
         .ToDictionary(x => x.Id, x => x.Piece);
 
     /// <summary>Tier que aparece no corpo pra esse item (0 = roupa inicial). Peça de outra classe mostra a inicial.</summary>
@@ -97,7 +109,7 @@ public static class ArmorSetRules
     public static IEnumerable<(int TemplateId, EquipmentSlot Slot)> StarterSet(CharacterClass c)
     {
         var cls = SetNames.ContainsKey(c) ? c : CharacterClass.DarkKnight;
-        return Pieces.Select(s => (ItemId(cls, 0, s), s));
+        return PiecesFor(cls).Select(s => (ItemId(cls, 0, s), s));
     }
 
     /// <summary>Itens novos (o catálogo junta com os seus). Os de couro 2-5 já existem; aqui entram a calça de couro e os outros sets.</summary>
@@ -105,7 +117,7 @@ public static class ArmorSetRules
     {
         foreach (var (c, names) in SetNames)
         for (var tier = 0; tier < TierLevels.Length; tier++)
-        foreach (var slot in Pieces)
+        foreach (var slot in PiecesFor(c))
         {
             var id = ItemId(c, tier, slot);
             if (id < 100) continue; // couro antigo do cavaleiro

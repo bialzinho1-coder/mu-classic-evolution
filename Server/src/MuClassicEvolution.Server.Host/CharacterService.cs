@@ -38,6 +38,7 @@ public sealed partial class CharacterService(
         {
             CharacterClass.DarkWizard => [(7, EquipmentSlot.WeaponRight, 1)],
             CharacterClass.FairyElf => [(8, EquipmentSlot.WeaponRight, 1), (ArcheryRules.Arrows, EquipmentSlot.WeaponLeft, ArcheryRules.ArrowStack)],
+            CharacterClass.DarkLord => [(10, EquipmentSlot.WeaponRight, 1)], // cetro (decisão #81)
             _ => [(1, EquipmentSlot.WeaponRight, 1)],
         };
         return weapons.Concat(armor).ToArray();
@@ -70,6 +71,13 @@ public sealed partial class CharacterService(
         if (accountCharacterCount >= MaxCharactersPerAccount)
         {
             return (false, $"Limite de {MaxCharactersPerAccount} personagens por conta atingido.", null);
+        }
+
+        // Decisão #81: MG e DL se liberam com um personagem de nível alto na conta.
+        if (ClassUnlockRules.RequiredLevel(characterClass) is not null)
+        {
+            var highest = await db.Characters.Where(c => c.AccountId == accountId).Select(c => (int?)c.Level).MaxAsync(cancellationToken) ?? 0;
+            if (ClassUnlockRules.Problem(characterClass, highest) is { } locked) return (false, locked, null);
         }
 
         var nameTaken = await db.Characters.AnyAsync(c => c.Name == name, cancellationToken);

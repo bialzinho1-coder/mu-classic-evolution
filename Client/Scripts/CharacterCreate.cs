@@ -33,9 +33,11 @@ public partial class CharacterCreate : Control
         _backButton = GetNode<Button>("%BackButton");
         _statusLabel = GetNode<Label>("%StatusLabel");
 
-        foreach (var (name, _) in Classes)
+        foreach (var (name, id) in Classes)
         {
-            _classOption.AddItem(name);
+            // Decisão #81: MG e DL mostram o nível que a conta precisa ter (o servidor confere).
+            var unlock = MuClassicEvolution.Server.Persistence.ClassUnlockRules.RequiredLevel((MuClassicEvolution.Server.Persistence.CharacterClass)id);
+            _classOption.AddItem(unlock is { } level ? $"{name} (conta com nível {level})" : name);
         }
 
         _createButton.Pressed += OnCreatePressed;

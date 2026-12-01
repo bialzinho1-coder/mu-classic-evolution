@@ -38,6 +38,8 @@ public static class ItemCatalog
         [7] = new ItemTemplate(7, "Cajado Curto", EquipmentSlot.WeaponRight, MinDamage: 6, MaxDamage: 11, BaseDefense: 0, LevelRequirement: 1),
         [8] = new ItemTemplate(8, "Arco Curto", EquipmentSlot.WeaponRight, MinDamage: 8, MaxDamage: 13, BaseDefense: 0, LevelRequirement: 1),
         [9] = new ItemTemplate(9, "Flechas", EquipmentSlot.WeaponLeft, 0, 0, 0, 1),
+        // Decisão #81: cetro inicial do Dark Lord.
+        [10] = new ItemTemplate(10, "Cetro Simples", EquipmentSlot.WeaponRight, MinDamage: 7, MaxDamage: 12, BaseDefense: 0, LevelRequirement: 1),
 
         /// <summary>Ticket consumível do Devil Square (decisão #25/#30, Documentation/COMBAT_AND_ITEMS.md).</summary>
         [6] = new ItemTemplate(6, "Convite do Diabo", EquipmentSlot.Consumable, MinDamage: 0, MaxDamage: 0, BaseDefense: 0, LevelRequirement: 1),

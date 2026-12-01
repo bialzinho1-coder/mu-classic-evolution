@@ -83,7 +83,8 @@ public static class ShopCatalog
     {
         // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
         // Decisão #80: os sets do cavaleiro (couro com a calça nova e bronze); escamas só caem de monstro.
-        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902]),
+        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
+            2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514] /* sets do MG e do DL (decisão #81) */),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
@@ -102,7 +103,7 @@ public static class ShopCatalog
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>
     public static readonly Dictionary<int, long> Prices = new()
     {
-        [1] = 800, [7] = 800, [8] = 800, [9] = 3, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
+        [1] = 800, [10] = 800, [7] = 800, [8] = 800, [9] = 3, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
         [30] = 10, [31] = 40, [32] = 150, [33] = 40, [34] = 150, [35] = 750, [6] = 20_000,
         [40] = 30_000, [41] = 45_000, // joias (decisão #70): ninguém vende, mas o NPC compra por 1/3
         // Máquina do Caos (decisão #71): o preço também é o "valor" que pesa na chance das combinações.

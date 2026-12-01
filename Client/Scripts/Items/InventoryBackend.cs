@@ -149,6 +149,10 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         if (item.ItemSlot == Slots.Consumable) return Done(false, "Esse item é consumível — não pode ser equipado.");
         if (!Slots.Accepts(slot, item.ItemSlot)) return Done(false, "Esse item não vai nesse espaço de equipamento.");
         if (stats.Level < item.LevelRequirement) return Done(false, $"Requer nível {item.LevelRequirement} para equipar.");
+        var wearer = (CharacterClass)GameSession.ActiveCharacterClass;
+        if (ItemCatalog.Templates.TryGetValue(item.TemplateId, out var template) && template.RequiredClass is { } only && only != wearer)
+            return Done(false, $"Esse item é exclusivo da classe {only}.");
+        if (item.ItemSlot == Slots.Helm && !ArmorSetRules.UsesHelm(wearer)) return Done(false, "O Magic Gladiator não usa elmo."); // decisão #81
         if (item.RequiredAttribute == 1 && stats.Strength < item.RequiredAttributeAmount) return Done(false, $"Requer {item.RequiredAttributeAmount} de Força para equipar.");
         if (item.EquippedSlot == slot) return Done(true, $"Já está equipado: {item.Name}.");
 

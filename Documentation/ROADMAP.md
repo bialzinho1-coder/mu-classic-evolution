@@ -142,7 +142,8 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Era 7b — Mago e elfa jogando como no original** (decisão #79): magias aprendidas com pergaminhos (Pasi, Lorencia) e habilidades da elfa com orbes (Elf Lala); o mago nasce com a Bola de Energia; tiros da elfa gastam flecha; efeitos próprios de cada magia/tiro e animação de lançar magia. Testado offline e online.
 - [x] **Era 7c — Sets de armadura por classe** (decisão #80): Couro/Bronze/Escamas, Pad/Osso/Esfinge, Vinha/Seda/Vento, 5 peças cada, roupa trocando peça por peça; kit inicial com o set da classe. Testado online.
 - [ ] Pendências da Era 7c: emendas entre peças de sets diferentes; equipamento dos outros jogadores; sets mais altos.
-- [ ] Próximo: Era 7d (outras classes).
+- [x] **Era 7d — Magic Gladiator e Dark Lord** (decisão #81): liberados com nível 220/250 na conta, modelos e sets próprios (MG sem elmo), espada e cetro iniciais. Testado online e offline.
+- [ ] Próximo: Era 7e (Summoner e Rage Fighter); pets do Dark Lord numa etapa própria; classes modernas depois.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

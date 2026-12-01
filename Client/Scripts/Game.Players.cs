@@ -47,13 +47,15 @@ public partial class Game
         foreach (var other in _others.Values) other.Tick(delta);
     }
 
-    /// <summary>Modelo de cada classe (decisão #78): Dark Wizard e Fairy Elf têm o próprio; as outras usam o do cavaleiro.</summary>
+    /// <summary>Modelo de cada classe (decisões #78/#81): DW, FE, MG e DL têm o próprio; as outras usam o do cavaleiro.</summary>
     private static string HeroModelFor(byte classId)
     {
         var path = classId switch
         {
             (byte)CharacterClass.DarkWizard => "res://Assets/Models/hero_wizard.glb",
             (byte)CharacterClass.FairyElf => "res://Assets/Models/hero_elf.glb",
+            (byte)CharacterClass.MagicGladiator => "res://Assets/Models/hero_gladiator.glb", // decisão #81
+            (byte)CharacterClass.DarkLord => "res://Assets/Models/hero_lord.glb",
             _ => HeroScene,
         };
         return ResourceLoader.Exists(path) ? path : HeroScene;
