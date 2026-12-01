@@ -253,7 +253,7 @@ public sealed class CombatService(
         MonsterCounter? counter = null;
 
         var eventExitNote = "";
-        if (killed && character.MapId == EventMapIds.DevilSquare) // o Blood Castle de verdade é a decisão #100
+        if (false) // os eventos de verdade são as decisões #100 (Blood Castle) e #101 (Devil Square)
         {
             // Chefe de evento derrotado — sai automaticamente de volta para o mapa anterior.
             var (exitOk, exitMessage) = await eventService.ExitEventAsync(characterId, cancellationToken);

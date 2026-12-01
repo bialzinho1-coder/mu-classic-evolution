@@ -202,6 +202,7 @@ public partial class Game : Node3D
         TickGuild(delta); // decisão #97
         TickSocial(delta); // decisão #99
         TickBloodCastle(delta); // decisão #100
+        TickDevilSquare(delta); // decisão #101
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
             _groundPollTimer = GroundPollInterval;
@@ -1067,6 +1068,7 @@ public partial class Game : Node3D
         BuildGuild(); // decisão #97
         BuildSocial(); // decisão #99
         BuildBloodCastle(); // decisão #100
+        BuildDevilSquare(); // decisão #101
         _hud.CharacterPressed += () => _characterWindow.Toggle();
         _hud.InventoryPressed += () => _inventoryWindow.Toggle();
         _hud.HelmetPressed += ToggleHelmet;

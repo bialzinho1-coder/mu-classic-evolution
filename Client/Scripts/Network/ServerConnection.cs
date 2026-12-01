@@ -689,6 +689,13 @@ public sealed class ServerConnection : IDisposable
         return MuClassicEvolution.Server.Network.BloodCastleResponseMessage.Read(plaintext);
     }
 
+    /// <summary>Decisão #101 — DevilSquareRequest (1184) → DevilSquareResponse (1185), mesma visão do Blood Castle.</summary>
+    public async Task<(bool Success, string Message, MuClassicEvolution.Server.Network.BloodCastleView View)> SendDevilSquareAsync(byte action, CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1184, [action], cancellationToken);
+        return MuClassicEvolution.Server.Network.BloodCastleResponseMessage.Read(plaintext);
+    }
+
     /// <summary>Decisão #99: pedido de amizade pendente e cartas não lidas (vêm na consulta do mundo).</summary>
     public (Guid InviterId, string InviterName)? FriendInvite { get; private set; }
     public int UnreadLetters { get; private set; }

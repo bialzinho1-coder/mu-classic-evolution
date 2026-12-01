@@ -175,6 +175,9 @@ public enum GameOpcode : ushort
     // Decisão #100: Blood Castle.
     BloodCastleRequest = 1182,
     BloodCastleResponse = 1183,
+    // Decisão #101: Devil Square.
+    DevilSquareRequest = 1184,
+    DevilSquareResponse = 1185,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

@@ -207,7 +207,8 @@ public partial class Game
         if (t.MapId != GameSession.MapId)
         {
             ChangeMap(t.MapId, MapCatalog.Names.GetValueOrDefault(t.MapId, "?"), t.X, t.Y,
-                BloodCastleRules.IsBloodCastle(GameSession.MapId) ? "O Blood Castle terminou — de volta a Devias." : "Você foi convocado pelo Dark Lord."); // #100
+                BloodCastleRules.IsBloodCastle(GameSession.MapId) ? "O Blood Castle terminou — de volta a Devias."
+                : DevilSquareRules.IsDevilSquare(GameSession.MapId) ? "O Devil Square terminou — de volta a Noria." : "Você foi convocado pelo Dark Lord."); // #100/#101
             return;
         }
         _player.GlobalPosition = LogicalToWorld(t.X, t.Y) with { Y = _player.GlobalPosition.Y };

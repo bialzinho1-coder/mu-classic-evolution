@@ -30,6 +30,9 @@ builder.Services.AddSingleton<ISocialService>(sp => sp.GetRequiredService<Social
 builder.Services.AddSingleton<BloodCastleService>(); // decisão #100
 builder.Services.AddSingleton<IBloodCastleService>(sp => sp.GetRequiredService<BloodCastleService>());
 builder.Services.AddHostedService<BloodCastleTicker>();
+builder.Services.AddSingleton<DevilSquareService>(); // decisão #101
+builder.Services.AddSingleton<IDevilSquareService>(sp => sp.GetRequiredService<DevilSquareService>());
+builder.Services.AddHostedService<DevilSquareTicker>();
 builder.Services.AddSingleton<EventSessionRegistry>();
 builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSingleton<AttackCooldownRegistry>();

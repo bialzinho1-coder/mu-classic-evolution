@@ -83,6 +83,7 @@ public enum NpcKind
     GuildMaster = 4, // decisão #97: funda a guilda
     BloodCastle = 5, // decisão #100: Mensageiro do Arcanjo (entrada)
     Archangel = 6,   // decisão #100: Arcanjo (entrega da arma)
+    DevilSquare = 7, // decisão #101: Charon (entrada do Devil Square)
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -140,6 +141,8 @@ public static class ShopCatalog
         new(35, "Arcanjo", "Blood Castle 5", 114, 545, 225, NpcKind.Archangel, []),
         new(36, "Arcanjo", "Blood Castle 6", 115, 545, 225, NpcKind.Archangel, []),
         new(37, "Arcanjo", "Blood Castle 7", 116, 545, 225, NpcKind.Archangel, []),
+        // Decisão #101: a Charon leva ao Devil Square (em Noria, como no original).
+        new(DevilSquareRules.CharonNpcId, "Charon", "Devil Square", 2, 520, 610, NpcKind.DevilSquare, []),
     }.ToDictionary(n => n.NpcId);
 
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>

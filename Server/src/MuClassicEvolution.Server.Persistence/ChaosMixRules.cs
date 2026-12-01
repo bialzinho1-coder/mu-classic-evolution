@@ -117,8 +117,13 @@ public static class ChaosMixRules
         if (eye > 0 || key > 0)
         {
             if (eye != 1 || key != 1 || bless + soul > 0 || equipment.Count > 0)
-                return Invalid("Convite do Devil Square: um Olho do Diabo, uma Chave do Diabo e uma Joia do Caos.");
-            return new(ChaosRecipe.DevilInvitation, InvitationChance, InvitationZen, "Convite do Devil Square", null);
+                return Invalid("Convite do Devil Square: um Olho do Diabo, uma Chave do Diabo (do mesmo nível) e uma Joia do Caos.");
+            // Decisão #101: o convite sai do nível do Olho e da Chave (+1 a +6 = a praça; os antigos, sem nível, contam como +1).
+            var eyeLevel = Math.Max(1, items.First(i => i.TemplateId == DevilEye).UpgradeLevel);
+            var keyLevel = Math.Max(1, items.First(i => i.TemplateId == DevilKey).UpgradeLevel);
+            if (eyeLevel != keyLevel) return Invalid("O Olho e a Chave do Diabo precisam ser do mesmo nível.");
+            return new(ChaosRecipe.DevilInvitation, DevilSquareRules.InvitationChance, DevilSquareRules.InvitationZen[Math.Min(eyeLevel, DevilSquareRules.Squares)],
+                $"Convite do Diabo +{eyeLevel}", null, eyeLevel);
         }
 
         // Decisão #92: asas de 1º nível + Pena de Loch (asas de 2º nível) ou Brasão do Monarca (Capa do Lorde) + Caos,

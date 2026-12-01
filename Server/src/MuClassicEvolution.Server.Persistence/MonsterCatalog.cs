@@ -26,6 +26,7 @@ public static class MonsterCatalog
     static MonsterCatalog()
     {
         for (var tier = 1; tier <= BloodCastleRules.Tiers; tier++) SpawnsByMap[BloodCastleRules.MapId(tier)] = BloodCastleRules.Spawns(tier);
+        for (var square = 1; square <= DevilSquareRules.Squares; square++) SpawnsByMap[DevilSquareRules.MapId(square)] = DevilSquareRules.Spawns(square); // decisão #101
     }
 
     public static readonly Dictionary<int, List<MonsterTemplate>> SpawnsByMap = new()
@@ -72,8 +73,7 @@ public static class MonsterCatalog
             new(7, "Hommerd", 24, 745, 305),
         },
 
-        // Mapas de evento (decisão #32, Documentation/EVENTS_IMPLEMENTATION.md) — chefes únicos (o Blood Castle de verdade é a decisão #100).
-        [EventMapIds.DevilSquare] = new List<MonsterTemplate> { new(0, "Chefe do Diabo", 35) },
+        // Mapas de evento: o Blood Castle (decisão #100) e o Devil Square (#101) entram no construtor estático.
     };
 }
 

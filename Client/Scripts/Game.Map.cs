@@ -37,6 +37,12 @@ public partial class Game
             navRegion.AddChild(BuildBloodCastleArena());
             return;
         }
+        if (DevilSquareRules.IsDevilSquare(mapId)) // decisão #101
+        {
+            if (navRegion.GetNodeOrNull("Lorencia") is { } town) { navRegion.RemoveChild(town); town.QueueFree(); }
+            navRegion.AddChild(BuildDevilSquareArena());
+            return;
+        }
         if (!Sceneries.TryGetValue(mapId, out var path) || !ResourceLoader.Exists(path)) return;
         var lorencia = navRegion.GetNodeOrNull("Lorencia");
         if (lorencia is not null)

@@ -352,7 +352,8 @@ public static class ItemCatalog
     {
         // Decisão #100: os ingredientes da Capa da Invisibilidade vêm com o nível do castelo pelo nível do monstro.
         if (RollSpecialDrop(random) is { } special)
-            return (special, false, special is BloodCastleRules.BloodBone or BloodCastleRules.ArchangelScroll ? BloodCastleRules.IngredientTier(monsterLevel) : 0);
+            return (special, false, special is BloodCastleRules.BloodBone or BloodCastleRules.ArchangelScroll ? BloodCastleRules.IngredientTier(monsterLevel)
+                : special is DevilSquareRules.DevilEye or DevilSquareRules.DevilKey ? DevilSquareRules.IngredientSquare(monsterLevel) : 0); // #101
         if (random.NextDouble() >= DropChance) return null;
         var pool = Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + DropLevelMargin && !IsSpecialOrCrafted(t.TemplateId))
             .Select(t => t.TemplateId).ToArray();

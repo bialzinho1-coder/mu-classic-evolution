@@ -22,6 +22,8 @@ public static class MapCatalog
         // Decisão #100: os 7 Blood Castles.
         [110] = "Blood Castle 1", [111] = "Blood Castle 2", [112] = "Blood Castle 3", [113] = "Blood Castle 4",
         [114] = "Blood Castle 5", [115] = "Blood Castle 6", [116] = "Blood Castle 7",
+        // Decisão #101: as 6 praças do Devil Square.
+        [120] = "Devil Square 1", [121] = "Devil Square 2", [122] = "Devil Square 3", [123] = "Devil Square 4", [124] = "Devil Square 5", [125] = "Devil Square 6",
     };
 
     /// <summary>
@@ -38,6 +40,7 @@ public static class MapCatalog
     public static (int MapId, int X, int Y) RespawnPoint(int mapId) => mapId switch
     {
         >= 110 and <= 116 => (3, 500, 585), // decisão #100: quem cai no Blood Castle volta pra Devias
+        >= 120 and <= 125 => (2, 500, 585), // decisão #101: do Devil Square volta pra Noria
         2 => (2, 500, 585),
         3 => (3, 500, 585),
         _ => (1, 500, 575),
