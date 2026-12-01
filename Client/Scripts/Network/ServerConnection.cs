@@ -422,6 +422,9 @@ public sealed class ServerConnection : IDisposable
         TradeOpen = responseStream.Position < responseStream.Length && reader.ReadBoolean();
         // Decisão #97: convite de guilda.
         GuildInvite = responseStream.Position < responseStream.Length && reader.ReadBoolean() ? (new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
+        // Decisão #99: pedido de amizade e cartas não lidas.
+        FriendInvite = responseStream.Position < responseStream.Length && reader.ReadBoolean() ? (new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
+        UnreadLetters = responseStream.Position < responseStream.Length ? reader.ReadInt32() : 0;
         return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport, summons);
     }
 
@@ -678,6 +681,35 @@ public sealed class ServerConnection : IDisposable
 
     /// <summary>Decisão #97: convite de guilda pendente (vem na consulta do mundo).</summary>
     public (Guid InviterId, string InviterName)? GuildInvite { get; private set; }
+
+    /// <summary>Decisão #99: pedido de amizade pendente e cartas não lidas (vêm na consulta do mundo).</summary>
+    public (Guid InviterId, string InviterName)? FriendInvite { get; private set; }
+    public int UnreadLetters { get; private set; }
+
+    /// <summary>Decisão #99 — SocialRequest (1180) → SocialResponse (1181): amigos e cartas.</summary>
+    public async Task<(bool Success, string Message, SocialViewData View)> SendSocialAsync(byte action, string text, string text2, Guid id, CancellationToken cancellationToken = default)
+    {
+        using var request = new MemoryStream();
+        using (var writer = new BinaryWriter(request, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(action);
+            writer.Write(text ?? "");
+            writer.Write(text2 ?? "");
+            writer.Write(id.ToByteArray());
+        }
+        var (_, plaintext) = await SendRequestAsync(1180, request.ToArray(), cancellationToken);
+        using var stream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var friends = new List<FriendData>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            friends.Add(new FriendData(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadString()));
+        var letters = new List<LetterData>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            letters.Add(new LetterData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), DateTimeOffset.FromUnixTimeSeconds(reader.ReadInt64()), reader.ReadBoolean()));
+        return (success, message, new SocialViewData(friends, letters, new Guid(reader.ReadBytes(16)), reader.ReadString()));
+    }
 
     /// <summary>Decisão #97 — GuildRequest (1178) → GuildResponse (1179): a guilda de quem pede.</summary>
     public async Task<(bool Success, string Message, GuildViewData View)> SendGuildAsync(byte action, string text, string text2, Guid id, CancellationToken cancellationToken = default)
@@ -1092,6 +1124,16 @@ public readonly record struct InventoryItemData(
 }
 
 public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha SocialView do servidor (decisão #99).</summary>
+public readonly record struct FriendData(string Name, int Level, byte ClassId, bool Online, string MapName);
+
+public readonly record struct LetterData(Guid Id, string From, string Subject, DateTimeOffset SentAt, bool Read);
+
+public readonly record struct SocialViewData(List<FriendData> Friends, List<LetterData> Letters, Guid OpenLetter, string OpenBody)
+{
+    public static readonly SocialViewData Empty = new(new(), new(), Guid.Empty, "");
+}
 
 /// <summary>Espelha GuildView do servidor (decisão #97).</summary>
 public readonly record struct GuildMemberData(string Name, int Level, byte ClassId, bool IsMaster, bool Online);

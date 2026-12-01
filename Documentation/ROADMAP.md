@@ -154,7 +154,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 10 — Itens completos: ~~durabilidade e conserto~~ ✅ (decisão #89); ~~Sorte e Joia da Vida~~ ✅ (#90); ~~efeitos das opções Excelentes~~ ✅ (#91); ~~asas e escudos com efeito~~ ✅ (#92); ~~itens Ancient (sets com bônus)~~ ✅ (#93).
   - [x] Era 11 — Morte e PK: perda de XP/Zen ao morrer, PK fora de evento (assassino), legítima defesa ✅ (decisão #94).
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
-  - [ ] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); lista de amigos e correio (13c).
+  - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [ ] Era 14 — Eventos no jogo: Blood Castle, Devil Square, Chaos Castle e Castle Siege (o servidor já tem).
   - [ ] Era 15 — Mapas novos (Dungeon, Lost Tower, Atlans, Tarkan, Icarus) com monstros, chefes e invasões.
   - [ ] Era 16 — Pets e montarias: Anjo Guardião, Diabinho, Uniria e Dinorant.

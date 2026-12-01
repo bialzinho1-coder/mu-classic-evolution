@@ -169,6 +169,9 @@ public enum GameOpcode : ushort
     // Decisão #97: guilda no jogo.
     GuildRequest = 1178,
     GuildResponse = 1179,
+    // Decisão #99: amigos e correio.
+    SocialRequest = 1180,
+    SocialResponse = 1181,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

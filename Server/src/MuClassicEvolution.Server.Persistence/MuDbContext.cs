@@ -20,8 +20,21 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
 
     public DbSet<Castle> Castles => Set<Castle>();
 
+    // Decisão #99: lista de amigos e correio.
+    public DbSet<Friendship> Friendships => Set<Friendship>();
+
+    public DbSet<Letter> Letters => Set<Letter>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Friendship>(entity => entity.HasIndex(f => new { f.CharacterId, f.FriendId }).IsUnique()); // decisão #99
+        modelBuilder.Entity<Letter>(entity =>
+        {
+            entity.HasIndex(l => l.ToCharacterId);
+            entity.Property(l => l.FromName).HasMaxLength(16);
+            entity.Property(l => l.Subject).HasMaxLength(SocialRules.SubjectMaxLength);
+            entity.Property(l => l.Body).HasMaxLength(SocialRules.BodyMaxLength);
+        });
         modelBuilder.Entity<Account>(entity =>
         {
             entity.HasIndex(account => account.Username).IsUnique();

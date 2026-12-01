@@ -34,7 +34,8 @@ public sealed class GameTcpListener(
     IPartyService partyService,
     ITradeService tradeService,
     IPersonalStoreService storeService,
-    IGuildWorldService guildWorldService) : BackgroundService
+    IGuildWorldService guildWorldService,
+    ISocialService socialService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -291,6 +292,15 @@ public sealed class GameTcpListener(
                 var (npcId, action) = TrainerRequestMessage.Read(plaintext);
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.TrainerResponse,
                     id => itemService.TrainerAsync(id, npcId, action, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.SocialRequest) // decisão #99
+            {
+                var (socialAction, socialText, socialText2, socialId) = SocialRequestMessage.Read(plaintext);
+                var socialResult = session.ActiveCharacterId is { } person
+                    ? await socialService.HandleAsync(person, socialAction, socialText, socialText2, socialId, cancellationToken)
+                    : (false, "Nenhum personagem ativo.", SocialView.Empty);
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.SocialResponse, session.SendSequence++,
+                    SocialResponseMessage.Write(socialResult.Item1, socialResult.Item2, socialResult.Item3), cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.GuildRequest) // decisão #97
             {

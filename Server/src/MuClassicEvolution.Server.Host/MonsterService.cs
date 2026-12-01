@@ -10,14 +10,16 @@ namespace MuClassicEvolution.Server.Host;
 /// o que o cliente precisa pra desenhar o mapa e o próprio HP.
 /// </summary>
 public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health, PartyRegistry parties,
-    ActiveBuffRegistry buffs, TradeService trades, GuildWorldService guildWorld) : IMonsterService
+    ActiveBuffRegistry buffs, TradeService trades, GuildWorldService guildWorld, SocialService social) : IMonsterService
 {
     private static readonly TimeSpan StatsMaxAge = TimeSpan.FromSeconds(2);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, int> _unread = new();
 
     public async Task<(MonstersSnapshot Snapshot, int PlayerHp, int PlayerMaxHp)> PollAsync(Guid characterId, CancellationToken cancellationToken)
     {
         if (world.NeedsStats(characterId, StatsMaxAge))
         {
+            _unread[characterId] = await social.UnreadAsync(characterId, cancellationToken); // decisão #99: junto com a ficha (a cada 2 s)
             await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
             var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
             if (character is null) return (new MonstersSnapshot([], [], null), 0, 0);
@@ -64,7 +66,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
         PartyService.DropOffline(parties, world, characterId);
         var snapshot = world.Poll(characterId) with { Party = PartyView(characterId), Invite = InviteView(characterId),
             TradeInvite = trades.InviteFor(characterId), TradeOpen = trades.IsOpen(characterId), // decisão #95
-            GuildInvite = guildWorld.InviteFor(characterId) }; // decisão #97
+            GuildInvite = guildWorld.InviteFor(characterId), // decisão #97
+            FriendInvite = social.InviteFor(characterId), UnreadLetters = _unread.GetValueOrDefault(characterId) }; // decisão #99
         var maxHp = world.MaxHpOf(characterId);
         return (snapshot, maxHp > 0 ? health.GetCurrentHp(characterId, maxHp) : 0, maxHp);
     }

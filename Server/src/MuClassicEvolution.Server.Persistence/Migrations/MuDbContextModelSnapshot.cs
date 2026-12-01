@@ -159,6 +159,29 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.ToTable("Characters");
                 });
 
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Friendship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FriendId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId", "FriendId")
+                        .IsUnique();
+
+                    b.ToTable("Friendships");
+                });
+
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Guild", b =>
                 {
                     b.Property<Guid>("Id")
@@ -247,6 +270,43 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.HasIndex("CharacterId");
 
                     b.ToTable("Items");
+                });
+
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Letter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("FromName")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("ToCharacterId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ToCharacterId");
+
+                    b.ToTable("Letters");
                 });
 
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.VaultItem", b =>
