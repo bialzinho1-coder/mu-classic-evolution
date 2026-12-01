@@ -52,6 +52,8 @@ public sealed class MonsterWorld
         public int ArmorWear { get; set; } // decisão #89: golpes que gastaram uma peça de defesa
         public int PkLevel { get; set; } // decisão #94
         public string StoreName { get; set; } = ""; // decisão #96
+        public string GuildName { get; set; } = ""; // decisão #97
+        public string GuildEmblem { get; set; } = "";
         public (int MapId, float X, float Y)? DeathSpot { get; set; } // decisão #94: onde caiu (o PK pode deixar item lá)
     }
 
@@ -138,6 +140,13 @@ public sealed class MonsterWorld
             if (_players.TryGetValue(characterId, out var p)) p.PkLevel = pkLevel;
     }
 
+    /// <summary>Decisão #97: guilda e emblema de quem está conectado (vazio = sem guilda).</summary>
+    public void UpdateGuild(Guid characterId, string guildName, string emblem)
+    {
+        lock (_lock)
+            if (_players.TryGetValue(characterId, out var p)) (p.GuildName, p.GuildEmblem) = (guildName, emblem);
+    }
+
     /// <summary>Decisão #96: loja pessoal aberta (nome) ou fechada (vazio).</summary>
     public void UpdateStore(Guid characterId, string storeName)
     {
@@ -193,7 +202,7 @@ public sealed class MonsterWorld
         return _players.Values
             .Where(p => p.CharacterId != viewerId && p.MapId == viewer.MapId && p.Name != ""
                         && (p.X - viewer.X) * (p.X - viewer.X) + (p.Y - viewer.Y) * (p.Y - viewer.Y) <= PlayerViewRange * PlayerViewRange)
-            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace, (byte)p.PkLevel, p.StoreName))
+            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace, (byte)p.PkLevel, p.StoreName, p.GuildName, p.GuildEmblem))
             .ToList();
     }
 

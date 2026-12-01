@@ -166,6 +166,9 @@ public enum GameOpcode : ushort
     // Decisão #96: loja pessoal.
     StoreRequest = 1176,
     StoreResponse = 1177,
+    // Decisão #97: guilda no jogo.
+    GuildRequest = 1178,
+    GuildResponse = 1179,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

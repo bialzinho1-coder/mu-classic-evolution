@@ -16,7 +16,8 @@ public readonly record struct RespawnInfo(int MapId, int X, int Y);
 /// </summary>
 public readonly record struct PlayerView(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead,
     byte PkLevel = 0, // decisão #94: degrau de PK (cor do nome)
-    string StoreName = ""); // decisão #96: loja pessoal aberta (nome em cima do personagem)
+    string StoreName = "", // decisão #96: loja pessoal aberta (nome em cima do personagem)
+    string GuildName = "", string GuildEmblem = ""); // decisão #97: guilda e emblema em cima do personagem
 
 /// <summary>
 /// Uma linha de chat entregue (decisão #73). <see cref="Kind"/> = ChatKind (1 normal, 2 sussurro, 3 guilda,
@@ -43,7 +44,8 @@ public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monste
     IReadOnlyList<PartyMemberView>? Party = null, PartyInviteView? Invite = null,
     RespawnInfo? Teleport = null, // decisão #82: convocado pelo Dark Lord — o cliente vai pra lá
     IReadOnlyList<SummonView>? Summons = null, // decisão #86: invocações da elfa por perto
-    PartyInviteView? TradeInvite = null, bool TradeOpen = false); // decisão #95: convite de troca e troca aberta
+    PartyInviteView? TradeInvite = null, bool TradeOpen = false, // decisão #95: convite de troca e troca aberta
+    PartyInviteView? GuildInvite = null); // decisão #97: convite de guilda
 
 /// <summary>Invocação da elfa como o cliente vê (decisão #86). <see cref="Mine"/> = é de quem consulta.</summary>
 public readonly record struct SummonView(Guid Id, string OwnerName, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Moving, bool Mine);
@@ -169,6 +171,8 @@ public static class MonstersResponseMessage
             writer.Write(p.Dead);
             writer.Write(p.PkLevel);
             writer.Write(p.StoreName ?? "");
+            writer.Write(p.GuildName ?? "");
+            writer.Write(p.GuildEmblem ?? "");
         }
         var chat = snapshot.Chat ?? [];
         writer.Write(chat.Count);
@@ -230,6 +234,12 @@ public static class MonstersResponseMessage
             writer.Write(trade.InviterName);
         }
         writer.Write(snapshot.TradeOpen);
+        writer.Write(snapshot.GuildInvite.HasValue); // decisão #97
+        if (snapshot.GuildInvite is { } guildInvite)
+        {
+            writer.Write(guildInvite.InviterId.ToByteArray());
+            writer.Write(guildInvite.InviterName);
+        }
         return stream.ToArray();
     }
 
@@ -254,7 +264,7 @@ public static class MonstersResponseMessage
         var players = new List<PlayerView>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             players.Add(new PlayerView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
-                reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString()));
+                reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString(), reader.ReadString(), reader.ReadString()));
         var chat = new List<ChatLine>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             chat.Add(new ChatLine(reader.ReadByte(), new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadString()));
@@ -271,6 +281,7 @@ public static class MonstersResponseMessage
                     reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean()));
         PartyInviteView? tradeInvite = stream.Position < stream.Length && reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         var tradeOpen = stream.Position < stream.Length && reader.ReadBoolean();
-        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport, summons, tradeInvite, tradeOpen), hp, maxHp);
+        PartyInviteView? guildInvite = stream.Position < stream.Length && reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
+        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport, summons, tradeInvite, tradeOpen, guildInvite), hp, maxHp);
     }
 }

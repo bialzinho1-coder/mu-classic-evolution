@@ -105,6 +105,7 @@ public partial class Game
         private readonly Node3D _root;
         private readonly AnimationPlayer? _anim;
         private readonly Label3D _label;
+        private readonly Sprite3D _emblem; // decisão #97: emblema da guilda em cima do nome
         private Vector3 _target;
         private bool _dead;
         private bool _placed;
@@ -146,6 +147,12 @@ public partial class Game
                 FontSize = 34, OutlineSize = 9, NoDepthTest = true, Modulate = new Color(0.95f, 0.95f, 0.88f),
             };
             _root.AddChild(_label);
+            _emblem = new Sprite3D
+            {
+                Position = new Vector3(0, 3.35f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.06f,
+                TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest, NoDepthTest = true, Visible = false,
+            };
+            _root.AddChild(_emblem);
             game.AddChild(_root);
         }
 
@@ -153,7 +160,10 @@ public partial class Game
         {
             Name = view.Name;
             StoreName = view.StoreName;
+            _emblem.Texture = view.GuildEmblem != "" ? Ui.GuildEmblem.Texture(view.GuildEmblem) : null;
+            _emblem.Visible = _emblem.Texture is not null;
             _label.Text = (view.StoreName != "" ? $"[Loja] {view.StoreName}\n" : "") // decisão #96: nome da loja em cima, como no original
+                          + (view.GuildName != "" ? $"<{view.GuildName}>\n" : "") // decisão #97
                           + $"{view.Name}\n{ClassDisplayName(view.ClassId)} · Nv. {view.Level}" + (view.PkLevel > 0 ? $"\n{PkRules.Label(view.PkLevel)}" : "");
             _label.Modulate = PkColor(view.PkLevel); // decisão #94: aviso laranja, PK vermelho
             _target = LogicalToWorld((int)MathF.Round(view.X), (int)MathF.Round(view.Y)) with { Y = 0 };

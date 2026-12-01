@@ -37,6 +37,7 @@ public partial class Game
             if (id == 0) InviteToParty(_menuTarget);
             else if (id == 2) InviteToTrade(_menuTarget); // decisão #95
             else if (id == 3) BrowseStore(_menuTarget); // decisão #96
+            else if (id == 4) InviteToGuild(_menuTarget); // decisão #97
             else _hud.OpenChat($"/w {_menuTarget} ");
         };
         _hud.Overlay.AddChild(_playerMenu);

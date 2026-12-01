@@ -18,6 +18,9 @@ public sealed class Guild
 
     public string Notice { get; set; } = "";
 
+    /// <summary>Decisão #97: emblema 8×8 de 16 cores (64 dígitos hex, <see cref="GuildEmblemRules"/>).</summary>
+    public string Emblem { get; set; } = "";
+
     /// <summary>Guild Alliance (decisão #18, até 4 guildas) — nulo se a guilda não está em nenhuma.</summary>
     public Guid? AllianceId { get; set; }
 

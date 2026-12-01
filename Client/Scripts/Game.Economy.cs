@@ -149,6 +149,7 @@ public partial class Game
         npc.FaceTowards(_player.GlobalPosition);
         if (npc.Template.Kind == NpcKind.Vault) _ = OpenVaultAsync(npc);
         else if (npc.Template.Kind == NpcKind.ChaosMachine) OpenChaosMachine(npc);
+        else if (npc.Template.Kind == NpcKind.GuildMaster) OpenGuildMaster(); // decisão #97
         else _ = OpenShopAsync(npc);
         return null;
     }

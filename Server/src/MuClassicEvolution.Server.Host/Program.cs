@@ -16,7 +16,11 @@ builder.Services.AddSingleton<IWorldService, WorldService>();
 builder.Services.AddSingleton<MonsterSpawnRegistry>();
 builder.Services.AddSingleton<ICombatService, CombatService>();
 builder.Services.AddSingleton<IItemService, ItemService>();
-builder.Services.AddSingleton<IGuildService, GuildService>();
+builder.Services.AddSingleton<GuildService>();
+builder.Services.AddSingleton<IGuildService>(sp => sp.GetRequiredService<GuildService>());
+builder.Services.AddSingleton(sp => new GuildWorldService(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<MuDbContext>>(),
+    sp.GetRequiredService<GuildService>(), sp.GetRequiredService<MonsterWorld>())); // decisão #97
+builder.Services.AddSingleton<IGuildWorldService>(sp => sp.GetRequiredService<GuildWorldService>());
 builder.Services.AddSingleton<EventSessionRegistry>();
 builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSingleton<AttackCooldownRegistry>();

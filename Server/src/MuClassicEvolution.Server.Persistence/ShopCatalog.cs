@@ -80,6 +80,7 @@ public enum NpcKind
     Shop = 1,
     Vault = 2,
     ChaosMachine = 3,
+    GuildMaster = 4, // decisão #97: funda a guilda
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -126,6 +127,8 @@ public static class ShopCatalog
         // mapas de onde os itens caem, eles vendem os itens das missões pra teste (escolha do usuário).
         new(QuestRules.SebinaNpcId, "Sebina", "Sacerdotisa — missões", 3, 520, 540, NpcKind.Shop, [86, 87, 88, 89]),
         new(QuestRules.MarlonNpcId, "Marlon", "Missões de herói", 1, 500, 600, NpcKind.Shop, [86, 87]),
+        // Decisão #97: o Mestre da Guilda fica em Devias, como no original.
+        new(20, "Mestre da Guilda", "Fundar guilda", 3, 560, 560, NpcKind.GuildMaster, []),
     }.ToDictionary(n => n.NpcId);
 
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>

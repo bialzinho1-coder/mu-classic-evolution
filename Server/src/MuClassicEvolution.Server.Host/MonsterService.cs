@@ -10,7 +10,7 @@ namespace MuClassicEvolution.Server.Host;
 /// o que o cliente precisa pra desenhar o mapa e o próprio HP.
 /// </summary>
 public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health, PartyRegistry parties,
-    ActiveBuffRegistry buffs, TradeService trades) : IMonsterService
+    ActiveBuffRegistry buffs, TradeService trades, GuildWorldService guildWorld) : IMonsterService
 {
     private static readonly TimeSpan StatsMaxAge = TimeSpan.FromSeconds(2);
 
@@ -26,6 +26,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
                 world.UpdatePresence(characterId, character.MapId, character.PositionX, character.PositionY);
             world.UpdateIdentity(characterId, character.Name, (byte)character.Class);
             world.UpdatePk(characterId, character.PkLevel); // decisão #94
+            var guild = character.GuildId is { } guildId ? await db.Guilds.FirstOrDefaultAsync(g => g.Id == guildId, cancellationToken) : null;
+            world.UpdateGuild(characterId, guild?.Name ?? "", guild?.Emblem ?? ""); // decisão #97
             // Decisão #82: montado no Cavalo Sombrio (vivo), o Dark Lord ganha defesa e absorve parte do dano.
             var horse = equipped.Find(i => i.TemplateId == PetRules.Horse && i.EquippedSlot == EquipmentSlot.Pet && i.PetLife > 0);
             var gear = character.Gear = PlayerGear.Of(equipped); // decisões #91/#93: opções Excelentes e itens Ancient
@@ -61,7 +63,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
 
         PartyService.DropOffline(parties, world, characterId);
         var snapshot = world.Poll(characterId) with { Party = PartyView(characterId), Invite = InviteView(characterId),
-            TradeInvite = trades.InviteFor(characterId), TradeOpen = trades.IsOpen(characterId) }; // decisão #95
+            TradeInvite = trades.InviteFor(characterId), TradeOpen = trades.IsOpen(characterId), // decisão #95
+            GuildInvite = guildWorld.InviteFor(characterId) }; // decisão #97
         var maxHp = world.MaxHpOf(characterId);
         return (snapshot, maxHp > 0 ? health.GetCurrentHp(characterId, maxHp) : 0, maxHp);
     }

@@ -1,0 +1,132 @@
+using Microsoft.EntityFrameworkCore;
+using MuClassicEvolution.Server.Network;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MuClassicEvolution.Server.Host;
+
+/// <summary>
+/// Guilda no jogo (decisão #97, Era 13a), sobre o <see cref="GuildService"/> da decisão #18: fundar no Mestre da Guilda (em
+/// Devias, como no original) com o emblema 8×8; convite com Aceitar/Recusar (vale 30 s); expulsar, sair (o mestre dissolve)
+/// e o aviso do dia. A janela mostra quem está conectado; o nome e o emblema da guilda aparecem em cima do personagem.
+/// </summary>
+public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFactory, GuildService guilds, MonsterWorld world,
+    Func<DateTimeOffset>? clock = null) : IGuildWorldService
+{
+    public const int GuildMasterNpcId = 20;
+    public const int InviteSeconds = 30;
+    public const int NoticeMaxLength = 80;
+
+    private readonly object _lock = new();
+    private readonly Dictionary<Guid, (Guid From, string Name, string Guild, DateTimeOffset At)> _invites = new();
+    private readonly Func<DateTimeOffset> _clock = clock ?? (() => DateTimeOffset.UtcNow);
+
+    /// <summary>Convite de guilda pendente (pro aviso na tela): quem convidou e o texto.</summary>
+    public PartyInviteView? InviteFor(Guid characterId)
+    {
+        lock (_lock)
+            return _invites.TryGetValue(characterId, out var i) && _clock() - i.At < TimeSpan.FromSeconds(InviteSeconds)
+                ? new PartyInviteView(i.From, $"{i.Name} ({i.Guild})") : null;
+    }
+
+    private static ChatLine System(string text) => new((byte)ChatKind.System, Guid.Empty, "", "", text);
+
+    public async Task<(bool Success, string Message, GuildView View)> HandleAsync(
+        Guid characterId, GuildAction action, string text, string text2, Guid id, CancellationToken cancellationToken)
+    {
+        (bool, string) result = action switch
+        {
+            GuildAction.Get => (true, ""),
+            GuildAction.Create => await CreateAsync(characterId, text, text2, cancellationToken),
+            GuildAction.Invite => await InviteAsync(characterId, text, cancellationToken),
+            GuildAction.Accept => await AcceptAsync(characterId, id, cancellationToken),
+            GuildAction.Decline => Decline(characterId, id),
+            GuildAction.Kick => await guilds.KickFromGuildAsync(characterId, text, cancellationToken),
+            GuildAction.Leave => await guilds.LeaveGuildAsync(characterId, cancellationToken),
+            GuildAction.SetNotice => await SetNoticeAsync(characterId, text, cancellationToken),
+            _ => (false, "Ação de guilda desconhecida."),
+        };
+        return (result.Item1, result.Item2, await ViewAsync(characterId, cancellationToken));
+    }
+
+    private async Task<(bool, string)> CreateAsync(Guid characterId, string name, string emblem, CancellationToken cancellationToken)
+    {
+        if (!GuildEmblemRules.IsValid(emblem)) return (false, "Desenhe o emblema da guilda (pelo menos um quadradinho pintado).");
+        await using (var db = await dbContextFactory.CreateDbContextAsync(cancellationToken))
+        {
+            var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+            if (me is null) return (false, "Personagem não encontrado.");
+            var npc = ShopCatalog.Npcs[GuildMasterNpcId];
+            if (!ShopCatalog.IsNear(npc, me.MapId, me.PositionX, me.PositionY)) return (false, $"Funde a guilda com o {npc.Name}, em Devias.");
+        }
+        var (ok, message) = await guilds.CreateGuildAsync(characterId, name, cancellationToken);
+        if (!ok) return (ok, message);
+        await using var save = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var guild = await save.Guilds.FirstAsync(g => g.Name == name, cancellationToken);
+        guild.Emblem = emblem.ToLowerInvariant();
+        await save.SaveChangesAsync(cancellationToken);
+        return (true, message);
+    }
+
+    private async Task<(bool, string)> InviteAsync(Guid characterId, string targetName, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (me?.GuildId is null || me.GuildRank != GuildRank.Master) return (false, "Só o mestre da guilda convida.");
+        if (world.FindOnline(targetName) is not { } target) return (false, $"{targetName} não está conectado.");
+        var other = await db.Characters.FirstOrDefaultAsync(c => c.Id == target.CharacterId, cancellationToken);
+        if (other?.GuildId is not null) return (false, $"{target.Name} já está numa guilda.");
+        var guild = await db.Guilds.FirstAsync(g => g.Id == me.GuildId, cancellationToken);
+        lock (_lock) _invites[target.CharacterId] = (me.Id, me.Name, guild.Name, _clock());
+        world.EnqueueChat([target.CharacterId], System($"{me.Name} te convidou pra guilda {guild.Name}."));
+        return (true, $"Convite de guilda enviado pra {target.Name}.");
+    }
+
+    private async Task<(bool, string)> AcceptAsync(Guid characterId, Guid inviterId, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            if (!_invites.TryGetValue(characterId, out var invite) || invite.From != inviterId || _clock() - invite.At >= TimeSpan.FromSeconds(InviteSeconds))
+                return (false, "O convite de guilda expirou.");
+            _invites.Remove(characterId);
+        }
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var me = await db.Characters.FirstAsync(c => c.Id == characterId, cancellationToken);
+        var (ok, message) = await guilds.InviteToGuildAsync(inviterId, me.Name, cancellationToken); // confere mestre e vagas e põe na guilda
+        if (ok) world.EnqueueChat([inviterId], System($"{me.Name} entrou na guilda."));
+        return (ok, ok ? "Você entrou na guilda!" : message);
+    }
+
+    private (bool, string) Decline(Guid characterId, Guid inviterId)
+    {
+        lock (_lock)
+            if (_invites.TryGetValue(characterId, out var invite) && invite.From == inviterId) _invites.Remove(characterId);
+        world.EnqueueChat([inviterId], System("O convite de guilda foi recusado."));
+        return (true, "Convite recusado.");
+    }
+
+    private async Task<(bool, string)> SetNoticeAsync(Guid characterId, string notice, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (me?.GuildId is null || me.GuildRank != GuildRank.Master) return (false, "Só o mestre da guilda muda o aviso.");
+        var guild = await db.Guilds.FirstAsync(g => g.Id == me.GuildId, cancellationToken);
+        guild.Notice = (notice ?? "").Trim() is { Length: > NoticeMaxLength } long_ ? long_[..NoticeMaxLength] : (notice ?? "").Trim();
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, "Aviso da guilda atualizado.");
+    }
+
+    public async Task<GuildView> ViewAsync(Guid characterId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (me?.GuildId is null) return GuildView.None;
+        var guild = await db.Guilds.FirstOrDefaultAsync(g => g.Id == me.GuildId, cancellationToken);
+        if (guild is null) return GuildView.None;
+        var members = await db.Characters.Where(c => c.GuildId == guild.Id)
+            .Select(c => new { c.Id, c.Name, c.Level, c.Class, c.GuildRank }).ToListAsync(cancellationToken);
+        var online = world.OnlineIds();
+        return new GuildView(true, guild.Name, guild.Notice, guild.Emblem, me.GuildRank == GuildRank.Master,
+            members.OrderByDescending(m => m.GuildRank == GuildRank.Master).ThenByDescending(m => online.Contains(m.Id)).ThenBy(m => m.Name)
+                .Select(m => new GuildMemberView(m.Name, m.Level, (byte)m.Class, m.GuildRank == GuildRank.Master, online.Contains(m.Id))).ToList());
+    }
+}

@@ -392,7 +392,7 @@ public sealed class ServerConnection : IDisposable
         if (responseStream.Position < responseStream.Length)
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 players.Add(new PlayerViewData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
-                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString())); // #94: PK; #96: loja
+                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString(), reader.ReadString(), reader.ReadString())); // #94 PK; #96 loja; #97 guilda
         // Decisão #73: as linhas de chat que chegaram desde a última consulta.
         var chat = new List<ChatLineData>();
         if (responseStream.Position < responseStream.Length)
@@ -420,6 +420,8 @@ public sealed class ServerConnection : IDisposable
         // Decisão #95: convite de troca e troca aberta.
         TradeInvite = responseStream.Position < responseStream.Length && reader.ReadBoolean() ? (new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         TradeOpen = responseStream.Position < responseStream.Length && reader.ReadBoolean();
+        // Decisão #97: convite de guilda.
+        GuildInvite = responseStream.Position < responseStream.Length && reader.ReadBoolean() ? (new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport, summons);
     }
 
@@ -673,6 +675,32 @@ public sealed class ServerConnection : IDisposable
     /// <summary>Decisão #95: convite de troca pendente e se há troca aberta (vêm na consulta do mundo).</summary>
     public (Guid InviterId, string InviterName)? TradeInvite { get; private set; }
     public bool TradeOpen { get; private set; }
+
+    /// <summary>Decisão #97: convite de guilda pendente (vem na consulta do mundo).</summary>
+    public (Guid InviterId, string InviterName)? GuildInvite { get; private set; }
+
+    /// <summary>Decisão #97 — GuildRequest (1178) → GuildResponse (1179): a guilda de quem pede.</summary>
+    public async Task<(bool Success, string Message, GuildViewData View)> SendGuildAsync(byte action, string text, string text2, Guid id, CancellationToken cancellationToken = default)
+    {
+        using var request = new MemoryStream();
+        using (var writer = new BinaryWriter(request, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(action);
+            writer.Write(text ?? "");
+            writer.Write(text2 ?? "");
+            writer.Write(id.ToByteArray());
+        }
+        var (_, plaintext) = await SendRequestAsync(1178, request.ToArray(), cancellationToken);
+        using var stream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var (inGuild, name, notice, emblem, isMaster) = (reader.ReadBoolean(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean());
+        var members = new List<GuildMemberData>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            members.Add(new GuildMemberData(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadBoolean()));
+        return (success, message, new GuildViewData(inGuild, name, notice, emblem, isMaster, members));
+    }
 
     /// <summary>Decisão #95 — TradeRequest (1174) → TradeResponse (1175): a troca e a própria mochila.</summary>
     public async Task<(bool Success, string Message, TradeViewData View, InventoryData Bag)> SendTradeAsync(
@@ -1064,6 +1092,14 @@ public readonly record struct InventoryItemData(
 
 public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
 
+/// <summary>Espelha GuildView do servidor (decisão #97).</summary>
+public readonly record struct GuildMemberData(string Name, int Level, byte ClassId, bool IsMaster, bool Online);
+
+public readonly record struct GuildViewData(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, List<GuildMemberData> Members)
+{
+    public static readonly GuildViewData None = new(false, "", "", "", false, new());
+}
+
 /// <summary>Espelha StoreView do servidor (decisão #96).</summary>
 public readonly record struct StoreViewData(bool Open, string Name, string Owner, InventoryData Items, Dictionary<Guid, long> Prices)
 {
@@ -1089,7 +1125,8 @@ public readonly record struct ChatLineData(byte Kind, Guid FromId, string From, 
 /// <summary>Espelha PlayerView do servidor (decisão #72): outro jogador por perto. X/Y em unidades lógicas.</summary>
 public readonly record struct PlayerViewData(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead,
     byte PkLevel = 0, // decisão #94
-    string StoreName = ""); // decisão #96: loja pessoal aberta
+    string StoreName = "", // decisão #96: loja pessoal aberta
+    string GuildName = "", string GuildEmblem = ""); // decisão #97
 
 /// <summary>Espelha MonsterView do servidor (decisão #65). X/Y em unidades lógicas.</summary>
 /// <summary>Invocação da elfa por perto (decisão #86).</summary>

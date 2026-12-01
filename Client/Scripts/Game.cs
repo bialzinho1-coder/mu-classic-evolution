@@ -198,6 +198,7 @@ public partial class Game : Node3D
         _partyInvite.Tick(delta);
         TickTrade(delta); // decisão #95
         TickStore(delta); // decisão #96
+        TickGuild(delta); // decisão #97
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
             _groundPollTimer = GroundPollInterval;
@@ -297,6 +298,7 @@ public partial class Game : Node3D
             foreach (var line in chat) ShowChatLine(line);
             ApplyParty(party, invite);
             ApplyTradeSignals(GameSession.Connection!.TradeInvite, GameSession.Connection.TradeOpen); // decisão #95
+            ApplyGuildInvite(GameSession.Connection.GuildInvite); // decisão #97
             ApplySummon(teleport); // decisão #82
             ApplySummons(summons); // decisão #86: invocações da elfa
             if (_dead) return;
@@ -426,6 +428,7 @@ public partial class Game : Node3D
             {
                 case Key.H: ToggleHelmet(); return;
                 case Key.P: ToggleMyStore(); return; // decisão #96
+                case Key.G: ToggleGuildWindow(); return; // decisão #97
                 case Key.R: CycleRavenMode(); return; // decisão #82
                 case >= Key.Key1 and <= Key.Key9: UseSkillSlot((int)(key.Keycode - Key.Key1)); return;
                 case Key.Key0: UseSkillSlot(9); return;
@@ -1041,6 +1044,7 @@ public partial class Game : Node3D
         BuildParty();
         BuildTrade(); // decisão #95
         BuildStore(); // decisão #96
+        BuildGuild(); // decisão #97
         _hud.CharacterPressed += () => _characterWindow.Toggle();
         _hud.InventoryPressed += () => _inventoryWindow.Toggle();
         _hud.HelmetPressed += ToggleHelmet;
