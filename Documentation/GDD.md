@@ -145,8 +145,8 @@ Esse processo está documentado passo a passo (incluindo os erros encontrados e 
 O projeto está em desenvolvimento ativo. Um resumo honesto do que já funciona, de ponta a ponta, testado:
 
 - **Servidor:** login, criação/seleção de personagem, entrar no mundo, movimentação, combate PvE contra monstros, subida de nível com distribuição de pontos de atributo, inventário/equipar, guildas, os 4 eventos clássicos (incluindo Castle Siege), e o catálogo completo de habilidades das 16 classes (todos os 6 tiers, incluindo AoE, controle/CC, buffs e taxa de acerto/esquiva).
-- **Cliente:** ainda uma tela de depuração (sem UI final), mas já com um Dark Knight 3D rigado, animado e que se move de verdade, sincronizado com a posição real do personagem no servidor.
-- **Pendências maiores conhecidas:** as outras 15 classes ainda não têm modelo 3D; o cliente ainda não tem uma cena de mundo aberto de verdade (hoje é uma vitrine pequena de teste); UI final do jogo (fora da tela de depuração) ainda não existe.
+- **Cliente:** primeira versão jogável em Lorencia (decisão #60) — herói 3D com rosto, armadura em 5 peças, espada e 5 animações; clique pra andar (com desvio de obstáculos), clique no monstro pra atacar, HUD de HP/MP/XP; movimento e ataque passam pelo servidor de verdade. A antiga tela de depuração continua disponível para testar sistemas sem cena 3D.
+- **Pendências maiores conhecidas:** as outras 15 classes ainda não têm modelo 3D; só Lorencia existe como cenário (e ainda sem texturas); monstros ainda são marcadores simples e não revidam; capacete, escudo e o conjunto "sem armadura" ainda não existem; inventário, habilidades e guildas ainda não têm interface dentro da cena jogável.
 
 Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.md). Registro de **toda** decisão tomada no projeto (incluindo reversões e os motivos de cada uma) em [`DECISIONS.md`](DECISIONS.md) — esse é o documento mais completo e atualizado do projeto; em caso de dúvida ou conflito, ele é a fonte da verdade.
 

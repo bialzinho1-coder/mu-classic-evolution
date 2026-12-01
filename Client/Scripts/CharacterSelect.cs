@@ -65,7 +65,7 @@ public partial class CharacterSelect : Control
             GameSession.MapName = mapName;
             GameSession.PositionX = posX;
             GameSession.PositionY = posY;
-            GetTree().ChangeSceneToFile("res://Scenes/World.tscn");
+            GetTree().ChangeSceneToFile("res://Scenes/Game.tscn");
         }
     }
 

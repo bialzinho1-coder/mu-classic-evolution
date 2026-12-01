@@ -26,3 +26,7 @@ Thumbs.db
 # com seu próprio .git — não pertencem ao histórico deste projeto.
 /Research/OpenMU/
 /Research/Mu-LinuxMUClassicEvolution/
+
+# Arquivos-fonte do Blender (grandes; ficam só na máquina por enquanto)
+*.blend
+*.blend1
