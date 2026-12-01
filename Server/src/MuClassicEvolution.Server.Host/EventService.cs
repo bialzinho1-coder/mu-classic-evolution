@@ -196,6 +196,7 @@ public sealed class EventService(
         {
             attack = CombatFormulas.ApplyPercentBonus(attack, attackerDamageBuff);
         }
+        attack += (int)activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseTotal);
         var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
@@ -203,6 +204,7 @@ public sealed class EventService(
         {
             defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
         }
+        defense += (int)activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.DefenseFlat); // decisão #84: Defesa Maior da elfa
 
         var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
         var accuracyBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AccuracyPercent);

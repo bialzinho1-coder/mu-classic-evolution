@@ -45,12 +45,14 @@ public static class BuffEffectCatalog
         // Dark Knight "Grito de Guerra": +20% dano próprio, 15s (decisão #50).
         [904] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
 
-        // Dark Wizard "Surto de Poder": +20% dano próprio, 15s (decisão #50).
-        [1004] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
-
-        // Fairy Elf "Bênção da Natureza": +25% defesa física de todos os aliados no raio, 15s
-        // (decisão #50) — identidade clássica de suporte/buffer da Fairy Elf.
-        [1104] = new(BuffEffectType.PhysicalDefensePercent, 0.25, 15, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+        // Decisão #84 — as do original. Os valores aqui são o mínimo: a força e a duração de verdade saem da
+        // Energia (e Agilidade) de quem lança (ClassicSkills).
+        // Dark Wizard "Barreira de Alma": segura parte do dano gastando MP — party por perto.
+        [1010] = new(BuffEffectType.SoulBarrier, 0.10, 60, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+        // Fairy Elf "Cura", "Defesa Maior" e "Dano Maior": num jogador (o que estiver sob o mouse) ou nela mesma.
+        [1101] = new(BuffEffectType.InstantHealPercent, 0, 0, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: true),
+        [1102] = new(BuffEffectType.DefenseFlat, 12, ClassicSkills.ElfBuffSeconds, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
+        [1103] = new(BuffEffectType.DamageFlat, 28, ClassicSkills.ElfBuffSeconds, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),
 
         // Magic Gladiator "Fusão de Poder": +20% dano próprio, 15s (decisão #50).
         [1204] = new(BuffEffectType.DamagePercent, 0.20, 15, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false),

@@ -67,20 +67,24 @@ public static class ItemCatalog
         [49] = new ItemTemplate(49, "Asas do Céu", EquipmentSlot.Wings, 0, 0, 16, 180, RequiredClass: CharacterClass.DarkWizard),
         [50] = new ItemTemplate(50, "Asas da Elfa", EquipmentSlot.Wings, 0, 0, 16, 100, RequiredClass: CharacterClass.FairyElf),
 
-        // Pergaminhos do mago e orbes da elfa (decisão #79): usar ensina a habilidade (SkillLearningRules).
-        // Requisitos = os da habilidade (nível e Energia/Força), travados pela classe.
-        [51] = new ItemTemplate(51, "Pergaminho: Bola de Energia", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 1, CharacterClass.DarkWizard),
-        [52] = new ItemTemplate(52, "Pergaminho: Nova Gélida", EquipmentSlot.Consumable, 0, 0, 0, 60, AttributeType.Energy, 60, CharacterClass.DarkWizard),
-        [53] = new ItemTemplate(53, "Pergaminho: Passo Sombrio", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Energy, 120, CharacterClass.DarkWizard),
-        [54] = new ItemTemplate(54, "Pergaminho: Surto de Poder", EquipmentSlot.Consumable, 0, 0, 0, 180, AttributeType.Energy, 180, CharacterClass.DarkWizard),
-        [55] = new ItemTemplate(55, "Pergaminho: Raio Sombrio", EquipmentSlot.Consumable, 0, 0, 0, 250, AttributeType.Energy, 250, CharacterClass.DarkWizard),
-        [56] = new ItemTemplate(56, "Pergaminho: Explosão Arcana", EquipmentSlot.Consumable, 0, 0, 0, 350, AttributeType.Energy, 350, CharacterClass.DarkWizard),
-        [61] = new ItemTemplate(61, "Orbe: Disparo Élfico", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Strength, 1, CharacterClass.FairyElf),
-        [62] = new ItemTemplate(62, "Orbe: Chuva de Flechas", EquipmentSlot.Consumable, 0, 0, 0, 60, AttributeType.Strength, 60, CharacterClass.FairyElf),
-        [63] = new ItemTemplate(63, "Orbe: Salto da Floresta", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Strength, 120, CharacterClass.FairyElf),
-        [64] = new ItemTemplate(64, "Orbe: Bênção da Natureza", EquipmentSlot.Consumable, 0, 0, 0, 180, AttributeType.Strength, 180, CharacterClass.FairyElf),
-        [65] = new ItemTemplate(65, "Orbe: Flecha Perfurante", EquipmentSlot.Consumable, 0, 0, 0, 250, AttributeType.Strength, 250, CharacterClass.FairyElf),
-        [66] = new ItemTemplate(66, "Orbe: Tempestade de Flechas", EquipmentSlot.Consumable, 0, 0, 0, 350, AttributeType.Strength, 350, CharacterClass.FairyElf),
+        // Pergaminhos do mago e orbes da elfa (decisão #79; habilidades do original desde a #84): usar ensina a habilidade
+        // (SkillLearningRules). Requisitos = os da habilidade (nível e Energia/Agilidade), travados pela classe.
+        [51] = new ItemTemplate(51, "Pergaminho: Bola de Energia", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 0, CharacterClass.DarkWizard),
+        [52] = new ItemTemplate(52, "Pergaminho: Bola de Fogo", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 40, CharacterClass.DarkWizard),
+        [53] = new ItemTemplate(53, "Pergaminho: Relâmpago", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 72, CharacterClass.DarkWizard),
+        [54] = new ItemTemplate(54, "Pergaminho: Teleporte", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 88, CharacterClass.DarkWizard),
+        [55] = new ItemTemplate(55, "Pergaminho: Gelo", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 120, CharacterClass.DarkWizard),
+        [56] = new ItemTemplate(56, "Pergaminho: Chama", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 160, CharacterClass.DarkWizard),
+        [57] = new ItemTemplate(57, "Pergaminho: Tornado", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 180, CharacterClass.DarkWizard),
+        [58] = new ItemTemplate(58, "Pergaminho: Espírito Maligno", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 220, CharacterClass.DarkWizard),
+        [59] = new ItemTemplate(59, "Pergaminho: Fogo Infernal", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 260, CharacterClass.DarkWizard),
+        [60] = new ItemTemplate(60, "Pergaminho: Barreira de Alma", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 408, CharacterClass.DarkWizard),
+        [61] = new ItemTemplate(61, "Orbe: Cura", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 52, CharacterClass.FairyElf),
+        [62] = new ItemTemplate(62, "Orbe: Defesa Maior", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 72, CharacterClass.FairyElf),
+        [63] = new ItemTemplate(63, "Orbe: Dano Maior", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 92, CharacterClass.FairyElf),
+        [64] = new ItemTemplate(64, "Orbe: Tiro Triplo", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Agility, 0, CharacterClass.FairyElf),
+        [65] = new ItemTemplate(65, "Orbe: Penetração", EquipmentSlot.Consumable, 0, 0, 0, 130, AttributeType.Agility, 0, CharacterClass.FairyElf),
+        [66] = new ItemTemplate(66, "Orbe: Flecha de Gelo", EquipmentSlot.Consumable, 0, 0, 0, 160, AttributeType.Agility, 0, CharacterClass.FairyElf),
 
         // Dark Lord (decisão #82): espíritos que caem dos monstros, os pets que o Treinador cria e os pergaminhos.
         [70] = new ItemTemplate(70, "Espírito do Corvo", EquipmentSlot.Consumable, 0, 0, 0, 1),

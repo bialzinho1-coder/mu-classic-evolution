@@ -18,4 +18,10 @@ public interface ISkillService
 
     /// <summary>Decisão #47 — habilidade de tipo Buff (sem alvo: afeta o próprio e, quando de grupo, aliados).</summary>
     Task<(bool Success, string Message)> UseBuffSkillAsync(Guid characterId, int skillId, CancellationToken cancellationToken);
+
+    /// <summary>Decisão #84: Cura/Defesa Maior/Dano Maior da elfa num jogador (nome vazio = nela mesma).</summary>
+    Task<(bool Success, string Message)> UseAllySkillAsync(Guid characterId, int skillId, string targetName, CancellationToken cancellationToken);
+
+    /// <summary>Decisão #84: Teleporte do mago — devolve a posição final.</summary>
+    Task<(bool Success, string Message, int X, int Y)> TeleportAsync(Guid characterId, int skillId, int x, int y, CancellationToken cancellationToken);
 }

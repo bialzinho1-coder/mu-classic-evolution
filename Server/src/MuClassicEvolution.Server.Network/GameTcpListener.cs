@@ -404,6 +404,24 @@ public sealed class GameTcpListener(
             {
                 await HandleUseBuffSkillRequestAsync(stream, channel, plaintext, session, cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.UseAllySkillRequest)
+            {
+                var (skillId, targetName) = UseAllySkillRequestMessage.Read(plaintext);
+                var (success, message) = session.ActiveCharacterId is null
+                    ? (false, "Nenhum personagem ativo.")
+                    : await skillService.UseAllySkillAsync(session.ActiveCharacterId.Value, skillId, targetName, cancellationToken);
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.UseAllySkillResponse, session.SendSequence++,
+                    SimpleResponseMessage.Write(success, message), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.TeleportSkillRequest)
+            {
+                var (skillId, x, y) = TeleportSkillRequestMessage.Read(plaintext);
+                var (success, message, toX, toY) = session.ActiveCharacterId is null
+                    ? (false, "Nenhum personagem ativo.", 0, 0)
+                    : await skillService.TeleportAsync(session.ActiveCharacterId.Value, skillId, x, y, cancellationToken);
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.TeleportSkillResponse, session.SendSequence++,
+                    MoveResponseMessage.Write(success, message, toX, toY), cancellationToken);
+            }
         }
     }
 

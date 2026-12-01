@@ -4,8 +4,11 @@ namespace MuClassicEvolution.Server.Host;
 
 /// <summary>Ficha de combate de um personagem do ponto de vista de quem o ataca.</summary>
 public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0,
-    CharacterClass Class = CharacterClass.DarkKnight)
+    CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0)
 {
+    /// <summary>MP máximo (a Barreira de Alma cobra 2% dele por golpe segurado).</summary>
+    public int MaxMp => CombatFormulas.MP(Class, Level, Energy);
+
     public int MaxHp => CombatFormulas.CharacterMaxHp(Class, Level, Vitality);
     public int Defense => CombatFormulas.CharacterPhysicalDefense(Class, Agility, EquippedArmorDefense) + BonusDefense;
 }
@@ -36,6 +39,13 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
         {
             damage = Math.Max(1, (int)(damage * (1 - defender.Absorb)));
             worn = _random.NextDouble() < PetRules.WearChance;
+        }
+        // Decisão #84: a Barreira de Alma do mago segura parte do dano, pagando MP.
+        if (defender.SoulBarrier > 0)
+        {
+            var maxMp = defender.MaxMp;
+            var (held, manaSpent) = ClassicSkills.ApplySoulBarrier(damage, defender.SoulBarrier, mana.GetCurrentMana(characterId, maxMp), maxMp);
+            if (manaSpent > 0 && mana.TryConsume(characterId, maxMp, manaSpent)) damage = held;
         }
         abilityGauge.GainOnAttackTaken(characterId, CombatFormulas.AbilityGaugeMax(defender.Level));
         var (hp, died) = health.ApplyDamage(characterId, maxHp, damage);

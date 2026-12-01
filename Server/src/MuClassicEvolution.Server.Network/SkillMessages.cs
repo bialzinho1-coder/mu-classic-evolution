@@ -41,6 +41,47 @@ public static class UseSkillOnPlayerRequestMessage
 }
 
 /// <summary>Decisão #47 — pedido de uso de uma habilidade de tipo Buff (sem alvo).</summary>
+/// <summary>Decisão #84: habilidade num jogador (nome vazio = em si mesmo) — Cura, Defesa Maior e Dano Maior da elfa.</summary>
+public static class UseAllySkillRequestMessage
+{
+    public static byte[] Write(int skillId, string targetName)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(skillId);
+        writer.Write(targetName);
+        return stream.ToArray();
+    }
+
+    public static (int SkillId, string TargetName) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadInt32(), reader.ReadString());
+    }
+}
+
+/// <summary>Decisão #84: Teleporte do mago pro ponto (x, y). A resposta é a mesma do movimento (posição final).</summary>
+public static class TeleportSkillRequestMessage
+{
+    public static byte[] Write(int skillId, int x, int y)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(skillId);
+        writer.Write(x);
+        writer.Write(y);
+        return stream.ToArray();
+    }
+
+    public static (int SkillId, int X, int Y) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+    }
+}
+
 public static class UseBuffSkillRequestMessage
 {
     public static byte[] Write(int skillId)

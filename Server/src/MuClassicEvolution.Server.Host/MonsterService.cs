@@ -9,7 +9,8 @@ namespace MuClassicEvolution.Server.Host;
 /// com a ficha de combate em dia (relida do banco a cada 2 s, ou quando ele reaparece) e devolve
 /// o que o cliente precisa pra desenhar o mapa e o próprio HP.
 /// </summary>
-public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health, PartyRegistry parties) : IMonsterService
+public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health, PartyRegistry parties,
+    ActiveBuffRegistry buffs) : IMonsterService
 {
     private static readonly TimeSpan StatsMaxAge = TimeSpan.FromSeconds(2);
 
@@ -27,7 +28,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             // Decisão #82: montado no Cavalo Sombrio (vivo), o Dark Lord ganha defesa e absorve parte do dano.
             var horse = equipped.Find(i => i.TemplateId == PetRules.Horse && i.EquippedSlot == EquipmentSlot.Pet && i.PetLife > 0);
             world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped),
-                horse is null ? 0 : PetRules.HorseDefense(character.Agility), horse is null ? 0 : PetRules.HorseAbsorb, character.Class));
+                (horse is null ? 0 : PetRules.HorseDefense(character.Agility)) + (int)buffs.GetMagnitude(characterId, BuffEffectType.DefenseFlat), // decisão #84: Defesa Maior
+                horse is null ? 0 : PetRules.HorseAbsorb, character.Class, buffs.GetMagnitude(characterId, BuffEffectType.SoulBarrier), character.Energy));
         }
 
         if (world.TakeMountWear(characterId) is var wear and > 0)

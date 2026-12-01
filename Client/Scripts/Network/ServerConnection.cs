@@ -503,6 +503,39 @@ public sealed class ServerConnection : IDisposable
         return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
     }
 
+    /// <summary>Decisão #84 — Cura/Defesa Maior/Dano Maior da elfa num jogador (nome vazio = nela mesma): opcode 1166 → 1167.</summary>
+    public async Task<(bool Success, string Message)> SendUseAllySkillAsync(int skillId, string targetName, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(skillId);
+            writer.Write(targetName);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1166, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+
+    /// <summary>Decisão #84 — Teleporte do mago pro ponto lógico (x, y): opcode 1168 → 1169 (devolve a posição final).</summary>
+    public async Task<(bool Success, string Message, int X, int Y)> SendTeleportSkillAsync(int skillId, int x, int y, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(skillId);
+            writer.Write(x);
+            writer.Write(y);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1168, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadInt32());
+    }
+
     /// <summary>Decisão #47 — envia um UseBuffSkillRequest (opcode 1118) e lê o UseBuffSkillResponse (1119).</summary>
     public async Task<(bool Success, string Message)> SendUseBuffSkillAsync(
         int skillId, CancellationToken cancellationToken = default)

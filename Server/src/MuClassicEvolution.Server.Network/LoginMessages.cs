@@ -146,6 +146,12 @@ public enum GameOpcode : ushort
     RavenAttackResponse = 1163,
     TrainerRequest = 1164,
     TrainerResponse = 1165,
+
+    // Decisão #84: cura/buffs da elfa em outro jogador e o Teleporte do mago.
+    UseAllySkillRequest = 1166,
+    UseAllySkillResponse = 1167,
+    TeleportSkillRequest = 1168,
+    TeleportSkillResponse = 1169,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

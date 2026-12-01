@@ -52,6 +52,8 @@ public class CatalogIntegrityTests
     [MemberData(nameof(AllClasses))]
     public void EveryClass_HasExactlyOneSkillPerTier(CharacterClass cls)
     {
+        // Decisão #84: o mago e a elfa usam a lista do original, não os 6 tiers.
+        if (cls is CharacterClass.DarkWizard or CharacterClass.FairyElf) return;
         var tiers = SkillCatalog.Templates.Values.Where(s => s.Class == cls).Select(s => s.Type).OrderBy(t => t).ToList();
         Assert.Equal(Enum.GetValues<SkillType>().OrderBy(t => t), tiers);
     }

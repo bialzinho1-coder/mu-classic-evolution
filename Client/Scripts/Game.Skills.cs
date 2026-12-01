@@ -32,6 +32,15 @@ public partial class Game
     /// <summary>Offline: multiplicador de dano do buff ativo (Grito de Guerra +20%), como o ActiveBuffRegistry do servidor.</summary>
     private double OfflineDamageBuff => _clock < _buffUntil ? 1 + _buffDamagePercent : 1;
 
+    // Decisão #84: Defesa Maior / Dano Maior da elfa e a Barreira de Alma do mago (o que a gente lançou em si mesmo).
+    private double _elfDefenseUntil, _elfDamageUntil, _barrierUntil, _barrierReduction;
+    private int _elfDefenseBonus, _elfDamageBonus;
+    private int ElfDefenseBonus => _clock < _elfDefenseUntil ? _elfDefenseBonus : 0;
+    private int ElfDamageBonus => _clock < _elfDamageUntil ? _elfDamageBonus : 0;
+
+    /// <summary>Raio do "em volta" em unidades do mapa (o mesmo do servidor, PlayerReach.AreaRadius).</summary>
+    private const float AreaRadiusUnits = 60f;
+
     private void SetupSkillBar()
     {
         var characterClass = (CharacterClass)GameSession.ActiveCharacterClass; // offline também segue a classe escolhida (decisão #78)
@@ -47,7 +56,7 @@ public partial class Game
 
     // --- custos e estado (mesmas contas de SkillService.ValidateAndConsumeAsync) ------------------
 
-    private int ManaCost(SkillTemplate s) => (int)(_stats.MaxMp * s.ManaCostFraction);
+    private int ManaCost(SkillTemplate s) => s.ManaCostFor(_stats.MaxMp); // decisão #84: MP fixo do original no mago e na elfa
     private int AgCost(SkillTemplate s) => (int)(_stats.MaxAg * s.AgCostFraction);
     private double CooldownSeconds(SkillTemplate s) => s.CooldownBaseMs * Math.Max(0.5, 1 - _stats.Agility / 100.0) / 1000.0; // CombatFormulas.SkillCooldownMs
 
@@ -77,8 +86,13 @@ public partial class Game
             _hud.SetHotbarState(i, LockReason(s) is not null, lacks, left / Math.Max(0.01, total), left);
         }
 
-        var buff = _clock < _buffUntil ? $"{_buffName} {Math.Ceiling(_buffUntil - _clock):0}s" : "";
-        _hud.SetBuffs(string.Join("   ", new[] { buff, PetStatus }.Where(t => t.Length > 0))); // decisão #82: corvo e cavalo
+        var buffs = new List<string>();
+        if (_clock < _buffUntil) buffs.Add($"{_buffName} {Math.Ceiling(_buffUntil - _clock):0}s");
+        if (_clock < _barrierUntil) buffs.Add($"Barreira de Alma {_barrierReduction:P0} {Math.Ceiling(_barrierUntil - _clock):0}s"); // decisão #84
+        if (_clock < _elfDefenseUntil) buffs.Add($"Defesa Maior +{_elfDefenseBonus} {Math.Ceiling(_elfDefenseUntil - _clock):0}s");
+        if (_clock < _elfDamageUntil) buffs.Add($"Dano Maior +{_elfDamageBonus} {Math.Ceiling(_elfDamageUntil - _clock):0}s");
+        buffs.Add(PetStatus); // decisão #82: corvo e cavalo
+        _hud.SetBuffs(string.Join("   ", buffs.Where(t => t.Length > 0)));
 
         // Habilidade esperando o herói chegar perto do alvo.
         if (_pendingSkill >= 0)
@@ -107,8 +121,10 @@ public partial class Game
         if (IsArcherySkill(s) && !HasArrows) { _hud.Log(ArcheryRules.NoArrows, UiStyle.TextDim); return; }
 
         if (s.SkillId == DarkLordSkills.Summon) { _ = CastSummonAsync(s); return; } // decisão #82
+        if (s.SkillId == ClassicSkills.Teleport) { _ = CastTeleportAsync(s); return; } // decisão #84
+        if (ClassicSkills.TargetsAlly(s.SkillId)) { _ = CastAllyAsync(s); return; }      // cura/buffs da elfa num jogador
         if (s.Type == SkillType.Buff) { _ = CastBuffAsync(s); return; }
-        if (DarkLordSkills.IsArea(s.SkillId, s.Type)) { _ = CastAreaAsync(s); return; } // o Terremoto também é em área
+        if (!ClassicSkills.NeedsTarget(s.SkillId, s.Type)) { _ = CastAreaAsync(s); return; } // em volta (o Terremoto também)
 
         var target = _attackTarget is { Alive: true } t ? t : MonsterUnderMouse() ?? NearestMonster(AutoTargetRange);
         if (target is null)
@@ -134,6 +150,7 @@ public partial class Game
             Play(SkillAnimation(s), restart: true);
             if (s.Type == SkillType.Mobility) Dash(target.Position);
 
+            var many = ClassicSkills.HitsMany(s.SkillId, s.Type); // decisão #84: em volta do alvo, em linha ou em leque
             if (Online)
             {
                 var r = await GameSession.Connection!.SendUseSkillOnMonsterAsync(s.SkillId, target.SpawnId);
@@ -146,6 +163,14 @@ public partial class Game
                 SpendSkill(s);
                 ConsumeSkillArrow(s);
                 ShowSkillEffect(s, target.Position);
+                if (many)
+                {
+                    _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
+                    await ApplyOnlineHitAsync(null, r.DamageDealt, r.WasCritical, r.WasExcellent, r.MonsterKilled, r.MonsterRemainingHp,
+                        r.XpGained, r.ZenGained, r.LeveledUp, r.NewLevel, r.DroppedItemName, r.DroppedItemIsExcellent);
+                    _monsterPollTimer = 0; // HP/morte de cada monstro chega na próxima consulta
+                    return;
+                }
                 await ApplyOnlineHitAsync(target, r.DamageDealt, r.WasCritical, r.WasExcellent, r.MonsterKilled, r.MonsterRemainingHp,
                     r.XpGained, r.ZenGained, r.LeveledUp, r.NewLevel, r.DroppedItemName, r.DroppedItemIsExcellent);
                 return;
@@ -154,7 +179,8 @@ public partial class Game
             SpendSkill(s);
             ConsumeSkillArrow(s);
             ShowSkillEffect(s, target.Position);
-            OfflineSkillHit(s, target);
+            if (many) foreach (var m in MonstersInShape(s, target)) OfflineSkillHit(s, m);
+            else OfflineSkillHit(s, target);
         }
         catch (Exception e)
         {
@@ -224,6 +250,14 @@ public partial class Game
             }
             SpendSkill(s);
             SkillEffects.Aura(this, _player.GlobalPosition, TypeColor(s.Type));
+            if (s.SkillId == ClassicSkills.SoulBarrier) // decisão #84: força e duração pela Energia/Agilidade
+            {
+                _barrierReduction = ClassicSkills.SoulBarrierReduction(_stats.Energy, _stats.Agility);
+                _barrierUntil = _clock + ClassicSkills.SoulBarrierSeconds(_stats.Energy);
+                _hud.Log($"Barreira de Alma: segura {_barrierReduction:P0} do dano por {ClassicSkills.SoulBarrierSeconds(_stats.Energy)}s (gasta MP).", UiStyle.Gold);
+                SkillEffects.Ring(this, _player.GlobalPosition, new Color(0.55f, 0.75f, 1f), 1.4f);
+                return;
+            }
             if (BuffEffectCatalog.Definitions.TryGetValue(s.SkillId, out var effect) && effect.DurationSeconds > 0)
             {
                 var seconds = s.SkillId == DarkLordSkills.CriticalDamage ? DarkLordSkills.CriticalDamageSeconds(_stats.Command) : effect.DurationSeconds;
@@ -253,13 +287,15 @@ public partial class Game
     private void OfflineSkillHit(SkillTemplate s, Monster target)
     {
         var roll = s.RequiredAttribute == AttributeType.Energy ? _stats.RollMagicAttack(_random) : _stats.RollPhysicalAttack(_random);
-        var attack = (int)(roll * s.DamageMultiplier * OfflineDamageBuff);
+        var attack = (int)((roll + s.BonusDamage) * s.DamageMultiplier * OfflineDamageBuff) + ElfDamageBonus; // decisão #84
         var damage = Math.Max(1, attack - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
         target.ShowDamage(damage, crit, false);
         _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
         if (MonsterBrain.ApplyDamage(target.State, damage, LocalHeroId)) OfflineMonsterKilled(target);
+        else if (s.SkillId == ClassicSkills.Ice) MonsterBrain.Chill(target.State, ClassicSkills.IceSlowSeconds, freeze: false);
+        else if (s.SkillId == ClassicSkills.IceArrow) MonsterBrain.Chill(target.State, ClassicSkills.IceArrowFreezeSeconds, freeze: true);
         RefreshStatsUi();
     }
 
@@ -291,27 +327,49 @@ public partial class Game
         var bow = _player.GlobalPosition + Vector3.Up * 1.35f + HeroForward * 0.4f;
         const double CastDelay = 0.8, ShotDelay = 0.55;
         var gold = new Color(1f, 0.85f, 0.35f);
-        switch (s.SkillId)
+        var fire = new Color(1f, 0.5f, 0.15f);
+        var ice = new Color(0.55f, 0.9f, 1f);
+        switch (s.SkillId) // decisão #84: magias e tiros do original (visual provisório)
         {
-            case 1001: // Bola de Energia
+            case ClassicSkills.EnergyBall:
                 ClassSkillEffects.Orb(this, staff, hit, new Color(0.45f, 0.6f, 1f), 0.2f, CastDelay);
                 return true;
-            case 1005: // Raio Sombrio
-                ClassSkillEffects.Bolt(this, staff, hit, new Color(0.72f, 0.45f, 1f), CastDelay);
+            case ClassicSkills.FireBall:
+                ClassSkillEffects.Orb(this, staff, hit, fire, 0.26f, CastDelay);
                 return true;
-            case 1006: // Explosão Arcana
-                ClassSkillEffects.Orb(this, staff, hit, new Color(1f, 0.4f, 0.85f), 0.38f, CastDelay);
-                GetTree().CreateTimer(CastDelay + 0.35).Timeout += () => SkillEffects.Ring(this, target, new Color(1f, 0.4f, 0.85f), 3.5f);
+            case ClassicSkills.Lightning:
+                ClassSkillEffects.Bolt(this, staff, hit, new Color(0.72f, 0.75f, 1f), CastDelay);
                 return true;
-            case 1101: // Disparo Élfico: três flechas
+            case ClassicSkills.Ice:
+                ClassSkillEffects.Orb(this, staff, hit, ice, 0.22f, CastDelay);
+                GetTree().CreateTimer(CastDelay + 0.3).Timeout += () => SkillEffects.Ring(this, target, ice, 1.2f);
+                return true;
+            case ClassicSkills.Flame:
+                ClassSkillEffects.Orb(this, staff, hit, fire, 0.3f, CastDelay);
+                GetTree().CreateTimer(CastDelay + 0.3).Timeout += () =>
+                {
+                    SkillEffects.Ring(this, target, fire, ClassicSkills.AtTargetRadius * WorldScale);
+                    SkillEffects.Burst(this, target + Vector3.Up * 0.5f, fire, 50, 0.7f, 2f);
+                };
+                return true;
+            case ClassicSkills.Twister:
+                var dir = (Flat(target) - Flat(_player.GlobalPosition)).Normalized();
+                for (var i = 1; i <= 4; i++)
+                {
+                    var at = _player.GlobalPosition + new Vector3(dir.X, 0, dir.Y) * (i * 2f) + Vector3.Up * 0.8f;
+                    GetTree().CreateTimer(CastDelay + i * 0.12).Timeout += () => SkillEffects.Burst(this, at, new Color(0.75f, 0.95f, 0.85f), 30, 0.6f, 1.2f);
+                }
+                return true;
+            case ClassicSkills.TripleShot:
                 var side = HeroForward.Cross(Vector3.Up).Normalized();
                 for (var i = -1; i <= 1; i++) ClassSkillEffects.Arrow(this, bow, hit + side * (i * 0.7f), ShotDelay, i == 0 ? gold : null);
                 return true;
-            case 1105: // Flecha Perfurante
-                ClassSkillEffects.Arrow(this, bow, hit + (hit - bow).Normalized() * 2.5f, ShotDelay, new Color(0.5f, 1f, 0.45f));
+            case ClassicSkills.Penetration:
+                ClassSkillEffects.Arrow(this, bow, hit + (hit - bow).Normalized() * 4f, ShotDelay, new Color(0.5f, 1f, 0.45f));
                 return true;
-            case 1106: // Tempestade de Flechas
-                ClassSkillEffects.ArrowRain(this, target, 3.5f, 24, ShotDelay, gold);
+            case ClassicSkills.IceArrow:
+                ClassSkillEffects.Arrow(this, bow, hit, ShotDelay, ice);
+                GetTree().CreateTimer(ShotDelay + 0.3).Timeout += () => SkillEffects.Ring(this, target, ice, 1.0f);
                 return true;
         }
         return false;
@@ -322,11 +380,23 @@ public partial class Game
     {
         switch (s.SkillId)
         {
-            case 1002: // Nova Gélida
-                GetTree().CreateTimer(0.6).Timeout += () => ClassSkillEffects.IceNova(this, _player.GlobalPosition, AreaReach);
+            case ClassicSkills.EvilSpirit: // decisão #84: espíritos girando em volta
+                GetTree().CreateTimer(0.6).Timeout += () =>
+                {
+                    SkillEffects.Ring(this, _player.GlobalPosition, new Color(0.6f, 0.4f, 1f), AreaReach);
+                    for (var i = 0; i < 8; i++)
+                    {
+                        var angle = i * Mathf.Tau / 8;
+                        SkillEffects.Burst(this, _player.GlobalPosition + new Vector3(Mathf.Cos(angle), 0.4f, Mathf.Sin(angle)) * AreaReach * 0.6f, new Color(0.6f, 0.4f, 1f), 20, 0.6f, 1f);
+                    }
+                };
                 break;
-            case 1102: // Chuva de Flechas
-                ClassSkillEffects.ArrowRain(this, _player.GlobalPosition, AreaReach * 0.8f, 18, 0.55, new Color(0.5f, 1f, 0.45f));
+            case ClassicSkills.Hellfire:
+                GetTree().CreateTimer(0.6).Timeout += () =>
+                {
+                    SkillEffects.Ring(this, _player.GlobalPosition, new Color(1f, 0.3f, 0.1f), AreaReach);
+                    SkillEffects.Burst(this, _player.GlobalPosition + Vector3.Up * 0.3f, new Color(1f, 0.45f, 0.1f), 90, 0.9f, 5f);
+                };
                 break;
             default:
                 SkillEffects.Ring(this, _player.GlobalPosition, TypeColor(s.Type), AreaReach);
@@ -374,6 +444,127 @@ public partial class Game
         _moveTarget = null;
         _player.CreateTween().TweenProperty(_player, "global_position", end, 0.15).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         SkillEffects.Burst(this, from + Vector3.Up * 0.3f, new Color(0.8f, 0.7f, 0.5f), 20, 0.4f, 1f);
+    }
+
+    /// <summary>
+    /// Decisão #84 — Teleporte: vai pro ponto do chão sob o mouse (até 6 m; mais longe, vai 6 m naquela direção).
+    /// Online o servidor confirma a posição.
+    /// </summary>
+    private async System.Threading.Tasks.Task CastTeleportAsync(SkillTemplate s)
+    {
+        var from = _player.GlobalPosition;
+        var dest = GroundUnderMouse() ?? from + HeroForward * 5f;
+        var offset = Flat(dest) - Flat(from);
+        var maxMeters = ClassicSkills.TeleportRange * WorldScale - 0.2f;
+        if (offset.Length() > maxMeters) offset = offset.Normalized() * maxMeters;
+        dest = from + new Vector3(offset.X, 0, offset.Y);
+        var onNav = NavigationServer3D.MapGetClosestPoint(_agent.GetNavigationMap(), dest);
+        if (onNav != Vector3.Zero) dest = onNav + Vector3.Up * 0.05f;
+        if (Flat(dest).DistanceTo(Flat(from)) < 0.5f) { _hud.Log("Aponte o mouse pra onde quer ir.", UiStyle.TextDim); return; }
+
+        _skillInFlight = true;
+        try
+        {
+            if (Online)
+            {
+                var logical = WorldToLogical(dest);
+                var r = await GameSession.Connection!.SendTeleportSkillAsync(s.SkillId, logical.X, logical.Y);
+                if (!r.Success) { _hud.Log(r.Message, UiStyle.TextDim); return; }
+                dest = LogicalToWorld(r.X, r.Y) with { Y = dest.Y };
+            }
+            SpendSkill(s);
+            SkillEffects.Burst(this, from + Vector3.Up * 1f, new Color(0.55f, 0.6f, 1f), 40, 0.5f, 1.5f);
+            (_moveTarget, _pendingSkill) = (null, -1);
+            _player.GlobalPosition = dest;
+            SkillEffects.Burst(this, dest + Vector3.Up * 1f, new Color(0.55f, 0.6f, 1f), 40, 0.5f, 1.5f);
+        }
+        finally
+        {
+            _skillInFlight = false;
+        }
+    }
+
+    /// <summary>
+    /// Decisão #84 — Cura, Defesa Maior e Dano Maior: no jogador sob o mouse ou, sem ninguém, na própria elfa.
+    /// Offline só existe a própria elfa.
+    /// </summary>
+    private async System.Threading.Tasks.Task CastAllyAsync(SkillTemplate s)
+    {
+        var name = Online ? PlayerUnderMouse() : null;
+        _skillInFlight = true;
+        try
+        {
+            Play(SkillAnimation(s), restart: true);
+            if (Online)
+            {
+                var (success, message) = await GameSession.Connection!.SendUseAllySkillAsync(s.SkillId, name ?? "");
+                _hud.Log(message, success ? UiStyle.Gold : UiStyle.TextDim);
+                if (!success) return;
+            }
+            SpendSkill(s);
+            var where = name is not null && _others.Values.FirstOrDefault(o => o.Name == name) is { } other ? other.Position : _player.GlobalPosition;
+            SkillEffects.Aura(this, where, s.SkillId == ClassicSkills.Heal ? new Color(0.5f, 1f, 0.55f) : TypeColor(s.Type));
+            if (name is not null) return;
+
+            // Nela mesma: guarda o buff pra mostrar no HUD (e, offline, aplicar).
+            if (s.SkillId == ClassicSkills.Heal)
+            {
+                var healed = Online ? ClassicSkills.HealAmount(_stats.Energy) : _stats.HealHpAmount(ClassicSkills.HealAmount(_stats.Energy));
+                if (!Online) _hud.Log($"Cura: +{healed} de HP.", UiStyle.Gold);
+                RefreshStatsUi();
+            }
+            else if (s.SkillId == ClassicSkills.GreaterDefense)
+            {
+                (_elfDefenseBonus, _elfDefenseUntil) = (ClassicSkills.GreaterDefenseBonus(_stats.Energy), _clock + ClassicSkills.ElfBuffSeconds);
+                if (!Online) _hud.Log($"Defesa Maior: +{_elfDefenseBonus} de defesa por {ClassicSkills.ElfBuffSeconds}s.", UiStyle.Gold);
+            }
+            else
+            {
+                (_elfDamageBonus, _elfDamageUntil) = (ClassicSkills.GreaterDamageBonus(_stats.Energy), _clock + ClassicSkills.ElfBuffSeconds);
+                if (!Online) _hud.Log($"Dano Maior: +{_elfDamageBonus} de dano por {ClassicSkills.ElfBuffSeconds}s.", UiStyle.Gold);
+            }
+        }
+        finally
+        {
+            _skillInFlight = false;
+        }
+    }
+
+    /// <summary>Monstros vivos dentro do formato do golpe (a mesma conta do servidor); o leque pega no máximo 3.</summary>
+    private List<Monster> MonstersInShape(SkillTemplate s, Monster target)
+    {
+        var shape = ClassicSkills.ShapeOf(s.SkillId, s.Type);
+        var me = WorldToLogicalF(_player.GlobalPosition);
+        var aim = WorldToLogicalF(target.Position);
+        var hits = _monsters.Values
+            .Where(m => m.Alive)
+            .Select(m => (Monster: m, At: WorldToLogicalF(m.Position)))
+            .Where(x => ClassicSkills.InShape(shape, me.X, me.Y, aim.X, aim.Y, x.At.X, x.At.Y, AreaRadiusUnits))
+            .OrderBy(x => x.At.DistanceTo(me))
+            .Select(x => x.Monster);
+        return (shape == SkillShape.Cone ? hits.Take(ClassicSkills.TripleShotTargets) : hits).ToList();
+    }
+
+    /// <summary>Ponto do chão sob o mouse (nulo = o mouse não está no chão).</summary>
+    private Vector3? GroundUnderMouse()
+    {
+        var mouse = GetViewport().GetMousePosition();
+        var from = _camera.ProjectRayOrigin(mouse);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + _camera.ProjectRayNormal(mouse) * 300f));
+        return hit.Count == 0 ? null : hit["position"].AsVector3();
+    }
+
+    /// <summary>Nome do jogador sob o mouse (nulo = ninguém).</summary>
+    private string? PlayerUnderMouse()
+    {
+        var mouse = GetViewport().GetMousePosition();
+        var from = _camera.ProjectRayOrigin(mouse);
+        var query = PhysicsRayQueryParameters3D.Create(from, from + _camera.ProjectRayNormal(mouse) * 300f);
+        query.CollisionMask = 0xFFFFFFFF;
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+        if (hit.Count == 0) return null;
+        var collider = hit["collider"].As<Node>();
+        return collider is not null && collider.HasMeta("player") ? collider.GetMeta("player").AsString() : null;
     }
 
     // --- alvo ------------------------------------------------------------------------------------
@@ -431,16 +622,36 @@ public partial class Game
 
     private string SkillTooltip(SkillTemplate s)
     {
-        var lines = new List<string>
-        {
-            $"{s.Name}  ({TypeName(s.Type)})",
-            s.Type == SkillType.Buff && BuffEffectCatalog.Definitions.TryGetValue(s.SkillId, out var e)
-                ? $"+{e.Magnitude:P0} de {(e.EffectType == BuffEffectType.DamagePercent ? "dano" : "efeito")} por {e.DurationSeconds}s"
-                : $"Dano: {s.DamageMultiplier:P0} do ataque" + (s.Type == SkillType.Aoe ? " em todos por perto" : ""),
-            $"MP: {s.ManaCostFraction:P0} do máximo" + (s.AgCostFraction > 0 ? $"  ·  AG: {s.AgCostFraction:P0}" : ""),
-            $"Recarga: {s.CooldownBaseMs / 1000.0:0.#}s (menos com Agilidade)",
-            $"Libera no nível {s.UnlockLevel}  ·  {s.RequiredAttributeAmount} de {AttributeName(s.RequiredAttribute)}",
-        };
+        var lines = new List<string> { $"{s.Name}  ({TypeName(s.Type)})", SkillEffectText(s) };
+        if (ClassicSkills.HitsMany(s.SkillId, s.Type))
+            lines.Add(ClassicSkills.ShapeOf(s.SkillId, s.Type) switch
+            {
+                SkillShape.AroundCaster => "Atinge todos em volta de você",
+                SkillShape.AtTarget => "Atinge todos em volta do alvo",
+                SkillShape.Line => "Atinge todos numa linha até o alvo e além",
+                _ => $"Até {ClassicSkills.TripleShotTargets} alvos na sua frente",
+            });
+        lines.Add((s.ManaCost > 0 ? $"MP: {s.ManaCost}" : $"MP: {s.ManaCostFraction:P0} do máximo") + (s.AgCostFraction > 0 ? $"  ·  AG: {s.AgCostFraction:P0}" : ""));
+        lines.Add($"Recarga: {s.CooldownBaseMs / 1000.0:0.#}s (menos com Agilidade)");
+        var needs = new List<string>();
+        if (s.UnlockLevel > 1) needs.Add($"nível {s.UnlockLevel}");
+        if (s.RequiredAttributeAmount > 0) needs.Add($"{s.RequiredAttributeAmount} de {AttributeName(s.RequiredAttribute)}");
+        if (needs.Count > 0) lines.Add("Pede " + string.Join(" e ", needs));
         return string.Join("\n", lines);
     }
+
+    /// <summary>O que a habilidade faz, com os números de agora (decisão #84 pras do mago e da elfa).</summary>
+    private string SkillEffectText(SkillTemplate s) => s.SkillId switch
+    {
+        ClassicSkills.Teleport => $"Leva você na hora até {ClassicSkills.TeleportRange * WorldScale:0} m, pro ponto do mouse",
+        ClassicSkills.SoulBarrier => $"Segura {ClassicSkills.SoulBarrierReduction(_stats.Energy, _stats.Agility):P0} do dano recebido (gasta MP) — você e a party perto, {ClassicSkills.SoulBarrierSeconds(_stats.Energy)}s",
+        ClassicSkills.Heal => $"+{ClassicSkills.HealAmount(_stats.Energy)} de HP no jogador sob o mouse (ou em você)",
+        ClassicSkills.GreaterDefense => $"+{ClassicSkills.GreaterDefenseBonus(_stats.Energy)} de defesa por {ClassicSkills.ElfBuffSeconds}s no jogador sob o mouse (ou em você)",
+        ClassicSkills.GreaterDamage => $"+{ClassicSkills.GreaterDamageBonus(_stats.Energy)} de dano por {ClassicSkills.ElfBuffSeconds}s no jogador sob o mouse (ou em você)",
+        _ when s.Type == SkillType.Buff && BuffEffectCatalog.Definitions.TryGetValue(s.SkillId, out var e)
+            => $"+{e.Magnitude:P0} de {(e.EffectType == BuffEffectType.DamagePercent ? "dano" : "efeito")} por {e.DurationSeconds}s",
+        _ => (s.SkillDamage > 0 ? $"Dano: ataque + {s.BonusDamage}" : $"Dano: {s.DamageMultiplier:P0} do ataque")
+             + (s.SkillId == ClassicSkills.Ice ? $" · deixa o monstro lento por {ClassicSkills.IceSlowSeconds:0}s" : "")
+             + (s.SkillId == ClassicSkills.IceArrow ? $" · congela o monstro por {ClassicSkills.IceArrowFreezeSeconds:0}s" : ""),
+    };
 }

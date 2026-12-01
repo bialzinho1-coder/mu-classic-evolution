@@ -350,7 +350,13 @@ public partial class Game : Node3D
             ShowPlayerHit(0, true);
             return;
         }
-        var damage = PlayerStats.MonsterDamage(monster.Level, _stats.Defense);
+        var damage = PlayerStats.MonsterDamage(monster.Level, _stats.Defense + ElfDefenseBonus); // decisão #84: Defesa Maior
+        // Decisão #84: a Barreira de Alma segura parte do dano, pagando MP (a mesma conta do servidor).
+        if (_clock < _barrierUntil)
+        {
+            var (held, spent) = ClassicSkills.ApplySoulBarrier(damage, _barrierReduction, _stats.CurrentMp, _stats.MaxMp);
+            if (spent > 0) { damage = held; _stats.SpendOffline(spent, 0); }
+        }
         ShowPlayerHit(damage, false);
         _stats.AddAbilityGauge(1);
         var died = _stats.TakeDamageOffline(damage);

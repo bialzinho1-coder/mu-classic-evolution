@@ -35,6 +35,10 @@ public static class ConsumableCatalog
         [54] = new(ConsumableEffect.LearnSkill, 1004),
         [55] = new(ConsumableEffect.LearnSkill, 1005),
         [56] = new(ConsumableEffect.LearnSkill, 1006),
+        [57] = new(ConsumableEffect.LearnSkill, 1007),
+        [58] = new(ConsumableEffect.LearnSkill, 1008),
+        [59] = new(ConsumableEffect.LearnSkill, 1009),
+        [60] = new(ConsumableEffect.LearnSkill, 1010),
         [61] = new(ConsumableEffect.LearnSkill, 1101),
         [62] = new(ConsumableEffect.LearnSkill, 1102),
         [63] = new(ConsumableEffect.LearnSkill, 1103),
@@ -96,7 +100,7 @@ public static class ShopCatalog
         // Decisão #82: o Treinador dos pets do Dark Lord (no original fica em Lorencia) — cria o corvo e o cavalo a
         // partir do espírito, cura os dois e, por enquanto, vende os espíritos e os pergaminhos do DL pra teste.
         new(PetRules.TrainerNpcId, "Treinador", "Pets do Dark Lord", 1, 584, 548, NpcKind.Shop, [70, 71, 81, 82, 83, 84]),
-        new(9, "Pasi", "Maga", 1, 442, 548, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56, 2200, 2201, 2202, 2203, 2204, 2210, 2211, 2212, 2213, 2214]), // sets Pad e de Osso (decisão #80)
+        new(9, "Pasi", "Maga", 1, 442, 548, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 2200, 2201, 2202, 2203, 2204, 2210, 2211, 2212, 2213, 2214]), // sets Pad e de Osso (decisão #80)
         // Noria (decisão #76, Era 6e), como no original: o Chaos Goblin (decisão #71) com a máquina,
         // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
         // da grande árvore no centro da vila.

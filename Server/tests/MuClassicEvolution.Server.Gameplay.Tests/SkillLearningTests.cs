@@ -43,12 +43,14 @@ public class SkillLearningTests
         string? Problem(CharacterClass c, int level, int str, int ene, int[] learned, int skill) =>
             SkillLearningRules.LearnProblem(c, level, str, 20, 20, ene, learned, skill);
 
-        Assert.Null(Problem(CharacterClass.FairyElf, 1, 22, 5, [], 1101));
+        // Decisão #84: requisitos do original — as magias pedem só Energia; a Cura pede 52 de Energia; a Penetração, nível 130.
+        Assert.Null(Problem(CharacterClass.FairyElf, 1, 22, 5, [], 1104));
+        Assert.Contains("52 de Energia", Problem(CharacterClass.FairyElf, 1, 22, 51, [], 1101));
+        Assert.Contains("nível 130", Problem(CharacterClass.FairyElf, 129, 22, 300, [], 1105));
         Assert.Contains("já sabe", Problem(CharacterClass.DarkWizard, 1, 18, 30, [1001], 1001));
         Assert.Contains("Fairy Elf", Problem(CharacterClass.DarkWizard, 80, 18, 300, [1001], 1101));
-        Assert.Contains("nível 60", Problem(CharacterClass.DarkWizard, 59, 18, 300, [1001], 1002));
-        Assert.Contains("Energia", Problem(CharacterClass.DarkWizard, 60, 18, 59, [1001], 1002));
-        Assert.Null(Problem(CharacterClass.DarkWizard, 60, 18, 60, [1001], 1002));
+        Assert.Contains("40 de Energia", Problem(CharacterClass.DarkWizard, 1, 18, 39, [1001], 1002));
+        Assert.Null(Problem(CharacterClass.DarkWizard, 1, 18, 40, [1001], 1002));
     }
 
     [Fact]
@@ -56,13 +58,13 @@ public class SkillLearningTests
     {
         var pasi = ShopCatalog.Npcs.Values.Single(n => n.Name == "Pasi");
         Assert.Equal((1, NpcKind.Shop), (pasi.MapId, pasi.Kind));
-        for (var i = 0; i < 6; i++) Assert.Contains(SkillLearningRules.FirstScroll + i, pasi.Stock);
+        for (var i = 0; i < SkillLearningRules.WizardSpells; i++) Assert.Contains(SkillLearningRules.FirstScroll + i, pasi.Stock);
         Assert.Contains(7, pasi.Stock); // cajado
         var lala = ShopCatalog.Npcs.Values.Single(n => n.Name == "Elf Lala");
         for (var i = 0; i < 6; i++) Assert.Contains(SkillLearningRules.FirstOrb + i, lala.Stock);
 
         Assert.Equal(3_000, ShopCatalog.PriceOf(SkillLearningRules.FirstScroll));      // Bola de Energia
-        Assert.Equal(300_000, ShopCatalog.PriceOf(SkillLearningRules.FirstOrb + 5));   // Tempestade de Flechas
+        Assert.Equal(160 * 160 * 3, ShopCatalog.PriceOf(SkillLearningRules.FirstOrb + 5)); // Flecha de Gelo (nível 160)
         Assert.True(ShopCatalog.PriceOf(SkillLearningRules.FirstOrb + 1) < ShopCatalog.PriceOf(SkillLearningRules.FirstOrb + 4));
     }
 

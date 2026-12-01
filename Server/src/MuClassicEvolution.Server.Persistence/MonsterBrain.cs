@@ -25,6 +25,10 @@ public sealed class MonsterState
     public double WanderIn { get; set; }
     public double AttackIn { get; set; }
 
+    /// <summary>Decisão #84: gelo do mago (lento) ou Flecha de Gelo da elfa (parado) — segundos que faltam.</summary>
+    public double SlowFor { get; set; }
+    public double FrozenFor { get; set; }
+
     public static MonsterState FromTemplate(MonsterTemplate t) => new()
     {
         SpawnId = t.SpawnId, Name = t.Name, Level = t.Level, HomeX = t.HomeX, HomeY = t.HomeY,
@@ -75,6 +79,19 @@ public static class MonsterBrain
 
         m.AttackIn -= dt;
 
+        // Decisão #84: congelado não anda nem ataca; lento anda pela metade.
+        if (m.FrozenFor > 0)
+        {
+            m.FrozenFor -= dt;
+            return;
+        }
+        var speed = 1f;
+        if (m.SlowFor > 0)
+        {
+            m.SlowFor -= dt;
+            speed = ClassicSkillsSlowFactor;
+        }
+
         // Alvo atual ainda vale? (sumiu, morreu ou puxou o monstro longe demais de casa)
         BrainTarget? target = null;
         if (m.Target is { } id)
@@ -110,7 +127,7 @@ public static class MonsterBrain
         if (target is { } t)
         {
             var d = Distance(m.X, m.Y, t.X, t.Y);
-            if (d > AttackRange) MoveToward(m, t.X, t.Y, (float)(ChaseSpeed * dt), stopAt: AttackRange * 0.8f);
+            if (d > AttackRange) MoveToward(m, t.X, t.Y, (float)(ChaseSpeed * speed * dt), stopAt: AttackRange * 0.8f);
             else if (m.AttackIn <= 0)
             {
                 attacks.Add(new MonsterAttackIntent(m.SpawnId, m.Level, t.Id));
@@ -121,7 +138,7 @@ public static class MonsterBrain
 
         if (m.Returning)
         {
-            MoveToward(m, m.HomeX, m.HomeY, (float)(ChaseSpeed * dt), stopAt: 0);
+            MoveToward(m, m.HomeX, m.HomeY, (float)(ChaseSpeed * speed * dt), stopAt: 0);
             if (Distance(m.X, m.Y, m.HomeX, m.HomeY) < 1f)
             {
                 m.Returning = false;
@@ -139,7 +156,18 @@ public static class MonsterBrain
             m.WanderY = m.HomeY + (float)(Math.Sin(angle) * radius);
             m.WanderIn = 2 + random.NextDouble() * 3;
         }
-        MoveToward(m, m.WanderX, m.WanderY, (float)(WanderSpeed * dt), stopAt: 0);
+        MoveToward(m, m.WanderX, m.WanderY, (float)(WanderSpeed * speed * dt), stopAt: 0);
+    }
+
+    /// <summary>Igual a ClassicSkills.IceSlowFactor (este arquivo também compila sozinho em testes do cérebro).</summary>
+    private const float ClassicSkillsSlowFactor = 0.5f;
+
+    /// <summary>Decisão #84: Gelo deixa lento; Flecha de Gelo congela (o maior tempo vale).</summary>
+    public static void Chill(MonsterState m, double seconds, bool freeze)
+    {
+        if (!m.Alive) return;
+        if (freeze) m.FrozenFor = Math.Max(m.FrozenFor, seconds);
+        else m.SlowFor = Math.Max(m.SlowFor, seconds);
     }
 
     /// <summary>Distância mínima entre dois monstros vivos (decisão #67) — 12 unidades = 1,4 m.</summary>
@@ -194,6 +222,7 @@ public static class MonsterBrain
 
         m.Alive = false;
         m.RespawnIn = RespawnSeconds;
+        (m.SlowFor, m.FrozenFor) = (0, 0);
         m.Target = null;
         m.Returning = false;
         return true;

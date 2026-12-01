@@ -18,10 +18,11 @@ public class SkillBarTests
     }
 
     [Fact]
-    public void EveryClass_HasItsSixSkills_ForTheBar()
+    public void EveryClass_HasItsSkills_ForTheBar()
     {
+        // Decisão #84: o mago tem as 10 magias do original (a barra tem 10 atalhos); as outras classes, 6.
         foreach (var cls in Enum.GetValues<CharacterClass>())
-            Assert.Equal(6, SkillCatalog.Templates.Values.Count(s => s.Class == cls));
+            Assert.Equal(cls == CharacterClass.DarkWizard ? 10 : 6, SkillCatalog.Templates.Values.Count(s => s.Class == cls));
     }
 
     [Fact]

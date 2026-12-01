@@ -15,7 +15,8 @@ public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
-    GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience, PartyRegistry parties) : ISkillService
+    GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience, PartyRegistry parties,
+    PlayerHealthRegistry health) : ISkillService
 {
     private static bool InReach(Character character, MonsterView monster, float reach) =>
         MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
@@ -103,7 +104,7 @@ public sealed class SkillService(
         }
 
         var maxMana = CombatFormulas.MP(character.Class, character.Level, character.Energy);
-        var manaCost = (int)(maxMana * skill.ManaCostFraction);
+        var manaCost = skill.ManaCostFor(maxMana); // decisão #84: MP fixo do original no mago e na elfa
         var currentMana = manaRegistry.GetCurrentMana(character.Id, maxMana);
         if (currentMana < manaCost)
         {
@@ -136,7 +137,7 @@ public sealed class SkillService(
         var baseAttack = skill.RequiredAttribute == AttributeType.Energy
             ? CombatFormulas.MagicAttack(character.Class, character.Energy, weaponDamage)
             : CombatFormulas.PhysicalAttack(character.Class, character.Strength, character.Agility, character.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
-        var skillAttack = (int)(baseAttack * skill.DamageMultiplier);
+        var skillAttack = (int)((baseAttack + skill.BonusDamage) * skill.DamageMultiplier); // decisão #84: + dano próprio da magia/tiro
 
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
         manaRegistry.TryConsume(character.Id, maxMana, manaCost);
@@ -169,7 +170,7 @@ public sealed class SkillService(
         var living = monsterWorld.Manages(character.MapId);
         if (living && SkillCatalog.Templates.TryGetValue(skillId, out var preCheck))
         {
-            if (DarkLordSkills.IsArea(skillId, preCheck.Type))
+            if (!ClassicSkills.NeedsTarget(skillId, preCheck.Type))
             {
                 if (!monsterWorld.Monsters(character.MapId).Any(m => m.Alive && InReach(character, m, PlayerReach.AreaRadius)))
                     return Fail("Nenhum monstro perto o bastante pra habilidade em área.");
@@ -189,9 +190,13 @@ public sealed class SkillService(
         }
 
         SkillCatalog.Templates.TryGetValue(skillId, out var skillForTypeCheck);
-        if (DarkLordSkills.IsArea(skillId, skillForTypeCheck.Type))
+        var shape = ClassicSkills.ShapeOf(skillId, skillForTypeCheck.Type);
+        if (shape != SkillShape.Single)
         {
-            return await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken);
+            // Decisão #84: em volta do alvo, em linha ou em leque — a direção é a do monstro escolhido.
+            var aim = living ? monsterWorld.Get(character.MapId, spawnId) : null;
+            return await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken,
+                shape, aim?.X ?? character.PositionX, aim?.Y ?? character.PositionY);
         }
 
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns))
@@ -225,6 +230,7 @@ public sealed class SkillService(
         {
             skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, damageBuff);
         }
+        skillAttack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var defense = CombatFormulas.MonsterDefense(monster.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
@@ -236,6 +242,7 @@ public sealed class SkillService(
             if (monsterWorld.Hit(character.MapId, spawnId, damage, characterId) is not { } hit)
                 return Fail($"{monster.Name} já foi derrotado — espere ele voltar.");
             (currentHp, killed) = (hit.Hp, hit.Killed);
+            if (!killed) ChillIfIce(character.MapId, spawnId, skillId);
         }
         else
         {
@@ -299,7 +306,8 @@ public sealed class SkillService(
     /// ("ataque em área, 'up' de grupo de monstros"). Mana/cooldown/AG já foram cobrados uma
     /// única vez em <see cref="ValidateAndConsumeAsync"/>, antes deste método ser chamado.
     /// </summary>
-    private async Task<AttackResult> ApplyAoeToMonstersAsync(MuDbContext db, Character character, SkillTemplate skill, int skillAttack, CancellationToken cancellationToken)
+    private async Task<AttackResult> ApplyAoeToMonstersAsync(MuDbContext db, Character character, SkillTemplate skill, int skillAttack, CancellationToken cancellationToken,
+        SkillShape shape = SkillShape.AroundCaster, float aimX = 0, float aimY = 0)
     {
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns) || spawns.Count == 0)
         {
@@ -311,6 +319,7 @@ public sealed class SkillService(
         {
             skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, damageBuff);
         }
+        skillAttack += (int)activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var totalDamage = 0;
         var anyCritical = false;
@@ -328,10 +337,18 @@ public sealed class SkillService(
 
         var living = monsterWorld.Manages(character.MapId);
         var hitCount = 0;
+        // Decisão #84: quem está dentro do formato do golpe (em volta, no alvo, em linha, em leque); o leque pega no máximo 3, os mais perto.
+        var inShape = living
+            ? monsterWorld.Monsters(character.MapId)
+                .Where(v => v.Alive && ClassicSkills.InShape(shape, character.PositionX, character.PositionY, aimX, aimY, v.X, v.Y, PlayerReach.AreaRadius))
+                .OrderBy(v => MonsterBrain.Distance(character.PositionX, character.PositionY, v.X, v.Y))
+                .Take(shape == SkillShape.Cone ? ClassicSkills.TripleShotTargets : int.MaxValue)
+                .Select(v => v.SpawnId).ToHashSet()
+            : null;
         foreach (var monster in spawns)
         {
-            // Decisão #65: com monstros vivos, a área é de verdade — só os vivos a até 7,2 m.
-            if (living && (monsterWorld.Get(character.MapId, monster.SpawnId) is not { Alive: true } view || !InReach(character, view, PlayerReach.AreaRadius)))
+            // Decisão #65: com monstros vivos, a área é de verdade — só os vivos dentro do formato.
+            if (inShape is not null && !inShape.Contains(monster.SpawnId))
                 continue;
             hitCount++;
 
@@ -354,6 +371,7 @@ public sealed class SkillService(
             {
                 var hit = monsterWorld.Hit(character.MapId, monster.SpawnId, damage, character.Id);
                 (currentHp, killed) = hit is { } h ? (h.Hp, h.Killed) : (0, false);
+                if (!killed) ChillIfIce(character.MapId, monster.SpawnId, skill.SkillId);
             }
             else
             {
@@ -491,6 +509,7 @@ public sealed class SkillService(
         {
             defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
         }
+        defense += (int)activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.DefenseFlat); // decisão #84: Defesa Maior da elfa
 
         var skillAttack = validation.SkillAttack;
         var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamagePercent);
@@ -498,6 +517,7 @@ public sealed class SkillService(
         {
             skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, attackerDamageBuff);
         }
+        skillAttack += (int)activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
         var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
@@ -593,6 +613,7 @@ public sealed class SkillService(
         {
             skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, attackerDamageBuff);
         }
+        skillAttack += (int)activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var pvpReduction = 1 - skill.PvpDamageReduction;
         var totalDamage = 0;
@@ -640,6 +661,7 @@ public sealed class SkillService(
             {
                 defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
             }
+            defense += (int)activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.DefenseFlat); // decisão #84: Defesa Maior da elfa
 
             var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
             var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
@@ -712,6 +734,11 @@ public sealed class SkillService(
         if (skillId == DarkLordSkills.Summon)
         {
             return await SummonPartyAsync(db, character, cancellationToken);
+        }
+
+        if (ClassicSkills.TargetsAlly(skillId))
+        {
+            return await UseAllySkillAsync(characterId, skillId, "", cancellationToken); // sem alvo: nela mesma
         }
 
         if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill) || skill.Type != SkillType.Buff)
@@ -799,14 +826,109 @@ public sealed class SkillService(
         // Efeitos com duração (decisão #47): aplica/renova no ActiveBuffRegistry, sem empilhar
         // (reaplicar o mesmo skillId só renova a duração — ver ActiveBuffRegistry.Apply).
         // Decisão #82: o Dano Crítico do Dark Lord fica mais forte e dura mais com o Comando (e a Energia).
-        var magnitude = skillId == DarkLordSkills.CriticalDamage ? DarkLordSkills.CriticalDamageBonus(character.Command, character.Energy) : effect.Magnitude;
-        var duration = skillId == DarkLordSkills.CriticalDamage ? DarkLordSkills.CriticalDamageSeconds(character.Command) : effect.DurationSeconds;
+        // Decisão #84: a Barreira de Alma segura mais com Agilidade/Energia e dura mais com Energia.
+        var magnitude = skillId switch
+        {
+            DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageBonus(character.Command, character.Energy),
+            ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierReduction(character.Energy, character.Agility),
+            _ => effect.Magnitude,
+        };
+        var duration = skillId switch
+        {
+            DarkLordSkills.CriticalDamage => DarkLordSkills.CriticalDamageSeconds(character.Command),
+            ClassicSkills.SoulBarrier => ClassicSkills.SoulBarrierSeconds(character.Energy),
+            _ => effect.DurationSeconds,
+        };
         foreach (var targetId in targetIds)
         {
             activeBuffRegistry.Apply(targetId, skillId, effect.EffectType, magnitude, duration);
         }
 
         return (true, $"{skill.Name} ativado em {targetIds.Count} personagem(ns) por {duration}s.");
+    }
+
+    /// <summary>Decisão #84: Gelo deixa o monstro lento; Flecha de Gelo o congela.</summary>
+    private void ChillIfIce(int mapId, int spawnId, int skillId)
+    {
+        if (skillId == ClassicSkills.Ice) monsterWorld.Chill(mapId, spawnId, ClassicSkills.IceSlowSeconds, freeze: false);
+        else if (skillId == ClassicSkills.IceArrow) monsterWorld.Chill(mapId, spawnId, ClassicSkills.IceArrowFreezeSeconds, freeze: true);
+    }
+
+    /// <summary>
+    /// Decisão #84 — Cura, Defesa Maior e Dano Maior da elfa: num jogador perto (pelo nome) ou nela mesma
+    /// (nome vazio). A força vem da Energia da elfa; quem recebe é avisado no chat.
+    /// </summary>
+    public async Task<(bool Success, string Message)> UseAllySkillAsync(Guid characterId, int skillId, string targetName, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var caster = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (caster is null) return (false, "Personagem não encontrado.");
+        if (!ClassicSkills.TargetsAlly(skillId) || !SkillCatalog.Templates.TryGetValue(skillId, out var skill))
+            return (false, "Essa habilidade não se usa em outro jogador.");
+
+        var target = caster;
+        if (!string.IsNullOrWhiteSpace(targetName) && !string.Equals(targetName, caster.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            target = await db.Characters.FirstOrDefaultAsync(c => c.Name == targetName, cancellationToken);
+            if (target is null || !monsterWorld.IsOnline(target.Id)) return (false, $"{targetName} não está conectado.");
+            if (target.MapId != caster.MapId || MonsterBrain.Distance(caster.PositionX, caster.PositionY, target.PositionX, target.PositionY) > ClassicSkills.AllyRange)
+                return (false, $"Chegue mais perto de {target.Name}.");
+        }
+
+        var validation = await ValidateAndConsumeAsync(db, caster, skillId, cancellationToken);
+        if (!validation.Success) return (false, validation.ErrorMessage!);
+
+        string effectText;
+        if (skillId == ClassicSkills.Heal)
+        {
+            var maxHp = CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality);
+            var amount = ClassicSkills.HealAmount(caster.Energy);
+            if (eventSessions.TryGet(target.Id, out var session) && session.EventType is EventType.ChaosCastle or EventType.CastleSiege)
+            {
+                session.ArenaHp = Math.Min(maxHp, session.ArenaHp + amount);
+                eventSessions.Set(target.Id, session);
+            }
+            else
+            {
+                health.Heal(target.Id, maxHp, amount);
+            }
+            effectText = $"+{amount} de HP";
+        }
+        else
+        {
+            var defense = skillId == ClassicSkills.GreaterDefense;
+            var bonus = defense ? ClassicSkills.GreaterDefenseBonus(caster.Energy) : ClassicSkills.GreaterDamageBonus(caster.Energy);
+            activeBuffRegistry.Apply(target.Id, skillId, defense ? BuffEffectType.DefenseFlat : BuffEffectType.DamageFlat, bonus, ClassicSkills.ElfBuffSeconds);
+            effectText = $"+{bonus} de {(defense ? "defesa" : "dano")} por {ClassicSkills.ElfBuffSeconds}s";
+        }
+
+        if (target.Id != caster.Id)
+            monsterWorld.EnqueueChat([target.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"{caster.Name} usou {skill.Name} em você ({effectText})."));
+        return (true, target.Id == caster.Id ? $"{skill.Name}: {effectText}." : $"{skill.Name} em {target.Name}: {effectText}.");
+    }
+
+    /// <summary>
+    /// Decisão #84 — Teleporte do mago: vai na hora pro ponto escolhido, até 6 m (o cliente manda um ponto
+    /// do chão andável). Só nos mapas normais.
+    /// </summary>
+    public async Task<(bool Success, string Message, int X, int Y)> TeleportAsync(Guid characterId, int skillId, int x, int y, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", 0, 0);
+        if (skillId != ClassicSkills.Teleport) return (false, "Essa habilidade não é o Teleporte.", character.PositionX, character.PositionY);
+        if (!MapCatalog.Names.ContainsKey(character.MapId)) return (false, "Não dá pra se teleportar aqui.", character.PositionX, character.PositionY);
+        var (toX, toY) = (Math.Clamp(x, 0, MapCatalog.PlaceholderMapSize - 1), Math.Clamp(y, 0, MapCatalog.PlaceholderMapSize - 1));
+        if (ClassicSkills.TeleportProblem(character.PositionX, character.PositionY, toX, toY) is { } problem)
+            return (false, problem, character.PositionX, character.PositionY);
+
+        var validation = await ValidateAndConsumeAsync(db, character, skillId, cancellationToken);
+        if (!validation.Success) return (false, validation.ErrorMessage!, character.PositionX, character.PositionY);
+
+        (character.PositionX, character.PositionY) = (toX, toY);
+        await db.SaveChangesAsync(cancellationToken);
+        monsterWorld.UpdatePresence(character.Id, character.MapId, toX, toY);
+        return (true, "Teleporte!", toX, toY);
     }
 
     /// <summary>

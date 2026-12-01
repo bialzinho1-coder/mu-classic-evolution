@@ -12,11 +12,14 @@ namespace MuClassicEvolution.Server.Persistence;
 /// </summary>
 public static class SkillLearningRules
 {
-    /// <summary>Pergaminhos do mago: item 51..56 ensina a habilidade 1001..1006.</summary>
+    /// <summary>Pergaminhos do mago: item 51..60 ensina a habilidade 1001..1010 (as 10 magias do original, decisão #84).</summary>
     public const int FirstScroll = 51;
 
     /// <summary>Orbes da elfa: item 61..66 ensina a habilidade 1101..1106.</summary>
     public const int FirstOrb = 61;
+
+    /// <summary>Quantas magias o mago aprende com pergaminho (1001..1010).</summary>
+    public const int WizardSpells = 10;
 
     /// <summary>Pergaminhos do Dark Lord (decisão #82): 81 Explosão de Fogo, 82 Convocar, 83 Aumentar Dano Crítico, 84 Lança Elétrica.</summary>
     public const int FirstLordScroll = 81;
@@ -41,7 +44,7 @@ public static class SkillLearningRules
     /// <summary>Habilidade que o item ensina (nulo = não é pergaminho nem orbe).</summary>
     public static int? SkillTaughtBy(int templateId) => templateId switch
     {
-        >= FirstScroll and < FirstScroll + 6 => 1001 + (templateId - FirstScroll),
+        >= FirstScroll and < FirstScroll + WizardSpells => 1001 + (templateId - FirstScroll),
         >= FirstOrb and < FirstOrb + 6 => 1101 + (templateId - FirstOrb),
         >= FirstLordScroll and < FirstLordScroll + 4 => LordScrollSkills[templateId - FirstLordScroll],
         _ => null,
@@ -50,7 +53,7 @@ public static class SkillLearningRules
     /// <summary>Item que ensina a habilidade (nulo = a habilidade não se aprende com item).</summary>
     public static int? ItemTeaching(int skillId) => skillId switch
     {
-        >= 1001 and <= 1006 => FirstScroll + (skillId - 1001),
+        >= 1001 and < 1001 + WizardSpells => FirstScroll + (skillId - 1001),
         >= 1101 and <= 1106 => FirstOrb + (skillId - 1101),
         1302 or 1303 or 1304 or 1306 => FirstLordScroll + Array.IndexOf(LordScrollSkills, skillId),
         _ => null,
@@ -77,14 +80,14 @@ public static class SkillLearningRules
             _ => int.MaxValue,
         };
         if (attribute < skill.RequiredAttributeAmount)
-            return $"{skill.Name} exige {skill.RequiredAttributeAmount} de {(skill.RequiredAttribute == AttributeType.Energy ? "Energia" : "Força")}.";
+            return $"{skill.Name} exige {skill.RequiredAttributeAmount} de {skill.RequiredAttribute switch { AttributeType.Energy => "Energia", AttributeType.Agility => "Agilidade", AttributeType.Vitality => "Vitalidade", _ => "Força" }}.";
         return null;
     }
 
     /// <summary>Onde aprender, pra mostrar no atalho bloqueado.</summary>
     public static string WhereToLearn(int skillId) => skillId switch
     {
-        >= 1001 and <= 1006 => "Compre o pergaminho com a Pasi, em Lorencia.",
+        >= 1001 and <= 1010 => "Compre o pergaminho com a Pasi, em Lorencia.",
         1305 => "Vem com o Cavalo Sombrio — monte nele.",
         >= 1301 and <= 1306 => "Compre o pergaminho com o Treinador, em Lorencia.",
         _ => "Compre o orbe com a Elf Lala, em Noria.",
@@ -92,7 +95,7 @@ public static class SkillLearningRules
 
     /// <summary>Preço do pergaminho/orbe: cresce com o tipo da habilidade.</summary>
     public static long Price(int skillId) => SkillCatalog.Templates.TryGetValue(skillId, out var s)
-        ? s.Type switch
+        ? s.ManaCost > 0 ? ClassicSkills.Price(s) : s.Type switch
         {
             SkillType.Basic => 3_000,
             SkillType.Aoe => 30_000,

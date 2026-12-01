@@ -172,6 +172,7 @@ public sealed class CombatService(
         {
             attack = CombatFormulas.ApplyPercentBonus(attack, damageBuff);
         }
+        attack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var defense = CombatFormulas.MonsterDefense(template.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);

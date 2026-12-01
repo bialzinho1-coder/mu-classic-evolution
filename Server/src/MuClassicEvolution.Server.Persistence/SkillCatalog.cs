@@ -7,7 +7,14 @@ public readonly record struct SkillTemplate(
     int SkillId, string Name, SkillType Type, CharacterClass Class, int UnlockLevel,
     AttributeType RequiredAttribute, int RequiredAttributeAmount,
     double ManaCostFraction, double DamageMultiplier, double PvpDamageReduction,
-    int CooldownBaseMs, double AgCostFraction = 0);
+    int CooldownBaseMs, double AgCostFraction = 0, int SkillDamage = 0, int ManaCost = 0)
+{
+    /// <summary>MP gasto: o valor fixo do original (mago e elfa, decisão #84) ou a fração do MP máximo (as outras).</summary>
+    public int ManaCostFor(int maxMp) => ManaCost > 0 ? ManaCost : (int)(maxMp * ManaCostFraction);
+
+    /// <summary>Dano próprio da magia/tiro do original, somado ao ataque — na escala de dano do jogo (decisão #84).</summary>
+    public int BonusDamage => (int)(SkillDamage * ClassFormulas.DamageScale);
+}
 
 /// <summary>
 /// Catálogo das 48 habilidades das 8 classes modernas (decisões #36/#37/#39,
@@ -39,6 +46,10 @@ public static class SkillCatalog
 
     private static SkillTemplate Signature(int id, string name, CharacterClass cls, AttributeType attr) =>
         new(id, name, SkillType.Signature, cls, 350, attr, 350, ManaCostFraction: 0.30, DamageMultiplier: 1.15, PvpDamageReduction: 0.50, CooldownBaseMs: 45000, AgCostFraction: 0.60);
+
+    /// <summary>Magia do mago no original (decisão #84): pede só Energia (nível 1), MP fixo, dano próprio somado ao ataque mágico.</summary>
+    private static SkillTemplate Spell(int id, string name, SkillType type, int energy, int mana, int damage, int cooldownMs) =>
+        new(id, name, type, CharacterClass.DarkWizard, 1, AttributeType.Energy, energy, 0, 1.0, 0, cooldownMs, SkillDamage: damage, ManaCost: mana);
 
     private static Dictionary<int, SkillTemplate> BuildCatalog()
     {
@@ -116,21 +127,27 @@ public static class SkillCatalog
             Advanced(905, "Golpe Sangrento", CharacterClass.DarkKnight, AttributeType.Strength),
             Signature(906, "Fúria do Cavaleiro Negro", CharacterClass.DarkKnight, AttributeType.Strength),
 
-            // Dark Wizard (ENE) — decisão #50
-            Basic(1001, "Bola de Energia", CharacterClass.DarkWizard, AttributeType.Energy),
-            Aoe(1002, "Nova Gélida", CharacterClass.DarkWizard, AttributeType.Energy),
-            Mobility(1003, "Passo Sombrio", CharacterClass.DarkWizard, AttributeType.Energy),
-            Buff(1004, "Surto de Poder", CharacterClass.DarkWizard, AttributeType.Energy),
-            Advanced(1005, "Raio Sombrio", CharacterClass.DarkWizard, AttributeType.Energy),
-            Signature(1006, "Explosão Arcana", CharacterClass.DarkWizard, AttributeType.Energy),
+            // Dark Wizard — decisão #84: as magias do original (Energia pedida, MP e dano próprio do original;
+            // a Barreira de Alma não existe nas versões clássicas da referência: Energia e MP próprios).
+            Spell(1001, "Bola de Energia", SkillType.Basic, energy: 0, mana: 1, damage: 3, cooldownMs: 800),
+            Spell(1002, "Bola de Fogo", SkillType.Basic, energy: 40, mana: 3, damage: 8, cooldownMs: 800),
+            Spell(1003, "Relâmpago", SkillType.Basic, energy: 72, mana: 15, damage: 17, cooldownMs: 800),
+            Spell(1004, "Teleporte", SkillType.Mobility, energy: 88, mana: 30, damage: 0, cooldownMs: 1500),
+            Spell(1005, "Gelo", SkillType.Basic, energy: 120, mana: 38, damage: 10, cooldownMs: 1000),            // deixa o monstro lento
+            Spell(1006, "Chama", SkillType.Aoe, energy: 160, mana: 50, damage: 25, cooldownMs: 1200),             // em volta do alvo
+            Spell(1007, "Tornado", SkillType.Aoe, energy: 180, mana: 60, damage: 35, cooldownMs: 1200),           // em linha
+            Spell(1008, "Espírito Maligno", SkillType.Aoe, energy: 220, mana: 90, damage: 45, cooldownMs: 1500),  // em volta
+            Spell(1009, "Fogo Infernal", SkillType.Aoe, energy: 260, mana: 160, damage: 120, cooldownMs: 2000),   // em volta
+            Spell(1010, "Barreira de Alma", SkillType.Buff, energy: 408, mana: 70, damage: 0, cooldownMs: 3000),  // party
 
-            // Fairy Elf (STR — ver nota de implementação, decisão #50)
-            Basic(1101, "Disparo Élfico", CharacterClass.FairyElf, AttributeType.Strength),
-            Aoe(1102, "Chuva de Flechas", CharacterClass.FairyElf, AttributeType.Strength),
-            Mobility(1103, "Salto da Floresta", CharacterClass.FairyElf, AttributeType.Strength),
-            Buff(1104, "Bênção da Natureza", CharacterClass.FairyElf, AttributeType.Strength),
-            Advanced(1105, "Flecha Perfurante", CharacterClass.FairyElf, AttributeType.Strength),
-            Signature(1106, "Tempestade de Flechas", CharacterClass.FairyElf, AttributeType.Strength),
+            // Fairy Elf — decisão #84: cura e buffs do original (Energia e MP do original) e os tiros.
+            // Penetração e Flecha de Gelo não existem nas versões clássicas da referência: nível, MP e dano próprios.
+            new(1101, "Cura", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 52, 0, 0, 0, 1000, ManaCost: 20),
+            new(1102, "Defesa Maior", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 72, 0, 0, 0, 1000, ManaCost: 30),
+            new(1103, "Dano Maior", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 92, 0, 0, 0, 1000, ManaCost: 40),
+            new(1104, "Tiro Triplo", SkillType.Basic, CharacterClass.FairyElf, 1, AttributeType.Agility, 0, 0, 1.0, 0, 800, ManaCost: 5),
+            new(1105, "Penetração", SkillType.Basic, CharacterClass.FairyElf, 130, AttributeType.Agility, 0, 0, 1.0, 0, 1000, SkillDamage: 70, ManaCost: 9),
+            new(1106, "Flecha de Gelo", SkillType.Basic, CharacterClass.FairyElf, 160, AttributeType.Agility, 0, 0, 1.0, 0, 1500, SkillDamage: 50, ManaCost: 10),
 
             // Magic Gladiator (STR — híbrido, ver nota de implementação) — decisão #50
             Basic(1201, "Golpe Místico", CharacterClass.MagicGladiator, AttributeType.Strength),

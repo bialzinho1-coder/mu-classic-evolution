@@ -274,6 +274,14 @@ public sealed class MonsterWorld
         }
     }
 
+    /// <summary>Decisão #84: Gelo (lento) ou Flecha de Gelo (congelado) num monstro vivo.</summary>
+    public void Chill(int mapId, int spawnId, double seconds, bool freeze)
+    {
+        lock (_lock)
+            if (_maps.TryGetValue(mapId, out var monsters) && monsters.TryGetValue(spawnId, out var m))
+                MonsterBrain.Chill(m, seconds, freeze);
+    }
+
     public IReadOnlyList<MonsterView> Monsters(int mapId)
     {
         lock (_lock)

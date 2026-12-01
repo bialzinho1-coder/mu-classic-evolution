@@ -208,6 +208,14 @@ public sealed class PlayerStats
         return CurrentHp - before;
     }
 
+    /// <summary>Cura da elfa (decisão #84): um tanto fixo de HP. Devolve quanto subiu.</summary>
+    public int HealHpAmount(int amount)
+    {
+        var before = CurrentHp;
+        CurrentHp = Math.Min(MaxHp, CurrentHp + Math.Max(0, amount));
+        return CurrentHp - before;
+    }
+
     public int HealMpFraction(double fraction)
     {
         var before = CurrentMp;

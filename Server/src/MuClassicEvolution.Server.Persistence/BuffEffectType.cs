@@ -28,4 +28,13 @@ public enum BuffEffectType
 
     /// <summary>Dark Lord "Aumentar Dano Crítico" (decisão #82) — % a mais no dano dos golpes críticos (party).</summary>
     CriticalDamagePercent,
+
+    /// <summary>Fairy Elf "Defesa Maior" (decisão #84) — defesa a mais, valor fixo (vem da Energia da elfa).</summary>
+    DefenseFlat,
+
+    /// <summary>Fairy Elf "Dano Maior" (decisão #84) — dano a mais em cada golpe, valor fixo (vem da Energia da elfa).</summary>
+    DamageFlat,
+
+    /// <summary>Dark Wizard "Barreira de Alma" (decisão #84) — fração do dano recebido que a barreira segura, gastando MP.</summary>
+    SoulBarrier,
 }
