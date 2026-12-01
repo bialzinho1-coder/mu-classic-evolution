@@ -234,6 +234,33 @@ public sealed class Hud
         _log.AddThemeConstantOverride("separation", 1);
         root.AddChild(_log);
 
+        // --- chat (decisão #73): Enter abre, Enter manda, Esc cancela -----------------------
+        _chatInput = new LineEdit
+        {
+            Visible = false, Name = "ChatInput", MaxLength = 90,
+            PlaceholderText = "Mensagem  ·  /w Nome texto = sussurro  ·  @texto = guilda",
+        };
+        _chatInput.AnchorTop = _chatInput.AnchorBottom = 1f;
+        _chatInput.OffsetLeft = 16; _chatInput.OffsetRight = 520;
+        _chatInput.OffsetTop = -height - 6 - 36; _chatInput.OffsetBottom = -height - 6 - 6;
+        _chatInput.AddThemeFontSizeOverride("font_size", 14);
+        _chatInput.AddThemeStyleboxOverride("normal", UiStyle.Fill(new Color(0.05f, 0.045f, 0.04f, 0.88f)));
+        _chatInput.TextSubmitted += text =>
+        {
+            CloseChat();
+            if (text.Trim().Length > 0) ChatSubmitted?.Invoke(text);
+        };
+        _chatInput.GuiInput += e =>
+        {
+            if (e is InputEventKey { Pressed: true, Keycode: Key.Escape })
+            {
+                CloseChat();
+                _chatInput.AcceptEvent();
+            }
+        };
+        root.AddChild(_chatInput);
+        _logBottom = (_log.OffsetTop, _log.OffsetBottom);
+
         // --- alvo (topo, centro) ---------------------------------------------------------
         _targetPanel = new Panel { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Target" };
         _targetPanel.AnchorLeft = _targetPanel.AnchorRight = 0.5f;
@@ -390,6 +417,34 @@ public sealed class Hud
     }
 
     public void ClearTarget() => _targetPanel.Visible = false;
+
+    // --- chat (decisão #73) -------------------------------------------------------------------
+
+    private LineEdit _chatInput = null!;
+    private (float Top, float Bottom) _logBottom;
+
+    /// <summary>O jogador apertou Enter numa mensagem (texto como digitado).</summary>
+    public event Action<string>? ChatSubmitted;
+
+    public bool ChatOpen => _chatInput.Visible;
+
+    /// <summary>Enter no jogo: mostra a caixa de texto (o log sobe pra dar lugar) e põe o foco nela.</summary>
+    public void OpenChat(string prefill = "")
+    {
+        _chatInput.Visible = true;
+        _log.OffsetTop = _logBottom.Top - 34;
+        _log.OffsetBottom = _logBottom.Bottom - 34;
+        _chatInput.Text = prefill;
+        _chatInput.GrabFocus();
+        _chatInput.CaretColumn = prefill.Length;
+    }
+
+    public void CloseChat()
+    {
+        _chatInput.ReleaseFocus();
+        _chatInput.Visible = false;
+        (_log.OffsetTop, _log.OffsetBottom) = _logBottom;
+    }
 
     public void Tick(double delta)
     {

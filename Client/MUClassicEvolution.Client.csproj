@@ -32,5 +32,6 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\VaultRules.cs" Link="Scripts\Shared\VaultRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\JewelRules.cs" Link="Scripts\Shared\JewelRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ChaosMixRules.cs" Link="Scripts\Shared\ChaosMixRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ChatRules.cs" Link="Scripts\Shared\ChatRules.cs" />
   </ItemGroup>
 </Project>

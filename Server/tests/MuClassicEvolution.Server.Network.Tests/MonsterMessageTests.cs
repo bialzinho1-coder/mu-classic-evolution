@@ -25,6 +25,16 @@ public class MonsterMessageTests
     }
 
     [Fact]
+    public void Snapshot_CarriesChat_AndChatRequestRoundTrips()
+    {
+        var chat = new List<ChatLine> { new(1, Guid.NewGuid(), "Ana", "", "olá"), new(2, Guid.NewGuid(), "Bia", "Ana", "psiu") };
+        var (_, _, read, _, _) = MonstersResponseMessage.Read(MonstersResponseMessage.Write(true, "OK", new MonstersSnapshot([], [], null, [], chat), 1, 1));
+        Assert.Equal(chat, read.Chat);
+        Assert.Equal("/w Ana oi", ChatRequestMessage.Read(ChatRequestMessage.Write("/w Ana oi")));
+        Assert.Equal(1156, (int)GameOpcode.ChatRequest);
+    }
+
+    [Fact]
     public void Snapshot_CarriesOtherPlayers()
     {
         var players = new List<PlayerView> { new(Guid.NewGuid(), "TesteVeterano", 1, 380, 520.5f, 560f, false), new(Guid.NewGuid(), "Caído", 3, 12, 510f, 580f, true) };

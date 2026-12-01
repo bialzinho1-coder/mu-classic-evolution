@@ -28,6 +28,8 @@ builder.Services.AddSingleton(sp => new MonsterWorld(sp.GetRequiredService<Monst
 builder.Services.AddSingleton<IMonsterService, MonsterService>();
 builder.Services.AddSingleton<IShopService, ShopService>();
 builder.Services.AddSingleton<IVaultService, VaultService>();
+builder.Services.AddSingleton<IChatService>(sp => new ChatService(
+    sp.GetRequiredService<IDbContextFactory<MuDbContext>>(), sp.GetRequiredService<MonsterWorld>()));
 builder.Services.AddHostedService<MonsterWorldTicker>();
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();

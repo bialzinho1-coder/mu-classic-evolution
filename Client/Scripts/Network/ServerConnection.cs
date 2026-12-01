@@ -330,7 +330,7 @@ public sealed class ServerConnection : IDisposable
     }
 
     /// <summary>Decisão #65 — GetMonstersRequest (1132): monstros do mapa, golpes levados desde a última consulta, morte e HP atual.</summary>
-    public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp, List<PlayerViewData> Players)> SendGetMonstersAsync(
+    public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp, List<PlayerViewData> Players, List<ChatLineData> Chat)> SendGetMonstersAsync(
         CancellationToken cancellationToken = default)
     {
         var (_, plaintext) = await SendRequestAsync(1132, Array.Empty<byte>(), cancellationToken);
@@ -356,7 +356,23 @@ public sealed class ServerConnection : IDisposable
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 players.Add(new PlayerViewData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
                     reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean()));
-        return (success, monsters, hits, died, hp, maxHp, players);
+        // Decisão #73: as linhas de chat que chegaram desde a última consulta.
+        var chat = new List<ChatLineData>();
+        if (responseStream.Position < responseStream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+                chat.Add(new ChatLineData(reader.ReadByte(), new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadString()));
+        return (success, monsters, hits, died, hp, maxHp, players, chat);
+    }
+
+    /// <summary>Decisão #73 — ChatRequest (1156): o texto como foi digitado; o servidor entende e entrega.</summary>
+    public async Task<(bool Success, string Message)> SendChatAsync(string text, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true)) writer.Write(text);
+        var (_, plaintext) = await SendRequestAsync(1156, requestStream.ToArray(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
     }
 
     /// <summary>Revide do monstro no fim da resposta de ataque (decisão #64).</summary>
@@ -842,6 +858,9 @@ public readonly record struct InventoryData(long Zen, List<InventoryItemData> It
 
 /// <summary>Baú da conta (decisão #69): Zen guardado + itens (GridX/GridY na grade 8×15 do baú).</summary>
 public readonly record struct VaultData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha ChatLine do servidor (decisão #73). Kind = ChatKind (1 normal, 2 sussurro, 3 guilda, 4 party).</summary>
+public readonly record struct ChatLineData(byte Kind, Guid FromId, string From, string To, string Text);
 
 /// <summary>Espelha PlayerView do servidor (decisão #72): outro jogador por perto. X/Y em unidades lógicas.</summary>
 public readonly record struct PlayerViewData(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead);

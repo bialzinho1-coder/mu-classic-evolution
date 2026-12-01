@@ -42,6 +42,7 @@ public sealed class MonsterWorld
         public DateTimeOffset DiedAt { get; set; } = DateTimeOffset.MinValue;
         public DateTimeOffset RelocatedAt { get; set; } = DateTimeOffset.MinValue;
         public List<MonsterHitInfo> PendingHits { get; } = new();
+        public List<ChatLine> PendingChat { get; } = new();
         public (int MapId, int X, int Y)? PendingDeath { get; set; }
     }
 
@@ -104,6 +105,33 @@ public sealed class MonsterWorld
             .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace))
             .ToList();
     }
+
+    /// <summary>Personagem conectado com esse nome (sem diferenciar maiúsculas), ou nulo — pro sussurro (decisão #73).</summary>
+    public (Guid CharacterId, string Name)? FindOnline(string name)
+    {
+        lock (_lock)
+            return _players.Values.FirstOrDefault(p => p.Name != "" && p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } p
+                ? (p.CharacterId, p.Name)
+                : null;
+    }
+
+    /// <summary>Quem está conectado agora (pro chat de guilda).</summary>
+    public HashSet<Guid> OnlineIds()
+    {
+        lock (_lock) return _players.Keys.ToHashSet();
+    }
+
+    /// <summary>Guarda a linha pra cada destinatário conectado; chega na próxima consulta dele (decisão #73).</summary>
+    public void EnqueueChat(IEnumerable<Guid> recipients, ChatLine line)
+    {
+        lock (_lock)
+            foreach (var id in recipients.Distinct())
+                if (_players.TryGetValue(id, out var p) && p.PendingChat.Count < MaxPendingChat)
+                    p.PendingChat.Add(line);
+    }
+
+    /// <summary>Limite de linhas guardadas por personagem entre duas consultas (proteção contra acúmulo).</summary>
+    public const int MaxPendingChat = 50;
 
     public void UpdateStats(Guid characterId, DefenderStats stats)
     {
@@ -250,9 +278,11 @@ public sealed class MonsterWorld
             var monsters = _maps.TryGetValue(p.MapId, out var map) ? map.Values.Select(m => View(m, characterId)).ToList() : [];
             var hits = p.PendingHits.ToList();
             var death = p.PendingDeath;
+            var chat = p.PendingChat.ToList();
             p.PendingHits.Clear();
             p.PendingDeath = null;
-            return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null, PlayersNearLocked(characterId));
+            p.PendingChat.Clear();
+            return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null, PlayersNearLocked(characterId), chat);
         }
     }
 

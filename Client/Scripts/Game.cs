@@ -151,6 +151,7 @@ public partial class Game : Node3D
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
         _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
         _hud.Log("Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.", UiStyle.TextDim);
+        _hud.Log("Enter: chat  ·  /w Nome texto = sussurro  ·  @texto = guilda", UiStyle.TextDim);
         SetupSkillBar();
         _ = RefreshStatsAsync();
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
@@ -257,11 +258,12 @@ public partial class Game : Node3D
         _monsterPollInFlight = true;
         try
         {
-            var (success, monsters, hits, died, hp, maxHp, players) = await GameSession.Connection!.SendGetMonstersAsync();
+            var (success, monsters, hits, died, hp, maxHp, players, chat) = await GameSession.Connection!.SendGetMonstersAsync();
             if (!success) return;
             foreach (var view in monsters)
                 if (_monsters.TryGetValue(view.SpawnId, out var monster)) monster.ApplyServer(view);
             ApplyOtherPlayers(players);
+            foreach (var line in chat) ShowChatLine(line);
             if (_dead) return;
 
             foreach (var hit in hits)
@@ -378,6 +380,7 @@ public partial class Game : Node3D
                 case Key.V or Key.I: _inventoryWindow.Toggle(); return;
                 case Key.Q: UsePotion(0); return;
                 case Key.W: UsePotion(1); return;
+                case Key.Enter or Key.KpEnter: _hud.OpenChat(); return;
                 case Key.Escape:
                     if (_inventoryWindow.Held is not null || _vaultWindow.Held is not null)
                     {
@@ -900,6 +903,7 @@ public partial class Game : Node3D
     private void BuildHud()
     {
         _hud = new Hud(this);
+        _hud.ChatSubmitted += OnChatSubmitted;
         _hud.CharacterPressed += () => _characterWindow.Toggle();
         _hud.InventoryPressed += () => _inventoryWindow.Toggle();
         _hud.HelmetPressed += ToggleHelmet;

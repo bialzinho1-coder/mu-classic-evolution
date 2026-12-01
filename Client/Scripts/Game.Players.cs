@@ -62,6 +62,7 @@ public partial class Game
 
         public string Name { get; private set; } = "";
         public Vector3 Position => _root.GlobalPosition;
+        public Node3D Root => _root;
 
         public OtherPlayer(Game game, PlayerViewData view)
         {
