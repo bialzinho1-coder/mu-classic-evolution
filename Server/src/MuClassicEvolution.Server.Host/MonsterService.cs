@@ -91,7 +91,7 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
 
 /// <summary>Relógio do mundo dos monstros: 10 passos por segundo; grava no banco a ida pra cidade de quem morreu.</summary>
 public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuDbContext> dbContextFactory, ILogger<MonsterWorldTicker> logger,
-    PartyExperience partyExperience, GroundItemRegistry groundItems) : BackgroundService
+    PartyExperience partyExperience, GroundItemRegistry groundItems, PersonalStoreService stores) : BackgroundService
 {
     private readonly Random _random = new();
 
@@ -114,6 +114,7 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, stoppingToken);
                     if (character is null) continue;
                     (character.MapId, character.PositionX, character.PositionY) = (mapId, x, y);
+                    stores.Close(characterId); // decisão #96: morreu, a loja fecha
                     // Decisão #94: penalidade de morte (XP, Zen e, pro PK, um item equipado no chão).
                     var spot = world.TakeDeathSpot(characterId) ?? (mapId, x, y);
                     var equipped = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(stoppingToken);

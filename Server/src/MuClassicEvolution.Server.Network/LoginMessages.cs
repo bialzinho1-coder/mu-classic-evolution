@@ -163,6 +163,9 @@ public enum GameOpcode : ushort
     // Decisão #95: troca entre jogadores.
     TradeRequest = 1174,
     TradeResponse = 1175,
+    // Decisão #96: loja pessoal.
+    StoreRequest = 1176,
+    StoreResponse = 1177,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

@@ -197,6 +197,7 @@ public partial class Game : Node3D
         TickTravel(delta);
         _partyInvite.Tick(delta);
         TickTrade(delta); // decisão #95
+        TickStore(delta); // decisão #96
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
             _groundPollTimer = GroundPollInterval;
@@ -424,6 +425,7 @@ public partial class Game : Node3D
             switch (key.Keycode)
             {
                 case Key.H: ToggleHelmet(); return;
+                case Key.P: ToggleMyStore(); return; // decisão #96
                 case Key.R: CycleRavenMode(); return; // decisão #82
                 case >= Key.Key1 and <= Key.Key9: UseSkillSlot((int)(key.Keycode - Key.Key1)); return;
                 case Key.Key0: UseSkillSlot(9); return;
@@ -496,6 +498,7 @@ public partial class Game : Node3D
         if (collider is not null && collider.HasMeta("player"))
         {
             if (Input.IsKeyPressed(Key.Ctrl) && StartPvp(collider.GetMeta("player").AsString())) return; // decisão #94
+            if (TryBrowseStoreOf(collider.GetMeta("player").AsString())) return; // decisão #96: jogador com loja aberta
             ShowPlayerMenu(collider.GetMeta("player").AsString(), screenPosition); // decisão #74
             return;
         }
@@ -1037,6 +1040,7 @@ public partial class Game : Node3D
         _hud.ChatSubmitted += OnChatSubmitted;
         BuildParty();
         BuildTrade(); // decisão #95
+        BuildStore(); // decisão #96
         _hud.CharacterPressed += () => _characterWindow.Toggle();
         _hud.InventoryPressed += () => _inventoryWindow.Toggle();
         _hud.HelmetPressed += ToggleHelmet;

@@ -111,6 +111,7 @@ public partial class Game
 
         public string Name { get; private set; } = "";
         public bool Dead => _dead;
+        public string StoreName { get; private set; } = ""; // decisão #96
         public Vector3 Position => _root.GlobalPosition;
         public Node3D Root => _root;
 
@@ -151,7 +152,9 @@ public partial class Game
         public void Apply(PlayerViewData view)
         {
             Name = view.Name;
-            _label.Text = $"{view.Name}\n{ClassDisplayName(view.ClassId)} · Nv. {view.Level}" + (view.PkLevel > 0 ? $"\n{PkRules.Label(view.PkLevel)}" : "");
+            StoreName = view.StoreName;
+            _label.Text = (view.StoreName != "" ? $"[Loja] {view.StoreName}\n" : "") // decisão #96: nome da loja em cima, como no original
+                          + $"{view.Name}\n{ClassDisplayName(view.ClassId)} · Nv. {view.Level}" + (view.PkLevel > 0 ? $"\n{PkRules.Label(view.PkLevel)}" : "");
             _label.Modulate = PkColor(view.PkLevel); // decisão #94: aviso laranja, PK vermelho
             _target = LogicalToWorld((int)MathF.Round(view.X), (int)MathF.Round(view.Y)) with { Y = 0 };
             if (!_placed)

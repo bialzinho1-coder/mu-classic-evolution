@@ -51,6 +51,7 @@ public sealed class MonsterWorld
         public int MountWear { get; set; }
         public int ArmorWear { get; set; } // decisão #89: golpes que gastaram uma peça de defesa
         public int PkLevel { get; set; } // decisão #94
+        public string StoreName { get; set; } = ""; // decisão #96
         public (int MapId, float X, float Y)? DeathSpot { get; set; } // decisão #94: onde caiu (o PK pode deixar item lá)
     }
 
@@ -137,6 +138,13 @@ public sealed class MonsterWorld
             if (_players.TryGetValue(characterId, out var p)) p.PkLevel = pkLevel;
     }
 
+    /// <summary>Decisão #96: loja pessoal aberta (nome) ou fechada (vazio).</summary>
+    public void UpdateStore(Guid characterId, string storeName)
+    {
+        lock (_lock)
+            if (_players.TryGetValue(characterId, out var p)) p.StoreName = storeName;
+    }
+
     /// <summary>Decisão #94: caiu em PvP — renasce na cidade do mapa, como quando um monstro mata.</summary>
     public (int MapId, int X, int Y) KillPlayer(Guid characterId)
     {
@@ -185,7 +193,7 @@ public sealed class MonsterWorld
         return _players.Values
             .Where(p => p.CharacterId != viewerId && p.MapId == viewer.MapId && p.Name != ""
                         && (p.X - viewer.X) * (p.X - viewer.X) + (p.Y - viewer.Y) * (p.Y - viewer.Y) <= PlayerViewRange * PlayerViewRange)
-            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace, (byte)p.PkLevel))
+            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace, (byte)p.PkLevel, p.StoreName))
             .ToList();
     }
 

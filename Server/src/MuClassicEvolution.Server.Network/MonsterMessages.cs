@@ -15,7 +15,8 @@ public readonly record struct RespawnInfo(int MapId, int X, int Y);
 /// = caiu há pouco (o cliente mostra a animação de morte até ele renascer).
 /// </summary>
 public readonly record struct PlayerView(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead,
-    byte PkLevel = 0); // decisão #94: degrau de PK (cor do nome)
+    byte PkLevel = 0, // decisão #94: degrau de PK (cor do nome)
+    string StoreName = ""); // decisão #96: loja pessoal aberta (nome em cima do personagem)
 
 /// <summary>
 /// Uma linha de chat entregue (decisão #73). <see cref="Kind"/> = ChatKind (1 normal, 2 sussurro, 3 guilda,
@@ -167,6 +168,7 @@ public static class MonstersResponseMessage
             writer.Write(p.Y);
             writer.Write(p.Dead);
             writer.Write(p.PkLevel);
+            writer.Write(p.StoreName ?? "");
         }
         var chat = snapshot.Chat ?? [];
         writer.Write(chat.Count);
@@ -252,7 +254,7 @@ public static class MonstersResponseMessage
         var players = new List<PlayerView>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             players.Add(new PlayerView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
-                reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte()));
+                reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString()));
         var chat = new List<ChatLine>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             chat.Add(new ChatLine(reader.ReadByte(), new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadString()));

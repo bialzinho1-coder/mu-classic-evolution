@@ -9,7 +9,7 @@ namespace MuClassicEvolution.Server.Host;
 /// simples (distância máxima por requisição, sem controle de tempo/velocidade real ainda) —
 /// ver pendências registradas na decisão correspondente em Documentation/DECISIONS.md.
 /// </summary>
-public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld monsterWorld) : IWorldService
+public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld monsterWorld, PersonalStoreService stores) : IWorldService
 {
     private const double MaxMoveDistancePerRequest = 50;
 
@@ -28,6 +28,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
 
         var mapName = MapCatalog.Names.GetValueOrDefault(character.MapId, "Desconhecido");
         monsterWorld.UpdatePresence(character.Id, character.MapId, character.PositionX, character.PositionY);
+        stores.Close(character.Id); // decisão #96: voltou ao jogo — a loja de antes não fica aberta
         return (true, "Entrou no mundo.", character.Id, character.MapId, mapName, character.PositionX, character.PositionY);
     }
 
@@ -66,6 +67,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
             return (false, "Movimento inválido: distância excede o permitido por requisição.", character.PositionX, character.PositionY);
         }
 
+        if (distance > 2 && stores.IsOpen(characterId)) stores.Close(characterId); // decisão #96: andou, a loja fecha
         character.PositionX = clampedX;
         character.PositionY = clampedY;
         await db.SaveChangesAsync(cancellationToken);

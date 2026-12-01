@@ -392,7 +392,7 @@ public sealed class ServerConnection : IDisposable
         if (responseStream.Position < responseStream.Length)
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 players.Add(new PlayerViewData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
-                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte())); // #94: PK
+                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString())); // #94: PK; #96: loja
         // Decisão #73: as linhas de chat que chegaram desde a última consulta.
         var chat = new List<ChatLineData>();
         if (responseStream.Position < responseStream.Length)
@@ -696,6 +696,31 @@ public sealed class ServerConnection : IDisposable
         InventoryData Part() => ParseInventory(reader.ReadBytes(reader.ReadInt32())).Inventory;
         var (mine, theirs, bag) = (Part(), Part(), Part());
         return (success, message, new TradeViewData(open, partner, mine, theirs, myZen, theirZen, myOk, theirOk), bag);
+    }
+
+    /// <summary>Decisão #96 — StoreRequest (1176) → StoreResponse (1177): a loja (a sua ou a de outro) e a própria mochila.</summary>
+    public async Task<(bool Success, string Message, StoreViewData View, InventoryData Bag)> SendStoreAsync(
+        byte action, string text, Guid id, long price, CancellationToken cancellationToken = default)
+    {
+        using var request = new MemoryStream();
+        using (var writer = new BinaryWriter(request, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(action);
+            writer.Write(text ?? "");
+            writer.Write(id.ToByteArray());
+            writer.Write(price);
+        }
+        var (_, plaintext) = await SendRequestAsync(1176, request.ToArray(), cancellationToken);
+        using var stream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var (open, name, owner) = (reader.ReadBoolean(), reader.ReadString(), reader.ReadString());
+        var prices = new Dictionary<Guid, long>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++) prices[new Guid(reader.ReadBytes(16))] = reader.ReadInt64();
+        InventoryData Part() => ParseInventory(reader.ReadBytes(reader.ReadInt32())).Inventory;
+        var (items, bag) = (Part(), Part());
+        return (success, message, new StoreViewData(open, name, owner, items, prices), bag);
     }
 
     private async Task<(bool Success, string Message, InventoryData Inventory)> SendInventoryRequestAsync(
@@ -1039,6 +1064,12 @@ public readonly record struct InventoryItemData(
 
 public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
 
+/// <summary>Espelha StoreView do servidor (decisão #96).</summary>
+public readonly record struct StoreViewData(bool Open, string Name, string Owner, InventoryData Items, Dictionary<Guid, long> Prices)
+{
+    public static readonly StoreViewData Empty = new(false, "", "", new InventoryData(0, new()), new());
+}
+
 /// <summary>Espelha TradeView do servidor (decisão #95).</summary>
 public readonly record struct TradeViewData(bool Open, string Partner, InventoryData Mine, InventoryData Theirs, long MyZen, long TheirZen, bool MyOk, bool TheirOk)
 {
@@ -1057,7 +1088,8 @@ public readonly record struct ChatLineData(byte Kind, Guid FromId, string From, 
 
 /// <summary>Espelha PlayerView do servidor (decisão #72): outro jogador por perto. X/Y em unidades lógicas.</summary>
 public readonly record struct PlayerViewData(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead,
-    byte PkLevel = 0); // decisão #94
+    byte PkLevel = 0, // decisão #94
+    string StoreName = ""); // decisão #96: loja pessoal aberta
 
 /// <summary>Espelha MonsterView do servidor (decisão #65). X/Y em unidades lógicas.</summary>
 /// <summary>Invocação da elfa por perto (decisão #86).</summary>

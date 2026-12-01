@@ -24,7 +24,8 @@ public sealed class SelfDefenseRegistry(Func<DateTimeOffset>? clock = null)
 /// </summary>
 public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health,
     ManaRegistry mana, ActiveBuffRegistry buffs, ActiveControlRegistry controls, AttackCooldownRegistry attackCooldown,
-    SelfDefenseRegistry selfDefense, GroundItemRegistry groundItems, PartyRegistry parties, ILogger<WorldPvpService> logger)
+    SelfDefenseRegistry selfDefense, GroundItemRegistry groundItems, PartyRegistry parties, ILogger<WorldPvpService> logger,
+    PersonalStoreService stores)
 {
     private readonly Random _random = new();
 
@@ -101,6 +102,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         mana.Refill(target.Id);
         var (deathMap, dx, dy) = world.Info(target.Id) is { } t ? (t.MapId, t.X, t.Y) : (target.MapId, target.PositionX, target.PositionY);
         var (rMap, rx, ry) = world.KillPlayer(target.Id);
+        stores.Close(target.Id); // decisão #96
         (target.MapId, target.PositionX, target.PositionY) = (rMap, rx, ry);
         var penalty = DeathPenalty.Apply(target, targetItems, deathMap, (int)dx, (int)dy, groundItems, db, _random);
 

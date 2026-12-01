@@ -41,6 +41,8 @@ builder.Services.AddHostedService<PkTicker>();
 builder.Services.AddSingleton(sp => new TradeService(sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<MuDbContext>>(),
     sp.GetRequiredService<MonsterWorld>(), sp.GetRequiredService<ILogger<TradeService>>())); // decisão #95
 builder.Services.AddSingleton<ITradeService>(sp => sp.GetRequiredService<TradeService>());
+builder.Services.AddSingleton<PersonalStoreService>(); // decisão #96
+builder.Services.AddSingleton<IPersonalStoreService>(sp => sp.GetRequiredService<PersonalStoreService>());
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();
 builder.Services.AddSingleton<ComboRegistry>(); // decisão #87
