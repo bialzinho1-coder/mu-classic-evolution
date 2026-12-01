@@ -15,7 +15,7 @@ public readonly record struct DefenderStats(int Level, int Agility, int Vitality
 }
 
 /// <summary>Resultado de um ataque de monstro num personagem.</summary>
-public readonly record struct MonsterHitResult(int Damage, bool Missed, int Hp, int MaxHp, bool Died, bool MountWorn = false);
+public readonly record struct MonsterHitResult(int Damage, bool Missed, int Hp, int MaxHp, bool Died, bool MountWorn = false, bool ArmorWorn = false);
 
 /// <summary>
 /// Ataque de monstro em personagem (decisão #64, reaproveitado pela #65): esquiva pela Agilidade
@@ -51,6 +51,6 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
         abilityGauge.GainOnAttackTaken(characterId, CombatFormulas.AbilityGaugeMax(defender.Level));
         var (hp, died) = health.ApplyDamage(characterId, maxHp, damage);
         if (died) mana.Refill(characterId);
-        return new MonsterHitResult(damage, false, hp, maxHp, died, worn);
+        return new MonsterHitResult(damage, false, hp, maxHp, died, worn, ArmorWorn: _random.NextDouble() < 1.0 / DurabilityRules.HitsPerArmorPoint); // decisão #89
     }
 }

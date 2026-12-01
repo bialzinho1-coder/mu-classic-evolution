@@ -33,6 +33,15 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
                 buffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent))); // decisão #85: Fortaleza Maior
         }
 
+        if (world.TakeArmorWear(characterId) is var armorWear and > 0) // decisão #89: peças gastando por apanhar
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var equipped = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken);
+            var random = Random.Shared;
+            for (var i = 0; i < armorWear; i++) DurabilityRules.WearRandomArmor(equipped, random);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         if (world.TakeMountWear(characterId) is var wear and > 0)
         {
             await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);

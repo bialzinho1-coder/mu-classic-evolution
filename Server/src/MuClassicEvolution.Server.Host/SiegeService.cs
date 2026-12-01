@@ -27,10 +27,10 @@ public sealed class SiegeService(
 
         var wingDefense = shieldItems
             .Where(i => i.EquippedSlot == EquipmentSlot.Wings && ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
         var shieldDefense = shieldItems
             .Where(i => i.EquippedSlot == EquipmentSlot.WeaponLeft && ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
 
         return CombatFormulas.MaxShieldDefense(wingDefense, shieldDefense);
     }
@@ -192,7 +192,7 @@ public sealed class SiegeService(
         var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
         if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
         {
-            weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel, random);
+            weaponDamage = DurabilityRules.WeaponDamage(weaponTemplate, equippedWeapon, random);
         }
 
         var armorItems = await db.Items
@@ -200,7 +200,7 @@ public sealed class SiegeService(
             .ToListAsync(cancellationToken);
         var armorDefenseTotal = armorItems
             .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
 
         var attack = CombatFormulas.PhysicalAttack(attacker.Class, attacker.Strength, attacker.Agility, attacker.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
         var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.DamagePercent);

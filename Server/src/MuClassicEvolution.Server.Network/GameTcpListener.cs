@@ -289,6 +289,12 @@ public sealed class GameTcpListener(
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.TrainerResponse,
                     id => itemService.TrainerAsync(id, npcId, action, cancellationToken), cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.RepairRequest)
+            {
+                var (repairNpc, repairItem) = RepairRequestMessage.Read(plaintext);
+                await HandleInventoryActionAsync(stream, channel, session, GameOpcode.RepairResponse,
+                    id => itemService.RepairAsync(id, repairNpc, repairItem, cancellationToken), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.QuestRequest)
             {
                 var (questNpc, questAction) = QuestRequestMessage.Read(plaintext);

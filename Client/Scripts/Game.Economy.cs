@@ -38,6 +38,8 @@ public partial class Game
         _shopWindow.BuyRequested += (npcId, templateId, quantity) => _ = ShopActionAsync(() => _inventory.BuyAsync(npcId, templateId, quantity));
         _shopWindow.HoldingItem = () => _inventoryWindow.Held is not null;
         _shopWindow.TrainerRequested += (npcId, action) => _ = ShopActionAsync(() => _inventory.TrainerAsync(npcId, action)); // decisão #82
+        _shopWindow.RepairRequested += npcId => _ = ShopActionAsync(() => _inventory.RepairAsync(npcId, Guid.Empty)); // decisão #89
+        _inventoryWindow.RepairRequested += () => _ = RunInventoryActionAsync(() => _inventory.RepairAsync(0, Guid.Empty));
         _shopWindow.QuestRequested += async (npcId, action) => // decisão #87: missões de classe — a ficha muda (pontos, 2ª classe)
         {
             await ShopActionAsync(() => _inventory.QuestAsync(npcId, action));

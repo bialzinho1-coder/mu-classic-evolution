@@ -34,5 +34,8 @@ public sealed class Item
 
     public int PetLife { get; set; }
 
+    /// <summary>Durabilidade atual (decisão #89, <see cref="DurabilityRules"/>); 255 = cheio (limitada ao máximo do item).</summary>
+    public int Durability { get; set; } = DurabilityRules.Full;
+
     public DateTimeOffset CreatedAt { get; set; }
 }

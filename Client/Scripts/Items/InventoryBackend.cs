@@ -35,6 +35,9 @@ public interface IInventoryBackend
     /// <summary>Decisão #82 — Treinador: 1 criar corvo, 2 criar cavalo, 3 curar os pets.</summary>
     Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action);
 
+    /// <summary>Decisão #89: consertar (npcId 0 = na mochila; itemId vazio = todos os equipados).</summary>
+    Task<(bool Success, string Message, InventoryData Inventory)> RepairAsync(int npcId, Guid itemId);
+
     /// <summary>Decisão #87: aceitar (1) ou entregar (2) a missão de classe.</summary>
     Task<(bool Success, string Message, InventoryData Inventory)> QuestAsync(int npcId, byte action);
 
@@ -67,6 +70,8 @@ public sealed class OnlineInventoryBackend(ServerConnection connection) : IInven
     public Task<(bool Success, string Message, InventoryData Inventory)> ApplyJewelAsync(Guid jewelId, Guid targetId) => connection.SendApplyJewelAsync(jewelId, targetId);
     public Task<(bool Success, string Message, InventoryData Inventory)> ChaosMixAsync(int npcId, IReadOnlyList<Guid> itemIds) => connection.SendChaosMixAsync(npcId, itemIds);
     public Task<(bool Success, string Message, InventoryData Inventory)> QuestAsync(int npcId, byte action) => connection.SendQuestAsync(npcId, action);
+
+    public Task<(bool Success, string Message, InventoryData Inventory)> RepairAsync(int npcId, Guid itemId) => connection.SendRepairAsync(npcId, itemId);
 
     public Task<(bool Success, string Message, InventoryData Inventory)> TrainerAsync(int npcId, byte action) => connection.SendTrainerAsync(npcId, action);
     public Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> VaultAsync(VaultAction action, int npcId, Guid itemId = default, int x = -1, int y = -1, long zenAmount = 0) =>
@@ -474,6 +479,9 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
     }
 
     // --- Treinador e pets do Dark Lord (decisão #82): mesmas regras do servidor (InventoryRules.CraftPet/HealPets) ---
+
+    /// <summary>Offline os itens não gastam (a durabilidade fica no servidor), então não há o que consertar.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> RepairAsync(int npcId, Guid itemId) => Done(false, "Offline os itens não gastam.");
 
     /// <summary>Offline as missões não existem (o Zen e o progresso ficam no servidor).</summary>
     public Task<(bool Success, string Message, InventoryData Inventory)> QuestAsync(int npcId, byte action) => Done(false, "As missões de classe são só online.");

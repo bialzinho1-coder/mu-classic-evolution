@@ -193,6 +193,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("Durability")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("EquippedSlot")
                         .HasColumnType("integer");
 

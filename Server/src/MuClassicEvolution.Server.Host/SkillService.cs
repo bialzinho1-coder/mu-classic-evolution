@@ -141,7 +141,7 @@ public sealed class SkillService(
         var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
         if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
         {
-            weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel, _random);
+            weaponDamage = DurabilityRules.WeaponDamage(weaponTemplate, equippedWeapon, _random);
         }
 
         var baseAttack = skill.RequiredAttribute == AttributeType.Energy
@@ -153,6 +153,9 @@ public sealed class SkillService(
         // Decisão #87: o Combo do Blade Knight — golpe da arma e dois golpes de orbe diferentes em 3 s; o 3º ganha o dano do Combo.
         if (QuestRules.HasCombo(character.Class, character.QuestState) && combos.Register(character.Id, skillId))
             skillAttack += QuestRules.ComboDamage(character.Strength, character.Agility, character.Energy);
+
+        // Decisão #89: cada golpe de habilidade também gasta a arma, às vezes.
+        if (equippedWeapon is not null && DurabilityRules.WearWeapon([equippedWeapon], _random) is not null) await db.SaveChangesAsync(cancellationToken);
 
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
         manaRegistry.TryConsume(character.Id, maxMana, manaCost);
@@ -517,7 +520,7 @@ public sealed class SkillService(
             .ToListAsync(cancellationToken);
         var armorDefenseSum = armorDefenseTotal
             .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
 
         var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseSum);
         var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
@@ -669,7 +672,7 @@ public sealed class SkillService(
                 .ToListAsync(cancellationToken);
             var armorDefenseSum = armorItems
                 .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
-                .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+                .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
 
             var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseSum);
             var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
@@ -1010,10 +1013,10 @@ public sealed class SkillService(
 
         var wingDefense = shieldItems
             .Where(i => i.EquippedSlot == EquipmentSlot.Wings && ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
         var shieldDefense = shieldItems
             .Where(i => i.EquippedSlot == EquipmentSlot.WeaponLeft && ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
+            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
 
         return CombatFormulas.MaxShieldDefense(wingDefense, shieldDefense);
     }

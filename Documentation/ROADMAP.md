@@ -150,7 +150,15 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [x] **Era 8d — Invocações da elfa** (decisão #86): 6 orbes do original (Goblin a Bali), atalho "Invocar" que chama a mais forte, a invocação segue e defende a elfa, os monstros revidam, as mortes dão XP/Zen/drop pra elfa. Testado online.
 - [x] **Era 8e — Missões de classe e Combo** (decisão #87): Sebina (Devias) e Marlon (Lorencia) com as 4 missões do original, 2ª classe (Blade Knight, Soul Master, Muse Elf), Status de Herói (+1 ponto por nível depois do 220), Flecha Infinita da Muse Elf e o Combo do Blade Knight. Testado online.
 - [x] **Era 9a — Padrão visual e ícones das habilidades** (decisão #88): padrão semirrealista como o DK e sets inspirados no original; os 35 ícones das 5 classes num estilo só. Conferido no jogo.
-- [ ] Próximo: heróis e sets no padrão (elfa, MG, rosto do mago, Esfinge), armas, corvo/cavalo/invocações e efeitos; depois mapas de nível mais alto e itens/asas de 2ª classe; Era 7e e as classes modernas.
+- [ ] **Plano de mecânicas** (escolha do usuário em 2026-12-01: terminar toda a jogabilidade antes do visual; personagens, sets e animação ficam pro fim do projeto). Ordem:
+  - [ ] Era 10 — Itens completos: ~~durabilidade e conserto~~ ✅ (decisão #89); Sorte, Joia da Vida e opções Excelentes de verdade; asas e escudo com efeito; itens Ancient (sets com bônus).
+  - [ ] Era 11 — Morte e PK: perda de XP/Zen ao morrer, PK fora de evento (assassino), legítima defesa.
+  - [ ] Era 12 — Troca entre jogadores e loja pessoal.
+  - [ ] Era 13 — Guilda no jogo (criar, membros, guerra) e lista de amigos e correio.
+  - [ ] Era 14 — Eventos no jogo: Blood Castle, Devil Square, Chaos Castle e Castle Siege (o servidor já tem).
+  - [ ] Era 15 — Mapas novos (Dungeon, Lost Tower, Atlans, Tarkan, Icarus) com monstros, chefes e invasões.
+  - [ ] Era 16 — Pets e montarias: Anjo Guardião, Diabinho, Uniria e Dinorant.
+  - [ ] Depois: Era 7e (Summoner e Rage Fighter), classes modernas, e o visual (heróis e sets no padrão da decisão #88, armas, efeitos, animações).
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

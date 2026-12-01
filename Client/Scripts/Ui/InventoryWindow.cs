@@ -73,6 +73,9 @@ public sealed class InventoryWindow : GameWindow
     public event Action<Guid, int, int>? MoveToGridRequested;
     public event Action<Guid, int>? EquipRequested;
     public event Action<Guid>? UseRequested;
+
+    /// <summary>Decisão #89: consertar os equipados pela mochila.</summary>
+    public event Action? RepairRequested;
     public event Action<string>? Notice;
 
     /// <summary>Máquina do Caos aberta (decisão #71): botão direito coloca/tira o item da máquina.</summary>
@@ -146,9 +149,13 @@ public sealed class InventoryWindow : GameWindow
         _zen = UiStyle.Label("Zen: —", 15, UiStyle.Gold, outline: true);
         _zen.Position = new Vector2(0, GridTop + GridRows * Cell + 8);
         Body.AddChild(_zen);
-        var hint = UiStyle.Label("botão direito: equipar / usar", 11, UiStyle.TextDim);
-        hint.Position = new Vector2(122, GridTop + GridRows * Cell + 11);
-        Body.AddChild(hint);
+        // Decisão #89: consertar os equipados aqui mesmo (2,5× mais caro que no ferreiro).
+        var repair = UiStyle.Button("Consertar", 12);
+        repair.Position = new Vector2(186, GridTop + GridRows * Cell + 4);
+        repair.CustomMinimumSize = new Vector2(86, 26);
+        repair.TooltipText = "Conserta os itens equipados aqui mesmo — 2,5× mais caro que no Hanzo.\nBotão direito num item: equipar / usar.";
+        repair.Pressed += () => RepairRequested?.Invoke();
+        Body.AddChild(repair);
 
         _cursorIcon = new TextureRect
         {
@@ -479,6 +486,14 @@ public sealed class InventoryWindow : GameWindow
         };
         if (item.MaxDamage > 0) lines.Add(($"Dano: {item.MinDamage} – {item.MaxDamage}", UiStyle.Text));
         if (item.Defense > 0) lines.Add(($"Defesa: {item.Defense}", UiStyle.Text));
+        if (item.MaxDurability > 0) // decisão #89
+        {
+            var factor = DurabilityRules.Factor(item.Durability, item.MaxDurability);
+            var color = factor >= 1 ? UiStyle.Text : factor >= 0.7 ? new Color(1f, 0.85f, 0.3f) : factor > 0 ? new Color(1f, 0.55f, 0.3f) : new Color(1f, 0.3f, 0.25f);
+            lines.Add(($"Durabilidade: {item.Durability}/{item.MaxDurability}" + (factor <= 0 ? " (quebrado)" : factor < 1 ? $" ({factor:P0} dos atributos)" : ""), color));
+            var price = DurabilityRules.RepairPrice(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Durability, atNpc: true);
+            if (price > 0) lines.Add(($"Conserto: {price:N0} Zen no ferreiro (2,5× na mochila)", UiStyle.TextDim));
+        }
         if (ShopWindow.ConsumableText(item.TemplateId) is { } effect) lines.Add((effect, UiStyle.Text));
         if (JewelRules.IsJewel(item.TemplateId)) lines.Add((JewelRules.Description(item.TemplateId), UiStyle.Text));
         if (item.Quantity > 1) lines.Add(($"Quantidade: {item.Quantity}", UiStyle.Text));

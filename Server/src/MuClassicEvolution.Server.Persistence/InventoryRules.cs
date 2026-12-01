@@ -122,7 +122,7 @@ public static class InventoryRules
     /// </summary>
     public static int EquippedArmorDefense(IEnumerable<Item> items) => items
         .Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight and not EquipmentSlot.WeaponLeft)
-        .Sum(i => ItemCatalog.Templates.TryGetValue(i.TemplateId, out var t) ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) : 0);
+        .Sum(i => ItemCatalog.Templates.TryGetValue(i.TemplateId, out var t) ? DurabilityRules.Defense(t, i) : 0); // decisão #89: com a durabilidade
 
     /// <summary>Onde colocar itens que entram na mochila (comprados ou pegos do chão).</summary>
     public readonly record struct AddPlan(List<(Guid ItemId, int Add)> FillStacks, List<(int X, int Y, int Quantity)> NewStacks);

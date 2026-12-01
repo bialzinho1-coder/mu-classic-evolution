@@ -49,6 +49,7 @@ public sealed class MonsterWorld
         public (int MapId, int X, int Y)? PendingDeath { get; set; }
         public (int MapId, int X, int Y)? PendingTeleport { get; set; }
         public int MountWear { get; set; }
+        public int ArmorWear { get; set; } // decisão #89: golpes que gastaram uma peça de defesa
     }
 
     /// <summary>Decisão #82: o Dark Lord convocou — leva o personagem e avisa o cliente na próxima consulta.</summary>
@@ -57,6 +58,18 @@ public sealed class MonsterWorld
         Relocate(characterId, mapId, x, y);
         lock (_lock)
             if (_players.TryGetValue(characterId, out var p)) p.PendingTeleport = (mapId, x, y);
+    }
+
+    /// <summary>Quantos pontos de durabilidade as peças de defesa perderam desde a última consulta (decisão #89).</summary>
+    public int TakeArmorWear(Guid characterId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(characterId, out var p)) return 0;
+            var wear = p.ArmorWear;
+            p.ArmorWear = 0;
+            return wear;
+        }
     }
 
     /// <summary>Desgaste do cavalo desde a última consulta (quem chama grava no banco).</summary>
@@ -325,6 +338,7 @@ public sealed class MonsterWorld
                     var hit = _resolver.Resolve(p.CharacterId, p.Stats, attack.Level);
                     p.PendingHits.Add(new MonsterHitInfo(attack.SpawnId, hit.Damage, hit.Missed));
                     if (hit.MountWorn) p.MountWear++;
+                    if (hit.ArmorWorn) p.ArmorWear++;
                     if (!hit.Died) continue;
 
                     var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);

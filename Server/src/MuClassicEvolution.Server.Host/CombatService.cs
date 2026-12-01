@@ -166,7 +166,7 @@ public sealed class CombatService(
         var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
         if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
         {
-            weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel, _random);
+            weaponDamage = DurabilityRules.WeaponDamage(weaponTemplate, equippedWeapon, _random);
         }
 
         var attack = CombatFormulas.PhysicalAttack(character.Class, character.Strength, character.Agility, character.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
@@ -181,6 +181,7 @@ public sealed class CombatService(
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
         abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
+        if (damage > 0 && DurabilityRules.WearWeapon(items, _random) is not null) await db.SaveChangesAsync(cancellationToken); // decisão #89
 
         bool killed;
         if (living)

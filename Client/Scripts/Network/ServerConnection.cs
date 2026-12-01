@@ -336,6 +336,16 @@ public sealed class ServerConnection : IDisposable
         SendAttackMonsterAsync(spawnId, cancellationToken, 1162);
 
     /// <summary>Decisão #82 — TrainerRequest (1164): 1 criar o corvo, 2 criar o cavalo, 3 curar os pets.</summary>
+    /// <summary>Decisão #89 — conserto no NPC (ou npcId 0 = na mochila, 2,5×); itemId vazio = todos os equipados: 1172 → 1173.</summary>
+    public Task<(bool Success, string Message, InventoryData Inventory)> SendRepairAsync(int npcId, Guid itemId, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(itemId.ToByteArray());
+        return SendInventoryRequestAsync(1172, stream.ToArray(), cancellationToken);
+    }
+
     /// <summary>Decisão #87 — missão de classe no NPC (1 aceitar, 2 entregar): opcode 1170 → 1171 (devolve a mochila).</summary>
     public Task<(bool Success, string Message, InventoryData Inventory)> SendQuestAsync(int npcId, byte action, CancellationToken cancellationToken = default)
     {
@@ -687,6 +697,13 @@ public sealed class ServerConnection : IDisposable
                 var index = reader.ReadInt32();
                 items[index] = items[index] with { PetLevel = reader.ReadInt32(), PetExperience = reader.ReadInt64(), PetLife = reader.ReadInt32() };
             }
+        // Decisão #89: durabilidade atual e máxima dos itens que gastam.
+        if (responseStream.Position < responseStream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            {
+                var index = reader.ReadInt32();
+                items[index] = items[index] with { Durability = reader.ReadInt32(), MaxDurability = reader.ReadInt32() };
+            }
 
         return (success, message, new InventoryData(zen, items));
     }
@@ -973,7 +990,8 @@ public readonly record struct InventoryItemData(
     Guid ItemId, int TemplateId, string Name, int UpgradeLevel, bool IsExcellent, int EquippedSlot,
     int GridX, int GridY, int Width, int Height, int ItemSlot,
     int MinDamage, int MaxDamage, int Defense, int LevelRequirement, int RequiredAttribute, int RequiredAttributeAmount, int Quantity = 1,
-    int PetLevel = 0, long PetExperience = 0, int PetLife = 0) // decisão #82
+    int PetLevel = 0, long PetExperience = 0, int PetLife = 0, // decisão #82
+    int Durability = 0, int MaxDurability = 0) // decisão #89
 {
     public bool IsEquipped => EquippedSlot != 0;
 }

@@ -730,6 +730,25 @@ public partial class Game : Node3D
         _ = RefreshGroundAsync();
     }
 
+    /// <summary>Decisão #89: faixa da durabilidade já avisada de cada item equipado (pra não repetir o aviso).</summary>
+    private readonly Dictionary<Guid, double> _durabilityWarned = new();
+
+    /// <summary>Avisa quando uma peça equipada cai abaixo de 20% ou quebra (como o ícone de durabilidade do original).</summary>
+    private void WarnDurability(InventoryData inventory)
+    {
+        foreach (var item in inventory.Items.Where(i => i.IsEquipped && i.MaxDurability > 0))
+        {
+            var factor = DurabilityRules.Factor(item.Durability, item.MaxDurability);
+            var band = factor <= 0 ? 0 : factor <= 0.5 ? 0.5 : 1;
+            var before = _durabilityWarned.GetValueOrDefault(item.ItemId, 1);
+            _durabilityWarned[item.ItemId] = band;
+            if (band >= before) continue;
+            _hud.Log(band <= 0
+                ? $"{item.Name} quebrou e não dá mais atributos — conserte com o Hanzo (ou na mochila)."
+                : $"{item.Name} está quase quebrando ({item.Durability}/{item.MaxDurability}).", UiStyle.TextDim);
+        }
+    }
+
     private async System.Threading.Tasks.Task RefreshStatsAsync()
     {
         if (Online)
@@ -818,8 +837,14 @@ public partial class Game : Node3D
         var weapon = _inventoryWindow.EquippedIn(Items.Slots.Weapon);
         var defense = 0;
         foreach (var item in inventory.Items)
-            if (item.IsEquipped && item.EquippedSlot is not (Items.Slots.Weapon or Items.Slots.Shield)) defense += item.Defense; // escudo vai pro Shield Defense (PvP), como no servidor
-        _stats.SetEquipment(weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId));
+            if (item.IsEquipped && item.EquippedSlot is not (Items.Slots.Weapon or Items.Slots.Shield)) // escudo vai pro Shield Defense (PvP), como no servidor
+                defense += (int)(item.Defense * DurabilityRules.Factor(item.Durability, item.MaxDurability)); // decisão #89
+        var weaponFactor = weapon is { } wf ? DurabilityRules.Factor(wf.Durability, wf.MaxDurability) : 1;
+        var (weaponMin, weaponMax) = weapon is { } wd && weaponFactor < 1
+            ? ((int)(wd.MinDamage * weaponFactor), (int)(wd.MaxDamage * weaponFactor))
+            : (weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0);
+        _stats.SetEquipment(weaponMin, weaponMax, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId));
+        WarnDurability(inventory);
         RebuildSkillBar(); // decisão #85: o golpe da arma muda com a arma
         RefreshStatsUi();
         ApplyEquipmentVisuals();

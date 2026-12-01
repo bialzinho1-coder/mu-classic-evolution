@@ -184,6 +184,47 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
 
     /// <summary>Decisão #82 — Treinador (perto dele): criar o corvo/cavalo ou curar os pets.</summary>
     /// <summary>
+    /// Decisão #89 — conserto: no NPC que vende equipamento (perto dele) ou na mochila (2,5× mais caro). Um item ou,
+    /// com itemId vazio, todos os equipados (para no primeiro que o Zen não paga, como no original).
+    /// </summary>
+    public async Task<(bool Success, string Message, InventorySnapshot Inventory)> RepairAsync(Guid characterId, int npcId, Guid itemId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+        var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        var atNpc = npcId != 0;
+        if (atNpc)
+        {
+            if (!DurabilityRules.RepairNpcs.Contains(npcId) || !ShopCatalog.Npcs.TryGetValue(npcId, out var npc))
+                return (false, "Esse NPC não conserta itens.", Snapshot(character, items));
+            if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
+                return (false, $"Chegue mais perto de {npc.Name}.", Snapshot(character, items));
+        }
+
+        var targets = itemId == Guid.Empty
+            ? items.Where(i => i.EquippedSlot is not null && DurabilityRules.Current(i) < DurabilityRules.Max(i)).ToList()
+            : items.Where(i => i.Id == itemId && DurabilityRules.Current(i) < DurabilityRules.Max(i)).ToList();
+        if (targets.Count == 0) return (false, "Nada pra consertar.", Snapshot(character, items));
+
+        long spent = 0;
+        var repaired = 0;
+        foreach (var item in targets)
+        {
+            var price = DurabilityRules.RepairPrice(item, atNpc);
+            if (character.Zen < price) break;
+            character.Zen -= price;
+            spent += price;
+            item.Durability = DurabilityRules.Max(item);
+            repaired++;
+        }
+        if (repaired == 0) return (false, $"Zen insuficiente pro conserto ({DurabilityRules.RepairPrice(targets[0], atNpc):N0}).", Snapshot(character, items));
+        await db.SaveChangesAsync(cancellationToken);
+        var note = repaired < targets.Count ? $" Faltou Zen pra {targets.Count - repaired}." : "";
+        return (true, $"Consertado{(repaired > 1 ? $"s {repaired} itens" : "")} por {spent:N0} Zen.{note}", Snapshot(character, items));
+    }
+
+    /// <summary>
     /// Decisão #87 — missões de classe: aceitar paga o Zen e liga a missão (o item passa a poder cair); entregar tira o
     /// item da mochila e dá a recompensa (pontos, 2ª classe, Status de Herói, Flecha Infinita da Muse Elf, Combo).
     /// </summary>
@@ -293,6 +334,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
             hasDamage ? t.MaxDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade : 0,
             t.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) : 0,
             t.LevelRequirement, (int)t.RequiredAttribute, t.RequiredAttributeAmount, Math.Max(1, i.Quantity),
-            i.PetLevel, i.PetExperience, i.PetLife);
+            i.PetLevel, i.PetExperience, i.PetLife,
+            DurabilityRules.Current(i), DurabilityRules.Max(i)); // decisão #89
     }
 }

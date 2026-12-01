@@ -34,11 +34,16 @@ public sealed class ShopWindow : GameWindow
     public event Action<int, byte>? TrainerRequested;
     private readonly HBoxContainer _trainer;
 
+    /// <summary>Decisão #89: consertar os equipados neste NPC.</summary>
+    public event Action<int>? RepairRequested;
+    private readonly Button _repair;
+
     /// <summary>Sebina e Marlon (decisão #87): npcId e ação (1 aceitar, 2 entregar a missão).</summary>
     public event Action<int, byte>? QuestRequested;
     private readonly HBoxContainer _quest;
     private readonly Label _questText;
     private readonly Label _hint;
+    private const string FullHint = "Clique: comprar · Shift+clique: 10 poções\nVender: solte o item da mochila aqui";
 
     public ShopWindow(Vector2 position, Hud hud) : base("Loja", new Vector2(300, 480), position)
     {
@@ -57,7 +62,7 @@ public sealed class ShopWindow : GameWindow
         _list.AddThemeConstantOverride("separation", 4);
         _scroll.AddChild(_list);
 
-        _hint = UiStyle.Label("Clique: comprar · Shift+clique: 10 poções\nVender: solte o item da mochila aqui", 11, UiStyle.TextDim);
+        _hint = UiStyle.Label(FullHint, 11, UiStyle.TextDim);
         _hint.Position = new Vector2(0, 394);
         Body.AddChild(_hint);
 
@@ -80,6 +85,14 @@ public sealed class ShopWindow : GameWindow
             button.Pressed += () => TrainerRequested?.Invoke(NpcId, action);
             _trainer.AddChild(button);
         }
+
+        // Decisão #89: o ferreiro e as lojas de equipamento consertam.
+        _repair = UiStyle.Button("Consertar equipados", 13);
+        _repair.Position = new Vector2(150, 392);
+        _repair.CustomMinimumSize = new Vector2(126, 30);
+        _repair.Visible = false;
+        _repair.Pressed += () => RepairRequested?.Invoke(NpcId);
+        Body.AddChild(_repair);
 
         // Missões de classe (decisão #87): o que a missão pede e os botões de aceitar/entregar.
         _questText = UiStyle.Label("", 12, UiStyle.Text);
@@ -120,6 +133,8 @@ public sealed class ShopWindow : GameWindow
         var quest = npcId is MuClassicEvolution.Server.Persistence.QuestRules.SebinaNpcId or MuClassicEvolution.Server.Persistence.QuestRules.MarlonNpcId;
         (_trainer.Visible, _hint.Visible, _quest.Visible, _questText.Visible) = (trainer, !trainer && !quest, quest, quest);
         _scroll.Size = new Vector2(276, quest ? 266 : 360);
+        _repair.Visible = MuClassicEvolution.Server.Persistence.DurabilityRules.RepairNpcs.Contains(npcId);
+        _hint.Text = _repair.Visible ? "Clique: comprar\nSolte o item aqui: vender" : FullHint; // decisão #89: cabe ao lado do botão
         foreach (var child in _list.GetChildren()) child.QueueFree();
         foreach (var (item, price) in stock) _list.AddChild(Row(item, price));
         if (!Visible) Toggle();

@@ -156,6 +156,10 @@ public enum GameOpcode : ushort
     // Decisão #87: missões de classe (Sebina e Marlon).
     QuestRequest = 1170,
     QuestResponse = 1171,
+
+    // Decisão #89: conserto de itens.
+    RepairRequest = 1172,
+    RepairResponse = 1173,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>
