@@ -75,8 +75,11 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
 }
 
 /// <summary>Relógio do mundo dos monstros: 10 passos por segundo; grava no banco a ida pra cidade de quem morreu.</summary>
-public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuDbContext> dbContextFactory, ILogger<MonsterWorldTicker> logger) : BackgroundService
+public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuDbContext> dbContextFactory, ILogger<MonsterWorldTicker> logger,
+    PartyExperience partyExperience, GroundItemRegistry groundItems) : BackgroundService
 {
+    private readonly Random _random = new();
+
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(100);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -98,6 +101,22 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     (character.MapId, character.PositionX, character.PositionY) = (mapId, x, y);
                     await db.SaveChangesAsync(stoppingToken);
                     logger.LogInformation("{Name} morreu pra um monstro e renasceu na cidade.", character.Name);
+                }
+
+                // Decisão #86: o que as invocações mataram vale XP, Zen e drop pra dona (como se ela tivesse matado).
+                foreach (var kill in world.TakeSummonKills())
+                {
+                    await using var db = await dbContextFactory.CreateDbContextAsync(stoppingToken);
+                    var owner = await db.Characters.FirstOrDefaultAsync(c => c.Id == kill.Owner, stoppingToken);
+                    if (owner is null) continue;
+                    var zen = CombatFormulas.ZenDrop(kill.MonsterLevel, _random);
+                    owner.Zen += zen;
+                    var (xp, _) = await partyExperience.AwardAsync(db, owner, CombatFormulas.MonsterXpReward(kill.MonsterLevel), stoppingToken);
+                    if (ItemCatalog.RollMonsterDrop(kill.MonsterLevel, _random) is { } drop)
+                        groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, drop.TemplateId, 0, drop.IsExcellent, reservedFor: owner.Id);
+                    await db.SaveChangesAsync(stoppingToken);
+                    world.EnqueueChat([owner.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "",
+                        $"{kill.SummonName} derrotou {kill.MonsterName}: +{xp} XP, +{zen} Zen."));
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException)

@@ -81,7 +81,9 @@ public partial class Game
 
     // --- custos e estado (mesmas contas de SkillService.ValidateAndConsumeAsync) ------------------
 
-    private int ManaCost(SkillTemplate s) => s.ManaCostFor(_stats.MaxMp); // decisão #84: MP fixo do original no mago e na elfa
+    private int ManaCost(SkillTemplate s) => s.SkillId == SummonRules.SummonSkill
+        ? SummonRules.Best(_stats.LearnedSkills, _stats.Energy)?.Mana ?? 0 // decisão #86: o MP da invocação que vai sair
+        : s.ManaCostFor(_stats.MaxMp); // decisão #84: MP fixo do original no mago e na elfa
     private int AgCost(SkillTemplate s) => (int)(_stats.MaxAg * s.AgCostFraction);
     private double CooldownSeconds(SkillTemplate s) => s.CooldownBaseMs * Math.Max(0.5, 1 - _stats.Agility / 100.0) / 1000.0; // CombatFormulas.SkillCooldownMs
 
@@ -95,6 +97,7 @@ public partial class Game
         !SkillLearningRules.Knows((CharacterClass)GameSession.ActiveCharacterClass, _stats.LearnedSkills, s.SkillId)
             ? $"{s.Name} ainda não foi aprendida. {SkillLearningRules.WhereToLearn(s.SkillId)}" : // decisão #79
         s.SkillId == DarkLordSkills.Earthquake && !HasHorse ? "O Terremoto só sai montado no Cavalo Sombrio." : // decisão #82
+        s.SkillId == SummonRules.SummonSkill && SummonRules.Best(_stats.LearnedSkills, _stats.Energy) is null ? "Falta Energia pras invocações que você sabe." : // #86
         _stats.Level < s.UnlockLevel ? $"{s.Name} libera no nível {s.UnlockLevel}." :
         AttributeValue(s.RequiredAttribute) < s.RequiredAttributeAmount ? $"{s.Name} pede {s.RequiredAttributeAmount} de {AttributeName(s.RequiredAttribute)}." : null;
 
@@ -153,6 +156,7 @@ public partial class Game
 
         if (s.SkillId == DarkLordSkills.Summon) { _ = CastSummonAsync(s); return; } // decisão #82
         if (s.SkillId == ClassicSkills.Teleport) { _ = CastTeleportAsync(s); return; } // decisão #84
+        if (s.SkillId == SummonRules.SummonSkill) { _ = CastInvokeAsync(s); return; }   // decisão #86
         if (ClassicSkills.TargetsAlly(s.SkillId)) { _ = CastAllyAsync(s); return; }      // cura/buffs da elfa num jogador
         if (s.Type == SkillType.Buff) { _ = CastBuffAsync(s); return; }
         if (!ClassicSkills.NeedsTarget(s.SkillId, s.Type)) { _ = CastAreaAsync(s); return; } // em volta (o Terremoto também)
@@ -688,6 +692,9 @@ public partial class Game
         ClassicSkills.Heal => $"+{ClassicSkills.HealAmount(_stats.Energy)} de HP no jogador sob o mouse (ou em você)",
         ClassicSkills.GreaterDefense => $"+{ClassicSkills.GreaterDefenseBonus(_stats.Energy)} de defesa por {ClassicSkills.ElfBuffSeconds}s no jogador sob o mouse (ou em você)",
         ClassicSkills.GreaterDamage => $"+{ClassicSkills.GreaterDamageBonus(_stats.Energy)} de dano por {ClassicSkills.ElfBuffSeconds}s no jogador sob o mouse (ou em você)",
+        SummonRules.SummonSkill => SummonRules.Best(_stats.LearnedSkills, _stats.Energy) is { } kind
+            ? $"Chama {kind.Name} (nível {kind.Level}, MP {kind.Mana}), que segue você e luta do seu lado"
+            : "Chama a invocação mais forte que você sabe (orbes com a Elf Lala, em Noria)",
         ClassicSkills.GreaterFortitude => $"+{ClassicSkills.GreaterFortitudeBonus(_stats.Vitality, _stats.Energy):P0} de HP máximo por {ClassicSkills.GreaterFortitudeSeconds(_stats.Energy)}s — você e a party perto",
         _ when s.Type == SkillType.Buff && BuffEffectCatalog.Definitions.TryGetValue(s.SkillId, out var e)
             => $"+{e.Magnitude:P0} de {(e.EffectType == BuffEffectType.DamagePercent ? "dano" : "efeito")} por {e.DurationSeconds}s",

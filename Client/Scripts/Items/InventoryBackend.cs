@@ -346,7 +346,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
                     stats.Vitality, stats.Energy, LearnedSkills, skillId) is { } problem)
                 return Done(false, problem);
             LearnedSkills.Add(skillId);
-            message = $"Você aprendeu {SkillCatalog.Templates[skillId].Name}!";
+            message = $"Você aprendeu {SkillLearningRules.SkillName(skillId)}!";
         }
         if (item.Quantity > 1) _items[index] = item with { Quantity = item.Quantity - 1 };
         else _items.RemoveAt(index);

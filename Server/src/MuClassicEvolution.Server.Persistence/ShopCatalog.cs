@@ -46,6 +46,12 @@ public static class ConsumableCatalog
         [65] = new(ConsumableEffect.LearnSkill, 1105),
         [66] = new(ConsumableEffect.LearnSkill, 1106),
         // Pergaminhos do Dark Lord (decisão #82).
+        [67] = new(ConsumableEffect.LearnSkill, 1111), // decisão #86: orbes de invocação da elfa
+        [68] = new(ConsumableEffect.LearnSkill, 1112),
+        [69] = new(ConsumableEffect.LearnSkill, 1113),
+        [79] = new(ConsumableEffect.LearnSkill, 1114),
+        [80] = new(ConsumableEffect.LearnSkill, 1115),
+        [85] = new(ConsumableEffect.LearnSkill, 1116),
         [74] = new(ConsumableEffect.LearnSkill, 906), // decisão #85: orbes do DK e do MG
         [75] = new(ConsumableEffect.LearnSkill, 909),
         [76] = new(ConsumableEffect.LearnSkill, 908),
@@ -110,7 +116,7 @@ public static class ShopCatalog
         // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
         // da grande árvore no centro da vila.
         new(4, "Chaos Goblin", "Máquina do Caos", 2, 590, 470, NpcKind.ChaosMachine, []),
-        new(5, "Elf Lala", "Poções, armaduras e orbes", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2300, 2301, 2302, 2303, 2304, 2310, 2311, 2312, 2313, 2314, 61, 62, 63, 64, 65, 66]), // sets de Vinha e de Seda (decisão #80)
+        new(5, "Elf Lala", "Poções, armaduras e orbes", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2300, 2301, 2302, 2303, 2304, 2310, 2311, 2312, 2313, 2314, 61, 62, 63, 64, 65, 66, 67, 68, 69, 79, 80, 85]), // sets de Vinha e de Seda (decisão #80)
         new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [8, 9, 1101, 1102]),
         new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
         // Devias (decisão #77): Caren, a garçonete — comida, poções e o pergaminho de volta pra cidade.

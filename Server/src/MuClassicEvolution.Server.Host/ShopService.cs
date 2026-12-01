@@ -130,7 +130,7 @@ public sealed class ShopService(
                         character.Vitality, character.Energy, character.LearnedSkills, skillId) is { } problem)
                     return (false, problem, ItemService.Snapshot(character, items));
                 character.LearnedSkills = [.. character.LearnedSkills, skillId];
-                message = $"Você aprendeu {SkillCatalog.Templates[skillId].Name}!";
+                message = $"Você aprendeu {SkillLearningRules.SkillName(skillId)}!";
                 break;
             }
             default:

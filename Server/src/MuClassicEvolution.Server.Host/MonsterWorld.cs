@@ -20,6 +20,9 @@ public static class PlayerReach
 /// Desde a decisão #72 (Era 6a) a mesma consulta devolve os outros jogadores por perto.
 /// Tudo em memória; morte é devolvida por <see cref="Tick"/> pra quem chama gravar a posição.
 /// </summary>
+/// <summary>Monstro morto por uma invocação (decisão #86): a dona ganha XP, Zen e o drop.</summary>
+public readonly record struct SummonKill(Guid Owner, int MapId, int MonsterLevel, string MonsterName, float X, float Y, string SummonName);
+
 public sealed class MonsterWorld
 {
     /// <summary>Personagem some do mundo dos monstros se ficar esse tempo sem andar nem consultar.</summary>
@@ -69,6 +72,10 @@ public sealed class MonsterWorld
     }
 
     private readonly Dictionary<int, Dictionary<int, MonsterState>> _maps = new();
+
+    // Decisão #86: invocações da elfa (uma por dona) e as mortes que elas causaram (quem chama dá XP/Zen/drop à dona).
+    private readonly Dictionary<Guid, (SummonState State, int MapId)> _summons = new();
+    private readonly List<SummonKill> _summonKills = new();
     private readonly Dictionary<Guid, Presence> _players = new();
     private readonly MonsterAttackResolver _resolver;
     private readonly Func<DateTimeOffset> _clock;
@@ -305,6 +312,7 @@ public sealed class MonsterWorld
                 var targets = _players.Values
                     .Where(p => p.MapId == mapId && p.Stats.Level > 0)
                     .Select(p => new BrainTarget(p.CharacterId, p.X, p.Y, now - p.DiedAt >= DeathGrace))
+                    .Concat(_summons.Values.Where(s => s.MapId == mapId).Select(s => new BrainTarget(s.State.Id, s.State.X, s.State.Y))) // decisão #86
                     .ToList();
                 var attacks = new List<MonsterAttackIntent>();
                 foreach (var m in monsters.Values) MonsterBrain.Step(m, dt, targets, _random, attacks);
@@ -312,6 +320,7 @@ public sealed class MonsterWorld
 
                 foreach (var attack in attacks)
                 {
+                    if (HitSummonLocked(attack.TargetId, attack, monsters)) continue; // decisão #86: bateu na invocação
                     if (!_players.TryGetValue(attack.TargetId, out var p) || now - p.DiedAt < DeathGrace) continue;
                     var hit = _resolver.Resolve(p.CharacterId, p.Stats, attack.Level);
                     p.PendingHits.Add(new MonsterHitInfo(attack.SpawnId, hit.Damage, hit.Missed));
@@ -321,6 +330,7 @@ public sealed class MonsterWorld
                     var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);
                     (p.MapId, p.X, p.Y, p.DiedAt, p.PendingDeath) = (rMap, rx, ry, now, (rMap, rx, ry));
                     deaths.Add((p.CharacterId, rMap, rx, ry));
+                    _summons.Remove(p.CharacterId); // decisão #86: a invocação some quando a dona cai
                     foreach (var other in monsters.Values.Where(o => o.Target == p.CharacterId))
                     {
                         other.Target = null;
@@ -328,6 +338,7 @@ public sealed class MonsterWorld
                     }
                 }
             }
+            StepSummonsLocked(dt, now); // decisão #86
         }
         return deaths;
     }
@@ -349,8 +360,97 @@ public sealed class MonsterWorld
             p.PendingTeleport = null;
             p.PendingChat.Clear();
             return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null, PlayersNearLocked(characterId), chat,
-                Teleport: teleport is { } t ? new RespawnInfo(t.MapId, t.X, t.Y) : null);
+                Teleport: teleport is { } t ? new RespawnInfo(t.MapId, t.X, t.Y) : null, Summons: SummonsNearLocked(characterId));
         }
+    }
+
+    // --- invocações da elfa (decisão #86) ------------------------------------------------------
+
+    /// <summary>Chama a invocação do lado da dona (troca a que já existia). Devolve o motivo de não dar, ou nulo.</summary>
+    public string? Summon(Guid ownerId, SummonKind kind)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(ownerId, out var p) || !_maps.ContainsKey(p.MapId)) return "Não dá pra invocar aqui.";
+            _summons[ownerId] = (SummonRules.Create(ownerId, kind, p.X + 12, p.Y + 6), p.MapId);
+            return null;
+        }
+    }
+
+    public void Dismiss(Guid ownerId)
+    {
+        lock (_lock) _summons.Remove(ownerId);
+    }
+
+    /// <summary>A invocação da dona (cópia do estado), ou nulo.</summary>
+    public (SummonState State, int MapId)? SummonOf(Guid ownerId)
+    {
+        lock (_lock) return _summons.TryGetValue(ownerId, out var s) ? s : null;
+    }
+
+    /// <summary>Monstros que as invocações mataram desde a última chamada.</summary>
+    public List<SummonKill> TakeSummonKills()
+    {
+        lock (_lock)
+        {
+            var kills = _summonKills.ToList();
+            _summonKills.Clear();
+            return kills;
+        }
+    }
+
+    private void StepSummonsLocked(double dt, DateTimeOffset now)
+    {
+        foreach (var (owner, (summon, mapId)) in _summons.ToList())
+        {
+            if (!_players.TryGetValue(owner, out var p) || now - p.DiedAt < DeathGrace)
+            {
+                _summons.Remove(owner); // a dona saiu ou caiu: a invocação some, como no original
+                continue;
+            }
+            if (p.MapId != mapId)
+            {
+                (summon.X, summon.Y, summon.Target) = (p.X + 12, p.Y + 6, null);
+                _summons[owner] = (summon, p.MapId);
+                continue;
+            }
+            if (!_maps.TryGetValue(mapId, out var monsters)) continue;
+            var hits = new List<(SummonState, MonsterState)>();
+            SummonRules.Step(summon, p.X, p.Y, monsters.Values.ToList(), dt, hits);
+            foreach (var (s, target) in hits)
+                if (MonsterBrain.ApplyDamage(target, SummonRules.Damage(s.Kind.Level, target.Level), s.Id))
+                    _summonKills.Add(new SummonKill(owner, mapId, target.Level, target.Name, target.X, target.Y, s.Kind.Name));
+        }
+    }
+
+    /// <summary>Um monstro bateu numa invocação. Devolve true se a invocação foi a alvo (mesmo que tenha errado).</summary>
+    private bool HitSummonLocked(Guid targetId, MonsterAttackIntent attack, Dictionary<int, MonsterState> monsters)
+    {
+        foreach (var (owner, (summon, _)) in _summons.ToList())
+        {
+            if (summon.Id != targetId) continue;
+            summon.Hp -= CombatFormulas.MonsterDamage(attack.Level, SummonRules.Defense(summon.Kind.Level));
+            if (summon.Hp <= 0)
+            {
+                _summons.Remove(owner);
+                foreach (var m in monsters.Values.Where(m => m.Target == summon.Id)) (m.Target, m.Returning) = (null, true);
+                if (_players.TryGetValue(owner, out var p) && p.PendingChat.Count < MaxPendingChat)
+                    p.PendingChat.Add(new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"Sua invocação ({summon.Kind.Name}) caiu."));
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private List<SummonView> SummonsNearLocked(Guid viewerId)
+    {
+        if (!_players.TryGetValue(viewerId, out var viewer)) return [];
+        return _summons
+            .Where(e => e.Value.MapId == viewer.MapId
+                        && (e.Value.State.X - viewer.X) * (e.Value.State.X - viewer.X) + (e.Value.State.Y - viewer.Y) * (e.Value.State.Y - viewer.Y) <= PlayerViewRange * PlayerViewRange)
+            .Select(e => new SummonView(e.Value.State.Id, _players.TryGetValue(e.Key, out var o) ? o.Name : "", e.Value.State.Kind.Name, e.Value.State.Kind.Level,
+                e.Value.State.X, e.Value.State.Y, e.Value.State.Hp, e.Value.State.MaxHp, e.Value.State.Moving, e.Key == viewerId))
+            .ToList();
     }
 
     private Presence GetOrAddPresence(Guid characterId)

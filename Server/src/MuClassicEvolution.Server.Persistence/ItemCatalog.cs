@@ -86,6 +86,14 @@ public static class ItemCatalog
         [65] = new ItemTemplate(65, "Orbe: Penetração", EquipmentSlot.Consumable, 0, 0, 0, 130, AttributeType.Agility, 0, CharacterClass.FairyElf),
         [66] = new ItemTemplate(66, "Orbe: Flecha de Gelo", EquipmentSlot.Consumable, 0, 0, 0, 160, AttributeType.Agility, 0, CharacterClass.FairyElf),
 
+        // Orbes de invocação da elfa (decisão #86, com a Elf Lala): Energia do original.
+        [67] = new ItemTemplate(67, "Orbe: Invocar Goblin", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 90, CharacterClass.FairyElf),
+        [68] = new ItemTemplate(68, "Orbe: Invocar Golem de Pedra", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 170, CharacterClass.FairyElf),
+        [69] = new ItemTemplate(69, "Orbe: Invocar Assassino", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 190, CharacterClass.FairyElf),
+        [79] = new ItemTemplate(79, "Orbe: Invocar Yeti de Elite", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 230, CharacterClass.FairyElf),
+        [80] = new ItemTemplate(80, "Orbe: Invocar Cavaleiro Negro", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 250, CharacterClass.FairyElf),
+        [85] = new ItemTemplate(85, "Orbe: Invocar Bali", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 260, CharacterClass.FairyElf),
+
         // Orbes do Dark Knight e do Magic Gladiator (decisão #85, com o Hanzo). O Golpe Giratório serve pros dois.
         [74] = new ItemTemplate(74, "Orbe: Golpe Giratório", EquipmentSlot.Consumable, 0, 0, 0, 80, AttributeType.Strength, 0, CharacterClass.DarkKnight),
         [75] = new ItemTemplate(75, "Orbe: Fortaleza Maior", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Strength, 0, CharacterClass.DarkKnight),

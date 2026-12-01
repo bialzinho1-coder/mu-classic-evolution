@@ -81,7 +81,8 @@ public class CatalogIntegrityTests
     [Fact]
     public void EveryBuffSkill_HasAnEffect()
     {
-        foreach (var skill in SkillCatalog.Templates.Values.Where(s => s.Type == SkillType.Buff))
+        // Decisão #86: "Invocar" não é efeito com duração — chama a invocação (SummonRules).
+        foreach (var skill in SkillCatalog.Templates.Values.Where(s => s.Type == SkillType.Buff && s.SkillId != SummonRules.SummonSkill))
             Assert.True(BuffEffectCatalog.Definitions.ContainsKey(skill.SkillId), $"{skill.Name} ({skill.SkillId}) sem efeito definido");
     }
 

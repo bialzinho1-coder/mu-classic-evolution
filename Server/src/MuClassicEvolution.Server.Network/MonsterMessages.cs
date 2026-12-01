@@ -39,7 +39,11 @@ public readonly record struct PartyInviteView(Guid InviterId, string InviterName
 public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monsters, IReadOnlyList<MonsterHitInfo> Hits, RespawnInfo? Died,
     IReadOnlyList<PlayerView>? Players = null, IReadOnlyList<ChatLine>? Chat = null,
     IReadOnlyList<PartyMemberView>? Party = null, PartyInviteView? Invite = null,
-    RespawnInfo? Teleport = null); // decisão #82: convocado pelo Dark Lord — o cliente vai pra lá
+    RespawnInfo? Teleport = null, // decisão #82: convocado pelo Dark Lord — o cliente vai pra lá
+    IReadOnlyList<SummonView>? Summons = null); // decisão #86: invocações da elfa por perto
+
+/// <summary>Invocação da elfa como o cliente vê (decisão #86). <see cref="Mine"/> = é de quem consulta.</summary>
+public readonly record struct SummonView(Guid Id, string OwnerName, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Moving, bool Mine);
 
 public enum PartyAction : byte
 {
@@ -199,6 +203,21 @@ public static class MonstersResponseMessage
             writer.Write(teleport.X);
             writer.Write(teleport.Y);
         }
+        var summons = snapshot.Summons ?? [];
+        writer.Write(summons.Count);
+        foreach (var s in summons)
+        {
+            writer.Write(s.Id.ToByteArray());
+            writer.Write(s.OwnerName);
+            writer.Write(s.Name);
+            writer.Write(s.Level);
+            writer.Write(s.X);
+            writer.Write(s.Y);
+            writer.Write(s.Hp);
+            writer.Write(s.MaxHp);
+            writer.Write(s.Moving);
+            writer.Write(s.Mine);
+        }
         return stream.ToArray();
     }
 
@@ -233,6 +252,11 @@ public static class MonstersResponseMessage
                 reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle()));
         PartyInviteView? invite = reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         RespawnInfo? teleport = stream.Position < stream.Length && reader.ReadBoolean() ? new RespawnInfo(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
-        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport), hp, maxHp);
+        var summons = new List<SummonView>();
+        if (stream.Position < stream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+                summons.Add(new SummonView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle(),
+                    reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean()));
+        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport, summons), hp, maxHp);
     }
 }

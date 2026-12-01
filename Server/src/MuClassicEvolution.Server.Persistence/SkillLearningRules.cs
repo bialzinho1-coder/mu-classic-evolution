@@ -53,6 +53,7 @@ public static class SkillLearningRules
         >= FirstOrb and < FirstOrb + 6 => 1101 + (templateId - FirstOrb),
         >= FirstLordScroll and < FirstLordScroll + 4 => LordScrollSkills[templateId - FirstLordScroll],
         >= FirstKnightOrb and < FirstKnightOrb + 5 => KnightOrbSkills[templateId - FirstKnightOrb],
+        _ when SummonRules.KindByOrb(templateId) is { } kind => kind.SkillId, // decisão #86: orbes de invocação
         _ => null,
     };
 
@@ -63,17 +64,20 @@ public static class SkillLearningRules
         >= 1101 and <= 1106 => FirstOrb + (skillId - 1101),
         1302 or 1303 or 1304 or 1306 => FirstLordScroll + Array.IndexOf(LordScrollSkills, skillId),
         906 or 907 or 908 or 909 or 1202 => FirstKnightOrb + Array.IndexOf(KnightOrbSkills, skillId),
+        _ when SummonRules.KindBySkill(skillId) is { } kind => kind.OrbItem,
         _ => null,
     };
 
     /// <summary>A classe pode usar a habilidade? Pra mago e elfa, só se já aprendeu.</summary>
     public static bool Knows(CharacterClass characterClass, IEnumerable<int> learned, int skillId) =>
-        !LearnsByItem(characterClass) || IsInnate(skillId) || learned.Contains(skillId);
+        !LearnsByItem(characterClass) || IsInnate(skillId) || learned.Contains(skillId)
+        || (skillId == SummonRules.SummonSkill && SummonRules.Kinds.Any(k => learned.Contains(k.SkillId))); // decisão #86: sabe alguma invocação
 
     /// <summary>Por que não pode aprender (nulo = pode). Os requisitos são os da habilidade (nível e atributo).</summary>
     public static string? LearnProblem(CharacterClass characterClass, int level, int strength, int agility, int vitality, int energy,
         IEnumerable<int> learned, int skillId)
     {
+        if (SummonRules.KindBySkill(skillId) is { } kind) return SummonRules.LearnProblem(characterClass, energy, learned, kind); // decisão #86
         if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill)) return "Habilidade não encontrada.";
         if (!ClassicSkills.UsableBy(skill, characterClass)) return $"Só {ClassName(skill.Class)} aprende {skill.Name}."; // decisão #85: o MG pega emprestado
         if (learned.Contains(skillId)) return $"Você já sabe {skill.Name}.";
@@ -98,12 +102,17 @@ public static class SkillLearningRules
         1305 => "Vem com o Cavalo Sombrio — monte nele.",
         _ when ClassicSkills.IsWeaponSkill(skillId) => $"Vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.",
         906 or 907 or 908 or 909 or 1202 => "Compre o orbe com o Hanzo, em Lorencia.",
+        SummonRules.SummonSkill => "Compre um orbe de invocação com a Elf Lala, em Noria.",
         >= 1301 and <= 1306 => "Compre o pergaminho com o Treinador, em Lorencia.",
         _ => "Compre o orbe com a Elf Lala, em Noria.",
     };
 
     /// <summary>Preço do pergaminho/orbe: cresce com o tipo da habilidade.</summary>
-    public static long Price(int skillId) => SkillCatalog.Templates.TryGetValue(skillId, out var s)
+    /// <summary>Nome pra mensagem "Você aprendeu…" (as invocações não estão no catálogo de habilidades).</summary>
+    public static string SkillName(int skillId) =>
+        SummonRules.KindBySkill(skillId) is { } kind ? $"Invocar {kind.Name}" : SkillCatalog.Templates.TryGetValue(skillId, out var s) ? s.Name : "?";
+
+    public static long Price(int skillId) => SummonRules.KindBySkill(skillId) is { } kind ? SummonRules.Price(kind) : SkillCatalog.Templates.TryGetValue(skillId, out var s)
         ? s.ManaCost > 0 ? ClassicSkills.Price(s) : s.Type switch
         {
             SkillType.Basic => 3_000,

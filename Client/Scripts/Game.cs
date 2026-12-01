@@ -287,7 +287,7 @@ public partial class Game : Node3D
         _monsterPollInFlight = true;
         try
         {
-            var (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport) = await GameSession.Connection!.SendGetMonstersAsync();
+            var (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport, summons) = await GameSession.Connection!.SendGetMonstersAsync();
             if (!success) return;
             foreach (var view in monsters)
                 if (_monsters.TryGetValue(view.SpawnId, out var monster)) monster.ApplyServer(view);
@@ -295,6 +295,7 @@ public partial class Game : Node3D
             foreach (var line in chat) ShowChatLine(line);
             ApplyParty(party, invite);
             ApplySummon(teleport); // decisão #82
+            ApplySummons(summons); // decisão #86: invocações da elfa
             if (_dead) return;
 
             foreach (var hit in hits)
@@ -327,6 +328,7 @@ public partial class Game : Node3D
     {
         var hero = WorldToLogical(_player.GlobalPosition);
         var players = new List<BrainTarget> { new(LocalHeroId, hero.X, hero.Y, !_dead) };
+        if (OfflineSummonTarget is { } summonTarget) players.Add(summonTarget); // decisão #86: os monstros revidam na invocação
         _offlineAttacks.Clear();
         foreach (var m in _monsters.Values)
         {
@@ -335,11 +337,15 @@ public partial class Game : Node3D
         }
         MonsterBrain.Separate(_monsters.Values.Select(m => m.State).ToList(), delta);
         foreach (var attack in _offlineAttacks)
+        {
+            if (OfflineHitSummon(attack)) continue; // decisão #86
             if (_monsters.TryGetValue(attack.SpawnId, out var attacker) && !_dead)
             {
                 attacker.PlayAttack(_player.GlobalPosition);
                 OfflineMonsterAttack(attacker);
             }
+        }
+        StepOfflineSummon(delta);
     }
 
     /// <summary>Offline: golpe de monstro no herói (mesma fórmula e esquiva do servidor).</summary>
@@ -513,12 +519,14 @@ public partial class Game : Node3D
         if (_dead)
         {
             foreach (var m in _monsters.Values) m.Tick(delta);
+            TickSummonViews(delta);
             UpdateCamera(delta);
             return;
         }
 
         _attackCooldown -= delta;
         foreach (var m in _monsters.Values) m.Tick(delta);
+        TickSummonViews(delta); // decisão #86
 
         Vector3? destination = _moveTarget;
         if (_npcTarget is not null)
@@ -1103,10 +1111,19 @@ public partial class Game : Node3D
         public bool Alive => State.Alive;
         public Vector3 Position => _root.GlobalPosition;
 
-        public Monster(Game game, MonsterTemplate template)
+        private readonly string? _owner;
+
+        /// <param name="owner">Decisão #86: é a invocação dessa elfa (rótulo verde, sem clique).</param>
+        /// <param name="summonHp">HP máximo da invocação.</param>
+        public Monster(Game game, MonsterTemplate template, string? owner = null, int summonHp = 0)
         {
             _game = game;
-            State = MonsterState.FromTemplate(template);
+            _owner = owner;
+            State = owner is null ? MonsterState.FromTemplate(template) : new MonsterState
+            {
+                SpawnId = template.SpawnId, Name = template.Name, Level = template.Level, HomeX = template.HomeX, HomeY = template.HomeY,
+                X = template.HomeX, Y = template.HomeY, MaxHp = summonHp, Hp = summonHp,
+            };
             var color = template.Name switch
             {
                 "Bull Fighter" => new Color(0.55f, 0.30f, 0.18f),
@@ -1115,8 +1132,9 @@ public partial class Game : Node3D
             };
 
             (string File, float LabelHeight, float Radius, float Height) look = Looks.TryGetValue(template.Name, out var l) ? l : ("", 2.6f, 0.7f, 1.8f);
-            _root = new StaticBody3D { Name = $"Monster_{template.SpawnId}" };
-            _root.SetMeta("monster", template.SpawnId);
+            _root = new StaticBody3D { Name = owner is null ? $"Monster_{template.SpawnId}" : $"Summon_{owner}" };
+            if (owner is null) _root.SetMeta("monster", template.SpawnId);
+            else _root.CollisionLayer = 0; // invocação: o clique atravessa
             _root.AddChild(new CollisionShape3D
             {
                 Shape = new CapsuleShape3D { Radius = look.Radius, Height = Math.Max(look.Height, look.Radius * 2.1f) },
@@ -1153,6 +1171,11 @@ public partial class Game : Node3D
             _root.GlobalPosition = LogicalToWorld(template.HomeX, template.HomeY) with { Y = 0 };
             UpdateLabel();
         }
+
+        /// <summary>Invocação (decisão #86): posição, HP e se anda.</summary>
+        public void ApplySummon(float x, float y, int hp, bool moving) => (State.X, State.Y, State.Hp, State.Moving) = (x, y, hp, moving);
+
+        public void Free() => _root.QueueFree();
 
         /// <summary>Online: o que o servidor disse sobre o monstro.</summary>
         public void ApplyServer(MonsterViewData v)
@@ -1276,13 +1299,13 @@ public partial class Game : Node3D
 
         private void UpdateLabel()
         {
-            var text = $"{Name} (nv {Level})\n{Hp}/{MaxHp}";
+            var text = _owner is null ? $"{Name} (nv {Level})\n{Hp}/{MaxHp}" : $"{Name} de {_owner}\n{Hp}/{MaxHp}";
             if (text != _lastLabel)
             {
                 _lastLabel = text;
                 _label.Text = text;
             }
-            _label.Modulate = TargetingYou ? new Color(1f, 0.55f, 0.5f) : Colors.White; // vermelho = está atrás de você
+            _label.Modulate = _owner is not null ? new Color(0.55f, 1f, 0.6f) : TargetingYou ? new Color(1f, 0.55f, 0.5f) : Colors.White; // vermelho = está atrás de você; verde = invocação
         }
     }
 }

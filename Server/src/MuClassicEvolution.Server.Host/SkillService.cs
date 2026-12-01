@@ -750,6 +750,11 @@ public sealed class SkillService(
             return await UseAllySkillAsync(characterId, skillId, "", cancellationToken); // sem alvo: nela mesma
         }
 
+        if (skillId == SummonRules.SummonSkill)
+        {
+            return await SummonAsync(db, character, cancellationToken); // decisão #86
+        }
+
         if (!SkillCatalog.Templates.TryGetValue(skillId, out var skill) || skill.Type != SkillType.Buff)
         {
             return (false, "Essa habilidade não é um Buff.");
@@ -856,6 +861,26 @@ public sealed class SkillService(
         }
 
         return (true, $"{skill.Name} ativado em {targetIds.Count} personagem(ns) por {duration}s.");
+    }
+
+    /// <summary>
+    /// Decisão #86 — "Invocar" da elfa: chama a invocação mais forte que ela aprendeu e tem Energia pra usar, pagando o
+    /// MP dela (o do original). Só nos mapas com monstros vivos; troca a que já estava.
+    /// </summary>
+    private async Task<(bool Success, string Message)> SummonAsync(MuDbContext db, Character character, CancellationToken cancellationToken)
+    {
+        if (!monsterWorld.Manages(character.MapId)) return (false, "Não dá pra invocar aqui.");
+        if (SummonRules.Best(character.LearnedSkills, character.Energy) is not { } kind)
+            return (false, "Você ainda não sabe nenhuma invocação (ou falta Energia). Compre um orbe com a Elf Lala, em Noria.");
+        var maxMana = CombatFormulas.MP(character.Class, character.Level, character.Energy);
+        var current = manaRegistry.GetCurrentMana(character.Id, maxMana);
+        if (current < kind.Mana) return (false, $"Mana insuficiente pra invocar {kind.Name} ({current}/{kind.Mana}).");
+
+        var validation = await ValidateAndConsumeAsync(db, character, SummonRules.SummonSkill, cancellationToken);
+        if (!validation.Success) return (false, validation.ErrorMessage!);
+        manaRegistry.TryConsume(character.Id, maxMana, kind.Mana);
+        if (monsterWorld.Summon(character.Id, kind) is { } problem) return (false, problem);
+        return (true, $"Você invocou {kind.Name} (nível {kind.Level}).");
     }
 
     /// <summary>Decisão #84: Gelo deixa o monstro lento; Flecha de Gelo o congela.</summary>

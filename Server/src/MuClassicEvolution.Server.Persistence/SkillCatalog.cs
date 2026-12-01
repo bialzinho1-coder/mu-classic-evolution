@@ -157,6 +157,8 @@ public static class SkillCatalog
             new(1104, "Tiro Triplo", SkillType.Basic, CharacterClass.FairyElf, 1, AttributeType.Agility, 0, 0, 1.0, 0, 800, ManaCost: 5),
             new(1105, "Penetração", SkillType.Basic, CharacterClass.FairyElf, 130, AttributeType.Agility, 0, 0, 1.0, 0, 1000, SkillDamage: 70, ManaCost: 9),
             new(1106, "Flecha de Gelo", SkillType.Basic, CharacterClass.FairyElf, 160, AttributeType.Agility, 0, 0, 1.0, 0, 1500, SkillDamage: 50, ManaCost: 10),
+            // Decisão #86: um atalho só pras invocações — chama a mais forte que ela aprendeu (o MP é o da invocação, SummonRules).
+            new(1107, "Invocar", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 0, 0, 0, 0, 3000),
 
             // Magic Gladiator — decisão #85: o Golpe de Poder vem com as espadas do MG; o Golpe Flamejante com orbe (nível,
             // MP e dano próprios: não está na referência clássica). O MG também usa os golpes da arma e o Golpe Giratório do
