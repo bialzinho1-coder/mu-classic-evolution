@@ -3,10 +3,11 @@ using MuClassicEvolution.Server.Persistence;
 namespace MuClassicEvolution.Server.Host;
 
 /// <summary>Ficha de combate de um personagem do ponto de vista de quem o ataca.</summary>
-public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0)
+public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense, int BonusDefense = 0, double Absorb = 0,
+    CharacterClass Class = CharacterClass.DarkKnight)
 {
-    public int MaxHp => CombatFormulas.CharacterMaxHp(Level, Vitality);
-    public int Defense => CombatFormulas.CharacterPhysicalDefense(Agility, EquippedArmorDefense) + BonusDefense;
+    public int MaxHp => CombatFormulas.CharacterMaxHp(Class, Level, Vitality);
+    public int Defense => CombatFormulas.CharacterPhysicalDefense(Class, Agility, EquippedArmorDefense) + BonusDefense;
 }
 
 /// <summary>Resultado de um ataque de monstro num personagem.</summary>
@@ -25,7 +26,7 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
     public MonsterHitResult Resolve(Guid characterId, DefenderStats defender, int monsterLevel)
     {
         var maxHp = defender.MaxHp;
-        if (_random.NextDouble() < CombatFormulas.BaseEvasionChance(defender.Agility))
+        if (_random.NextDouble() < CombatFormulas.BaseEvasionChance(defender.Class, defender.Agility))
             return new MonsterHitResult(0, true, health.GetCurrentHp(characterId, maxHp), maxHp, false);
 
         var damage = CombatFormulas.MonsterDamage(monsterLevel, defender.Defense);

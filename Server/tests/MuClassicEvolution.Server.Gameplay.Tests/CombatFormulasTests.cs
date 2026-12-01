@@ -12,15 +12,17 @@ public class CombatFormulasTests
     [Fact]
     public void CharacterMaxHpAndMp_MatchApprovedFormulas()
     {
-        Assert.Equal(100 + 25 * 3 + 10 * 2, CombatFormulas.CharacterMaxHp(level: 10, vitality: 25));
-        Assert.Equal(50 + 30 * 3 + 10, CombatFormulas.MP(level: 10, energy: 30));
+        // Decisão #83: o DK continua com o HP de antes; as classes modernas, com HP e MP de antes.
+        Assert.Equal(100 + 25 * 3 + 10 * 2, CombatFormulas.CharacterMaxHp(CharacterClass.DarkKnight, level: 10, vitality: 25));
+        Assert.Equal(100 + 25 * 3 + 10 * 2, CombatFormulas.CharacterMaxHp(CharacterClass.GrowLancer, level: 10, vitality: 25));
+        Assert.Equal(50 + 30 * 3 + 10, CombatFormulas.MP(CharacterClass.GrowLancer, level: 10, energy: 30));
     }
 
     [Fact]
     public void Attacks_MatchApprovedFormulas()
     {
-        Assert.Equal(28 * 2 + 15, CombatFormulas.PhysicalAttack(28, 15));
-        Assert.Equal(30 * 3 + 15, CombatFormulas.MagicAttack(30, 15));
+        Assert.Equal(28 * 2 + 15, CombatFormulas.PhysicalAttack(CharacterClass.DarkKnight, 28, 20, 10, 15));
+        Assert.Equal(30 * 3 + 15, CombatFormulas.MagicAttack(CharacterClass.RuneMage, 30, 15));
     }
 
     [Theory]
@@ -62,7 +64,7 @@ public class CombatFormulasTests
     [InlineData(200, 700)]
     [InlineData(10_000, 300)]
     public void AttackCooldown_HasFloorOf300ms(int agility, int expected) =>
-        Assert.Equal(expected, CombatFormulas.AttackCooldownMs(agility));
+        Assert.Equal(expected, CombatFormulas.AttackCooldownMs(CharacterClass.DarkKnight, agility));
 
     [Theory]
     [InlineData(10_000, 0, 10_000)]
@@ -95,16 +97,16 @@ public class CombatFormulasTests
     [InlineData(0, 0.0)]
     [InlineData(400, 0.30)]
     public void BaseEvasion_IsCappedAt30Percent(int agility, double expected) =>
-        Assert.Equal(expected, CombatFormulas.BaseEvasionChance(agility), precision: 10);
+        Assert.Equal(expected, CombatFormulas.BaseEvasionChance(CharacterClass.DarkKnight, agility), precision: 10);
 
     [Fact]
     public void RollsMiss_IsClampedBetween0And75Percent()
     {
         // Esquiva enorme (base 30% + buff 100%) ainda fica em 75% — um sorteio de 0,80 nunca erra.
-        Assert.False(CombatFormulas.RollsMiss(targetAgility: 400, evasionBuff: 1.0, accuracyBuff: 0, new FixedRandom(0.80)));
-        Assert.True(CombatFormulas.RollsMiss(targetAgility: 400, evasionBuff: 1.0, accuracyBuff: 0, new FixedRandom(0.70)));
+        Assert.False(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, targetAgility: 400, evasionBuff: 1.0, accuracyBuff: 0, new FixedRandom(0.80)));
+        Assert.True(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, targetAgility: 400, evasionBuff: 1.0, accuracyBuff: 0, new FixedRandom(0.70)));
         // Acerto maior que a esquiva vira 0%, nunca negativo — nenhum sorteio erra.
-        Assert.False(CombatFormulas.RollsMiss(targetAgility: 0, evasionBuff: 0, accuracyBuff: 1.0, new FixedRandom(0.0)));
+        Assert.False(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, targetAgility: 0, evasionBuff: 0, accuracyBuff: 1.0, new FixedRandom(0.0)));
     }
 
     [Fact]

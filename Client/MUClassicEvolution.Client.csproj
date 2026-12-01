@@ -40,5 +40,6 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassUnlockRules.cs" Link="Scripts\Shared\ClassUnlockRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassBaseStats.cs" Link="Scripts\Shared\ClassBaseStats.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DarkLordRules.cs" Link="Scripts\Shared\DarkLordRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassFormulas.cs" Link="Scripts\Shared\ClassFormulas.cs" />
   </ItemGroup>
 </Project>

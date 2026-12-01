@@ -249,10 +249,11 @@ public partial class Game
         _statsPollTimer = 0.5;
     }
 
-    /// <summary>Offline: mesma conta do servidor — (ataque físico × multiplicador da habilidade × buff) − defesa do monstro, com crítico.</summary>
+    /// <summary>Offline: mesma conta do servidor — (ataque físico, ou mágico nas habilidades de Energia, × multiplicador × buff) − defesa do monstro, com crítico.</summary>
     private void OfflineSkillHit(SkillTemplate s, Monster target)
     {
-        var attack = (int)(_stats.RollPhysicalAttack(_random) * s.DamageMultiplier * OfflineDamageBuff);
+        var roll = s.RequiredAttribute == AttributeType.Energy ? _stats.RollMagicAttack(_random) : _stats.RollPhysicalAttack(_random);
+        var attack = (int)(roll * s.DamageMultiplier * OfflineDamageBuff);
         var damage = Math.Max(1, attack - target.Level * 2);
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;

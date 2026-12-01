@@ -164,8 +164,8 @@ public sealed partial class CharacterService(
 
     private CharacterStats ToStats(Character c)
     {
-        var maxHp = CombatFormulas.CharacterMaxHp(c.Level, c.Vitality);
-        var maxMp = CombatFormulas.MP(c.Level, c.Energy);
+        var maxHp = CombatFormulas.CharacterMaxHp(c.Class, c.Level, c.Vitality);
+        var maxMp = CombatFormulas.MP(c.Class, c.Level, c.Energy);
         var maxAg = CombatFormulas.AbilityGaugeMax(c.Level);
         return new CharacterStats(
             c.Level, c.Experience, c.Level < LevelProgression.MaxLevel ? CombatFormulas.ExpNeeded(c.Level) : 0,

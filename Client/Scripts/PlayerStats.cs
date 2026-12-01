@@ -1,5 +1,6 @@
 using System;
 using MUClassicEvolution.Client.Network;
+using MuClassicEvolution.Server.Persistence;
 
 namespace MUClassicEvolution.Client;
 
@@ -20,7 +21,7 @@ public sealed class PlayerStats
     public const double HpRegenDelaySeconds = 5;
     public const double MpRegenFractionPerSecond = 0.02;
     public static int MonsterDamage(int monsterLevel, int defense) => Math.Max(1, 30 + monsterLevel * 6 - defense);
-    public double EvasionChance => Math.Min(0.30, Agility / 500.0);
+    public double EvasionChance => Math.Min(0.30, ClassFormulas.EvasionAgility(Class, Agility) / 500.0);
     public const int MaxLevel = 400;
     public const int AbilityGaugePerHit = 2;
 
@@ -28,7 +29,7 @@ public sealed class PlayerStats
     public string ClassName { get; set; } = "Dark Knight";
 
     /// <summary>Classe do personagem (a ficha mostra o Comando só no Dark Lord).</summary>
-    public MuClassicEvolution.Server.Persistence.CharacterClass Class { get; set; } = MuClassicEvolution.Server.Persistence.CharacterClass.DarkKnight;
+    public CharacterClass Class { get; set; } = CharacterClass.DarkKnight;
 
     /// <summary>Offline: atributos iniciais e pontos por nível da classe, da mesma tabela do servidor (ClassBaseStatsTable).</summary>
     public void ApplyClassBase(MuClassicEvolution.Server.Persistence.CharacterClass characterClass)
@@ -61,21 +62,37 @@ public sealed class PlayerStats
     public int WeaponMax { get; private set; } = PlaceholderWeaponDamage;
     public int ArmorDefense { get; private set; }
 
-    public int PhysicalAttackMin => Strength * 2 + WeaponMin;
-    public int PhysicalAttackMax => Strength * 2 + WeaponMax;
-    public int PhysicalAttack => (PhysicalAttackMin + PhysicalAttackMax) / 2;
-    public int Defense => Agility + ArmorDefense;
+    /// <summary>A elfa com arco tira o dano da Agilidade (decisão #83).</summary>
+    public bool WithBow { get; private set; }
 
-    /// <summary>Arma na mão direita (0/0 = sem arma) e soma da defesa das peças equipadas.</summary>
-    public void SetEquipment(int weaponMin, int weaponMax, int armorDefense)
+    // Decisão #83: cada classe tira o dano, a defesa, a esquiva e a velocidade dos atributos do jeito dela (ClassFormulas, compartilhado com o servidor).
+    public int AttributeAttack => ClassFormulas.AttributeAttack(Class, Strength, Agility, Energy, WithBow);
+    public int PhysicalAttackMin => AttributeAttack + WeaponMin;
+    public int PhysicalAttackMax => AttributeAttack + WeaponMax;
+    public int PhysicalAttack => (PhysicalAttackMin + PhysicalAttackMax) / 2;
+
+    /// <summary>Dano mágico (habilidades de Energia): a parte da Energia + o cajado.</summary>
+    public int MagicAttackMin => ClassFormulas.AttributeMagic(Class, Energy) + WeaponMin;
+    public int MagicAttackMax => ClassFormulas.AttributeMagic(Class, Energy) + WeaponMax;
+
+    /// <summary>Classes que lutam com magia no original (a ficha mostra o dano mágico).</summary>
+    public bool UsesMagic => Class is CharacterClass.DarkWizard or CharacterClass.MagicGladiator;
+
+    public int AgilityDefense => ClassFormulas.AgilityDefense(Class, Agility);
+    public int Defense => AgilityDefense + ArmorDefense;
+
+    /// <summary>Arma na mão direita (0/0 = sem arma), soma da defesa das peças equipadas e se a arma é um arco.</summary>
+    public void SetEquipment(int weaponMin, int weaponMax, int armorDefense, bool withBow = false)
     {
         (WeaponMin, WeaponMax) = weaponMax > 0 ? (weaponMin, weaponMax) : (PlaceholderWeaponDamage, PlaceholderWeaponDamage);
         ArmorDefense = armorDefense;
+        WithBow = withBow;
     }
 
     public int RollPhysicalAttack(Random random) => random.Next(PhysicalAttackMin, PhysicalAttackMax + 1);
+    public int RollMagicAttack(Random random) => random.Next(MagicAttackMin, MagicAttackMax + 1);
     public double CriticalChance => Math.Min(0.30, Agility / 500.0);
-    public int AttackCooldownMs => Math.Max(300, 1000 - (int)(Agility * 1.5));
+    public int AttackCooldownMs => Math.Max(300, 1000 - (int)(ClassFormulas.SpeedAgility(Class, Agility) * 1.5));
 
     public PlayerStats() => RecomputeVitals(fill: true);
 
@@ -207,8 +224,8 @@ public sealed class PlayerStats
 
     private void RecomputeVitals(bool fill)
     {
-        MaxHp = 100 + Vitality * 3 + Level * 2;
-        MaxMp = 50 + Energy * 3 + Level;
+        MaxHp = ClassFormulas.MaxHp(Class, Level, Vitality);
+        MaxMp = ClassFormulas.MaxMp(Class, Level, Energy);
         MaxAg = Level * 2;
         CurrentHp = fill ? MaxHp : Math.Min(CurrentHp, MaxHp);
         CurrentMp = fill ? MaxMp : Math.Min(CurrentMp, MaxMp);

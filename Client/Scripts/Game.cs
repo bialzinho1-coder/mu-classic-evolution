@@ -805,7 +805,7 @@ public partial class Game : Node3D
         var defense = 0;
         foreach (var item in inventory.Items)
             if (item.IsEquipped && item.EquippedSlot is not (Items.Slots.Weapon or Items.Slots.Shield)) defense += item.Defense; // escudo vai pro Shield Defense (PvP), como no servidor
-        _stats.SetEquipment(weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0, defense);
+        _stats.SetEquipment(weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId));
         RefreshStatsUi();
         ApplyEquipmentVisuals();
         UpdatePotionSlots();

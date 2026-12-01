@@ -102,7 +102,7 @@ public sealed class SkillService(
             return new SkillValidation(false, "O Terremoto só sai montado no Cavalo Sombrio.", 0, 0);
         }
 
-        var maxMana = CombatFormulas.MP(character.Level, character.Energy);
+        var maxMana = CombatFormulas.MP(character.Class, character.Level, character.Energy);
         var manaCost = (int)(maxMana * skill.ManaCostFraction);
         var currentMana = manaRegistry.GetCurrentMana(character.Id, maxMana);
         if (currentMana < manaCost)
@@ -134,8 +134,8 @@ public sealed class SkillService(
         }
 
         var baseAttack = skill.RequiredAttribute == AttributeType.Energy
-            ? CombatFormulas.MagicAttack(character.Energy, weaponDamage)
-            : CombatFormulas.PhysicalAttack(character.Strength, weaponDamage);
+            ? CombatFormulas.MagicAttack(character.Class, character.Energy, weaponDamage)
+            : CombatFormulas.PhysicalAttack(character.Class, character.Strength, character.Agility, character.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
         var skillAttack = (int)(baseAttack * skill.DamageMultiplier);
 
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
@@ -485,7 +485,7 @@ public sealed class SkillService(
             .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
             .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
 
-        var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseSum);
+        var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseSum);
         var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
         if (targetDefenseBuff > 0)
         {
@@ -501,7 +501,7 @@ public sealed class SkillService(
 
         var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
         var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
-        if (CombatFormulas.RollsMiss(target.Agility, evasionBuff, accuracyBuff, _random))
+        if (CombatFormulas.RollsMiss(target.Class, target.Agility, evasionBuff, accuracyBuff, _random))
         {
             return (true, $"{skill.Name} errou {targetCharacterName} (esquiva).", 0, false);
         }
@@ -516,7 +516,7 @@ public sealed class SkillService(
         var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damageAfterPvpSkillReduction, targetSession.ArenaShieldDefense);
         targetSession.ArenaShieldDefense = newShieldDefense;
 
-        var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Level, target.Vitality);
+        var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality);
         var cappedDamage = CombatFormulas.ApplyPvpDamageCap(remainingDamage, targetMaxHp);
         targetSession.ArenaHp -= cappedDamage;
         var eliminated = targetSession.ArenaHp <= 0;
@@ -634,7 +634,7 @@ public sealed class SkillService(
                 .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
                 .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
 
-            var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseSum);
+            var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseSum);
             var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
             if (targetDefenseBuff > 0)
             {
@@ -643,7 +643,7 @@ public sealed class SkillService(
 
             var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
             var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
-            if (CombatFormulas.RollsMiss(target.Agility, evasionBuff, accuracyBuff, _random))
+            if (CombatFormulas.RollsMiss(target.Class, target.Agility, evasionBuff, accuracyBuff, _random))
             {
                 hitDetails.Add($"{target.Name} (errou)");
                 continue;
@@ -657,7 +657,7 @@ public sealed class SkillService(
             var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damageAfterPvpSkillReduction, targetSession.ArenaShieldDefense);
             targetSession.ArenaShieldDefense = newShieldDefense;
 
-            var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Level, target.Vitality);
+            var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality);
             var cappedDamage = CombatFormulas.ApplyPvpDamageCap(remainingDamage, targetMaxHp);
             targetSession.ArenaHp -= cappedDamage;
             totalDamage += cappedDamage;
@@ -783,7 +783,7 @@ public sealed class SkillService(
                 }
                 else
                 {
-                    var maxHp = CombatFormulas.CharacterMaxHp(targetCharacter.Level, targetCharacter.Vitality);
+                    var maxHp = CombatFormulas.CharacterMaxHp(targetCharacter.Class, targetCharacter.Level, targetCharacter.Vitality);
                     targetSession.ArenaHp = Math.Min(maxHp, targetSession.ArenaHp + (int)(maxHp * effect.Magnitude));
                 }
 

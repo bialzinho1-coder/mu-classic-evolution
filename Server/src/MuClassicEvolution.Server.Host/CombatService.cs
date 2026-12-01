@@ -100,7 +100,7 @@ public sealed class CombatService(
         }
 
         var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.AttackCooldownReductionPercent);
-        var attackCooldownMs = CombatFormulas.AttackCooldownMs(character.Agility);
+        var attackCooldownMs = CombatFormulas.AttackCooldownMs(character.Class, character.Agility);
         if (cooldownReductionBuff > 0)
         {
             attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
@@ -166,7 +166,7 @@ public sealed class CombatService(
             weaponDamage = ItemCatalog.EffectiveDamage(weaponTemplate, equippedWeapon.UpgradeLevel, _random);
         }
 
-        var attack = CombatFormulas.PhysicalAttack(character.Strength, weaponDamage);
+        var attack = CombatFormulas.PhysicalAttack(character.Class, character.Strength, character.Agility, character.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
         var damageBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamagePercent);
         if (damageBuff > 0)
         {

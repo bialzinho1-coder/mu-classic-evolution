@@ -72,7 +72,7 @@ public sealed class EventService(
             case EventType.ChaosCastle:
                 targetMapId = EventMapIds.ChaosCastle;
                 duration = TimeSpan.FromMinutes(15); // rede de segurança — battle royale não tem prazo fixo no design original
-                arenaHp = CombatFormulas.CharacterMaxHp(character.Level, character.Vitality);
+                arenaHp = CombatFormulas.CharacterMaxHp(character.Class, character.Level, character.Vitality);
                 break;
 
             default:
@@ -157,7 +157,7 @@ public sealed class EventService(
         }
 
         var cooldownReductionBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AttackCooldownReductionPercent);
-        var attackCooldownMs = CombatFormulas.AttackCooldownMs(attacker.Agility);
+        var attackCooldownMs = CombatFormulas.AttackCooldownMs(attacker.Class, attacker.Agility);
         if (cooldownReductionBuff > 0)
         {
             attackCooldownMs = CombatFormulas.ReduceByPercent(attackCooldownMs, cooldownReductionBuff);
@@ -190,14 +190,14 @@ public sealed class EventService(
             .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
             .Sum(i => ItemCatalog.EffectiveDefense(ItemCatalog.Templates[i.TemplateId], i.UpgradeLevel));
 
-        var attack = CombatFormulas.PhysicalAttack(attacker.Strength, weaponDamage);
+        var attack = CombatFormulas.PhysicalAttack(attacker.Class, attacker.Strength, attacker.Agility, attacker.Energy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
         var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.DamagePercent);
         if (attackerDamageBuff > 0)
         {
             attack = CombatFormulas.ApplyPercentBonus(attack, attackerDamageBuff);
         }
 
-        var defense = CombatFormulas.CharacterPhysicalDefense(target.Agility, armorDefenseTotal);
+        var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseTotal);
         var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
         if (targetDefenseBuff > 0)
         {
@@ -206,7 +206,7 @@ public sealed class EventService(
 
         var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
         var accuracyBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AccuracyPercent);
-        if (CombatFormulas.RollsMiss(target.Agility, evasionBuff, accuracyBuff, random))
+        if (CombatFormulas.RollsMiss(target.Class, target.Agility, evasionBuff, accuracyBuff, random))
         {
             return (true, $"Errou o ataque contra {targetCharacterName} (esquiva).", 0, false);
         }
@@ -219,7 +219,7 @@ public sealed class EventService(
         var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damage, targetSession.ArenaShieldDefense);
         targetSession.ArenaShieldDefense = newShieldDefense;
 
-        var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Level, target.Vitality);
+        var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality);
         var cappedDamage = CombatFormulas.ApplyPvpDamageCap(remainingDamage, targetMaxHp);
         targetSession.ArenaHp -= cappedDamage;
         var eliminated = targetSession.ArenaHp <= 0;

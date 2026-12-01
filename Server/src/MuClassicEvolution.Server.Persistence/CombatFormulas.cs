@@ -13,17 +13,18 @@ public static class CombatFormulas
     /// <summary>HP de um monstro do nível informado (WORLD_CONTENT.md).</summary>
     public static int MonsterHp(int level) => 50 + level * 15;
 
-    /// <summary>HP máximo de um personagem (CHARACTER_SYSTEMS.md, decisão #23).</summary>
-    public static int CharacterMaxHp(int level, int vitality) => 100 + vitality * 3 + level * 2;
+    /// <summary>HP máximo de um personagem (decisão #23; por classe desde a #83 — ver <see cref="ClassFormulas"/>).</summary>
+    public static int CharacterMaxHp(CharacterClass characterClass, int level, int vitality) => ClassFormulas.MaxHp(characterClass, level, vitality);
 
     /// <summary>
     /// MP máximo de um personagem (CHARACTER_SYSTEMS.md §4, decisão #23) — aprovado desde então,
     /// mas só precisou de implementação agora que habilidades existem (Etapa 4e, decisão #45).
     /// </summary>
-    public static int MP(int level, int energy) => 50 + energy * 3 + level * 1;
+    public static int MP(CharacterClass characterClass, int level, int energy) => ClassFormulas.MaxMp(characterClass, level, energy);
 
-    /// <summary>Defesa física de um personagem — AGI + defesa dos itens equipados (COMBAT_AND_ITEMS.md).</summary>
-    public static int CharacterPhysicalDefense(int agility, int equippedArmorDefense) => agility + equippedArmorDefense;
+    /// <summary>Defesa física de um personagem — a parte da Agilidade (por classe, decisão #83) + defesa dos itens equipados.</summary>
+    public static int CharacterPhysicalDefense(CharacterClass characterClass, int agility, int equippedArmorDefense) =>
+        ClassFormulas.AgilityDefense(characterClass, agility) + equippedArmorDefense;
 
     /// <summary>
     /// Defesa de um monstro — não coberta explicitamente por WORLD_CONTENT.md; proposta
@@ -45,10 +46,13 @@ public static class CombatFormulas
     /// <summary>Ataque físico — placeholder de dano de arma, já que não há itens/equipamentos ainda (COMBAT_AND_ITEMS.md).</summary>
     public const int PlaceholderWeaponDamage = 10;
 
-    public static int PhysicalAttack(int strength, int weaponDamage = PlaceholderWeaponDamage) => strength * 2 + weaponDamage;
+    /// <summary>Ataque físico: a parte dos atributos (por classe, decisão #83 — a elfa com arco usa Agilidade) + a arma.</summary>
+    public static int PhysicalAttack(CharacterClass characterClass, int strength, int agility, int energy, int weaponDamage = PlaceholderWeaponDamage, bool withBow = false) =>
+        ClassFormulas.AttributeAttack(characterClass, strength, agility, energy, withBow) + weaponDamage;
 
     /// <summary>Ataque mágico (COMBAT_AND_ITEMS.md §1) — usado pelas habilidades das classes mágicas (Etapa 4e).</summary>
-    public static int MagicAttack(int energy, int skillDamage = PlaceholderWeaponDamage) => energy * 3 + skillDamage;
+    public static int MagicAttack(CharacterClass characterClass, int energy, int skillDamage = PlaceholderWeaponDamage) =>
+        ClassFormulas.AttributeMagic(characterClass, energy) + skillDamage;
 
     public static double CriticalChance(int agility) => Math.Min(0.30, agility / 500.0);
 
@@ -63,7 +67,8 @@ public static class CombatFormulas
     /// Calibrada" (Gun Crusher) reduz essa chance para quem ataca o alvo, "Máscara da Ilusão"
     /// (Illusion Knight) aumenta.
     /// </summary>
-    public static double BaseEvasionChance(int targetAgility) => Math.Min(0.30, targetAgility / 500.0);
+    public static double BaseEvasionChance(CharacterClass targetClass, int targetAgility) =>
+        Math.Min(0.30, ClassFormulas.EvasionAgility(targetClass, targetAgility) / 500.0);
 
     /// <summary>
     /// Decide se um ataque em PvP errou completamente (decisão #51). <paramref name="evasionBuff"/>
@@ -72,9 +77,9 @@ public static class CombatFormulas
     /// quem ataca (<see cref="BuffEffectType.AccuracyPercent"/>, subtrai da esquiva do
     /// alvo). O resultado final é limitado a 0-75% para nunca garantir erro total.
     /// </summary>
-    public static bool RollsMiss(int targetAgility, double evasionBuff, double accuracyBuff, Random random)
+    public static bool RollsMiss(CharacterClass targetClass, int targetAgility, double evasionBuff, double accuracyBuff, Random random)
     {
-        var missChance = Math.Clamp(BaseEvasionChance(targetAgility) + evasionBuff - accuracyBuff, 0, 0.75);
+        var missChance = Math.Clamp(BaseEvasionChance(targetClass, targetAgility) + evasionBuff - accuracyBuff, 0, 0.75);
         return random.NextDouble() < missChance;
     }
 
@@ -108,7 +113,8 @@ public static class CombatFormulas
     /// Cooldown mínimo entre ataques do mesmo personagem, em ms (decisão #34,
     /// CLASSES_MODERNAS_LVL400.md §4) — piso de 300ms evita que AGI alta vire ataque sem limite.
     /// </summary>
-    public static int AttackCooldownMs(int agility) => Math.Max(300, 1000 - (int)(agility * 1.5));
+    public static int AttackCooldownMs(CharacterClass characterClass, int agility) =>
+        Math.Max(300, 1000 - (int)(ClassFormulas.SpeedAgility(characterClass, agility) * 1.5));
 
     /// <summary>Shield Defense máximo, a partir da defesa de Asas + Escudo equipados (decisão #34, §3).</summary>
     public static int MaxShieldDefense(int wingDefense, int shieldDefense) => (wingDefense + shieldDefense) * 8;
