@@ -1,11 +1,23 @@
+using System.Collections.Generic;
+
 namespace MuClassicEvolution.Server.Persistence;
 
-public readonly record struct MonsterTemplate(int SpawnId, string Name, int Level);
+/// <summary>
+/// Spawn de monstro. <see cref="HomeX"/>/<see cref="HomeY"/> (unidades lógicas 0-999) é a "casa"
+/// do monstro desde a decisão #65 (Era 4a): ele passeia em volta dela, persegue quem chega perto
+/// e volta pra ela. Sem casa (-1, chefes de evento) o monstro fica parado e não ataca sozinho.
+/// </summary>
+public readonly record struct MonsterTemplate(int SpawnId, string Name, int Level, int HomeX = -1, int HomeY = -1)
+{
+    public bool HasHome => HomeX >= 0 && HomeY >= 0;
+}
 
 /// <summary>
 /// Spawns de monstros por mapa (decisão #24, ver Documentation/WORLD_CONTENT.md, Tier 1).
 /// Só o Lorencia (mapa #1) está populado por ora — os demais mapas ficam como pendência,
-/// já que todo personagem novo começa lá (ver Character.MapId).
+/// já que todo personagem novo começa lá (ver Character.MapId). Desde a decisão #65 são 8
+/// monstros no campo ao sul da cidade, em três grupos (o mesmo arquivo é compilado no cliente
+/// pro modo offline).
 /// </summary>
 public static class MonsterCatalog
 {
@@ -13,9 +25,14 @@ public static class MonsterCatalog
     {
         [1] = new List<MonsterTemplate>
         {
-            new(0, "Bull Fighter", 5),
-            new(1, "Hound", 8),
-            new(2, "Spider", 10),
+            new(0, "Bull Fighter", 5, 433, 883),
+            new(1, "Hound", 8, 575, 917),
+            new(2, "Spider", 10, 500, 967),
+            new(3, "Bull Fighter", 5, 410, 905),
+            new(4, "Bull Fighter", 5, 455, 925),
+            new(5, "Hound", 8, 600, 890),
+            new(6, "Hound", 8, 560, 945),
+            new(7, "Spider", 10, 530, 975),
         },
 
         // Mapas de evento (decisão #32, Documentation/EVENTS_IMPLEMENTATION.md) — chefes únicos.

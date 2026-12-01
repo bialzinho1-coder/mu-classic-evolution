@@ -88,6 +88,10 @@ public enum GameOpcode : ushort
     /// <summary>Decisão #63 — lista os itens no chão do mapa atual.</summary>
     GetGroundItemsRequest = 1130,
     GetGroundItemsResponse = 1131,
+
+    /// <summary>Decisão #65 — monstros do mapa (posição, HP, se estão te mirando) + golpes que você levou + morte.</summary>
+    GetMonstersRequest = 1132,
+    GetMonstersResponse = 1133,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

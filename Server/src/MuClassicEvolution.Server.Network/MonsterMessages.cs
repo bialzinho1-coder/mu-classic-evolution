@@ -1,0 +1,83 @@
+namespace MuClassicEvolution.Server.Network;
+
+/// <summary>Monstro como o cliente o vê (decisão #65). X/Y em unidades lógicas, com fração.</summary>
+public readonly record struct MonsterView(
+    int SpawnId, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Alive, bool Moving, bool TargetingYou);
+
+/// <summary>Golpe que um monstro deu no personagem desde a última consulta.</summary>
+public readonly record struct MonsterHitInfo(int SpawnId, int Damage, bool Missed);
+
+/// <summary>O personagem morreu e o servidor o levou pra cá.</summary>
+public readonly record struct RespawnInfo(int MapId, int X, int Y);
+
+public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monsters, IReadOnlyList<MonsterHitInfo> Hits, RespawnInfo? Died);
+
+public interface IMonsterService
+{
+    /// <summary>Monstros do mapa + golpes recebidos + HP atual do personagem (consultado ~5×/s pelo cliente).</summary>
+    Task<(MonstersSnapshot Snapshot, int PlayerHp, int PlayerMaxHp)> PollAsync(Guid characterId, CancellationToken cancellationToken);
+}
+
+/// <summary>Resposta de GetMonsters (1133).</summary>
+public static class MonstersResponseMessage
+{
+    public static byte[] Write(bool success, string message, MonstersSnapshot snapshot, int playerHp, int playerMaxHp)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(success);
+        writer.Write(message);
+        writer.Write(playerHp);
+        writer.Write(playerMaxHp);
+        writer.Write(snapshot.Monsters.Count);
+        foreach (var m in snapshot.Monsters)
+        {
+            writer.Write(m.SpawnId);
+            writer.Write(m.Name);
+            writer.Write(m.Level);
+            writer.Write(m.X);
+            writer.Write(m.Y);
+            writer.Write(m.Hp);
+            writer.Write(m.MaxHp);
+            writer.Write(m.Alive);
+            writer.Write(m.Moving);
+            writer.Write(m.TargetingYou);
+        }
+        writer.Write(snapshot.Hits.Count);
+        foreach (var h in snapshot.Hits)
+        {
+            writer.Write(h.SpawnId);
+            writer.Write(h.Damage);
+            writer.Write(h.Missed);
+        }
+        writer.Write(snapshot.Died.HasValue);
+        if (snapshot.Died is { } d)
+        {
+            writer.Write(d.MapId);
+            writer.Write(d.X);
+            writer.Write(d.Y);
+        }
+        return stream.ToArray();
+    }
+
+    public static (bool Success, string Message, MonstersSnapshot Snapshot, int PlayerHp, int PlayerMaxHp) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var hp = reader.ReadInt32();
+        var maxHp = reader.ReadInt32();
+        var monsters = new List<MonsterView>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+        {
+            monsters.Add(new MonsterView(reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle(),
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean()));
+        }
+        var hits = new List<MonsterHitInfo>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            hits.Add(new MonsterHitInfo(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean()));
+        RespawnInfo? died = reader.ReadBoolean() ? new RespawnInfo(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
+        return (success, message, new MonstersSnapshot(monsters, hits, died), hp, maxHp);
+    }
+}

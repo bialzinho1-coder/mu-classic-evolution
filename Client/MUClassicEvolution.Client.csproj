@@ -13,5 +13,8 @@
   <!-- Regras da mochila 8×8 (decisão #63): mesmo arquivo do servidor, pra cliente offline e servidor seguirem a mesma regra. -->
   <ItemGroup>
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\InventoryGrid.cs" Link="Scripts\Shared\InventoryGrid.cs" />
+    <!-- Monstros vivos (decisão #65): mesmo catálogo e mesmo comportamento do servidor no modo offline. -->
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MonsterCatalog.cs" Link="Scripts\Shared\MonsterCatalog.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MonsterBrain.cs" Link="Scripts\Shared\MonsterBrain.cs" />
   </ItemGroup>
 </Project>

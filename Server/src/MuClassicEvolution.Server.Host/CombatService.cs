@@ -12,7 +12,7 @@ namespace MuClassicEvolution.Server.Host;
 public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
-    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterRetaliation retaliation) : ICombatService
+    ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -60,11 +60,26 @@ public sealed class CombatService(
             return new AttackResult(false, "Monstro não encontrado neste mapa.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
+        // Decisão #65: nos mapas com monstros vivos, o monstro tem posição e pode estar morto
+        // (esperando renascer); o golpe só vale de perto. Mapas de evento seguem o registro antigo.
+        var living = monsterWorld.Manages(character.MapId);
+        var (dropX, dropY) = (character.PositionX, character.PositionY);
+        if (living)
+        {
+            if (monsterWorld.Get(character.MapId, spawnId) is not { } view)
+                return new AttackResult(false, "Monstro não encontrado neste mapa.", 0, false, false, false, 0, 0, 0, 0, false, 0);
+            if (!view.Alive)
+                return new AttackResult(false, $"{template.Name} já foi derrotado — espere ele voltar.", 0, false, false, false, 0, view.MaxHp, 0, 0, false, 0);
+            if (MonsterBrain.Distance(character.PositionX, character.PositionY, view.X, view.Y) > PlayerReach.Melee)
+                return new AttackResult(false, $"Chegue mais perto de {template.Name}.", 0, false, false, false, view.Hp, view.MaxHp, 0, 0, false, 0);
+            (dropX, dropY) = ((int)view.X, (int)view.Y);
+        }
+
         var maxHp = CombatFormulas.MonsterHp(template.Level);
-        var currentHp = spawnRegistry.GetCurrentHp(character.MapId, spawnId, maxHp);
+        var currentHp = living ? monsterWorld.Get(character.MapId, spawnId)!.Value.Hp : spawnRegistry.GetCurrentHp(character.MapId, spawnId, maxHp);
         if (currentHp <= 0)
         {
-            currentHp = maxHp; // "respawn" simplificado — ver pendência em MonsterSpawnRegistry
+            currentHp = maxHp; // mapas de evento: "respawn" simplificado — ver pendência em MonsterSpawnRegistry
         }
 
         var equippedItems = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken);
@@ -87,8 +102,18 @@ public sealed class CombatService(
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);
         abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
 
-        currentHp -= damage;
-        var killed = currentHp <= 0;
+        bool killed;
+        if (living)
+        {
+            if (monsterWorld.Hit(character.MapId, spawnId, damage, characterId) is not { } hit)
+                return new AttackResult(false, $"{template.Name} já foi derrotado — espere ele voltar.", 0, false, false, false, 0, maxHp, 0, 0, false, 0);
+            (currentHp, killed) = (hit.Hp, hit.Killed);
+        }
+        else
+        {
+            currentHp -= damage;
+            killed = currentHp <= 0;
+        }
 
         long xpGained = 0;
         long zenGained = 0;
@@ -109,24 +134,22 @@ public sealed class CombatService(
             if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
             {
                 droppedItemIsExcellent = drop.IsExcellent;
-                groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5),
+                groundItems.Drop(character.MapId, dropX + _random.Next(-4, 5), dropY + _random.Next(-4, 5),
                     drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId);
                 droppedItemName = ItemCatalog.Templates[drop.TemplateId].Name;
             }
 
             await db.SaveChangesAsync(cancellationToken);
 
-            spawnRegistry.SetCurrentHp(character.MapId, spawnId, maxHp); // respawn instantâneo
+            if (!living) spawnRegistry.SetCurrentHp(character.MapId, spawnId, maxHp); // evento: respawn instantâneo
         }
-        else
+        else if (!living)
         {
             spawnRegistry.SetCurrentHp(character.MapId, spawnId, currentHp);
         }
 
-        // Decisão #64 — o monstro que sobreviveu revida; se o personagem morrer, renasce na cidade.
-        var counter = killed ? null : retaliation.Retaliate(character, template.Level, spawnId, InventoryRules.EquippedArmorDefense(equippedItems));
-        if (counter is { PlayerDied: true })
-            await db.SaveChangesAsync(cancellationToken);
+        // Desde a decisão #65 o monstro ataca sozinho (MonsterWorld) — não há mais revide "na hora".
+        MonsterCounter? counter = null;
 
         var eventExitNote = "";
         if (killed && (character.MapId == EventMapIds.BloodCastle || character.MapId == EventMapIds.DevilSquare))

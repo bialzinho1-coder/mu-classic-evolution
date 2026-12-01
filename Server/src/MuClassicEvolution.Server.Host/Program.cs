@@ -22,8 +22,11 @@ builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSingleton<AttackCooldownRegistry>();
 builder.Services.AddSingleton(_ => new ManaRegistry());
 builder.Services.AddSingleton(_ => new PlayerHealthRegistry());
-builder.Services.AddSingleton(sp => new MonsterRetaliation(
+builder.Services.AddSingleton(sp => new MonsterAttackResolver(
     sp.GetRequiredService<PlayerHealthRegistry>(), sp.GetRequiredService<ManaRegistry>(), sp.GetRequiredService<AbilityGaugeRegistry>()));
+builder.Services.AddSingleton(sp => new MonsterWorld(sp.GetRequiredService<MonsterAttackResolver>()));
+builder.Services.AddSingleton<IMonsterService, MonsterService>();
+builder.Services.AddHostedService<MonsterWorldTicker>();
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();
 builder.Services.AddSingleton<ActiveBuffRegistry>();

@@ -1,0 +1,67 @@
+using Microsoft.EntityFrameworkCore;
+using MuClassicEvolution.Server.Network;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MuClassicEvolution.Server.Host;
+
+/// <summary>
+/// Consulta de monstros (decisão #65): garante que o personagem está no <see cref="MonsterWorld"/>
+/// com a ficha de combate em dia (relida do banco a cada 2 s, ou quando ele reaparece) e devolve
+/// o que o cliente precisa pra desenhar o mapa e o próprio HP.
+/// </summary>
+public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health) : IMonsterService
+{
+    private static readonly TimeSpan StatsMaxAge = TimeSpan.FromSeconds(2);
+
+    public async Task<(MonstersSnapshot Snapshot, int PlayerHp, int PlayerMaxHp)> PollAsync(Guid characterId, CancellationToken cancellationToken)
+    {
+        if (world.NeedsStats(characterId, StatsMaxAge))
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+            if (character is null) return (new MonstersSnapshot([], [], null), 0, 0);
+            var equipped = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken);
+            if (world.RecentDeath(characterId) is null)
+                world.UpdatePresence(characterId, character.MapId, character.PositionX, character.PositionY);
+            world.UpdateStats(characterId, new DefenderStats(character.Level, character.Agility, character.Vitality, InventoryRules.EquippedArmorDefense(equipped)));
+        }
+
+        var snapshot = world.Poll(characterId);
+        var maxHp = world.MaxHpOf(characterId);
+        return (snapshot, maxHp > 0 ? health.GetCurrentHp(characterId, maxHp) : 0, maxHp);
+    }
+}
+
+/// <summary>Relógio do mundo dos monstros: 10 passos por segundo; grava no banco a ida pra cidade de quem morreu.</summary>
+public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuDbContext> dbContextFactory, ILogger<MonsterWorldTicker> logger) : BackgroundService
+{
+    private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(100);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(Interval);
+        var last = DateTimeOffset.UtcNow;
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            var now = DateTimeOffset.UtcNow;
+            var dt = Math.Min(0.5, (now - last).TotalSeconds);
+            last = now;
+            try
+            {
+                foreach (var (characterId, mapId, x, y) in world.Tick(dt))
+                {
+                    await using var db = await dbContextFactory.CreateDbContextAsync(stoppingToken);
+                    var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, stoppingToken);
+                    if (character is null) continue;
+                    (character.MapId, character.PositionX, character.PositionY) = (mapId, x, y);
+                    await db.SaveChangesAsync(stoppingToken);
+                    logger.LogInformation("{Name} morreu pra um monstro e renasceu na cidade.", character.Name);
+                }
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                logger.LogWarning(e, "Falha no passo do mundo dos monstros.");
+            }
+        }
+    }
+}

@@ -1,0 +1,127 @@
+using MuClassicEvolution.Server.Host;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MuClassicEvolution.Server.Gameplay.Tests;
+
+/// <summary>Decisão #65 (Era 4a): monstros vivos — passear, enxergar, perseguir, atacar, desistir, renascer.</summary>
+public class MonsterAiTests
+{
+    private static MonsterState Bull() => MonsterState.FromTemplate(new MonsterTemplate(0, "Bull Fighter", 5, 500, 500));
+
+    private static void Run(MonsterState m, double seconds, List<BrainTarget> players, List<MonsterAttackIntent> attacks)
+    {
+        for (var t = 0.0; t < seconds; t += 0.1) MonsterBrain.Step(m, 0.1, players, new FixedRandom(0.5), attacks);
+    }
+
+    [Fact]
+    public void Brain_ConstantsMatchCombatFormulas()
+    {
+        Assert.Equal(CombatFormulas.MonsterAttackCooldownMs / 1000.0, MonsterBrain.AttackCooldownSeconds);
+        Assert.Equal(CombatFormulas.MonsterHp(10), MonsterBrain.MonsterHp(10));
+    }
+
+    [Fact]
+    public void Monster_IgnoresFarPlayers_ChasesNearOnes_AndAttacksOnCooldown()
+    {
+        var m = Bull();
+        var hero = Guid.NewGuid();
+        var attacks = new List<MonsterAttackIntent>();
+
+        Run(m, 1, [new BrainTarget(hero, 500, 600)], attacks);       // 100 de distância: não enxerga
+        Assert.Null(m.Target);
+
+        var near = new List<BrainTarget> { new(hero, 500, 540) };     // 40: dentro dos 50
+        Run(m, 0.1, near, attacks);
+        Assert.Equal(hero, m.Target);
+
+        Run(m, 3, near, attacks);                                     // chega perto e ataca
+        Assert.True(MonsterBrain.Distance(m.X, m.Y, 500, 540) <= MonsterBrain.AttackRange);
+        Assert.NotEmpty(attacks);
+        Assert.All(attacks, a => Assert.Equal(hero, a.TargetId));
+
+        attacks.Clear();
+        Run(m, 3.2, near, attacks);                                   // 1 ataque a cada 1,6 s
+        Assert.InRange(attacks.Count, 2, 3);
+    }
+
+    [Fact]
+    public void Monster_GivesUpWhenPulledFarFromHome_GoesBackAndHeals()
+    {
+        var m = Bull();
+        var hero = Guid.NewGuid();
+        var attacks = new List<MonsterAttackIntent>();
+        MonsterBrain.ApplyDamage(m, 50, hero);
+        Assert.Equal(hero, m.Target);
+        m.Y = 500 + 100;                                              // foi puxado pra longe de casa
+
+        Run(m, 1, [new BrainTarget(hero, 500, 500 + MonsterBrain.LeashRadius + 20)], attacks);
+        Assert.Null(m.Target);
+        Assert.True(m.Returning);
+
+        Run(m, 10, [], attacks);
+        Assert.False(m.Returning);
+        Assert.Equal(m.MaxHp, m.Hp);
+    }
+
+    [Fact]
+    public void Monster_Dies_StaysDead_ThenRespawnsAtHome()
+    {
+        var m = Bull();
+        var hero = Guid.NewGuid();
+        m.X = 520;
+        Assert.True(MonsterBrain.ApplyDamage(m, 999, hero));
+        Assert.False(m.Alive);
+        Assert.False(MonsterBrain.ApplyDamage(m, 10, hero));          // morto não toma dano
+
+        var attacks = new List<MonsterAttackIntent>();
+        Run(m, MonsterBrain.RespawnSeconds - 0.5, [], attacks);
+        Assert.False(m.Alive);
+        Run(m, 1, [], attacks);
+        Assert.True(m.Alive);
+        Assert.Equal((500f, 500f, m.MaxHp), (m.X, m.Y, m.Hp));
+    }
+
+    [Fact]
+    public void World_MonsterKillsPlayer_SendsHimToTown_AndReportsHitsOnce()
+    {
+        var health = new PlayerHealthRegistry();
+        var world = new MonsterWorld(new MonsterAttackResolver(health, new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(0.99)), random: new FixedRandom(0.5));
+        var hero = Guid.NewGuid();
+        var spider = MonsterCatalog.SpawnsByMap[1].First(s => s.Name == "Spider");
+        world.UpdatePresence(hero, 1, spider.HomeX, spider.HomeY + 10);
+        world.UpdateStats(hero, new DefenderStats(1, 20, 25, 0));
+        health.ApplyDamage(hero, 177, 150);                            // quase morto
+
+        List<(Guid, int, int, int)> deaths = [];
+        for (var i = 0; i < 40 && deaths.Count == 0; i++) deaths = world.Tick(0.1);
+
+        Assert.Single(deaths);
+        var respawn = MapCatalog.RespawnPoint(1);
+        Assert.Equal((hero, respawn.MapId, respawn.X, respawn.Y), deaths[0]);
+        Assert.NotNull(world.RecentDeath(hero));
+
+        var snapshot = world.Poll(hero);
+        Assert.NotEmpty(snapshot.Hits);
+        Assert.Equal(new Network.RespawnInfo(respawn.MapId, respawn.X, respawn.Y), snapshot.Died);
+        var again = world.Poll(hero);
+        Assert.Empty(again.Hits);
+        Assert.Null(again.Died);
+    }
+
+    [Fact]
+    public void World_PlayerHits_AggroAndKill_AndEventMapsAreNotLiving()
+    {
+        var world = new MonsterWorld(new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry()));
+        var hero = Guid.NewGuid();
+
+        Assert.True(world.Manages(1));
+        Assert.False(world.Manages(EventMapIds.BloodCastle));
+        Assert.Equal(8, world.Monsters(1).Count);
+
+        var first = world.Hit(1, 0, 60, hero)!.Value;
+        Assert.Equal((65, 125, false), first);
+        Assert.True(world.Hit(1, 0, 999, hero)!.Value.Killed);
+        Assert.Null(world.Hit(1, 0, 10, hero));                        // morto: golpe não vale
+        Assert.False(world.Get(1, 0)!.Value.Alive);
+    }
+}

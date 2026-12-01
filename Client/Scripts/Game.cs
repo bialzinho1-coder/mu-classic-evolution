@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using MuClassicEvolution.Server.Persistence;
 using MUClassicEvolution.Client.Items;
 using MUClassicEvolution.Client.Network;
 using MUClassicEvolution.Client.Ui;
@@ -25,14 +27,13 @@ public partial class Game : Node3D
     private const double OfflineAttackCooldown = 0.9;
     private static readonly Vector3 CameraOffset = new(0, 8.5f, 6.5f);
 
-    // Lorencia (mapa 1) — espelha MonsterCatalog do servidor; posições só visuais (o servidor
-    // ainda não tem posição de monstro, decisão #49).
-    private static readonly (int SpawnId, string Name, int Level, Color Color, Vector3 Home)[] LorenciaMonsters =
-    {
-        (0, "Bull Fighter", 5, new Color(0.55f, 0.30f, 0.18f), new Vector3(-8, 0, 46)),
-        (1, "Hound", 8, new Color(0.35f, 0.33f, 0.30f), new Vector3(9, 0, 50)),
-        (2, "Spider", 10, new Color(0.18f, 0.16f, 0.20f), new Vector3(0, 0, 56)),
-    };
+    // Monstros vivos (decisão #65): online o servidor manda posição/HP ~5×/s; offline o mesmo
+    // MonsterBrain do servidor roda aqui. O catálogo (MonsterCatalog) é o mesmo arquivo do servidor.
+    private const double MonsterPollInterval = 0.2;
+    private static readonly Guid LocalHeroId = new("00000000-0000-0000-0000-00000000a001");
+    private double _monsterPollTimer;
+    private bool _monsterPollInFlight;
+    private readonly List<MonsterAttackIntent> _offlineAttacks = new();
 
     private CharacterBody3D _player = null!;
     private NavigationAgent3D _agent = null!;
@@ -68,7 +69,6 @@ public partial class Game : Node3D
     private Vector2I _respawnLogical;
     private double _statsPollTimer;
     private double _hudRefreshTimer;
-    private readonly Dictionary<int, double> _offlineMonsterNextAttack = new();
     private double _clock;
 
     private Vector3? _moveTarget;
@@ -80,7 +80,7 @@ public partial class Game : Node3D
     private int _spawnWaitFrames;
     private bool _attackInFlight;
     private double _attackCooldown;
-    private readonly List<Monster> _monsters = new();
+    private readonly Dictionary<int, Monster> _monsters = new();
     private readonly Random _random = new();
 
     private bool Online => GameSession.Connection is not null;
@@ -131,8 +131,10 @@ public partial class Game : Node3D
             _offlineInventory.GiveStarterKit();
             _inventory = _offlineInventory;
         }
-        foreach (var (spawnId, name, level, color, home) in LorenciaMonsters)
-            _monsters.Add(new Monster(this, spawnId, name, level, color, home));
+        var mapId = Online ? GameSession.MapId : 1;
+        if (MonsterCatalog.SpawnsByMap.TryGetValue(mapId, out var spawns))
+            foreach (var template in spawns.Where(s => s.HasHome))
+                _monsters[template.SpawnId] = new Monster(this, template);
 
         _player.GlobalPosition = Online
             ? LogicalToWorld(GameSession.PositionX, GameSession.PositionY)
@@ -166,6 +168,18 @@ public partial class Game : Node3D
         }
 
         _clock += delta;
+        if (Online)
+        {
+            if ((_monsterPollTimer -= delta) <= 0 && !_monsterPollInFlight)
+            {
+                _monsterPollTimer = MonsterPollInterval;
+                _ = PollMonstersAsync();
+            }
+        }
+        else if (_spawnSnapped)
+        {
+            StepOfflineMonsters(delta);
+        }
         TickVitals(delta);
     }
 
@@ -230,11 +244,60 @@ public partial class Game : Node3D
         _statsPollTimer = StatsPollInterval;
     }
 
-    /// <summary>Offline: o monstro que sobreviveu revida (mesma fórmula, esquiva e cooldown do servidor).</summary>
-    private void OfflineCounter(Monster monster)
+    /// <summary>Online: pede ao servidor a posição/HP dos monstros, os golpes que o herói levou e se morreu.</summary>
+    private async System.Threading.Tasks.Task PollMonstersAsync()
     {
-        if (_offlineMonsterNextAttack.TryGetValue(monster.SpawnId, out var next) && _clock < next) return;
-        _offlineMonsterNextAttack[monster.SpawnId] = _clock + 1.6;
+        _monsterPollInFlight = true;
+        try
+        {
+            var (success, monsters, hits, died, hp, maxHp) = await GameSession.Connection!.SendGetMonstersAsync();
+            if (!success) return;
+            foreach (var view in monsters)
+                if (_monsters.TryGetValue(view.SpawnId, out var monster)) monster.ApplyServer(view);
+            if (_dead) return;
+
+            foreach (var hit in hits)
+            {
+                ShowPlayerHit(hit.Damage, hit.Missed);
+                if (!hit.Missed) _stats.AddAbilityGauge(1); // AbilityGaugeGainOnAttackTaken
+            }
+            if (maxHp > 0) _stats.SetHp(died is null ? hp : 0, maxHp);
+            if (hits.Count > 0 || maxHp > 0) _hud.UpdateStats(_stats);
+
+            if (died is { } respawn)
+            {
+                var killer = hits.Count > 0 && _monsters.TryGetValue(hits[^1].SpawnId, out var k) ? k.Name : "Um monstro";
+                Die(killer, new Vector2I(respawn.X, respawn.Y));
+            }
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"Monstros: {e.Message}");
+        }
+        finally
+        {
+            _monsterPollInFlight = false;
+        }
+    }
+
+    /// <summary>Offline: roda o mesmo cérebro de monstro do servidor, com o herói como único alvo.</summary>
+    private void StepOfflineMonsters(double delta)
+    {
+        var hero = WorldToLogical(_player.GlobalPosition);
+        var players = new List<BrainTarget> { new(LocalHeroId, hero.X, hero.Y, !_dead) };
+        _offlineAttacks.Clear();
+        foreach (var m in _monsters.Values)
+        {
+            MonsterBrain.Step(m.State, delta, players, _random, _offlineAttacks);
+            m.TargetingYou = m.State.Target == LocalHeroId;
+        }
+        foreach (var attack in _offlineAttacks)
+            if (_monsters.TryGetValue(attack.SpawnId, out var attacker) && !_dead) OfflineMonsterAttack(attacker);
+    }
+
+    /// <summary>Offline: golpe de monstro no herói (mesma fórmula e esquiva do servidor).</summary>
+    private void OfflineMonsterAttack(Monster monster)
+    {
         if (_random.NextDouble() < _stats.EvasionChance)
         {
             ShowPlayerHit(0, true);
@@ -334,7 +397,8 @@ public partial class Game : Node3D
         var collider = hit["collider"].As<Node>();
         if (collider is not null && collider.HasMeta("monster"))
         {
-            _attackTarget = _monsters[collider.GetMeta("monster").AsInt32()];
+            if (!_monsters.TryGetValue(collider.GetMeta("monster").AsInt32(), out var clicked)) return;
+            _attackTarget = clicked;
             _moveTarget = null;
             _pickupTarget = null;
             return;
@@ -361,13 +425,13 @@ public partial class Game : Node3D
 
         if (_dead)
         {
-            foreach (var m in _monsters) m.Tick(delta);
+            foreach (var m in _monsters.Values) m.Tick(delta);
             UpdateCamera(delta);
             return;
         }
 
         _attackCooldown -= delta;
-        foreach (var m in _monsters) m.Tick(delta);
+        foreach (var m in _monsters.Values) m.Tick(delta);
 
         Vector3? destination = _moveTarget;
         if (_pickupTarget is { } pickup)
@@ -469,18 +533,21 @@ public partial class Game : Node3D
             var r = await GameSession.Connection!.SendAttackMonsterAsync(target.SpawnId);
             if (!r.Success)
             {
+                // "Chegue mais perto": o monstro andou — o herói continua indo atrás, sem poluir as mensagens.
+                if (r.Message.StartsWith("Chegue mais perto")) return;
+                if (r.Message.Contains("já foi derrotado")) _attackTarget = null;
                 _hud.Log(r.Message, UiStyle.TextDim);
                 return;
             }
 
             target.ShowDamage(r.DamageDealt, r.WasCritical, r.WasExcellent);
-            target.SetHp(r.MonsterRemainingHp, r.MonsterMaxHp);
+            target.State.Hp = r.MonsterRemainingHp;
             _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit); // o servidor faz o mesmo (CombatService)
             _hud.UpdateStats(_stats);
             if (r.Counter is { } counter) ApplyCounter(counter, target.Name);
             if (r.MonsterKilled)
             {
-                target.Kill();
+                target.State.Alive = false; // o servidor confirma na próxima consulta (e diz quando ele volta)
                 _attackTarget = null;
                 _hud.Log($"{target.Name} derrotado! +{r.XpGained} XP, +{r.ZenGained} Zen");
                 if (r.DroppedItemName is not null) _hud.Log($"Item caiu no chão: {r.DroppedItemName}{(r.DroppedItemIsExcellent ? " (Excelente!)" : "")}", UiStyle.Gold);
@@ -502,12 +569,9 @@ public partial class Game : Node3D
         var crit = _random.NextDouble() < _stats.CriticalChance;
         if (crit) damage *= 2;
         target.ShowDamage(damage, crit, false);
-        target.SetHp(Math.Max(0, target.Hp - damage), target.MaxHp);
         _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
-        if (target.Hp > 0) OfflineCounter(target);
-        if (target.Hp <= 0)
+        if (MonsterBrain.ApplyDamage(target.State, damage, LocalHeroId)) // mesmo cérebro do servidor: passa a te perseguir, ou morre
         {
-            target.Kill();
             _attackTarget = null;
             var xpGain = (long)(PlayerStats.ExpNeeded(target.Level) * 0.025);
             var zenGain = (long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)); // CombatFormulas.ZenDrop
@@ -852,88 +916,79 @@ public partial class Game : Node3D
         public void Free() => _root.QueueFree();
     }
 
-    /// <summary>Monstro visual (placeholder sem modelo 3D ainda): corpo, nome, HP e números de dano.</summary>
+    /// <summary>
+    /// Monstro no mapa (placeholder sem modelo 3D ainda — Era 4c). Desde a decisão #65 ele só
+    /// desenha um <see cref="MonsterState"/>: online o estado vem do servidor (posição, HP, vivo)
+    /// e o boneco desliza até lá; offline o mesmo estado é movido pelo <see cref="MonsterBrain"/> local.
+    /// </summary>
     private sealed class Monster
     {
-        private const double RespawnSeconds = 3;
-
-        private readonly Node3D _root;
+        private readonly StaticBody3D _root;
         private readonly Label3D _label;
         private readonly Game _game;
-        private readonly Vector3 _home;
-        private Vector3 _wanderTarget;
-        private double _wanderTimer;
-        private double _respawnTimer;
+        private string _lastLabel = "";
+        private bool _shownAlive = true;
 
-        public int SpawnId { get; }
-        public string Name { get; }
-        public int Level { get; }
-        public int Hp { get; private set; }
-        public int MaxHp { get; private set; }
-        public bool Alive => _root.Visible;
+        public MonsterState State { get; }
+        public bool TargetingYou { get; set; }
+        public int SpawnId => State.SpawnId;
+        public string Name => State.Name;
+        public int Level => State.Level;
+        public int Hp => State.Hp;
+        public int MaxHp => State.MaxHp;
+        public bool Alive => State.Alive;
         public Vector3 Position => _root.GlobalPosition;
 
-        public Monster(Game game, int spawnId, string name, int level, Color color, Vector3 home)
+        public Monster(Game game, MonsterTemplate template)
         {
-            (_game, SpawnId, Name, Level, _home) = (game, spawnId, name, level, home);
-            MaxHp = Hp = 50 + level * 15;
+            _game = game;
+            State = MonsterState.FromTemplate(template);
+            var color = template.Name switch
+            {
+                "Bull Fighter" => new Color(0.55f, 0.30f, 0.18f),
+                "Hound" => new Color(0.35f, 0.33f, 0.30f),
+                _ => new Color(0.18f, 0.16f, 0.20f),
+            };
 
-            var body = new StaticBody3D();
-            body.SetMeta("monster", game._monsters.Count);
-            body.AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.7f, Height = 1.8f }, Position = new Vector3(0, 0.9f, 0) });
+            _root = new StaticBody3D { Name = $"Monster_{template.SpawnId}" };
+            _root.SetMeta("monster", template.SpawnId);
+            _root.AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.7f, Height = 1.8f }, Position = new Vector3(0, 0.9f, 0) });
             var material = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.8f };
-            body.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.6f, Height = 1.6f }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = material });
-            body.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f }, Position = new Vector3(0, 1.75f, 0.25f), MaterialOverride = material });
+            _root.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.6f, Height = 1.6f }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = material });
+            _root.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f }, Position = new Vector3(0, 1.75f, 0.25f), MaterialOverride = material });
             _label = new Label3D { Position = new Vector3(0, 2.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, OutlineSize = 10 };
-            body.AddChild(_label);
+            _root.AddChild(_label);
 
-            _root = body;
-            game.AddChild(body);
-            body.GlobalPosition = home;
-            _wanderTarget = home;
+            game.AddChild(_root);
+            _root.GlobalPosition = LogicalToWorld(template.HomeX, template.HomeY) with { Y = 0 };
             UpdateLabel();
         }
 
+        /// <summary>Online: o que o servidor disse sobre o monstro.</summary>
+        public void ApplyServer(MonsterViewData v)
+        {
+            (State.X, State.Y, State.Hp, State.Alive, State.Moving) = (v.X, v.Y, v.Hp, v.Alive, v.Moving);
+            TargetingYou = v.TargetingYou;
+        }
+
+        /// <summary>Desenha o estado: some quando morto, desliza até a posição lógica, olha pra onde anda.</summary>
         public void Tick(double delta)
         {
-            if (!Alive)
+            if (Alive != _shownAlive)
             {
-                _respawnTimer -= delta;
-                if (_respawnTimer <= 0) Respawn();
-                return;
+                _shownAlive = Alive;
+                _root.Visible = Alive;
+                _root.GetChild<CollisionShape3D>(0).Disabled = !Alive;
+                if (Alive) _root.GlobalPosition = LogicalToWorld((int)State.X, (int)State.Y) with { Y = 0 };
             }
+            if (!Alive) return;
 
-            _wanderTimer -= delta;
-            if (_wanderTimer <= 0)
-            {
-                _wanderTimer = 2 + _game._random.NextDouble() * 3;
-                _wanderTarget = _home + new Vector3((float)(_game._random.NextDouble() * 6 - 3), 0, (float)(_game._random.NextDouble() * 6 - 3));
-            }
-
-            if (_game._attackTarget == this) return;
-            var p = _root.GlobalPosition;
-            _root.GlobalPosition = p.MoveToward(_wanderTarget, (float)delta * 1.2f);
-        }
-
-        public void SetHp(int hp, int max)
-        {
-            (Hp, MaxHp) = (hp, max);
-            UpdateLabel();
-        }
-
-        public void Kill()
-        {
-            _root.Visible = false;
-            _root.GetChild<CollisionShape3D>(0).Disabled = true;
-            _respawnTimer = RespawnSeconds;
-        }
-
-        private void Respawn()
-        {
-            Hp = MaxHp;
-            _root.GlobalPosition = _home;
-            _root.Visible = true;
-            _root.GetChild<CollisionShape3D>(0).Disabled = false;
+            var target = new Vector3((State.X - 500) * WorldScale, 0, (State.Y - 500) * WorldScale);
+            var current = _root.GlobalPosition;
+            var next = current.DistanceTo(target) > 4f ? target : current.Lerp(target, (float)Math.Min(1, delta * 8));
+            var step = new Vector2(next.X - current.X, next.Z - current.Z);
+            if (step.LengthSquared() > 0.00001f) _root.Rotation = new Vector3(0, Mathf.Atan2(step.X, step.Y), 0);
+            _root.GlobalPosition = next;
             UpdateLabel();
         }
 
@@ -955,6 +1010,15 @@ public partial class Game : Node3D
             tween.TweenCallback(Callable.From(text.QueueFree));
         }
 
-        private void UpdateLabel() => _label.Text = $"{Name} (nv {Level})\n{Hp}/{MaxHp}";
+        private void UpdateLabel()
+        {
+            var text = $"{Name} (nv {Level})\n{Hp}/{MaxHp}";
+            if (text != _lastLabel)
+            {
+                _lastLabel = text;
+                _label.Text = text;
+            }
+            _label.Modulate = TargetingYou ? new Color(1f, 0.55f, 0.5f) : Colors.White; // vermelho = está atrás de você
+        }
     }
 }

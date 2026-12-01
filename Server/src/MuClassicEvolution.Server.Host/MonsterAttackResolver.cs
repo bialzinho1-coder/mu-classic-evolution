@@ -1,0 +1,37 @@
+using MuClassicEvolution.Server.Persistence;
+
+namespace MuClassicEvolution.Server.Host;
+
+/// <summary>Ficha de combate de um personagem do ponto de vista de quem o ataca.</summary>
+public readonly record struct DefenderStats(int Level, int Agility, int Vitality, int EquippedArmorDefense)
+{
+    public int MaxHp => CombatFormulas.CharacterMaxHp(Level, Vitality);
+    public int Defense => CombatFormulas.CharacterPhysicalDefense(Agility, EquippedArmorDefense);
+}
+
+/// <summary>Resultado de um ataque de monstro num personagem.</summary>
+public readonly record struct MonsterHitResult(int Damage, bool Missed, int Hp, int MaxHp, bool Died);
+
+/// <summary>
+/// Ataque de monstro em personagem (decisão #64, reaproveitado pela #65): esquiva pela Agilidade
+/// (mesma fórmula do PvP, decisão #51), dano = ataque do monstro − defesa (mínimo 1), +1 de AG
+/// por golpe levado, HP no <see cref="PlayerHealthRegistry"/>. Se morreu, o HP/MP já voltam
+/// cheios no registro — quem chama leva o personagem pra cidade.
+/// </summary>
+public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegistry mana, AbilityGaugeRegistry abilityGauge, Random? random = null)
+{
+    private readonly Random _random = random ?? new Random();
+
+    public MonsterHitResult Resolve(Guid characterId, DefenderStats defender, int monsterLevel)
+    {
+        var maxHp = defender.MaxHp;
+        if (_random.NextDouble() < CombatFormulas.BaseEvasionChance(defender.Agility))
+            return new MonsterHitResult(0, true, health.GetCurrentHp(characterId, maxHp), maxHp, false);
+
+        var damage = CombatFormulas.MonsterDamage(monsterLevel, defender.Defense);
+        abilityGauge.GainOnAttackTaken(characterId, CombatFormulas.AbilityGaugeMax(defender.Level));
+        var (hp, died) = health.ApplyDamage(characterId, maxHp, damage);
+        if (died) mana.Refill(characterId);
+        return new MonsterHitResult(damage, false, hp, maxHp, died);
+    }
+}

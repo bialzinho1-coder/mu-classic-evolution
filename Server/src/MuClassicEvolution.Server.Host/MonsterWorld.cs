@@ -1,0 +1,197 @@
+using MuClassicEvolution.Server.Network;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MuClassicEvolution.Server.Host;
+
+/// <summary>Alcance dos golpes do personagem em monstro, em unidades lógicas (decisão #65) — 35 = 4,2 m, com folga pro atraso da posição.</summary>
+public static class PlayerReach
+{
+    public const float Melee = 35f;
+    public const float Skill = 70f;
+    public const float AreaRadius = 60f;
+}
+
+/// <summary>
+/// Monstros vivos dos mapas normais (decisão #65, Era 4a): posição, HP, alvo e respawn de cada
+/// spawn com casa (<see cref="MonsterTemplate.HasHome"/>), movidos por <see cref="MonsterBrain"/>
+/// a cada <see cref="Tick"/>. Também sabe onde estão os personagens conectados (presença,
+/// atualizada por entrar no mundo, andar e consultar os monstros) e guarda, por personagem, os
+/// golpes que ele levou desde a última consulta — o cliente recebe tudo na consulta seguinte.
+/// Tudo em memória; morte é devolvida por <see cref="Tick"/> pra quem chama gravar a posição.
+/// </summary>
+public sealed class MonsterWorld
+{
+    /// <summary>Personagem some do mundo dos monstros se ficar esse tempo sem andar nem consultar.</summary>
+    public static readonly TimeSpan PresenceTimeout = TimeSpan.FromSeconds(6);
+
+    /// <summary>Depois de morrer, nenhum monstro mira o personagem por esse tempo (ele está caído/renascendo).</summary>
+    public static readonly TimeSpan DeathGrace = TimeSpan.FromSeconds(3);
+
+    private sealed class Presence
+    {
+        public required Guid CharacterId { get; init; }
+        public int MapId { get; set; }
+        public float X { get; set; }
+        public float Y { get; set; }
+        public DateTimeOffset LastSeen { get; set; }
+        public DefenderStats Stats { get; set; }
+        public DateTimeOffset StatsAt { get; set; }
+        public DateTimeOffset DiedAt { get; set; } = DateTimeOffset.MinValue;
+        public List<MonsterHitInfo> PendingHits { get; } = new();
+        public (int MapId, int X, int Y)? PendingDeath { get; set; }
+    }
+
+    private readonly Dictionary<int, Dictionary<int, MonsterState>> _maps = new();
+    private readonly Dictionary<Guid, Presence> _players = new();
+    private readonly MonsterAttackResolver _resolver;
+    private readonly Func<DateTimeOffset> _clock;
+    private readonly Random _random;
+    private readonly Lock _lock = new();
+
+    public MonsterWorld(MonsterAttackResolver resolver, Func<DateTimeOffset>? clock = null, Random? random = null)
+    {
+        (_resolver, _clock, _random) = (resolver, clock ?? (() => DateTimeOffset.UtcNow), random ?? new Random());
+        foreach (var (mapId, spawns) in MonsterCatalog.SpawnsByMap)
+        {
+            var living = spawns.Where(s => s.HasHome).ToDictionary(s => s.SpawnId, MonsterState.FromTemplate);
+            if (living.Count > 0) _maps[mapId] = living;
+        }
+    }
+
+    public bool Manages(int mapId) => _maps.ContainsKey(mapId);
+
+    // --- personagens ---------------------------------------------------------------------------
+
+    public void UpdatePresence(Guid characterId, int mapId, int x, int y)
+    {
+        lock (_lock)
+        {
+            var p = GetOrAddPresence(characterId);
+            (p.MapId, p.X, p.Y, p.LastSeen) = (mapId, x, y, _clock());
+        }
+    }
+
+    public void UpdateStats(Guid characterId, DefenderStats stats)
+    {
+        lock (_lock)
+        {
+            var p = GetOrAddPresence(characterId);
+            (p.Stats, p.StatsAt) = (stats, _clock());
+        }
+    }
+
+    /// <summary>A ficha de combate guardada está velha (ou não existe)? Quem consulta relê do banco.</summary>
+    public bool NeedsStats(Guid characterId, TimeSpan maxAge)
+    {
+        lock (_lock)
+            return !_players.TryGetValue(characterId, out var p) || p.Stats.Level == 0 || _clock() - p.StatsAt > maxAge || _clock() - p.LastSeen > PresenceTimeout;
+    }
+
+    public int MaxHpOf(Guid characterId)
+    {
+        lock (_lock) return _players.TryGetValue(characterId, out var p) && p.Stats.Level > 0 ? p.Stats.MaxHp : 0;
+    }
+
+    /// <summary>Morreu há pouco? Devolve pra onde foi levado (o servidor recusa movimento antigo nesse intervalo).</summary>
+    public (int MapId, int X, int Y)? RecentDeath(Guid characterId)
+    {
+        lock (_lock)
+            return _players.TryGetValue(characterId, out var p) && _clock() - p.DiedAt < DeathGrace ? (p.MapId, (int)p.X, (int)p.Y) : null;
+    }
+
+    // --- golpes do jogador ---------------------------------------------------------------------
+
+    public MonsterView? Get(int mapId, int spawnId)
+    {
+        lock (_lock)
+            return _maps.TryGetValue(mapId, out var monsters) && monsters.TryGetValue(spawnId, out var m) ? View(m, Guid.Empty) : null;
+    }
+
+    /// <summary>Aplica o golpe de um personagem; devolve HP restante e se morreu (o monstro passa a perseguir quem bateu).</summary>
+    public (int Hp, int MaxHp, bool Killed)? Hit(int mapId, int spawnId, int damage, Guid attacker)
+    {
+        lock (_lock)
+        {
+            if (!_maps.TryGetValue(mapId, out var monsters) || !monsters.TryGetValue(spawnId, out var m) || !m.Alive) return null;
+            var killed = MonsterBrain.ApplyDamage(m, damage, attacker);
+            return (m.Hp, m.MaxHp, killed);
+        }
+    }
+
+    public IReadOnlyList<MonsterView> Monsters(int mapId)
+    {
+        lock (_lock)
+            return _maps.TryGetValue(mapId, out var monsters) ? monsters.Values.Select(m => View(m, Guid.Empty)).ToList() : [];
+    }
+
+    // --- relógio -------------------------------------------------------------------------------
+
+    /// <summary>Avança o mundo <paramref name="dt"/> segundos. Devolve quem morreu (pra gravar a nova posição).</summary>
+    public List<(Guid CharacterId, int MapId, int X, int Y)> Tick(double dt)
+    {
+        var deaths = new List<(Guid, int, int, int)>();
+        lock (_lock)
+        {
+            var now = _clock();
+            foreach (var stale in _players.Values.Where(p => now - p.LastSeen > PresenceTimeout).Select(p => p.CharacterId).ToList())
+                _players.Remove(stale);
+
+            foreach (var (mapId, monsters) in _maps)
+            {
+                var targets = _players.Values
+                    .Where(p => p.MapId == mapId && p.Stats.Level > 0)
+                    .Select(p => new BrainTarget(p.CharacterId, p.X, p.Y, now - p.DiedAt >= DeathGrace))
+                    .ToList();
+                var attacks = new List<MonsterAttackIntent>();
+                foreach (var m in monsters.Values) MonsterBrain.Step(m, dt, targets, _random, attacks);
+
+                foreach (var attack in attacks)
+                {
+                    if (!_players.TryGetValue(attack.TargetId, out var p) || now - p.DiedAt < DeathGrace) continue;
+                    var hit = _resolver.Resolve(p.CharacterId, p.Stats, attack.Level);
+                    p.PendingHits.Add(new MonsterHitInfo(attack.SpawnId, hit.Damage, hit.Missed));
+                    if (!hit.Died) continue;
+
+                    var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);
+                    (p.MapId, p.X, p.Y, p.DiedAt, p.PendingDeath) = (rMap, rx, ry, now, (rMap, rx, ry));
+                    deaths.Add((p.CharacterId, rMap, rx, ry));
+                    foreach (var other in monsters.Values.Where(o => o.Target == p.CharacterId))
+                    {
+                        other.Target = null;
+                        other.Returning = true;
+                    }
+                }
+            }
+        }
+        return deaths;
+    }
+
+    /// <summary>Monstros do mapa do personagem + golpes que ele levou desde a última consulta (e se morreu).</summary>
+    public MonstersSnapshot Poll(Guid characterId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(characterId, out var p)) return new MonstersSnapshot([], [], null);
+            p.LastSeen = _clock();
+            var monsters = _maps.TryGetValue(p.MapId, out var map) ? map.Values.Select(m => View(m, characterId)).ToList() : [];
+            var hits = p.PendingHits.ToList();
+            var death = p.PendingDeath;
+            p.PendingHits.Clear();
+            p.PendingDeath = null;
+            return new MonstersSnapshot(monsters, hits, death is { } d ? new RespawnInfo(d.MapId, d.X, d.Y) : null);
+        }
+    }
+
+    private Presence GetOrAddPresence(Guid characterId)
+    {
+        if (!_players.TryGetValue(characterId, out var p))
+        {
+            p = new Presence { CharacterId = characterId, LastSeen = _clock() };
+            _players[characterId] = p;
+        }
+        return p;
+    }
+
+    private static MonsterView View(MonsterState m, Guid viewer) => new(
+        m.SpawnId, m.Name, m.Level, m.X, m.Y, m.Hp, m.MaxHp, m.Alive, m.Moving, viewer != Guid.Empty && m.Target == viewer);
+}

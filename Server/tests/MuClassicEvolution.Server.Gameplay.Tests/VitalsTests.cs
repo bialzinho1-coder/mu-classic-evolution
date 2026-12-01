@@ -70,58 +70,34 @@ public class VitalsTests
     }
 
     [Fact]
-    public void Retaliation_HitsWithCooldown_AndAgilityCanDodge()
+    public void MonsterHit_DamageMinusDefense_AgilityCanDodge()
     {
-        var clock = new Clock();
-        var health = new PlayerHealthRegistry(() => clock.Now);
-        var character = DarkKnight();
-        var hits = new MonsterRetaliation(health, new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(nextDouble: 0.99));
+        var dk = new DefenderStats(Level: 1, Agility: 20, Vitality: 25, EquippedArmorDefense: 21);
+        var hits = new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(nextDouble: 0.99));
 
-        var first = hits.Retaliate(character, monsterLevel: 5, spawnId: 0, equippedArmorDefense: 21);
-        Assert.NotNull(first);
-        Assert.False(first.Value.Missed);
-        Assert.Equal(19, first.Value.Damage);
-        Assert.Equal(177 - 19, first.Value.PlayerHp);
+        Assert.Equal(new MonsterHitResult(19, false, 177 - 19, 177, false), hits.Resolve(Guid.NewGuid(), dk, monsterLevel: 5));
 
-        Assert.Null(hits.Retaliate(character, 5, 0, 21));        // cooldown de 1,6 s
-        Assert.NotNull(hits.Retaliate(character, 5, 1, 21));     // outro monstro pode
-        clock.Advance(1.7);
-        Assert.NotNull(hits.Retaliate(character, 5, 0, 21));
-
-        var dodges = new MonsterRetaliation(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(nextDouble: 0.0));
-        var miss = dodges.Retaliate(DarkKnight(), 5, 0, 21);
-        Assert.True(miss!.Value.Missed);
-        Assert.Equal(0, miss.Value.Damage);
+        var dodges = new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(nextDouble: 0.0));
+        var miss = dodges.Resolve(Guid.NewGuid(), dk, 5);
+        Assert.True(miss.Missed);
+        Assert.Equal(0, miss.Damage);
     }
 
     [Fact]
-    public void Retaliation_Death_SendsCharacterToTown_WithFullHpAndMp()
+    public void MonsterHit_Lethal_RefillsHpAndMp()
     {
         var health = new PlayerHealthRegistry();
         var mana = new ManaRegistry();
-        var character = DarkKnight();
-        mana.TryConsume(character.Id, 81, 80);
-        health.ApplyDamage(character.Id, 177, 170);
-        var retaliation = new MonsterRetaliation(health, mana, new AbilityGaugeRegistry(), new FixedRandom(nextDouble: 0.99));
+        var id = Guid.NewGuid();
+        mana.TryConsume(id, 81, 80);
+        health.ApplyDamage(id, 177, 170);
+        var resolver = new MonsterAttackResolver(health, mana, new AbilityGaugeRegistry(), new FixedRandom(nextDouble: 0.99));
 
-        var counter = retaliation.Retaliate(character, monsterLevel: 10, spawnId: 2, equippedArmorDefense: 0)!.Value;
+        var hit = resolver.Resolve(id, new DefenderStats(1, 20, 25, 0), monsterLevel: 10);
 
-        Assert.True(counter.PlayerDied);
-        var (mapId, x, y) = MapCatalog.RespawnPoint(1);
-        Assert.Equal((mapId, x, y), (character.MapId, character.PositionX, character.PositionY));
-        Assert.Equal((x, y), (counter.RespawnX, counter.RespawnY));
-        Assert.Equal(177, health.GetCurrentHp(character.Id, 177));
-        Assert.Equal(81, mana.GetCurrentMana(character.Id, 81));
-    }
-
-    [Fact]
-    public void Retaliation_DoesNotHappenInEventMaps()
-    {
-        var character = DarkKnight();
-        character.MapId = EventMapIds.BloodCastle;
-        var retaliation = new MonsterRetaliation(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(0.99));
-
-        Assert.Null(retaliation.Retaliate(character, 50, 0, 0));
+        Assert.True(hit.Died);
+        Assert.Equal(177, health.GetCurrentHp(id, 177));
+        Assert.Equal(81, mana.GetCurrentMana(id, 81));
     }
 
     [Fact]

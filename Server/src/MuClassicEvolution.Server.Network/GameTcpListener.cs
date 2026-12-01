@@ -26,7 +26,8 @@ public sealed class GameTcpListener(
     IGuildService guildService,
     IEventService eventService,
     ISiegeService siegeService,
-    ISkillService skillService) : BackgroundService
+    ISkillService skillService,
+    IMonsterService monsterService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -141,7 +142,8 @@ public sealed class GameTcpListener(
             var encryptedPayload = await ReadExactAsync(stream, payloadSize, cancellationToken);
             var plaintext = channel.Decrypt(header.SequenceNumber, encryptedPayload);
 
-            logger.LogInformation(
+            // Debug (não Information): desde a decisão #65 o cliente consulta os monstros ~5×/s.
+            logger.LogDebug(
                 "Pacote recebido de {Endpoint}: opcode={Opcode}, seq={Sequence}, {Bytes} bytes decifrados.",
                 endpoint, header.Opcode, header.SequenceNumber, plaintext.Length);
 
@@ -205,6 +207,20 @@ public sealed class GameTcpListener(
                 var groundId = ItemIdRequestMessage.Read(plaintext);
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.PickUpItemResponse,
                     id => itemService.PickUpItemAsync(id, groundId, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.GetMonstersRequest)
+            {
+                byte[] payload;
+                if (session.ActiveCharacterId is { } characterId)
+                {
+                    var (snapshot, hp, maxHp) = await monsterService.PollAsync(characterId, cancellationToken);
+                    payload = MonstersResponseMessage.Write(true, "OK", snapshot, hp, maxHp);
+                }
+                else
+                {
+                    payload = MonstersResponseMessage.Write(false, "Nenhum personagem ativo.", new MonstersSnapshot([], [], null), 0, 0);
+                }
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.GetMonstersResponse, session.SendSequence++, payload, cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.GetGroundItemsRequest)
             {

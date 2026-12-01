@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+
+namespace MuClassicEvolution.Server.Persistence;
+
+/// <summary>Estado vivo de um monstro no mapa (decisão #65). Posição em unidades lógicas (0-999, 1 = 0,12 m).</summary>
+public sealed class MonsterState
+{
+    public required int SpawnId { get; init; }
+    public required string Name { get; init; }
+    public required int Level { get; init; }
+    public required float HomeX { get; init; }
+    public required float HomeY { get; init; }
+    public float X { get; set; }
+    public float Y { get; set; }
+    public int MaxHp { get; init; }
+    public int Hp { get; set; }
+    public bool Alive { get; set; } = true;
+    public double RespawnIn { get; set; }
+    public Guid? Target { get; set; }
+    public bool Returning { get; set; }
+    public bool Moving { get; set; }
+    public float WanderX { get; set; }
+    public float WanderY { get; set; }
+    public double WanderIn { get; set; }
+    public double AttackIn { get; set; }
+
+    public static MonsterState FromTemplate(MonsterTemplate t) => new()
+    {
+        SpawnId = t.SpawnId, Name = t.Name, Level = t.Level, HomeX = t.HomeX, HomeY = t.HomeY,
+        X = t.HomeX, Y = t.HomeY, WanderX = t.HomeX, WanderY = t.HomeY,
+        MaxHp = MonsterBrain.MonsterHp(t.Level), Hp = MonsterBrain.MonsterHp(t.Level),
+    };
+}
+
+/// <summary>Personagem que o monstro pode enxergar/atacar.</summary>
+public readonly record struct BrainTarget(Guid Id, float X, float Y, bool CanBeAttacked = true);
+
+/// <summary>O monstro decidiu bater nesse personagem neste passo (quem chama resolve o dano).</summary>
+public readonly record struct MonsterAttackIntent(int SpawnId, int Level, Guid TargetId);
+
+/// <summary>
+/// Comportamento dos monstros (decisão #65, Era 4a) — lógica pura, um passo de cada vez, usada
+/// pelo servidor (mundo real) e pelo cliente no modo offline (o arquivo é compartilhado). Regras:
+/// passeia em volta de casa; enxerga quem chega a <see cref="AggroRadius"/>; persegue até ficar a
+/// <see cref="AttackRange"/> e ataca a cada <see cref="AttackCooldownSeconds"/>;
+/// se o alvo o puxar pra longe de casa (<see cref="LeashRadius"/>) ele desiste, volta e recupera
+/// o HP; morto, renasce em casa depois de <see cref="RespawnSeconds"/>. Sem obstáculos: o servidor
+/// ainda não conhece as paredes do mapa.
+/// </summary>
+public static class MonsterBrain
+{
+    public const float AggroRadius = 50f;      // 6 m
+    public const float LeashRadius = 110f;     // 13,2 m da casa
+    public const float AttackRange = 14f;      // 1,7 m
+    public const float ChaseSpeed = 25f;       // 3 m/s (o herói anda a 4,5 m/s — dá pra fugir)
+    public const float WanderSpeed = 9f;
+    public const float WanderRadius = 25f;
+    public const double RespawnSeconds = 5;
+
+    // Iguais a CombatFormulas.MonsterAttackCooldownMs / MonsterHp (este arquivo também compila no
+    // cliente, que não tem CombatFormulas) — um teste garante que não se separam.
+    public const double AttackCooldownSeconds = 1.6;
+    public static int MonsterHp(int level) => 50 + level * 15;
+
+    public static void Step(MonsterState m, double dt, IReadOnlyList<BrainTarget> players, Random random, List<MonsterAttackIntent> attacks)
+    {
+        m.Moving = false;
+        if (!m.Alive)
+        {
+            m.RespawnIn -= dt;
+            if (m.RespawnIn <= 0) Respawn(m);
+            return;
+        }
+
+        m.AttackIn -= dt;
+
+        // Alvo atual ainda vale? (sumiu, morreu ou puxou o monstro longe demais de casa)
+        BrainTarget? target = null;
+        if (m.Target is { } id)
+        {
+            foreach (var p in players)
+                if (p.Id == id && p.CanBeAttacked) target = p;
+            if (target is null) m.Target = null;
+            else if (Distance(m.HomeX, m.HomeY, target.Value.X, target.Value.Y) > LeashRadius || Distance(m.HomeX, m.HomeY, m.X, m.Y) > LeashRadius)
+            {
+                m.Target = null;
+                target = null;
+                m.Returning = true;
+            }
+        }
+
+        // Procura alguém por perto (não enquanto volta pra casa).
+        if (target is null && !m.Returning)
+        {
+            var best = float.MaxValue;
+            foreach (var p in players)
+            {
+                if (!p.CanBeAttacked) continue;
+                var d = Distance(m.X, m.Y, p.X, p.Y);
+                if (d <= AggroRadius && d < best && Distance(m.HomeX, m.HomeY, p.X, p.Y) <= LeashRadius)
+                {
+                    best = d;
+                    target = p;
+                }
+            }
+            if (target is { } found) m.Target = found.Id;
+        }
+
+        if (target is { } t)
+        {
+            var d = Distance(m.X, m.Y, t.X, t.Y);
+            if (d > AttackRange) MoveToward(m, t.X, t.Y, (float)(ChaseSpeed * dt), stopAt: AttackRange * 0.8f);
+            else if (m.AttackIn <= 0)
+            {
+                attacks.Add(new MonsterAttackIntent(m.SpawnId, m.Level, t.Id));
+                m.AttackIn = AttackCooldownSeconds;
+            }
+            return;
+        }
+
+        if (m.Returning)
+        {
+            MoveToward(m, m.HomeX, m.HomeY, (float)(ChaseSpeed * dt), stopAt: 0);
+            if (Distance(m.X, m.Y, m.HomeX, m.HomeY) < 1f)
+            {
+                m.Returning = false;
+                m.Hp = m.MaxHp;
+            }
+            return;
+        }
+
+        m.WanderIn -= dt;
+        if (m.WanderIn <= 0)
+        {
+            var angle = random.NextDouble() * Math.PI * 2;
+            var radius = random.NextDouble() * WanderRadius;
+            m.WanderX = m.HomeX + (float)(Math.Cos(angle) * radius);
+            m.WanderY = m.HomeY + (float)(Math.Sin(angle) * radius);
+            m.WanderIn = 2 + random.NextDouble() * 3;
+        }
+        MoveToward(m, m.WanderX, m.WanderY, (float)(WanderSpeed * dt), stopAt: 0);
+    }
+
+    /// <summary>Levou um golpe de um personagem: passa a persegui-lo (mesmo se estava voltando pra casa).</summary>
+    public static void OnHit(MonsterState m, Guid attacker)
+    {
+        m.Target = attacker;
+        m.Returning = false;
+    }
+
+    /// <summary>Aplica dano; devolve se morreu.</summary>
+    public static bool ApplyDamage(MonsterState m, int damage, Guid attacker)
+    {
+        if (!m.Alive) return false;
+        m.Hp = Math.Max(0, m.Hp - Math.Max(0, damage));
+        if (m.Hp > 0)
+        {
+            OnHit(m, attacker);
+            return false;
+        }
+
+        m.Alive = false;
+        m.RespawnIn = RespawnSeconds;
+        m.Target = null;
+        m.Returning = false;
+        return true;
+    }
+
+    public static float Distance(float ax, float ay, float bx, float by)
+    {
+        var dx = ax - bx;
+        var dy = ay - by;
+        return MathF.Sqrt(dx * dx + dy * dy);
+    }
+
+    private static void Respawn(MonsterState m)
+    {
+        (m.Alive, m.Hp, m.X, m.Y, m.Target, m.Returning) = (true, m.MaxHp, m.HomeX, m.HomeY, null, false);
+        (m.WanderX, m.WanderY, m.WanderIn, m.AttackIn) = (m.HomeX, m.HomeY, 1, 0);
+    }
+
+    private static void MoveToward(MonsterState m, float x, float y, float step, float stopAt)
+    {
+        var d = Distance(m.X, m.Y, x, y);
+        if (d <= stopAt + 0.01f) return;
+        var move = Math.Min(step, d - stopAt);
+        m.X += (x - m.X) / d * move;
+        m.Y += (y - m.Y) / d * move;
+        m.Moving = move > 0.001f;
+    }
+}

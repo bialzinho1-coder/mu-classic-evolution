@@ -9,7 +9,7 @@ namespace MuClassicEvolution.Server.Host;
 /// simples (distância máxima por requisição, sem controle de tempo/velocidade real ainda) —
 /// ver pendências registradas na decisão correspondente em Documentation/DECISIONS.md.
 /// </summary>
-public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory) : IWorldService
+public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld monsterWorld) : IWorldService
 {
     private const double MaxMoveDistancePerRequest = 50;
 
@@ -27,6 +27,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
         }
 
         var mapName = MapCatalog.Names.GetValueOrDefault(character.MapId, "Desconhecido");
+        monsterWorld.UpdatePresence(character.Id, character.MapId, character.PositionX, character.PositionY);
         return (true, "Entrou no mundo.", character.Id, character.MapId, mapName, character.PositionX, character.PositionY);
     }
 
@@ -39,6 +40,13 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
         if (character is null)
         {
             return (false, "Personagem não encontrado.", 0, 0);
+        }
+
+        // Decisão #65: acabou de morrer pra um monstro — o servidor já o levou pra cidade; um
+        // movimento que ainda vinha do lugar antigo é recusado (o cliente se ajusta à resposta).
+        if (monsterWorld.RecentDeath(characterId) is { } respawn)
+        {
+            return (false, "Você morreu e renasceu na cidade.", respawn.X, respawn.Y);
         }
 
         var clampedX = Math.Clamp(targetX, 0, MapCatalog.PlaceholderMapSize - 1);
@@ -56,6 +64,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
         character.PositionX = clampedX;
         character.PositionY = clampedY;
         await db.SaveChangesAsync(cancellationToken);
+        monsterWorld.UpdatePresence(character.Id, character.MapId, character.PositionX, character.PositionY);
 
         return (true, "Movimento aplicado.", character.PositionX, character.PositionY);
     }

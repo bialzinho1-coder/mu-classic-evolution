@@ -15,8 +15,11 @@ public sealed class SkillService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
-    GroundItemRegistry groundItems, MonsterRetaliation retaliation) : ISkillService
+    GroundItemRegistry groundItems, MonsterWorld monsterWorld) : ISkillService
 {
+    private static bool InReach(Character character, MonsterView monster, float reach) =>
+        MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
+
     private readonly Random _random = new();
 
     private readonly record struct SkillValidation(bool Success, string? ErrorMessage, int WeaponDamage, int SkillAttack);
@@ -129,6 +132,23 @@ public sealed class SkillService(
             return Fail("Personagem não encontrado.");
         }
 
+        // Decisão #65: com monstros vivos, confere alvo vivo e distância ANTES de cobrar MP/AG/cooldown.
+        var living = monsterWorld.Manages(character.MapId);
+        if (living && SkillCatalog.Templates.TryGetValue(skillId, out var preCheck))
+        {
+            if (preCheck.Type == SkillType.Aoe)
+            {
+                if (!monsterWorld.Monsters(character.MapId).Any(m => m.Alive && InReach(character, m, PlayerReach.AreaRadius)))
+                    return Fail("Nenhum monstro perto o bastante pra habilidade em área.");
+            }
+            else
+            {
+                if (monsterWorld.Get(character.MapId, spawnId) is not { } target) return Fail("Monstro não encontrado neste mapa.");
+                if (!target.Alive) return Fail($"{target.Name} já foi derrotado — espere ele voltar.");
+                if (!InReach(character, target, PlayerReach.Skill)) return Fail($"Chegue mais perto de {target.Name}.");
+            }
+        }
+
         var validation = await ValidateAndConsumeAsync(db, character, skillId, cancellationToken);
         if (!validation.Success)
         {
@@ -155,7 +175,7 @@ public sealed class SkillService(
         SkillCatalog.Templates.TryGetValue(skillId, out var skill);
 
         var maxHp = CombatFormulas.MonsterHp(monster.Level);
-        var currentHp = spawnRegistry.GetCurrentHp(character.MapId, spawnId, maxHp);
+        var currentHp = living ? monsterWorld.Get(character.MapId, spawnId)?.Hp ?? 0 : spawnRegistry.GetCurrentHp(character.MapId, spawnId, maxHp);
         if (currentHp <= 0)
         {
             currentHp = maxHp;
@@ -171,8 +191,18 @@ public sealed class SkillService(
         var defense = CombatFormulas.MonsterDefense(monster.Level);
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
 
-        currentHp -= damage;
-        var killed = currentHp <= 0;
+        bool killed;
+        if (living)
+        {
+            if (monsterWorld.Hit(character.MapId, spawnId, damage, characterId) is not { } hit)
+                return Fail($"{monster.Name} já foi derrotado — espere ele voltar.");
+            (currentHp, killed) = (hit.Hp, hit.Killed);
+        }
+        else
+        {
+            currentHp -= damage;
+            killed = currentHp <= 0;
+        }
 
         long xpGained = 0;
         long zenGained = 0;
@@ -195,21 +225,15 @@ public sealed class SkillService(
             }
 
             await db.SaveChangesAsync(cancellationToken);
-            spawnRegistry.SetCurrentHp(character.MapId, spawnId, maxHp); // respawn instantâneo
+            if (!living) spawnRegistry.SetCurrentHp(character.MapId, spawnId, maxHp); // evento: respawn instantâneo
         }
-        else
+        else if (!living)
         {
             spawnRegistry.SetCurrentHp(character.MapId, spawnId, currentHp);
         }
 
-        // Decisão #64 — mesmo revide do ataque normal (só em habilidade de alvo único; AoE não provoca revide por enquanto).
+        // Desde a decisão #65 o monstro ataca sozinho (MonsterWorld) — não há mais revide "na hora".
         MonsterCounter? counter = null;
-        if (!killed)
-        {
-            var equipped = await db.Items.Where(i => i.CharacterId == character.Id && i.EquippedSlot != null).ToListAsync(cancellationToken);
-            counter = retaliation.Retaliate(character, monster.Level, spawnId, InventoryRules.EquippedArmorDefense(equipped));
-            if (counter is { PlayerDied: true }) await db.SaveChangesAsync(cancellationToken);
-        }
 
         var eventExitNote = "";
         if (killed && (character.MapId == EventMapIds.BloodCastle || character.MapId == EventMapIds.DevilSquare))
@@ -263,10 +287,17 @@ public sealed class SkillService(
         var lastMaxHp = 0;
         var hitDetails = new List<string>();
 
+        var living = monsterWorld.Manages(character.MapId);
+        var hitCount = 0;
         foreach (var monster in spawns)
         {
+            // Decisão #65: com monstros vivos, a área é de verdade — só os vivos a até 7,2 m.
+            if (living && (monsterWorld.Get(character.MapId, monster.SpawnId) is not { Alive: true } view || !InReach(character, view, PlayerReach.AreaRadius)))
+                continue;
+            hitCount++;
+
             var maxHp = CombatFormulas.MonsterHp(monster.Level);
-            var currentHp = spawnRegistry.GetCurrentHp(character.MapId, monster.SpawnId, maxHp);
+            var currentHp = living ? monsterWorld.Get(character.MapId, monster.SpawnId)!.Value.Hp : spawnRegistry.GetCurrentHp(character.MapId, monster.SpawnId, maxHp);
             if (currentHp <= 0)
             {
                 currentHp = maxHp;
@@ -278,8 +309,17 @@ public sealed class SkillService(
             anyExcellent |= wasExcellent;
             totalDamage += damage;
 
-            currentHp -= damage;
-            var killed = currentHp <= 0;
+            bool killed;
+            if (living)
+            {
+                var hit = monsterWorld.Hit(character.MapId, monster.SpawnId, damage, character.Id);
+                (currentHp, killed) = hit is { } h ? (h.Hp, h.Killed) : (0, false);
+            }
+            else
+            {
+                currentHp -= damage;
+                killed = currentHp <= 0;
+            }
             lastMaxHp = maxHp;
             lastRemainingHp = Math.Max(0, currentHp);
 
@@ -307,12 +347,12 @@ public sealed class SkillService(
                     }
                 }
 
-                spawnRegistry.SetCurrentHp(character.MapId, monster.SpawnId, maxHp); // respawn instantâneo
+                if (!living) spawnRegistry.SetCurrentHp(character.MapId, monster.SpawnId, maxHp); // evento: respawn instantâneo
                 hitDetails.Add($"{monster.Name} (derrotado, {damage})");
             }
             else
             {
-                spawnRegistry.SetCurrentHp(character.MapId, monster.SpawnId, currentHp);
+                if (!living) spawnRegistry.SetCurrentHp(character.MapId, monster.SpawnId, currentHp);
                 hitDetails.Add($"{monster.Name} ({damage})");
             }
         }
@@ -326,7 +366,7 @@ public sealed class SkillService(
             ? $" Dropou: {firstDropName}{(firstDropExcellent ? " (Excelente!)" : "")}{(extraDrops > 0 ? $" (+{extraDrops} outro(s) item(ns))" : "")}."
             : "";
 
-        var message = $"{skill.Name} acertou {spawns.Count} monstro(s) em área: {string.Join(", ", hitDetails)}. Total: {totalDamage} de dano." +
+        var message = $"{skill.Name} acertou {hitCount} monstro(s) em área: {string.Join(", ", hitDetails)}. Total: {totalDamage} de dano." +
             (anyKilled ? $" +{totalXp} XP, +{totalZen} Zen." : "") + dropNote;
 
         return new AttackResult(

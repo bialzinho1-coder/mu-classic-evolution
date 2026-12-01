@@ -329,6 +329,30 @@ public sealed class ServerConnection : IDisposable
         return (success, message, damageDealt, wasCritical, wasExcellent, monsterKilled, monsterRemainingHp, monsterMaxHp, xpGained, zenGained, leveledUp, newLevel, droppedItemName, droppedItemIsExcellent, counter);
     }
 
+    /// <summary>Decisão #65 — GetMonstersRequest (1132): monstros do mapa, golpes levados desde a última consulta, morte e HP atual.</summary>
+    public async Task<(bool Success, List<MonsterViewData> Monsters, List<MonsterHitData> Hits, (int MapId, int X, int Y)? Died, int Hp, int MaxHp)> SendGetMonstersAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1132, Array.Empty<byte>(), cancellationToken);
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        reader.ReadString();
+        var hp = reader.ReadInt32();
+        var maxHp = reader.ReadInt32();
+        var monsters = new List<MonsterViewData>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+        {
+            monsters.Add(new MonsterViewData(reader.ReadInt32(), reader.ReadString(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle(),
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean()));
+        }
+        var hits = new List<MonsterHitData>();
+        for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            hits.Add(new MonsterHitData(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean()));
+        (int, int, int)? died = reader.ReadBoolean() ? (reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
+        return (success, monsters, hits, died, hp, maxHp);
+    }
+
     /// <summary>Revide do monstro no fim da resposta de ataque (decisão #64).</summary>
     private static MonsterCounterInfo? ReadMonsterCounter(BinaryReader reader)
     {
@@ -719,6 +743,12 @@ public readonly record struct InventoryItemData(
 }
 
 public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha MonsterView do servidor (decisão #65). X/Y em unidades lógicas.</summary>
+public readonly record struct MonsterViewData(int SpawnId, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Alive, bool Moving, bool TargetingYou);
+
+/// <summary>Espelha MonsterHitInfo do servidor (decisão #65).</summary>
+public readonly record struct MonsterHitData(int SpawnId, int Damage, bool Missed);
 
 /// <summary>Espelha MonsterCounter do servidor (decisão #64): o revide do monstro e, se morreu, onde o personagem renasceu.</summary>
 public readonly record struct MonsterCounterInfo(

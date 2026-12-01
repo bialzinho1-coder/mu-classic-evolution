@@ -111,7 +111,10 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Pendências da Era 2: armadura/luvas/botas trocando no modelo 3D (precisa do corpo "sem armadura"); ícones próprios pra arcos, cajados e orbes (hoje usam o da espada); outros jogadores vendo os itens no chão (Era 6).
 - [x] **Era 3 — Personagem vivo** (decisão #64): HP do personagem no servidor, monstros revidam (com esquiva por AGI), regeneração de HP/MP, morte e renascimento na praça de Lorencia. Conta de teste "novato" com personagem nível 1. Testado offline e online.
 - [ ] Pendências da Era 3: perda de XP/Zen ao morrer (não definida); revide em habilidade de área; ponto de renascimento por cidade (quando Noria/Devias chegarem).
-- [ ] **Era 4 — Combate de verdade**: monstros com modelo 3D e posição no servidor, que andam e atacam sozinhos; habilidades na barra de atalhos; efeitos visuais.
+- [x] **Era 4a — Monstros vivos** (decisão #65): posição e comportamento no servidor (passear, enxergar, perseguir, atacar, desistir, renascer), 8 monstros em Lorencia, alcance conferido nos golpes, mesmo comportamento no modo offline. Testado offline e online.
+- [ ] **Era 4b — Habilidades na barra 1–0**: as do Dark Knight, gastando MP/AG, com recarga e efeitos visuais.
+- [ ] **Era 4c — Modelos 3D dos monstros** de Lorencia (Tripo + Blender) com animações.
+- [ ] Pendências da Era 4a: monstros conhecerem as paredes (malha de navegação no servidor); monstros não se sobreporem.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.
