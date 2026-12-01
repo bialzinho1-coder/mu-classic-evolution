@@ -81,6 +81,8 @@ public enum NpcKind
     Vault = 2,
     ChaosMachine = 3,
     GuildMaster = 4, // decisão #97: funda a guilda
+    BloodCastle = 5, // decisão #100: Mensageiro do Arcanjo (entrada)
+    Archangel = 6,   // decisão #100: Arcanjo (entrega da arma)
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -129,6 +131,15 @@ public static class ShopCatalog
         new(QuestRules.MarlonNpcId, "Marlon", "Missões de herói", 1, 500, 600, NpcKind.Shop, [86, 87]),
         // Decisão #97: o Mestre da Guilda fica em Devias, como no original.
         new(20, "Mestre da Guilda", "Fundar guilda", 3, 560, 560, NpcKind.GuildMaster, []),
+        // Decisão #100: o Mensageiro do Arcanjo leva ao Blood Castle (em Devias, como no original); o Arcanjo espera em cada castelo.
+        new(BloodCastleRules.MessengerNpcId, "Mensageiro do Arcanjo", "Blood Castle", 3, 440, 610, NpcKind.BloodCastle, []),
+        new(31, "Arcanjo", "Blood Castle 1", 110, 545, 225, NpcKind.Archangel, []),
+        new(32, "Arcanjo", "Blood Castle 2", 111, 545, 225, NpcKind.Archangel, []),
+        new(33, "Arcanjo", "Blood Castle 3", 112, 545, 225, NpcKind.Archangel, []),
+        new(34, "Arcanjo", "Blood Castle 4", 113, 545, 225, NpcKind.Archangel, []),
+        new(35, "Arcanjo", "Blood Castle 5", 114, 545, 225, NpcKind.Archangel, []),
+        new(36, "Arcanjo", "Blood Castle 6", 115, 545, 225, NpcKind.Archangel, []),
+        new(37, "Arcanjo", "Blood Castle 7", 116, 545, 225, NpcKind.Archangel, []),
     }.ToDictionary(n => n.NpcId);
 
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>
@@ -143,7 +154,7 @@ public static class ShopCatalog
         [86] = 100_000, [87] = 100_000, [88] = 100_000, [89] = 100_000, // itens das missões (decisão #87): à venda só pra teste
         [45] = 150_000, [46] = 150_000, [47] = 150_000, [48] = 450_000, [49] = 450_000, [50] = 450_000,
         // Decisão #92: ingredientes e asas de 2º nível (ninguém vende; o valor pesa na chance da máquina).
-        [91] = 300_000, [92] = 300_000, [3101] = 1_500_000, [3102] = 1_500_000, [3103] = 1_500_000, [3104] = 1_500_000, [3105] = 1_500_000,
+        [91] = 300_000, [92] = 300_000, [93] = 150_000, [94] = 60_000, [95] = 60_000, [96] = 3, // decisão #100 [3101] = 1_500_000, [3102] = 1_500_000, [3103] = 1_500_000, [3104] = 1_500_000, [3105] = 1_500_000,
     };
 
     /// <summary>Preço de compra de um item (por unidade). Sem preço fixo: cresce com o nível exigido.</summary>

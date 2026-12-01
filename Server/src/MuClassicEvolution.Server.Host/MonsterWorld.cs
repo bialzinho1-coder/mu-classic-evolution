@@ -341,6 +341,32 @@ public sealed class MonsterWorld
             return _maps.TryGetValue(mapId, out var monsters) && monsters.TryGetValue(spawnId, out var m) ? View(m, Guid.Empty) : null;
     }
 
+    /// <summary>Decisão #100: monstro morto (mapa, spawn, quem matou — o dono, se foi invocação/reflexo). Os eventos contam por aqui.</summary>
+    public event Action<int, int, Guid>? MonsterKilled;
+
+    /// <summary>Decisão #100: acorda os monstros que passam no filtro (os já acordados continuam como estão) e adormece o resto.</summary>
+    public void SetAwake(int mapId, Func<MonsterState, bool> awake)
+    {
+        lock (_lock)
+        {
+            if (!_maps.TryGetValue(mapId, out var monsters)) return;
+            foreach (var m in monsters.Values)
+            {
+                var wanted = awake(m);
+                if (wanted && m.Dormant) m.SetDormant(false);
+                else if (!wanted && !m.Dormant) m.SetDormant(true);
+            }
+        }
+    }
+
+    /// <summary>Decisão #100: os monstros do filtro param de renascer (os vivos continuam até morrer).</summary>
+    public void StopRespawning(int mapId, Func<MonsterState, bool> which)
+    {
+        lock (_lock)
+            if (_maps.TryGetValue(mapId, out var monsters))
+                foreach (var m in monsters.Values.Where(which)) m.StopRespawning = true;
+    }
+
     /// <summary>Aplica o golpe de um personagem; devolve HP restante e se morreu (o monstro passa a perseguir quem bateu).</summary>
     public (int Hp, int MaxHp, bool Killed)? Hit(int mapId, int spawnId, int damage, Guid attacker)
     {
@@ -348,6 +374,7 @@ public sealed class MonsterWorld
         {
             if (!_maps.TryGetValue(mapId, out var monsters) || !monsters.TryGetValue(spawnId, out var m) || !m.Alive) return null;
             var killed = MonsterBrain.ApplyDamage(m, damage, attacker);
+            if (killed) MonsterKilled?.Invoke(mapId, spawnId, attacker);
             return (m.Hp, m.MaxHp, killed);
         }
     }
@@ -400,7 +427,10 @@ public sealed class MonsterWorld
                     // Decisão #91: o dano refletido volta pro monstro; se ele morrer, conta como morte do personagem.
                     if (hit.Reflected > 0 && monsters.TryGetValue(attack.SpawnId, out var reflector) && reflector.Alive
                         && MonsterBrain.ApplyDamage(reflector, hit.Reflected, p.CharacterId))
+                    {
                         _summonKills.Add(new SummonKill(p.CharacterId, mapId, reflector.Level, reflector.Name, reflector.X, reflector.Y, ""));
+                        MonsterKilled?.Invoke(mapId, reflector.SpawnId, p.CharacterId);
+                    }
                     if (!hit.Died) continue;
 
                     var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);
@@ -427,7 +457,7 @@ public sealed class MonsterWorld
         {
             if (!_players.TryGetValue(characterId, out var p)) return new MonstersSnapshot([], [], null);
             p.LastSeen = _clock();
-            var monsters = _maps.TryGetValue(p.MapId, out var map) ? map.Values.Select(m => View(m, characterId)).ToList() : [];
+            var monsters = _maps.TryGetValue(p.MapId, out var map) ? map.Values.Where(m => !m.Dormant).Select(m => View(m, characterId)).ToList() : []; // #100
             var hits = p.PendingHits.ToList();
             var death = p.PendingDeath;
             var chat = p.PendingChat.ToList();
@@ -496,7 +526,10 @@ public sealed class MonsterWorld
             SummonRules.Step(summon, p.X, p.Y, monsters.Values.ToList(), dt, hits);
             foreach (var (s, target) in hits)
                 if (MonsterBrain.ApplyDamage(target, SummonRules.Damage(s.Kind.Level, target.Level), s.Id))
+                {
                     _summonKills.Add(new SummonKill(owner, mapId, target.Level, target.Name, target.X, target.Y, s.Kind.Name));
+                    MonsterKilled?.Invoke(mapId, target.SpawnId, owner);
+                }
         }
     }
 

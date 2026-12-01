@@ -150,6 +150,7 @@ public partial class Game
         if (npc.Template.Kind == NpcKind.Vault) _ = OpenVaultAsync(npc);
         else if (npc.Template.Kind == NpcKind.ChaosMachine) OpenChaosMachine(npc);
         else if (npc.Template.Kind == NpcKind.GuildMaster) OpenGuildMaster(); // decisão #97
+        else if (npc.Template.Kind is NpcKind.BloodCastle or NpcKind.Archangel) TalkBloodCastleNpc(npc.Template.Kind); // decisão #100
         else _ = OpenShopAsync(npc);
         return null;
     }

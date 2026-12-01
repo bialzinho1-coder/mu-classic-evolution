@@ -77,6 +77,11 @@ public static class ItemCatalog
         [3105] = new ItemTemplate(3105, "Capa do Lorde", EquipmentSlot.Wings, 0, 0, 15, 180, RequiredClass: CharacterClass.DarkLord),
         [91] = new ItemTemplate(91, "Pena de Loch", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [92] = new ItemTemplate(92, "Brasão do Monarca", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        // Decisão #100: Blood Castle — a capa (entrada, +1 a +7 = nível do castelo), os ingredientes e a arma da missão.
+        [93] = new ItemTemplate(93, "Capa da Invisibilidade", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [94] = new ItemTemplate(94, "Osso de Sangue", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [95] = new ItemTemplate(95, "Pergaminho do Arcanjo", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [96] = new ItemTemplate(96, "Arma do Arcanjo", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
         // Pergaminhos do mago e orbes da elfa (decisão #79; habilidades do original desde a #84): usar ensina a habilidade
         // (SkillLearningRules). Requisitos = os da habilidade (nível e Energia/Agilidade), travados pela classe.
@@ -317,11 +322,13 @@ public static class ItemCatalog
         (PetRules.SpiritHorse, 0.001),
         (JewelRules.Life, 0.002), // decisão #90
         (WingRules.LochFeather, 0.001), (WingRules.MonarchCrest, 0.0005), // decisão #92 (no original, de Icarus — mapa que ainda não temos)
+        (BloodCastleRules.BloodBone, BloodCastleRules.IngredientChance), (BloodCastleRules.ArchangelScroll, BloodCastleRules.IngredientChance), // decisão #100
     ];
 
     /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>
     public static bool IsSpecialOrCrafted(int templateId) =>
         JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId)
+        || templateId is BloodCastleRules.Cloak or BloodCastleRules.ArchangelWeapon
         || PetRules.IsSpirit(templateId) || PetRules.IsPet(templateId);
 
     /// <summary>Um sorteio só pros drops especiais (faixas acumuladas); nulo = nenhum.</summary>
@@ -341,13 +348,15 @@ public static class ItemCatalog
     /// Sorteia o drop de um monstro abatido; nulo = não caiu nada. Primeiro os drops especiais
     /// (joias, Olho/Chave do Diabo), senão o drop normal — que não inclui esses nem os itens da máquina.
     /// </summary>
-    public static (int TemplateId, bool IsExcellent)? RollMonsterDrop(int monsterLevel, Random random)
+    public static (int TemplateId, bool IsExcellent, int Level)? RollMonsterDrop(int monsterLevel, Random random)
     {
-        if (RollSpecialDrop(random) is { } special) return (special, false);
+        // Decisão #100: os ingredientes da Capa da Invisibilidade vêm com o nível do castelo pelo nível do monstro.
+        if (RollSpecialDrop(random) is { } special)
+            return (special, false, special is BloodCastleRules.BloodBone or BloodCastleRules.ArchangelScroll ? BloodCastleRules.IngredientTier(monsterLevel) : 0);
         if (random.NextDouble() >= DropChance) return null;
         var pool = Templates.Values.Where(t => t.LevelRequirement <= monsterLevel + DropLevelMargin && !IsSpecialOrCrafted(t.TemplateId))
             .Select(t => t.TemplateId).ToArray();
         if (pool.Length == 0) return null;
-        return (pool[random.Next(pool.Length)], random.NextDouble() < ExcellentChance);
+        return (pool[random.Next(pool.Length)], random.NextDouble() < ExcellentChance, 0);
     }
 }

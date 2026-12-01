@@ -206,7 +206,8 @@ public partial class Game
         if (teleport is not { } t) return;
         if (t.MapId != GameSession.MapId)
         {
-            ChangeMap(t.MapId, MapCatalog.Names.GetValueOrDefault(t.MapId, "?"), t.X, t.Y, "Você foi convocado pelo Dark Lord.");
+            ChangeMap(t.MapId, MapCatalog.Names.GetValueOrDefault(t.MapId, "?"), t.X, t.Y,
+                BloodCastleRules.IsBloodCastle(GameSession.MapId) ? "O Blood Castle terminou — de volta a Devias." : "Você foi convocado pelo Dark Lord."); // #100
             return;
         }
         _player.GlobalPosition = LogicalToWorld(t.X, t.Y) with { Y = _player.GlobalPosition.Y };

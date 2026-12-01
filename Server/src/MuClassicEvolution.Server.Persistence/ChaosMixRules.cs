@@ -13,13 +13,14 @@ public enum ChaosRecipe
     DevilInvitation = 4,
     SecondWings = 5, // decisão #92
     CapeOfLord = 6,
+    InvisibilityCloak = 7, // decisão #100: entrada do Blood Castle
 }
 
 /// <summary>Um item colocado na máquina.</summary>
 public readonly record struct MixInput(int TemplateId, int UpgradeLevel = 0, bool IsExcellent = false);
 
 /// <summary>O que a máquina reconheceu: receita, chance (0-100), custo em Zen e, se não dá, o porquê.</summary>
-public readonly record struct MixPlan(ChaosRecipe Recipe, int ChancePercent, long Zen, string Name, string? Error)
+public readonly record struct MixPlan(ChaosRecipe Recipe, int ChancePercent, long Zen, string Name, string? Error, int ResultLevel = 0)
 {
     public bool Valid => Error is null && Recipe != ChaosRecipe.None;
 }
@@ -66,7 +67,8 @@ public static class ChaosMixRules
     public const int InvitationChance = 80;
     public const long InvitationZen = 100_000;
 
-    public static bool IsIngredient(int templateId) => templateId is Chaos or DevilEye or DevilKey or WingRules.LochFeather or WingRules.MonarchCrest;
+    public static bool IsIngredient(int templateId) => templateId is Chaos or DevilEye or DevilKey or WingRules.LochFeather or WingRules.MonarchCrest
+        or BloodCastleRules.BloodBone or BloodCastleRules.ArchangelScroll;
     public static bool IsCraftedOnly(int templateId) => ChaosWeapons.Contains(templateId) || Wings.Contains(templateId)
         || WingRules.SecondLevel.Contains(templateId) || templateId == WingRules.CapeOfLord;
 
@@ -92,6 +94,17 @@ public static class ChaosMixRules
         var soul = items.Count(i => i.TemplateId == JewelRules.Soul);
         var eye = items.Count(i => i.TemplateId == DevilEye);
         var key = items.Count(i => i.TemplateId == DevilKey);
+        // Decisão #100: Capa da Invisibilidade = Osso de Sangue + Pergaminho do Arcanjo do mesmo nível + Caos.
+        var bones = items.Where(i => i.TemplateId == BloodCastleRules.BloodBone).ToList();
+        var scrolls = items.Where(i => i.TemplateId == BloodCastleRules.ArchangelScroll).ToList();
+        if (bones.Count > 0 || scrolls.Count > 0)
+        {
+            if (bones.Count != 1 || scrolls.Count != 1 || items.Count != 3 || chaos != 1)
+                return Invalid("Capa da Invisibilidade: um Osso de Sangue, um Pergaminho do Arcanjo (do mesmo nível) e uma Joia do Caos.");
+            var tier = bones[0].UpgradeLevel;
+            if (tier < 1 || tier > BloodCastleRules.Tiers || scrolls[0].UpgradeLevel != tier) return Invalid("O Osso e o Pergaminho precisam ser do mesmo nível (+1 a +7).");
+            return new(ChaosRecipe.InvisibilityCloak, BloodCastleRules.CloakChance, BloodCastleRules.CloakZen[tier], $"Capa da Invisibilidade +{tier}", null, tier);
+        }
         var feather = items.Count(i => i.TemplateId == WingRules.LochFeather);
         var crest = items.Count(i => i.TemplateId == WingRules.MonarchCrest);
         var equipment = items.Where(i => IsEquipment(i.TemplateId)).ToList();
@@ -171,6 +184,7 @@ public static class ChaosMixRules
         ChaosRecipe.Wings => Wings[random.Next(0, Wings.Length)],
         ChaosRecipe.SecondWings => WingRules.SecondLevel[random.Next(0, WingRules.SecondLevel.Length)],
         ChaosRecipe.CapeOfLord => WingRules.CapeOfLord,
+        ChaosRecipe.InvisibilityCloak => BloodCastleRules.Cloak,
         ChaosRecipe.DevilInvitation => DevilInvitation,
         _ => 0,
     };

@@ -81,7 +81,7 @@ public sealed class CombatService(
             if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
             {
                 dropExcellent = drop.IsExcellent;
-                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
+                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: characterId, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
                 dropName = ItemCatalog.Templates[drop.TemplateId].Name;
             }
         }
@@ -235,7 +235,7 @@ public sealed class CombatService(
                 droppedItemIsExcellent = drop.IsExcellent;
                 var dropOptions = ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random);
                 groundItems.Drop(character.MapId, dropX + _random.Next(-4, 5), dropY + _random.Next(-4, 5),
-                    drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId, options: dropOptions);
+                    drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: characterId, options: dropOptions);
                 droppedItemName = AncientRules.Name(ItemCatalog.Templates[drop.TemplateId].Name, dropOptions); // #93
             }
 
@@ -253,7 +253,7 @@ public sealed class CombatService(
         MonsterCounter? counter = null;
 
         var eventExitNote = "";
-        if (killed && (character.MapId == EventMapIds.BloodCastle || character.MapId == EventMapIds.DevilSquare))
+        if (killed && character.MapId == EventMapIds.DevilSquare) // o Blood Castle de verdade é a decisão #100
         {
             // Chefe de evento derrotado — sai automaticamente de volta para o mapa anterior.
             var (exitOk, exitMessage) = await eventService.ExitEventAsync(characterId, cancellationToken);

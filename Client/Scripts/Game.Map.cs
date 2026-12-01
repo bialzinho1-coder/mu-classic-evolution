@@ -31,6 +31,12 @@ public partial class Game
     /// <summary>Troca o cenário de Lorencia pelo do mapa, se ele tiver um próprio.</summary>
     private static void LoadScenery(NavigationRegion3D navRegion, int mapId)
     {
+        if (BloodCastleRules.IsBloodCastle(mapId)) // decisão #100: arena feita por código
+        {
+            if (navRegion.GetNodeOrNull("Lorencia") is { } town) { navRegion.RemoveChild(town); town.QueueFree(); }
+            navRegion.AddChild(BuildBloodCastleArena());
+            return;
+        }
         if (!Sceneries.TryGetValue(mapId, out var path) || !ResourceLoader.Exists(path)) return;
         var lorencia = navRegion.GetNodeOrNull("Lorencia");
         if (lorencia is not null)

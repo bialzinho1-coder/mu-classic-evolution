@@ -142,7 +142,7 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     if (QuestRules.RollQuestDrop(owner.Class, owner.QuestState, kill.MonsterLevel, _random) is { } questItem) // decisão #87
                         groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, questItem, 0, false, reservedFor: owner.Id);
                     if (ItemCatalog.RollMonsterDrop(kill.MonsterLevel, _random) is { } drop)
-                        groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, drop.TemplateId, 0, drop.IsExcellent, reservedFor: owner.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
+                        groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: owner.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
                     await db.SaveChangesAsync(stoppingToken);
                     world.EnqueueChat([owner.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "",
                         kill.SummonName == "" ? $"{kill.MonsterName} caiu com o dano refletido: +{xp} XP, +{zen} Zen." // decisão #91

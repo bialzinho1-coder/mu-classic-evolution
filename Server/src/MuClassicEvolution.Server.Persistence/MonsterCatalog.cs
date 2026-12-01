@@ -7,7 +7,8 @@ namespace MuClassicEvolution.Server.Persistence;
 /// do monstro desde a decisão #65 (Era 4a): ele passeia em volta dela, persegue quem chega perto
 /// e volta pra ela. Sem casa (-1, chefes de evento) o monstro fica parado e não ataca sozinho.
 /// </summary>
-public readonly record struct MonsterTemplate(int SpawnId, string Name, int Level, int HomeX = -1, int HomeY = -1)
+public readonly record struct MonsterTemplate(int SpawnId, string Name, int Level, int HomeX = -1, int HomeY = -1,
+    bool Passive = false, bool NoRespawn = false, int Hp = 0, bool StartsDormant = false) // decisão #100: portão/estátua e monstros de evento
 {
     public bool HasHome => HomeX >= 0 && HomeY >= 0;
 }
@@ -21,6 +22,12 @@ public readonly record struct MonsterTemplate(int SpawnId, string Name, int Leve
 /// </summary>
 public static class MonsterCatalog
 {
+    /// <summary>Decisão #100: os 7 Blood Castles (mapas 110–116) com os monstros de cada fase, adormecidos até o evento.</summary>
+    static MonsterCatalog()
+    {
+        for (var tier = 1; tier <= BloodCastleRules.Tiers; tier++) SpawnsByMap[BloodCastleRules.MapId(tier)] = BloodCastleRules.Spawns(tier);
+    }
+
     public static readonly Dictionary<int, List<MonsterTemplate>> SpawnsByMap = new()
     {
         [1] = new List<MonsterTemplate>
@@ -65,8 +72,7 @@ public static class MonsterCatalog
             new(7, "Hommerd", 24, 745, 305),
         },
 
-        // Mapas de evento (decisão #32, Documentation/EVENTS_IMPLEMENTATION.md) — chefes únicos.
-        [EventMapIds.BloodCastle] = new List<MonsterTemplate> { new(0, "Arcanjo", 30) },
+        // Mapas de evento (decisão #32, Documentation/EVENTS_IMPLEMENTATION.md) — chefes únicos (o Blood Castle de verdade é a decisão #100).
         [EventMapIds.DevilSquare] = new List<MonsterTemplate> { new(0, "Chefe do Diabo", 35) },
     };
 }

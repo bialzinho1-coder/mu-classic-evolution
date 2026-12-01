@@ -70,6 +70,7 @@ public partial class Game : Node3D
     private bool _dead;
     private double _respawnTimer;
     private Vector2I _respawnLogical;
+    private int _respawnMap; // decisão #100: renascer em outro mapa (Blood Castle → Devias) troca a cena
     private double _statsPollTimer;
     private double _hudRefreshTimer;
     private double _clock;
@@ -200,6 +201,7 @@ public partial class Game : Node3D
         TickStore(delta); // decisão #96
         TickGuild(delta); // decisão #97
         TickSocial(delta); // decisão #99
+        TickBloodCastle(delta); // decisão #100
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
             _groundPollTimer = GroundPollInterval;
@@ -293,8 +295,14 @@ public partial class Game : Node3D
         {
             var (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport, summons) = await GameSession.Connection!.SendGetMonstersAsync();
             if (!success) return;
+            var seenMonsters = new HashSet<int>();
             foreach (var view in monsters)
+            {
+                seenMonsters.Add(view.SpawnId);
                 if (_monsters.TryGetValue(view.SpawnId, out var monster)) monster.ApplyServer(view);
+            }
+            foreach (var (spawnId, absent) in _monsters) // decisão #100: adormecidos (fora da fase do evento)
+                if (!seenMonsters.Contains(spawnId) && !absent.Absent) absent.SetAbsent(true);
             ApplyOtherPlayers(players);
             foreach (var line in chat) ShowChatLine(line);
             ApplyParty(party, invite);
@@ -318,6 +326,7 @@ public partial class Game : Node3D
             {
                 // Decisão #94: sem golpe de monstro foi outro jogador — o servidor já disse quem foi no chat.
                 var killer = hits.Count > 0 && _monsters.TryGetValue(hits[^1].SpawnId, out var k) ? $"{k.Name} te derrotou." : "Você caiu.";
+                _respawnMap = respawn.MapId;
                 Die(killer, new Vector2I(respawn.X, respawn.Y));
             }
         }
@@ -407,6 +416,14 @@ public partial class Game : Node3D
 
     private void Respawn()
     {
+        if (Online && _respawnMap != 0 && _respawnMap != GameSession.MapId) // decisão #100
+        {
+            var map = _respawnMap;
+            _respawnMap = 0;
+            ChangeMap(map, MapCatalog.Names.TryGetValue(map, out var name) ? name : "?", _respawnLogical.X, _respawnLogical.Y, $"Você renasceu em {name}.");
+            return;
+        }
+        _respawnMap = 0;
         _dead = false;
         _hud.HideBanner();
         _player.Velocity = Vector3.Zero;
@@ -1049,6 +1066,7 @@ public partial class Game : Node3D
         BuildStore(); // decisão #96
         BuildGuild(); // decisão #97
         BuildSocial(); // decisão #99
+        BuildBloodCastle(); // decisão #100
         _hud.CharacterPressed += () => _characterWindow.Toggle();
         _hud.InventoryPressed += () => _inventoryWindow.Toggle();
         _hud.HelmetPressed += ToggleHelmet;
@@ -1247,8 +1265,20 @@ public partial class Game : Node3D
         /// <summary>Online: o que o servidor disse sobre o monstro.</summary>
         public void ApplyServer(MonsterViewData v)
         {
+            if (Absent) SetAbsent(false);
             (State.X, State.Y, State.Hp, State.Alive, State.Moving) = (v.X, v.Y, v.Hp, v.Alive, v.Moving);
             TargetingYou = v.TargetingYou;
+        }
+
+        /// <summary>Decisão #100: o servidor não mandou (monstro de evento adormecido) — some e não pode ser clicado.</summary>
+        public bool Absent { get; private set; }
+
+        public void SetAbsent(bool absent)
+        {
+            Absent = absent;
+            _root.Visible = !absent;
+            _root.CollisionLayer = absent ? 0u : 1u;
+            if (absent) State.Alive = false;
         }
 
         /// <summary>Desenha o estado: cai e some quando morre, desliza até a posição lógica, olha pra onde anda, anima.</summary>

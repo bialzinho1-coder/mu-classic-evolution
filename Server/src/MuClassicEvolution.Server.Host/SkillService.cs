@@ -34,13 +34,13 @@ public sealed class SkillService(
     }
 
     /// <summary>Drop de monstro abatido por habilidade: cai no chão perto do personagem, reservado pra ele (decisão #63).</summary>
-    private (int TemplateId, bool IsExcellent)? DropOnGround(Character character, int monsterLevel)
+    private (int TemplateId, bool IsExcellent, int Level)? DropOnGround(Character character, int monsterLevel)
     {
         if (QuestRules.RollQuestDrop(character.Class, character.QuestState, monsterLevel, _random) is { } questItem) // decisão #87
             groundItems.Drop(character.MapId, character.PositionX, character.PositionY, questItem, 0, false, reservedFor: character.Id);
         if (ItemCatalog.RollMonsterDrop(monsterLevel, _random) is not { } drop) return null;
         groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5),
-            drop.TemplateId, 0, drop.IsExcellent, reservedFor: character.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
+            drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: character.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
         return drop;
     }
 
@@ -314,7 +314,7 @@ public sealed class SkillService(
         MonsterCounter? counter = null;
 
         var eventExitNote = "";
-        if (killed && (character.MapId == EventMapIds.BloodCastle || character.MapId == EventMapIds.DevilSquare))
+        if (killed && character.MapId == EventMapIds.DevilSquare) // o Blood Castle de verdade é a decisão #100
         {
             var (exitOk, exitMessage) = await eventService.ExitEventAsync(characterId, cancellationToken);
             eventExitNote = exitOk ? " Você voltou ao mapa anterior." : $" ({exitMessage})";

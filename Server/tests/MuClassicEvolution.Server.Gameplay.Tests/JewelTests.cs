@@ -105,10 +105,11 @@ public class JewelTests
         Assert.Equal(PetRules.SpiritHorse, ItemCatalog.RollSpecialDrop(new FixedRandom(0.022)));
         Assert.Equal(WingRules.LochFeather, ItemCatalog.RollSpecialDrop(new FixedRandom(0.025)));   // decisão #92
         Assert.Equal(WingRules.MonarchCrest, ItemCatalog.RollSpecialDrop(new FixedRandom(0.0258)));
-        Assert.Null(ItemCatalog.RollSpecialDrop(new FixedRandom(0.027)));
+        Assert.Equal(BloodCastleRules.BloodBone, ItemCatalog.RollSpecialDrop(new FixedRandom(0.027)));   // decisão #100
+        Assert.Null(ItemCatalog.RollSpecialDrop(new FixedRandom(0.031)));
 
         // Monstro derruba joia antes do sorteio normal…
-        Assert.Equal((JewelRules.Bless, false), ItemCatalog.RollMonsterDrop(5, new FixedRandom(0.001)));
+        Assert.Equal((JewelRules.Bless, false, 0), ItemCatalog.RollMonsterDrop(5, new FixedRandom(0.001)));
 
         // …e o sorteio normal nunca escolhe joia.
         for (var index = 0; index < 60; index++)

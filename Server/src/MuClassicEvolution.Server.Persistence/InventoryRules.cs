@@ -371,7 +371,7 @@ public static class InventoryRules
         var created = new Item
         {
             Id = Guid.NewGuid(), CharacterId = character.Id, TemplateId = resultId, GridX = spot.X, GridY = spot.Y,
-            Quantity = 1, CreatedAt = DateTimeOffset.UtcNow,
+            Quantity = 1, CreatedAt = DateTimeOffset.UtcNow, UpgradeLevel = plan.ResultLevel, // decisão #100: capa +1..+7
         };
         items.Add(created);
         return new(true, $"Sucesso! A máquina do Caos criou: {NameOf(resultId)}.", true, removed, [created]);

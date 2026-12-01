@@ -19,6 +19,9 @@ public static class MapCatalog
         [10] = "Kalima",
         [11] = "Kanturu",
         [12] = "Swamp of Calmness",
+        // Decisão #100: os 7 Blood Castles.
+        [110] = "Blood Castle 1", [111] = "Blood Castle 2", [112] = "Blood Castle 3", [113] = "Blood Castle 4",
+        [114] = "Blood Castle 5", [115] = "Blood Castle 6", [116] = "Blood Castle 7",
     };
 
     /// <summary>
@@ -34,6 +37,7 @@ public static class MapCatalog
     /// </summary>
     public static (int MapId, int X, int Y) RespawnPoint(int mapId) => mapId switch
     {
+        >= 110 and <= 116 => (3, 500, 585), // decisão #100: quem cai no Blood Castle volta pra Devias
         2 => (2, 500, 585),
         3 => (3, 500, 585),
         _ => (1, 500, 575),

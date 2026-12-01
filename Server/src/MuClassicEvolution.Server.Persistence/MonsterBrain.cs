@@ -29,12 +29,29 @@ public sealed class MonsterState
     public double SlowFor { get; set; }
     public double FrozenFor { get; set; }
 
+    /// <summary>Decisão #100: não anda nem ataca (portão, estátua); não renasce; adormecido (fora do evento, nem aparece).</summary>
+    public bool Passive { get; init; }
+    public bool NoRespawn { get; init; }
+    public bool Dormant { get; set; }
+
+    /// <summary>Decisão #100: parou de renascer (a fase acabou) — ao morrer, adormece.</summary>
+    public bool StopRespawning { get; set; }
+
     public static MonsterState FromTemplate(MonsterTemplate t) => new()
     {
         SpawnId = t.SpawnId, Name = t.Name, Level = t.Level, HomeX = t.HomeX, HomeY = t.HomeY,
         X = t.HomeX, Y = t.HomeY, WanderX = t.HomeX, WanderY = t.HomeY,
-        MaxHp = MonsterBrain.MonsterHp(t.Level), Hp = MonsterBrain.MonsterHp(t.Level),
+        MaxHp = t.Hp > 0 ? t.Hp : MonsterBrain.MonsterHp(t.Level), Hp = t.Hp > 0 ? t.Hp : MonsterBrain.MonsterHp(t.Level),
+        Passive = t.Passive, NoRespawn = t.NoRespawn, Dormant = t.StartsDormant, Alive = !t.StartsDormant,
     };
+
+    /// <summary>Decisão #100: acorda (vivo, HP cheio, em casa) ou adormece.</summary>
+    public void SetDormant(bool dormant)
+    {
+        Dormant = dormant;
+        (Alive, Hp, X, Y, Target, Returning, Moving) = (!dormant, MaxHp, HomeX, HomeY, null, false, false);
+        (WanderX, WanderY, RespawnIn, SlowFor, FrozenFor, StopRespawning) = (HomeX, HomeY, 0, 0, 0, false);
+    }
 }
 
 /// <summary>Personagem que o monstro pode enxergar/atacar.</summary>
@@ -70,14 +87,17 @@ public static class MonsterBrain
     public static void Step(MonsterState m, double dt, IReadOnlyList<BrainTarget> players, Random random, List<MonsterAttackIntent> attacks)
     {
         m.Moving = false;
+        if (m.Dormant) return; // decisão #100: fora do evento
         if (!m.Alive)
         {
+            if (m.NoRespawn || m.StopRespawning) { m.Dormant = true; return; } // portão/estátua quebrados; fase que acabou
             m.RespawnIn -= dt;
             if (m.RespawnIn <= 0) Respawn(m);
             return;
         }
 
         m.AttackIn -= dt;
+        if (m.Passive) return; // decisão #100: portão e estátua não andam nem atacam
 
         // Decisão #84: congelado não anda nem ataca; lento anda pela metade.
         if (m.FrozenFor > 0)
