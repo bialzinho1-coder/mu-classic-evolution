@@ -22,7 +22,9 @@ public class ClassStartTests
         foreach (var c in new[] { CharacterClass.DarkKnight, CharacterClass.DarkWizard, CharacterClass.FairyElf })
         {
             var kit = CharacterService.StarterKitFor(c);
-            Assert.Equal(new[] { 2, 3, 4, 5 }, kit.Where(k => k.Slot is not (EquipmentSlot.WeaponRight or EquipmentSlot.WeaponLeft)).Select(k => k.TemplateId).Order());
+            // Decisão #80: as 5 peças do set inicial da própria classe (antes era o couro pra todos).
+            Assert.Equal(ArmorSetRules.StarterSet(c).Select(p => p.TemplateId).Order(),
+                kit.Where(k => k.Slot is not (EquipmentSlot.WeaponRight or EquipmentSlot.WeaponLeft)).Select(k => k.TemplateId).Order());
             Assert.All(kit, k => Assert.True(ItemCatalog.FitsEquipmentSlot(ItemCatalog.Templates[k.TemplateId], k.Slot)));
         }
     }

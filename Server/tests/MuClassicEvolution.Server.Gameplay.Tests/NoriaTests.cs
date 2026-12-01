@@ -12,7 +12,7 @@ public class NoriaTests
         var noria = ShopCatalog.Npcs.Values.Where(n => n.MapId == 2).ToList();
         Assert.Contains(noria, n => n.Kind == NpcKind.ChaosMachine && n.Name == "Chaos Goblin");
         Assert.Contains(noria, n => n.Kind == NpcKind.Vault);
-        Assert.Contains(noria, n => n.Name == "Elf Lala" && n.Stock.Contains(31) && n.Stock.Contains(2));
+        Assert.Contains(noria, n => n.Name == "Elf Lala" && n.Stock.Contains(31) && n.Stock.Contains(ArmorSetRules.ItemId(CharacterClass.FairyElf, 0, EquipmentSlot.Armor)));
         Assert.Contains(noria, n => n.Name.StartsWith("Eo") && n.Stock.All(id => ArcheryRules.IsBow(id) || id == ArcheryRules.Arrows)); // arcos e flechas (decisão #78)
         Assert.All(noria, n => Assert.True(Math.Abs(n.X - 500) <= 120 && Math.Abs(n.Y - 500) <= 120, $"{n.Name} longe do centro"));
     }

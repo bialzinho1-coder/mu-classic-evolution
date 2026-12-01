@@ -82,16 +82,17 @@ public static class ShopCatalog
     public static readonly Dictionary<int, NpcTemplate> Npcs = new NpcTemplate[]
     {
         // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
-        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 2, 3, 4, 5, 15, 901, 902]),
+        // Decisão #80: os sets do cavaleiro (couro com a calça nova e bronze); escamas só caem de monstro.
+        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902]),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
-        new(9, "Pasi", "Maga", 1, 442, 548, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56]),
+        new(9, "Pasi", "Maga", 1, 442, 548, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56, 2200, 2201, 2202, 2203, 2204, 2210, 2211, 2212, 2213, 2214]), // sets Pad e de Osso (decisão #80)
         // Noria (decisão #76, Era 6e), como no original: o Chaos Goblin (decisão #71) com a máquina,
         // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
         // da grande árvore no centro da vila.
         new(4, "Chaos Goblin", "Máquina do Caos", 2, 590, 470, NpcKind.ChaosMachine, []),
-        new(5, "Elf Lala", "Poções, armaduras e orbes", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2, 3, 4, 5, 61, 62, 63, 64, 65, 66]),
+        new(5, "Elf Lala", "Poções, armaduras e orbes", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2300, 2301, 2302, 2303, 2304, 2310, 2311, 2312, 2313, 2314, 61, 62, 63, 64, 65, 66]), // sets de Vinha e de Seda (decisão #80)
         new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [8, 9, 1101, 1102]),
         new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
         // Devias (decisão #77): Caren, a garçonete — comida, poções e o pergaminho de volta pra cidade.

@@ -128,6 +128,7 @@ public partial class Game : Node3D
         // Elmo e espada: peças separadas presas aos ossos (vindas do GLB). Desde a Era 2 elas
         // aparecem conforme o que está equipado no inventário.
         _helmet = _model.FindChild("Helmet", true, false) as Node3D;
+        foreach (var (key, nodes) in CollectArmorPieces(_model)) _armorPieces[key] = nodes; // decisão #80
         _sword = _model.FindChild("Weapon_*", true, false) as Node3D; // espada, cajado ou arco (decisão #78)
         if (Online)
         {
@@ -806,8 +807,9 @@ public partial class Game : Node3D
     {
         var helmEquipped = _inventoryWindow.EquippedIn(Items.Slots.Helm) is not null;
         if (_helmet is not null) _helmet.Visible = helmEquipped && !_helmetHidden;
+        ApplyArmorVisuals();
         if (_sword is not null) _sword.Visible = _inventoryWindow.EquippedIn(Items.Slots.Weapon) is not null;
-        _hud.SetHelmet(_helmet is not null && helmEquipped, helmEquipped && !_helmetHidden);
+        _hud.SetHelmet((_helmet is not null || _armorPieces.Count > 0) && helmEquipped, helmEquipped && !_helmetHidden);
     }
 
     private async System.Threading.Tasks.Task DropHeldAsync(Guid itemId)
@@ -927,7 +929,7 @@ public partial class Game : Node3D
     {
         if (_anim is null || !_anim.HasAnimation(name)) return;
         if (!restart && _anim.CurrentAnimation == name && _anim.IsPlaying()) return;
-        if (!restart && _anim.CurrentAnimation == "Attack" && _anim.IsPlaying()) return;
+        if (!restart && (string)_anim.CurrentAnimation is "Attack" or "Cast" && _anim.IsPlaying()) return;
         _anim.Play(name, customBlend: 0.15);
         if (restart) _anim.Seek(0, true);
     }
@@ -941,7 +943,7 @@ public partial class Game : Node3D
     /// <summary>H: esconde/mostra o elmo equipado (só visual). Tirar o elmo de verdade é pelo inventário.</summary>
     private void ToggleHelmet()
     {
-        if (_helmet is null || _inventoryWindow.EquippedIn(Items.Slots.Helm) is null)
+        if ((_helmet is null && _armorPieces.Count == 0) || _inventoryWindow.EquippedIn(Items.Slots.Helm) is null)
         {
             _hud.Log("Nenhum elmo equipado.", UiStyle.TextDim);
             return;

@@ -95,8 +95,9 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         // Arma da classe (decisão #78): espada, cajado ou arco com 100 flechas na mão esquerda.
         var characterClass = (CharacterClass)GameSession.ActiveCharacterClass;
         var weapon = characterClass switch { CharacterClass.DarkWizard => 7, CharacterClass.FairyElf => 8, _ => 1 };
-        foreach (var (id, slot) in new[] { (weapon, Slots.Weapon), (2, Slots.Armor), (3, Slots.Helm), (4, Slots.Boots), (5, Slots.Gloves) })
-            _items.Add(Make(id, slot, -1, -1));
+        _items.Add(Make(weapon, Slots.Weapon, -1, -1));
+        foreach (var (id, slot) in ArmorSetRules.StarterSet(characterClass)) // set inicial da classe (decisão #80)
+            _items.Add(Make(id, (int)slot, -1, -1));
         if (characterClass == CharacterClass.FairyElf) _items.Add(Make(ArcheryRules.Arrows, Slots.Shield, -1, -1, ArcheryRules.ArrowStack));
         LearnedSkills.AddRange(SkillLearningRules.StarterSkills(characterClass));
         // Pra testar o aprender (decisão #79): a elfa ganha o orbe do Disparo Élfico; o mago, o pergaminho da Nova Gélida (nível 60).
@@ -137,7 +138,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         var item = _items[index];
         if (!InventoryGrid.Fits(Bag(), item.Width, item.Height, x, y, item.ItemId)) return Done(false, "O item não cabe nesse lugar da mochila.");
         _items[index] = item with { EquippedSlot = 0, GridX = x, GridY = y };
-        return Done(true, item.IsEquipped ? $"{item.Name} desequipado." : "Item movido.");
+        return Done(true, item.IsEquipped ? $"Desequipou: {item.Name}." : "Item movido.");
     }
 
     public Task<(bool Success, string Message, InventoryData Inventory)> EquipAsync(Guid itemId, int slot)
@@ -149,7 +150,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         if (!Slots.Accepts(slot, item.ItemSlot)) return Done(false, "Esse item não vai nesse espaço de equipamento.");
         if (stats.Level < item.LevelRequirement) return Done(false, $"Requer nível {item.LevelRequirement} para equipar.");
         if (item.RequiredAttribute == 1 && stats.Strength < item.RequiredAttributeAmount) return Done(false, $"Requer {item.RequiredAttributeAmount} de Força para equipar.");
-        if (item.EquippedSlot == slot) return Done(true, $"{item.Name} já está equipado.");
+        if (item.EquippedSlot == slot) return Done(true, $"Já está equipado: {item.Name}.");
 
         var occupantIndex = _items.FindIndex(i => i.EquippedSlot == slot && i.ItemId != itemId);
         if (occupantIndex >= 0)
@@ -172,7 +173,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         }
 
         _items[index] = item with { EquippedSlot = slot, GridX = -1, GridY = -1 };
-        return Done(true, $"{item.Name} equipado.");
+        return Done(true, $"Equipou: {item.Name}.");
     }
 
     public Task<(bool Success, string Message, InventoryData Inventory)> DropAsync(Guid itemId)

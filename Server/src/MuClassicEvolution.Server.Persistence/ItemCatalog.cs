@@ -19,6 +19,12 @@ public readonly record struct ItemTemplate(
 /// </summary>
 public static class ItemCatalog
 {
+    /// <summary>Junta os sets de armadura por classe (decisão #80) ao catálogo.</summary>
+    static ItemCatalog()
+    {
+        foreach (var template in ArmorSetRules.Templates()) Templates[template.TemplateId] = template;
+    }
+
     public static readonly Dictionary<int, ItemTemplate> Templates = new()
     {
         [1] = new ItemTemplate(1, "Espada Curta", EquipmentSlot.WeaponRight, MinDamage: 12, MaxDamage: 18, BaseDefense: 0, LevelRequirement: 1),

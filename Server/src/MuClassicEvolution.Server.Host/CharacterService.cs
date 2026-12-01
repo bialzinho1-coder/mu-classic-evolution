@@ -32,7 +32,8 @@ public sealed partial class CharacterService(
     /// </summary>
     public static (int TemplateId, EquipmentSlot Slot, int Quantity)[] StarterKitFor(CharacterClass characterClass)
     {
-        var armor = StarterKit.Where(k => k.Slot != EquipmentSlot.WeaponRight).Select(k => (k.TemplateId, k.Slot, 1));
+        // Decisão #80: o set inicial da própria classe (couro, Pad ou de vinha), com as 5 peças.
+        var armor = ArmorSetRules.StarterSet(characterClass).Select(k => (k.TemplateId, k.Slot, 1));
         (int, EquipmentSlot, int)[] weapons = characterClass switch
         {
             CharacterClass.DarkWizard => [(7, EquipmentSlot.WeaponRight, 1)],

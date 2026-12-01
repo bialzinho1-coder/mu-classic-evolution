@@ -19,7 +19,7 @@ public static class InventoryRules
 
         var wasEquipped = item.EquippedSlot is not null;
         (item.EquippedSlot, item.GridX, item.GridY) = (null, x, y);
-        return (true, wasEquipped ? $"{NameOf(item.TemplateId)} desequipado." : "Item movido.");
+        return (true, wasEquipped ? $"Desequipou: {NameOf(item.TemplateId)}." : "Item movido.");
     }
 
     /// <summary>
@@ -35,7 +35,7 @@ public static class InventoryRules
         if (template.Slot == EquipmentSlot.Consumable) return (false, "Esse item é consumível — não pode ser equipado.");
         if (!ItemCatalog.FitsEquipmentSlot(template, slot)) return (false, "Esse item não vai nesse espaço de equipamento.");
         if (RequirementError(character, template) is { } error) return (false, error);
-        if (item.EquippedSlot == slot) return (true, $"{template.Name} já está equipado.");
+        if (item.EquippedSlot == slot) return (true, $"Já está equipado: {template.Name}.");
 
         var occupant = items.Find(i => i.EquippedSlot == slot && i.Id != item.Id);
         if (occupant is not null)
@@ -59,7 +59,7 @@ public static class InventoryRules
         }
 
         (item.EquippedSlot, item.GridX, item.GridY) = (slot, null, null);
-        return (true, $"{template.Name} equipado.");
+        return (true, $"Equipou: {template.Name}.");
     }
 
     public static string? RequirementError(Character character, ItemTemplate template)

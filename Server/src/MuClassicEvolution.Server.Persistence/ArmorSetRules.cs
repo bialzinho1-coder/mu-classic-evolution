@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MuClassicEvolution.Server.Persistence;
+
+/// <summary>Peça de um set de armadura: de que classe, de que tier (0 = inicial) e qual parte do corpo.</summary>
+public readonly record struct ArmorPiece(CharacterClass Class, int Tier, EquipmentSlot Slot);
+
+/// <summary>
+/// Sets de armadura por classe (decisão #80, Era 7c), com os nomes do MU original: Dark Knight
+/// Couro → Bronze → Escamas, Dark Wizard Pad → Osso → Esfinge, Fairy Elf Vinha → Seda → Vento.
+/// Cinco peças cada (elmo, armadura, calça, luvas, botas), níveis 1 / 20 / 120 (os mesmos das armas),
+/// travadas pela classe. O cliente troca a roupa peça por peça conforme o que está equipado.
+/// Arquivo compartilhado com o cliente.
+/// </summary>
+public static class ArmorSetRules
+{
+    public static readonly EquipmentSlot[] Pieces = [EquipmentSlot.Helm, EquipmentSlot.Armor, EquipmentSlot.Pants, EquipmentSlot.Gloves, EquipmentSlot.Boots];
+
+    public static readonly int[] TierLevels = [1, 20, 120];
+
+    /// <summary>Requisito de atributo por tier (o mesmo das armas: 24 no nível 20, 187 no 120).</summary>
+    private static readonly int[] TierAttribute = [0, 24, 187];
+
+    public static readonly Dictionary<CharacterClass, string[]> SetNames = new()
+    {
+        [CharacterClass.DarkKnight] = ["de Couro", "de Bronze", "de Escamas"],
+        [CharacterClass.DarkWizard] = ["Pad", "de Osso", "da Esfinge"],
+        [CharacterClass.FairyElf] = ["de Vinha", "de Seda", "do Vento"],
+    };
+
+    /// <summary>Quanto da defesa do cavaleiro cada classe tem (mago de pano, elfa de couro leve).</summary>
+    private static double DefenseFactor(CharacterClass c) => c switch
+    {
+        CharacterClass.DarkWizard => 0.7,
+        CharacterClass.FairyElf => 0.85,
+        _ => 1.0,
+    };
+
+    // Defesa de cada peça por tier (cavaleiro); o conjunto de couro antigo (itens 2-5) tinha 10/5/3/3.
+    private static int BaseDefense(EquipmentSlot slot, int tier) => slot switch
+    {
+        EquipmentSlot.Helm => new[] { 5, 12, 30 }[tier],
+        EquipmentSlot.Armor => new[] { 10, 22, 55 }[tier],
+        EquipmentSlot.Pants => new[] { 7, 16, 40 }[tier],
+        EquipmentSlot.Gloves => new[] { 3, 8, 20 }[tier],
+        _ => new[] { 3, 8, 20 }[tier],
+    };
+
+    private static string PieceName(EquipmentSlot slot) => slot switch
+    {
+        EquipmentSlot.Helm => "Elmo",
+        EquipmentSlot.Armor => "Armadura",
+        EquipmentSlot.Pants => "Calça",
+        EquipmentSlot.Gloves => "Luvas",
+        _ => "Botas",
+    };
+
+    private static int ClassDigit(CharacterClass c) => c switch
+    {
+        CharacterClass.DarkKnight => 1,
+        CharacterClass.DarkWizard => 2,
+        _ => 3,
+    };
+
+    /// <summary>
+    /// Id do item: 2000 + classe×100 + tier×10 + peça (0 elmo … 4 botas). O couro do cavaleiro reaproveita
+    /// os itens antigos de couro (2 armadura, 3 elmo, 4 botas, 5 luvas) e ganha só a calça (2102).
+    /// </summary>
+    public static int ItemId(CharacterClass c, int tier, EquipmentSlot slot)
+    {
+        if (c == CharacterClass.DarkKnight && tier == 0)
+        {
+            switch (slot)
+            {
+                case EquipmentSlot.Armor: return 2;
+                case EquipmentSlot.Helm: return 3;
+                case EquipmentSlot.Boots: return 4;
+                case EquipmentSlot.Gloves: return 5;
+            }
+        }
+        return 2000 + ClassDigit(c) * 100 + tier * 10 + System.Array.IndexOf(Pieces, slot);
+    }
+
+    /// <summary>Peça de set desse item (nulo = não é peça de set). Os itens de couro antigos (2-5) são o tier 0 do cavaleiro.</summary>
+    public static ArmorPiece? PieceOf(int templateId) => ById.TryGetValue(templateId, out var piece) ? piece : null;
+
+    private static readonly Dictionary<int, ArmorPiece> ById = SetNames.Keys
+        .SelectMany(c => Enumerable.Range(0, TierLevels.Length).SelectMany(t => Pieces.Select(s => (Id: ItemId(c, t, s), Piece: new ArmorPiece(c, t, s)))))
+        .ToDictionary(x => x.Id, x => x.Piece);
+
+    /// <summary>Tier que aparece no corpo pra esse item (0 = roupa inicial). Peça de outra classe mostra a inicial.</summary>
+    public static int VisualTier(int templateId, CharacterClass wearer) =>
+        PieceOf(templateId) is { } p && (p.Class == wearer || p.Tier == 0) ? p.Tier : 0;
+
+    /// <summary>As 5 peças do set inicial da classe (kit de quem nasce).</summary>
+    public static IEnumerable<(int TemplateId, EquipmentSlot Slot)> StarterSet(CharacterClass c)
+    {
+        var cls = SetNames.ContainsKey(c) ? c : CharacterClass.DarkKnight;
+        return Pieces.Select(s => (ItemId(cls, 0, s), s));
+    }
+
+    /// <summary>Itens novos (o catálogo junta com os seus). Os de couro 2-5 já existem; aqui entram a calça de couro e os outros sets.</summary>
+    public static IEnumerable<ItemTemplate> Templates()
+    {
+        foreach (var (c, names) in SetNames)
+        for (var tier = 0; tier < TierLevels.Length; tier++)
+        foreach (var slot in Pieces)
+        {
+            var id = ItemId(c, tier, slot);
+            if (id < 100) continue; // couro antigo do cavaleiro
+            var attribute = c == CharacterClass.DarkWizard ? AttributeType.Energy : AttributeType.Strength;
+            var defense = (int)System.Math.Round(BaseDefense(slot, tier) * DefenseFactor(c));
+            yield return new ItemTemplate(id, $"{PieceName(slot)} {names[tier]}", slot, 0, 0, System.Math.Max(1, defense), TierLevels[tier],
+                TierAttribute[tier] > 0 ? attribute : AttributeType.None, TierAttribute[tier], c);
+        }
+    }
+}
