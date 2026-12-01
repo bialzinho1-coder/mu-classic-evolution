@@ -845,6 +845,7 @@ public partial class Game : Node3D
             : (weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0);
         _stats.SetEquipment(weaponMin, weaponMax, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId));
         WarnDurability(inventory);
+        _stats.LuckBonus = ItemOptions.CriticalBonus(inventory.Items.Where(i => i.IsEquipped).Select(i => i.Options)); // decisão #90
         RebuildSkillBar(); // decisão #85: o golpe da arma muda com a arma
         RefreshStatsUi();
         ApplyEquipmentVisuals();

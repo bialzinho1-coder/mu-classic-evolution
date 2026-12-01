@@ -37,5 +37,8 @@ public sealed class Item
     /// <summary>Durabilidade atual (decisão #89, <see cref="DurabilityRules"/>); 255 = cheio (limitada ao máximo do item).</summary>
     public int Durability { get; set; } = DurabilityRules.Full;
 
+    /// <summary>Opções do item (decisão #90, <see cref="ItemOptions"/>): Excelentes, Sorte e Joia da Vida.</summary>
+    public int Options { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

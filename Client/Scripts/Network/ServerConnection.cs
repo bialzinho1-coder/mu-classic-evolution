@@ -704,6 +704,13 @@ public sealed class ServerConnection : IDisposable
                 var index = reader.ReadInt32();
                 items[index] = items[index] with { Durability = reader.ReadInt32(), MaxDurability = reader.ReadInt32() };
             }
+        // Decisão #90: opções dos itens.
+        if (responseStream.Position < responseStream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            {
+                var index = reader.ReadInt32();
+                items[index] = items[index] with { Options = reader.ReadInt32() };
+            }
 
         return (success, message, new InventoryData(zen, items));
     }
@@ -991,7 +998,8 @@ public readonly record struct InventoryItemData(
     int GridX, int GridY, int Width, int Height, int ItemSlot,
     int MinDamage, int MaxDamage, int Defense, int LevelRequirement, int RequiredAttribute, int RequiredAttributeAmount, int Quantity = 1,
     int PetLevel = 0, long PetExperience = 0, int PetLife = 0, // decisão #82
-    int Durability = 0, int MaxDurability = 0) // decisão #89
+    int Durability = 0, int MaxDurability = 0, // decisão #89
+    int Options = 0) // decisão #90: Excelentes, Sorte e Joia da Vida (ItemOptions)
 {
     public bool IsEquipped => EquippedSlot != 0;
 }

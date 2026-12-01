@@ -11,7 +11,8 @@ public readonly record struct InventoryItemInfo(
     int MinDamage = 0, int MaxDamage = 0, int Defense = 0, int LevelRequirement = 0,
     int RequiredAttribute = 0, int RequiredAttributeAmount = 0, int Quantity = 1,
     int PetLevel = 0, long PetExperience = 0, int PetLife = 0, // decisão #82: pets do Dark Lord
-    int Durability = 0, int MaxDurability = 0); // decisão #89
+    int Durability = 0, int MaxDurability = 0, // decisão #89
+    int Options = 0); // decisão #90: Excelentes, Sorte e Joia da Vida (ItemOptions)
 
 /// <summary>Mochila + equipamento + Zen do personagem — resposta de toda ação de inventário.</summary>
 public readonly record struct InventorySnapshot(long Zen, IReadOnlyList<InventoryItemInfo> Items)
@@ -82,6 +83,15 @@ public static class GetInventoryResponseMessage
             writer.Write(item.MaxDurability);
         }
 
+        // Decisão #90: opções dos itens (Excelentes, Sorte, Joia da Vida).
+        var withOptions = inventory.Items.Select((item, index) => (item, index)).Where(x => x.item.Options != 0).ToList();
+        writer.Write(withOptions.Count);
+        foreach (var (item, index) in withOptions)
+        {
+            writer.Write(index);
+            writer.Write(item.Options);
+        }
+
         return stream.ToArray();
     }
 
@@ -113,6 +123,12 @@ public static class GetInventoryResponseMessage
             {
                 var index = reader.ReadInt32();
                 items[index] = items[index] with { Durability = reader.ReadInt32(), MaxDurability = reader.ReadInt32() };
+            }
+        if (stream.Position < stream.Length)
+            for (int i = 0, n = reader.ReadInt32(); i < n; i++)
+            {
+                var index = reader.ReadInt32();
+                items[index] = items[index] with { Options = reader.ReadInt32() };
             }
 
         return (success, message, new InventorySnapshot(zen, items));

@@ -20,6 +20,9 @@ public static class JewelRules
     public const int Bless = 40;
     public const int Soul = 41;
 
+    /// <summary>Joia da Vida (decisão #90): opção adicional na arma ou na peça (<see cref="ItemOptions"/>).</summary>
+    public const int Life = 90;
+
     /// <summary>Nível máximo de upgrade (decisão #25).</summary>
     public const int MaxUpgrade = 15;
 
@@ -29,22 +32,28 @@ public static class JewelRules
     /// <summary>Até onde a Alma leva (50%); de +9 a +15 é na máquina do Caos (decisão #71).</summary>
     public const int SoulCap = 9;
 
-    public static bool IsJewel(int templateId) => templateId is Bless or Soul or ChaosMixRules.Chaos;
+    public static bool IsJewel(int templateId) => templateId is Bless or Soul or Life or ChaosMixRules.Chaos;
 
     /// <summary>Chance de subir do nível atual pro próximo (0 = essa joia não serve nesse nível).</summary>
-    public static double SuccessChance(int jewelTemplateId, int currentLevel) => jewelTemplateId switch
+    public static double SuccessChance(int jewelTemplateId, int currentLevel, bool luck = false) => jewelTemplateId switch
     {
         Bless when currentLevel is >= 0 and < BlessCap => 1.0,
-        Soul when currentLevel is >= BlessCap and < SoulCap => 0.5,
+        Soul when currentLevel is >= BlessCap and < SoulCap => 0.5 + (luck ? ItemOptions.LuckSoulBonus : 0), // decisão #90: Sorte +25%
+        Life => ItemOptions.LifeChance,
         _ => 0,
     };
 
     /// <summary>Por que essa joia não pode ir nesse item (nulo = pode).</summary>
-    public static string? Problem(int jewelTemplateId, ItemTemplate target, int currentLevel)
+    public static string? Problem(int jewelTemplateId, ItemTemplate target, int currentLevel, int lifeLevel = 0)
     {
         if (jewelTemplateId == ChaosMixRules.Chaos) return "A Joia do Caos só é usada na máquina do Caos (Chaos Goblin, em Noria).";
         if (!IsJewel(jewelTemplateId)) return "Isso não é uma joia.";
         if (target.Slot == EquipmentSlot.Consumable) return "Joias só funcionam em equipamento.";
+        if (jewelTemplateId == Life) // decisão #90
+        {
+            if (ItemOptions.GroupOf(target) == OptionGroup.None) return "A Joia da Vida vai em armas, escudos e peças de armadura.";
+            return lifeLevel >= ItemOptions.LifeMaxLevel ? $"{target.Name} já tem a opção adicional no máximo (+{ItemOptions.LifeMaxLevel * ItemOptions.LifeStep})." : null;
+        }
         if (currentLevel >= MaxUpgrade) return $"{target.Name} já está no máximo (+{MaxUpgrade}).";
         if (jewelTemplateId == Bless && currentLevel >= BlessCap) return $"A Joia da Bênção só leva até +{BlessCap} — daqui pra cima é com a Joia da Alma.";
         if (jewelTemplateId == Soul && currentLevel < BlessCap) return $"A Joia da Alma só funciona a partir de +{BlessCap} — antes use a Joia da Bênção.";
@@ -53,8 +62,8 @@ public static class JewelRules
     }
 
     /// <summary>Sorteia o resultado (quem chama já conferiu <see cref="Problem"/>). Errar zera o item.</summary>
-    public static (JewelOutcome Outcome, int NewLevel) Roll(int jewelTemplateId, int currentLevel, Random random) =>
-        random.NextDouble() < SuccessChance(jewelTemplateId, currentLevel)
+    public static (JewelOutcome Outcome, int NewLevel) Roll(int jewelTemplateId, int currentLevel, Random random, bool luck = false) =>
+        random.NextDouble() < SuccessChance(jewelTemplateId, currentLevel, luck)
             ? (JewelOutcome.Upgraded, currentLevel + 1)
             : (JewelOutcome.Failed, 0);
 
@@ -62,7 +71,8 @@ public static class JewelRules
     public static string Description(int jewelTemplateId) => jewelTemplateId switch
     {
         Bless => $"Sobe um equipamento de +0 até +{BlessCap} (100%). Também vai na máquina do Caos.",
-        Soul => $"Sobe de +{BlessCap} a +{SoulCap} (50%); se falhar, o item volta pra +0. Também vai na máquina do Caos.",
+        Soul => $"Sobe de +{BlessCap} a +{SoulCap} (50%, 75% se o item tem Sorte); se falhar, o item volta pra +0. Também vai na máquina do Caos.",
+        Life => $"Opção adicional: +{ItemOptions.LifeStep} de dano na arma ou de defesa na peça, até +{ItemOptions.LifeMaxLevel * ItemOptions.LifeStep} (50%; se falhar, a opção some).",
         ChaosMixRules.Chaos => "Ingrediente da máquina do Caos (Chaos Goblin, em Noria): +10 a +15, Armas do Caos, Asas e Convite.",
         _ => "",
     };

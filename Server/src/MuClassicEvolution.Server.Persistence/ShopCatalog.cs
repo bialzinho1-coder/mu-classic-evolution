@@ -132,7 +132,7 @@ public static class ShopCatalog
     {
         [1] = 800, [10] = 800, [7] = 800, [8] = 800, [9] = 3, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
         [30] = 10, [31] = 40, [32] = 150, [33] = 40, [34] = 150, [35] = 750, [6] = 20_000,
-        [40] = 30_000, [41] = 45_000, // joias (decisão #70): ninguém vende, mas o NPC compra por 1/3
+        [40] = 30_000, [41] = 45_000, [90] = 45_000, // joias (decisão #70, Vida #90): ninguém vende, mas o NPC compra por 1/3
         // Máquina do Caos (decisão #71): o preço também é o "valor" que pesa na chance das combinações.
         [42] = 24_000, [43] = 6_000, [44] = 6_000,
         [70] = 300_000, [71] = 1_000_000, // espíritos (decisão #82): à venda só pra teste

@@ -93,7 +93,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         if (item.EquippedSlot is not null) return (false, "Desequipe o item antes de largar no chão.", Snapshot(character, items));
 
         groundItems.Drop(character.MapId, character.PositionX + _random.Next(-3, 4), character.PositionY + _random.Next(-3, 4),
-            item.TemplateId, item.UpgradeLevel, item.IsExcellent, quantity: item.Quantity);
+            item.TemplateId, item.UpgradeLevel, item.IsExcellent, quantity: item.Quantity, options: item.Options, durability: item.Durability);
         db.Items.Remove(item);
         items.Remove(item);
         await db.SaveChangesAsync(cancellationToken);
@@ -119,7 +119,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
             return (false, "Inventário cheio — não cabe esse item.", Snapshot(character, items));
         }
 
-        foreach (var created in InventoryRules.ApplyAdd(items, plan, characterId, ground.TemplateId, ground.UpgradeLevel, ground.IsExcellent))
+        foreach (var created in InventoryRules.ApplyAdd(items, plan, characterId, ground.TemplateId, ground.UpgradeLevel, ground.IsExcellent, ground.Options, ground.Durability))
             db.Items.Add(created);
         await db.SaveChangesAsync(cancellationToken);
         return (true, $"Você pegou {template.Name}{(ground.Quantity > 1 ? $" ×{ground.Quantity}" : "")}{(ground.IsExcellent ? " (Excelente)" : "")}.", Snapshot(character, items));
@@ -327,14 +327,16 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
 
         var (w, h) = ItemCatalog.SizeOf(t);
         var hasDamage = t.MaxDamage > 0;
+        var options = ItemOptions.Effective(i.Options, i.IsExcellent); // decisão #90
+        var life = ItemOptions.LifeBonus(options);
         return new InventoryItemInfo(
             i.Id, i.TemplateId, t.Name, i.UpgradeLevel, i.IsExcellent, (int?)i.EquippedSlot ?? 0,
             i.GridX ?? -1, i.GridY ?? -1, w, h, (int)t.Slot,
-            hasDamage ? t.MinDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade : 0,
-            hasDamage ? t.MaxDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade : 0,
-            t.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) : 0,
+            hasDamage ? t.MinDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade + life : 0,
+            hasDamage ? t.MaxDamage + i.UpgradeLevel * ItemCatalog.DamageBonusPerUpgrade + life : 0,
+            t.BaseDefense > 0 ? ItemCatalog.EffectiveDefense(t, i.UpgradeLevel) + life : 0,
             t.LevelRequirement, (int)t.RequiredAttribute, t.RequiredAttributeAmount, Math.Max(1, i.Quantity),
             i.PetLevel, i.PetExperience, i.PetLife,
-            DurabilityRules.Current(i), DurabilityRules.Max(i)); // decisão #89
+            DurabilityRules.Current(i), DurabilityRules.Max(i), options); // decisão #89/#90
     }
 }

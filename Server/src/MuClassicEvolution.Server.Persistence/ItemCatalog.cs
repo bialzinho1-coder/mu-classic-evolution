@@ -86,6 +86,9 @@ public static class ItemCatalog
         [65] = new ItemTemplate(65, "Orbe: Penetração", EquipmentSlot.Consumable, 0, 0, 0, 130, AttributeType.Agility, 0, CharacterClass.FairyElf),
         [66] = new ItemTemplate(66, "Orbe: Flecha de Gelo", EquipmentSlot.Consumable, 0, 0, 0, 160, AttributeType.Agility, 0, CharacterClass.FairyElf),
 
+        // Decisão #90: Joia da Vida (opção adicional), como as outras joias: só cai de monstro.
+        [90] = new ItemTemplate(90, "Joia da Vida", EquipmentSlot.Consumable, 0, 0, 0, 1),
+
         // Itens das missões de classe (decisão #87): caem de monstros na faixa de nível do original pra quem está na missão.
         [86] = new ItemTemplate(86, "Pergaminho do Imperador", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [87] = new ItemTemplate(87, "Espada Quebrada", EquipmentSlot.Consumable, 0, 0, 0, 1),
@@ -300,6 +303,7 @@ public static class ItemCatalog
         (ChaosMixRules.DevilKey, 0.003),
         (PetRules.SpiritRaven, 0.002), // decisão #82
         (PetRules.SpiritHorse, 0.001),
+        (JewelRules.Life, 0.002), // decisão #90
     ];
 
     /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>

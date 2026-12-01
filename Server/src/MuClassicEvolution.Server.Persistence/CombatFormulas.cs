@@ -94,11 +94,11 @@ public static class CombatFormulas
     public static int ApplyCriticalBonus(int damage, bool wasCritical, double criticalDamageBonus) =>
         wasCritical && criticalDamageBonus > 0 ? (int)(damage * (1 + criticalDamageBonus)) : damage;
 
-    public static (int Damage, bool WasCritical, bool WasExcellent) ComputeDamage(int attack, int defense, int attackerAgility, Random random)
+    public static (int Damage, bool WasCritical, bool WasExcellent) ComputeDamage(int attack, int defense, int attackerAgility, Random random, double criticalBonus = 0)
     {
         double baseDamage = Math.Max(1, attack - defense);
 
-        var wasCritical = random.NextDouble() < CriticalChance(attackerAgility);
+        var wasCritical = random.NextDouble() < CriticalChance(attackerAgility) + criticalBonus; // decisão #90: + Sorte dos itens
         if (wasCritical)
             baseDamage *= 2;
 

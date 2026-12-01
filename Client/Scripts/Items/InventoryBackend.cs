@@ -270,9 +270,18 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         var (jewel, target) = (_items[jewelIndex], _items[targetIndex]);
         if (jewel.IsEquipped || target.IsEquipped) return Done(false, "Desequipe o item antes — joias só funcionam em itens da mochila.");
         var template = ItemCatalog.Templates[target.TemplateId];
-        if (JewelRules.Problem(jewel.TemplateId, template, target.UpgradeLevel) is { } problem) return Done(false, problem);
+        if (JewelRules.Problem(jewel.TemplateId, template, target.UpgradeLevel, ItemOptions.Life(target.Options)) is { } problem) return Done(false, problem);
 
-        var (outcome, level) = JewelRules.Roll(jewel.TemplateId, target.UpgradeLevel, _random);
+        if (jewel.TemplateId == JewelRules.Life) // decisão #90: opção adicional; errar tira a opção
+        {
+            var up = _random.NextDouble() < ItemOptions.LifeChance;
+            _items[targetIndex] = target with { Options = ItemOptions.WithLife(target.Options, up ? ItemOptions.Life(target.Options) + 1 : 0) };
+            _items.RemoveAt(jewelIndex);
+            return Done(true, up ? $"{jewel.Name}: sucesso! {template.Name} agora tem +{ItemOptions.LifeBonus(_items[targetIndex > jewelIndex ? targetIndex - 1 : targetIndex].Options)} adicional."
+                                 : $"{jewel.Name} falhou — {template.Name} perdeu a opção adicional.");
+        }
+
+        var (outcome, level) = JewelRules.Roll(jewel.TemplateId, target.UpgradeLevel, _random, ItemOptions.HasLuck(target.Options));
         _items[targetIndex] = WithLevel(target, level);
         _items.RemoveAt(jewelIndex);
         return Done(true, outcome == JewelOutcome.Upgraded

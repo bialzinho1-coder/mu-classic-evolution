@@ -91,7 +91,10 @@ public sealed class PlayerStats
 
     public int RollPhysicalAttack(Random random) => random.Next(PhysicalAttackMin, PhysicalAttackMax + 1);
     public int RollMagicAttack(Random random) => random.Next(MagicAttackMin, MagicAttackMax + 1);
-    public double CriticalChance => Math.Min(0.30, Agility / 500.0);
+    /// <summary>Decisão #90: +5% de crítico por item equipado com Sorte.</summary>
+    public double LuckBonus { get; set; }
+
+    public double CriticalChance => Math.Min(0.30, Agility / 500.0) + LuckBonus;
     public int AttackCooldownMs => Math.Max(300, 1000 - (int)(ClassFormulas.SpeedAgility(Class, Agility) * 1.5));
 
     public PlayerStats() => RecomputeVitals(fill: true);

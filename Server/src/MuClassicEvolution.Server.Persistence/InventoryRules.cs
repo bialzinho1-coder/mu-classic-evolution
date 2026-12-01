@@ -243,7 +243,8 @@ public static class InventoryRules
     }
 
     /// <summary>Aplica um <see cref="AddPlan"/>: soma nas pilhas e devolve os itens novos (quem chama adiciona ao banco).</summary>
-    public static List<Item> ApplyAdd(List<Item> items, AddPlan plan, Guid characterId, int templateId, int upgradeLevel = 0, bool isExcellent = false)
+    public static List<Item> ApplyAdd(List<Item> items, AddPlan plan, Guid characterId, int templateId, int upgradeLevel = 0, bool isExcellent = false,
+        int options = 0, int durability = DurabilityRules.Full)
     {
         foreach (var (id, add) in plan.FillStacks)
             items.First(i => i.Id == id).Quantity += add;
@@ -251,7 +252,7 @@ public static class InventoryRules
         var created = plan.NewStacks.Select(s => new Item
         {
             Id = Guid.NewGuid(), CharacterId = characterId, TemplateId = templateId, UpgradeLevel = upgradeLevel, IsExcellent = isExcellent,
-            GridX = s.X, GridY = s.Y, Quantity = s.Quantity, CreatedAt = DateTimeOffset.UtcNow,
+            GridX = s.X, GridY = s.Y, Quantity = s.Quantity, CreatedAt = DateTimeOffset.UtcNow, Options = options, Durability = durability,
         }).ToList();
         items.AddRange(created);
         return created;
@@ -272,10 +273,22 @@ public static class InventoryRules
         if (jewel.EquippedSlot is not null || target.EquippedSlot is not null)
             return (false, "Desequipe o item antes — joias só funcionam em itens da mochila.", null, null);
         if (!ItemCatalog.Templates.TryGetValue(target.TemplateId, out var template)) return (false, "Item com template desconhecido.", null, null);
-        if (JewelRules.Problem(jewel.TemplateId, template, target.UpgradeLevel) is { } problem) return (false, problem, null, null);
+        if (JewelRules.Problem(jewel.TemplateId, template, target.UpgradeLevel, ItemOptions.Life(target.Options)) is { } problem) return (false, problem, null, null);
 
         var jewelName = NameOf(jewel.TemplateId);
-        var (outcome, level) = JewelRules.Roll(jewel.TemplateId, target.UpgradeLevel, random);
+        if (jewel.TemplateId == JewelRules.Life) // decisão #90: opção adicional; errar tira a opção
+        {
+            var life = ItemOptions.Life(target.Options);
+            var up = random.NextDouble() < ItemOptions.LifeChance;
+            target.Options = ItemOptions.WithLife(target.Options, up ? life + 1 : 0);
+            var consumedLife = ConsumeOne(items, jewel);
+            var what = ItemOptions.GroupOf(template) == OptionGroup.Weapon ? "dano" : "defesa";
+            return up
+                ? (true, $"{jewelName}: sucesso! {template.Name} agora tem +{ItemOptions.LifeBonus(target.Options)} de {what} adicional.", JewelOutcome.Upgraded, consumedLife)
+                : (true, $"{jewelName} falhou — {template.Name} perdeu a opção adicional.", JewelOutcome.Failed, consumedLife);
+        }
+
+        var (outcome, level) = JewelRules.Roll(jewel.TemplateId, target.UpgradeLevel, random, ItemOptions.HasLuck(target.Options)); // decisão #90: Sorte na Alma
         target.UpgradeLevel = level;
 
         Item? consumed = null;
@@ -289,6 +302,13 @@ public static class InventoryRules
         return outcome == JewelOutcome.Upgraded
             ? (true, $"{jewelName}: sucesso! {template.Name} agora é +{level}.", outcome, consumed)
             : (true, $"{jewelName} falhou — {template.Name} voltou pra +0.", outcome, consumed);
+    }
+
+    private static Item? ConsumeOne(List<Item> items, Item jewel)
+    {
+        if (jewel.Quantity > 1) { jewel.Quantity--; return null; }
+        items.Remove(jewel);
+        return jewel;
     }
 
     /// <summary>Resultado de uma combinação na máquina do Caos.</summary>

@@ -45,5 +45,6 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SummonRules.cs" Link="Scripts\Shared\SummonRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\QuestRules.cs" Link="Scripts\Shared\QuestRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DurabilityRules.cs" Link="Scripts\Shared\DurabilityRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ItemOptions.cs" Link="Scripts\Shared\ItemOptions.cs" />
   </ItemGroup>
 </Project>

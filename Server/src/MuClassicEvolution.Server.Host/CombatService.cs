@@ -73,7 +73,7 @@ public sealed class CombatService(
             if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
             {
                 dropExcellent = drop.IsExcellent;
-                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId);
+                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
                 dropName = ItemCatalog.Templates[drop.TemplateId].Name;
             }
         }
@@ -178,7 +178,8 @@ public sealed class CombatService(
         attack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var defense = CombatFormulas.MonsterDefense(template.Level);
-        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random);
+        var luck = ItemOptions.CriticalBonus(items.Where(i => i.EquippedSlot is not null).Select(i => i.Options)); // decisão #90
+        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.Agility, _random, luck);
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
         abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
         if (damage > 0 && DurabilityRules.WearWeapon(items, _random) is not null) await db.SaveChangesAsync(cancellationToken); // decisão #89
@@ -219,7 +220,7 @@ public sealed class CombatService(
             {
                 droppedItemIsExcellent = drop.IsExcellent;
                 groundItems.Drop(character.MapId, dropX + _random.Next(-4, 5), dropY + _random.Next(-4, 5),
-                    drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId);
+                    drop.TemplateId, 0, drop.IsExcellent, reservedFor: characterId, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
                 droppedItemName = ItemCatalog.Templates[drop.TemplateId].Name;
             }
 

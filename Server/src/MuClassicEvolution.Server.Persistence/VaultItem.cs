@@ -19,6 +19,11 @@ public sealed class VaultItem
 
     public bool IsExcellent { get; set; }
 
+    /// <summary>Decisão #90: opções e durabilidade vão junto pro baú (antes o baú "consertava" o item).</summary>
+    public int Options { get; set; }
+
+    public int Durability { get; set; } = DurabilityRules.Full;
+
     /// <summary>Coluna/linha do canto superior esquerdo na grade 8×15 do baú.</summary>
     public int GridX { get; set; }
 

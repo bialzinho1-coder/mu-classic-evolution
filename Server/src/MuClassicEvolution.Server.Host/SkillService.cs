@@ -23,7 +23,7 @@ public sealed class SkillService(
 
     private readonly Random _random = new();
 
-    private readonly record struct SkillValidation(bool Success, string? ErrorMessage, int WeaponDamage, int SkillAttack);
+    private readonly record struct SkillValidation(bool Success, string? ErrorMessage, int WeaponDamage, int SkillAttack, double CriticalBonus = 0);
 
     /// <summary>Drop de monstro abatido por habilidade: cai no chão perto do personagem, reservado pra ele (decisão #63).</summary>
     private (int TemplateId, bool IsExcellent)? DropOnGround(Character character, int monsterLevel)
@@ -32,7 +32,7 @@ public sealed class SkillService(
             groundItems.Drop(character.MapId, character.PositionX, character.PositionY, questItem, 0, false, reservedFor: character.Id);
         if (ItemCatalog.RollMonsterDrop(monsterLevel, _random) is not { } drop) return null;
         groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5),
-            drop.TemplateId, 0, drop.IsExcellent, reservedFor: character.Id);
+            drop.TemplateId, 0, drop.IsExcellent, reservedFor: character.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
         return drop;
     }
 
@@ -172,7 +172,9 @@ public sealed class SkillService(
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        return new SkillValidation(true, null, weaponDamage, skillAttack);
+        // Decisão #90: Sorte dos itens equipados (+5% de crítico cada).
+        var luck = ItemOptions.CriticalBonus(await db.Items.Where(i => i.CharacterId == character.Id && i.EquippedSlot != null).Select(i => i.Options).ToListAsync(cancellationToken));
+        return new SkillValidation(true, null, weaponDamage, skillAttack, luck);
     }
 
     public async Task<AttackResult> UseSkillOnMonsterAsync(Guid characterId, int skillId, int spawnId, CancellationToken cancellationToken)
@@ -215,7 +217,7 @@ public sealed class SkillService(
             // Decisão #84: em volta do alvo, em linha ou em leque — a direção é a do monstro escolhido.
             var aim = living ? monsterWorld.Get(character.MapId, spawnId) : null;
             return await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken,
-                shape, aim?.X ?? character.PositionX, aim?.Y ?? character.PositionY);
+                shape, aim?.X ?? character.PositionX, aim?.Y ?? character.PositionY, validation.CriticalBonus);
         }
 
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns))
@@ -252,7 +254,7 @@ public sealed class SkillService(
         skillAttack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         var defense = CombatFormulas.MonsterDefense(monster.Level);
-        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
+        var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, validation.CriticalBonus); // decisão #90: Sorte
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent));
 
         bool killed;
@@ -326,7 +328,7 @@ public sealed class SkillService(
     /// única vez em <see cref="ValidateAndConsumeAsync"/>, antes deste método ser chamado.
     /// </summary>
     private async Task<AttackResult> ApplyAoeToMonstersAsync(MuDbContext db, Character character, SkillTemplate skill, int skillAttack, CancellationToken cancellationToken,
-        SkillShape shape = SkillShape.AroundCaster, float aimX = 0, float aimY = 0)
+        SkillShape shape = SkillShape.AroundCaster, float aimX = 0, float aimY = 0, double criticalBonus = 0)
     {
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns) || spawns.Count == 0)
         {
@@ -379,7 +381,7 @@ public sealed class SkillService(
             }
 
             var defense = CombatFormulas.MonsterDefense(monster.Level);
-            var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random);
+            var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.Agility, _random, criticalBonus); // decisão #90: Sorte
             damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.CriticalDamagePercent));
             anyCritical |= wasCritical;
             anyExcellent |= wasExcellent;

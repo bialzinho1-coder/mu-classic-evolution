@@ -407,17 +407,19 @@ public sealed class InventoryWindow : GameWindow
         if (Root.Visible && _grid.GetGlobalRect().HasPoint(mouse) && JewelTarget(held, CellAt(mouse - _grid.GlobalPosition)) is { } target)
         {
             var template = ItemCatalog.Templates.GetValueOrDefault(target.TemplateId);
-            var problem = target.IsEquipped ? "Só itens da mochila." : JewelRules.Problem(held.TemplateId, template, target.UpgradeLevel);
+            var problem = target.IsEquipped ? "Só itens da mochila." : JewelRules.Problem(held.TemplateId, template, target.UpgradeLevel, ItemOptions.Life(target.Options));
             _highlight.Color = problem is null ? new Color(1f, 0.8f, 0.25f, 0.35f) : new Color(0.9f, 0.15f, 0.1f, 0.30f);
             _highlight.Position = new Vector2(target.GridX * Cell, target.GridY * Cell);
             _highlight.Size = new Vector2(target.Width * Cell, target.Height * Cell);
             _highlight.Visible = true;
-            var chance = JewelRules.SuccessChance(held.TemplateId, target.UpgradeLevel);
+            var chance = JewelRules.SuccessChance(held.TemplateId, target.UpgradeLevel, ItemOptions.HasLuck(target.Options)); // decisão #90: Sorte na Alma
             var lines = new List<(string, Color)> { (ItemVisuals.DisplayName(target), ItemVisuals.NameColor(target.IsExcellent, target.UpgradeLevel)) };
             if (problem is not null) lines.Add((problem, ItemVisuals.Requirement));
             else
             {
-                lines.Add(($"{held.Name}: +{target.UpgradeLevel} → +{target.UpgradeLevel + 1}  ·  chance {chance * 100:0}%", UiStyle.Gold));
+                lines.Add((held.TemplateId == JewelRules.Life // decisão #90
+                    ? $"{held.Name}: adicional +{ItemOptions.LifeBonus(target.Options)} → +{ItemOptions.LifeBonus(target.Options) + ItemOptions.LifeStep}  ·  chance {chance * 100:0}%"
+                    : $"{held.Name}: +{target.UpgradeLevel} → +{target.UpgradeLevel + 1}  ·  chance {chance * 100:0}%", UiStyle.Gold));
                 if (chance < 1) lines.Add(("Se falhar, o item volta pra +0 (a joia some).", ItemVisuals.Requirement));
                 lines.Add(("Clique pra usar a joia", UiStyle.GoldDim));
             }
@@ -494,6 +496,13 @@ public sealed class InventoryWindow : GameWindow
             var price = DurabilityRules.RepairPrice(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Durability, atNpc: true);
             if (price > 0) lines.Add(($"Conserto: {price:N0} Zen no ferreiro (2,5× na mochila)", UiStyle.TextDim));
         }
+        // Decisão #90: opções do item — azul (Sorte, Joia da Vida) e verde (Excelentes), como no original.
+        var optionBlue = new Color(0.5f, 0.72f, 1f);
+        if (ItemOptions.HasLuck(item.Options)) lines.Add(("Sorte (crítico +5%, Joia da Alma +25%)", optionBlue));
+        if (ItemOptions.Life(item.Options) > 0)
+            lines.Add(($"{(ItemOptions.GroupOf(item.TemplateId) == OptionGroup.Weapon ? "Dano" : "Defesa")} adicional +{ItemOptions.LifeBonus(item.Options)}", optionBlue));
+        foreach (var name in ItemOptions.ExcellentNames(item.TemplateId, ItemOptions.Effective(item.Options, item.IsExcellent)))
+            lines.Add((name, ItemVisuals.ExcellentName));
         if (ShopWindow.ConsumableText(item.TemplateId) is { } effect) lines.Add((effect, UiStyle.Text));
         if (JewelRules.IsJewel(item.TemplateId)) lines.Add((JewelRules.Description(item.TemplateId), UiStyle.Text));
         if (item.Quantity > 1) lines.Add(($"Quantidade: {item.Quantity}", UiStyle.Text));

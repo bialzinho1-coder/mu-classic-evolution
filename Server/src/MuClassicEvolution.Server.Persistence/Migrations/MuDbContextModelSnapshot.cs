@@ -208,6 +208,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<bool>("IsExcellent")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("Options")
+                        .HasColumnType("integer");
+
                     b.Property<long>("PetExperience")
                         .HasColumnType("bigint");
 
@@ -245,6 +248,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("Durability")
+                        .HasColumnType("integer");
+
                     b.Property<int>("GridX")
                         .HasColumnType("integer");
 
@@ -253,6 +259,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
 
                     b.Property<bool>("IsExcellent")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("Options")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");

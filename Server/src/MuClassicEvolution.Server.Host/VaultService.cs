@@ -43,6 +43,7 @@ public sealed class VaultService(IDbContextFactory<MuDbContext> dbContextFactory
             {
                 Id = item.Id, AccountId = ctx.Account.Id, TemplateId = item.TemplateId, UpgradeLevel = item.UpgradeLevel,
                 IsExcellent = item.IsExcellent, GridX = spot.X, GridY = spot.Y, Quantity = item.Quantity, CreatedAt = item.CreatedAt,
+                Options = item.Options, Durability = item.Durability, // decisão #90
             };
             ctx.Db.Items.Remove(item);
             ctx.Items.Remove(item);
@@ -75,6 +76,7 @@ public sealed class VaultService(IDbContextFactory<MuDbContext> dbContextFactory
             {
                 Id = stored.Id, CharacterId = ctx.Character.Id, TemplateId = stored.TemplateId, UpgradeLevel = stored.UpgradeLevel,
                 IsExcellent = stored.IsExcellent, GridX = s.X, GridY = s.Y, Quantity = stored.Quantity, CreatedAt = stored.CreatedAt,
+                Options = stored.Options, Durability = stored.Durability, // decisão #90
             };
             ctx.Db.VaultItems.Remove(stored);
             ctx.Vault.Remove(stored);
@@ -159,6 +161,6 @@ public sealed class VaultService(IDbContextFactory<MuDbContext> dbContextFactory
     public static InventoryItemInfo ToInfo(VaultItem v) => ItemService.ToInfo(new Item
     {
         Id = v.Id, TemplateId = v.TemplateId, UpgradeLevel = v.UpgradeLevel, IsExcellent = v.IsExcellent,
-        GridX = v.GridX, GridY = v.GridY, Quantity = v.Quantity,
+        GridX = v.GridX, GridY = v.GridY, Quantity = v.Quantity, Options = v.Options, Durability = v.Durability,
     });
 }
