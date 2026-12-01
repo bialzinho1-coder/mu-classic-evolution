@@ -9,7 +9,7 @@ public class VaultTests
     [Fact]
     public void VaultNpc_IsNextToLumen_AndIsNotAShop()
     {
-        var guardian = ShopCatalog.Npcs.Values.Single(n => n.Kind == NpcKind.Vault);
+        var guardian = ShopCatalog.Npcs.Values.Single(n => n.Kind == NpcKind.Vault && n.MapId == 1); // Noria tem o seu (decisão #76)
         var lumen = ShopCatalog.Npcs[2];
         Assert.Equal(1, guardian.MapId);
         Assert.Empty(guardian.Stock);

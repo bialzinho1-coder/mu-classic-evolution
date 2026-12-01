@@ -132,7 +132,9 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
 - [ ] Pendências da Era 6c: bônus de party do original (classes diferentes); party em eventos; membros no minimapa; convite exigir estar perto.
 - [x] **Era 6d — Minimapa e mapa grande** (decisão #75): minimapa no canto com nome do mapa e coordenadas; Tab/M abre o mapa inteiro; pontos de você, party (mesmo longe), jogadores, monstros e NPCs; imagem tirada de cima do próprio cenário. Testado offline e online com dois jogos.
 - [ ] Pendências da Era 6d: foto de Noria/Devias; clicar no mapa pra andar; zoom do minimapa; portais no mapa.
-- [ ] Era 6e Noria · 6f Devias e teleporte.
+- [x] **Era 6e — Noria** (decisão #76): vila élfica na floresta (cenário próprio com a grande árvore, casas, cerca, riacho), Chaos Goblin com a máquina, Elf Lala, Eo e Guardião do Baú, Goblins, Chain Scorpions e Beetle Monsters em volta, renascer na praça de Noria, foto do minimapa. Testado offline e online.
+- [ ] Pendências da Era 6e: outros monstros de Noria; ataque/morte do escorpião e do besouro; nível 10 pra entrar; Charon.
+- [ ] Era 6f Devias e teleporte.
 - [ ] Próximos passos da versão jogável: escudo; ligar capacete/armas ao inventário do servidor; conjunto "sem armadura" para as peças; modelos dos monstros; monstros que revidam (servidor); texturas no cenário; animação de golpe específica de espada.
 - [ ] Balanceamento fino com jogadores reais: os sistemas já estão todos implementados, mas os números (AG, teto de 40%, dano das armas) só foram validados com personagens de teste, nunca em PvP real entre várias pessoas.
 - [ ] Testes de integração ponta a ponta automatizados (cliente ↔ servidor ↔ banco) — hoje a validação de ponta a ponta é feita manualmente a cada decisão.

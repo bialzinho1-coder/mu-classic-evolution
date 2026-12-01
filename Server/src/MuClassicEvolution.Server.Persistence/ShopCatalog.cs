@@ -61,9 +61,13 @@ public static class ShopCatalog
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 2, 3, 4, 5, 15, 901, 902]),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
-        // Decisão #71: o Chaos Goblin fica em Noria, como no original — aparece quando o mapa de
-        // Noria chegar (Era 6). Posição provisória; o modelo 3D vem junto com o cenário.
-        new(4, "Chaos Goblin", "Máquina do Caos", 2, 500, 540, NpcKind.ChaosMachine, []),
+        // Noria (decisão #76, Era 6e), como no original: o Chaos Goblin (decisão #71) com a máquina,
+        // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
+        // da grande árvore no centro da vila.
+        new(4, "Chaos Goblin", "Máquina do Caos", 2, 590, 470, NpcKind.ChaosMachine, []),
+        new(5, "Elf Lala", "Poções e armaduras", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2, 3, 4, 5]),
+        new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [1101, 1102]),
+        new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
     }.ToDictionary(n => n.NpcId);
 
     /// <summary>Preços fixos dos itens à venda; o resto usa <see cref="PriceOf"/> por nível.</summary>

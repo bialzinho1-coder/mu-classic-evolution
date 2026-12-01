@@ -338,7 +338,7 @@ public partial class Game
                     ShowHeal($"+{_stats.HealMpFraction(definition.Amount)}", UiStyle.Mp);
                     break;
                 case ConsumableEffect.ReturnToTown:
-                    var (_, x, y) = MapCatalog.RespawnPoint(1);
+                    var (_, x, y) = MapCatalog.RespawnPoint(GameSession.MapId);
                     ReturnToTown(new Vector2I(x, y));
                     break;
             }
@@ -412,7 +412,7 @@ public partial class Game
         _lastSentLogical = logical;
         UpdateCamera(0);
         Play("Idle", restart: true);
-        _hud.Log("Você voltou pra praça de Lorencia.", UiStyle.Gold);
+        _hud.Log($"Você voltou pra cidade de {CurrentMapName}.", UiStyle.Gold);
         ShowHeal("Retorno", UiStyle.Gold);
     }
 
@@ -444,7 +444,11 @@ public partial class Game
             [1] = ("hanzo", new Color(0.45f, 0.28f, 0.16f)),
             [2] = ("lumen", new Color(0.70f, 0.14f, 0.14f)),
             [3] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)),
-            [4] = ("chaos_goblin", new Color(0.30f, 0.55f, 0.25f)), // modelo chega com o cenário de Noria (Era 6)
+            // Noria (decisão #76).
+            [4] = ("chaos_goblin", new Color(0.30f, 0.55f, 0.25f)),
+            [5] = ("elf_lala", new Color(0.35f, 0.65f, 0.35f)),
+            [6] = ("eo", new Color(0.25f, 0.45f, 0.25f)),
+            [7] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)),
         };
 
         private readonly StaticBody3D _root;

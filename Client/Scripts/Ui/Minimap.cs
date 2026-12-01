@@ -48,8 +48,15 @@ public sealed partial class Minimap : Control
     /// <summary>Legenda fica fora da área recortada do minimapa — quem cria põe no mesmo pai.</summary>
     public Label Caption => _caption;
 
+    /// <summary>Quando esconder (a mochila abre no mesmo canto — decisão #76).</summary>
+    public Func<bool>? HideWhen { get; set; }
+
     public override void _Process(double delta)
     {
+        var hidden = HideWhen?.Invoke() == true;
+        Visible = !hidden;
+        _caption.Visible = !hidden;
+        if (hidden) return;
         var hero = _markers().Find(m => m.Kind == MarkerKind.Hero);
         _caption.Text = $"{Game.CurrentMapName} ({(int)hero.X}, {(int)hero.Y})";
         _caption.GlobalPosition = GlobalPosition + new Vector2(0, SizePx + 2);

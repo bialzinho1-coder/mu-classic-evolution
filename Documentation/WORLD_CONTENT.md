@@ -7,7 +7,7 @@
 | # | Mapa | Faixa de Nível | Observação |
 |---|---|---|---|
 | 1 | Lorencia | 1–15 | Cidade/vila inicial principal (maioria das classes) |
-| 2 | Noria | 1–15 | Vila élfica, pacífica (sem monstros hostis) — início alternativo (Fairy Elf) |
+| 2 | Noria | 1–15 | Vila élfica na floresta — início alternativo (Fairy Elf); monstros em volta da vila como no original (decisão #76: Goblin, Chain Scorpion, Beetle Monster; os outros depois) |
 | 3 | Devias | 10–30 | Planície aberta |
 | 4 | Dungeon | 20–40 | Masmorra subterrânea |
 | 5 | Lost Tower | 30–55 | Torre em ruínas |

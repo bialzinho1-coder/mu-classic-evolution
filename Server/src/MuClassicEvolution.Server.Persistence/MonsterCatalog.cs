@@ -35,6 +35,21 @@ public static class MonsterCatalog
             new(7, "Spider", 10, 530, 975),
         },
 
+        // Noria (decisão #76, Era 6e): como no original, monstros na floresta em volta da vila
+        // élfica — por ora os três primeiros (Goblin, Chain Scorpion, Beetle Monster); Hunter,
+        // Forest Monster, Agon e Stone Golem ficam pra depois.
+        [2] = new List<MonsterTemplate>
+        {
+            new(0, "Goblin", 3, 320, 330),
+            new(1, "Goblin", 3, 355, 300),
+            new(2, "Goblin", 3, 295, 365),
+            new(3, "Chain Scorpion", 5, 690, 720),
+            new(4, "Chain Scorpion", 5, 725, 690),
+            new(5, "Chain Scorpion", 5, 735, 745),
+            new(6, "Beetle Monster", 10, 800, 440),
+            new(7, "Beetle Monster", 10, 815, 505),
+        },
+
         // Mapas de evento (decisão #32, Documentation/EVENTS_IMPLEMENTATION.md) — chefes únicos.
         [EventMapIds.BloodCastle] = new List<MonsterTemplate> { new(0, "Arcanjo", 30) },
         [EventMapIds.DevilSquare] = new List<MonsterTemplate> { new(0, "Chefe do Diabo", 35) },

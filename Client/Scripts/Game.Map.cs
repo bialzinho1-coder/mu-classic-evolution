@@ -14,7 +14,42 @@ namespace MUClassicEvolution.Client;
 /// </summary>
 public partial class Game
 {
-    private static readonly Dictionary<int, string> MapImages = new() { [1] = "res://Assets/Maps/lorencia_map.png" };
+    private static readonly Dictionary<int, string> MapImages = new()
+    {
+        [1] = "res://Assets/Maps/lorencia_map.png",
+        [2] = "res://Assets/Maps/noria_map.png",
+    };
+
+    /// <summary>Cenário de cada mapa (decisão #76). Lorencia já vem na cena Game.tscn.</summary>
+    private static readonly Dictionary<int, string> Sceneries = new() { [2] = "res://Assets/Environment/noria.glb" };
+
+    /// <summary>Troca o cenário de Lorencia pelo do mapa, se ele tiver um próprio.</summary>
+    private static void LoadScenery(NavigationRegion3D navRegion, int mapId)
+    {
+        if (!Sceneries.TryGetValue(mapId, out var path) || !ResourceLoader.Exists(path)) return;
+        var lorencia = navRegion.GetNodeOrNull("Lorencia");
+        if (lorencia is not null)
+        {
+            navRegion.RemoveChild(lorencia);
+            lorencia.QueueFree();
+        }
+        var scenery = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+        scenery.Name = CurrentMapName;
+        navRegion.AddChild(scenery);
+    }
+
+    /// <summary>Offline o herói começa na cidade do mapa.</summary>
+    private static Vector3 OfflineStart()
+    {
+        var (_, x, y) = MapCatalog.RespawnPoint(GameSession.MapId);
+        return LogicalToWorld(x, y) with { Y = 0 };
+    }
+
+    private static string TownHint(int mapId) => mapId switch
+    {
+        2 => "Elf Lala (poções e armaduras), Eo (armas de elfa), o Chaos Goblin e o Guardião do Baú ficam em volta da grande árvore.",
+        _ => "Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.",
+    };
 
     /// <summary>Nome do mapa atual (cabeçalho do minimapa).</summary>
     public static string CurrentMapName => MapCatalog.Names.TryGetValue(GameSession.MapId, out var name) ? name : "?";
@@ -27,7 +62,7 @@ public partial class Game
     {
         var path = MapImages.GetValueOrDefault(GameSession.MapId, MapImages[1]); // mapas sem foto ainda usam a de Lorencia
         var texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
-        _minimap = new Minimap(texture, MapMarkers);
+        _minimap = new Minimap(texture, MapMarkers) { HideWhen = () => _inventoryWindow.Visible };
         _hud.Overlay.AddChild(_minimap);
         _hud.Overlay.AddChild(_minimap.Caption);
         _worldMap = new WorldMapOverlay(texture, MapMarkers);

@@ -28,9 +28,16 @@ public static class MapCatalog
     public const int PlaceholderMapSize = 1000;
 
     /// <summary>
-    /// Onde o personagem renasce ao morrer (decisão #64): a praça de Lorencia, perto da fonte. Por
-    /// enquanto vale pra todo mapa (só Lorencia tem cenário); cada cidade ganha o seu ponto quando
-    /// Noria/Devias chegarem (Era 6).
+    /// Onde o personagem renasce ao morrer (decisão #64) e aonde o Pergaminho de Retorno leva:
+    /// a cidade do mapa — Noria tem a sua desde a decisão #76 (na frente da grande árvore); os
+    /// mapas sem cidade ainda mandam pra praça de Lorencia, perto da fonte.
     /// </summary>
-    public static (int MapId, int X, int Y) RespawnPoint(int mapId) => (1, 500, 575);
+    public static (int MapId, int X, int Y) RespawnPoint(int mapId) => mapId switch
+    {
+        2 => (2, 500, 585),
+        _ => (1, 500, 575),
+    };
+
+    /// <summary>Mapas que já têm cenário (o cliente carrega o de cada um).</summary>
+    public static bool HasScenery(int mapId) => mapId is 1 or 2;
 }

@@ -95,9 +95,14 @@ public partial class Game : Node3D
         _camera = GetNode<Camera3D>("Camera3D");
         _agent = GetNode<NavigationAgent3D>("Player/NavigationAgent3D");
 
-        // Malha de navegação gerada das colisões de Lorencia (muralhas, casas, troncos, fonte) —
-        // é o que faz o clique-pra-andar contornar obstáculos e passar pelos portões.
+        // Cenário do mapa (decisão #76): Lorencia vem na cena; os outros mapas trocam o cenário
+        // antes de gerar a malha de navegação. Offline começa em Lorencia.
+        if (!Online && GameSession.MapId == 0) GameSession.MapId = 1;
         var navRegion = GetNode<NavigationRegion3D>("Navigation");
+        LoadScenery(navRegion, GameSession.MapId);
+
+        // Malha de navegação gerada das colisões do cenário (muralhas, casas, troncos, cercas) —
+        // é o que faz o clique-pra-andar contornar obstáculos e passar pelos portões.
         navRegion.BakeNavigationMesh(false);
 
         // O modelo da Tripo vem com 1 m de altura e olhando pro +X; aqui vira 1,8 m olhando pro +Z
@@ -131,7 +136,6 @@ public partial class Game : Node3D
             _offlineInventory.GiveStarterKit();
             _inventory = _offlineInventory;
         }
-        if (!Online && GameSession.MapId == 0) GameSession.MapId = 1; // offline começa em Lorencia
         var mapId = GameSession.MapId;
         if (MonsterCatalog.SpawnsByMap.TryGetValue(mapId, out var spawns))
             foreach (var template in spawns.Where(s => s.HasHome))
@@ -141,17 +145,17 @@ public partial class Game : Node3D
 
         _player.GlobalPosition = Online
             ? LogicalToWorld(GameSession.PositionX, GameSession.PositionY)
-            : new Vector3(0, 0, 9);
+            : OfflineStart();
         _lastSentLogical = WorldToLogical(_player.GlobalPosition);
         UpdateCamera(0);
         Play("Idle");
 
         _stats.Name = Online ? GameSession.ActiveCharacterName : "Offline";
-        _hud.SetHeader(Online ? $"{GameSession.ActiveCharacterName} — {GameSession.MapName}" : "Modo offline (sem servidor) — Lorencia");
-        _hud.Log($"Bem-vindo a {(Online ? GameSession.MapName : "Lorencia")}!", UiStyle.Gold);
+        _hud.SetHeader(Online ? $"{GameSession.ActiveCharacterName} — {GameSession.MapName}" : $"Modo offline (sem servidor) — {CurrentMapName}");
+        _hud.Log($"Bem-vindo a {CurrentMapName}!", UiStyle.Gold);
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
         _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
-        _hud.Log("Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.", UiStyle.TextDim);
+        _hud.Log(TownHint(mapId), UiStyle.TextDim);
         _hud.Log("Enter: chat  ·  /w Nome texto = sussurro  ·  @texto = guilda  ·  ~texto = party  ·  /party Nome = convidar  ·  Tab/M: mapa", UiStyle.TextDim);
         SetupSkillBar();
         _ = RefreshStatsAsync();
@@ -327,7 +331,11 @@ public partial class Game : Node3D
         _stats.AddAbilityGauge(1);
         var died = _stats.TakeDamageOffline(damage);
         _hud.UpdateStats(_stats);
-        if (died) Die(monster.Name, WorldToLogical(new Vector3(0, 0, 9)));
+        if (died)
+        {
+            var (_, rx, ry) = MapCatalog.RespawnPoint(GameSession.MapId);
+            Die(monster.Name, new Vector2I(rx, ry));
+        }
     }
 
     private void Die(string killer, Vector2I respawnLogical)
@@ -366,7 +374,7 @@ public partial class Game : Node3D
         Play("Idle", restart: true);
         _stats.Revive();
         RefreshStatsUi();
-        _hud.Log("Você renasceu na praça de Lorencia.", UiStyle.Gold);
+        _hud.Log($"Você renasceu em {CurrentMapName}.", UiStyle.Gold);
         if (Online) _ = RefreshStatsAsync();
     }
 
@@ -1013,6 +1021,10 @@ public partial class Game : Node3D
             ["Bull Fighter"] = ("bull_fighter", 2.9f, 0.6f, 2.2f),
             ["Hound"] = ("hound", 2.4f, 0.5f, 1.7f),
             ["Spider"] = ("spider", 1.8f, 0.85f, 1.0f),
+            // Noria (decisão #76).
+            ["Goblin"] = ("goblin", 2.2f, 0.45f, 1.4f),
+            ["Chain Scorpion"] = ("chain_scorpion", 2.4f, 0.9f, 1.5f),
+            ["Beetle Monster"] = ("beetle_monster", 2.1f, 1.0f, 1.4f),
         };
 
         private readonly StaticBody3D _root;
