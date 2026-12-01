@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using MUClassicEvolution.Client.Network;
+using MUClassicEvolution.Client.Ui;
+using MuClassicEvolution.Server.Persistence;
+
+namespace MUClassicEvolution.Client;
+
+/// <summary>
+/// Minimapa e mapa grande (decisão #75, Era 6d). A imagem de cada mapa é uma foto de cima do
+/// próprio cenário, tirada no Godot (Assets/Maps/) — nada do original. Os pontos vêm do que o jogo
+/// já sabe: monstros, NPCs, outros jogadores e a party (que agora manda onde cada membro está).
+/// </summary>
+public partial class Game
+{
+    private static readonly Dictionary<int, string> MapImages = new() { [1] = "res://Assets/Maps/lorencia_map.png" };
+
+    /// <summary>Nome do mapa atual (cabeçalho do minimapa).</summary>
+    public static string CurrentMapName => MapCatalog.Names.TryGetValue(GameSession.MapId, out var name) ? name : "?";
+
+    private Minimap _minimap = null!;
+    private WorldMapOverlay _worldMap = null!;
+    private List<PartyMemberData> _lastParty = new();
+
+    private void BuildMap()
+    {
+        var path = MapImages.GetValueOrDefault(GameSession.MapId, MapImages[1]); // mapas sem foto ainda usam a de Lorencia
+        var texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+        _minimap = new Minimap(texture, MapMarkers);
+        _hud.Overlay.AddChild(_minimap);
+        _hud.Overlay.AddChild(_minimap.Caption);
+        _worldMap = new WorldMapOverlay(texture, MapMarkers);
+        _hud.Overlay.AddChild(_worldMap);
+    }
+
+    private void ToggleWorldMap() => _worldMap.Visible = !_worldMap.Visible;
+
+    private List<MapMarker> MapMarkers()
+    {
+        var list = new List<MapMarker>();
+        var hero = WorldToLogicalF(_player.GlobalPosition);
+        list.Add(new MapMarker(hero.X, hero.Y, MarkerKind.Hero, "", _model.Rotation.Y));
+        foreach (var npc in _npcs.Values)
+        {
+            var p = WorldToLogicalF(npc.Position);
+            list.Add(new MapMarker(p.X, p.Y, MarkerKind.Npc, npc.Template.Name));
+        }
+        foreach (var m in _monsters.Values.Where(m => m.Alive))
+        {
+            var p = WorldToLogicalF(m.Position);
+            list.Add(new MapMarker(p.X, p.Y, MarkerKind.Monster, m.Name));
+        }
+        var partyNames = _lastParty.Select(p => p.Name).ToHashSet();
+        foreach (var other in _others.Values)
+        {
+            var p = WorldToLogicalF(other.Position);
+            list.Add(new MapMarker(p.X, p.Y, partyNames.Contains(other.Name) ? MarkerKind.Party : MarkerKind.Player, other.Name));
+        }
+        // Membros da party longe (fora da vista), mas no mesmo mapa: posição que o servidor mandou.
+        var seen = _others.Values.Select(o => o.Name).ToHashSet();
+        foreach (var member in _lastParty.Where(p => p.MapId == GameSession.MapId && p.Name != GameSession.ActiveCharacterName && !seen.Contains(p.Name)))
+            list.Add(new MapMarker(member.X, member.Y, MarkerKind.Party, member.Name));
+        return list;
+    }
+
+    private static Vector2 WorldToLogicalF(Vector3 p) => new(p.X / WorldScale + 500, p.Z / WorldScale + 500);
+}

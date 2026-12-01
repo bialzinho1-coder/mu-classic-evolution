@@ -46,7 +46,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             var maxHp = world.MaxHpOf(members[i]);
             var near = me is { } m && info.MapId == m.MapId
                        && (info.X - m.X) * (info.X - m.X) + (info.Y - m.Y) * (info.Y - m.Y) <= MonsterWorld.PlayerViewRange * MonsterWorld.PlayerViewRange;
-            list.Add(new PartyMemberView(members[i], info.Name, info.Level, maxHp > 0 ? health.GetCurrentHp(members[i], maxHp) : 0, maxHp, near, i == 0));
+            list.Add(new PartyMemberView(members[i], info.Name, info.Level, maxHp > 0 ? health.GetCurrentHp(members[i], maxHp) : 0, maxHp, near, i == 0,
+                info.MapId, info.X, info.Y));
         }
         return list;
     }

@@ -43,6 +43,7 @@ public partial class Game
     private void ApplyParty(List<PartyMemberData> party, (Guid InviterId, string InviterName)? invite)
     {
         _partyPanel.Set(party, GameSession.ActiveCharacterName);
+        _lastParty = party; // o minimapa mostra onde estão os membros (decisão #75)
         if (invite is { } i) _partyInvite.Show(i.InviterId, i.InviterName);
     }
 

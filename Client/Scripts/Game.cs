@@ -137,6 +137,7 @@ public partial class Game : Node3D
             foreach (var template in spawns.Where(s => s.HasHome))
                 _monsters[template.SpawnId] = new Monster(this, template);
         SpawnNpcs(mapId);
+        BuildMap();
 
         _player.GlobalPosition = Online
             ? LogicalToWorld(GameSession.PositionX, GameSession.PositionY)
@@ -151,7 +152,7 @@ public partial class Game : Node3D
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
         _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
         _hud.Log("Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.", UiStyle.TextDim);
-        _hud.Log("Enter: chat  ·  /w Nome texto = sussurro  ·  @texto = guilda  ·  ~texto = party  ·  /party Nome = convidar", UiStyle.TextDim);
+        _hud.Log("Enter: chat  ·  /w Nome texto = sussurro  ·  @texto = guilda  ·  ~texto = party  ·  /party Nome = convidar  ·  Tab/M: mapa", UiStyle.TextDim);
         SetupSkillBar();
         _ = RefreshStatsAsync();
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
@@ -383,6 +384,7 @@ public partial class Game : Node3D
                 case Key.Q: UsePotion(0); return;
                 case Key.W: UsePotion(1); return;
                 case Key.Enter or Key.KpEnter: _hud.OpenChat(); return;
+                case Key.Tab or Key.M: ToggleWorldMap(); return;
                 case Key.Escape:
                     if (_inventoryWindow.Held is not null || _vaultWindow.Held is not null)
                     {
@@ -393,6 +395,7 @@ public partial class Game : Node3D
                     _shopWindow.Close();
                     _vaultWindow.Close();
                     _chaosWindow.Close();
+                    _worldMap.Visible = false;
                     if (_characterWindow.Visible) _characterWindow.Toggle();
                     if (_inventoryWindow.Visible) _inventoryWindow.Toggle();
                     return;

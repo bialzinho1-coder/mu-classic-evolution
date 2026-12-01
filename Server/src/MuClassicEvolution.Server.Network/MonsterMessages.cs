@@ -22,8 +22,12 @@ public readonly record struct PlayerView(Guid CharacterId, string Name, byte Cla
 /// </summary>
 public readonly record struct ChatLine(byte Kind, Guid FromId, string From, string To, string Text);
 
-/// <summary>Membro da party como o cliente vê (decisão #74). <see cref="Near"/> = no mesmo mapa e perto (divide a XP).</summary>
-public readonly record struct PartyMemberView(Guid CharacterId, string Name, int Level, int Hp, int MaxHp, bool Near, bool Leader);
+/// <summary>
+/// Membro da party como o cliente vê (decisão #74). <see cref="Near"/> = no mesmo mapa e perto (divide a XP).
+/// Desde a decisão #75 leva também mapa e posição, pro minimapa mostrar onde ele está.
+/// </summary>
+public readonly record struct PartyMemberView(Guid CharacterId, string Name, int Level, int Hp, int MaxHp, bool Near, bool Leader,
+    int MapId = 0, float X = 0, float Y = 0);
 
 /// <summary>Convite de party esperando resposta (decisão #74).</summary>
 public readonly record struct PartyInviteView(Guid InviterId, string InviterName);
@@ -177,6 +181,9 @@ public static class MonstersResponseMessage
             writer.Write(m.MaxHp);
             writer.Write(m.Near);
             writer.Write(m.Leader);
+            writer.Write(m.MapId);
+            writer.Write(m.X);
+            writer.Write(m.Y);
         }
         writer.Write(snapshot.Invite.HasValue);
         if (snapshot.Invite is { } invite)
@@ -215,7 +222,7 @@ public static class MonstersResponseMessage
         var party = new List<PartyMemberView>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             party.Add(new PartyMemberView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
-                reader.ReadBoolean(), reader.ReadBoolean()));
+                reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle()));
         PartyInviteView? invite = reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite), hp, maxHp);
     }

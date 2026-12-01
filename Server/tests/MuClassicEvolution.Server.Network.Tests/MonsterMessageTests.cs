@@ -37,7 +37,7 @@ public class MonsterMessageTests
     [Fact]
     public void Snapshot_CarriesPartyAndInvite_AndPartyRequestRoundTrips()
     {
-        var party = new List<PartyMemberView> { new(Guid.NewGuid(), "Ana", 10, 80, 120, true, true), new(Guid.NewGuid(), "Bia", 12, 0, 150, false, false) };
+        var party = new List<PartyMemberView> { new(Guid.NewGuid(), "Ana", 10, 80, 120, true, true, 1, 512.5f, 570f), new(Guid.NewGuid(), "Bia", 12, 0, 150, false, false, 2, 300f, 400f) };
         var invite = new PartyInviteView(Guid.NewGuid(), "Cris");
         var (_, _, read, _, _) = MonstersResponseMessage.Read(MonstersResponseMessage.Write(true, "OK", new MonstersSnapshot([], [], null, [], [], party, invite), 1, 1));
         Assert.Equal(party, read.Party);

@@ -369,7 +369,7 @@ public sealed class ServerConnection : IDisposable
         {
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 party.Add(new PartyMemberData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
-                    reader.ReadBoolean(), reader.ReadBoolean()));
+                    reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle()));
             if (reader.ReadBoolean()) invite = (new Guid(reader.ReadBytes(16)), reader.ReadString());
         }
         return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite);
@@ -887,7 +887,8 @@ public readonly record struct InventoryData(long Zen, List<InventoryItemData> It
 public readonly record struct VaultData(long Zen, List<InventoryItemData> Items);
 
 /// <summary>Espelha PartyMemberView do servidor (decisão #74). Near = perto e no mesmo mapa (divide a XP).</summary>
-public readonly record struct PartyMemberData(Guid CharacterId, string Name, int Level, int Hp, int MaxHp, bool Near, bool Leader);
+public readonly record struct PartyMemberData(Guid CharacterId, string Name, int Level, int Hp, int MaxHp, bool Near, bool Leader,
+    int MapId = 0, float X = 0, float Y = 0);
 
 /// <summary>Espelha ChatLine do servidor (decisão #73). Kind = ChatKind (1 normal, 2 sussurro, 3 guilda, 4 party).</summary>
 public readonly record struct ChatLineData(byte Kind, Guid FromId, string From, string To, string Text);
