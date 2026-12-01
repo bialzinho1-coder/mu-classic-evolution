@@ -417,6 +417,9 @@ public sealed class ServerConnection : IDisposable
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 summons.Add(new SummonViewData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle(),
                     reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean()));
+        // Decisão #95: convite de troca e troca aberta.
+        TradeInvite = responseStream.Position < responseStream.Length && reader.ReadBoolean() ? (new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
+        TradeOpen = responseStream.Position < responseStream.Length && reader.ReadBoolean();
         return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport, summons);
     }
 
@@ -665,6 +668,34 @@ public sealed class ServerConnection : IDisposable
         }
 
         return (success, message, items);
+    }
+
+    /// <summary>Decisão #95: convite de troca pendente e se há troca aberta (vêm na consulta do mundo).</summary>
+    public (Guid InviterId, string InviterName)? TradeInvite { get; private set; }
+    public bool TradeOpen { get; private set; }
+
+    /// <summary>Decisão #95 — TradeRequest (1174) → TradeResponse (1175): a troca e a própria mochila.</summary>
+    public async Task<(bool Success, string Message, TradeViewData View, InventoryData Bag)> SendTradeAsync(
+        byte action, string name, Guid id, long amount, CancellationToken cancellationToken = default)
+    {
+        using var request = new MemoryStream();
+        using (var writer = new BinaryWriter(request, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(action);
+            writer.Write(name ?? "");
+            writer.Write(id.ToByteArray());
+            writer.Write(amount);
+        }
+        var (_, plaintext) = await SendRequestAsync(1174, request.ToArray(), cancellationToken);
+        using var stream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(stream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var (open, partner, myZen, theirZen, myOk, theirOk) =
+            (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt64(), reader.ReadInt64(), reader.ReadBoolean(), reader.ReadBoolean());
+        InventoryData Part() => ParseInventory(reader.ReadBytes(reader.ReadInt32())).Inventory;
+        var (mine, theirs, bag) = (Part(), Part(), Part());
+        return (success, message, new TradeViewData(open, partner, mine, theirs, myZen, theirZen, myOk, theirOk), bag);
     }
 
     private async Task<(bool Success, string Message, InventoryData Inventory)> SendInventoryRequestAsync(
@@ -1007,6 +1038,12 @@ public readonly record struct InventoryItemData(
 }
 
 public readonly record struct InventoryData(long Zen, List<InventoryItemData> Items);
+
+/// <summary>Espelha TradeView do servidor (decisão #95).</summary>
+public readonly record struct TradeViewData(bool Open, string Partner, InventoryData Mine, InventoryData Theirs, long MyZen, long TheirZen, bool MyOk, bool TheirOk)
+{
+    public static readonly TradeViewData Closed = new(false, "", new InventoryData(0, new()), new InventoryData(0, new()), 0, 0, false, false);
+}
 
 /// <summary>Baú da conta (decisão #69): Zen guardado + itens (GridX/GridY na grade 8×15 do baú).</summary>
 public readonly record struct VaultData(long Zen, List<InventoryItemData> Items);

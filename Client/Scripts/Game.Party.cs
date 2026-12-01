@@ -35,6 +35,7 @@ public partial class Game
         _playerMenu.IdPressed += id =>
         {
             if (id == 0) InviteToParty(_menuTarget);
+            else if (id == 2) InviteToTrade(_menuTarget); // decisão #95
             else _hud.OpenChat($"/w {_menuTarget} ");
         };
         _hud.Overlay.AddChild(_playerMenu);

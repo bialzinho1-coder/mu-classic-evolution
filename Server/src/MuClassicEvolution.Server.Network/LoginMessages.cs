@@ -160,6 +160,9 @@ public enum GameOpcode : ushort
     // Decisão #89: conserto de itens.
     RepairRequest = 1172,
     RepairResponse = 1173,
+    // Decisão #95: troca entre jogadores.
+    TradeRequest = 1174,
+    TradeResponse = 1175,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

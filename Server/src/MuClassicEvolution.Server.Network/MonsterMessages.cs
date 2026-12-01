@@ -41,7 +41,8 @@ public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monste
     IReadOnlyList<PlayerView>? Players = null, IReadOnlyList<ChatLine>? Chat = null,
     IReadOnlyList<PartyMemberView>? Party = null, PartyInviteView? Invite = null,
     RespawnInfo? Teleport = null, // decisão #82: convocado pelo Dark Lord — o cliente vai pra lá
-    IReadOnlyList<SummonView>? Summons = null); // decisão #86: invocações da elfa por perto
+    IReadOnlyList<SummonView>? Summons = null, // decisão #86: invocações da elfa por perto
+    PartyInviteView? TradeInvite = null, bool TradeOpen = false); // decisão #95: convite de troca e troca aberta
 
 /// <summary>Invocação da elfa como o cliente vê (decisão #86). <see cref="Mine"/> = é de quem consulta.</summary>
 public readonly record struct SummonView(Guid Id, string OwnerName, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Moving, bool Mine);
@@ -220,6 +221,13 @@ public static class MonstersResponseMessage
             writer.Write(s.Moving);
             writer.Write(s.Mine);
         }
+        writer.Write(snapshot.TradeInvite.HasValue); // decisão #95
+        if (snapshot.TradeInvite is { } trade)
+        {
+            writer.Write(trade.InviterId.ToByteArray());
+            writer.Write(trade.InviterName);
+        }
+        writer.Write(snapshot.TradeOpen);
         return stream.ToArray();
     }
 
@@ -259,6 +267,8 @@ public static class MonstersResponseMessage
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 summons.Add(new SummonView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle(),
                     reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean()));
-        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport, summons), hp, maxHp);
+        PartyInviteView? tradeInvite = stream.Position < stream.Length && reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
+        var tradeOpen = stream.Position < stream.Length && reader.ReadBoolean();
+        return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport, summons, tradeInvite, tradeOpen), hp, maxHp);
     }
 }

@@ -10,7 +10,7 @@ namespace MuClassicEvolution.Server.Host;
 /// o que o cliente precisa pra desenhar o mapa e o próprio HP.
 /// </summary>
 public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health, PartyRegistry parties,
-    ActiveBuffRegistry buffs) : IMonsterService
+    ActiveBuffRegistry buffs, TradeService trades) : IMonsterService
 {
     private static readonly TimeSpan StatsMaxAge = TimeSpan.FromSeconds(2);
 
@@ -60,7 +60,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
         }
 
         PartyService.DropOffline(parties, world, characterId);
-        var snapshot = world.Poll(characterId) with { Party = PartyView(characterId), Invite = InviteView(characterId) };
+        var snapshot = world.Poll(characterId) with { Party = PartyView(characterId), Invite = InviteView(characterId),
+            TradeInvite = trades.InviteFor(characterId), TradeOpen = trades.IsOpen(characterId) }; // decisão #95
         var maxHp = world.MaxHpOf(characterId);
         return (snapshot, maxHp > 0 ? health.GetCurrentHp(characterId, maxHp) : 0, maxHp);
     }

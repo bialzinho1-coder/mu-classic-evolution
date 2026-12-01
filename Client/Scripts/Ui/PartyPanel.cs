@@ -116,8 +116,11 @@ public sealed class PartyInviteDialog
     public event Action<Guid>? Accepted;
     public event Action<Guid>? Declined;
 
-    public PartyInviteDialog(Control parent)
+    private readonly string _format;
+
+    public PartyInviteDialog(Control parent, string format = "{0} convida você pra party.")
     {
+        _format = format; // decisão #95: o mesmo diálogo serve pro convite de troca
         Root = new PanelContainer { Name = "PartyInvite", Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         Root.AnchorLeft = Root.AnchorRight = 0.5f;
         Root.OffsetLeft = -170; Root.OffsetRight = 170; Root.OffsetTop = 90; Root.OffsetBottom = 170;
@@ -149,7 +152,7 @@ public sealed class PartyInviteDialog
         if (Root.Visible && InviterId == inviterId) return;
         if (inviterId == _answeredId && _answeredFor > 0) return;
         InviterId = inviterId;
-        _text.Text = $"{inviterName} convida você pra party.";
+        _text.Text = string.Format(_format, inviterName);
         _timeLeft = 15;
         Root.Visible = true;
     }

@@ -31,7 +31,8 @@ public sealed class GameTcpListener(
     IShopService shopService,
     IVaultService vaultService,
     IChatService chatService,
-    IPartyService partyService) : BackgroundService
+    IPartyService partyService,
+    ITradeService tradeService) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -288,6 +289,15 @@ public sealed class GameTcpListener(
                 var (npcId, action) = TrainerRequestMessage.Read(plaintext);
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.TrainerResponse,
                     id => itemService.TrainerAsync(id, npcId, action, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.TradeRequest) // decisão #95
+            {
+                var (tradeAction, tradeName, tradeId, tradeAmount) = TradeRequestMessage.Read(plaintext);
+                var tradeResult = session.ActiveCharacterId is { } trader
+                    ? await tradeService.HandleAsync(trader, tradeAction, tradeName, tradeId, tradeAmount, cancellationToken)
+                    : (false, "Nenhum personagem ativo.", TradeView.Closed, InventorySnapshot.Empty);
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.TradeResponse, session.SendSequence++,
+                    TradeResponseMessage.Write(tradeResult.Item1, tradeResult.Item2, tradeResult.Item3, tradeResult.Item4), cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.RepairRequest)
             {
