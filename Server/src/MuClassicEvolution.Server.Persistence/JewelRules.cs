@@ -52,9 +52,12 @@ public static class JewelRules
         if (jewelTemplateId == Life) // decisão #90
         {
             if (ItemOptions.GroupOf(target) == OptionGroup.None) return "A Joia da Vida vai em armas, escudos e peças de armadura.";
+            if (JewelryRules.IsJewelry(target.TemplateId)) // decisão #114
+                return lifeLevel >= JewelryRules.LifeMaxLevel ? $"{target.Name} já tem a recuperação de HP no máximo (+{JewelryRules.LifeMaxLevel}%)." : null;
             return lifeLevel >= ItemOptions.LifeMaxLevel ? $"{target.Name} já tem a opção adicional no máximo (+{ItemOptions.LifeMaxLevel * ItemOptions.LifeStep})." : null;
         }
         if (currentLevel >= MaxUpgrade) return $"{target.Name} já está no máximo (+{MaxUpgrade}).";
+        if (JewelryRules.IsJewelry(target.TemplateId) && currentLevel >= JewelryRules.MaxLevel) return $"{target.Name} já está no máximo (+{JewelryRules.MaxLevel}), como no original."; // #114
         if (jewelTemplateId == Bless && currentLevel >= BlessCap) return $"A Joia da Bênção só leva até +{BlessCap} — daqui pra cima é com a Joia da Alma.";
         if (jewelTemplateId == Soul && currentLevel < BlessCap) return $"A Joia da Alma só funciona a partir de +{BlessCap} — antes use a Joia da Bênção.";
         if (jewelTemplateId == Soul && currentLevel >= SoulCap) return $"De +{SoulCap} pra cima é só na máquina do Caos (Chaos Goblin, em Noria).";

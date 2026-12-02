@@ -297,6 +297,8 @@ public static class InventoryRules
             target.Options = ItemOptions.WithLife(target.Options, up ? life + 1 : 0);
             var consumedLife = ConsumeOne(items, jewel);
             var what = ItemOptions.GroupOf(template) == OptionGroup.Weapon ? "dano" : "defesa";
+            if (up && JewelryRules.IsJewelry(template.TemplateId)) // decisão #114
+                return (true, $"{jewelName}: sucesso! {template.Name} agora tem recuperação de HP +{ItemOptions.Life(target.Options)}%.", JewelOutcome.Upgraded, consumedLife);
             return up
                 ? (true, $"{jewelName}: sucesso! {template.Name} agora tem +{ItemOptions.LifeBonus(target.Options)} de {what} adicional.", JewelOutcome.Upgraded, consumedLife)
                 : (true, $"{jewelName} falhou — {template.Name} perdeu a opção adicional.", JewelOutcome.Failed, consumedLife);

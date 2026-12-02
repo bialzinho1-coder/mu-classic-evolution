@@ -11,6 +11,8 @@ public enum ConsumableEffect
     LearnSkill = 4, // Amount = id da habilidade (decisão #79)
     HealSdPercent = 5, // decisão #105: poção de SD
     StatFruit = 6, // decisão #110: Amount = id da fruta
+    Antidote = 7,  // decisão #114: tira o veneno ou o gelo
+    Ale = 8,       // decisão #114: Cerveja — ataque mais rápido por um tempo
 }
 
 /// <summary>O que cada consumível faz ao ser usado (decisão #68).</summary>
@@ -29,6 +31,10 @@ public static class ConsumableCatalog
         [32] = new(ConsumableEffect.HealHpPercent, 0.40), // Poção de Vida
         [33] = new(ConsumableEffect.HealMpPercent, 0.20), // Poção de Mana Pequena
         [34] = new(ConsumableEffect.HealMpPercent, 0.40), // Poção de Mana
+        [125] = new(ConsumableEffect.HealHpPercent, 0.60), // decisão #114: Poção de Vida Grande (a escala é a própria da #68)
+        [126] = new(ConsumableEffect.HealMpPercent, 0.60), // Poção de Mana Grande
+        [127] = new(ConsumableEffect.Antidote, 0),          // Antídoto
+        [128] = new(ConsumableEffect.Ale, 0.20),            // Cerveja: 20% mais rápido por 60 s (próprio)
         [35] = new(ConsumableEffect.ReturnToTown, 0),     // Pergaminho de Retorno
         [VitalsRules.SmallShieldPotion] = new(ConsumableEffect.HealSdPercent, 0.20), // decisão #105: 20% como no original
         [VitalsRules.ShieldPotion] = new(ConsumableEffect.HealSdPercent, 0.40),      // 40% (próprio)
@@ -130,7 +136,7 @@ public static class ShopCatalog
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [25, 26, 27, 1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
             2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78,
             3000, 3004, 3001, 3002] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85); escudos de entrada do original (#92) */),
-        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 36, 37, 97]), // #102: Armadura do Guardião; #105: poções de SD
+        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 125, 33, 34, 126, 127, 128, 35, 36, 37, 97]), // #114: grandes, Antídoto e Cerveja // #102: Armadura do Guardião; #105: poções de SD
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
         // Decisão #82: o Treinador dos pets do Dark Lord (no original fica em Lorencia) — cria o corvo e o cavalo a
@@ -141,11 +147,11 @@ public static class ShopCatalog
         // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
         // da grande árvore no centro da vila.
         new(4, "Chaos Goblin", "Máquina do Caos", 2, 590, 470, NpcKind.ChaosMachine, []),
-        new(5, "Elf Lala", "Poções, armaduras e orbes", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 2300, 2301, 2302, 2303, 2304, 2310, 2311, 2312, 2313, 2314, 61, 62, 63, 64, 65, 66, 67, 68, 69, 79, 80, 85]), // sets de Vinha e de Seda (decisão #80)
+        new(5, "Elf Lala", "Poções, armaduras e orbes", 2, 440, 560, NpcKind.Shop, [30, 31, 32, 125, 33, 34, 126, 127, 35, 2300, 2301, 2302, 2303, 2304, 2310, 2311, 2312, 2313, 2314, 61, 62, 63, 64, 65, 66, 67, 68, 69, 79, 80, 85]), // sets de Vinha e de Seda (decisão #80)
         new(6, "Eo, o Artesão", "Armas de elfa", 2, 560, 560, NpcKind.Shop, [8, 9, 1101, 1102]),
         new(7, "Guardião do Baú", "Baú", 2, 410, 470, NpcKind.Vault, []),
         // Devias (decisão #77): Caren, a garçonete — comida, poções e o pergaminho de volta pra cidade.
-        new(8, "Caren", "Garçonete", 3, 455, 540, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
+        new(8, "Caren", "Garçonete", 3, 455, 540, NpcKind.Shop, [30, 31, 32, 125, 33, 34, 126, 127, 128, 35]), // #114
         // Decisão #87: missões de classe do original — a Sebina, em Devias, e o Marlon, em Lorencia. Até existirem os
         // mapas de onde os itens caem, eles vendem os itens das missões pra teste (escolha do usuário).
         new(QuestRules.SebinaNpcId, "Sebina", "Sacerdotisa — missões", 3, 520, 540, NpcKind.Shop, [86, 87, 88, 89]),

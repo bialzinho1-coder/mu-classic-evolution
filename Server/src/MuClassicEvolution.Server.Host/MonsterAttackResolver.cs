@@ -7,7 +7,8 @@ public readonly record struct DefenderStats(int Level, int Agility, int Vitality
     CharacterClass Class = CharacterClass.DarkKnight, double SoulBarrier = 0, int Energy = 0, double HpBonus = 0,
     double MpBonus = 0, double DamageReduction = 0, double Reflect = 0, double EvasionBonus = 0, // decisão #91: opções Excelentes de defesa
     double WingAbsorb = 0, double ShieldBlock = 0, // decisão #92: asas absorvem, escudo bloqueia
-    int HpFlat = 0, int MpFlat = 0) // decisão #93: HP/MP dos sets Ancient
+    int HpFlat = 0, int MpFlat = 0, // decisão #93: HP/MP dos sets Ancient
+    int IceResist = 0, int PoisonResist = 0) // decisão #114: anéis de gelo e de veneno
 {
     /// <summary>MP máximo (a Barreira de Alma cobra 2% dele por golpe segurado).</summary>
     public int MaxMp => (int)(CombatFormulas.MP(Class, Level, Energy) * (1 + MpBonus)) + MpFlat;

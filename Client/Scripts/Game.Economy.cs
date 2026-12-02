@@ -396,7 +396,7 @@ public partial class Game
         }
 
         var ok = await RunInventoryActionAsync(() => _inventory.UseAsync(itemId),
-            logSuccess: definition.Effect is ConsumableEffect.LearnSkill or ConsumableEffect.StatFruit); // #110: a fruta diz quanto deu
+            logSuccess: definition.Effect is ConsumableEffect.LearnSkill or ConsumableEffect.StatFruit or ConsumableEffect.Antidote or ConsumableEffect.Ale); // #110/#114
         if (!ok) return;
         if (definition.Effect == ConsumableEffect.LearnSkill) _hud.HideTooltip();
         switch (definition.Effect)

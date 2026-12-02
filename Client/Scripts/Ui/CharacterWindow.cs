@@ -141,6 +141,12 @@ public sealed class CharacterWindow : GameWindow
         if (g.HpFlat > 0) parts.Add($"HP +{g.HpFlat}");
         if (g.MpFlat > 0) parts.Add($"MP +{g.MpFlat}");
         if (g.DoubleDamage > 0) parts.Add($"dano dobrado {g.DoubleDamage * 100:0}%");
+        // Decisão #114: resistências dos anéis e colares e a recuperação de HP.
+        if (g.IceResist > 0) parts.Add($"resist. gelo {g.IceResist}");
+        if (g.PoisonResist > 0) parts.Add($"resist. veneno {g.PoisonResist}");
+        if (g.LightningResist > 0) parts.Add($"resist. raio {g.LightningResist}");
+        if (g.FireResist > 0) parts.Add($"resist. fogo {g.FireResist}");
+        if (g.HpRecovery > 0) parts.Add($"recupera HP +{g.HpRecovery * 100:0}%");
         if (g.IgnoreDefense > 0) parts.Add($"ignora defesa {g.IgnoreDefense * 100:0}%");
         return parts.Count == 0 ? "" : "Itens: " + string.Join(" · ", parts) + "\n";
     }

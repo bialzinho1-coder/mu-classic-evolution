@@ -93,6 +93,15 @@ public static class ItemCatalog
         // (SkillLearningRules). Requisitos = os da habilidade (nível e Energia/Agilidade), travados pela classe.
         [51] = new ItemTemplate(51, "Pergaminho: Bola de Energia", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 0, CharacterClass.DarkWizard),
         // Decisão #113: os pergaminhos que faltavam (Energia do original; o "nível" é o nível de drop do original).
+        // Decisão #114: anéis e colares do original (nível = o de drop do original) e as poções que faltavam.
+        [JewelryRules.RingOfIce] = new ItemTemplate(JewelryRules.RingOfIce, "Anel de Gelo", EquipmentSlot.RingLeft, 0, 0, 0, 20),
+        [JewelryRules.RingOfPoison] = new ItemTemplate(JewelryRules.RingOfPoison, "Anel de Veneno", EquipmentSlot.RingLeft, 0, 0, 0, 17),
+        [JewelryRules.PendantOfLightning] = new ItemTemplate(JewelryRules.PendantOfLightning, "Colar do Relâmpago", EquipmentSlot.Pendant, 0, 0, 0, 21),
+        [JewelryRules.PendantOfFire] = new ItemTemplate(JewelryRules.PendantOfFire, "Colar de Fogo", EquipmentSlot.Pendant, 0, 0, 0, 13),
+        [125] = new ItemTemplate(125, "Poção de Vida Grande", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [126] = new ItemTemplate(126, "Poção de Mana Grande", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [127] = new ItemTemplate(127, "Antídoto", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [128] = new ItemTemplate(128, "Cerveja", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [115] = new ItemTemplate(115, "Pergaminho: Veneno", EquipmentSlot.Consumable, 0, 0, 0, 30, AttributeType.Energy, 140, CharacterClass.DarkWizard),
         [116] = new ItemTemplate(116, "Pergaminho: Meteoro", EquipmentSlot.Consumable, 0, 0, 0, 21, AttributeType.Energy, 104, CharacterClass.DarkWizard),
         [117] = new ItemTemplate(117, "Pergaminho: Onda de Poder", EquipmentSlot.Consumable, 0, 0, 0, 9, AttributeType.Energy, 56, CharacterClass.DarkWizard),
@@ -297,7 +306,8 @@ public static class ItemCatalog
         random.Next(template.MinDamage, template.MaxDamage + 1) + upgradeLevel * DamageBonusPerUpgrade;
 
     public static int EffectiveDefense(ItemTemplate template, int upgradeLevel) =>
-        template.BaseDefense + upgradeLevel * (ShieldRules.IsShield(template.TemplateId) ? ShieldRules.DefensePerLevel : DefenseBonusPerUpgrade); // #92: escudo +1/nível
+        template.BaseDefense == 0 && !ShieldRules.IsShield(template.TemplateId) ? 0 // #114: anel/colar/arma sem defesa não ganham defesa com o nível
+        : template.BaseDefense + upgradeLevel * (ShieldRules.IsShield(template.TemplateId) ? ShieldRules.DefensePerLevel : DefenseBonusPerUpgrade); // #92: escudo +1/nível
 
     // Arcos e o machado do Caos ocupam 2 colunas (como no MU clássico); as demais armas, 1×3.
     private static readonly HashSet<int> TwoColumnWeapons = [8, 1101, 1102, 1103, 1104, 45, 46];

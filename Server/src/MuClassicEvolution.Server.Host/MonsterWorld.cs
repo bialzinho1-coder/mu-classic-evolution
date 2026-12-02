@@ -456,7 +456,26 @@ public sealed class MonsterWorld
         lock (_lock)
         {
             if (!_players.TryGetValue(targetId, out var p) || p.PoisonFor > 0) return false;
+            if (!ClassicSkills.ResistRoll(p.Stats.PoisonResist, _random.NextDouble())) return false; // #114: Anel de Veneno
             (p.PoisonFor, p.PoisonTickIn) = (ClassicSkills.PoisonSeconds, ClassicSkills.PoisonTickSeconds);
+            return true;
+        }
+    }
+
+    /// <summary>Decisão #114: o jogador resistiu ao gelo (Anel de Gelo)?</summary>
+    public bool PlayerResistsIce(Guid characterId)
+    {
+        lock (_lock)
+            return _players.TryGetValue(characterId, out var p) && !ClassicSkills.ResistRoll(p.Stats.IceResist, _random.NextDouble());
+    }
+
+    /// <summary>Decisão #114: o Antídoto tira o veneno. Devolve se estava envenenado.</summary>
+    public bool CurePoison(Guid characterId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(characterId, out var p) || p.PoisonFor <= 0) return false;
+            p.PoisonFor = 0;
             return true;
         }
     }
@@ -526,7 +545,8 @@ public sealed class MonsterWorld
                     if (!_players.TryGetValue(attack.TargetId, out var p) || now - p.DiedAt < DeathGrace) continue;
                     var hit = _resolver.Resolve(p.CharacterId, p.Stats, attack.Sheet); // decisão #112
                     // Decisão #112: o Ice Monster deixa lento (como o Gelo do mago), com o teto anti-trava do PvP.
-                    if (!hit.Missed && !hit.Died && attack.Sheet.Attack == MonsterAttackKind.Ice && Controls?.TryApplyControl(p.CharacterId, ControlType.Slow, 0.5) == true
+                    if (!hit.Missed && !hit.Died && attack.Sheet.Attack == MonsterAttackKind.Ice && ClassicSkills.ResistRoll(p.Stats.IceResist, _random.NextDouble()) // #114: Anel de Gelo
+                        && Controls?.TryApplyControl(p.CharacterId, ControlType.Slow, 0.5) == true
                         && p.PendingChat.Count < MaxPendingChat)
                         p.PendingChat.Add(new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "O frio do Ice Monster te deixou lento!"));
                     p.PendingHits.Add(new MonsterHitInfo(attack.SpawnId, hit.Damage, hit.Missed));

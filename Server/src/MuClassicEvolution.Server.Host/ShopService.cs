@@ -13,7 +13,8 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class ShopService(
     IDbContextFactory<MuDbContext> dbContextFactory, PlayerHealthRegistry health, ManaRegistry mana, MonsterWorld monsterWorld,
-    ActiveBuffRegistry activeBuffs, CastleSiegeService siege, ShieldRegistry shield, TradeService? trades = null) : IShopService
+    ActiveBuffRegistry activeBuffs, CastleSiegeService siege, ShieldRegistry shield, TradeService? trades = null,
+    ActiveControlRegistry? controls = null) : IShopService
 {
     public const int MaxBuyQuantity = ConsumableCatalog.MaxStack;
     private readonly Random _random = new(); // decisão #110: frutas
@@ -150,6 +151,17 @@ public sealed class ShopService(
                 message = $"Você aprendeu {SkillLearningRules.SkillName(skillId)}!";
                 break;
             }
+            case ConsumableEffect.Antidote: // decisão #114: tira o veneno ou o gelo
+            {
+                var cured = monsterWorld.CurePoison(characterId) | (controls?.ClearIce(characterId) == true);
+                if (!cured) return (false, "Você não está envenenado nem gelado.", ItemService.Snapshot(character, items));
+                message = "O Antídoto fez efeito.";
+                break;
+            }
+            case ConsumableEffect.Ale: // decisão #114: Cerveja — ataque mais rápido por 60 s
+                activeBuffs.Apply(characterId, item.TemplateId, BuffEffectType.AttackCooldownReductionPercent, effect.Amount, 60);
+                message = "Cerveja! Ataque mais rápido por 60 s.";
+                break;
             case ConsumableEffect.StatFruit: // decisão #110
             {
                 var fruit = (int)effect.Amount;

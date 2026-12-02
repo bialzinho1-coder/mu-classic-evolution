@@ -47,6 +47,15 @@ public sealed class ActiveControlRegistry
     /// <summary>Atordoamento/confusão ativo agora? Bloqueia qualquer ação (ataque normal, habilidade, Buff).</summary>
     public bool IsStunned(Guid characterId) => GetMagnitude(characterId, ControlType.Stun) is not null;
 
+    /// <summary>Decisão #114: o Antídoto tira o gelo (lentidão e congelamento). Devolve se tinha.</summary>
+    public bool ClearIce(Guid characterId)
+    {
+        var had = GetMagnitude(characterId, ControlType.Slow) is not null || GetMagnitude(characterId, ControlType.Stun) is not null;
+        if (had && _controlsByCharacter.TryGetValue(characterId, out var list))
+            lock (list) list.RemoveAll(c => c.Type is ControlType.Slow or ControlType.Stun);
+        return had;
+    }
+
     /// <summary>Magnitude do controle do tipo informado ainda ativo (ex.: fração de lentidão), ou null se não houver.</summary>
     public double? GetMagnitude(Guid characterId, ControlType type)
     {

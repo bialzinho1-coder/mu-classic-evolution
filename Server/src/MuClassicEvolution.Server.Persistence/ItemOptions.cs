@@ -70,6 +70,12 @@ public static class ItemOptions
             yield return HasSkill(options)
                 ? $"Skill: {(ShieldRules.GivesDefense(templateId) ? "Defesa" : SkillCatalog.Templates.TryGetValue(ClassicSkills.WeaponSkill(templateId) ?? 0, out var s) ? s.Name : "golpe")}"
                 : "Sem a opção Skill (não dá o golpe)";
+        if (JewelryRules.IsJewelry(templateId)) // decisão #114
+        {
+            yield return $"Resistência a {JewelryRules.ElementName(JewelryRules.ElementOf(templateId))} +{JewelryRules.Resistance(level)}";
+            if (Life(options) > 0) yield return $"Recuperação de HP +{Life(options)}%";
+            yield break;
+        }
         if (!WingRules.IsWing(templateId)) yield break;
         if (Life(options) > 0)
             yield return WingRules.LifeType(templateId, WingAlt(options)) switch
@@ -86,6 +92,8 @@ public static class ItemOptions
 
     public static OptionGroup GroupOf(ItemTemplate t) =>
         t.TemplateId == ArcheryRules.Arrows || PetRules.IsPet(t.TemplateId) ? OptionGroup.None
+        : t.Slot is EquipmentSlot.RingLeft or EquipmentSlot.RingRight ? OptionGroup.Defense // #114: anéis — opções de defesa, como no original
+        : t.Slot == EquipmentSlot.Pendant ? OptionGroup.Weapon                               // colares — opções de ataque
         : t.Slot == EquipmentSlot.WeaponRight ? OptionGroup.Weapon
         : t.Slot is EquipmentSlot.WeaponLeft or EquipmentSlot.Helm or EquipmentSlot.Armor or EquipmentSlot.Pants or EquipmentSlot.Gloves or EquipmentSlot.Boots
             ? OptionGroup.Defense
@@ -116,6 +124,15 @@ public static class ItemOptions
     public static int RollDrop(int templateId, bool excellent, Random random)
     {
         if (GroupOf(templateId) == OptionGroup.None) return 0;
+        if (JewelryRules.IsJewelry(templateId)) // decisão #114: anel/colar — sem Sorte; às vezes a opção de HP (25%, como no original)
+        {
+            var jewel = random.NextDouble() < 0.25 ? WithLife(0, 1) : 0;
+            if (!excellent) return jewel;
+            var n = random.NextDouble() < 0.75 ? 1 : 2;
+            var bits = 0;
+            while (BitCount(bits) < n) bits |= 1 << random.Next(0, 6);
+            return WithExcellent(jewel, bits);
+        }
         var options = WithLuck(0, random.NextDouble() < LuckDropChance);
         if (!excellent)
         {
@@ -200,6 +217,19 @@ public static class ItemOptions
                     _ => g,
                 };
             }
+            // Decisão #114: anel/colar — resistência (a maior entre as peças) e a Joia da Vida dá recuperação de HP.
+            if (JewelryRules.IsJewelry(p.TemplateId))
+            {
+                var r = JewelryRules.Resistance(p.Level);
+                g = JewelryRules.ElementOf(p.TemplateId) switch
+                {
+                    Element.Ice => g with { IceResist = Math.Max(g.IceResist, r) },
+                    Element.Poison => g with { PoisonResist = Math.Max(g.PoisonResist, r) },
+                    Element.Lightning => g with { LightningResist = Math.Max(g.LightningResist, r) },
+                    _ => g with { FireResist = Math.Max(g.FireResist, r) },
+                };
+                g = g with { HpRecovery = g.HpRecovery + Life(options) * 0.01 };
+            }
             // Decisão #93: cada item Ancient dá +5 ou +10 de Vitalidade.
             if (AncientRules.IsAncient(p.Options)) g = g with { Vitality = g.Vitality + AncientRules.Bonus(p.Options) };
         }
@@ -263,4 +293,5 @@ public readonly record struct GearBonuses(
     int HpFlat = 0, int MpFlat = 0, double DoubleDamage = 0, double IgnoreDefense = 0, int CriticalDamage = 0, int ExcellentDamage = 0,
     // Decisão #107: os bônus Ancient que faltavam, a arma de duas mãos e as opções das asas.
     int AgMax = 0, int AgRecovery = 0, int AttackRate = 0, double TwoHandedPercent = 0, bool TwoHandedEquipped = false,
-    int WizardryDamage = 0, double HpRecovery = 0);
+    int WizardryDamage = 0, double HpRecovery = 0,
+    int IceResist = 0, int PoisonResist = 0, int LightningResist = 0, int FireResist = 0); // decisão #114: anéis e colares

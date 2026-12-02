@@ -417,7 +417,9 @@ public sealed class InventoryWindow : GameWindow
             if (problem is not null) lines.Add((problem, ItemVisuals.Requirement));
             else
             {
-                lines.Add((held.TemplateId == JewelRules.Life // decisão #90
+                lines.Add((held.TemplateId == JewelRules.Life && JewelryRules.IsJewelry(target.TemplateId) // decisão #114: no anel/colar, recuperação de HP
+                    ? $"{held.Name}: recuperação de HP +{ItemOptions.Life(target.Options)}% → +{ItemOptions.Life(target.Options) + 1}%  ·  chance {chance * 100:0}%"
+                    : held.TemplateId == JewelRules.Life // decisão #90
                     ? $"{held.Name}: adicional +{ItemOptions.LifeBonus(target.Options)} → +{ItemOptions.LifeBonus(target.Options) + ItemOptions.LifeStep}  ·  chance {chance * 100:0}%"
                     : $"{held.Name}: +{target.UpgradeLevel} → +{target.UpgradeLevel + 1}  ·  chance {chance * 100:0}%", UiStyle.Gold));
                 if (chance < 1) lines.Add(("Se falhar, o item volta pra +0 (a joia some).", ItemVisuals.Requirement));
@@ -526,7 +528,7 @@ public sealed class InventoryWindow : GameWindow
         // Decisão #90: opções do item — azul (Sorte, Joia da Vida) e verde (Excelentes), como no original.
         var optionBlue = new Color(0.5f, 0.72f, 1f);
         if (ItemOptions.HasLuck(item.Options)) lines.Add(("Sorte (crítico +5%, Joia da Alma +25%)", optionBlue));
-        if (ItemOptions.Life(item.Options) > 0 && !WingRules.IsWing(item.TemplateId)) // #107: nas asas, a opção depende da asa (linhas abaixo)
+        if (ItemOptions.Life(item.Options) > 0 && !WingRules.IsWing(item.TemplateId) && !JewelryRules.IsJewelry(item.TemplateId)) // #107 asas; #114 anel/colar: linhas abaixo
             lines.Add(($"{(ItemOptions.GroupOf(item.TemplateId) == OptionGroup.Weapon ? "Dano" : "Defesa")} adicional +{ItemOptions.LifeBonus(item.Options)}", optionBlue));
         foreach (var extra in ItemOptions.ExtraLines(item.TemplateId, item.Options, item.UpgradeLevel)) // decisão #107: Skill e opções das asas
             lines.Add((extra, extra.StartsWith("Sem ") ? UiStyle.TextDim : optionBlue));

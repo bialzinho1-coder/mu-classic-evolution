@@ -41,7 +41,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
                 buffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent) + gear.HpPercent, // decisão #85: Fortaleza Maior; #91: HP +4%
                 gear.MpPercent, gear.DamageReduction + buffs.GetMagnitude(characterId, BuffEffectType.DamageTakenReduction), // #107: Defesa do escudo
                 gear.Reflect, gear.EvasionBonus, gear.WingAbsorb, gear.ShieldBlock, // #92: asas e escudo
-                gear.HpFlat, gear.MpFlat)); // #93: HP/MP dos sets Ancient
+                gear.HpFlat, gear.MpFlat, // #93: HP/MP dos sets Ancient
+                gear.IceResist, gear.PoisonResist)); // #114: anéis
         }
 
         if (world.TakeArmorWear(characterId) is var armorWear and > 0) // decisão #89: peças gastando por apanhar

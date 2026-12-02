@@ -511,7 +511,7 @@ public sealed class SkillService(
     {
         if (skillId == ClassicSkills.Poison && monsterWorld.PoisonPlayer(targetId)) // decisão #113
             monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "Você foi envenenado!"));
-        else if (skillId == ClassicSkills.Ice && activeControlRegistry.TryApplyControl(targetId, ControlType.Slow, 0.5))
+        else if (skillId == ClassicSkills.Ice && !monsterWorld.PlayerResistsIce(targetId) && activeControlRegistry.TryApplyControl(targetId, ControlType.Slow, 0.5))
             monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "O Gelo te deixou lento!"));
         else if (skillId == ClassicSkills.IceArrow && activeControlRegistry.TryApplyControl(targetId, ControlType.Stun, 1))
             monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "A Flecha de Gelo te congelou!"));
