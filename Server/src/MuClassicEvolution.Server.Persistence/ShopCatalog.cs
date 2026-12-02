@@ -13,6 +13,7 @@ public enum ConsumableEffect
     StatFruit = 6, // decisão #110: Amount = id da fruta
     Antidote = 7,  // decisão #114: tira o veneno ou o gelo
     Ale = 8,       // decisão #114: Cerveja — ataque mais rápido por um tempo
+    OpenBox = 9,   // decisão #115: Caixa da Sorte / Caixa de Kundun
 }
 
 /// <summary>O que cada consumível faz ao ser usado (decisão #68).</summary>
@@ -35,6 +36,8 @@ public static class ConsumableCatalog
         [126] = new(ConsumableEffect.HealMpPercent, 0.60), // Poção de Mana Grande
         [127] = new(ConsumableEffect.Antidote, 0),          // Antídoto
         [128] = new(ConsumableEffect.Ale, 0.20),            // Cerveja: 20% mais rápido por 60 s (próprio)
+        [InvasionRules.BoxOfLuck] = new(ConsumableEffect.OpenBox, 0),   // decisão #115
+        [InvasionRules.BoxOfKundun] = new(ConsumableEffect.OpenBox, 0),
         [35] = new(ConsumableEffect.ReturnToTown, 0),     // Pergaminho de Retorno
         [VitalsRules.SmallShieldPotion] = new(ConsumableEffect.HealSdPercent, 0.20), // decisão #105: 20% como no original
         [VitalsRules.ShieldPotion] = new(ConsumableEffect.HealSdPercent, 0.40),      // 40% (próprio)
@@ -87,11 +90,13 @@ public static class ConsumableCatalog
     /// <summary>Empilha na mochila: os consumíveis e as flechas (decisão #78).</summary>
     public static bool IsStackable(int templateId) =>
         Definitions.TryGetValue(templateId, out var d) && d.Effect is not (ConsumableEffect.LearnSkill or ConsumableEffect.StatFruit) || templateId == ArcheryRules.Arrows
-        || templateId == CastleSiegeRules.SignOfLord; // decisão #103: a Marca do Lorde empilha até 255
+        || templateId == CastleSiegeRules.SignOfLord // decisão #103: a Marca do Lorde empilha até 255
+        || templateId == InvasionRules.Rena; // decisão #115: as Renas empilham (até 50)
 
     /// <summary>Tamanho máximo da pilha desse item (1 = não empilha).</summary>
     public static int MaxStackOf(int templateId) =>
         templateId == ArcheryRules.Arrows ? ArcheryRules.ArrowStack : templateId == CastleSiegeRules.SignOfLord ? CastleSiegeRules.MaxSignStack
+        : templateId == InvasionRules.Rena ? 50
         : IsStackable(templateId) ? MaxStack : 1;
 
     /// <summary>Quantas unidades um clique na loja compra (flechas vêm de 10 em 10; Shift compra 10 cliques).</summary>
@@ -110,6 +115,7 @@ public enum NpcKind
     ChaosCastle = 8, // decisão #102: Guarda do Caos (entrada do Chaos Castle)
     CastleSiege = 9, // decisão #103: Guarda do Cerco (inscrição e Marcas do Lorde)
     CastleLord = 10, // decisão #104: Ancião do Castelo (taxas, cofre e Lord Mix)
+    GoldenArcher = 11, // decisão #115: troca as Renas por prêmios
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -171,6 +177,7 @@ public static class ShopCatalog
         new(ChaosCastleRules.NpcId, "Guarda do Caos", "Chaos Castle", 1, 470, 610, NpcKind.ChaosCastle, []), // decisão #102
         new(CastleSiegeRules.GuardsmanNpcId, "Guarda do Cerco", "Castle Siege", CastleSiegeRules.MapId, 560, 940, NpcKind.CastleSiege, []), // decisão #103
         new(CastleSiegeRules.SeniorNpcId, "Ancião do Castelo", "Senhor do Castelo", CastleSiegeRules.MapId, CastleSiegeRules.Senior.X, CastleSiegeRules.Senior.Y, NpcKind.CastleLord, []), // decisão #104
+        new(InvasionRules.GoldenArcherNpcId, "Golden Archer", "Renas", 3, 485, 565, NpcKind.GoldenArcher, []), // decisão #115
         new(DevilSquareRules.CharonNpcId, "Charon", "Devil Square", 2, 520, 610, NpcKind.DevilSquare, []),
     }.ToDictionary(n => n.NpcId);
 

@@ -37,6 +37,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ChaosMixRules.cs" Link="Scripts\Shared\ChaosMixRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\FruitRules.cs" Link="Scripts\Shared\FruitRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\JewelryRules.cs" Link="Scripts\Shared\JewelryRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\InvasionRules.cs" Link="Scripts\Shared\InvasionRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ChatRules.cs" Link="Scripts\Shared\ChatRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MapTravelRules.cs" Link="Scripts\Shared\MapTravelRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ArcheryRules.cs" Link="Scripts\Shared\ArcheryRules.cs" />

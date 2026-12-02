@@ -65,6 +65,13 @@ public static class MonsterStatsCatalog
         ["Yeti"] = new(30, 900, 105, 110, 37, 150, 37, 4, 6, 2000, Attack: MonsterAttackKind.EnergyBall, PoisonResist: 3),
         ["Elite Yeti"] = new(36, 1200, 120, 125, 50, 180, 43, 1, 6, 1400, IceResist: 1, PoisonResist: 4, LightningResist: 1, FireResist: 1),
         ["Ice Queen"] = new(52, 4000, 155, 165, 90, 260, 76, 4, 7, 1400, 50, MonsterAttackKind.PowerWave, 4, 5, 4, 4),
+        // Invasões (decisão #115; OpenMU 0.95d e Season 6). Não renascem: somem no fim da invasão.
+        ["Golden Budge Dragon"] = new(15, 2200, 120, 125, 45, 75, 30, 1, 7, 1600, 600, IceResist: 2, PoisonResist: 2, LightningResist: 2, FireResist: 2),
+        ["Golden Goblin"] = new(20, 3100, 125, 130, 50, 100, 30, 1, 7, 1600, 600),
+        ["Golden Soldier"] = new(46, 3500, 140, 150, 75, 230, 64, 5, 7, 1600, 20, MonsterAttackKind.Arrow, 3, 3, 3, 3),
+        ["Golden Titan"] = new(53, 8000, 170, 180, 105, 265, 77, 3, 7, 1800, 20, IceResist: 5, PoisonResist: 5, LightningResist: 5, FireResist: 5),
+        ["Golden Dragon"] = new(80, 23000, 300, 350, 230, 400, 90, 2, 7, 1600, 5),
+        ["Red Dragon"] = new(60, 15000, 190, 210, 120, 300, 88, 2, 7, 1600, 100, IceResist: 9, PoisonResist: 7, LightningResist: 9, FireResist: 9),
     };
 
     /// <summary>A ficha do monstro (pelo nome) ou, fora da tabela, a das fórmulas por nível de antes.</summary>

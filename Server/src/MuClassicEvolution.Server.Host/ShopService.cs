@@ -158,6 +158,34 @@ public sealed class ShopService(
                 message = "O Antídoto fez efeito.";
                 break;
             }
+            case ConsumableEffect.OpenBox: // decisão #115: Caixa da Sorte / de Kundun
+            {
+                var (zen, prize, excellent) = InvasionRules.OpenBox(item.TemplateId, item.UpgradeLevel, _random);
+                var boxName = item.TemplateId == InvasionRules.BoxOfKundun ? $"Caixa de Kundun +{item.UpgradeLevel}" : "Caixa da Sorte";
+                var parts = new List<string>();
+                if (prize is { } prizeId)
+                {
+                    var (pw, ph) = ItemCatalog.SizeOf(ItemCatalog.Templates[prizeId]);
+                    var bag = InventoryRules.BagItems(items.Where(i => i.Id != item.Id || item.Quantity > 1));
+                    if (InventoryGrid.FindFreeSpot(bag, pw, ph) is not { } spot)
+                        return (false, $"Abra espaço na mochila antes de abrir a {boxName}.", ItemService.Snapshot(character, items));
+                    var created = new Item
+                    {
+                        Id = Guid.NewGuid(), CharacterId = character.Id, TemplateId = prizeId, GridX = spot.X, GridY = spot.Y, Quantity = 1,
+                        CreatedAt = DateTimeOffset.UtcNow, IsExcellent = excellent, Options = ItemOptions.RollDrop(prizeId, excellent, _random),
+                    };
+                    db.Items.Add(created);
+                    items.Add(created);
+                    parts.Add(AncientRules.Name(ItemCatalog.Templates[prizeId].Name, created.Options) + (excellent ? " (Excelente)" : ""));
+                }
+                if (zen > 0)
+                {
+                    character.Zen += zen;
+                    parts.Add($"{zen:N0} Zen");
+                }
+                message = $"{boxName}: {string.Join(" e ", parts)}!";
+                break;
+            }
             case ConsumableEffect.Ale: // decisão #114: Cerveja — ataque mais rápido por 60 s
                 activeBuffs.Apply(characterId, item.TemplateId, BuffEffectType.AttackCooldownReductionPercent, effect.Amount, 60);
                 message = "Cerveja! Ataque mais rápido por 60 s.";

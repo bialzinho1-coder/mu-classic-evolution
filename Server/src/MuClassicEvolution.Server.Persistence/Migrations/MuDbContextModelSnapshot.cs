@@ -159,6 +159,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<int>("QuestState")
                         .HasColumnType("integer");
 
+                    b.Property<int>("RenasRegistered")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Strength")
                         .HasColumnType("integer");
 

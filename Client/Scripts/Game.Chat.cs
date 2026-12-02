@@ -38,7 +38,7 @@ public partial class Game
             return;
         }
         // Decisão #111: "/bloquear Nome", "/desbloquear Nome", "/bloqueados" — o servidor guarda a lista.
-        if (ChatRules.ParseBlock(trimmed) is not null)
+        if (ChatRules.ParseBlock(trimmed) is not null || trimmed.StartsWith("/invasao", StringComparison.OrdinalIgnoreCase)) // #111; #115: teste
         {
             if (Online) _ = SendChatAsync(trimmed);
             else _hud.Log("A lista de bloqueados só existe no jogo online.", UiStyle.TextDim);

@@ -43,8 +43,10 @@ public sealed class SkillService(
     }
 
     /// <summary>Drop de monstro abatido por habilidade: cai no chão perto do personagem, reservado pra ele (decisão #63).</summary>
-    private (int TemplateId, bool IsExcellent, int Level)? DropOnGround(Character character, int monsterLevel)
+    private (int TemplateId, bool IsExcellent, int Level)? DropOnGround(Character character, int monsterLevel, string monsterName = "")
     {
+        foreach (var (dropId, dropLevel) in InvasionRules.Drops(monsterName, _random)) // decisão #115
+            groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5), dropId, dropLevel, false, reservedFor: character.Id);
         if (QuestRules.RollQuestDrop(character.Class, character.QuestState, monsterLevel, _random) is { } questItem) // decisão #87
             groundItems.Drop(character.MapId, character.PositionX, character.PositionY, questItem, 0, false, reservedFor: character.Id);
         if (ItemCatalog.RollMonsterDrop(monsterLevel, _random) is not { } drop) return null;
@@ -321,7 +323,7 @@ public sealed class SkillService(
             character.Zen += zenGained;
             (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken); // decisão #74
 
-            if (DropOnGround(character, monster.Level) is { } drop)
+            if (DropOnGround(character, monster.Level, monster.Name) is { } drop)
             {
                 droppedItemIsExcellent = drop.IsExcellent;
                 droppedItemName = ItemCatalog.Templates[drop.TemplateId].Name;
@@ -445,7 +447,7 @@ public sealed class SkillService(
                 character.Zen += zen;
                 if (up) leveledUp = true;
 
-                if (DropOnGround(character, monster.Level) is { } drop)
+                if (DropOnGround(character, monster.Level, monster.Name) is { } drop)
                 {
                     if (firstDropName is null)
                     {

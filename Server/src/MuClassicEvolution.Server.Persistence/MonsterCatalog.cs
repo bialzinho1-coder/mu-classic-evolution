@@ -32,6 +32,7 @@ public static class MonsterCatalog
         SpawnsByMap[CastleSiegeRules.MapId] = CastleSiegeRules.Spawns(); // decisão #103: portões e estátuas do castelo
         // Decisão #108: guardas nas quatro saídas de Lorencia, Noria e Devias (logo fora da zona segura).
         foreach (var town in new[] { 1, 2, 3 }) SpawnsByMap[town].AddRange(TownGuards(town));
+        foreach (var town in InvasionRules.Maps) SpawnsByMap[town].AddRange(InvasionRules.Spawns(town)); // decisão #115: invasões (adormecidas)
     }
 
     /// <summary>Guardas da cidade (OpenMU: nível 90, 10 mil de HP): atacam só PK de 1º/2º estágio fora da zona segura; invencíveis (próprio).</summary>

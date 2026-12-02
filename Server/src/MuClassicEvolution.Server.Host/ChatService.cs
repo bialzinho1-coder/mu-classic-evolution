@@ -10,7 +10,8 @@ namespace MuClassicEvolution.Server.Host;
 /// pelo nome, em qualquer mapa, e uma cópia pro autor; guilda = os membros conectados. As linhas
 /// ficam no <see cref="MonsterWorld"/> e chegam na próxima consulta do mundo de cada um (~5×/s).
 /// </summary>
-public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PartyRegistry parties, Func<DateTimeOffset>? clock = null) : IChatService
+public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PartyRegistry parties, Func<DateTimeOffset>? clock = null,
+    InvasionService? invasions = null) : IChatService
 {
     private readonly Dictionary<Guid, Queue<DateTimeOffset>> _recent = new();
     private readonly Lock _lock = new();
@@ -19,6 +20,8 @@ public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory,
     public async Task<(bool Success, string Message)> SendAsync(Guid characterId, string text, CancellationToken cancellationToken)
     {
         if (ChatRules.ParseBlock(text) is { } block) return await BlockAsync(characterId, block.Action, block.Name, cancellationToken); // decisão #111
+        if (invasions is not null && text.Trim().StartsWith("/invasao", StringComparison.OrdinalIgnoreCase)) // decisão #115: teste
+            return invasions.StartNow(text.Contains("dragao", StringComparison.OrdinalIgnoreCase) ? InvasionKind.RedDragon : InvasionKind.Golden);
         var (command, error) = ChatRules.Parse(text);
         if (command is not { } cmd) return (false, error ?? "Mensagem inválida.");
         if (!TakeRateSlot(characterId)) return (false, "Calma — muitas mensagens seguidas.");

@@ -98,6 +98,10 @@ public static class ItemCatalog
         [JewelryRules.RingOfPoison] = new ItemTemplate(JewelryRules.RingOfPoison, "Anel de Veneno", EquipmentSlot.RingLeft, 0, 0, 0, 17),
         [JewelryRules.PendantOfLightning] = new ItemTemplate(JewelryRules.PendantOfLightning, "Colar do Relâmpago", EquipmentSlot.Pendant, 0, 0, 0, 21),
         [JewelryRules.PendantOfFire] = new ItemTemplate(JewelryRules.PendantOfFire, "Colar de Fogo", EquipmentSlot.Pendant, 0, 0, 0, 13),
+        // Decisão #115: o que os monstros das invasões deixam cair.
+        [InvasionRules.Rena] = new ItemTemplate(InvasionRules.Rena, "Rena", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [InvasionRules.BoxOfLuck] = new ItemTemplate(InvasionRules.BoxOfLuck, "Caixa da Sorte", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [InvasionRules.BoxOfKundun] = new ItemTemplate(InvasionRules.BoxOfKundun, "Caixa de Kundun", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [125] = new ItemTemplate(125, "Poção de Vida Grande", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [126] = new ItemTemplate(126, "Poção de Mana Grande", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [127] = new ItemTemplate(127, "Antídoto", EquipmentSlot.Consumable, 0, 0, 0, 1),
@@ -366,7 +370,8 @@ public static class ItemCatalog
         JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId)
         || templateId is BloodCastleRules.Cloak or BloodCastleRules.ArchangelWeapon or ChaosCastleRules.GuardsmanArmor or CastleSiegeRules.SignOfLord
         || PetRules.IsSpirit(templateId) || PetRules.IsPet(templateId)
-        || templateId == FruitRules.Creation || FruitRules.IsFruit(templateId); // decisão #110
+        || templateId == FruitRules.Creation || FruitRules.IsFruit(templateId) // decisão #110
+        || templateId is InvasionRules.Rena or InvasionRules.BoxOfLuck or InvasionRules.BoxOfKundun; // decisão #115
 
     /// <summary>Um sorteio só pros drops especiais (faixas acumuladas); nulo = nenhum.</summary>
     public static int? RollSpecialDrop(Random random)

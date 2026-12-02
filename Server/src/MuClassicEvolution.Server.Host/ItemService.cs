@@ -236,12 +236,48 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
     /// Decisão #87 — missões de classe: aceitar paga o Zen e liga a missão (o item passa a poder cair); entregar tira o
     /// item da mochila e dá a recompensa (pontos, 2ª classe, Status de Herói, Flecha Infinita da Muse Elf, Combo).
     /// </summary>
+    /// <summary>Decisão #115: entrega todas as Renas da mochila ao Golden Archer; a cada 10, um prêmio sorteado (próprio).</summary>
+    private async Task<(bool, string, InventorySnapshot)> RegisterRenasAsync(MuDbContext db, Character character, List<Item> items, CancellationToken cancellationToken)
+    {
+        var archer = ShopCatalog.Npcs[InvasionRules.GoldenArcherNpcId];
+        if (!ShopCatalog.IsNear(archer, character.MapId, character.PositionX, character.PositionY))
+            return (false, $"Chegue mais perto do {archer.Name}.", Snapshot(character, items));
+        var renas = items.Where(i => i.TemplateId == InvasionRules.Rena && i.EquippedSlot is null).ToList();
+        var count = renas.Sum(i => i.Quantity);
+        if (count == 0)
+            return (true, $"{archer.Name}: traga Renas — os monstros dourados das invasões deixam cair. Você já entregou {character.RenasRegistered} (a cada {InvasionRules.RenasPerPrize}, um prêmio).", Snapshot(character, items));
+        foreach (var r in renas) { db.Items.Remove(r); items.Remove(r); }
+        var before = character.RenasRegistered;
+        character.RenasRegistered += count;
+        var prizes = new List<string>();
+        for (var i = 0; i < InvasionRules.PrizesFor(before, character.RenasRegistered); i++)
+        {
+            var prizeId = InvasionRules.ArcherPrizes[_random.Next(InvasionRules.ArcherPrizes.Length)];
+            if (InventoryGrid.FindFreeSpot(InventoryRules.BagItems(items), 1, 1) is not { } spot)
+            {
+                groundItems.Drop(character.MapId, character.PositionX, character.PositionY, prizeId, 0, false, reservedFor: character.Id); // sem espaço: no chão
+            }
+            else
+            {
+                var created = new Item { Id = Guid.NewGuid(), CharacterId = character.Id, TemplateId = prizeId, GridX = spot.X, GridY = spot.Y, Quantity = 1, CreatedAt = DateTimeOffset.UtcNow };
+                db.Items.Add(created);
+                items.Add(created);
+            }
+            prizes.Add(ItemCatalog.Templates[prizeId].Name);
+        }
+        await db.SaveChangesAsync(cancellationToken);
+        var total = $"{count} Rena(s) entregue(s) — total {character.RenasRegistered}.";
+        return (true, prizes.Count > 0 ? $"{archer.Name}: {total} Prêmio: {string.Join(", ", prizes)}!" : $"{archer.Name}: {total} Faltam {InvasionRules.RenasPerPrize - character.RenasRegistered % InvasionRules.RenasPerPrize} pro próximo prêmio.",
+            Snapshot(character, items));
+    }
+
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> QuestAsync(Guid characterId, int npcId, byte action, CancellationToken cancellationToken)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
         var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
+        if (npcId == InvasionRules.GoldenArcherNpcId) return await RegisterRenasAsync(db, character, items, cancellationToken); // decisão #115
         if (npcId is not (QuestRules.SebinaNpcId or QuestRules.MarlonNpcId) || !ShopCatalog.Npcs.TryGetValue(npcId, out var npc))
             return (false, "Esse NPC não dá missão.", Snapshot(character, items));
         if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))

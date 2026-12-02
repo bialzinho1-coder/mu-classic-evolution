@@ -57,8 +57,8 @@ public class TravelTests
         var caren = ShopCatalog.Npcs.Values.Single(n => n.MapId == 3 && n.Name == "Caren"); // decisão #87: a Sebina também está em Devias
         Assert.Equal(("Caren", NpcKind.Shop), (caren.Name, caren.Kind));
         Assert.Contains(35, caren.Stock); // pergaminho de retorno
-        Assert.Equal(new[] { "Assassin", "Elite Yeti", "Hommerd", "Ice Monster", "Ice Queen", "Worm", "Yeti" }, MonsterCatalog.SpawnsByMap[3].Where(s => !s.Guard).Select(s => s.Name).Distinct().OrderBy(n => n));
-        Assert.All(MonsterCatalog.SpawnsByMap[3].Where(s => !s.Guard), s => Assert.True(Math.Sqrt(Math.Pow(s.HomeX - 500, 2) + Math.Pow(s.HomeY - 500, 2)) > 220));
+        Assert.Equal(new[] { "Assassin", "Elite Yeti", "Hommerd", "Ice Monster", "Ice Queen", "Worm", "Yeti" }, MonsterCatalog.SpawnsByMap[3].Where(s => !s.Guard && !InvasionRules.IsInvasionSpawn(s.SpawnId)).Select(s => s.Name).Distinct().OrderBy(n => n));
+        Assert.All(MonsterCatalog.SpawnsByMap[3].Where(s => !s.Guard && !InvasionRules.IsInvasionSpawn(s.SpawnId)), s => Assert.True(Math.Sqrt(Math.Pow(s.HomeX - 500, 2) + Math.Pow(s.HomeY - 500, 2)) > 220));
         Assert.Equal((3, 500, 585), MapCatalog.RespawnPoint(3));
     }
 

@@ -156,6 +156,7 @@ public partial class Game
         else if (npc.Template.Kind == NpcKind.ChaosCastle) TalkChaosGuard(); // decisão #102
         else if (npc.Template.Kind == NpcKind.CastleSiege) TalkSiegeGuard(); // decisão #103
         else if (npc.Template.Kind == NpcKind.CastleLord) TalkCastleLord(); // decisão #104
+        else if (npc.Template.Kind == NpcKind.GoldenArcher) _ = ShopActionAsync(() => _inventory.QuestAsync(npc.Template.NpcId, 0)); // decisão #115: entrega as Renas
         else _ = OpenShopAsync(npc);
         return null;
     }
@@ -396,7 +397,8 @@ public partial class Game
         }
 
         var ok = await RunInventoryActionAsync(() => _inventory.UseAsync(itemId),
-            logSuccess: definition.Effect is ConsumableEffect.LearnSkill or ConsumableEffect.StatFruit or ConsumableEffect.Antidote or ConsumableEffect.Ale); // #110/#114
+            logSuccess: definition.Effect is ConsumableEffect.LearnSkill or ConsumableEffect.StatFruit or ConsumableEffect.Antidote or ConsumableEffect.Ale
+                or ConsumableEffect.OpenBox); // #110/#114/#115
         if (!ok) return;
         if (definition.Effect == ConsumableEffect.LearnSkill) _hud.HideTooltip();
         switch (definition.Effect)

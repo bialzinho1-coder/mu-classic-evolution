@@ -76,6 +76,8 @@ public sealed class CombatService(
             zenGained = CombatFormulas.ZenDrop(template.Level, _random);
             character.Zen += zenGained;
             (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken);
+            foreach (var (dropId, dropLevel) in InvasionRules.Drops(template.Name, _random)) // decisão #115
+                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), dropId, dropLevel, false, reservedFor: characterId);
             if (QuestRules.RollQuestDrop(character.Class, character.QuestState, template.Level, _random) is { } questItem) // decisão #87
                 groundItems.Drop(character.MapId, (int)view.X, (int)view.Y, questItem, 0, false, reservedFor: characterId);
             if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
@@ -240,6 +242,8 @@ public sealed class CombatService(
 
             // Taxa de drop de item "normal" (3%) e, dentro dela, chance de nascer Excelente (~1%) — decisão #25.
             // Desde a decisão #63 o item cai no chão (reservado por 15 s pra quem matou), não direto na mochila.
+            foreach (var (dropId, dropLevel) in InvasionRules.Drops(template.Name, _random)) // decisão #115
+                groundItems.Drop(character.MapId, dropX + _random.Next(-4, 5), dropY + _random.Next(-4, 5), dropId, dropLevel, false, reservedFor: characterId);
             if (QuestRules.RollQuestDrop(character.Class, character.QuestState, template.Level, _random) is { } questItem) // decisão #87
                 groundItems.Drop(character.MapId, dropX, dropY, questItem, 0, false, reservedFor: characterId);
             if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)

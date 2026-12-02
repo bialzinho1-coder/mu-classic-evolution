@@ -55,12 +55,15 @@ CombatFormulas.ExperienceRate = builder.Configuration.GetValue("Game:ExperienceR
 builder.Services.AddSingleton<IMonsterService, MonsterService>();
 builder.Services.AddSingleton<IShopService, ShopService>();
 builder.Services.AddSingleton<VaultLockRegistry>(); // decisão #110
+builder.Services.AddSingleton<InvasionService>(); // decisão #115: invasões
+builder.Services.AddHostedService(sp => sp.GetRequiredService<InvasionService>());
 builder.Services.AddSingleton<IVaultService, VaultService>();
 builder.Services.AddSingleton(_ => new PartyRegistry());
 builder.Services.AddSingleton<PartyExperience>();
 builder.Services.AddSingleton<IPartyService, PartyService>();
 builder.Services.AddSingleton<IChatService>(sp => new ChatService(
-    sp.GetRequiredService<IDbContextFactory<MuDbContext>>(), sp.GetRequiredService<MonsterWorld>(), sp.GetRequiredService<PartyRegistry>()));
+    sp.GetRequiredService<IDbContextFactory<MuDbContext>>(), sp.GetRequiredService<MonsterWorld>(), sp.GetRequiredService<PartyRegistry>(),
+    invasions: sp.GetRequiredService<InvasionService>())); // decisão #115: "/invasao" (teste)
 builder.Services.AddHostedService<MonsterWorldTicker>();
 builder.Services.AddSingleton(_ => new SelfDefenseRegistry()); // decisão #94
 builder.Services.AddSingleton<WorldPvpService>();
