@@ -309,6 +309,29 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.ToTable("Letters");
                 });
 
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.SiegeRegistration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CycleStart")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Marks")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CycleStart", "GuildId")
+                        .IsUnique();
+
+                    b.ToTable("SiegeRegistrations");
+                });
+
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.VaultItem", b =>
                 {
                     b.Property<Guid>("Id")

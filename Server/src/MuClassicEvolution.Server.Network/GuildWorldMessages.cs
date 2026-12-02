@@ -24,13 +24,19 @@ public enum GuildAction : byte
     DeclareWar = 8,
     AcceptWar = 9,
     DeclineWar = 10,
+    // Decisão #103: aliança (até 4 guildas) com o consentimento do mestre da outra guilda.
+    RequestAlliance = 11,
+    AcceptAlliance = 12,
+    DeclineAlliance = 13,
+    LeaveAlliance = 14,
 }
 
 public readonly record struct GuildMemberView(string Name, int Level, byte ClassId, bool IsMaster, bool Online);
 
 /// <summary>A guilda de quem consulta.</summary>
 public sealed record GuildView(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, IReadOnlyList<GuildMemberView> Members,
-    string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "") // decisão #98
+    string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "", // decisão #98
+    string Alliance = "", string PendingAllianceFrom = "") // decisão #103: as outras guildas da aliança e o pedido pendente
 {
     public static readonly GuildView None = new(false, "", "", "", false, []);
 }
@@ -83,6 +89,8 @@ public static class GuildResponseMessage
         writer.Write(view.WarTheirs);
         writer.Write(view.WarSecondsLeft);
         writer.Write(view.PendingWarFrom);
+        writer.Write(view.Alliance);
+        writer.Write(view.PendingAllianceFrom);
         return stream.ToArray();
     }
 
@@ -97,6 +105,7 @@ public static class GuildResponseMessage
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             members.Add(new GuildMemberView(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadBoolean()));
         var (enemy, mine, theirs, left, pending) = (reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadString());
-        return (success, message, new GuildView(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending));
+        var (alliance, pendingAlliance) = (reader.ReadString(), reader.ReadString());
+        return (success, message, new GuildView(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending, alliance, pendingAlliance));
     }
 }

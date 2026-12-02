@@ -137,7 +137,7 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                 {
                     await using var db = await dbContextFactory.CreateDbContextAsync(stoppingToken);
                     var owner = await db.Characters.FirstOrDefaultAsync(c => c.Id == kill.Owner, stoppingToken);
-                    if (owner is null) continue;
+                    if (owner is null || kill.MapId == CastleSiegeRules.MapId) continue; // decisão #103: o Vale de Loren só tem portões e estátuas
                     var zen = CombatFormulas.ZenDrop(kill.MonsterLevel, _random);
                     owner.Zen += zen;
                     var (xp, _) = await partyExperience.AwardAsync(db, owner, CombatFormulas.MonsterXpReward(kill.MonsterLevel), stoppingToken);

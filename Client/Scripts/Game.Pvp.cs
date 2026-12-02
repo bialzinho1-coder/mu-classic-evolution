@@ -23,7 +23,7 @@ public partial class Game
         _attackTarget = null;
         _moveTarget = null;
         _pickupTarget = null;
-        _hud.Log(ChaosCastleRules.IsChaosCastle(GameSession.MapId) ? $"Atacando {name} (Ctrl+clique)." : $"Atacando {name} (Ctrl+clique). Matar um jogador comum te deixa PK.", UiStyle.TextDim);
+        _hud.Log(ChaosCastleRules.IsChaosCastle(GameSession.MapId) || _siegeAttackers.Count + _siegeDefenders.Count > 0 ? $"Atacando {name} (Ctrl+clique)." : $"Atacando {name} (Ctrl+clique). Matar um jogador comum te deixa PK.", UiStyle.TextDim);
         return true;
     }
 

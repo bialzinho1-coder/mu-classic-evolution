@@ -84,6 +84,8 @@ public static class ItemCatalog
         [96] = new ItemTemplate(96, "Arma do Arcanjo", EquipmentSlot.Consumable, 0, 0, 0, 1),
         // Decisão #102: entrada do Chaos Castle (a Lumen vende).
         [97] = new ItemTemplate(97, "Armadura do Guardião", EquipmentSlot.Consumable, 0, 0, 0, 15),
+        // Decisão #103: cai de qualquer monstro; as guildas entregam no Guarda do Cerco pra entrar no Castle Siege.
+        [98] = new ItemTemplate(98, "Marca do Lorde", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
         // Pergaminhos do mago e orbes da elfa (decisão #79; habilidades do original desde a #84): usar ensina a habilidade
         // (SkillLearningRules). Requisitos = os da habilidade (nível e Energia/Agilidade), travados pela classe.
@@ -325,12 +327,13 @@ public static class ItemCatalog
         (JewelRules.Life, 0.002), // decisão #90
         (WingRules.LochFeather, 0.001), (WingRules.MonarchCrest, 0.0005), // decisão #92 (no original, de Icarus — mapa que ainda não temos)
         (BloodCastleRules.BloodBone, BloodCastleRules.IngredientChance), (BloodCastleRules.ArchangelScroll, BloodCastleRules.IngredientChance), // decisão #100
+        (CastleSiegeRules.SignOfLord, CastleSiegeRules.SignOfLordChance), // decisão #103
     ];
 
     /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>
     public static bool IsSpecialOrCrafted(int templateId) =>
         JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId)
-        || templateId is BloodCastleRules.Cloak or BloodCastleRules.ArchangelWeapon or ChaosCastleRules.GuardsmanArmor
+        || templateId is BloodCastleRules.Cloak or BloodCastleRules.ArchangelWeapon or ChaosCastleRules.GuardsmanArmor or CastleSiegeRules.SignOfLord
         || PetRules.IsSpirit(templateId) || PetRules.IsPet(templateId);
 
     /// <summary>Um sorteio só pros drops especiais (faixas acumuladas); nulo = nenhum.</summary>

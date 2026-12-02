@@ -37,6 +37,12 @@ public partial class Game
             navRegion.AddChild(BuildBloodCastleArena());
             return;
         }
+        if (mapId == CastleSiegeRules.MapId) // decisão #103: o Vale de Loren, com o castelo do cerco
+        {
+            if (navRegion.GetNodeOrNull("Lorencia") is { } town) { navRegion.RemoveChild(town); town.QueueFree(); }
+            navRegion.AddChild(BuildCastleSiegeArena());
+            return;
+        }
         if (ChaosCastleRules.IsChaosCastle(mapId)) // decisão #102
         {
             if (navRegion.GetNodeOrNull("Lorencia") is { } town) { navRegion.RemoveChild(town); town.QueueFree(); }
@@ -90,7 +96,10 @@ public partial class Game
     private void BuildMap()
     {
         var path = MapImages.GetValueOrDefault(GameSession.MapId, MapImages[1]); // mapas sem foto ainda usam a de Lorencia
-        var texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+        // Decisão #103: as arenas dos eventos e o Vale de Loren têm cenário próprio — minimapa liso em vez da foto de Lorencia.
+        var id = GameSession.MapId;
+        var ownArena = id == CastleSiegeRules.MapId || BloodCastleRules.IsBloodCastle(id) || DevilSquareRules.IsDevilSquare(id) || ChaosCastleRules.IsChaosCastle(id);
+        var texture = !ownArena && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
         _minimap = new Minimap(texture, MapMarkers) { HideWhen = () => _inventoryWindow.Visible };
         _hud.Overlay.AddChild(_minimap);
         _hud.Overlay.AddChild(_minimap.Caption);

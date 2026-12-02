@@ -13,7 +13,7 @@ public sealed class CombatService(
     IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
     ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience,
-    RavenCooldownRegistry ravenCooldown, PlayerHealthRegistry health, ManaRegistry mana) : ICombatService
+    RavenCooldownRegistry ravenCooldown, PlayerHealthRegistry health, ManaRegistry mana, CastleSiegeService siege) : ICombatService
 {
     private readonly Random _random = new();
 
@@ -70,7 +70,7 @@ public sealed class CombatService(
         var leveledUp = false;
         string? dropName = null;
         var dropExcellent = false;
-        if (hit.Killed)
+        if (hit.Killed && !CastleSiegeRules.IsStructure(character.MapId, spawnId)) // decisão #103
         {
             xpGained = CombatFormulas.MonsterXpReward(template.Level);
             zenGained = CombatFormulas.ZenDrop(template.Level, _random);
@@ -142,6 +142,11 @@ public sealed class CombatService(
             return new AttackResult(false, "Monstro não encontrado neste mapa.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
+        // Decisão #103: portões e estátuas do castelo só apanham dos atacantes, durante o cerco.
+        var structure = CastleSiegeRules.IsStructure(character.MapId, spawnId);
+        if (structure && siege.StructureProblem(characterId) is { } siegeProblem)
+            return new AttackResult(false, siegeProblem, 0, false, false, false, 0, 0, 0, 0, false, 0);
+
         // Decisão #78: com arco, o tiro vai de longe e gasta uma flecha; sem flechas, não atira.
         var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
         var (arrowProblem, isBow, emptiedArrows) = InventoryRules.ShootArrow(items,
@@ -190,7 +195,7 @@ public sealed class CombatService(
         attack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         attack = ItemOptions.ApplyDamage(attack, gear, character.Level); // decisão #91: "Dano +nível/20" e "Dano +2%"
-        var defense = ItemOptions.TargetDefense(CombatFormulas.MonsterDefense(template.Level), gear, _random); // #93: ignora a defesa
+        var defense = ItemOptions.TargetDefense(structure ? CastleSiegeRules.StructureDefense(spawnId) : CombatFormulas.MonsterDefense(template.Level), gear, _random); // #93: ignora a defesa; #103
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.TotalAgility, _random, gear.CriticalBonus, gear.ExcellentChance);
         damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93: dano crítico/Excelente e dano dobrado
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
@@ -216,7 +221,7 @@ public sealed class CombatService(
         string? droppedItemName = null;
         var droppedItemIsExcellent = false;
 
-        if (killed)
+        if (killed && !structure) // decisão #103: portão/estátua não dão XP, Zen nem drop
         {
             xpGained = CombatFormulas.MonsterXpReward(template.Level);
             zenGained = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(template.Level, _random), gear); // decisão #91: Zen +40%

@@ -216,6 +216,6 @@ public partial class Game
         _player.GlobalPosition = LogicalToWorld(t.X, t.Y) with { Y = _player.GlobalPosition.Y };
         (_moveTarget, _attackTarget) = (null, null);
         SkillEffects.Aura(this, _player.GlobalPosition, new Color(0.6f, 0.35f, 1f));
-        _hud.Log("Você foi convocado pelo Dark Lord.", UiStyle.Gold);
+        _hud.Log(t.MapId == CastleSiegeRules.MapId ? "Castle Siege: você foi levado pro seu lado do castelo." : "Você foi convocado pelo Dark Lord.", UiStyle.Gold); // #103
     }
 }

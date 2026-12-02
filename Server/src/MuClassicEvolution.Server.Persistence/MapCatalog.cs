@@ -25,6 +25,7 @@ public static class MapCatalog
         // Decisão #101: as 6 praças do Devil Square.
         [120] = "Devil Square 1", [121] = "Devil Square 2", [122] = "Devil Square 3", [123] = "Devil Square 4", [124] = "Devil Square 5", [125] = "Devil Square 6",
         // Decisão #102: os 6 Chaos Castles.
+        [CastleSiegeRules.MapId] = "Vale de Loren", // decisão #103: o castelo do Castle Siege
         [130] = "Chaos Castle 1", [131] = "Chaos Castle 2", [132] = "Chaos Castle 3", [133] = "Chaos Castle 4", [134] = "Chaos Castle 5", [135] = "Chaos Castle 6",
     };
 

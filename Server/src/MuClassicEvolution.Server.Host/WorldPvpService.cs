@@ -25,7 +25,7 @@ public sealed class SelfDefenseRegistry(Func<DateTimeOffset>? clock = null)
 public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health,
     ManaRegistry mana, ActiveBuffRegistry buffs, ActiveControlRegistry controls, AttackCooldownRegistry attackCooldown,
     SelfDefenseRegistry selfDefense, GroundItemRegistry groundItems, PartyRegistry parties, ILogger<WorldPvpService> logger,
-    PersonalStoreService stores, GuildWarService wars, ChaosCastleService chaosCastle)
+    PersonalStoreService stores, GuildWarService wars, ChaosCastleService chaosCastle, CastleSiegeService siege)
 {
     private readonly Random _random = new();
 
@@ -42,6 +42,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         if (castle && !(chaosCastle.Fighting(attacker.Id) && chaosCastle.Fighting(target.Id))) return "Espere o Chaos Castle começar.";
         if (!castle && parties.MembersOf(attacker.Id).Contains(target.Id)) return $"{target.Name} é da sua party.";
         if (!castle && (BloodCastleRules.IsBloodCastle(a.MapId) || DevilSquareRules.IsDevilSquare(a.MapId))) return "Não há PvP neste evento.";
+        if (siege.Enemies(attacker.Id, target.Id) == false) return $"{target.Name} é da sua aliança."; // decisão #103
         if ((a.X - t.X) * (a.X - t.X) + (a.Y - t.Y) * (a.Y - t.Y) > reach * reach) return $"Chegue mais perto de {target.Name}.";
         return null;
     }
@@ -86,6 +87,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         defense += (int)buffs.GetMagnitude(target.Id, BuffEffectType.DefenseFlat);
 
         selfDefense.Grant(target.Id, attacker.Id); // quem apanhou pode revidar sem virar PK
+        var inSiege = siege.Enemies(attacker.Id, target.Id) == true; // decisão #103: no cerco, lados inimigos lutam sem PK
         var label = skillName == "" ? "" : $"{skillName}: ";
         if (CombatFormulas.RollsMiss(target.Class, target.TotalAgility, buffs.GetMagnitude(target.Id, BuffEffectType.EvasionPercent),
                 buffs.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent), _random))
@@ -111,9 +113,9 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         // Decisão #98: guerra de guildas — sem PK e sem penalidade de morte; o abate vai pro placar. #102: o Chaos Castle também.
         var inCastle = ChaosCastleRules.IsChaosCastle(deathMap);
         if (inCastle) chaosCastle.OnPlayerKilled(attacker.Id, target.Id);
-        var atWar = inCastle || wars.AtWar(attacker.GuildId, target.GuildId);
+        var atWar = inCastle || inSiege || wars.AtWar(attacker.GuildId, target.GuildId);
         var penalty = atWar ? "" : DeathPenalty.Apply(target, targetItems, deathMap, (int)dx, (int)dy, groundItems, db, _random);
-        if (!inCastle && atWar && wars.RecordKill(attacker.GuildId!.Value, target.GuildId!.Value) is { } war)
+        if (!inCastle && !inSiege && atWar && wars.RecordKill(attacker.GuildId!.Value, target.GuildId!.Value) is { } war)
             await wars.AnnounceAsync([war.A, war.B], $"Guerra: {attacker.Name} derrubou {target.Name}. Placar {war.AName} {war.KillsA} × {war.KillsB} {war.BName}.", cancellationToken);
 
         var counts = !atWar && PkRules.KillCounts(target.PkLevel, selfDefense.Has(attacker.Id, target.Id));

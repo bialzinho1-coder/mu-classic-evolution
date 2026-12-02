@@ -38,6 +38,7 @@ public enum GameOpcode : ushort
     ExitEventResponse = 1083,
     AttackPlayerRequest = 1090,
     AttackPlayerResponse = 1091,
+    // 1100–1113: cerco antigo e aliança sem consentimento (decisões #33) — substituídos pela #103 (opcode 1188 e a janela da guilda).
     RegisterForSiegeRequest = 1100,
     RegisterForSiegeResponse = 1101,
     EnterSiegeRequest = 1102,
@@ -181,6 +182,9 @@ public enum GameOpcode : ushort
     // Decisão #102: Chaos Castle.
     ChaosCastleRequest = 1186,
     ChaosCastleResponse = 1187,
+    // Decisão #103: Castle Siege.
+    CastleSiegeRequest = 1188,
+    CastleSiegeResponse = 1189,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

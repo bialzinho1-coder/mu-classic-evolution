@@ -34,6 +34,8 @@ public static class MapTravelRules
         new(1, 977, 470, 999, 530, 2, 50, 500),  // Lorencia, estrada leste → Noria (entrada oeste)
         new(2, 0, 470, 22, 530, 1, 950, 500),    // Noria, estrada oeste → Lorencia (entrada leste)
         new(3, 470, 977, 530, 999, 1, 500, 50),  // Devias, estrada sul → Lorencia (entrada norte)
+        new(1, 0, 470, 22, 530, CastleSiegeRules.MapId, 500, 950),   // decisão #103: Lorencia, estrada oeste → Vale de Loren
+        new(CastleSiegeRules.MapId, 470, 977, 530, 999, 1, 50, 500), // Vale de Loren, saída sul → Lorencia (entrada oeste)
     ];
 
     public static readonly MoveTarget[] MoveTargets =

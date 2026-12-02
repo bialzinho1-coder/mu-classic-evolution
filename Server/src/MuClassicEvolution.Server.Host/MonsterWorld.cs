@@ -58,6 +58,14 @@ public sealed class MonsterWorld
     }
 
     /// <summary>Decisão #82: o Dark Lord convocou — leva o personagem e avisa o cliente na próxima consulta.</summary>
+    /// <summary>Decisão #103: quem pode bater nesse monstro (nulo = todos). Os portões e estátuas do cerco só apanham dos atacantes.</summary>
+    public Func<int, int, Guid, bool>? HitAllowed { get; set; }
+
+    /// <summary>Decisão #103: onde o personagem renasce quando cai nesse mapa (nulo = a cidade do mapa). No cerco, cada lado tem o seu.</summary>
+    public Func<Guid, int, (int MapId, int X, int Y)?>? RespawnOverride { get; set; }
+
+    private (int MapId, int X, int Y) RespawnFor(Guid characterId, int mapId) => RespawnOverride?.Invoke(characterId, mapId) ?? MapCatalog.RespawnPoint(mapId);
+
     public void Teleport(Guid characterId, int mapId, int x, int y)
     {
         Relocate(characterId, mapId, x, y);
@@ -160,7 +168,7 @@ public sealed class MonsterWorld
         lock (_lock)
         {
             if (!_players.TryGetValue(characterId, out var p)) return MapCatalog.RespawnPoint(1);
-            var respawn = MapCatalog.RespawnPoint(p.MapId);
+            var respawn = RespawnFor(characterId, p.MapId);
             p.DeathSpot = (p.MapId, p.X, p.Y);
             (p.MapId, p.X, p.Y, p.DiedAt, p.PendingDeath) = (respawn.MapId, respawn.X, respawn.Y, _clock(), respawn);
             _summons.Remove(characterId);
@@ -387,6 +395,7 @@ public sealed class MonsterWorld
         lock (_lock)
         {
             if (!_maps.TryGetValue(mapId, out var monsters) || !monsters.TryGetValue(spawnId, out var m) || !m.Alive) return null;
+            if (HitAllowed is { } allowed && !allowed(mapId, spawnId, attacker)) return null; // decisão #103
             var killed = MonsterBrain.ApplyDamage(m, damage, attacker);
             if (killed) MonsterKilled?.Invoke(mapId, spawnId, attacker);
             return (m.Hp, m.MaxHp, killed);
@@ -447,7 +456,7 @@ public sealed class MonsterWorld
                     }
                     if (!hit.Died) continue;
 
-                    var (rMap, rx, ry) = MapCatalog.RespawnPoint(mapId);
+                    var (rMap, rx, ry) = RespawnFor(p.CharacterId, mapId);
                     p.DeathSpot = (p.MapId, p.X, p.Y); // decisão #94
                     (p.MapId, p.X, p.Y, p.DiedAt, p.PendingDeath) = (rMap, rx, ry, now, (rMap, rx, ry));
                     deaths.Add((p.CharacterId, rMap, rx, ry));

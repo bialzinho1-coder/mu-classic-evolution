@@ -262,7 +262,7 @@ public sealed class SkillService(
         }
         skillAttack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
-        var defense = ItemOptions.TargetDefense(CombatFormulas.MonsterDefense(monster.Level), validation.Gear, _random); // #93
+        var defense = ItemOptions.TargetDefense((CastleSiegeRules.IsStructure(character.MapId, monster.SpawnId) ? CastleSiegeRules.StructureDefense(monster.SpawnId) : CombatFormulas.MonsterDefense(monster.Level)), validation.Gear, _random); // #93
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.TotalAgility, _random, validation.CriticalBonus, validation.Gear.ExcellentChance); // #90/#91
         damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, validation.Gear, _random); // #93
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent));
@@ -287,7 +287,7 @@ public sealed class SkillService(
         string? droppedItemName = null;
         var droppedItemIsExcellent = false;
 
-        if (killed)
+        if (killed && !CastleSiegeRules.IsStructure(character.MapId, monster.SpawnId)) // decisão #103: portão/estátua não dão nada
         {
             xpGained = CombatFormulas.MonsterXpReward(monster.Level);
             zenGained = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(monster.Level, _random), validation.Gear); // decisão #91
@@ -391,7 +391,7 @@ public sealed class SkillService(
                 currentHp = maxHp;
             }
 
-            var defense = ItemOptions.TargetDefense(CombatFormulas.MonsterDefense(monster.Level), gear, _random); // #93
+            var defense = ItemOptions.TargetDefense((CastleSiegeRules.IsStructure(character.MapId, monster.SpawnId) ? CastleSiegeRules.StructureDefense(monster.SpawnId) : CombatFormulas.MonsterDefense(monster.Level)), gear, _random); // #93
             var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.TotalAgility, _random, criticalBonus, gear.ExcellentChance); // #90/#91
             damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93
             damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.CriticalDamagePercent));
@@ -414,9 +414,9 @@ public sealed class SkillService(
             lastMaxHp = maxHp;
             lastRemainingHp = Math.Max(0, currentHp);
 
-            if (killed)
+            if (killed) anyKilled = true;
+            if (killed && !CastleSiegeRules.IsStructure(character.MapId, monster.SpawnId)) // decisão #103
             {
-                anyKilled = true;
                 var zen = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(monster.Level, _random), gear); // decisão #91
                 RecoverOnKill(character, gear);
                 var (xp, up) = await partyExperience.AwardAsync(db, character, CombatFormulas.MonsterXpReward(monster.Level), cancellationToken); // decisão #74

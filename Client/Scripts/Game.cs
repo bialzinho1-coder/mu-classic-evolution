@@ -204,6 +204,7 @@ public partial class Game : Node3D
         TickBloodCastle(delta); // decisão #100
         TickDevilSquare(delta); // decisão #101
         TickChaosCastle(delta); // decisão #102
+        TickCastleSiege(delta); // decisão #103
         if (Online && (_groundPollTimer -= delta) <= 0)
         {
             _groundPollTimer = GroundPollInterval;
@@ -731,7 +732,7 @@ public partial class Game : Node3D
         {
             target.State.Alive = false; // o servidor confirma na próxima consulta (e diz quando ele volta)
             if (_attackTarget == target) _attackTarget = null;
-            _hud.Log($"{target.Name} derrotado! +{xp} XP, +{zen} Zen");
+            _hud.Log(GameSession.MapId == CastleSiegeRules.MapId ? $"{target.Name} caiu!" : $"{target.Name} derrotado! +{xp} XP, +{zen} Zen"); // #103: portão/estátua não dão nada
         }
         else
         {
@@ -1071,6 +1072,7 @@ public partial class Game : Node3D
         BuildBloodCastle(); // decisão #100
         BuildDevilSquare(); // decisão #101
         BuildChaosCastle(); // decisão #102
+        BuildCastleSiege(); // decisão #103
         _hud.CharacterPressed += () => _characterWindow.Toggle();
         _hud.InventoryPressed += () => _inventoryWindow.Toggle();
         _hud.HelmetPressed += ToggleHelmet;

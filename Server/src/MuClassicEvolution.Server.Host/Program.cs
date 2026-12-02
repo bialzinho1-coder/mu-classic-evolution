@@ -36,6 +36,9 @@ builder.Services.AddHostedService<DevilSquareTicker>();
 builder.Services.AddSingleton<ChaosCastleService>(); // decisão #102
 builder.Services.AddSingleton<IChaosCastleService>(sp => sp.GetRequiredService<ChaosCastleService>());
 builder.Services.AddHostedService<ChaosCastleTicker>();
+builder.Services.AddSingleton<CastleSiegeService>(); // decisão #103
+builder.Services.AddSingleton<ICastleSiegeService>(sp => sp.GetRequiredService<CastleSiegeService>());
+builder.Services.AddHostedService<CastleSiegeTicker>();
 builder.Services.AddSingleton<EventSessionRegistry>();
 builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSingleton<AttackCooldownRegistry>();
@@ -67,8 +70,6 @@ builder.Services.AddSingleton<AbilityGaugeRegistry>();
 builder.Services.AddSingleton<ComboRegistry>(); // decisão #87
 builder.Services.AddSingleton<ActiveBuffRegistry>();
 builder.Services.AddSingleton<ActiveControlRegistry>();
-builder.Services.AddSingleton<SiegeRegistry>();
-builder.Services.AddSingleton<ISiegeService, SiegeService>();
 builder.Services.AddSingleton<ISkillService, SkillService>();
 builder.Services.AddSingleton(_ => new GroundItemRegistry());
 builder.Services.AddHostedService<GameTcpListener>();

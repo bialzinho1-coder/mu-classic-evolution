@@ -25,9 +25,13 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
 
     public DbSet<Letter> Letters => Set<Letter>();
 
+    // Decisão #103: inscrições do Castle Siege.
+    public DbSet<SiegeRegistration> SiegeRegistrations => Set<SiegeRegistration>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Friendship>(entity => entity.HasIndex(f => new { f.CharacterId, f.FriendId }).IsUnique()); // decisão #99
+        modelBuilder.Entity<SiegeRegistration>(entity => entity.HasIndex(r => new { r.CycleStart, r.GuildId }).IsUnique()); // decisão #103
         modelBuilder.Entity<Letter>(entity =>
         {
             entity.HasIndex(l => l.ToCharacterId);

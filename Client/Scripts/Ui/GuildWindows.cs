@@ -146,14 +146,23 @@ public sealed class GuildWindow : GameWindow
     private readonly Button _acceptWar;
     private readonly Button _declineWar;
     private GuildViewData _view = GuildViewData.None;
+    private readonly Label _alliance; // decisão #103
+    private readonly LineEdit _ally;
+    private readonly Button _requestAlliance;
+    private readonly Button _acceptAlliance;
+    private readonly Button _declineAlliance;
+    private readonly Button _leaveAlliance;
 
+    public event Action<string>? AllianceRequested; // decisão #103
+    public event Action<bool>? AllianceAnswered;
+    public event Action? LeaveAllianceRequested;
     public event Action<string>? DeclareWarRequested; // decisão #98
     public event Action<bool>? WarAnswered;
     public event Action<string>? NoticeRequested;
     public event Action<string>? KickRequested;
     public event Action? LeaveRequested;
 
-    public GuildWindow(Vector2 position) : base("Guilda", new Vector2(300, 470), position)
+    public GuildWindow(Vector2 position) : base("Guilda", new Vector2(300, 530), position)
     {
         _emblemHolder = new Control { Size = new Vector2(64, 64) };
         Body.AddChild(_emblemHolder);
@@ -198,14 +207,45 @@ public sealed class GuildWindow : GameWindow
         _declineWar.Pressed += () => WarAnswered?.Invoke(false);
         Body.AddChild(_declineWar);
 
-        var scroll = new ScrollContainer { Position = new Vector2(0, 164), Size = new Vector2(276, 216), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        // Decisão #103: aliança (até 4 guildas) — pedir pra entrar na de outra guilda, aceitar/recusar o pedido recebido, sair.
+        _alliance = UiStyle.Label("", 12, new Color(0.55f, 0.8f, 1f));
+        _alliance.Position = new Vector2(0, 164);
+        _alliance.Size = new Vector2(276, 18);
+        Body.AddChild(_alliance);
+        _ally = new LineEdit { Position = new Vector2(0, 186), Size = new Vector2(150, 28), PlaceholderText = "Guilda aliada", MaxLength = 8, Name = "GuildAllyField" };
+        Body.AddChild(_ally);
+        _requestAlliance = UiStyle.Button("Pedir aliança", 12);
+        _requestAlliance.Name = "GuildRequestAlliance";
+        _requestAlliance.Position = new Vector2(156, 186);
+        _requestAlliance.Size = new Vector2(120, 28);
+        _requestAlliance.Pressed += () => AllianceRequested?.Invoke(_ally.Text.Trim());
+        Body.AddChild(_requestAlliance);
+        _acceptAlliance = UiStyle.Button("Aceitar aliança", 12);
+        _acceptAlliance.Name = "GuildAcceptAlliance";
+        _acceptAlliance.Position = new Vector2(0, 186);
+        _acceptAlliance.Size = new Vector2(134, 28);
+        _acceptAlliance.Pressed += () => AllianceAnswered?.Invoke(true);
+        Body.AddChild(_acceptAlliance);
+        _declineAlliance = UiStyle.Button("Recusar", 12);
+        _declineAlliance.Position = new Vector2(142, 186);
+        _declineAlliance.Size = new Vector2(134, 28);
+        _declineAlliance.Pressed += () => AllianceAnswered?.Invoke(false);
+        Body.AddChild(_declineAlliance);
+        _leaveAlliance = UiStyle.Button("Sair da aliança", 12);
+        _leaveAlliance.Name = "GuildLeaveAlliance";
+        _leaveAlliance.Position = new Vector2(0, 186);
+        _leaveAlliance.Size = new Vector2(276, 28);
+        _leaveAlliance.Pressed += () => LeaveAllianceRequested?.Invoke();
+        Body.AddChild(_leaveAlliance);
+
+        var scroll = new ScrollContainer { Position = new Vector2(0, 222), Size = new Vector2(276, 216), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _members = new VBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
         _members.AddThemeConstantOverride("separation", 2);
         scroll.AddChild(_members);
         Body.AddChild(scroll);
 
         _leave = UiStyle.Button("Sair da guilda", 13);
-        _leave.Position = new Vector2(0, 390);
+        _leave.Position = new Vector2(0, 448);
         _leave.Size = new Vector2(276, 30);
         _leave.Pressed += () => LeaveRequested?.Invoke();
         Body.AddChild(_leave);
@@ -230,6 +270,14 @@ public sealed class GuildWindow : GameWindow
             : view.PendingWarFrom != "" ? $"{view.PendingWarFrom} declarou guerra!" : "";
         _rival.Visible = _declare.Visible = view.InGuild && view.IsMaster && !atWar && view.PendingWarFrom == "";
         _acceptWar.Visible = _declineWar.Visible = view.IsMaster && !atWar && view.PendingWarFrom != "";
+        // Decisão #103: aliança.
+        var allied = view.Alliance != "";
+        var pendingAlliance = view.PendingAllianceFrom != "";
+        _alliance.Visible = view.InGuild;
+        _alliance.Text = pendingAlliance ? $"{view.PendingAllianceFrom} quer entrar na sua aliança!" : allied ? $"Aliança: {view.Alliance}" : "Sem aliança";
+        _acceptAlliance.Visible = _declineAlliance.Visible = view.IsMaster && pendingAlliance;
+        _ally.Visible = _requestAlliance.Visible = view.InGuild && view.IsMaster && !pendingAlliance && !allied;
+        _leaveAlliance.Visible = view.InGuild && view.IsMaster && !pendingAlliance && allied;
         if (!view.InGuild)
         {
             _title.Text = "Sem guilda";

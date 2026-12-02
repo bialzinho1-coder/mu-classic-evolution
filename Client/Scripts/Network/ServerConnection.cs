@@ -689,6 +689,13 @@ public sealed class ServerConnection : IDisposable
         return MuClassicEvolution.Server.Network.BloodCastleResponseMessage.Read(plaintext);
     }
 
+    /// <summary>Decisão #103 — CastleSiegeRequest (1188) → CastleSiegeResponse (1189).</summary>
+    public async Task<(bool Success, string Message, MuClassicEvolution.Server.Network.CastleSiegeView View)> SendCastleSiegeAsync(byte action, CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1188, [action], cancellationToken);
+        return MuClassicEvolution.Server.Network.CastleSiegeResponseMessage.Read(plaintext);
+    }
+
     /// <summary>Decisão #102 — ChaosCastleRequest (1186) → ChaosCastleResponse (1187).</summary>
     public async Task<(bool Success, string Message, MuClassicEvolution.Server.Network.BloodCastleView View)> SendChaosCastleAsync(byte action, CancellationToken cancellationToken = default)
     {
@@ -753,7 +760,8 @@ public sealed class ServerConnection : IDisposable
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             members.Add(new GuildMemberData(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadBoolean()));
         var (enemy, mine, theirs, left, pending) = (reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadString()); // #98
-        return (success, message, new GuildViewData(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending));
+        var (alliance, pendingAlliance) = (reader.ReadString(), reader.ReadString()); // #103
+        return (success, message, new GuildViewData(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending, alliance, pendingAlliance));
     }
 
     /// <summary>Decisão #95 — TradeRequest (1174) → TradeResponse (1175): a troca e a própria mochila.</summary>
@@ -1053,65 +1061,6 @@ public sealed class ServerConnection : IDisposable
         return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
     }
 
-    /// <summary>JoinAllianceRequest (1110)/Response (1111).</summary>
-    public Task<(bool Success, string Message)> SendJoinAllianceAsync(string targetGuildName, CancellationToken cancellationToken = default) =>
-        SendNameRequestAsync(1110, targetGuildName, cancellationToken);
-
-    private async Task<(bool Success, string Message)> SendSimpleActionAsync(ushort opcode, CancellationToken cancellationToken)
-    {
-        var (_, plaintext) = await SendRequestAsync(opcode, Array.Empty<byte>(), cancellationToken);
-        using var responseStream = new MemoryStream(plaintext);
-        using var reader = new BinaryReader(responseStream);
-        return (reader.ReadBoolean(), reader.ReadString());
-    }
-
-    /// <summary>LeaveAllianceRequest (1112)/Response (1113).</summary>
-    public Task<(bool Success, string Message)> SendLeaveAllianceAsync(CancellationToken cancellationToken = default) =>
-        SendSimpleActionAsync(1112, cancellationToken);
-
-    /// <summary>RegisterForSiegeRequest (1100)/Response (1101).</summary>
-    public Task<(bool Success, string Message)> SendRegisterForSiegeAsync(CancellationToken cancellationToken = default) =>
-        SendSimpleActionAsync(1100, cancellationToken);
-
-    /// <summary>ClaimCastleRequest (1106)/Response (1107).</summary>
-    public Task<(bool Success, string Message)> SendClaimCastleAsync(CancellationToken cancellationToken = default) =>
-        SendSimpleActionAsync(1106, cancellationToken);
-
-    /// <summary>EnterSiegeRequest (1102)/Response (1103).</summary>
-    public async Task<(bool Success, string Message, int MapId)> SendEnterSiegeAsync(CancellationToken cancellationToken = default)
-    {
-        var (_, plaintext) = await SendRequestAsync(1102, Array.Empty<byte>(), cancellationToken);
-        using var responseStream = new MemoryStream(plaintext);
-        using var reader = new BinaryReader(responseStream);
-        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32());
-    }
-
-    /// <summary>AttackInSiegeRequest (1104)/Response (1105).</summary>
-    public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> SendAttackInSiegeAsync(
-        string targetCharacterName, CancellationToken cancellationToken = default)
-    {
-        using var requestStream = new MemoryStream();
-        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
-        {
-            writer.Write(targetCharacterName);
-        }
-
-        var (_, plaintext) = await SendRequestAsync(1104, requestStream.ToArray(), cancellationToken);
-        using var responseStream = new MemoryStream(plaintext);
-        using var reader = new BinaryReader(responseStream);
-        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadInt32(), reader.ReadBoolean());
-    }
-
-    /// <summary>GetCastleInfoRequest (1108)/Response (1109).</summary>
-    public async Task<(bool Success, string Message, string CastleName, string OwnerGuildName, int RegisteredAttackers)> SendGetCastleInfoAsync(
-        CancellationToken cancellationToken = default)
-    {
-        var (_, plaintext) = await SendRequestAsync(1108, Array.Empty<byte>(), cancellationToken);
-        using var responseStream = new MemoryStream(plaintext);
-        using var reader = new BinaryReader(responseStream);
-        return (reader.ReadBoolean(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadInt32());
-    }
-
     public void Dispose()
     {
         _stream?.Dispose();
@@ -1160,7 +1109,8 @@ public readonly record struct SocialViewData(List<FriendData> Friends, List<Lett
 public readonly record struct GuildMemberData(string Name, int Level, byte ClassId, bool IsMaster, bool Online);
 
 public readonly record struct GuildViewData(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, List<GuildMemberData> Members,
-    string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "") // decisão #98
+    string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "", // decisão #98
+    string Alliance = "", string PendingAllianceFrom = "") // decisão #103
 {
     public static readonly GuildViewData None = new(false, "", "", "", false, new());
 }

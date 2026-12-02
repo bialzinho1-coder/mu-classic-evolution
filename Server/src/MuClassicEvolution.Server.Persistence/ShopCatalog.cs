@@ -65,11 +65,13 @@ public static class ConsumableCatalog
 
     /// <summary>Empilha na mochila: os consumíveis e as flechas (decisão #78).</summary>
     public static bool IsStackable(int templateId) =>
-        Definitions.TryGetValue(templateId, out var d) && d.Effect != ConsumableEffect.LearnSkill || templateId == ArcheryRules.Arrows;
+        Definitions.TryGetValue(templateId, out var d) && d.Effect != ConsumableEffect.LearnSkill || templateId == ArcheryRules.Arrows
+        || templateId == CastleSiegeRules.SignOfLord; // decisão #103: a Marca do Lorde empilha até 255
 
     /// <summary>Tamanho máximo da pilha desse item (1 = não empilha).</summary>
     public static int MaxStackOf(int templateId) =>
-        templateId == ArcheryRules.Arrows ? ArcheryRules.ArrowStack : IsStackable(templateId) ? MaxStack : 1;
+        templateId == ArcheryRules.Arrows ? ArcheryRules.ArrowStack : templateId == CastleSiegeRules.SignOfLord ? CastleSiegeRules.MaxSignStack
+        : IsStackable(templateId) ? MaxStack : 1;
 
     /// <summary>Quantas unidades um clique na loja compra (flechas vêm de 10 em 10; Shift compra 10 cliques).</summary>
     public static int BuyBundle(int templateId) => templateId == ArcheryRules.Arrows ? 10 : 1;
@@ -85,6 +87,7 @@ public enum NpcKind
     Archangel = 6,   // decisão #100: Arcanjo (entrega da arma)
     DevilSquare = 7, // decisão #101: Charon (entrada do Devil Square)
     ChaosCastle = 8, // decisão #102: Guarda do Caos (entrada do Chaos Castle)
+    CastleSiege = 9, // decisão #103: Guarda do Cerco (inscrição e Marcas do Lorde)
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -144,6 +147,7 @@ public static class ShopCatalog
         new(37, "Arcanjo", "Blood Castle 7", 116, 545, 225, NpcKind.Archangel, []),
         // Decisão #101: a Charon leva ao Devil Square (em Noria, como no original).
         new(ChaosCastleRules.NpcId, "Guarda do Caos", "Chaos Castle", 1, 470, 610, NpcKind.ChaosCastle, []), // decisão #102
+        new(CastleSiegeRules.GuardsmanNpcId, "Guarda do Cerco", "Castle Siege", CastleSiegeRules.MapId, 560, 940, NpcKind.CastleSiege, []), // decisão #103
         new(DevilSquareRules.CharonNpcId, "Charon", "Devil Square", 2, 520, 610, NpcKind.DevilSquare, []),
     }.ToDictionary(n => n.NpcId);
 
@@ -160,7 +164,8 @@ public static class ShopCatalog
         [45] = 150_000, [46] = 150_000, [47] = 150_000, [48] = 450_000, [49] = 450_000, [50] = 450_000,
         // Decisão #92: ingredientes e asas de 2º nível (ninguém vende; o valor pesa na chance da máquina).
         [91] = 300_000, [92] = 300_000, [93] = 150_000, [94] = 60_000, [95] = 60_000, [96] = 3, // decisão #100
-        [97] = 200_000, // decisão #102: Armadura do Guardião [3101] = 1_500_000, [3102] = 1_500_000, [3103] = 1_500_000, [3104] = 1_500_000, [3105] = 1_500_000,
+        [3101] = 1_500_000, [3102] = 1_500_000, [3103] = 1_500_000, [3104] = 1_500_000, [3105] = 1_500_000, // asas de 2º nível (#92)
+        [97] = 200_000, // decisão #102: Armadura do Guardião
     };
 
     /// <summary>Preço de compra de um item (por unidade). Sem preço fixo: cresce com o nível exigido.</summary>

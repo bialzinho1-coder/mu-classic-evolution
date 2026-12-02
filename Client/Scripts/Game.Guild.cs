@@ -12,7 +12,8 @@ namespace MUClassicEvolution.Client;
 public partial class Game
 {
     private const byte GuildGet = 0, GuildCreate = 1, GuildInviteAction = 2, GuildAccept = 3, GuildDecline = 4, GuildKick = 5, GuildLeave = 6, GuildNotice = 7,
-        GuildDeclareWar = 8, GuildAcceptWar = 9, GuildDeclineWar = 10;
+        GuildDeclareWar = 8, GuildAcceptWar = 9, GuildDeclineWar = 10,
+        GuildRequestAlliance = 11, GuildAcceptAlliance = 12, GuildDeclineAlliance = 13, GuildLeaveAlliance = 14; // decisão #103
 
     /// <summary>Decisão #98: guilda inimiga na guerra (os membros dela aparecem com o nome em vermelho) e o placar pro HUD.</summary>
     private static string _warEnemy = "";
@@ -34,6 +35,9 @@ public partial class Game
         _guildWindow.LeaveRequested += () => _ = GuildAsync(GuildLeave);
         _guildWindow.DeclareWarRequested += rival => _ = GuildAsync(GuildDeclareWar, rival);
         _guildWindow.WarAnswered += accept => _ = GuildAsync(accept ? GuildAcceptWar : GuildDeclineWar);
+        _guildWindow.AllianceRequested += guild => _ = GuildAsync(GuildRequestAlliance, guild); // decisão #103
+        _guildWindow.AllianceAnswered += accept => _ = GuildAsync(accept ? GuildAcceptAlliance : GuildDeclineAlliance);
+        _guildWindow.LeaveAllianceRequested += () => _ = GuildAsync(GuildLeaveAlliance);
         _hud.AddWindow(_guildWindow);
         _guildInvite = new PartyInviteDialog(_hud.Overlay, "{0} te convida pra guilda.");
         _guildInvite.Accepted += id => _ = GuildAsync(GuildAccept, id: id);
