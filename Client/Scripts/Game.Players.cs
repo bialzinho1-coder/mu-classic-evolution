@@ -195,7 +195,7 @@ public partial class Game
             var next = current.DistanceTo(_target) > 6f ? _target : current.MoveToward(_target, (float)(delta * 6.5));
             var step = new Vector2(next.X - current.X, next.Z - current.Z);
             var moving = step.LengthSquared() > 0.000004f;
-            if (moving) _root.Rotation = new Vector3(0, Mathf.Atan2(step.X, step.Y), 0);
+            if (moving) _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-14f * (float)delta)), 0); // #116: vira suave
             _root.GlobalPosition = next;
             Play(moving ? "Walk" : "Idle");
         }

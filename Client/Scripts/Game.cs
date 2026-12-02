@@ -45,6 +45,10 @@ public partial class Game : Node3D
     private AnimationPlayer? _anim;
     private Camera3D _camera = null!;
     private float _zoom = 1f;
+    // Decisão #116: zoom suave (a roda muda o alvo; a câmera chega lá aos poucos) e o ponto que a câmera segue.
+    private float _zoomTarget = 1f;
+    private Vector3 _cameraFocus;
+    private bool _cameraPlaced;
 
     private Hud _hud = null!;
     private CharacterWindow _characterWindow = null!;
@@ -227,6 +231,7 @@ public partial class Game : Node3D
             StepOfflineMonsters(delta);
         }
         TickVitals(delta);
+        TickMovement(delta); // decisão #116: herói, monstros e câmera a cada quadro da tela (antes, 60×/s na física — dava trancos)
     }
 
     /// <summary>Regeneração (offline: simulada; online: lê a ficha do servidor de tempos em tempos) e contagem pra renascer.</summary>
@@ -509,8 +514,8 @@ public partial class Game : Node3D
 
         if (@event is InputEventMouseButton { Pressed: true } mouse)
         {
-            if (mouse.ButtonIndex == MouseButton.WheelUp) _zoom = Mathf.Clamp(_zoom - 0.1f, 0.5f, 1.6f);
-            else if (mouse.ButtonIndex == MouseButton.WheelDown) _zoom = Mathf.Clamp(_zoom + 0.1f, 0.5f, 1.6f);
+            if (mouse.ButtonIndex == MouseButton.WheelUp) _zoomTarget = Mathf.Clamp(_zoomTarget - 0.1f, 0.5f, 1.6f);
+            else if (mouse.ButtonIndex == MouseButton.WheelDown) _zoomTarget = Mathf.Clamp(_zoomTarget + 0.1f, 0.5f, 1.6f);
             else if (mouse.ButtonIndex == MouseButton.Right && _inventoryWindow.Held is not null) _inventoryWindow.CancelHold();
             else if (mouse.ButtonIndex == MouseButton.Right && _vaultWindow.Held is not null) _vaultWindow.CancelHold();
             else if (mouse.ButtonIndex == MouseButton.Left)
@@ -580,7 +585,11 @@ public partial class Game : Node3D
         _moveTarget = hit["position"].AsVector3();
     }
 
-    public override void _PhysicsProcess(double delta)
+    /// <summary>
+    /// Decisão #116: movimento do herói, dos monstros e da câmera — a cada quadro da tela (era o _PhysicsProcess, a 60×/s:
+    /// com a tela em outro ritmo, a imagem dava trancos). O MoveAndSlide usa o tempo do quadro quando chamado fora da física.
+    /// </summary>
+    private void TickMovement(double delta)
     {
         if (!_spawnSnapped && !SnapSpawnToNavigation())
             return;
@@ -652,7 +661,7 @@ public partial class Game : Node3D
                 {
                     var dir = toNext.Normalized();
                     velocity = new Vector3(dir.X, 0, dir.Y) * CurrentWalkSpeed; // cavalo: +25% (decisão #82)
-                    FaceTowards(_player.GlobalPosition + velocity);
+                    TurnTowards(dir, delta); // decisão #116: vira suave ao andar (antes virava de uma vez e tremia nas curvas)
                 }
             }
         }
@@ -1045,13 +1054,40 @@ public partial class Game : Node3D
         }
     }
 
+    /// <summary>
+    /// Decisão #116: câmera de ângulo fixo, como no MU — a câmera fica sempre na mesma posição em relação a um ponto que
+    /// segue o herói suavemente (e o zoom chega no alvo aos poucos). Antes ela atrasava a posição mas olhava direto pro herói,
+    /// então o ângulo mudava a cada passo ("nadava"). Suavização independente do FPS.
+    /// </summary>
     private void UpdateCamera(double delta)
     {
-        var target = _player.GlobalPosition + CameraOffset * _zoom;
-        _camera.GlobalPosition = delta <= 0 ? target : _camera.GlobalPosition.Lerp(target, (float)Math.Min(1, delta * 8));
-        _camera.LookAt(_player.GlobalPosition + Vector3.Up * 1.0f);
+        var focus = _player.GlobalPosition + Vector3.Up * 1.0f;
+        if (delta <= 0 || !_cameraPlaced)
+        {
+            (_cameraFocus, _zoom, _cameraPlaced) = (focus, _zoomTarget, true);
+        }
+        else
+        {
+            _cameraFocus = _cameraFocus.Lerp(focus, 1f - Mathf.Exp(-CameraFollow * (float)delta));
+            _zoom = Mathf.Lerp(_zoom, _zoomTarget, 1f - Mathf.Exp(-CameraZoomSpeed * (float)delta));
+        }
+        _camera.GlobalPosition = _cameraFocus + (CameraOffset - Vector3.Up * 1.0f) * _zoom; // o zoom só aproxima: o ângulo não muda
+        _camera.LookAt(_cameraFocus);
     }
 
+    /// <summary>Decisão #116: quão rápido a câmera alcança o herói e o zoom alcança o alvo (por segundo).</summary>
+    private const float CameraFollow = 14f, CameraZoomSpeed = 10f, TurnSpeed = 18f;
+
+    /// <summary>Decisão #116: vira o herói aos poucos na direção do movimento (rápido: ~0,15 s pra meia volta).</summary>
+    private void TurnTowards(Vector2 direction, double delta)
+    {
+        if (direction.LengthSquared() < 0.0001f) return;
+        var target = Mathf.Atan2(direction.X, direction.Y);
+        var y = Mathf.LerpAngle(_model.Rotation.Y, target, 1f - Mathf.Exp(-TurnSpeed * (float)delta));
+        _model.Rotation = new Vector3(0, y, 0);
+    }
+
+    /// <summary>Vira de uma vez pro ponto (atacar, usar habilidade, falar com NPC — como no original).</summary>
     private void FaceTowards(Vector3 point)
     {
         var d = Flat(point) - Flat(_player.GlobalPosition);
@@ -1337,7 +1373,7 @@ public partial class Game : Node3D
             var next = current.DistanceTo(target) > 4f ? target : current.Lerp(target, (float)Math.Min(1, delta * 8));
             var step = new Vector2(next.X - current.X, next.Z - current.Z);
             var moving = step.LengthSquared() > 0.000004f;
-            if (moving) _root.Rotation = new Vector3(0, Mathf.Atan2(step.X, step.Y), 0);
+            if (moving) _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-12f * (float)delta)), 0); // #116
             _root.GlobalPosition = next;
             if (_busy <= 0) PlayLoop(moving ? "Walk" : "Idle");
             UpdateLabel();
