@@ -16,7 +16,6 @@ public partial class Game
 {
     private static readonly Dictionary<int, string> MapImages = new()
     {
-        [1] = "res://Assets/Maps/lorencia_map.png",
         [2] = "res://Assets/Maps/noria_map.png",
         [3] = "res://Assets/Maps/devias_map.png",
     };
@@ -31,6 +30,13 @@ public partial class Game
     /// <summary>Troca o cenário de Lorencia pelo do mapa, se ele tiver um próprio.</summary>
     private static void LoadScenery(NavigationRegion3D navRegion, int mapId)
     {
+        // Decisão #118: mapa no tamanho do original cujo cenário 3D ainda não foi feito (Lorencia: #119) — chão provisório.
+        if (MapCatalog.IsFaithful(mapId) && !Sceneries.ContainsKey(mapId))
+        {
+            if (navRegion.GetNodeOrNull("Lorencia") is { } old) { navRegion.RemoveChild(old); old.QueueFree(); }
+            navRegion.AddChild(BuildProvisionalGround(mapId));
+            return;
+        }
         if (BloodCastleRules.IsBloodCastle(mapId)) // decisão #100: arena feita por código
         {
             if (navRegion.GetNodeOrNull("Lorencia") is { } town) { navRegion.RemoveChild(town); town.QueueFree(); }
@@ -67,6 +73,49 @@ public partial class Game
         navRegion.AddChild(scenery);
     }
 
+    /// <summary>
+    /// Decisão #118: chão provisório de um mapa fiel ao original enquanto o cenário 3D não chega — o mapa inteiro em grama,
+    /// a cidade calçada e as saídas marcadas (com o nome do destino), tudo no lugar do original.
+    /// </summary>
+    private static Node3D BuildProvisionalGround(int mapId)
+    {
+        var root = new Node3D { Name = "ProvisionalGround" };
+        StandardMaterial3D Material(Color c, bool glow = false) => new()
+        {
+            AlbedoColor = c, Roughness = 1f, EmissionEnabled = glow, Emission = glow ? c * 0.6f : Colors.Black,
+        };
+        var size = MapCatalog.SizeOf(mapId) * WorldScale;
+        var ground = new StaticBody3D { Name = "Ground", Position = new Vector3(0, -0.25f, 0) };
+        ground.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(size, 0.5f, size) } });
+        ground.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(size, 0.5f, size) }, MaterialOverride = Material(new Color(0.27f, 0.36f, 0.2f)) });
+        root.AddChild(ground);
+
+        void Flat(float x0, float y0, float x1, float y1, float height, Material material)
+        {
+            var (a, b) = (LogicalToWorldF(x0, y0), LogicalToWorldF(x1, y1));
+            root.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(Mathf.Abs(b.X - a.X), 0.02f, Mathf.Abs(b.Z - a.Z)) },
+                MaterialOverride = material, Position = ((a + b) / 2) with { Y = height },
+            });
+        }
+        if (MapCatalog.TownArea(mapId) is { } town)
+            Flat(town.MinX, town.MinY, town.MaxX + 1, town.MaxY + 1, 0.01f, Material(new Color(0.5f, 0.47f, 0.42f)));
+        foreach (var gate in MapTravelRules.Gates.Where(g => g.FromMap == mapId))
+        {
+            var closed = MapTravelRules.IsClosed(gate.ToMap);
+            Flat(gate.MinX, gate.MinY, gate.MaxX + 1, gate.MaxY + 1, 0.03f, Material(closed ? new Color(0.45f, 0.2f, 0.18f) : new Color(0.3f, 0.55f, 1f), glow: !closed));
+            var name = MapCatalog.Names.GetValueOrDefault(gate.ToMap, "?");
+            root.AddChild(new Label3D
+            {
+                Text = closed ? $"{name} (fechado)" : $"Saída: {name}", FontSize = 72, OutlineSize = 14, Modulate = UiStyle.Gold,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                Position = LogicalToWorldF((gate.MinX + gate.MaxX) / 2f, (gate.MinY + gate.MaxY) / 2f) with { Y = 2.4f },
+            });
+        }
+        return root;
+    }
+
     /// <summary>Offline o herói começa na cidade do mapa.</summary>
     private static Vector3 OfflineStart()
     {
@@ -83,7 +132,7 @@ public partial class Game
     {
         2 => "Elf Lala (poções e armaduras), Eo (armas de elfa), o Chaos Goblin e o Guardião do Baú ficam em volta da grande árvore.",
         3 => "Caren, a garçonete (poções e pergaminho), fica na taverna perto da fonte congelada. Estrada sul: Lorencia.",
-        _ => "Hanzo (ferreiro), Lumen (poções) e o Guardião do Baú ficam perto da fonte — clique neles.",
+        _ => "Hanzo (ferreiro), Lumen (poções), Pasi (maga) e os dois Guardiões do Baú ficam na cidade — clique neles. Tab mostra o mapa e as saídas.",
     };
 
     /// <summary>Nome do mapa atual (cabeçalho do minimapa).</summary>
@@ -95,11 +144,11 @@ public partial class Game
 
     private void BuildMap()
     {
-        var path = MapImages.GetValueOrDefault(GameSession.MapId, MapImages[1]); // mapas sem foto ainda usam a de Lorencia
+        var path = MapImages.GetValueOrDefault(GameSession.MapId); // decisão #118: mapa sem foto (Lorencia nova, até a #119) fica liso
         // Decisão #103: as arenas dos eventos e o Vale de Loren têm cenário próprio — minimapa liso em vez da foto de Lorencia.
         var id = GameSession.MapId;
         var ownArena = id == CastleSiegeRules.MapId || BloodCastleRules.IsBloodCastle(id) || DevilSquareRules.IsDevilSquare(id) || ChaosCastleRules.IsChaosCastle(id);
-        var texture = !ownArena && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+        var texture = !ownArena && path is not null && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
         _minimap = new Minimap(texture, MapMarkers) { HideWhen = () => _inventoryWindow.Visible };
         _hud.Overlay.AddChild(_minimap);
         _hud.Overlay.AddChild(_minimap.Caption);

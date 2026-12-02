@@ -47,9 +47,10 @@ public class PkTests
     [Fact]
     public void Town_IsSafe()
     {
-        Assert.True(PkRules.IsSafe(1, 500, 575));
+        Assert.True(PkRules.IsSafe(1, MapCatalog.LorenciaSpawn.X, MapCatalog.LorenciaSpawn.Y)); // #118: a cidade do original
         Assert.True(PkRules.IsSafe(2, 520, 600));
         Assert.False(PkRules.IsSafe(1, 500, 905)); // campo dos monstros
+        Assert.False(PkRules.IsSafe(1, MapCatalog.FromTile(200), MapCatalog.FromTile(50))); // campo dos Bull Fighters
         Assert.False(PkRules.IsSafe(4, 500, 575)); // Dungeon: sem cidade
     }
 
@@ -78,7 +79,7 @@ public class PkTests
         world.UpdatePk(victim, PkRules.Outlaw1);
         Assert.Equal((byte)PkRules.Outlaw1, world.PlayersNear(viewer).Single().PkLevel);
 
-        Assert.Equal((1, 500, 575), world.KillPlayer(victim));
+        Assert.Equal((1, MapCatalog.LorenciaSpawn.X, MapCatalog.LorenciaSpawn.Y), world.KillPlayer(victim));
         Assert.Equal((1, 500f, 905f), world.TakeDeathSpot(victim));
         Assert.Null(world.TakeDeathSpot(victim));
         Assert.NotNull(world.Poll(victim).Died);

@@ -123,8 +123,9 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
         if (kind != TravelKind.Move) return ("Viagem inválida.", 0, 0, 0, 0);
         var target = MapTravelRules.MoveTargets.Cast<MoveTarget?>().FirstOrDefault(t => t!.Value.MapId == targetMapId);
         if (target is not { } t) return ($"Destinos: {MapTravelRules.MoveList}.", 0, 0, 0, 0);
-        if (!MapCatalog.HasScenery(t.MapId)) return ("Esse mapa ainda não existe.", 0, 0, 0, 0);
+        if (!MapCatalog.HasScenery(t.MapId) && t.X < 0) return ("Esse mapa ainda não existe.", 0, 0, 0, 0);
         if (MapTravelRules.Problem(level, t.MapId, zen, t.Zen, characterClass) is { } moveError) return (moveError, 0, 0, 0, 0);
+        if (t.X >= 0) return (null, t.MapId, t.X, t.Y, t.Zen); // decisão #118: chegada própria (o Vale de Loren)
         var (toMap, toX, toY) = MapCatalog.RespawnPoint(t.MapId);
         return (null, toMap, toX, toY, t.Zen);
     }

@@ -34,6 +34,8 @@ public static class PkRules
     public static bool IsSafe(int mapId, float x, float y)
     {
         if (!HasTown(mapId)) return false;
+        if (MapCatalog.TownArea(mapId) is { } town) // decisão #118: a cidade do original
+            return x >= town.MinX && x <= town.MaxX && y >= town.MinY && y <= town.MaxY;
         var (_, tx, ty) = MapCatalog.RespawnPoint(mapId);
         return (x - tx) * (x - tx) + (y - ty) * (y - ty) <= SafeRadius * SafeRadius;
     }

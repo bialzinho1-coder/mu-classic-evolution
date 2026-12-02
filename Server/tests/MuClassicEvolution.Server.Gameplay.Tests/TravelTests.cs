@@ -10,10 +10,11 @@ public class TravelTests
     [Fact]
     public void Gates_LinkLorenciaToNoriaAndDevias_AndBack()
     {
-        Assert.Equal((3, 500, 950), Arrival(1, 500, 10));  // Lorencia norte → Devias
-        Assert.Equal((2, 50, 500), Arrival(1, 990, 500));  // Lorencia leste → Noria
-        Assert.Equal((1, 950, 500), Arrival(2, 10, 500));  // Noria oeste → Lorencia
-        Assert.Equal((1, 500, 50), Arrival(3, 500, 990));  // Devias sul → Lorencia
+        // Decisão #118: as saídas de Lorencia nos tiles do original.
+        Assert.Equal((3, 500, 950), Arrival(1, 45, 320));     // Lorencia (tiles 5–6 × 38–41) → Devias
+        Assert.Equal((2, 50, 500), Arrival(1, 1720, 1975));   // Lorencia (tiles 213–217 × 246–247) → Noria
+        Assert.Equal((1, MapCatalog.FromTile(215), MapCatalog.FromTile(239)), Arrival(2, 10, 500)); // Noria oeste → Lorencia
+        Assert.Equal((1, MapCatalog.FromTile(14), MapCatalog.FromTile(39)), Arrival(3, 500, 990));  // Devias sul → Lorencia
 
         // Quem chega não cai de volta no portão do mapa novo.
         foreach (var gate in MapTravelRules.Gates)
@@ -30,11 +31,14 @@ public class TravelTests
     [Fact]
     public void Gate_NeedsToBeAtTheExit_AndLevel10ForNoriaAndDevias()
     {
-        Assert.NotNull(WorldService.PlanTravel(1, 500, 575, 50, 0, TravelKind.Gate, 0, false).Error); // praça: nada
-        Assert.Null(WorldService.PlanTravel(1, 500, 45, 50, 0, TravelKind.Gate, 0, false).Error);     // folga de 30
-        Assert.Contains("nível 10", WorldService.PlanTravel(1, 500, 10, 9, 0, TravelKind.Gate, 0, false).Error);
+        var (sx, sy) = MapCatalog.LorenciaSpawn;
+        Assert.NotNull(WorldService.PlanTravel(1, sx, sy, 50, 0, TravelKind.Gate, 0, false).Error); // cidade: nada
+        Assert.Null(WorldService.PlanTravel(1, 80, 320, 50, 0, TravelKind.Gate, 0, false).Error);     // folga de 30
+        Assert.Contains("nível 10", WorldService.PlanTravel(1, 45, 320, 9, 0, TravelKind.Gate, 0, false).Error);
         Assert.Null(WorldService.PlanTravel(3, 500, 990, 1, 0, TravelKind.Gate, 0, false).Error);     // voltar pra Lorencia não exige
-        Assert.NotNull(WorldService.PlanTravel(1, 500, 10, 50, 0, TravelKind.Gate, 0, dead: true).Error);
+        Assert.NotNull(WorldService.PlanTravel(1, 45, 320, 50, 0, TravelKind.Gate, 0, dead: true).Error);
+        // #118: a entrada do Dungeon está no lugar do original, mas o mapa ainda não foi feito.
+        Assert.Contains("ainda não está aberto", WorldService.PlanTravel(1, 980, 1860, 50, 0, TravelKind.Gate, 0, false).Error);
     }
 
     [Fact]

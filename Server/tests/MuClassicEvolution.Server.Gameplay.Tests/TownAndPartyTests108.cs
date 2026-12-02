@@ -14,7 +14,7 @@ public class TownAndPartyTests108
         foreach (var town in new[] { 1, 2, 3 })
         {
             var guards = MonsterCatalog.SpawnsByMap[town].Where(s => s.Guard).ToList();
-            Assert.Equal(4, guards.Count);
+            Assert.Equal(town == 1 ? 5 : 4, guards.Count); // #118: Lorencia tem os 5 guardas do original
             Assert.All(guards, g => Assert.False(PkRules.IsSafe(town, g.HomeX, g.HomeY)));
         }
         var guard = MonsterState.FromTemplate(MonsterCatalog.SpawnsByMap[1].First(s => s.Guard));

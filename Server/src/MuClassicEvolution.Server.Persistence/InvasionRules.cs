@@ -57,7 +57,8 @@ public static class InvasionRules
     {
         for (var tries = 0; tries < 200; tries++)
         {
-            var (x, y) = (random.Next(80, 920), random.Next(80, 920));
+            var size = MapCatalog.SizeOf(mapId); // decisão #118: cada mapa tem o seu tamanho
+            var (x, y) = (random.Next(80, size - 80), random.Next(80, size - 80));
             if (!MapObstacles.IsBlocked(mapId, x, y) && !PkRules.IsSafe(mapId, x, y)
                 && !MapTravelRules.Gates.Any(g => g.FromMap == mapId && g.Contains(x, y, 40)))
                 return (x, y);

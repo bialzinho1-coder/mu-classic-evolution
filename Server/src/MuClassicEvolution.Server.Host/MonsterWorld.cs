@@ -213,6 +213,9 @@ public sealed class MonsterWorld
     /// <summary>Até onde se vê outro jogador (unidades lógicas — 300 = 36 m, mais que a tela).</summary>
     public const float PlayerViewRange = 300f;
 
+    /// <summary>Decisão #118: até onde o cliente recebe os monstros (≈ 54 m — bem além do que a câmera mostra).</summary>
+    public const float MonsterViewRange = 450f;
+
     /// <summary>Outros jogadores no mesmo mapa e perto de quem consulta (decisão #72).</summary>
     public List<PlayerView> PlayersNear(Guid viewerId)
     {
@@ -597,7 +600,11 @@ public sealed class MonsterWorld
         {
             if (!_players.TryGetValue(characterId, out var p)) return new MonstersSnapshot([], [], null);
             p.LastSeen = _clock();
-            var monsters = _maps.TryGetValue(p.MapId, out var map) ? map.Values.Where(m => !m.Dormant).Select(m => View(m, characterId)).ToList() : []; // #100
+            // Decisão #118: só os monstros por perto (Lorencia tem 290) — os outros o cliente esconde até chegar perto.
+            var monsters = _maps.TryGetValue(p.MapId, out var map)
+                ? map.Values.Where(m => !m.Dormant && (m.X - p.X) * (m.X - p.X) + (m.Y - p.Y) * (m.Y - p.Y) <= MonsterViewRange * MonsterViewRange)
+                    .Select(m => View(m, characterId)).ToList()
+                : []; // #100
             var hits = p.PendingHits.ToList();
             var death = p.PendingDeath;
             var chat = p.PendingChat.ToList();

@@ -70,7 +70,7 @@ public sealed class WizardPoisonTests113
         var health = new PlayerHealthRegistry();
         var world = new MonsterWorld(new MonsterAttackResolver(health, new ManaRegistry(), new AbilityGaugeRegistry()), random: new FixedRandom(0.5));
         var target = Guid.NewGuid();
-        world.UpdatePresence(target, 1, 500, 575);
+        world.UpdatePresence(target, 1, MapCatalog.LorenciaSpawn.X, MapCatalog.LorenciaSpawn.Y); // na cidade (#118)
         world.UpdateIdentity(target, "Alvo", 1);
         var stats = new DefenderStats(50, 20, 25, 0);
         world.UpdateStats(target, stats);

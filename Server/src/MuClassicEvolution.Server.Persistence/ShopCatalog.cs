@@ -139,16 +139,17 @@ public static class ShopCatalog
     {
         // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
         // Decisão #80: os sets do cavaleiro (couro com a calça nova e bronze); escamas só caem de monstro.
-        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [25, 26, 27, 1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
+        new(1, "Hanzo", "Ferreiro", 1, 932, 1132, NpcKind.Shop, [25, 26, 27, 1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
             2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78,
             3000, 3004, 3001, 3002] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85); escudos de entrada do original (#92) */),
-        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 125, 33, 34, 126, 127, 128, 35, 36, 37, 97]), // #114: grandes, Antídoto e Cerveja // #102: Armadura do Guardião; #105: poções de SD
-        new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
+        new(2, "Lumen", "Garçonete", 1, 988, 1084, NpcKind.Shop, [30, 31, 32, 125, 33, 34, 126, 127, 128, 35, 36, 37, 97]), // #114: grandes, Antídoto e Cerveja // #102: Armadura do Guardião; #105: poções de SD
+        new(3, "Guardião do Baú", "Baú", 1, 1172, 884, NpcKind.Vault, []),
+        new(13, "Guardião do Baú", "Baú", 1, 1180, 1164, NpcKind.Vault, []), // decisão #118: o segundo baú de Lorencia, como no original
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
         // Decisão #82: o Treinador dos pets do Dark Lord (no original fica em Lorencia) — cria o corvo e o cavalo a
         // partir do espírito, cura os dois e, por enquanto, vende os espíritos e os pergaminhos do DL pra teste.
-        new(PetRules.TrainerNpcId, "Treinador", "Pets do Dark Lord", 1, 584, 548, NpcKind.Shop, [70, 71, 81, 82, 83, 84]),
-        new(9, "Pasi", "Maga", 1, 442, 548, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 115, 116, 117, 2200, 2201, 2202, 2203, 2204, 2210, 2211, 2212, 2213, 2214]), // sets Pad e de Osso (decisão #80)
+        new(PetRules.TrainerNpcId, "Treinador", "Pets do Dark Lord", 1, 1028, 964, NpcKind.Shop, [70, 71, 81, 82, 83, 84]),
+        new(9, "Pasi", "Maga", 1, 948, 908, NpcKind.Shop, [7, 1001, 1002, 33, 34, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 115, 116, 117, 2200, 2201, 2202, 2203, 2204, 2210, 2211, 2212, 2213, 2214]), // sets Pad e de Osso (decisão #80)
         // Noria (decisão #76, Era 6e), como no original: o Chaos Goblin (decisão #71) com a máquina,
         // Elf Lala (poções e armaduras), Eo, o Artesão (armas de elfa) e o Guardião do Baú — em volta
         // da grande árvore no centro da vila.
@@ -161,7 +162,7 @@ public static class ShopCatalog
         // Decisão #87: missões de classe do original — a Sebina, em Devias, e o Marlon, em Lorencia. Até existirem os
         // mapas de onde os itens caem, eles vendem os itens das missões pra teste (escolha do usuário).
         new(QuestRules.SebinaNpcId, "Sebina", "Sacerdotisa — missões", 3, 520, 540, NpcKind.Shop, [86, 87, 88, 89]),
-        new(QuestRules.MarlonNpcId, "Marlon", "Missões de herói", 1, 500, 600, NpcKind.Shop, [86, 87]),
+        new(QuestRules.MarlonNpcId, "Marlon", "Missões de herói", 1, 1108, 1052, NpcKind.Shop, [86, 87]),
         // Decisão #97: o Mestre da Guilda fica em Devias, como no original.
         new(20, "Mestre da Guilda", "Fundar guilda", 3, 560, 560, NpcKind.GuildMaster, []),
         // Decisão #100: o Mensageiro do Arcanjo leva ao Blood Castle (em Devias, como no original); o Arcanjo espera em cada castelo.
@@ -174,7 +175,7 @@ public static class ShopCatalog
         new(36, "Arcanjo", "Blood Castle 6", 115, 545, 225, NpcKind.Archangel, []),
         new(37, "Arcanjo", "Blood Castle 7", 116, 545, 225, NpcKind.Archangel, []),
         // Decisão #101: a Charon leva ao Devil Square (em Noria, como no original).
-        new(ChaosCastleRules.NpcId, "Guarda do Caos", "Chaos Castle", 1, 470, 610, NpcKind.ChaosCastle, []), // decisão #102
+        new(ChaosCastleRules.NpcId, "Guarda do Caos", "Chaos Castle", 1, 1204, 964, NpcKind.ChaosCastle, []), // decisão #102
         new(CastleSiegeRules.GuardsmanNpcId, "Guarda do Cerco", "Castle Siege", CastleSiegeRules.MapId, 560, 940, NpcKind.CastleSiege, []), // decisão #103
         new(CastleSiegeRules.SeniorNpcId, "Ancião do Castelo", "Senhor do Castelo", CastleSiegeRules.MapId, CastleSiegeRules.Senior.X, CastleSiegeRules.Senior.Y, NpcKind.CastleLord, []), // decisão #104
         new(InvasionRules.GoldenArcherNpcId, "Golden Archer", "Renas", 3, 485, 565, NpcKind.GoldenArcher, []), // decisão #115

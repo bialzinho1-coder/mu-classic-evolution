@@ -38,7 +38,10 @@ public static class MapCatalog
     public const int DefaultMapSize = 1000, UnitsPerTile = 8, OriginalTiles = 256;
 
     /// <summary>Mapas já no tamanho e na disposição do original (decisão #117) — o resto usa <see cref="DefaultMapSize"/>.</summary>
-    private static readonly Dictionary<int, int> Sizes = new();
+    private static readonly Dictionary<int, int> Sizes = new()
+    {
+        [1] = OriginalTiles * UnitsPerTile, // decisão #118: Lorencia, 256 × 256 tiles (≈ 246 m)
+    };
 
     public static int SizeOf(int mapId) => Sizes.TryGetValue(mapId, out var size) ? size : DefaultMapSize;
 
@@ -62,9 +65,25 @@ public static class MapCatalog
     }
 
     /// <summary>
+    /// Decisão #118: onde se nasce em Lorencia — o meio da área de chegada da cidade no original (OpenMU, licença MIT:
+    /// tiles 133–151 × 118–135).
+    /// </summary>
+    public static readonly (int X, int Y) LorenciaSpawn = (FromTile(142), FromTile(126));
+
+    /// <summary>
+    /// Decisão #118: a cidade (zona segura) dos mapas fiéis ao original, em unidades lógicas — Lorencia: os tiles 95–172 × 89–147,
+    /// por dentro dos cinco guardas das entradas do original. Os mapas provisórios usam o raio em volta do ponto de renascer.
+    /// </summary>
+    public static (int MinX, int MinY, int MaxX, int MaxY)? TownArea(int mapId) => mapId switch
+    {
+        1 => (95 * UnitsPerTile, 89 * UnitsPerTile, 172 * UnitsPerTile + UnitsPerTile - 1, 147 * UnitsPerTile + UnitsPerTile - 1),
+        _ => null,
+    };
+
+    /// <summary>
     /// Onde o personagem renasce ao morrer (decisão #64) e aonde o Pergaminho de Retorno leva:
     /// a cidade do mapa — Noria tem a sua desde a decisão #76 (na frente da grande árvore) e Devias
-    /// desde a #77; os mapas sem cidade ainda mandam pra praça de Lorencia, perto da fonte.
+    /// desde a #77; os mapas sem cidade mandam pra cidade de Lorencia (decisão #118: a área de chegada do original).
     /// </summary>
     public static (int MapId, int X, int Y) RespawnPoint(int mapId) => mapId switch
     {
@@ -72,7 +91,7 @@ public static class MapCatalog
         >= 120 and <= 125 => (2, 500, 585), // decisão #101: do Devil Square volta pra Noria
         2 => (2, 500, 585),
         3 => (3, 500, 585),
-        _ => (1, 500, 575),
+        _ => (1, LorenciaSpawn.X, LorenciaSpawn.Y),
     };
 
     /// <summary>Mapas que já têm cenário (o cliente carrega o de cada um).</summary>

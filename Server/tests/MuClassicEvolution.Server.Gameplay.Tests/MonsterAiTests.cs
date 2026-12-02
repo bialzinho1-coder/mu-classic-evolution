@@ -153,7 +153,7 @@ public class MonsterAiTests
 
         Assert.True(world.Manages(1));
         Assert.False(world.Manages(EventMapIds.BloodCastle));
-        Assert.Equal(20 + 4 + 35, world.Monsters(1).Count); // #108: + 4 guardas; #112: os que faltavam; #115: invasões (adormecidas)
+        Assert.Equal(290 + 5 + 35, world.Monsters(1).Count); // #118: os 290 do original + os 5 guardas; #115: invasões (adormecidas)
 
         var first = world.Hit(1, 0, 60, hero)!.Value;
         Assert.Equal((40, 100, false), first); // #112: o Bull Fighter do original tem 100 de HP

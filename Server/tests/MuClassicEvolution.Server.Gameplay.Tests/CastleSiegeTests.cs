@@ -67,7 +67,8 @@ public class CastleSiegeTests
         Assert.All(spawns, s => Assert.True(s.Passive && s.NoRespawn && s.StartsDormant));
         Assert.Equal(500_000, CastleSiegeRules.StructureHp(1) * CastleSiegeRules.DebugHpDivisor);
         Assert.Equal((100, 80), (CastleSiegeRules.StructureDefense(2), CastleSiegeRules.StructureDefense(5)));
-        Assert.Equal(CastleSiegeRules.MapId, MapTravelRules.GateAt(1, 5, 500)!.Value.ToMap);   // estrada oeste de Lorencia
+        Assert.Equal(CastleSiegeRules.MapId, MapTravelRules.FindMove("vale")!.Value.MapId);   // #118: "/move vale" (Lorencia não tem estrada pro Vale no original)
+        Assert.Equal((CastleSiegeRules.MapId, 500, 950), (WorldService.PlanTravel(1, 1140, 1012, 50, 10_000, TravelKind.Move, CastleSiegeRules.MapId, false) is var p ? (p.MapId, p.X, p.Y) : default));
         Assert.Equal(1, MapTravelRules.GateAt(CastleSiegeRules.MapId, 500, 990)!.Value.ToMap);
         Assert.Equal(CastleSiegeRules.MapId, ShopCatalog.Npcs[CastleSiegeRules.GuardsmanNpcId].MapId);
         Assert.True(CastleSiegeRules.InCastle(CastleSiegeRules.DefenderSpawn.X, CastleSiegeRules.DefenderSpawn.Y));

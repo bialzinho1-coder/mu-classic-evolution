@@ -7,7 +7,8 @@ extends SceneTree
 const SCALE := 0.12
 const CELL := 4
 const SIZE := 250 # 1000 / CELL
-const MAPS := {1: "res://Assets/Environment/lorencia.glb", 2: "res://Assets/Environment/noria.glb", 3: "res://Assets/Environment/devias.glb"}
+# Decisão #118: Lorencia saiu (o mapa agora tem o tamanho do original; a grade nova vem com o cenário novo, na #119).
+const MAPS := {2: "res://Assets/Environment/noria.glb", 3: "res://Assets/Environment/devias.glb"}
 const OUT := "../Server/src/MuClassicEvolution.Server.Persistence/MapObstacles.Data.cs"
 
 func _initialize() -> void:

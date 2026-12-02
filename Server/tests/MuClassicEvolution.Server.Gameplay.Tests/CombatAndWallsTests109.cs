@@ -44,9 +44,10 @@ public sealed class CombatAndWallsTests109
     [Fact]
     public void Obstacles_CoverTheTownBuildings_ButNotTheSpawns()
     {
-        Assert.True(MapObstacles.HasGrid(1) && MapObstacles.HasGrid(2) && MapObstacles.HasGrid(3));
+        Assert.True(MapObstacles.HasGrid(2) && MapObstacles.HasGrid(3));
         Assert.False(MapObstacles.HasGrid(30)); // arenas e mapas novos: sem grade
-        foreach (var map in new[] { 1, 2, 3 })
+        Assert.False(MapObstacles.HasGrid(1));  // #118: Lorencia ganha a grade nova junto com o cenário novo (#119)
+        foreach (var map in new[] { 2, 3 })
         {
             var blocked = 0;
             for (var x = 2; x < 1000; x += 4)

@@ -35,10 +35,59 @@ public static class MonsterCatalog
         foreach (var town in InvasionRules.Maps) SpawnsByMap[town].AddRange(InvasionRules.Spawns(town)); // decisão #115: invasões (adormecidas)
     }
 
+    /// <summary>
+    /// Decisão #118: as áreas dos monstros de Lorencia no original (OpenMU, licença MIT), em tiles (x1–x2 × y1–y2) e a
+    /// quantidade — 290 ao todo. Cada um nasce num ponto sorteado (sempre o mesmo: semente fixa) da sua área, fora da cidade,
+    /// das paredes e dos portões.
+    /// </summary>
+    public static readonly (string Name, int X1, int X2, int Y1, int Y2, int Count)[] LorenciaAreas =
+    [
+        ("Bull Fighter", 135, 240, 20, 88, 45),
+        ("Spider", 180, 226, 90, 244, 45),
+        ("Budge Dragon", 180, 226, 90, 244, 40),
+        ("Budge Dragon", 135, 240, 20, 88, 20),
+        ("Lich", 95, 175, 168, 244, 20),
+        ("Skeleton Warrior", 95, 175, 168, 244, 15),
+        ("Hound", 8, 94, 11, 244, 45),
+        ("Elite Bull Fighter", 8, 94, 11, 244, 45),
+        ("Giant", 8, 60, 11, 80, 15),
+    ];
+
+    private static List<MonsterTemplate> LorenciaSpawns()
+    {
+        var random = new System.Random(118);
+        var list = new List<MonsterTemplate>();
+        foreach (var (name, x1, x2, y1, y2, count) in LorenciaAreas)
+        {
+            var level = MonsterStatsCatalog.ByName.TryGetValue(name, out var sheet) ? sheet.Level : 1;
+            for (var i = 0; i < count; i++)
+            {
+                var (x, y) = (0, 0);
+                for (var tries = 0; tries < 60; tries++)
+                {
+                    (x, y) = (random.Next(x1 * MapCatalog.UnitsPerTile, (x2 + 1) * MapCatalog.UnitsPerTile), random.Next(y1 * MapCatalog.UnitsPerTile, (y2 + 1) * MapCatalog.UnitsPerTile));
+                    if (!MapObstacles.IsBlocked(1, x, y) && !PkRules.IsSafe(1, x, y) && !System.Linq.Enumerable.Any(MapTravelRules.Gates, g => g.FromMap == 1 && g.Contains(x, y, 40)))
+                        break;
+                }
+                list.Add(new(list.Count, name, level, x, y));
+            }
+        }
+        return list;
+    }
+
+    /// <summary>Decisão #118: os cinco guardas de Lorencia, nas entradas da cidade do original (tiles).</summary>
+    private static readonly (int X, int Y)[] LorenciaGuards = [(131, 88), (173, 125), (94, 125), (94, 130), (131, 148)];
+
     /// <summary>Guardas da cidade (OpenMU: nível 90, 10 mil de HP): atacam só PK de 1º/2º estágio fora da zona segura; invencíveis (próprio).</summary>
     public static readonly int GuardLevel = 90, GuardHp = 10_000;
     public static IEnumerable<MonsterTemplate> TownGuards(int mapId)
     {
+        if (mapId == 1)
+        {
+            for (var i = 0; i < LorenciaGuards.Length; i++)
+                yield return new(9001 + i, "Guarda da Cidade", GuardLevel, MapCatalog.FromTile(LorenciaGuards[i].X), MapCatalog.FromTile(LorenciaGuards[i].Y), Hp: GuardHp, Guard: true);
+            yield break;
+        }
         var (_, x, y) = MapCatalog.RespawnPoint(mapId);
         var r = PkRules.SafeRadius + 45; // na estrada, logo depois da muralha
         (int X, int Y)[] dirs = [(0, -1), (0, 1), (-1, 0), (1, 0)];
@@ -53,31 +102,9 @@ public static class MonsterCatalog
 
     public static readonly Dictionary<int, List<MonsterTemplate>> SpawnsByMap = new()
     {
-        // Decisão #112: os níveis e a ficha de cada monstro são os do original (MonsterStatsCatalog); entraram os que faltavam
-        // em cada mapa. A posição ainda é própria (o cenário é nosso) — a distribuição de verdade vem com os mapas em tamanho real.
-        [1] = new List<MonsterTemplate>
-        {
-            new(0, "Bull Fighter", 6, 433, 883),
-            new(1, "Hound", 9, 575, 917),
-            new(2, "Spider", 2, 500, 967),
-            new(3, "Bull Fighter", 6, 410, 905),
-            new(4, "Bull Fighter", 6, 455, 925),
-            new(5, "Hound", 9, 600, 890),
-            new(6, "Hound", 9, 560, 945),
-            new(7, "Spider", 2, 530, 975),
-            new(8, "Budge Dragon", 4, 150, 450),
-            new(9, "Budge Dragon", 4, 180, 520),
-            new(10, "Budge Dragon", 4, 130, 580),
-            new(11, "Elite Bull Fighter", 12, 850, 150),
-            new(12, "Elite Bull Fighter", 12, 900, 210),
-            new(13, "Elite Bull Fighter", 12, 820, 230),
-            new(14, "Lich", 14, 150, 150),
-            new(15, "Lich", 14, 210, 120),
-            new(16, "Giant", 17, 880, 820),
-            new(17, "Giant", 17, 930, 880),
-            new(18, "Skeleton Warrior", 19, 120, 860),
-            new(19, "Skeleton Warrior", 19, 180, 920),
-        },
+        // Decisão #112: os níveis e a ficha de cada monstro são os do original (MonsterStatsCatalog).
+        // Decisão #118: Lorencia com os 290 monstros do original, nas áreas dele.
+        [1] = LorenciaSpawns(),
 
         // Noria (decisão #76, Era 6e): como no original, monstros na floresta em volta da vila élfica (os outros entraram na #112).
         [2] = new List<MonsterTemplate>

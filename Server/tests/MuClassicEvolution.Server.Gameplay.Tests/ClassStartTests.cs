@@ -37,9 +37,9 @@ public class ClassStartTests
         Assert.Equal(1, CharacterService.StartMap(CharacterClass.DarkKnight));
 
         // Noria é a casa da elfa: o portão de Lorencia leste a deixa passar no nível 1; os outros, só no 10.
-        Assert.Null(WorldService.PlanTravel(1, 990, 500, 1, 0, TravelKind.Gate, 0, false, CharacterClass.FairyElf).Error);
-        Assert.NotNull(WorldService.PlanTravel(1, 990, 500, 1, 0, TravelKind.Gate, 0, false, CharacterClass.DarkWizard).Error);
-        Assert.NotNull(WorldService.PlanTravel(1, 500, 10, 1, 0, TravelKind.Gate, 0, false, CharacterClass.FairyElf).Error); // Devias continua 10
+        Assert.Null(WorldService.PlanTravel(1, 1720, 1975, 1, 0, TravelKind.Gate, 0, false, CharacterClass.FairyElf).Error); // #118: saída pra Noria
+        Assert.NotNull(WorldService.PlanTravel(1, 1720, 1975, 1, 0, TravelKind.Gate, 0, false, CharacterClass.DarkWizard).Error);
+        Assert.NotNull(WorldService.PlanTravel(1, 45, 320, 1, 0, TravelKind.Gate, 0, false, CharacterClass.FairyElf).Error); // Devias continua 10
     }
 
     [Fact]

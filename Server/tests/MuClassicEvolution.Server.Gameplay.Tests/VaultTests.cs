@@ -7,13 +7,14 @@ namespace MuClassicEvolution.Server.Gameplay.Tests;
 public class VaultTests
 {
     [Fact]
-    public void VaultNpc_IsNextToLumen_AndIsNotAShop()
+    public void LorenciaHasTheTwoVaultsOfTheOriginal_InTown_AndTheyAreNotShops()
     {
-        var guardian = ShopCatalog.Npcs.Values.Single(n => n.Kind == NpcKind.Vault && n.MapId == 1); // Noria tem o seu (decisão #76)
-        var lumen = ShopCatalog.Npcs[2];
-        Assert.Equal(1, guardian.MapId);
-        Assert.Empty(guardian.Stock);
-        Assert.True(Math.Abs(guardian.X - lumen.X) <= 30 && Math.Abs(guardian.Y - lumen.Y) <= 30);
+        // Decisão #118: os dois guardiões do baú de Lorencia nos tiles do original (146,110) e (147,145).
+        var guardians = ShopCatalog.Npcs.Values.Where(n => n.Kind == NpcKind.Vault && n.MapId == 1).ToList();
+        Assert.Equal(2, guardians.Count);
+        Assert.All(guardians, g => Assert.Empty(g.Stock));
+        Assert.All(guardians, g => Assert.True(PkRules.IsSafe(1, g.X, g.Y)));
+        Assert.Contains(guardians, g => (g.X, g.Y) == (MapCatalog.FromTile(146), MapCatalog.FromTile(110)));
     }
 
     [Fact]

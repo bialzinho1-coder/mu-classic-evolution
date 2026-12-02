@@ -89,7 +89,7 @@ public static class DevelopmentSeed
         await EnsureCharacterAsync(db, account, new Character
         {
             Id = Guid.NewGuid(), AccountId = account.Id, Name = "TesteNovato", Class = CharacterClass.DarkKnight, Level = 1,
-            Strength = 28, Agility = 20, Vitality = 25, Energy = 10, PositionX = 450, PositionY = 860, CreatedAt = DateTimeOffset.UtcNow,
+            Strength = 28, Agility = 20, Vitality = 25, Energy = 10, PositionX = MapCatalog.LorenciaSpawn.X, PositionY = MapCatalog.LorenciaSpawn.Y + 120, CreatedAt = DateTimeOffset.UtcNow,
         }, extraWeapon: null);
 
         // Decisão #66: Dark Knight nível 380 com todas as 6 habilidades liberadas (a última pede nível
@@ -98,7 +98,7 @@ public static class DevelopmentSeed
         await EnsureCharacterAsync(db, account, new Character
         {
             Id = Guid.NewGuid(), AccountId = account.Id, Name = "TesteVeterano", Class = CharacterClass.DarkKnight, Level = 380,
-            Strength = 950, Agility = 380, Vitality = 400, Energy = 248, PositionX = 450, PositionY = 860, CreatedAt = DateTimeOffset.UtcNow,
+            Strength = 950, Agility = 380, Vitality = 400, Energy = 248, PositionX = MapCatalog.LorenciaSpawn.X, PositionY = MapCatalog.LorenciaSpawn.Y + 120, CreatedAt = DateTimeOffset.UtcNow,
         }, extraWeapon: 904);
         await db.SaveChangesAsync();
     }
