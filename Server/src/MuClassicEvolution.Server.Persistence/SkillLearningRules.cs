@@ -98,7 +98,8 @@ public static class SkillLearningRules
     /// <summary>Onde aprender, pra mostrar no atalho bloqueado.</summary>
     public static string WhereToLearn(int skillId) => skillId switch
     {
-        >= 1001 and <= 1010 => "Compre o pergaminho com a Pasi, em Lorencia.",
+        >= 1001 and <= 1013 => "Compre o pergaminho com a Pasi, em Lorencia.",
+        >= 1014 and <= 1016 => "O pergaminho cai dos monstros mais fortes (Raio Aquático a partir do nível 74).", // decisão #113
         1305 => "Vem com o Cavalo Sombrio — monte nele.",
         _ when ClassicSkills.IsWeaponSkill(skillId) => $"Vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.",
         906 or 907 or 908 or 909 or 1202 => "Compre o orbe com o Hanzo, em Lorencia.",

@@ -92,6 +92,13 @@ public static class ItemCatalog
         // Pergaminhos do mago e orbes da elfa (decisão #79; habilidades do original desde a #84): usar ensina a habilidade
         // (SkillLearningRules). Requisitos = os da habilidade (nível e Energia/Agilidade), travados pela classe.
         [51] = new ItemTemplate(51, "Pergaminho: Bola de Energia", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 0, CharacterClass.DarkWizard),
+        // Decisão #113: os pergaminhos que faltavam (Energia do original; o "nível" é o nível de drop do original).
+        [115] = new ItemTemplate(115, "Pergaminho: Veneno", EquipmentSlot.Consumable, 0, 0, 0, 30, AttributeType.Energy, 140, CharacterClass.DarkWizard),
+        [116] = new ItemTemplate(116, "Pergaminho: Meteoro", EquipmentSlot.Consumable, 0, 0, 0, 21, AttributeType.Energy, 104, CharacterClass.DarkWizard),
+        [117] = new ItemTemplate(117, "Pergaminho: Onda de Poder", EquipmentSlot.Consumable, 0, 0, 0, 9, AttributeType.Energy, 56, CharacterClass.DarkWizard),
+        [118] = new ItemTemplate(118, "Pergaminho: Raio Aquático", EquipmentSlot.Consumable, 0, 0, 0, 74, AttributeType.Energy, 345, CharacterClass.DarkWizard),
+        [119] = new ItemTemplate(119, "Pergaminho: Cometa", EquipmentSlot.Consumable, 0, 0, 0, 80, AttributeType.Energy, 436, CharacterClass.DarkWizard),
+        [120] = new ItemTemplate(120, "Pergaminho: Inferno", EquipmentSlot.Consumable, 0, 0, 0, 100, AttributeType.Energy, 578, CharacterClass.DarkWizard),
         [52] = new ItemTemplate(52, "Pergaminho: Bola de Fogo", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 40, CharacterClass.DarkWizard),
         [53] = new ItemTemplate(53, "Pergaminho: Relâmpago", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 72, CharacterClass.DarkWizard),
         [54] = new ItemTemplate(54, "Pergaminho: Teleporte", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 88, CharacterClass.DarkWizard),

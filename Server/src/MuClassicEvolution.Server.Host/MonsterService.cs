@@ -161,7 +161,8 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                         groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: owner.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
                     await db.SaveChangesAsync(stoppingToken);
                     world.EnqueueChat([owner.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "",
-                        kill.SummonName == "" ? $"{kill.MonsterName} caiu com o dano refletido: +{xp} XP, +{zen} Zen." // decisão #91
+                        kill.SummonName == MonsterWorld.PoisonKill ? $"{kill.MonsterName} morreu envenenado: +{xp} XP, +{zen} Zen." // decisão #113
+                        : kill.SummonName == "" ? $"{kill.MonsterName} caiu com o dano refletido: +{xp} XP, +{zen} Zen." // decisão #91
                                           : $"{kill.SummonName} derrotou {kill.MonsterName}: +{xp} XP, +{zen} Zen."));
                 }
             }

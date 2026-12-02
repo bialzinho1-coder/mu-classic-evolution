@@ -24,7 +24,7 @@ public class SkillBarTests
         // Decisão #84/#85: as clássicas com as listas do original (o MG pega o resto emprestado do DK e do mago); as outras, 6.
         foreach (var cls in Enum.GetValues<CharacterClass>())
         {
-            var expected = cls switch { CharacterClass.DarkWizard => 10, CharacterClass.DarkKnight => 11 /* #107: + Empalar e Defesa */, CharacterClass.MagicGladiator => 2, CharacterClass.FairyElf => 8, _ => 6 };
+            var expected = cls switch { CharacterClass.DarkWizard => 16 /* #113: + 6 magias */, CharacterClass.DarkKnight => 11 /* #107: + Empalar e Defesa */, CharacterClass.MagicGladiator => 2, CharacterClass.FairyElf => 8, _ => 6 };
             Assert.Equal(expected, SkillCatalog.Templates.Values.Count(s => s.Class == cls));
             Assert.True(ClassicSkills.Bar(cls, null).Count <= 10);
         }

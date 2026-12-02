@@ -298,7 +298,7 @@ public sealed class SkillService(
             if (monsterWorld.Hit(character.MapId, spawnId, damage, characterId) is not { } hit)
                 return Fail($"{monster.Name} já foi derrotado — espere ele voltar.");
             (currentHp, killed) = (hit.Hp, hit.Killed);
-            if (!killed && damage > 0) ChillIfIce(character.MapId, spawnId, skillId); // #109: errou, não gela
+            if (!killed && damage > 0) ChillIfIce(character.MapId, spawnId, skillId, characterId); // #109: errou, não gela; #113: veneno
         }
         else
         {
@@ -424,7 +424,7 @@ public sealed class SkillService(
             {
                 var hit = monsterWorld.Hit(character.MapId, monster.SpawnId, damage, character.Id);
                 (currentHp, killed) = hit is { } h ? (h.Hp, h.Killed) : (0, false);
-                if (!killed && damage > 0) ChillIfIce(character.MapId, monster.SpawnId, skill.SkillId);
+                if (!killed && damage > 0) ChillIfIce(character.MapId, monster.SpawnId, skill.SkillId, character.Id);
             }
             else
             {
@@ -509,7 +509,9 @@ public sealed class SkillService(
     /// <summary>Decisão #106: Gelo deixa o jogador lento e a Flecha de Gelo congela — com o teto anti-trava de 1,5 s do PvP (#48).</summary>
     private void ChillPlayerIfIce(Guid targetId, int skillId)
     {
-        if (skillId == ClassicSkills.Ice && activeControlRegistry.TryApplyControl(targetId, ControlType.Slow, 0.5))
+        if (skillId == ClassicSkills.Poison && monsterWorld.PoisonPlayer(targetId)) // decisão #113
+            monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "Você foi envenenado!"));
+        else if (skillId == ClassicSkills.Ice && activeControlRegistry.TryApplyControl(targetId, ControlType.Slow, 0.5))
             monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "O Gelo te deixou lento!"));
         else if (skillId == ClassicSkills.IceArrow && activeControlRegistry.TryApplyControl(targetId, ControlType.Stun, 1))
             monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "A Flecha de Gelo te congelou!"));
@@ -667,10 +669,13 @@ public sealed class SkillService(
     }
 
     /// <summary>Decisão #84: Gelo deixa o monstro lento; Flecha de Gelo o congela.</summary>
-    private void ChillIfIce(int mapId, int spawnId, int skillId)
+    private void ChillIfIce(int mapId, int spawnId, int skillId, Guid attacker = default)
     {
+        // Decisão #113: o Veneno envenena; o gelo respeita a resistência do monstro (chance 1/(resistência + 1), como no original).
+        if (skillId == ClassicSkills.Poison) { monsterWorld.Poison(mapId, spawnId, attacker); return; }
+        if (skillId is not (ClassicSkills.Ice or ClassicSkills.IceArrow) || monsterWorld.ResistsIce(mapId, spawnId)) return;
         if (skillId == ClassicSkills.Ice) monsterWorld.Chill(mapId, spawnId, ClassicSkills.IceSlowSeconds, freeze: false);
-        else if (skillId == ClassicSkills.IceArrow) monsterWorld.Chill(mapId, spawnId, ClassicSkills.IceArrowFreezeSeconds, freeze: true);
+        else monsterWorld.Chill(mapId, spawnId, ClassicSkills.IceArrowFreezeSeconds, freeze: true);
     }
 
     /// <summary>

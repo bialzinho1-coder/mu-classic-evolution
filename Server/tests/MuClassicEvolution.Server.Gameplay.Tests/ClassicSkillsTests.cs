@@ -11,7 +11,8 @@ public class ClassicSkillsTests
     public void Wizard_HasTheOriginalSpells_WithEnergyManaAndDamageOfTheOriginal()
     {
         var spells = SkillCatalog.Templates.Values.Where(s => s.Class == CharacterClass.DarkWizard).OrderBy(s => s.SkillId).ToList();
-        Assert.Equal(["Bola de Energia", "Bola de Fogo", "Relâmpago", "Teleporte", "Gelo", "Chama", "Tornado", "Espírito Maligno", "Fogo Infernal", "Barreira de Alma"],
+        Assert.Equal(["Bola de Energia", "Bola de Fogo", "Relâmpago", "Teleporte", "Gelo", "Chama", "Tornado", "Espírito Maligno", "Fogo Infernal", "Barreira de Alma",
+            "Veneno", "Meteoro", "Onda de Poder", "Raio Aquático", "Cometa", "Inferno"], // #113
             spells.Select(s => s.Name));
         var hellfire = SkillCatalog.Templates[ClassicSkills.Hellfire];
         Assert.Equal((260, 160, 120), (hellfire.RequiredAttributeAmount, hellfire.ManaCost, hellfire.SkillDamage));

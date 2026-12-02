@@ -36,6 +36,11 @@ public sealed class MonsterState
     public double SlowFor { get; set; }
     public double FrozenFor { get; set; }
 
+    /// <summary>Decisão #113: envenenado — segundos que faltam, próximo tique e quem envenenou (fica com a XP se ele morrer).</summary>
+    public double PoisonFor { get; set; }
+    public double PoisonTickIn { get; set; }
+    public Guid PoisonedBy { get; set; }
+
     /// <summary>Decisão #100: não anda nem ataca (portão, estátua); não renasce; adormecido (fora do evento, nem aparece).</summary>
     public bool Passive { get; init; }
     public bool NoRespawn { get; init; }
@@ -293,6 +298,7 @@ public static class MonsterBrain
 
         m.Alive = false;
         m.RespawnIn = m.Sheet.RespawnSeconds; // decisão #112: 10 s no original (a Ice Queen, 50 s)
+        m.PoisonFor = 0; // decisão #113
         (m.SlowFor, m.FrozenFor) = (0, 0);
         m.Target = null;
         m.Returning = false;

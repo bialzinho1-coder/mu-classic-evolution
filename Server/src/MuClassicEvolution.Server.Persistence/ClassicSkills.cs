@@ -30,7 +30,15 @@ public static class ClassicSkills
 {
     // Dark Wizard (pergaminhos 51..60 com a Pasi)
     public const int EnergyBall = 1001, FireBall = 1002, Lightning = 1003, Teleport = 1004, Ice = 1005,
-        Flame = 1006, Twister = 1007, EvilSpirit = 1008, Hellfire = 1009, SoulBarrier = 1010;
+        Flame = 1006, Twister = 1007, EvilSpirit = 1008, Hellfire = 1009, SoulBarrier = 1010,
+        // Decisão #113: as que faltavam (OpenMU Version075; Cometa e Inferno do Season 1).
+        Poison = 1011, Meteorite = 1012, PowerWave = 1013, AquaBeam = 1014, Cometfall = 1015, Inferno = 1016;
+
+    /// <summary>Decisão #113: veneno do original — 3% do HP atual a cada 3 s, por 20 s (6 vezes).</summary>
+    public const double PoisonFraction = 0.03, PoisonTickSeconds = 3, PoisonSeconds = 20;
+
+    /// <summary>Decisão #113: chance de envenenar/gelar, como no original — 1 / (resistência + 1).</summary>
+    public static bool ResistRoll(int resistance, double roll) => resistance < 255 && roll < 1.0 / (resistance + 1);
 
     // Fairy Elf (orbes 61..66 com a Elf Lala)
     public const int Heal = 1101, GreaterDefense = 1102, GreaterDamage = 1103, TripleShot = 1104, Penetration = 1105, IceArrow = 1106;
@@ -54,8 +62,8 @@ public static class ClassicSkills
     /// <summary>Formato do golpe. As habilidades em área de antes (tipo Área e o Terremoto) continuam "em volta".</summary>
     public static SkillShape ShapeOf(int skillId, SkillType type) => skillId switch
     {
-        Flame => SkillShape.AtTarget,
-        Twister or Penetration or PowerSlash => SkillShape.Line,
+        Flame or Cometfall => SkillShape.AtTarget, // #113: o Cometa cai na área do alvo
+        Twister or Penetration or PowerSlash or AquaBeam => SkillShape.Line, // #113: o Raio Aquático vai em linha
         FireSlash => SkillShape.AtTarget,
         TripleShot => SkillShape.Cone,
         _ => type == SkillType.Aoe || skillId == DarkLordSkills.Earthquake ? SkillShape.AroundCaster : SkillShape.Single,
@@ -187,7 +195,15 @@ public static class ClassicSkills
 
     /// <summary>O que o Magic Gladiator pega emprestado: golpes da arma e o Golpe Giratório do DK, e as magias do mago (sem Teleporte nem Barreira).</summary>
     private static readonly HashSet<int> GladiatorBorrows =
-        [FallingSlash, Lunge, Uppercut, Cyclone, Slash, Impale, TwistingSlash, FireBall, Lightning, Ice, Flame, Twister, EvilSpirit, Hellfire];
+        [FallingSlash, Lunge, Uppercut, Cyclone, Slash, Impale, TwistingSlash, FireBall, Lightning, Ice, Flame, Twister, EvilSpirit, Hellfire,
+         Poison, Meteorite, PowerWave, AquaBeam, Cometfall, Inferno]; // #113
+
+    /// <summary>Decisão #113: as magias que o MG pode pôr na barra (em ordem).</summary>
+    private static readonly int[] GladiatorSpells = [FireBall, Lightning, Ice, Flame, Twister, EvilSpirit, Hellfire, Poison, Meteorite, PowerWave, AquaBeam, Cometfall, Inferno];
+
+    /// <summary>Decisão #113: com mais habilidades que atalhos, as aprendidas vêm primeiro (na ordem), depois as que faltam aprender.</summary>
+    private static IEnumerable<int> LearnedFirst(IEnumerable<int> ids, IReadOnlyCollection<int>? learned) =>
+        learned is null ? ids : ids.OrderBy(id => learned.Contains(id) ? 0 : 1);
 
     /// <summary>A classe pode usar a habilidade?</summary>
     public static bool UsableBy(SkillTemplate skill, CharacterClass characterClass) =>
@@ -197,16 +213,37 @@ public static class ClassicSkills
     /// Atalhos da barra (até 10). DK e MG: o 1º é o golpe da arma equipada (nulo = a arma não dá golpe), depois os
     /// de orbe/pergaminho. As outras classes: as habilidades da classe em ordem.
     /// </summary>
-    public static List<int?> Bar(CharacterClass characterClass, int? weaponTemplateId, bool weaponHasSkill = true, bool shieldGivesDefense = false)
+    public static List<int?> Bar(CharacterClass characterClass, int? weaponTemplateId, bool weaponHasSkill = true, bool shieldGivesDefense = false,
+        IReadOnlyCollection<int>? learned = null)
     {
         var weapon = weaponTemplateId is { } w && weaponHasSkill ? WeaponSkill(w) : null; // decisão #107: arma sem a opção Skill não dá golpe
         return characterClass switch
         {
             CharacterClass.DarkKnight => shieldGivesDefense ? [weapon, TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow, Defense]
                 : [weapon, TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow],
-            CharacterClass.MagicGladiator => [weapon, TwistingSlash, FireSlash, FireBall, Lightning, Ice, Flame, Twister, EvilSpirit, Hellfire],
-            _ => SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Take(10).Select(s => (int?)s.SkillId).ToList(),
+            CharacterClass.MagicGladiator => [weapon, TwistingSlash, FireSlash, .. LearnedFirst(GladiatorSpells, learned).Take(7).Select(id => (int?)id)],
+            _ => LearnedFirst(SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Select(s => s.SkillId), learned)
+                .Take(10).Select(id => (int?)id).ToList(),
         };
+    }
+
+    /// <summary>
+    /// Decisão #113: tudo que essa classe pode pôr na barra (pra escolher no atalho, como no original): o golpe da arma, as
+    /// habilidades da classe e, no MG, as emprestadas — as aprendidas primeiro.
+    /// </summary>
+    public static List<int> BarCandidates(CharacterClass characterClass, int? weaponTemplateId, bool weaponHasSkill = true, bool shieldGivesDefense = false,
+        IReadOnlyCollection<int>? learned = null)
+    {
+        var weapon = weaponTemplateId is { } w && weaponHasSkill ? WeaponSkill(w) : null;
+        IEnumerable<int> all = characterClass switch
+        {
+            CharacterClass.DarkKnight => shieldGivesDefense ? [TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow, Defense] : [TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow],
+            CharacterClass.MagicGladiator => [TwistingSlash, FireSlash, .. GladiatorSpells],
+            _ => SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Select(s => s.SkillId),
+        };
+        var list = LearnedFirst(all, learned).ToList();
+        if (weapon is { } ws) list.Insert(0, ws);
+        return list;
     }
 
     /// <summary>Multiplicador do golpe: o do catálogo e, no Dark Knight, + Energia/1000 (como no original).</summary>

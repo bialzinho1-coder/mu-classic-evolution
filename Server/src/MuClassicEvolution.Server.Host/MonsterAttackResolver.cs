@@ -31,6 +31,9 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
 {
     private readonly Random _random = random ?? new Random();
 
+    /// <summary>Decisão #113: o veneno do mundo tira HP do jogador pelo mesmo registro.</summary>
+    public PlayerHealthRegistry Health => health;
+
     public MonsterHitResult Resolve(Guid characterId, DefenderStats defender, int monsterLevel) =>
         Resolve(characterId, defender, MonsterStatsCatalog.FromLevel(monsterLevel));
 

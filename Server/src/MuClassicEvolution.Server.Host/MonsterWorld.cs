@@ -37,6 +37,8 @@ public sealed class MonsterWorld
         public string Name { get; set; } = "";
         public byte ClassId { get; set; }
         public int QuestState { get; set; } // decisão #108
+        public double PoisonFor { get; set; } // decisão #113: envenenado no PvP
+        public double PoisonTickIn { get; set; }
         public HashSet<string> Blocked { get; set; } = new(StringComparer.OrdinalIgnoreCase); // decisão #111
         public int MapId { get; set; }
         public float X { get; set; }
@@ -109,6 +111,9 @@ public sealed class MonsterWorld
     private readonly Func<DateTimeOffset> _clock;
     private readonly Random _random;
     private readonly Lock _lock = new();
+
+    /// <summary>Decisão #113: marca do abate pelo veneno (vai no lugar do nome da invocação).</summary>
+    public const string PoisonKill = "☠";
 
     /// <summary>Decisão #112: pra o gelo dos monstros deixar o jogador lento (posto pelo Program).</summary>
     public ActiveControlRegistry? Controls { get; set; }
@@ -430,6 +435,40 @@ public sealed class MonsterWorld
     }
 
     /// <summary>Decisão #84: Gelo (lento) ou Flecha de Gelo (congelado) num monstro vivo.</summary>
+    /// <summary>
+    /// Decisão #113: o Veneno do mago — chance 1/(resistência ao veneno + 1) do monstro, como no original; envenenado, perde 3% do HP
+    /// atual a cada 3 s por 20 s (e quem envenenou fica com a XP se ele morrer disso). Devolve se pegou.
+    /// </summary>
+    public bool Poison(int mapId, int spawnId, Guid attacker)
+    {
+        lock (_lock)
+        {
+            if (!_maps.TryGetValue(mapId, out var monsters) || !monsters.TryGetValue(spawnId, out var m) || !m.Alive || m.PoisonFor > 0) return false;
+            if (!ClassicSkills.ResistRoll(m.Sheet.PoisonResist, _random.NextDouble())) return false;
+            (m.PoisonFor, m.PoisonTickIn, m.PoisonedBy) = (ClassicSkills.PoisonSeconds, ClassicSkills.PoisonTickSeconds, attacker);
+            return true;
+        }
+    }
+
+    /// <summary>Decisão #113: jogador envenenado no PvP (perde 3% do HP atual a cada 3 s, mas o veneno não derruba — fica com 1).</summary>
+    public bool PoisonPlayer(Guid targetId)
+    {
+        lock (_lock)
+        {
+            if (!_players.TryGetValue(targetId, out var p) || p.PoisonFor > 0) return false;
+            (p.PoisonFor, p.PoisonTickIn) = (ClassicSkills.PoisonSeconds, ClassicSkills.PoisonTickSeconds);
+            return true;
+        }
+    }
+
+    /// <summary>Decisão #113: a resistência ao gelo do monstro (chance 1/(resistência + 1) de pegar).</summary>
+    public bool ResistsIce(int mapId, int spawnId)
+    {
+        lock (_lock)
+            return _maps.TryGetValue(mapId, out var monsters) && monsters.TryGetValue(spawnId, out var m)
+                   && !ClassicSkills.ResistRoll(m.Sheet.IceResist, _random.NextDouble());
+    }
+
     public void Chill(int mapId, int spawnId, double seconds, bool freeze)
     {
         lock (_lock)
@@ -464,6 +503,19 @@ public sealed class MonsterWorld
                     .Concat(_summons.Values.Where(s => s.MapId == mapId).Select(s => new BrainTarget(s.State.Id, s.State.X, s.State.Y))) // decisão #86
                     .ToList();
                 var attacks = new List<MonsterAttackIntent>();
+                // Decisão #113: o veneno tira 3% do HP atual a cada 3 s; se matar, quem envenenou fica com a XP.
+                foreach (var m in monsters.Values.Where(m => m.Alive && m.PoisonFor > 0))
+                {
+                    m.PoisonFor -= dt;
+                    m.PoisonTickIn -= dt;
+                    if (m.PoisonTickIn > 0) continue;
+                    m.PoisonTickIn = ClassicSkills.PoisonTickSeconds;
+                    if (MonsterBrain.ApplyDamage(m, Math.Max(1, (int)(m.Hp * ClassicSkills.PoisonFraction)), m.PoisonedBy))
+                    {
+                        _summonKills.Add(new SummonKill(m.PoisonedBy, mapId, m.Level, m.Name, m.X, m.Y, PoisonKill));
+                        MonsterKilled?.Invoke(mapId, m.SpawnId, m.PoisonedBy);
+                    }
+                }
                 var blocked = MapObstacles.For(mapId); // decisão #109: os monstros não atravessam paredes
                 foreach (var m in monsters.Values) MonsterBrain.Step(m, dt, targets, _random, attacks, blocked);
                 MonsterBrain.Separate(monsters.Values.ToList(), dt, blocked);
@@ -502,6 +554,18 @@ public sealed class MonsterWorld
                 }
             }
             StepSummonsLocked(dt, now); // decisão #86
+            // Decisão #113: jogadores envenenados (PvP) — 3% do HP atual a cada 3 s, sem derrubar.
+            foreach (var p in _players.Values.Where(p => p.PoisonFor > 0))
+            {
+                p.PoisonFor -= dt;
+                p.PoisonTickIn -= dt;
+                if (p.PoisonTickIn > 0 || p.Stats.Level == 0) continue;
+                p.PoisonTickIn = ClassicSkills.PoisonTickSeconds;
+                var maxHp = p.Stats.MaxHp;
+                var hp = _resolver.Health.GetCurrentHp(p.CharacterId, maxHp);
+                var damage = Math.Min(hp - 1, Math.Max(1, (int)(hp * ClassicSkills.PoisonFraction)));
+                if (damage > 0) _resolver.Health.ApplyDamage(p.CharacterId, maxHp, damage);
+            }
         }
         return deaths;
     }

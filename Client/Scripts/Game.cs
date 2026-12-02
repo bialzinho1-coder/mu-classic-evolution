@@ -837,7 +837,7 @@ public partial class Game : Node3D
         if (Online)
         {
             var (success, message, stats) = await GameSession.Connection!.SendGetCharacterStatsAsync();
-            if (success && stats is { } s) _stats.Apply(s);
+            if (success && stats is { } s) { _stats.Apply(s); RebuildSkillBar(); } // #113: magia nova aprendida entra na barra
             else _hud.Log($"Não foi possível ler a ficha do personagem: {message}", UiStyle.TextDim);
         }
         RefreshStatsUi();

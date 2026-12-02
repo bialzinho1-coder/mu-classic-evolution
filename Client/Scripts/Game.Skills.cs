@@ -47,11 +47,88 @@ public partial class Game
 
     private void SetupSkillBar()
     {
+        LoadCustomBar();
+        _skillPicker = new PopupMenu { Name = "SkillPicker" };
+        _skillPicker.IdPressed += id => AssignSlot(_pickerSlot, (int)id);
+        _hud.Overlay.AddChild(_skillPicker);
         RebuildSkillBar();
         _hud.HotbarPressed += UseSkillSlot;
+        _hud.HotbarRightClicked += OpenSkillPicker;
     }
 
-    private (int? Weapon, bool Skill, bool Defense)? _barKey; // decisão #107: arma, opção Skill e escudo com Defesa
+    // --- Decisão #113: barra escolhida pelo jogador (botão direito no atalho), guardada por personagem neste computador ---
+    private PopupMenu _skillPicker = null!;
+    private int _pickerSlot;
+    private readonly System.Collections.Generic.Dictionary<int, int> _customBar = new();
+    private string CustomBarPath => $"user://barra_{GameSession.ActiveCharacterName}.cfg";
+
+    private void LoadCustomBar()
+    {
+        _customBar.Clear();
+        var file = new ConfigFile();
+        if (file.Load(CustomBarPath) != Error.Ok) return;
+        for (var i = 0; i < Hud.HotbarSlots; i++)
+            if (file.HasSectionKey("barra", i.ToString())) _customBar[i] = file.GetValue("barra", i.ToString()).AsInt32();
+    }
+
+    private void SaveCustomBar()
+    {
+        var file = new ConfigFile();
+        foreach (var (slot, skill) in _customBar) file.SetValue("barra", slot.ToString(), skill);
+        file.Save(CustomBarPath);
+    }
+
+    private System.Collections.Generic.List<int> BarCandidates()
+    {
+        var (weapon, hasSkill, defense, _) = _barKey ?? (null, true, false, 0);
+        return ClassicSkills.BarCandidates((CharacterClass)GameSession.ActiveCharacterClass, weapon, hasSkill, defense, _stats.LearnedSkills);
+    }
+
+    private void OpenSkillPicker(int slot)
+    {
+        _pickerSlot = slot;
+        _skillPicker.Clear();
+        foreach (var id in BarCandidates())
+        {
+            if (!SkillCatalog.Templates.TryGetValue(id, out var s)) continue;
+            var learned = _stats.LearnedSkills.Contains(id) || ClassicSkills.IsWeaponSkill(id) || s.UnlockLevel <= 1 && s.RequiredAttributeAmount == 0;
+            _skillPicker.AddItem(learned ? s.Name : $"{s.Name} (não aprendida)", id);
+        }
+        _skillPicker.AddSeparator();
+        _skillPicker.AddItem("Voltar ao padrão", -1);
+        _skillPicker.Position = (Vector2I)GetViewport().GetMousePosition() - new Vector2I(0, 24 * (_skillPicker.ItemCount + 1));
+        _skillPicker.Popup();
+    }
+
+    private void AssignSlot(int slot, int skillId)
+    {
+        if (skillId < 0) _customBar.Clear();
+        else
+        {
+            foreach (var other in _customBar.Where(kv => kv.Value == skillId).Select(kv => kv.Key).ToList()) _customBar.Remove(other);
+            _customBar[slot] = skillId;
+        }
+        SaveCustomBar();
+        _barKey = null;
+        RebuildSkillBar();
+    }
+
+    /// <summary>A barra padrão com as escolhas do jogador por cima (cada habilidade aparece uma vez só).</summary>
+    private System.Collections.Generic.List<int?> ApplyCustomBar(System.Collections.Generic.List<int?> bar)
+    {
+        while (bar.Count < Hud.HotbarSlots) bar.Add(null);
+        var candidates = BarCandidates();
+        foreach (var (slot, skill) in _customBar.OrderBy(kv => kv.Key))
+        {
+            if (slot >= Hud.HotbarSlots || !candidates.Contains(skill)) continue;
+            var already = bar.IndexOf(skill);
+            if (already >= 0 && already != slot) bar[already] = bar[slot];
+            bar[slot] = skill;
+        }
+        return bar;
+    }
+
+    private (int? Weapon, bool Skill, bool Defense, int Learned)? _barKey; // decisão #107: arma, opção Skill e escudo com Defesa
 
     /// <summary>
     /// Monta a barra (decisão #85): DK e MG têm o golpe da arma equipada no 1º atalho, que muda quando troca de arma;
@@ -63,12 +140,13 @@ public partial class Game
         var shieldItem = _inventoryWindow?.EquippedIn(Items.Slots.Shield);
         var weapon = weaponItem?.TemplateId;
         var key = (weapon, weaponItem is not { } w || ItemOptions.HasSkill(w.Options),
-            shieldItem is { } sh && ShieldRules.GivesDefense(sh.TemplateId) && ItemOptions.HasSkill(sh.Options));
+            shieldItem is { } sh && ShieldRules.GivesDefense(sh.TemplateId) && ItemOptions.HasSkill(sh.Options),
+            _stats.LearnedSkills.Count); // decisão #113: aprendeu uma magia nova — as aprendidas vêm primeiro
         if (key == _barKey && _skills.Count > 0) return;
         _barKey = key;
         var characterClass = (CharacterClass)GameSession.ActiveCharacterClass;
         _skills.Clear();
-        _skills.AddRange(ClassicSkills.Bar(characterClass, weapon, key.Item2, key.Item3).Take(Hud.HotbarSlots)
+        _skills.AddRange(ApplyCustomBar(ClassicSkills.Bar(characterClass, weapon, key.Item2, key.Item3, _stats.LearnedSkills)).Take(Hud.HotbarSlots)
             .Select(id => id is { } skillId && SkillCatalog.Templates.TryGetValue(skillId, out var s) ? s : (SkillTemplate?)null));
         for (var i = 0; i < Hud.HotbarSlots; i++)
         {
@@ -439,6 +517,30 @@ public partial class Game
                     GetTree().CreateTimer(CastDelay + i * 0.12).Timeout += () => SkillEffects.Burst(this, at, new Color(0.75f, 0.95f, 0.85f), 30, 0.6f, 1.2f);
                 }
                 return true;
+            // Decisão #113: as magias que faltavam (visual provisório).
+            case ClassicSkills.Poison:
+                ClassSkillEffects.Orb(this, staff, hit, new Color(0.45f, 1f, 0.35f), 0.22f, CastDelay);
+                GetTree().CreateTimer(CastDelay + 0.3).Timeout += () => SkillEffects.Burst(this, hit, new Color(0.4f, 0.95f, 0.3f), 30, 0.6f, 1.2f);
+                return true;
+            case ClassicSkills.Meteorite: // cai do céu no alvo
+                ClassSkillEffects.Orb(this, hit + new Vector3(1.2f, 8f, 0.6f), hit, fire, 0.35f, CastDelay);
+                return true;
+            case ClassicSkills.PowerWave:
+                ClassSkillEffects.Bolt(this, staff, hit, new Color(0.75f, 0.55f, 1f), CastDelay);
+                return true;
+            case ClassicSkills.AquaBeam:
+                var beam = (Flat(target) - Flat(_player.GlobalPosition)).Normalized();
+                var end = _player.GlobalPosition + new Vector3(beam.X, 0, beam.Y) * (ClassicSkills.LineLength * WorldScale) + Vector3.Up * 1.0f;
+                ClassSkillEffects.Bolt(this, staff, end, new Color(0.3f, 0.65f, 1f), CastDelay);
+                return true;
+            case ClassicSkills.Cometfall:
+                for (var i = 0; i < 3; i++)
+                {
+                    var spot = target + new Vector3((i - 1) * 0.9f, 0, (i % 2) * 0.7f) + Vector3.Up * 0.5f;
+                    ClassSkillEffects.Orb(this, spot + new Vector3(1f, 9f, 0.5f), spot, new Color(0.85f, 0.9f, 1f), 0.3f, CastDelay + i * 0.15);
+                }
+                GetTree().CreateTimer(CastDelay + 0.6).Timeout += () => SkillEffects.Ring(this, target, new Color(0.85f, 0.9f, 1f), ClassicSkills.AtTargetRadius * WorldScale);
+                return true;
             case ClassicSkills.TripleShot:
                 var side = HeroForward.Cross(Vector3.Up).Normalized();
                 for (var i = -1; i <= 1; i++) ClassSkillEffects.Arrow(this, bow, hit + side * (i * 0.7f), ShotDelay, i == 0 ? gold : null);
@@ -467,6 +569,17 @@ public partial class Game
                     {
                         var angle = i * Mathf.Tau / 8;
                         SkillEffects.Burst(this, _player.GlobalPosition + new Vector3(Mathf.Cos(angle), 0.4f, Mathf.Sin(angle)) * AreaReach * 0.6f, new Color(0.6f, 0.4f, 1f), 20, 0.6f, 1f);
+                    }
+                };
+                break;
+            case ClassicSkills.Inferno: // decisão #113: anel de fogo maior e mais alto
+                GetTree().CreateTimer(0.6).Timeout += () =>
+                {
+                    SkillEffects.Ring(this, _player.GlobalPosition, new Color(1f, 0.2f, 0.05f), AreaReach);
+                    for (var i = 0; i < 10; i++)
+                    {
+                        var angle = i * Mathf.Tau / 10;
+                        SkillEffects.Burst(this, _player.GlobalPosition + new Vector3(Mathf.Cos(angle), 0.3f, Mathf.Sin(angle)) * AreaReach * 0.8f, new Color(1f, 0.35f, 0.05f), 25, 0.8f, 2f);
                     }
                 };
                 break;

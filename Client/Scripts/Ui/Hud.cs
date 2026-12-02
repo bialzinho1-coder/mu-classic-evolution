@@ -37,6 +37,8 @@ public sealed class Hud
 
     /// <summary>Clique num atalho da barra (0 = tecla 1 … 9 = tecla 0).</summary>
     public event Action<int>? HotbarPressed;
+    /// <summary>Decisão #113: botão direito num atalho — escolher a habilidade dele.</summary>
+    public event Action<int>? HotbarRightClicked;
 
     /// <summary>Coloca uma habilidade num atalho (decisão #66): ícone (ou sigla, se não houver), cor da moldura e dica.</summary>
     public void SetHotbarSlot(int index, Texture2D? icon, string abbreviation, Color frame, string tooltip)
@@ -171,6 +173,11 @@ public sealed class Hud
                 if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
                 {
                     HotbarPressed?.Invoke(index);
+                    cell.AcceptEvent();
+                }
+                else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right })
+                {
+                    HotbarRightClicked?.Invoke(index);
                     cell.AcceptEvent();
                 }
             };

@@ -154,6 +154,13 @@ public static class SkillCatalog
             Spell(1008, "Espírito Maligno", SkillType.Aoe, energy: 220, mana: 90, damage: 45, cooldownMs: 1500),  // em volta
             Spell(1009, "Fogo Infernal", SkillType.Aoe, energy: 260, mana: 160, damage: 120, cooldownMs: 2000),   // em volta
             Spell(1010, "Barreira de Alma", SkillType.Buff, energy: 408, mana: 70, damage: 0, cooldownMs: 3000) with { AgCost = 22 },  // party
+            // Decisão #113: as magias que faltavam (Energia, MP e dano do original; Cometa e Inferno do Season 1).
+            Spell(1011, "Veneno", SkillType.Basic, energy: 140, mana: 42, damage: 12, cooldownMs: 1000),           // envenena
+            Spell(1012, "Meteoro", SkillType.Basic, energy: 104, mana: 12, damage: 21, cooldownMs: 900),
+            Spell(1013, "Onda de Poder", SkillType.Basic, energy: 56, mana: 5, damage: 14, cooldownMs: 800),
+            Spell(1014, "Raio Aquático", SkillType.Aoe, energy: 345, mana: 140, damage: 80, cooldownMs: 1800),  // em linha
+            Spell(1015, "Cometa", SkillType.Aoe, energy: 436, mana: 150, damage: 70, cooldownMs: 1800),         // na área do alvo
+            Spell(1016, "Inferno", SkillType.Aoe, energy: 578, mana: 200, damage: 100, cooldownMs: 2200),       // em volta
 
             // Fairy Elf — decisão #84: cura e buffs do original (Energia e MP do original) e os tiros.
             // Penetração e Flecha de Gelo não existem nas versões clássicas da referência: nível, MP e dano próprios.
