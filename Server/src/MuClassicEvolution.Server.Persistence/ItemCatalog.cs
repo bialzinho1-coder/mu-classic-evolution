@@ -52,6 +52,8 @@ public static class ItemCatalog
         [33] = new ItemTemplate(33, "Poção de Mana Pequena", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [34] = new ItemTemplate(34, "Poção de Mana", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [35] = new ItemTemplate(35, "Pergaminho de Retorno", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [36] = new ItemTemplate(36, "Poção de SD Pequena", EquipmentSlot.Consumable, 0, 0, 0, 1), // decisão #105
+        [37] = new ItemTemplate(37, "Poção de SD", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
         // Joias de upgrade (decisão #70) — regras em JewelRules; não entram no sorteio de drop normal.
         [40] = new ItemTemplate(40, "Joia da Bênção", EquipmentSlot.Consumable, 0, 0, 0, 1),

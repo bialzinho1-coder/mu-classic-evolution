@@ -624,6 +624,7 @@ public sealed class ServerConnection : IDisposable
         if (responseStream.Position < responseStream.Length) stats = stats with { LearnedSkills = reader.ReadString() };
         if (responseStream.Position < responseStream.Length) stats = stats with { QuestState = reader.ReadInt32() };
         if (responseStream.Position < responseStream.Length) stats = stats with { PkLevel = reader.ReadInt32(), PkSecondsLeft = reader.ReadInt32() }; // #94
+        if (responseStream.Position < responseStream.Length) stats = stats with { CurrentSd = reader.ReadInt32(), MaxSd = reader.ReadInt32() }; // #105
         return (success, message, stats);
     }
 
@@ -1076,7 +1077,8 @@ public readonly record struct CharacterStatsInfo(
     int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0,
     string LearnedSkills = "",
     int QuestState = 0, // decisão #87: missões de classe
-    int PkLevel = 0, int PkSecondsLeft = 0); // decisão #94: PK
+    int PkLevel = 0, int PkSecondsLeft = 0, // decisão #94: PK
+    int CurrentSd = 0, int MaxSd = 0); // decisão #105: SD
 
 /// <summary>
 /// Espelha InventoryItemInfo do servidor (decisão #63). EquippedSlot 0 = na mochila (GridX/GridY

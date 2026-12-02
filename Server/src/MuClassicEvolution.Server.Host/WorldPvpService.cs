@@ -25,7 +25,7 @@ public sealed class SelfDefenseRegistry(Func<DateTimeOffset>? clock = null)
 public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health,
     ManaRegistry mana, ActiveBuffRegistry buffs, ActiveControlRegistry controls, AttackCooldownRegistry attackCooldown,
     SelfDefenseRegistry selfDefense, GroundItemRegistry groundItems, PartyRegistry parties, ILogger<WorldPvpService> logger,
-    PersonalStoreService stores, GuildWarService wars, ChaosCastleService chaosCastle, CastleSiegeService siege)
+    PersonalStoreService stores, GuildWarService wars, ChaosCastleService chaosCastle, CastleSiegeService siege, ShieldRegistry shield)
 {
     private readonly Random _random = new();
 
@@ -98,14 +98,20 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         damage = ItemOptions.AfterHit(damage, critical, excellent, gear, _random);
         if (targetGear.WingAbsorb > 0) damage = Math.Max(1, (int)(damage * (1 - Math.Min(0.9, targetGear.WingAbsorb)))); // asas do alvo
         var maxHp = PlayerGear.MaxHp(target, targetGear, buffs);
-        damage = CombatFormulas.ApplyPvpDamageCap(damage, maxHp);
-        var (hp, died) = health.ApplyDamage(target.Id, maxHp, damage);
+        // Decisão #105: o SD segura 90% do golpe; o teto por golpe vale pra parte que chega no HP.
+        var maxSd = PlayerGear.MaxSd(target, targetGear, armor);
+        var (toSd, toHp, sd) = shield.Absorb(target.Id, maxSd, damage);
+        toHp = CombatFormulas.ApplyPvpDamageCap(toHp, maxHp);
+        damage = toSd + toHp;
+        var (hp, died) = toHp > 0 ? health.ApplyDamage(target.Id, maxHp, toHp) : (health.GetCurrentHp(target.Id, maxHp), false);
+        var hit = toSd > 0 ? $"−{toSd} SD ({sd}/{maxSd}), −{toHp} HP ({hp}/{maxHp})" : $"−{toHp} HP ({hp}/{maxHp})";
         world.EnqueueChat([target.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "",
-            $"{attacker.Name} te atacou{(skillName == "" ? "" : $" com {skillName}")}: −{damage} HP ({hp}/{maxHp})."));
-        if (!died) return (true, $"{label}acertou {target.Name}: {damage} de dano ({hp}/{maxHp} HP).", damage, false);
+            $"{attacker.Name} te atacou{(skillName == "" ? "" : $" com {skillName}")}: {hit}."));
+        if (!died) return (true, $"{label}acertou {target.Name}: {hit}.", damage, false);
 
         // Morreu: renasce na cidade com a penalidade; quem matou pode subir de PK.
         mana.Refill(target.Id);
+        shield.Refill(target.Id); // renasce com o SD cheio
         var (deathMap, dx, dy) = world.Info(target.Id) is { } t ? (t.MapId, t.X, t.Y) : (target.MapId, target.PositionX, target.PositionY);
         var (rMap, rx, ry) = world.KillPlayer(target.Id);
         stores.Close(target.Id); // decisão #96

@@ -13,7 +13,7 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class ShopService(
     IDbContextFactory<MuDbContext> dbContextFactory, PlayerHealthRegistry health, ManaRegistry mana, MonsterWorld monsterWorld,
-    ActiveBuffRegistry activeBuffs, CastleSiegeService siege) : IShopService
+    ActiveBuffRegistry activeBuffs, CastleSiegeService siege, ShieldRegistry shield) : IShopService
 {
     public const int MaxBuyQuantity = ConsumableCatalog.MaxStack;
 
@@ -117,6 +117,16 @@ public sealed class ShopService(
                 if (before >= maxMp) return (false, "Seu MP já está cheio.", ItemService.Snapshot(character, items));
                 mana.Restore(characterId, maxMp, (int)Math.Ceiling(maxMp * effect.Amount));
                 message = $"+{mana.GetCurrentMana(characterId, maxMp) - before} MP";
+                break;
+            }
+            case ConsumableEffect.HealSdPercent: // decisão #105
+            {
+                var equipped = items.Where(i => i.EquippedSlot != null).ToList();
+                var maxSd = PlayerGear.MaxSd(character, PlayerGear.Of(equipped), InventoryRules.EquippedArmorDefense(equipped));
+                var before = shield.GetCurrentSd(characterId, maxSd);
+                if (before >= maxSd) return (false, "Seu SD já está cheio.", ItemService.Snapshot(character, items));
+                var after = shield.Restore(characterId, maxSd, (int)Math.Ceiling(maxSd * effect.Amount));
+                message = $"+{after - before} SD";
                 break;
             }
             case ConsumableEffect.ReturnToTown:

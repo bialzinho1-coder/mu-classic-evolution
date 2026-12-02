@@ -25,6 +25,16 @@ public static class PlayerGear
         ClassicSkills.WithHpBonus(CombatFormulas.CharacterMaxHp(c.Class, c.Level, c.Vitality + gear.Vitality),
             buffs.GetMagnitude(c.Id, BuffEffectType.MaxHpPercent) + gear.HpPercent) + gear.HpFlat;
 
+    /// <summary>Decisão #105: SD máximo (atributos com os itens, defesa com as peças e o nível).</summary>
+    public static int MaxSd(Character c, GearBonuses gear, int armorDefense) =>
+        VitalsRules.MaxSd(c.Class, c.Level, c.Strength + gear.Strength, c.Agility + gear.Agility, c.Vitality + gear.Vitality,
+            c.Energy + gear.Energy, c.Command + gear.Command,
+            CombatFormulas.CharacterPhysicalDefense(c.Class, c.Agility + gear.Agility, armorDefense + ItemOptions.ExtraDefense(armorDefense, gear)));
+
+    /// <summary>Decisão #105: AG máxima pela fórmula da classe (com os atributos dos itens).</summary>
+    public static int MaxAg(Character c, GearBonuses gear) =>
+        VitalsRules.MaxAg(c.Class, c.Strength + gear.Strength, c.Agility + gear.Agility, c.Vitality + gear.Vitality, c.Energy + gear.Energy, c.Command + gear.Command);
+
     /// <summary>MP máximo com o "MP máximo +4%" das peças e a Energia/MP dos itens Ancient (#93).</summary>
     public static int MaxMp(Character c, GearBonuses gear) =>
         (int)(CombatFormulas.MP(c.Class, c.Level, c.Energy + gear.Energy) * (1 + gear.MpPercent)) + gear.MpFlat;

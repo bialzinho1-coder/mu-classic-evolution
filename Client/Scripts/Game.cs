@@ -285,7 +285,6 @@ public partial class Game : Node3D
             return;
         }
         _stats.SetHp(counter.PlayerHp, counter.PlayerMaxHp);
-        _stats.AddAbilityGauge(1); // AbilityGaugeGainOnAttackTaken
         _hud.UpdateStats(_stats);
         _statsPollTimer = StatsPollInterval;
     }
@@ -320,7 +319,7 @@ public partial class Game : Node3D
             {
                 if (_monsters.TryGetValue(hit.SpawnId, out var attacker)) attacker.PlayAttack(_player.GlobalPosition);
                 ShowPlayerHit(hit.Damage, hit.Missed);
-                if (!hit.Missed) _stats.AddAbilityGauge(1); // AbilityGaugeGainOnAttackTaken
+                
             }
             if (maxHp > 0) _stats.SetHp(died is null ? hp : 0, maxHp);
             if (hits.Count > 0 || maxHp > 0) _hud.UpdateStats(_stats);
@@ -384,7 +383,6 @@ public partial class Game : Node3D
             if (spent > 0) { damage = held; _stats.SpendOffline(spent, 0); }
         }
         ShowPlayerHit(damage, false);
-        _stats.AddAbilityGauge(1);
         var died = _stats.TakeDamageOffline(damage);
         _hud.UpdateStats(_stats);
         if (died)
@@ -724,7 +722,6 @@ public partial class Game : Node3D
             target.ShowDamage(damage, critical, excellent);
             if (!killed) target.State.Hp = remainingHp;
         }
-        _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit); // o servidor faz o mesmo (CombatService)
         _hud.UpdateStats(_stats);
         if (!killed) return;
 
@@ -760,7 +757,6 @@ public partial class Game : Node3D
         var excellent = _random.NextDouble() < _stats.Gear.ExcellentChance; // decisão #91: só com a opção da arma
         if (excellent) damage = (int)(damage * 1.3);
         target.ShowDamage(damage, crit, excellent);
-        _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
         if (MonsterBrain.ApplyDamage(target.State, damage, LocalHeroId)) // mesmo cérebro do servidor: passa a te perseguir, ou morre
             OfflineMonsterKilled(target);
         RefreshStatsUi();

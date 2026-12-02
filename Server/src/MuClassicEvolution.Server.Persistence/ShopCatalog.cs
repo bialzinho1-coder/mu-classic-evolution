@@ -9,6 +9,7 @@ public enum ConsumableEffect
     HealMpPercent = 2,
     ReturnToTown = 3,
     LearnSkill = 4, // Amount = id da habilidade (decisão #79)
+    HealSdPercent = 5, // decisão #105: poção de SD
 }
 
 /// <summary>O que cada consumível faz ao ser usado (decisão #68).</summary>
@@ -28,6 +29,8 @@ public static class ConsumableCatalog
         [33] = new(ConsumableEffect.HealMpPercent, 0.20), // Poção de Mana Pequena
         [34] = new(ConsumableEffect.HealMpPercent, 0.40), // Poção de Mana
         [35] = new(ConsumableEffect.ReturnToTown, 0),     // Pergaminho de Retorno
+        [VitalsRules.SmallShieldPotion] = new(ConsumableEffect.HealSdPercent, 0.20), // decisão #105: 20% como no original
+        [VitalsRules.ShieldPotion] = new(ConsumableEffect.HealSdPercent, 0.40),      // 40% (próprio)
         // Pergaminhos do mago e orbes da elfa (decisão #79): ensinam a habilidade; não empilham.
         [51] = new(ConsumableEffect.LearnSkill, 1001),
         [52] = new(ConsumableEffect.LearnSkill, 1002),
@@ -115,7 +118,7 @@ public static class ShopCatalog
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
             2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78,
             3000, 3004, 3001, 3002] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85); escudos de entrada do original (#92) */),
-        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 97]), // #102: Armadura do Guardião
+        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 36, 37, 97]), // #102: Armadura do Guardião; #105: poções de SD
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
         // Decisão #82: o Treinador dos pets do Dark Lord (no original fica em Lorencia) — cria o corvo e o cavalo a
@@ -158,6 +161,7 @@ public static class ShopCatalog
     {
         [1] = 800, [10] = 800, [7] = 800, [8] = 800, [9] = 3, [2] = 1_500, [3] = 700, [4] = 500, [5] = 500, [15] = 6_000, [901] = 9_000, [902] = 80_000,
         [30] = 10, [31] = 40, [32] = 150, [33] = 40, [34] = 150, [35] = 750, [6] = 20_000,
+        [VitalsRules.SmallShieldPotion] = 500, [VitalsRules.ShieldPotion] = 2_000, // decisão #105 (próprio)
         [40] = 30_000, [41] = 45_000, [90] = 45_000, // joias (decisão #70, Vida #90): ninguém vende, mas o NPC compra por 1/3
         // Máquina do Caos (decisão #71): o preço também é o "valor" que pesa na chance das combinações.
         [42] = 24_000, [43] = 6_000, [44] = 6_000,

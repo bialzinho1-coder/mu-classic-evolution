@@ -7,8 +7,11 @@ public readonly record struct SkillTemplate(
     int SkillId, string Name, SkillType Type, CharacterClass Class, int UnlockLevel,
     AttributeType RequiredAttribute, int RequiredAttributeAmount,
     double ManaCostFraction, double DamageMultiplier, double PvpDamageReduction,
-    int CooldownBaseMs, double AgCostFraction = 0, int SkillDamage = 0, int ManaCost = 0)
+    int CooldownBaseMs, double AgCostFraction = 0, int SkillDamage = 0, int ManaCost = 0, int AgCost = 0)
 {
+    /// <summary>AG que a habilidade gasta (decisão #105): o valor fixo do original ou, nas classes modernas, a fração do máximo.</summary>
+    public int AgCostFor(int maxAg) => AgCost > 0 ? AgCost : (int)(maxAg * AgCostFraction);
+
     /// <summary>MP gasto: o valor fixo do original (mago e elfa, decisão #84) ou a fração do MP máximo (as outras).</summary>
     public int ManaCostFor(int maxMp) => ManaCost > 0 ? ManaCost : (int)(maxMp * ManaCostFraction);
 
@@ -131,10 +134,10 @@ public static class SkillCatalog
             Melee(903, "Golpe Ascendente", SkillType.Basic, level: 1, mana: 8, damage: 0),
             Melee(904, "Ciclone", SkillType.Basic, level: 1, mana: 9, damage: 0),
             Melee(905, "Corte", SkillType.Basic, level: 1, mana: 10, damage: 0),
-            Melee(906, "Golpe Giratório", SkillType.Aoe, level: 80, mana: 10, damage: 0, cooldownMs: 1000),     // em volta
-            Melee(907, "Golpe Furioso", SkillType.Aoe, level: 170, mana: 20, damage: 60, cooldownMs: 1500),     // em volta
-            Melee(908, "Golpe Mortal", SkillType.Basic, level: 160, mana: 12, damage: 70, cooldownMs: 1000),
-            new(909, "Fortaleza Maior", SkillType.Buff, CharacterClass.DarkKnight, 120, AttributeType.Strength, 0, 0, 0, 0, 3000, ManaCost: 22), // party
+            Melee(906, "Golpe Giratório", SkillType.Aoe, level: 80, mana: 10, damage: 0, cooldownMs: 1000) with { AgCost = 10 },     // em volta; #105: AG do original
+            Melee(907, "Golpe Furioso", SkillType.Aoe, level: 170, mana: 20, damage: 60, cooldownMs: 1500) with { AgCost = 20 },     // em volta
+            Melee(908, "Golpe Mortal", SkillType.Basic, level: 160, mana: 12, damage: 70, cooldownMs: 1000) with { AgCost = 12 },
+            new(909, "Fortaleza Maior", SkillType.Buff, CharacterClass.DarkKnight, 120, AttributeType.Strength, 0, 0, 0, 0, 3000, ManaCost: 22, AgCost: 24), // party
 
             // Dark Wizard — decisão #84: as magias do original (Energia pedida, MP e dano próprio do original;
             // a Barreira de Alma não existe nas versões clássicas da referência: Energia e MP próprios).
@@ -147,7 +150,7 @@ public static class SkillCatalog
             Spell(1007, "Tornado", SkillType.Aoe, energy: 180, mana: 60, damage: 35, cooldownMs: 1200),           // em linha
             Spell(1008, "Espírito Maligno", SkillType.Aoe, energy: 220, mana: 90, damage: 45, cooldownMs: 1500),  // em volta
             Spell(1009, "Fogo Infernal", SkillType.Aoe, energy: 260, mana: 160, damage: 120, cooldownMs: 2000),   // em volta
-            Spell(1010, "Barreira de Alma", SkillType.Buff, energy: 408, mana: 70, damage: 0, cooldownMs: 3000),  // party
+            Spell(1010, "Barreira de Alma", SkillType.Buff, energy: 408, mana: 70, damage: 0, cooldownMs: 3000) with { AgCost = 22 },  // party
 
             // Fairy Elf — decisão #84: cura e buffs do original (Energia e MP do original) e os tiros.
             // Penetração e Flecha de Gelo não existem nas versões clássicas da referência: nível, MP e dano próprios.
@@ -155,8 +158,8 @@ public static class SkillCatalog
             new(1102, "Defesa Maior", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 72, 0, 0, 0, 1000, ManaCost: 30),
             new(1103, "Dano Maior", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 92, 0, 0, 0, 1000, ManaCost: 40),
             new(1104, "Tiro Triplo", SkillType.Basic, CharacterClass.FairyElf, 1, AttributeType.Agility, 0, 0, 1.0, 0, 800, ManaCost: 5),
-            new(1105, "Penetração", SkillType.Basic, CharacterClass.FairyElf, 130, AttributeType.Agility, 0, 0, 1.0, 0, 1000, SkillDamage: 70, ManaCost: 9),
-            new(1106, "Flecha de Gelo", SkillType.Basic, CharacterClass.FairyElf, 160, AttributeType.Agility, 0, 0, 1.0, 0, 1500, SkillDamage: 50, ManaCost: 10),
+            new(1105, "Penetração", SkillType.Basic, CharacterClass.FairyElf, 130, AttributeType.Agility, 0, 0, 1.0, 0, 1000, SkillDamage: 70, ManaCost: 9, AgCost: 9),
+            new(1106, "Flecha de Gelo", SkillType.Basic, CharacterClass.FairyElf, 160, AttributeType.Agility, 0, 0, 1.0, 0, 1500, SkillDamage: 50, ManaCost: 10, AgCost: 12),
             // Decisão #86: um atalho só pras invocações — chama a mais forte que ela aprendeu (o MP é o da invocação, SummonRules).
             new(1107, "Invocar", SkillType.Buff, CharacterClass.FairyElf, 1, AttributeType.Energy, 0, 0, 0, 0, 3000),
             // Decisão #87: Flecha Infinita — a Muse Elf ganha no Status de Herói (Marlon); MP próprio.
@@ -166,17 +169,17 @@ public static class SkillCatalog
             // MP e dano próprios: não está na referência clássica). O MG também usa os golpes da arma e o Golpe Giratório do
             // DK e as magias do mago (ClassicSkills.UsableBy) — menos Teleporte e Barreira de Alma, como no original.
             new(1201, "Golpe de Poder", SkillType.Basic, CharacterClass.MagicGladiator, 1, AttributeType.Strength, 0, 0, 2.0, 0, 1000, ManaCost: 15),     // em linha
-            new(1202, "Golpe Flamejante", SkillType.Basic, CharacterClass.MagicGladiator, 150, AttributeType.Strength, 0, 0, 2.0, 0, 1200, SkillDamage: 80, ManaCost: 20), // em volta do alvo
+            new(1202, "Golpe Flamejante", SkillType.Basic, CharacterClass.MagicGladiator, 150, AttributeType.Strength, 0, 0, 2.0, 0, 1200, SkillDamage: 80, ManaCost: 20, AgCost: 20), // em volta do alvo
 
             // Dark Lord (STR — Comando continua separado, ver nota) — decisão #50
             // Decisão #82: as habilidades do Dark Lord no original (DarkLordSkills) — Força nasce sabendo,
             // Terremoto vem com o Cavalo Sombrio, as outras com pergaminho (Treinador, em Lorencia).
             Basic(1301, "Força", CharacterClass.DarkLord, AttributeType.Strength),
             Aoe(1302, "Explosão de Fogo", CharacterClass.DarkLord, AttributeType.Strength),
-            Mobility(1303, "Convocar", CharacterClass.DarkLord, AttributeType.Strength),
-            Buff(1304, "Aumentar Dano Crítico", CharacterClass.DarkLord, AttributeType.Strength),
-            Advanced(1305, "Terremoto", CharacterClass.DarkLord, AttributeType.Strength),
-            Signature(1306, "Lança Elétrica", CharacterClass.DarkLord, AttributeType.Strength),
+            Mobility(1303, "Convocar", CharacterClass.DarkLord, AttributeType.Strength) with { AgCost = 30 }, // #105: AG do original
+            Buff(1304, "Aumentar Dano Crítico", CharacterClass.DarkLord, AttributeType.Strength) with { AgCost = 50 },
+            Advanced(1305, "Terremoto", CharacterClass.DarkLord, AttributeType.Strength) with { AgCost = 50 },
+            Signature(1306, "Lança Elétrica", CharacterClass.DarkLord, AttributeType.Strength) with { AgCost = 100 },
 
             // Summoner (ENE) — decisão #50
             Basic(1401, "Toque Sombrio", CharacterClass.Summoner, AttributeType.Energy),

@@ -84,7 +84,7 @@ public partial class Game
     private int ManaCost(SkillTemplate s) => s.SkillId == SummonRules.SummonSkill
         ? SummonRules.Best(_stats.LearnedSkills, _stats.Energy)?.Mana ?? 0 // decisão #86: o MP da invocação que vai sair
         : s.ManaCostFor(_stats.MaxMp); // decisão #84: MP fixo do original no mago e na elfa
-    private int AgCost(SkillTemplate s) => (int)(_stats.MaxAg * s.AgCostFraction);
+    private int AgCost(SkillTemplate s) => s.AgCostFor(_stats.MaxAg); // decisão #105: AG do original
     private double CooldownSeconds(SkillTemplate s) => s.CooldownBaseMs * Math.Max(0.5, 1 - _stats.Agility / 100.0) / 1000.0; // CombatFormulas.SkillCooldownMs
 
     private int AttributeValue(AttributeType attribute) => attribute switch
@@ -110,7 +110,7 @@ public partial class Game
             if (_skills[i] is not { } s) continue;
             var left = CooldownLeft(s);
             var total = _skillCooldowns.TryGetValue(s.SkillId, out var c) ? c.Total : 1;
-            var lacks = _stats.CurrentMp < ManaCost(s) || (s.AgCostFraction > 0 && _stats.CurrentAg < AgCost(s));
+            var lacks = _stats.CurrentMp < ManaCost(s) || (AgCost(s) > 0 && _stats.CurrentAg < AgCost(s));
             _hud.SetHotbarState(i, LockReason(s) is not null, lacks, left / Math.Max(0.01, total), left);
         }
 
@@ -158,7 +158,7 @@ public partial class Game
         if (LockReason(s) is { } locked) { _hud.Log(locked, UiStyle.TextDim); return; }
         if (CooldownLeft(s) > 0.05) { _hud.Log($"{s.Name} recarregando ({CooldownLeft(s):0.0}s).", UiStyle.TextDim); return; }
         if (_stats.CurrentMp < ManaCost(s)) { _hud.Log($"MP insuficiente pra {s.Name} ({_stats.CurrentMp}/{ManaCost(s)}).", UiStyle.TextDim); return; }
-        if (s.AgCostFraction > 0 && _stats.CurrentAg < AgCost(s)) { _hud.Log($"AG insuficiente pra {s.Name} ({_stats.CurrentAg}/{AgCost(s)}).", UiStyle.TextDim); return; }
+        if (AgCost(s) > 0 && _stats.CurrentAg < AgCost(s)) { _hud.Log($"AG insuficiente pra {s.Name} ({_stats.CurrentAg}/{AgCost(s)}).", UiStyle.TextDim); return; }
         if (IsArcherySkill(s) && !HasBow) { _hud.Log($"Equipe um arco pra usar {s.Name}.", UiStyle.TextDim); return; }
         if (IsArcherySkill(s) && !HasArrows) { _hud.Log(ArcheryRules.NoArrows, UiStyle.TextDim); return; }
 
@@ -343,7 +343,7 @@ public partial class Game
         if (Online) NoteCombo(s); // só sai depois do servidor aceitar o golpe
         var total = CooldownSeconds(s);
         _skillCooldowns[s.SkillId] = (_clock + total, total);
-        _stats.SpendOffline(ManaCost(s), s.AgCostFraction > 0 ? AgCost(s) : 0);
+        _stats.SpendOffline(ManaCost(s), AgCost(s));
         _hud.UpdateStats(_stats);
         _statsPollTimer = 0.5;
     }
@@ -360,7 +360,6 @@ public partial class Game
         var excellent = _random.NextDouble() < _stats.Gear.ExcellentChance; // decisão #91
         if (excellent) damage = (int)(damage * 1.3);
         target.ShowDamage(damage, crit, excellent);
-        _stats.AddAbilityGauge(PlayerStats.AbilityGaugePerHit);
         if (MonsterBrain.ApplyDamage(target.State, damage, LocalHeroId)) OfflineMonsterKilled(target);
         else if (s.SkillId == ClassicSkills.Ice) MonsterBrain.Chill(target.State, ClassicSkills.IceSlowSeconds, freeze: false);
         else if (s.SkillId == ClassicSkills.IceArrow) MonsterBrain.Chill(target.State, ClassicSkills.IceArrowFreezeSeconds, freeze: true);

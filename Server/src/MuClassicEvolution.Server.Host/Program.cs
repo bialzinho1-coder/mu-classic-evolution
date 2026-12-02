@@ -67,6 +67,8 @@ builder.Services.AddSingleton<PersonalStoreService>(); // decisão #96
 builder.Services.AddSingleton<IPersonalStoreService>(sp => sp.GetRequiredService<PersonalStoreService>());
 builder.Services.AddSingleton<SkillCooldownRegistry>();
 builder.Services.AddSingleton<AbilityGaugeRegistry>();
+builder.Services.AddSingleton<ShieldRegistry>(); // decisão #105: SD
+builder.Services.AddHostedService<VitalsRegenTicker>();
 builder.Services.AddSingleton<ComboRegistry>(); // decisão #87
 builder.Services.AddSingleton<ActiveBuffRegistry>();
 builder.Services.AddSingleton<ActiveControlRegistry>();

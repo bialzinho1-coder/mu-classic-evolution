@@ -199,7 +199,6 @@ public sealed class CombatService(
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.TotalAgility, _random, gear.CriticalBonus, gear.ExcellentChance);
         damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93: dano crítico/Excelente e dano dobrado
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
-        abilityGauge.GainOnAttackDealt(characterId, CombatFormulas.AbilityGaugeMax(character.Level));
         if (damage > 0 && DurabilityRules.WearWeapon(items, _random) is not null) await db.SaveChangesAsync(cancellationToken); // decisão #89
 
         bool killed;

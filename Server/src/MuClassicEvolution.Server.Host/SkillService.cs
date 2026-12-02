@@ -130,10 +130,10 @@ public sealed class SkillService(
             return new SkillValidation(false, $"Mana insuficiente ({currentMana}/{manaCost} necessário).", 0, 0);
         }
 
-        var maxAg = CombatFormulas.AbilityGaugeMax(character.Level);
-        var agCost = (int)(maxAg * skill.AgCostFraction);
-        var currentAg = abilityGauge.GetCurrentAg(character.Id);
-        if (skill.AgCostFraction > 0 && currentAg < agCost)
+        var maxAg = PlayerGear.MaxAg(character, gear); // decisão #105: AG do original
+        var agCost = skill.AgCostFor(maxAg);
+        var currentAg = abilityGauge.GetCurrentAg(character.Id, maxAg, character.Class);
+        if (agCost > 0 && currentAg < agCost)
         {
             return new SkillValidation(false, $"Ability Gauge insuficiente ({currentAg}/{agCost} necessário).", 0, 0);
         }
@@ -168,7 +168,7 @@ public sealed class SkillService(
 
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
         manaRegistry.TryConsume(character.Id, maxMana, manaCost);
-        if (skill.AgCostFraction > 0)
+        if (agCost > 0)
         {
             abilityGauge.TryConsume(character.Id, agCost);
         }
@@ -581,7 +581,6 @@ public sealed class SkillService(
 
         var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);
 
-        abilityGauge.GainOnAttackTaken(target.Id, CombatFormulas.AbilityGaugeMax(target.Level));
 
         var pvpReduction = 1 - skill.PvpDamageReduction;
         var damageAfterPvpSkillReduction = (int)(damage * pvpReduction);
@@ -727,7 +726,6 @@ public sealed class SkillService(
             var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);
             var damageAfterPvpSkillReduction = (int)(damage * pvpReduction);
 
-            abilityGauge.GainOnAttackTaken(target.Id, CombatFormulas.AbilityGaugeMax(target.Level));
 
             var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damageAfterPvpSkillReduction, targetSession.ArenaShieldDefense);
             targetSession.ArenaShieldDefense = newShieldDefense;

@@ -154,7 +154,6 @@ public static class CombatFormulas
     /// Ability Gauge (Etapa 4d, decisão #37/#44) — não depende de atributo, só de nível. Ganho
     /// só em combate (não regenera parado); gasto só pelas habilidades Avançado/Assinatura.
     /// </summary>
-    public static int AbilityGaugeMax(int level) => level * 2;
 
     // --- Personagem vivo (decisão #64, Era 3) -------------------------------------------------
 
@@ -174,8 +173,6 @@ public static class CombatFormulas
     /// <summary>MP regenera 2% do máximo por segundo, sempre (resolve a pendência da decisão #42).</summary>
     public const double MpRegenFractionPerSecond = 0.02;
 
-    public const int AbilityGaugeGainOnAttackDealt = 2;
-    public const int AbilityGaugeGainOnAttackTaken = 1;
 
     /// <summary>Aplica um bônus percentual (Buffs de dano/defesa, decisão #47) — ex.: +30% = fator 0,30.</summary>
     public static int ApplyPercentBonus(int baseValue, double percent) => (int)(baseValue * (1 + percent));

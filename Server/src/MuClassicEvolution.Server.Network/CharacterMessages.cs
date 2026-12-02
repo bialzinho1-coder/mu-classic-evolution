@@ -10,7 +10,8 @@ public readonly record struct CharacterStats(
     int CurrentHp = 0, int MaxHp = 0, int CurrentMp = 0, int MaxMp = 0, int CurrentAg = 0, int MaxAg = 0,
     string LearnedSkills = "", // decisão #79: ids das habilidades aprendidas, "1001,1002"
     int QuestState = 0, // decisão #87: missões de classe (QuestRules)
-    int PkLevel = 0, int PkSecondsLeft = 0); // decisão #94: PK
+    int PkLevel = 0, int PkSecondsLeft = 0, // decisão #94: PK
+    int CurrentSd = 0, int MaxSd = 0); // decisão #105: SD
 
 public static class AllocatePointsRequestMessage
 {
@@ -62,6 +63,8 @@ public static class CharacterStatsResponseMessage
             writer.Write(s.QuestState);
             writer.Write(s.PkLevel);
             writer.Write(s.PkSecondsLeft);
+            writer.Write(s.CurrentSd);
+            writer.Write(s.MaxSd);
         }
 
         return stream.ToArray();
@@ -83,6 +86,7 @@ public static class CharacterStatsResponseMessage
         if (stream.Position < stream.Length) stats = stats with { LearnedSkills = reader.ReadString() };
         if (stream.Position < stream.Length) stats = stats with { QuestState = reader.ReadInt32() };
         if (stream.Position < stream.Length) stats = stats with { PkLevel = reader.ReadInt32(), PkSecondsLeft = reader.ReadInt32() };
+        if (stream.Position < stream.Length) stats = stats with { CurrentSd = reader.ReadInt32(), MaxSd = reader.ReadInt32() };
         return (success, message, stats);
     }
 }

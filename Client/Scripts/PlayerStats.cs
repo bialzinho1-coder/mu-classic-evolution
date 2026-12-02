@@ -129,6 +129,7 @@ public sealed class PlayerStats
         if (s.MaxHp > 0)
         {
             (CurrentHp, MaxHp, CurrentMp, MaxMp, CurrentAg, MaxAg) = (s.CurrentHp, s.MaxHp, s.CurrentMp, s.MaxMp, s.CurrentAg, s.MaxAg);
+            (CurrentSd, MaxSd) = (s.CurrentSd, s.MaxSd); // decisão #105
         }
         else
         {
@@ -174,7 +175,6 @@ public sealed class PlayerStats
         return (true, "Pontos distribuídos.");
     }
 
-    public void AddAbilityGauge(int amount) => CurrentAg = Math.Clamp(CurrentAg + amount, 0, MaxAg);
 
     public bool HpOrMpMissing => CurrentHp < MaxHp || CurrentMp < MaxMp;
 
@@ -189,7 +189,7 @@ public sealed class PlayerStats
     public void SetHp(int hp, int maxHp) => (CurrentHp, MaxHp) = (Math.Clamp(hp, 0, maxHp), maxHp);
 
     // Frações acumuladas da regeneração offline (o HP/MP inteiro só sobe quando junta 1 ponto).
-    private double _hpRegenAccum, _mpRegenAccum, _sinceDamage = 999;
+    private double _hpRegenAccum, _mpRegenAccum, _sinceDamage = 999, _agRegenAccum;
 
     /// <summary>Offline: dano de monstro. Devolve true se morreu.</summary>
     public bool TakeDamageOffline(int damage)
@@ -204,6 +204,13 @@ public sealed class PlayerStats
     public void RegenOffline(double delta)
     {
         _sinceDamage += delta;
+        // Decisão #105: AG a cada 3 s (5% no DK, 3% nas outras, +2), como no servidor.
+        _agRegenAccum += delta;
+        if (_agRegenAccum >= VitalsRules.AgTickSeconds)
+        {
+            _agRegenAccum -= VitalsRules.AgTickSeconds;
+            CurrentAg = Math.Min(MaxAg, CurrentAg + VitalsRules.AgPerTick(Class, MaxAg, inSafeZone: false));
+        }
         if (_sinceDamage >= HpRegenDelaySeconds && CurrentHp < MaxHp)
         {
             _hpRegenAccum += MaxHp * HpRegenFractionPerSecond * delta;
@@ -270,9 +277,9 @@ public sealed class PlayerStats
     {
         MaxHp = ClassicSkills.WithHpBonus(ClassFormulas.MaxHp(Class, Level, TotalVitality), HpBonus + Gear.HpPercent) + Gear.HpFlat;
         MaxMp = (int)(ClassFormulas.MaxMp(Class, Level, TotalEnergy) * (1 + Gear.MpPercent)) + Gear.MpFlat; // decisões #91/#93
-        MaxAg = Level * 2;
+        MaxAg = VitalsRules.MaxAg(Class, TotalStrength, TotalAgility, TotalVitality, TotalEnergy, TotalCommand); // decisão #105
         CurrentHp = fill ? MaxHp : Math.Min(CurrentHp, MaxHp);
         CurrentMp = fill ? MaxMp : Math.Min(CurrentMp, MaxMp);
-        CurrentAg = Math.Min(CurrentAg, MaxAg);
+        CurrentAg = fill ? MaxAg : Math.Min(CurrentAg, MaxAg);
     }
 }

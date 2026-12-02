@@ -136,7 +136,7 @@ public sealed class Hud
         _sdBar = UiStyle.Bar(UiStyle.Sd, 10);
         _sdBar.Position = new Vector2(left + inner / 2 + 4, 7); _sdBar.Size = new Vector2(inner / 2 - 4, 13);
         frame.AddChild(_sdBar);
-        UiStyle.SetBar(_sdBar, 0, 1, "SD — só em eventos PvP");
+        UiStyle.SetBar(_sdBar, 0, 1, "SD"); // decisão #105: SD em todo PvP
 
         const float slot = 40, gap = 4;
         for (var i = 0; i < HotbarSlots; i++)

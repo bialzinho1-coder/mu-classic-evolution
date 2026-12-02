@@ -111,9 +111,6 @@ public class CombatFormulasTests
     }
 
     [Fact]
-    public void AbilityGaugeMax_IsTwicePerLevel() => Assert.Equal(760, CombatFormulas.AbilityGaugeMax(380));
-
-    [Fact]
     public void PercentHelpers_ApplyAndReduce()
     {
         Assert.Equal(130, CombatFormulas.ApplyPercentBonus(100, 0.30));

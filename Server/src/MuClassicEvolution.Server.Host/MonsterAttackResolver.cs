@@ -58,7 +58,6 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
             var (held, manaSpent) = ClassicSkills.ApplySoulBarrier(damage, defender.SoulBarrier, mana.GetCurrentMana(characterId, maxMp), maxMp);
             if (manaSpent > 0 && mana.TryConsume(characterId, maxMp, manaSpent)) damage = held;
         }
-        abilityGauge.GainOnAttackTaken(characterId, CombatFormulas.AbilityGaugeMax(defender.Level));
         var (hp, died) = health.ApplyDamage(characterId, maxHp, damage);
         if (died) mana.Refill(characterId);
         return new MonsterHitResult(damage, false, hp, maxHp, died, worn, ArmorWorn: _random.NextDouble() < 1.0 / DurabilityRules.HitsPerArmorPoint, // decisão #89
