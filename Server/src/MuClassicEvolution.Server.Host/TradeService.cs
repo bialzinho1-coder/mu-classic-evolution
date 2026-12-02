@@ -34,6 +34,12 @@ public sealed class TradeService(IDbContextFactory<MuDbContext> dbContextFactory
     private readonly Dictionary<Guid, (Guid From, string Name, DateTimeOffset At)> _invites = new();
     private readonly Func<DateTimeOffset> _clock = clock ?? (() => DateTimeOffset.UtcNow);
 
+    /// <summary>Decisão #110: o item está oferecido numa troca aberta? (não pode ser vendido, largado, usado, equipado, guardado...)</summary>
+    public bool IsOffered(Guid itemId)
+    {
+        lock (_lock) return _sessions.Values.Any(s => s.A.Items.Contains(itemId) || s.B.Items.Contains(itemId));
+    }
+
     /// <summary>Convite de troca pendente pra esse personagem (pro aviso na tela).</summary>
     public PartyInviteView? InviteFor(Guid characterId)
     {

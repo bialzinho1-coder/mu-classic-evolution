@@ -33,6 +33,9 @@ public sealed class Character
     /// <summary>Só relevante para Dark Lord (decisão #23) — 0 para as demais classes.</summary>
     public int Command { get; set; }
 
+    /// <summary>Decisão #110: pontos já ganhos com frutas (o teto é <see cref="FruitRules.MaxPoints"/>).</summary>
+    public int UsedFruitPoints { get; set; }
+
     /// <summary>
     /// Decisão #93: o que os itens equipados dão (opções, asas, escudo e os bônus Ancient) — não vai pro banco;
     /// quem calcula combate carrega com <c>PlayerGear.LoadAsync</c>. Os atributos "Total" somam os bônus Ancient.

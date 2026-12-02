@@ -110,6 +110,13 @@ public static class ItemCatalog
 
         // Decisão #90: Joia da Vida (opção adicional), como as outras joias: só cai de monstro.
         [90] = new ItemTemplate(90, "Joia da Vida", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        // Decisão #110: Joia da Criação e as frutas de atributo (saem da máquina do Caos).
+        [FruitRules.Creation] = new ItemTemplate(FruitRules.Creation, "Joia da Criação", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [FruitRules.Strength] = new ItemTemplate(FruitRules.Strength, "Fruta de Força", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [FruitRules.Agility] = new ItemTemplate(FruitRules.Agility, "Fruta de Agilidade", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [FruitRules.Vitality] = new ItemTemplate(FruitRules.Vitality, "Fruta de Vitalidade", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [FruitRules.Energy] = new ItemTemplate(FruitRules.Energy, "Fruta de Energia", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        [FruitRules.Command] = new ItemTemplate(FruitRules.Command, "Fruta de Comando", EquipmentSlot.Consumable, 0, 0, 0, 1),
 
         // Itens das missões de classe (decisão #87): caem de monstros na faixa de nível do original pra quem está na missão.
         [86] = new ItemTemplate(86, "Pergaminho do Imperador", EquipmentSlot.Consumable, 0, 0, 0, 1),
@@ -334,13 +341,15 @@ public static class ItemCatalog
         (WingRules.LochFeather, 0.001), (WingRules.MonarchCrest, 0.0005), // decisão #92 (no original, de Icarus — mapa que ainda não temos)
         (BloodCastleRules.BloodBone, BloodCastleRules.IngredientChance), (BloodCastleRules.ArchangelScroll, BloodCastleRules.IngredientChance), // decisão #100
         (CastleSiegeRules.SignOfLord, CastleSiegeRules.SignOfLordChance), // decisão #103
+        (FruitRules.Creation, FruitRules.CreationDropChance), // decisão #110 (no fim: não muda as faixas das outras)
     ];
 
     /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>
     public static bool IsSpecialOrCrafted(int templateId) =>
         JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId)
         || templateId is BloodCastleRules.Cloak or BloodCastleRules.ArchangelWeapon or ChaosCastleRules.GuardsmanArmor or CastleSiegeRules.SignOfLord
-        || PetRules.IsSpirit(templateId) || PetRules.IsPet(templateId);
+        || PetRules.IsSpirit(templateId) || PetRules.IsPet(templateId)
+        || templateId == FruitRules.Creation || FruitRules.IsFruit(templateId); // decisão #110
 
     /// <summary>Um sorteio só pros drops especiais (faixas acumuladas); nulo = nenhum.</summary>
     public static int? RollSpecialDrop(Random random)

@@ -257,6 +257,15 @@ public sealed class GameTcpListener(
                 await SendPacketAsync(stream, channel, (ushort)(header.Opcode + 1), session.SendSequence++,
                     VaultResponseMessage.Write(success, message, inventory, vault), cancellationToken);
             }
+            else if (header.Opcode == (ushort)GameOpcode.VaultLockRequest) // decisão #110
+            {
+                var (npcId, action, pin, password) = VaultLockRequestMessage.Read(plaintext);
+                var (success, message, inventory, vault) = session.ActiveCharacterId is not { } characterId
+                    ? (false, "Nenhum personagem ativo.", InventorySnapshot.Empty, VaultSnapshot.Empty)
+                    : await vaultService.LockAsync(characterId, npcId, action, pin, password, cancellationToken);
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.VaultLockResponse, session.SendSequence++,
+                    VaultResponseMessage.Write(success, message, inventory, vault), cancellationToken);
+            }
             else if (header.Opcode == (ushort)GameOpcode.ApplyJewelRequest)
             {
                 var (jewelId, targetId) = ApplyJewelRequestMessage.Read(plaintext);

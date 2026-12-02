@@ -10,6 +10,7 @@ public enum ConsumableEffect
     ReturnToTown = 3,
     LearnSkill = 4, // Amount = id da habilidade (decisão #79)
     HealSdPercent = 5, // decisão #105: poção de SD
+    StatFruit = 6, // decisão #110: Amount = id da fruta
 }
 
 /// <summary>O que cada consumível faz ao ser usado (decisão #68).</summary>
@@ -64,11 +65,16 @@ public static class ConsumableCatalog
         [82] = new(ConsumableEffect.LearnSkill, 1303),
         [83] = new(ConsumableEffect.LearnSkill, 1304),
         [84] = new(ConsumableEffect.LearnSkill, 1306),
+        [FruitRules.Strength] = new(ConsumableEffect.StatFruit, FruitRules.Strength), // decisão #110
+        [FruitRules.Agility] = new(ConsumableEffect.StatFruit, FruitRules.Agility),
+        [FruitRules.Vitality] = new(ConsumableEffect.StatFruit, FruitRules.Vitality),
+        [FruitRules.Energy] = new(ConsumableEffect.StatFruit, FruitRules.Energy),
+        [FruitRules.Command] = new(ConsumableEffect.StatFruit, FruitRules.Command),
     };
 
     /// <summary>Empilha na mochila: os consumíveis e as flechas (decisão #78).</summary>
     public static bool IsStackable(int templateId) =>
-        Definitions.TryGetValue(templateId, out var d) && d.Effect != ConsumableEffect.LearnSkill || templateId == ArcheryRules.Arrows
+        Definitions.TryGetValue(templateId, out var d) && d.Effect is not (ConsumableEffect.LearnSkill or ConsumableEffect.StatFruit) || templateId == ArcheryRules.Arrows
         || templateId == CastleSiegeRules.SignOfLord; // decisão #103: a Marca do Lorde empilha até 255
 
     /// <summary>Tamanho máximo da pilha desse item (1 = não empilha).</summary>

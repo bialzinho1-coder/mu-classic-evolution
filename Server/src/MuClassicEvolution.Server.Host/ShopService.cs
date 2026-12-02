@@ -13,9 +13,10 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class ShopService(
     IDbContextFactory<MuDbContext> dbContextFactory, PlayerHealthRegistry health, ManaRegistry mana, MonsterWorld monsterWorld,
-    ActiveBuffRegistry activeBuffs, CastleSiegeService siege, ShieldRegistry shield) : IShopService
+    ActiveBuffRegistry activeBuffs, CastleSiegeService siege, ShieldRegistry shield, TradeService? trades = null) : IShopService
 {
     public const int MaxBuyQuantity = ConsumableCatalog.MaxStack;
+    private readonly Random _random = new(); // decisão #110: frutas
 
     public async Task<(bool Success, string Message, List<ShopItemInfo> Items)> GetShopAsync(Guid characterId, int npcId, CancellationToken cancellationToken)
     {
@@ -68,6 +69,7 @@ public sealed class ShopService(
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
+        if (trades?.IsOffered(itemId) == true) return (false, TradeRules.OfferedLock, InventorySnapshot.Empty); // decisão #110: está na troca
         var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
 
         if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop)
@@ -97,6 +99,7 @@ public sealed class ShopService(
         var item = items.Find(i => i.Id == itemId);
         if (item is null || !ConsumableCatalog.Definitions.TryGetValue(item.TemplateId, out var effect))
             return (false, "Esse item não pode ser usado.", ItemService.Snapshot(character, items));
+        if (trades?.IsOffered(itemId) == true) return (false, TradeRules.OfferedLock, ItemService.Snapshot(character, items)); // decisão #110
 
         string message;
         switch (effect.Effect)
@@ -145,6 +148,18 @@ public sealed class ShopService(
                     return (false, problem, ItemService.Snapshot(character, items));
                 character.LearnedSkills = [.. character.LearnedSkills, skillId];
                 message = $"Você aprendeu {SkillLearningRules.SkillName(skillId)}!";
+                break;
+            }
+            case ConsumableEffect.StatFruit: // decisão #110
+            {
+                var fruit = (int)effect.Amount;
+                if (FruitRules.Problem(character.Class, character.Level, character.UsedFruitPoints, fruit, items.Any(i => i.EquippedSlot is not null)) is { } problem)
+                    return (false, problem, ItemService.Snapshot(character, items));
+                var gained = FruitRules.Eat(character, fruit, _random);
+                var max = FruitRules.MaxPoints(character.Class, character.Level);
+                message = gained > 0
+                    ? $"{FruitRules.StatName(fruit)} +{gained}! (frutas: {character.UsedFruitPoints}/{max} pontos)"
+                    : $"A fruta não fez efeito. (frutas: {character.UsedFruitPoints}/{max} pontos)";
                 break;
             }
             default:

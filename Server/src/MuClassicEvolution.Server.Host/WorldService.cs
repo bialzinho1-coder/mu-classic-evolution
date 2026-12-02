@@ -9,7 +9,8 @@ namespace MuClassicEvolution.Server.Host;
 /// simples (distância máxima por requisição, sem controle de tempo/velocidade real ainda) —
 /// ver pendências registradas na decisão correspondente em Documentation/DECISIONS.md.
 /// </summary>
-public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld monsterWorld, PersonalStoreService stores) : IWorldService
+public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld monsterWorld, PersonalStoreService stores,
+    VaultLockRegistry? vaultLocks = null) : IWorldService
 {
     private const double MaxMoveDistancePerRequest = 50;
 
@@ -29,6 +30,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
         var mapName = MapCatalog.Names.GetValueOrDefault(character.MapId, "Desconhecido");
         monsterWorld.UpdatePresence(character.Id, character.MapId, character.PositionX, character.PositionY);
         stores.Close(character.Id); // decisão #96: voltou ao jogo — a loja de antes não fica aberta
+        vaultLocks?.Lock(accountId); // decisão #110: com senha, o baú começa trancado
         return (true, "Entrou no mundo.", character.Id, character.MapId, mapName, character.PositionX, character.PositionY);
     }
 

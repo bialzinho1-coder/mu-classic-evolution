@@ -80,6 +80,7 @@ public sealed class ChaosMachineWindow : GameWindow
         Body.AddChild(_detail);
 
         _combine = UiStyle.Button("Combinar", 14);
+        _combine.Name = "ChaosCombine";
         _combine.Position = new Vector2(ChaosMixRules.Columns * Cell / 2 - 60, top + 72);
         _combine.Size = new Vector2(120, 30);
         _combine.Pressed += () =>

@@ -9,7 +9,8 @@ namespace MuClassicEvolution.Server.Host;
 /// preço em Zen cada, dá um nome e abre; o nome aparece em cima do personagem e quem clica vê e compra. A loja fica em
 /// memória e os itens continuam na mochila do dono até serem vendidos. Andar, sair do jogo ou morrer fecha a loja.
 /// </summary>
-public sealed class PersonalStoreService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, ILogger<PersonalStoreService> logger)
+public sealed class PersonalStoreService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, ILogger<PersonalStoreService> logger,
+    TradeService? trades = null)
     : IPersonalStoreService
 {
     public const int NameMaxLength = 24;
@@ -86,6 +87,7 @@ public sealed class PersonalStoreService(IDbContextFactory<MuDbContext> dbContex
     private async Task<(bool, string)> SetItemAsync(MuDbContext db, Character me, Guid itemId, long price, CancellationToken cancellationToken)
     {
         if (price < 1 || price > MaxPrice) return (false, "Ponha um preço em Zen (de 1 a 2 bilhões).");
+        if (trades?.IsOffered(itemId) == true) return (false, TradeRules.OfferedLock); // decisão #110
         var item = await db.Items.FirstOrDefaultAsync(i => i.Id == itemId && i.CharacterId == me.Id, cancellationToken);
         if (item is null) return (false, "Item não encontrado.");
         if (TradeRules.OfferProblem(item) is { } problem) return (false, problem);

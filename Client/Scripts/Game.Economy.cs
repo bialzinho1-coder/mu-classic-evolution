@@ -72,6 +72,7 @@ public partial class Game
         _vaultWindow.MoveRequested += (id, x, y) => _ = VaultActionAsync(VaultAction.Move, id, x, y);
         _vaultWindow.WithdrawRequested += (id, x, y) => _ = VaultActionAsync(VaultAction.Withdraw, id, x, y);
         _vaultWindow.ZenRequested += amount => _ = VaultActionAsync(VaultAction.Zen, zenAmount: amount);
+        _vaultWindow.LockRequested += (action, pin, password) => _ = VaultLockAsync(action, pin, password); // decisão #110
         _vaultWindow.Closed += () =>
         {
             _vaultNpc = null;
@@ -277,6 +278,37 @@ public partial class Game
         }
     }
 
+    /// <summary>Decisão #110: senha do baú (só online — o baú offline não tem senha).</summary>
+    private async System.Threading.Tasks.Task VaultLockAsync(byte action, string pin, string password)
+    {
+        if (_vaultNpc is not { } npc || _inventoryBusy) return;
+        if (GameSession.Connection is not { } connection)
+        {
+            _hud.Log("A senha do baú só existe no jogo online.", UiStyle.TextDim);
+            return;
+        }
+        _inventoryBusy = true;
+        try
+        {
+            await SyncPositionAsync();
+            var (success, message, inventory, vault) = await connection.SendVaultLockAsync(npc.Template.NpcId, action, pin, password);
+            _hud.Log(message, success ? UiStyle.Text : UiStyle.TextDim);
+            if (success)
+            {
+                ApplyInventory(inventory);
+                _vaultWindow.SetVault(vault);
+            }
+        }
+        catch (Exception e)
+        {
+            _hud.Log($"Erro no baú: {e.Message}", UiStyle.TextDim);
+        }
+        finally
+        {
+            _inventoryBusy = false;
+        }
+    }
+
     /// <summary>Compra/venda: o servidor confere a distância pela posição que ele conhece — manda a atual antes.</summary>
     private async System.Threading.Tasks.Task ShopActionAsync(
         Func<System.Threading.Tasks.Task<(bool Success, string Message, InventoryData Inventory)>> action)
@@ -363,7 +395,8 @@ public partial class Game
             return;
         }
 
-        var ok = await RunInventoryActionAsync(() => _inventory.UseAsync(itemId), logSuccess: definition.Effect == ConsumableEffect.LearnSkill);
+        var ok = await RunInventoryActionAsync(() => _inventory.UseAsync(itemId),
+            logSuccess: definition.Effect is ConsumableEffect.LearnSkill or ConsumableEffect.StatFruit); // #110: a fruta diz quanto deu
         if (!ok) return;
         if (definition.Effect == ConsumableEffect.LearnSkill) _hud.HideTooltip();
         switch (definition.Effect)

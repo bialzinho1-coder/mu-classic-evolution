@@ -883,12 +883,32 @@ public sealed class ServerConnection : IDisposable
             writer.Write(npcId); writer.Write(itemId.ToByteArray()); writer.Write(x); writer.Write(y); writer.Write(zenAmount);
         }
         var (_, plaintext) = await SendRequestAsync(opcode, stream.ToArray(), cancellationToken);
-        using var reader = new BinaryReader(new MemoryStream(plaintext));
+        return ParseVaultResponse(plaintext);
+    }
+
+    /// <summary>Decisão #110 — senha do baú (1190): 1 pôr senha, 2 destrancar, 3 trancar, 4 tirar a senha.</summary>
+    public async Task<(bool Success, string Message, InventoryData Inventory, VaultData Vault)> SendVaultLockAsync(
+        int npcId, byte action, string pin, string accountPassword, CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(npcId); writer.Write(action); writer.Write(pin); writer.Write(accountPassword);
+        }
+        var (_, plaintext) = await SendRequestAsync(1190, stream.ToArray(), cancellationToken);
+        return ParseVaultResponse(plaintext);
+    }
+
+    private (bool Success, string Message, InventoryData Inventory, VaultData Vault) ParseVaultResponse(byte[] plaintext)
+    {
+        var memory = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(memory);
         var success = reader.ReadBoolean();
         var message = reader.ReadString();
         var inventory = ParseInventory(reader.ReadBytes(reader.ReadInt32())).Inventory;
         var vault = ParseInventory(reader.ReadBytes(reader.ReadInt32())).Inventory;
-        return (success, message, inventory, new VaultData(vault.Zen, vault.Items));
+        var lockState = memory.Position < memory.Length ? reader.ReadByte() : (byte)0; // decisão #110
+        return (success, message, inventory, new VaultData(vault.Zen, vault.Items, lockState));
     }
 
     /// <summary>Decisão #68 — GetShopRequest (1134): estoque de um NPC (dados de dica + preço).</summary>
@@ -1136,7 +1156,7 @@ public readonly record struct TradeViewData(bool Open, string Partner, Inventory
 }
 
 /// <summary>Baú da conta (decisão #69): Zen guardado + itens (GridX/GridY na grade 8×15 do baú).</summary>
-public readonly record struct VaultData(long Zen, List<InventoryItemData> Items);
+public readonly record struct VaultData(long Zen, List<InventoryItemData> Items, byte LockState = 0); // #110: 0 sem senha, 1 trancado, 2 destrancado
 
 /// <summary>Espelha PartyMemberView do servidor (decisão #74). Near = perto e no mesmo mapa (divide a XP).</summary>
 public readonly record struct PartyMemberData(Guid CharacterId, string Name, int Level, int Hp, int MaxHp, bool Near, bool Leader,

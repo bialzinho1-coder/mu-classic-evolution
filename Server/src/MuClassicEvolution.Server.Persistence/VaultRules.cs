@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace MuClassicEvolution.Server.Persistence;
 
@@ -18,6 +19,20 @@ public static class VaultRules
 
     /// <summary>Taxa pra tirar um item do baú: 10 Zen + 2 por nível do personagem (nível 1 = 12, nível 400 = 810). Guardar é de graça.</summary>
     public static long WithdrawFee(int characterLevel) => 10 + 2L * Math.Max(1, characterLevel);
+
+    // --- Decisão #110: senha do baú (como no original/OpenMU) -------------------------------------------------------------
+    // Com senha, o baú começa trancado a cada vez que se entra no jogo: dá pra guardar, mas tirar item, mexer e tirar Zen
+    // só depois de destrancar com a senha. Pôr ou tirar a senha pede a senha da conta.
+
+    public const int PinLength = 4;
+
+    /// <summary>Estado do baú mostrado na janela.</summary>
+    public const byte NoPin = 0, Locked = 1, Unlocked = 2;
+
+    public static string? PinProblem(string pin) =>
+        pin.Length != PinLength || !pin.All(char.IsAsciiDigit) ? $"A senha do baú tem {PinLength} números." : null;
+
+    public const string LockedMessage = "O baú está trancado — destranque com a senha pra tirar ou mexer nos itens.";
 
     /// <summary>
     /// Quanto Zen dá pra mover: <paramref name="amount"/> positivo guarda (limitado ao que o personagem

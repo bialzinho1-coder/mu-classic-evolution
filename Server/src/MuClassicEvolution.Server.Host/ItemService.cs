@@ -10,7 +10,8 @@ namespace MuClassicEvolution.Server.Host;
 /// (decisão #63, Era 2). O servidor é a autoridade: o cliente só pede, e toda regra de espaço,
 /// requisito e distância é conferida aqui.
 /// </summary>
-public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory, GroundItemRegistry groundItems, CastleSiegeService siege) : IItemService
+public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory, GroundItemRegistry groundItems, CastleSiegeService siege,
+    TradeService? trades = null) : IItemService
 {
     private readonly Random _random = new();
 
@@ -29,6 +30,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> MoveItemAsync(
         Guid characterId, Guid itemId, byte target, int x, int y, int equipmentSlot, CancellationToken cancellationToken)
     {
+        if (trades?.IsOffered(itemId) == true) return (false, TradeRules.OfferedLock, InventorySnapshot.Empty); // decisão #110
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
@@ -49,6 +51,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
 
     public async Task<(bool Success, string Message)> EquipItemAsync(Guid characterId, Guid itemId, CancellationToken cancellationToken)
     {
+        if (trades?.IsOffered(itemId) == true) return (false, TradeRules.OfferedLock); // decisão #110
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.");
@@ -83,6 +86,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> DropItemAsync(
         Guid characterId, Guid itemId, CancellationToken cancellationToken)
     {
+        if (trades?.IsOffered(itemId) == true) return (false, TradeRules.OfferedLock, InventorySnapshot.Empty); // decisão #110
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
@@ -128,6 +132,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> ApplyJewelAsync(
         Guid characterId, Guid jewelId, Guid targetId, CancellationToken cancellationToken)
     {
+        if (trades is not null && (trades.IsOffered(jewelId) || trades.IsOffered(targetId))) return (false, TradeRules.OfferedLock, InventorySnapshot.Empty); // #110
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);
@@ -145,6 +150,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> ChaosMixAsync(
         Guid characterId, int npcId, IReadOnlyList<Guid> itemIds, CancellationToken cancellationToken)
     {
+        if (trades is not null && itemIds.Any(trades.IsOffered)) return (false, TradeRules.OfferedLock, InventorySnapshot.Empty); // decisão #110
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.", InventorySnapshot.Empty);

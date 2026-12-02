@@ -47,9 +47,16 @@ public sealed class VaultWindow : GameWindow
     public event Action<Guid, int, int>? MoveRequested;      // item do baú, nova célula do baú
     public event Action<Guid, int, int>? WithdrawRequested;  // item do baú, célula da mochila (-1 = primeiro livre)
     public event Action<long>? ZenRequested;                 // positivo guarda, negativo retira
+    public event Action<byte, string, string>? LockRequested; // decisão #110: ação, PIN, senha da conta
     public event Action? Closed;
 
-    public VaultWindow(Vector2 position, Hud hud) : base("Baú", new Vector2(VaultRules.Columns * Cell + 24, GridTop + VaultRules.Rows * Cell + 84), position)
+    // Decisão #110: senha do baú.
+    private const float LockTop = GridTop + VaultRules.Rows * Cell + 40;
+    private readonly Label _lockStatus;
+    private readonly LineEdit _pin, _accountPassword;
+    private readonly Button _setPin, _unlock, _lockButton, _removePin;
+
+    public VaultWindow(Vector2 position, Hud hud) : base("Baú", new Vector2(VaultRules.Columns * Cell + 24, GridTop + VaultRules.Rows * Cell + 170), position)
     {
         _hud = hud;
         _zen = UiStyle.Label("Zen no baú: 0", 14, UiStyle.Gold, outline: true);
@@ -59,12 +66,14 @@ public sealed class VaultWindow : GameWindow
         _amount.AddThemeFontSizeOverride("font_size", 13);
         Body.AddChild(_amount);
         var deposit = UiStyle.Button("Guardar", 12);
+        deposit.Name = "VaultZenDeposit";
         deposit.Position = new Vector2(84, 24);
         deposit.Size = new Vector2(64, 28);
         deposit.TooltipText = "Guarda esse valor de Zen no baú (vazio = todo o Zen)";
         deposit.Pressed += () => RequestZen(+1);
         Body.AddChild(deposit);
         var withdraw = UiStyle.Button("Retirar", 12);
+        withdraw.Name = "VaultZenWithdraw";
         withdraw.Position = new Vector2(152, 24);
         withdraw.Size = new Vector2(64, 28);
         withdraw.TooltipText = "Retira esse valor de Zen do baú (vazio = todo o Zen do baú)";
@@ -96,6 +105,32 @@ public sealed class VaultWindow : GameWindow
         _fee = UiStyle.Label("", 11, UiStyle.TextDim);
         _fee.Position = new Vector2(0, GridTop + VaultRules.Rows * Cell + 6);
         Body.AddChild(_fee);
+
+        // Decisão #110: senha do baú (PIN de 4 números; pôr ou tirar pede a senha da conta).
+        _lockStatus = UiStyle.Label("", 12, UiStyle.Gold);
+        _lockStatus.Position = new Vector2(0, LockTop);
+        Body.AddChild(_lockStatus);
+        _pin = new LineEdit { Position = new Vector2(0, LockTop + 20), Size = new Vector2(46, 26), PlaceholderText = "PIN", MaxLength = VaultRules.PinLength, Secret = true, Name = "VaultPin" };
+        _accountPassword = new LineEdit { Position = new Vector2(50, LockTop + 20), Size = new Vector2(88, 26), PlaceholderText = "senha conta", Secret = true, Name = "VaultAccountPassword",
+            TooltipText = "Senha da sua conta (pra pôr ou tirar a senha do baú)" };
+        foreach (var field in new[] { _pin, _accountPassword }) { field.AddThemeFontSizeOverride("font_size", 11); Body.AddChild(field); }
+        Button LockButton(string text, string name, byte action, float x, float width, string tip)
+        {
+            var b = UiStyle.Button(text, 11);
+            (b.Name, b.Position, b.Size, b.TooltipText) = (name, new Vector2(x, LockTop + 20), new Vector2(width, 26), tip);
+            b.Pressed += () =>
+            {
+                LockRequested?.Invoke(action, _pin.Text.Trim(), _accountPassword.Text);
+                (_pin.Text, _accountPassword.Text) = ("", "");
+            };
+            Body.AddChild(b);
+            return b;
+        }
+        _setPin = LockButton("Pôr senha", "VaultSetPin", 1, 142, 74, "Tranca o baú com esse PIN de 4 números (pede a senha da conta)");
+        _unlock = LockButton("Destrancar", "VaultUnlock", 2, 50, 80, "Destranca o baú com o PIN");
+        _lockButton = LockButton("Trancar", "VaultLock", 3, 0, 52, "Tranca o baú de novo");
+        _removePin = LockButton("Tirar senha", "VaultRemovePin", 4, 142, 74, "Tira a senha do baú (pede a senha da conta)");
+        ShowLockState(VaultRules.NoPin);
 
         _cursorIcon = new TextureRect
         {
@@ -129,9 +164,28 @@ public sealed class VaultWindow : GameWindow
         Closed?.Invoke();
     }
 
+    /// <summary>Decisão #110: mostra o estado da senha e os campos/botões que valem nele.</summary>
+    private void ShowLockState(byte state)
+    {
+        _lockStatus.Text = state switch
+        {
+            VaultRules.Locked => "Baú trancado — digite o PIN pra tirar itens",
+            VaultRules.Unlocked => "Baú destrancado",
+            _ => "Baú sem senha",
+        };
+        _lockStatus.AddThemeColorOverride("font_color", state == VaultRules.Locked ? new Color(1f, 0.45f, 0.35f) : UiStyle.Gold);
+        _pin.Visible = state != VaultRules.Unlocked;
+        _accountPassword.Visible = state != VaultRules.Locked;
+        _setPin.Visible = state == VaultRules.NoPin;
+        _unlock.Visible = state == VaultRules.Locked;
+        _lockButton.Visible = state == VaultRules.Unlocked;
+        _removePin.Visible = state == VaultRules.Unlocked;
+    }
+
     public void SetVault(VaultData data)
     {
         _data = data;
+        ShowLockState(data.LockState);
         CancelHold();
         _zen.Text = $"Zen no baú: {data.Zen.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))}";
         _views.Clear();

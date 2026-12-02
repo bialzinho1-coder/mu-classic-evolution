@@ -20,4 +20,7 @@ public sealed class Account
 
     /// <summary>Zen guardado no baú (decisão #69) — da conta, não do personagem.</summary>
     public long VaultZen { get; set; }
+
+    /// <summary>Decisão #110: senha (PIN de 4 dígitos) do baú, guardada como hash; nulo = sem senha.</summary>
+    public string? VaultPinHash { get; set; }
 }

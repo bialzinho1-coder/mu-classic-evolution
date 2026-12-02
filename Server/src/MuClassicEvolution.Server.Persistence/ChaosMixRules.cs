@@ -14,6 +14,7 @@ public enum ChaosRecipe
     SecondWings = 5, // decisão #92
     CapeOfLord = 6,
     InvisibilityCloak = 7, // decisão #100: entrada do Blood Castle
+    Fruit = 8, // decisão #110: frutas de atributo
 }
 
 /// <summary>Um item colocado na máquina.</summary>
@@ -68,7 +69,7 @@ public static class ChaosMixRules
     public const long InvitationZen = 100_000;
 
     public static bool IsIngredient(int templateId) => templateId is Chaos or DevilEye or DevilKey or WingRules.LochFeather or WingRules.MonarchCrest
-        or BloodCastleRules.BloodBone or BloodCastleRules.ArchangelScroll;
+        or BloodCastleRules.BloodBone or BloodCastleRules.ArchangelScroll or FruitRules.Creation;
     public static bool IsCraftedOnly(int templateId) => ChaosWeapons.Contains(templateId) || Wings.Contains(templateId)
         || WingRules.SecondLevel.Contains(templateId) || templateId == WingRules.CapeOfLord;
 
@@ -104,6 +105,13 @@ public static class ChaosMixRules
             var tier = bones[0].UpgradeLevel;
             if (tier < 1 || tier > BloodCastleRules.Tiers || scrolls[0].UpgradeLevel != tier) return Invalid("O Osso e o Pergaminho precisam ser do mesmo nível (+1 a +7).");
             return new(ChaosRecipe.InvisibilityCloak, BloodCastleRules.CloakChance, BloodCastleRules.CloakZen[tier], $"Capa da Invisibilidade +{tier}", null, tier);
+        }
+        // Decisão #110: Fruta = Joia da Criação + Joia do Caos (+ 3.000.000 Zen), 90%, como no original.
+        var creation = items.Count(i => i.TemplateId == FruitRules.Creation);
+        if (creation > 0)
+        {
+            if (creation != 1 || chaos != 1 || items.Count != 2) return Invalid("Fruta: uma Joia da Criação e uma Joia do Caos.");
+            return new(ChaosRecipe.Fruit, FruitRules.MixChance, FruitRules.MixZen, "Fruta (atributo sorteado)", null);
         }
         var feather = items.Count(i => i.TemplateId == WingRules.LochFeather);
         var crest = items.Count(i => i.TemplateId == WingRules.MonarchCrest);
@@ -191,6 +199,7 @@ public static class ChaosMixRules
         ChaosRecipe.CapeOfLord => WingRules.CapeOfLord,
         ChaosRecipe.InvisibilityCloak => BloodCastleRules.Cloak,
         ChaosRecipe.DevilInvitation => DevilInvitation,
+        ChaosRecipe.Fruit => FruitRules.All[random.Next(0, FruitRules.All.Length)], // decisão #110: atributo sorteado
         _ => 0,
     };
 

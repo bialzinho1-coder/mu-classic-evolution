@@ -21,6 +21,9 @@ public static class TradeRules
     /// <summary>Convite vale por 30 s (próprio).</summary>
     public const int InviteSeconds = 30;
 
+    /// <summary>Decisão #110: o item oferecido fica preso na troca (no original ele sai da mochila pra janela da troca).</summary>
+    public const string OfferedLock = "Esse item está na troca — tire ele da troca antes.";
+
 #if !GODOT
     /// <summary>Por que esse item não entra na troca (nulo = entra).</summary>
     public static string? OfferProblem(Item item) =>

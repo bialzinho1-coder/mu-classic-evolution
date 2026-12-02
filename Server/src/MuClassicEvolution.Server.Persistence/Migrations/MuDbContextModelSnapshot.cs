@@ -43,6 +43,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("VaultPinHash")
+                        .HasColumnType("text");
+
                     b.Property<long>("VaultZen")
                         .HasColumnType("bigint");
 
@@ -153,6 +156,9 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("Strength")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsedFruitPoints")
                         .HasColumnType("integer");
 
                     b.Property<int>("Vitality")

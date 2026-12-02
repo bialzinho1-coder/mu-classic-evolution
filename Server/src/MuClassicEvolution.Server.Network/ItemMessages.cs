@@ -449,9 +449,33 @@ public static class ItemActionResponseMessage
 }
 
 /// <summary>Baú da conta (decisão #69): Zen guardado + itens na grade 8×15 (GridX/GridY de cada item são do baú).</summary>
-public readonly record struct VaultSnapshot(long Zen, IReadOnlyList<InventoryItemInfo> Items)
+public readonly record struct VaultSnapshot(long Zen, IReadOnlyList<InventoryItemInfo> Items, byte LockState = 0) // #110: 0 sem senha, 1 trancado, 2 destrancado
 {
     public static readonly VaultSnapshot Empty = new(0, Array.Empty<InventoryItemInfo>());
+}
+
+/// <summary>Decisão #110: senha do baú — ação (1 pôr senha, 2 destrancar, 3 trancar, 4 tirar a senha), PIN e senha da conta.</summary>
+public static class VaultLockRequestMessage
+{
+    public const byte SetPin = 1, Unlock = 2, Lock = 3, RemovePin = 4;
+
+    public static byte[] Write(int npcId, byte action, string pin, string accountPassword)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(npcId);
+        writer.Write(action);
+        writer.Write(pin);
+        writer.Write(accountPassword);
+        return stream.ToArray();
+    }
+
+    public static (int NpcId, byte Action, string Pin, string AccountPassword) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadInt32(), reader.ReadByte(), reader.ReadString(), reader.ReadString());
+    }
 }
 
 /// <summary>Pedido de baú (1142 abrir, 1144 guardar, 1146 retirar, 1148 mover dentro do baú, 1150 Zen).</summary>
@@ -492,6 +516,7 @@ public static class VaultResponseMessage
         var box = GetInventoryResponseMessage.Write(true, "", new InventorySnapshot(vault.Zen, vault.Items));
         writer.Write(box.Length);
         writer.Write(box);
+        writer.Write(vault.LockState); // decisão #110
         return stream.ToArray();
     }
 
@@ -503,7 +528,8 @@ public static class VaultResponseMessage
         var message = reader.ReadString();
         var inventory = GetInventoryResponseMessage.Read(reader.ReadBytes(reader.ReadInt32())).Inventory;
         var box = GetInventoryResponseMessage.Read(reader.ReadBytes(reader.ReadInt32())).Inventory;
-        return (success, message, inventory, new VaultSnapshot(box.Zen, box.Items));
+        var lockState = stream.Position < stream.Length ? reader.ReadByte() : (byte)0;
+        return (success, message, inventory, new VaultSnapshot(box.Zen, box.Items, lockState));
     }
 }
 
@@ -522,4 +548,8 @@ public interface IVaultService
 
     /// <summary>Zen: positivo guarda, negativo retira.</summary>
     Task<(bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault)> TransferZenAsync(Guid characterId, int npcId, long amount, CancellationToken cancellationToken);
+
+    /// <summary>Decisão #110: senha do baú (ver <see cref="VaultLockRequestMessage"/>).</summary>
+    Task<(bool Success, string Message, InventorySnapshot Inventory, VaultSnapshot Vault)> LockAsync(Guid characterId, int npcId, byte action, string pin,
+        string accountPassword, CancellationToken cancellationToken);
 }
