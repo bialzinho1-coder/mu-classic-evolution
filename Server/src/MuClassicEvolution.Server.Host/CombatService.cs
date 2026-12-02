@@ -49,7 +49,7 @@ public sealed class CombatService(
 
         var template = MonsterCatalog.SpawnsByMap[character.MapId].Find(s => s.SpawnId == spawnId);
         var (min, max) = PetRules.RavenDamage(raven.PetLevel, character.TotalCommand);
-        var defense = _random.NextDouble() < PetRules.RavenIgnoreDefenseChance(raven.PetLevel, character.TotalCommand) ? 0 : CombatFormulas.MonsterDefense(template.Level);
+        var defense = _random.NextDouble() < PetRules.RavenIgnoreDefenseChance(raven.PetLevel, character.TotalCommand) ? 0 : MonsterStatsCatalog.For(template.Name, template.Level).Defense; // #112
         double damage = Math.Max(1, _random.Next(min, max + 1) - defense);
         var excellent = _random.NextDouble() < PetRules.RavenExcellentChance(raven.PetLevel, character.TotalCommand);
         if (excellent) damage *= 1 + CombatFormulas.ExcellentDamageBonus;
@@ -72,7 +72,7 @@ public sealed class CombatService(
         var dropExcellent = false;
         if (hit.Killed && !CastleSiegeRules.IsStructure(character.MapId, spawnId)) // decisão #103
         {
-            xpGained = CombatFormulas.MonsterXpReward(template.Level);
+            xpGained = CombatFormulas.MonsterXpReward(template.Level, character.Level, _random); // #112
             zenGained = CombatFormulas.ZenDrop(template.Level, _random);
             character.Zen += zenGained;
             (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken);
@@ -173,7 +173,8 @@ public sealed class CombatService(
             (dropX, dropY) = ((int)view.X, (int)view.Y);
         }
 
-        var maxHp = CombatFormulas.MonsterHp(template.Level);
+        var sheet = MonsterStatsCatalog.For(template.Name, template.Level); // decisão #112
+        var maxHp = sheet.Hp;
         var currentHp = living ? monsterWorld.Get(character.MapId, spawnId)!.Value.Hp : spawnRegistry.GetCurrentHp(character.MapId, spawnId, maxHp);
         if (currentHp <= 0)
         {
@@ -198,13 +199,13 @@ public sealed class CombatService(
         attack += (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
 
         attack = ItemOptions.ApplyDamage(attack, gear, character.Level); // decisão #91: "Dano +nível/20" e "Dano +2%"
-        var defense = ItemOptions.TargetDefense(structure ? CastleSiegeRules.StructureDefense(spawnId) : CombatFormulas.MonsterDefense(template.Level), gear, _random); // #93: ignora a defesa; #103
+        var defense = ItemOptions.TargetDefense(structure ? CastleSiegeRules.StructureDefense(spawnId) : sheet.Defense, gear, _random); // #93: ignora a defesa; #103
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.TotalAgility, _random, gear.CriticalBonus, gear.ExcellentChance);
         damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93: dano crítico/Excelente e dano dobrado
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
         // Decisão #109: taxa de ataque × taxa de defesa do monstro — errou = 0 (o monstro percebe e vem do mesmo jeito).
         var (landed, factor) = CombatFormulas.RollPvmHit(character.Class, character.Level, character.TotalStrength, character.TotalAgility, character.TotalCommand,
-            template.Level, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.AccuracyPercent), gear.AttackRate, _random);
+            sheet.DefenseRate, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.AccuracyPercent), gear.AttackRate, _random);
         damage = landed ? Math.Max(1, (int)(damage * factor)) : 0;
         if (damage > 0 && DurabilityRules.WearWeapon(items, _random) is not null) await db.SaveChangesAsync(cancellationToken); // decisão #89
 
@@ -229,7 +230,7 @@ public sealed class CombatService(
 
         if (killed && !structure) // decisão #103: portão/estátua não dão XP, Zen nem drop
         {
-            xpGained = CombatFormulas.MonsterXpReward(template.Level);
+            xpGained = CombatFormulas.MonsterXpReward(template.Level, character.Level, _random); // #112
             zenGained = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(template.Level, _random), gear); // decisão #91: Zen +40%
             RecoverOnKill(character, gear);
 

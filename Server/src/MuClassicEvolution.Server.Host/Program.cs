@@ -46,7 +46,12 @@ builder.Services.AddSingleton(_ => new ManaRegistry());
 builder.Services.AddSingleton(_ => new PlayerHealthRegistry());
 builder.Services.AddSingleton(sp => new MonsterAttackResolver(
     sp.GetRequiredService<PlayerHealthRegistry>(), sp.GetRequiredService<ManaRegistry>(), sp.GetRequiredService<AbilityGaugeRegistry>()));
-builder.Services.AddSingleton(sp => new MonsterWorld(sp.GetRequiredService<MonsterAttackResolver>()));
+builder.Services.AddSingleton(sp => new MonsterWorld(sp.GetRequiredService<MonsterAttackResolver>())
+{
+    Controls = sp.GetRequiredService<ActiveControlRegistry>(), // decisão #112: gelo dos monstros
+});
+// Decisão #112: taxa de XP (1× = o original).
+CombatFormulas.ExperienceRate = builder.Configuration.GetValue("Game:ExperienceRate", 1.0);
 builder.Services.AddSingleton<IMonsterService, MonsterService>();
 builder.Services.AddSingleton<IShopService, ShopService>();
 builder.Services.AddSingleton<VaultLockRegistry>(); // decisão #110

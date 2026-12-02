@@ -255,6 +255,33 @@ public partial class Game : Node3D
     }
 
     /// <summary>Número de dano (ou "Errou") sobre o herói, e animação de golpe se ele estiver parado.</summary>
+    /// <summary>Decisão #112: o tiro/magia dos monstros que atacam de longe (o dano já veio do servidor).</summary>
+    private void ShowMonsterShot(Monster attacker)
+    {
+        var sheet = attacker.State.Sheet;
+        if (sheet.Attack == MonsterAttackKind.Melee) return;
+        var from = attacker.Position + Vector3.Up * 1.4f;
+        var to = _player.GlobalPosition + Vector3.Up * 1.0f;
+        switch (sheet.Attack)
+        {
+            case MonsterAttackKind.Arrow:
+                MUClassicEvolution.Client.Effects.ClassSkillEffects.Arrow(this, from, to, 0.45);
+                break;
+            case MonsterAttackKind.EnergyBall:
+                MUClassicEvolution.Client.Effects.ClassSkillEffects.Orb(this, from, to, new Color(0.45f, 0.75f, 1f), 0.25f, 0.45);
+                break;
+            case MonsterAttackKind.Meteorite: // cai de cima, como no original
+                MUClassicEvolution.Client.Effects.ClassSkillEffects.Orb(this, to + new Vector3(0.8f, 7f, 0.4f), to, new Color(1f, 0.45f, 0.1f), 0.35f, 0.45);
+                break;
+            case MonsterAttackKind.Ice:
+                MUClassicEvolution.Client.Effects.ClassSkillEffects.Orb(this, from, to, new Color(0.7f, 0.95f, 1f), 0.2f, 0.4);
+                break;
+            case MonsterAttackKind.PowerWave:
+                MUClassicEvolution.Client.Effects.ClassSkillEffects.Bolt(this, from, to, new Color(0.75f, 0.5f, 1f), 0.35);
+                break;
+        }
+    }
+
     private void ShowPlayerHit(int damage, bool missed)
     {
         var text = new Label3D
@@ -317,7 +344,11 @@ public partial class Game : Node3D
 
             foreach (var hit in hits)
             {
-                if (_monsters.TryGetValue(hit.SpawnId, out var attacker)) attacker.PlayAttack(_player.GlobalPosition);
+                if (_monsters.TryGetValue(hit.SpawnId, out var attacker))
+                {
+                    attacker.PlayAttack(_player.GlobalPosition);
+                    ShowMonsterShot(attacker); // decisão #112: flecha, bola de energia, meteoro, gelo ou onda de poder
+                }
                 ShowPlayerHit(hit.Damage, hit.Missed);
                 
             }

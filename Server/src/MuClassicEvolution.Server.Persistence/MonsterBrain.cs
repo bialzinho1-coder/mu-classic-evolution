@@ -43,14 +43,26 @@ public sealed class MonsterState
     public bool Guard { get; init; }
     public bool Dormant { get; set; }
 
+    /// <summary>Decisão #112: a ficha do original (HP, dano, defesa, taxas, alcances, ritmo, renascer). Vazia = fórmulas por nível.</summary>
+    public MonsterStats Stats { get; init; }
+
+    /// <summary>A ficha que vale (a do original ou, sem ela, a das fórmulas por nível).</summary>
+    public MonsterStats Sheet => Stats.Level > 0 ? Stats : MonsterStatsCatalog.FromLevel(Level);
+
     /// <summary>Decisão #100: parou de renascer (a fase acabou) — ao morrer, adormece.</summary>
     public bool StopRespawning { get; set; }
 
-    public static MonsterState FromTemplate(MonsterTemplate t) => new()
+    public static MonsterState FromTemplate(MonsterTemplate t)
+    {
+        var stats = MonsterStatsCatalog.For(t.Name, t.Level); // decisão #112
+        return FromTemplate(t, stats, t.Hp > 0 ? t.Hp : stats.Hp);
+    }
+
+    private static MonsterState FromTemplate(MonsterTemplate t, MonsterStats stats, int hp) => new()
     {
         SpawnId = t.SpawnId, Name = t.Name, Level = t.Level, HomeX = t.HomeX, HomeY = t.HomeY,
-        X = t.HomeX, Y = t.HomeY, WanderX = t.HomeX, WanderY = t.HomeY,
-        MaxHp = t.Hp > 0 ? t.Hp : MonsterBrain.MonsterHp(t.Level), Hp = t.Hp > 0 ? t.Hp : MonsterBrain.MonsterHp(t.Level),
+        X = t.HomeX, Y = t.HomeY, WanderX = t.HomeX, WanderY = t.HomeY, Stats = stats,
+        MaxHp = hp, Hp = hp,
         Passive = t.Passive, NoRespawn = t.NoRespawn, Dormant = t.StartsDormant, Alive = !t.StartsDormant, Guard = t.Guard,
     };
 
@@ -67,7 +79,10 @@ public sealed class MonsterState
 public readonly record struct BrainTarget(Guid Id, float X, float Y, bool CanBeAttacked = true, bool Outlaw = false); // #108: PK fora da zona segura
 
 /// <summary>O monstro decidiu bater nesse personagem neste passo (quem chama resolve o dano).</summary>
-public readonly record struct MonsterAttackIntent(int SpawnId, int Level, Guid TargetId);
+public readonly record struct MonsterAttackIntent(int SpawnId, int Level, Guid TargetId, MonsterStats Stats = default) // #112: a ficha de quem bateu
+{
+    public MonsterStats Sheet => Stats.Level > 0 ? Stats : MonsterStatsCatalog.FromLevel(Level);
+}
 
 /// <summary>
 /// Comportamento dos monstros (decisão #65, Era 4a) — lógica pura, um passo de cada vez, usada
@@ -150,7 +165,7 @@ public static class MonsterBrain
             {
                 if (!p.CanBeAttacked || (m.Guard && !p.Outlaw) || p.Id == m.GaveUpOn) continue; // #108: o guarda só vai atrás de PK; #109: desistiu
                 var d = Distance(m.X, m.Y, p.X, p.Y);
-                if (d <= AggroRadius && d < best && Distance(m.HomeX, m.HomeY, p.X, p.Y) <= LeashRadius)
+                if (d <= m.Sheet.ViewRange && d < best && Distance(m.HomeX, m.HomeY, p.X, p.Y) <= LeashRadius) // #112: a visão de cada monstro
                 {
                     best = d;
                     target = p;
@@ -162,9 +177,10 @@ public static class MonsterBrain
         if (target is { } t)
         {
             var d = Distance(m.X, m.Y, t.X, t.Y);
-            if (d > AttackRange)
+            var reach = m.Sheet.AttackRange; // decisão #112: corpo a corpo ou à distância, como no original
+            if (d > reach)
             {
-                if (!MoveToward(m, t.X, t.Y, (float)(ChaseSpeed * speed * dt), stopAt: AttackRange * 0.8f, blocked) && Stuck(m, dt))
+                if (!MoveToward(m, t.X, t.Y, (float)(ChaseSpeed * speed * dt), stopAt: reach * 0.8f, blocked) && Stuck(m, dt))
                 {
                     (m.GaveUpOn, m.GaveUpFor) = (t.Id, GiveUpIgnoreSeconds); // decisão #109: a parede não deixa chegar — desiste
                     m.Target = null;
@@ -173,8 +189,8 @@ public static class MonsterBrain
             }
             else if (m.AttackIn <= 0)
             {
-                attacks.Add(new MonsterAttackIntent(m.SpawnId, m.Level, t.Id));
-                m.AttackIn = AttackCooldownSeconds;
+                attacks.Add(new MonsterAttackIntent(m.SpawnId, m.Level, t.Id, m.Sheet));
+                m.AttackIn = m.Sheet.AttackDelayMs / 1000.0; // decisão #112: o ritmo de cada monstro
             }
             return;
         }
@@ -276,7 +292,7 @@ public static class MonsterBrain
         }
 
         m.Alive = false;
-        m.RespawnIn = RespawnSeconds;
+        m.RespawnIn = m.Sheet.RespawnSeconds; // decisão #112: 10 s no original (a Ice Queen, 50 s)
         (m.SlowFor, m.FrozenFor) = (0, 0);
         m.Target = null;
         m.Returning = false;

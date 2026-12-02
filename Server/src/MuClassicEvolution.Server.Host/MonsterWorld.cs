@@ -110,6 +110,9 @@ public sealed class MonsterWorld
     private readonly Random _random;
     private readonly Lock _lock = new();
 
+    /// <summary>Decisão #112: pra o gelo dos monstros deixar o jogador lento (posto pelo Program).</summary>
+    public ActiveControlRegistry? Controls { get; set; }
+
     public MonsterWorld(MonsterAttackResolver resolver, Func<DateTimeOffset>? clock = null, Random? random = null)
     {
         (_resolver, _clock, _random) = (resolver, clock ?? (() => DateTimeOffset.UtcNow), random ?? new Random());
@@ -469,7 +472,11 @@ public sealed class MonsterWorld
                 {
                     if (HitSummonLocked(attack.TargetId, attack, monsters)) continue; // decisão #86: bateu na invocação
                     if (!_players.TryGetValue(attack.TargetId, out var p) || now - p.DiedAt < DeathGrace) continue;
-                    var hit = _resolver.Resolve(p.CharacterId, p.Stats, attack.Level);
+                    var hit = _resolver.Resolve(p.CharacterId, p.Stats, attack.Sheet); // decisão #112
+                    // Decisão #112: o Ice Monster deixa lento (como o Gelo do mago), com o teto anti-trava do PvP.
+                    if (!hit.Missed && !hit.Died && attack.Sheet.Attack == MonsterAttackKind.Ice && Controls?.TryApplyControl(p.CharacterId, ControlType.Slow, 0.5) == true
+                        && p.PendingChat.Count < MaxPendingChat)
+                        p.PendingChat.Add(new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "O frio do Ice Monster te deixou lento!"));
                     p.PendingHits.Add(new MonsterHitInfo(attack.SpawnId, hit.Damage, hit.Missed));
                     if (hit.MountWorn) p.MountWear++;
                     if (hit.ArmorWorn) p.ArmorWear++;
@@ -619,7 +626,7 @@ public sealed class MonsterWorld
         foreach (var (owner, (summon, _)) in _summons.ToList())
         {
             if (summon.Id != targetId) continue;
-            summon.Hp -= CombatFormulas.MonsterDamage(attack.Level, SummonRules.Defense(summon.Kind.Level));
+            summon.Hp -= CombatFormulas.MonsterDamage(attack.Sheet, SummonRules.Defense(summon.Kind.Level), _random); // #112
             if (summon.Hp <= 0)
             {
                 _summons.Remove(owner);

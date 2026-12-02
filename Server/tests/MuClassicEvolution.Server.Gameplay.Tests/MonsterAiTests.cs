@@ -74,7 +74,7 @@ public class MonsterAiTests
         Assert.False(MonsterBrain.ApplyDamage(m, 10, hero));          // morto não toma dano
 
         var attacks = new List<MonsterAttackIntent>();
-        Run(m, MonsterBrain.RespawnSeconds - 0.5, [], attacks);
+        Run(m, m.Sheet.RespawnSeconds - 0.5, [], attacks); // #112: 10 s, como no original
         Assert.False(m.Alive);
         Run(m, 1, [], attacks);
         Assert.True(m.Alive);
@@ -105,7 +105,7 @@ public class MonsterAiTests
         var spider = MonsterCatalog.SpawnsByMap[1].First(s => s.Name == "Spider");
         world.UpdatePresence(hero, 1, spider.HomeX, spider.HomeY + 10);
         world.UpdateStats(hero, new DefenderStats(1, 20, 25, 0));
-        health.ApplyDamage(hero, 177, 150);                            // quase morto
+        health.ApplyDamage(hero, 177, 176);                            // quase morto (#112: a aranha do original bate pouco)
 
         List<(Guid, int, int, int)> deaths = [];
         for (var i = 0; i < 40 && deaths.Count == 0; i++) deaths = world.Tick(0.1);
@@ -153,10 +153,10 @@ public class MonsterAiTests
 
         Assert.True(world.Manages(1));
         Assert.False(world.Manages(EventMapIds.BloodCastle));
-        Assert.Equal(8 + 4, world.Monsters(1).Count); // #108: + 4 guardas
+        Assert.Equal(20 + 4, world.Monsters(1).Count); // #108: + 4 guardas; #112: os monstros que faltavam
 
         var first = world.Hit(1, 0, 60, hero)!.Value;
-        Assert.Equal((65, 125, false), first);
+        Assert.Equal((40, 100, false), first); // #112: o Bull Fighter do original tem 100 de HP
         Assert.True(world.Hit(1, 0, 999, hero)!.Value.Killed);
         Assert.Null(world.Hit(1, 0, 10, hero));                        // morto: golpe não vale
         Assert.False(world.Get(1, 0)!.Value.Alive);

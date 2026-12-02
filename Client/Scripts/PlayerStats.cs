@@ -113,7 +113,15 @@ public sealed class PlayerStats
 
     public PlayerStats() => RecomputeVitals(fill: true);
 
-    public static long ExpNeeded(int level) => 500L * level * level + 1000L * level;
+    /// <summary>Decisão #112: a curva do original (a mesma de CombatFormulas.ExpNeeded no servidor).</summary>
+    public static long ExpNeeded(int level) => Total(level + 1) - Total(level);
+
+    private static long Total(int level)
+    {
+        if (level <= 1) return 0;
+        long l = level;
+        return 10 * (l + 8) * (l - 1) * (l - 1) + (l >= 256 ? 1000 * (l - 247) * (l - 256) * (l - 256) : 0);
+    }
 
     /// <summary>Habilidades aprendidas com pergaminho/orbe (decisão #79) — offline, é a lista do inventário offline.</summary>
     public System.Collections.Generic.List<int> LearnedSkills { get; set; } = new();

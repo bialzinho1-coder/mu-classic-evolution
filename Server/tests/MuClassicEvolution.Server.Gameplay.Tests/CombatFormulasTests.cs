@@ -3,9 +3,9 @@ namespace MuClassicEvolution.Server.Gameplay.Tests;
 public class CombatFormulasTests
 {
     [Theory]
-    [InlineData(1, 1_500)]
-    [InlineData(100, 5_100_000)]
-    [InlineData(400, 80_400_000)]
+    [InlineData(1, 100)] // decisão #112: a curva do original
+    [InlineData(100, 314_920)]
+    [InlineData(400, 70_101_920)]
     public void ExpNeeded_MatchesApprovedCurve(int level, long expected) =>
         Assert.Equal(expected, CombatFormulas.ExpNeeded(level));
 

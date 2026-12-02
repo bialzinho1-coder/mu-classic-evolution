@@ -21,13 +21,13 @@ public class NoriaTests
     public void Noria_MonstersLiveOutsideTheVillage_AndTheWorldRunsThem()
     {
         var spawns = MonsterCatalog.SpawnsByMap[2].Where(s => !s.Guard).ToList(); // #108: os guardas ficam na saída da vila
-        Assert.Equal(new[] { "Beetle Monster", "Chain Scorpion", "Goblin" }, spawns.Select(s => s.Name).Distinct().OrderBy(n => n));
+        Assert.Equal(new[] { "Agon", "Beetle Monster", "Chain Scorpion", "Elite Goblin", "Forest Monster", "Goblin", "Hunter", "Stone Golem" }, spawns.Select(s => s.Name).Distinct().OrderBy(n => n));
         Assert.All(spawns, s => Assert.True(Math.Sqrt(Math.Pow(s.HomeX - 500, 2) + Math.Pow(s.HomeY - 500, 2)) > 220, $"{s.Name} dentro da vila"));
         Assert.Equal(spawns.Count, spawns.Select(s => s.SpawnId).Distinct().Count());
 
         var world = new MonsterWorld(new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry()));
         Assert.True(world.Manages(2));
-        Assert.Equal(8 + 4, world.Monsters(2).Count);
+        Assert.Equal(18 + 4, world.Monsters(2).Count); // #112: os monstros que faltavam
     }
 
     [Fact]

@@ -35,10 +35,10 @@ public sealed class CombatAndWallsTests109
     public void Player_CanMissAMonster()
     {
         // DK nível 1, Força 28, Agi 20 → taxa 5 + 30 + 7 = 42; monstro nível 20 → defesa 24: acerto 1 − 24/42 ≈ 43%.
-        Assert.True(CombatFormulas.RollPvmHit(CharacterClass.DarkKnight, 1, 28, 20, 0, 20, 0, 0, new FixedRandom(0.60)).Hit);
-        Assert.False(CombatFormulas.RollPvmHit(CharacterClass.DarkKnight, 1, 28, 20, 0, 20, 0, 0, new FixedRandom(0.55)).Hit);
+        Assert.True(CombatFormulas.RollPvmHit(CharacterClass.DarkKnight, 1, 28, 20, 0, 24, 0, 0, new FixedRandom(0.60)).Hit);
+        Assert.False(CombatFormulas.RollPvmHit(CharacterClass.DarkKnight, 1, 28, 20, 0, 24, 0, 0, new FixedRandom(0.55)).Hit);
         // A "taxa de ataque +N" do Ancient soma direto.
-        Assert.True(CombatFormulas.RollPvmHit(CharacterClass.DarkKnight, 1, 28, 20, 0, 20, 0, 100, new FixedRandom(0.55)).Hit);
+        Assert.True(CombatFormulas.RollPvmHit(CharacterClass.DarkKnight, 1, 28, 20, 0, 24, 0, 100, new FixedRandom(0.55)).Hit);
     }
 
     [Fact]

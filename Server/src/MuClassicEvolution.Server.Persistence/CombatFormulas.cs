@@ -7,8 +7,24 @@ namespace MuClassicEvolution.Server.Persistence;
 /// </summary>
 public static class CombatFormulas
 {
-    /// <summary>XP necessária para avançar do nível L para L+1 (CHARACTER_SYSTEMS.md).</summary>
-    public static long ExpNeeded(int level) => 500L * level * level + 1000L * level;
+    /// <summary>
+    /// Decisão #112: XP total pra chegar ao nível, como no original (OpenMU): 10 × (L + 8) × (L − 1)²; do 256 em diante soma
+    /// 1000 × (L − 247) × (L − 256)².
+    /// </summary>
+    public static long TotalExperience(int level)
+    {
+        if (level <= 1) return 0;
+        long l = level;
+        var total = 10 * (l + 8) * (l - 1) * (l - 1);
+        if (l >= 256) total += 1000 * (l - 247) * (l - 256) * (l - 256);
+        return total;
+    }
+
+    /// <summary>XP pra passar do nível L pro L+1 (o jogo guarda a XP dentro do nível): a diferença entre os totais do original.</summary>
+    public static long ExpNeeded(int level) => TotalExperience(level + 1) - TotalExperience(level);
+
+    /// <summary>Decisão #112: taxa de XP do servidor (1× = o original; o servidor pode mudar em "Game:ExperienceRate").</summary>
+    public static double ExperienceRate { get; set; } = 1.0;
 
     /// <summary>HP de um monstro do nível informado (WORLD_CONTENT.md).</summary>
     public static int MonsterHp(int level) => 50 + level * 15;
@@ -32,8 +48,26 @@ public static class CombatFormulas
     /// </summary>
     public static int MonsterDefense(int level) => level * 2;
 
-    /// <summary>XP concedida ao abater um monstro do nível informado (WORLD_CONTENT.md).</summary>
-    public static long MonsterXpReward(int level) => (long)(ExpNeeded(level) * 0.025);
+    /// <summary>
+    /// Decisão #112: XP de um monstro, como no original (OpenMU): (nível + 25) × nível / 3; se quem matou está mais de 10 níveis
+    /// acima, × (nível + 10) / nível de quem matou; do 65 em diante, + (nível − 64) × (nível / 4); tudo × 1,25 × a taxa.
+    /// </summary>
+    public static double BaseMonsterExperience(int monsterLevel, int killerLevel)
+    {
+        double target = monsterLevel;
+        var xp = (target + 25) * target / 3.0;
+        if (killerLevel > monsterLevel + 10) xp *= (target + 10) / killerLevel;
+        if (monsterLevel >= 65) xp += (target - 64) * (monsterLevel / 4);
+        return Math.Max(xp, 0) * 1.25 * ExperienceRate;
+    }
+
+    /// <summary>XP do abate, com o sorteio de 80% a 120% do original.</summary>
+    public static long MonsterXpReward(int monsterLevel, int killerLevel, Random random)
+    {
+        var xp = BaseMonsterExperience(monsterLevel, killerLevel);
+        var (min, max) = ((long)(xp * 0.8), (long)(xp * 1.2));
+        return min < max ? min + (long)(random.NextDouble() * (max - min)) : (long)xp;
+    }
 
     /// <summary>Zen dropado ao abater um monstro do nível informado, ±20% (WORLD_CONTENT.md).</summary>
     public static long ZenDrop(int level, Random random)
@@ -89,19 +123,23 @@ public static class CombatFormulas
     }
 
     /// <summary>Decisão #109: golpe de personagem em monstro — acertou? E o fator de dano (30% se a defesa do monstro passa do ataque).</summary>
-    public static (bool Hit, double DamageFactor) RollPvmHit(CharacterClass c, int level, int strength, int agility, int command, int monsterLevel,
-        double accuracyBuff, int flatAttackRate, Random random)
+    public static (bool Hit, double DamageFactor) RollPvmHit(CharacterClass c, int level, int strength, int agility, int command, int monsterDefenseRate,
+        double accuracyBuff, int flatAttackRate, Random random) // #112: a taxa de defesa vem da ficha do monstro
     {
         var attackRate = ClassFormulas.AttackRatePvm(c, level, strength, agility, command) * (1 + accuracyBuff) + flatAttackRate;
-        var defenseRate = ClassFormulas.MonsterDefenseRate(monsterLevel);
+        double defenseRate = monsterDefenseRate;
         var hit = random.NextDouble() >= 1 - ClassFormulas.HitChance(attackRate, defenseRate);
         return (hit, defenseRate > attackRate ? ClassFormulas.OverratedDamageFactor : 1);
     }
 
     /// <summary>Decisão #109: golpe de monstro em personagem (taxa de ataque do monstro contra a taxa de defesa do personagem).</summary>
-    public static (bool Hit, double DamageFactor) RollMonsterHit(int monsterLevel, CharacterClass targetClass, int targetAgility, double evasionBonus, Random random)
+    public static (bool Hit, double DamageFactor) RollMonsterHit(int monsterLevel, CharacterClass targetClass, int targetAgility, double evasionBonus, Random random) =>
+        RollMonsterHitByRate(ClassFormulas.MonsterAttackRate(monsterLevel), targetClass, targetAgility, evasionBonus, random);
+
+    /// <summary>Decisão #112: com a taxa de ataque da ficha do monstro.</summary>
+    public static (bool Hit, double DamageFactor) RollMonsterHitByRate(int monsterAttackRate, CharacterClass targetClass, int targetAgility, double evasionBonus, Random random)
     {
-        double attackRate = ClassFormulas.MonsterAttackRate(monsterLevel);
+        double attackRate = monsterAttackRate;
         var defenseRate = ClassFormulas.DefenseRatePvm(targetClass, targetAgility) * (1 + evasionBonus);
         var hit = random.NextDouble() >= 1 - ClassFormulas.HitChance(attackRate, defenseRate);
         return (hit, defenseRate > attackRate ? ClassFormulas.OverratedDamageFactor : 1);
@@ -186,6 +224,10 @@ public static class CombatFormulas
 
     /// <summary>Um monstro revida no máximo uma vez a cada 1,6 s por personagem.</summary>
     public const int MonsterAttackCooldownMs = 1600;
+
+    /// <summary>Decisão #112: dano do monstro pela ficha — sorteio entre o mínimo e o máximo, menos a defesa (mínimo 1).</summary>
+    public static int MonsterDamage(MonsterStats stats, int characterDefense, Random random) =>
+        Math.Max(1, random.Next(stats.MinDamage, stats.MaxDamage + 1) - characterDefense);
 
     /// <summary>Dano do revide de um monstro, já descontada a defesa (mínimo 1 — sempre arranha).</summary>
     public static int MonsterDamage(int monsterLevel, int characterDefense) => Math.Max(1, MonsterAttack(monsterLevel) - characterDefense);

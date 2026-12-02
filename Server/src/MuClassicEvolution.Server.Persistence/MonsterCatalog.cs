@@ -52,21 +52,33 @@ public static class MonsterCatalog
 
     public static readonly Dictionary<int, List<MonsterTemplate>> SpawnsByMap = new()
     {
+        // Decisão #112: os níveis e a ficha de cada monstro são os do original (MonsterStatsCatalog); entraram os que faltavam
+        // em cada mapa. A posição ainda é própria (o cenário é nosso) — a distribuição de verdade vem com os mapas em tamanho real.
         [1] = new List<MonsterTemplate>
         {
-            new(0, "Bull Fighter", 5, 433, 883),
-            new(1, "Hound", 8, 575, 917),
-            new(2, "Spider", 10, 500, 967),
-            new(3, "Bull Fighter", 5, 410, 905),
-            new(4, "Bull Fighter", 5, 455, 925),
-            new(5, "Hound", 8, 600, 890),
-            new(6, "Hound", 8, 560, 945),
-            new(7, "Spider", 10, 530, 975),
+            new(0, "Bull Fighter", 6, 433, 883),
+            new(1, "Hound", 9, 575, 917),
+            new(2, "Spider", 2, 500, 967),
+            new(3, "Bull Fighter", 6, 410, 905),
+            new(4, "Bull Fighter", 6, 455, 925),
+            new(5, "Hound", 9, 600, 890),
+            new(6, "Hound", 9, 560, 945),
+            new(7, "Spider", 2, 530, 975),
+            new(8, "Budge Dragon", 4, 150, 450),
+            new(9, "Budge Dragon", 4, 180, 520),
+            new(10, "Budge Dragon", 4, 130, 580),
+            new(11, "Elite Bull Fighter", 12, 850, 150),
+            new(12, "Elite Bull Fighter", 12, 900, 210),
+            new(13, "Elite Bull Fighter", 12, 820, 230),
+            new(14, "Lich", 14, 150, 150),
+            new(15, "Lich", 14, 210, 120),
+            new(16, "Giant", 17, 880, 820),
+            new(17, "Giant", 17, 930, 880),
+            new(18, "Skeleton Warrior", 19, 120, 860),
+            new(19, "Skeleton Warrior", 19, 180, 920),
         },
 
-        // Noria (decisão #76, Era 6e): como no original, monstros na floresta em volta da vila
-        // élfica — por ora os três primeiros (Goblin, Chain Scorpion, Beetle Monster); Hunter,
-        // Forest Monster, Agon e Stone Golem ficam pra depois.
+        // Noria (decisão #76, Era 6e): como no original, monstros na floresta em volta da vila élfica (os outros entraram na #112).
         [2] = new List<MonsterTemplate>
         {
             new(0, "Goblin", 3, 320, 330),
@@ -77,11 +89,20 @@ public static class MonsterCatalog
             new(5, "Chain Scorpion", 5, 735, 745),
             new(6, "Beetle Monster", 10, 800, 440),
             new(7, "Beetle Monster", 10, 815, 505),
+            new(8, "Elite Goblin", 8, 380, 250),
+            new(9, "Elite Goblin", 8, 250, 300),
+            new(10, "Hunter", 13, 820, 250),
+            new(11, "Hunter", 13, 870, 300),
+            new(12, "Forest Monster", 15, 200, 700),
+            new(13, "Forest Monster", 15, 250, 760),
+            new(14, "Agon", 16, 650, 880),
+            new(15, "Agon", 16, 720, 900),
+            new(16, "Stone Golem", 18, 880, 800),
+            new(17, "Stone Golem", 18, 900, 860),
         },
 
-        // Devias (decisão #77, Era 6f): campo de neve ao norte de Lorencia. Como no original, os
-        // Worms aparecem logo na entrada (sul); Ice Monsters e Hommerds mais ao norte. Assassin,
-        // Yeti, Elite Yeti e a Ice Queen ficam pra depois.
+        // Devias (decisão #77, Era 6f): campo de neve ao norte de Lorencia. Como no original, os Worms aparecem logo na
+        // entrada (sul); Ice Monsters e Hommerds mais ao norte; os outros (e a Ice Queen) entraram na #112.
         [3] = new List<MonsterTemplate>
         {
             new(0, "Worm", 20, 400, 830),
@@ -92,6 +113,13 @@ public static class MonsterCatalog
             new(5, "Ice Monster", 22, 335, 320),
             new(6, "Hommerd", 24, 700, 250),
             new(7, "Hommerd", 24, 745, 305),
+            new(8, "Assassin", 26, 800, 500),
+            new(9, "Assassin", 26, 850, 560),
+            new(10, "Yeti", 30, 200, 150),
+            new(11, "Yeti", 30, 260, 120),
+            new(12, "Elite Yeti", 36, 700, 100),
+            new(13, "Elite Yeti", 36, 740, 170),
+            new(14, "Ice Queen", 52, 500, 120),
         },
 
         // Mapas de evento: o Blood Castle (decisão #100) e o Devil Square (#101) entram no construtor estático.

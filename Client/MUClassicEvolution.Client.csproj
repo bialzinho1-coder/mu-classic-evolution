@@ -18,6 +18,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MapObstacles.cs" Link="Scripts\Shared\MapObstacles.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MapObstacles.Data.cs" Link="Scripts\Shared\MapObstacles.Data.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MonsterBrain.cs" Link="Scripts\Shared\MonsterBrain.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MonsterStats.cs" Link="Scripts\Shared\MonsterStats.cs" />
     <!-- Barra de habilidades (decisão #66): o mesmo catálogo de habilidades e buffs do servidor. -->
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SkillCatalog.cs" Link="Scripts\Shared\SkillCatalog.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SkillType.cs" Link="Scripts\Shared\SkillType.cs" />

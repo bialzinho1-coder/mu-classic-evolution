@@ -154,7 +154,7 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     if (owner is null || kill.MapId == CastleSiegeRules.MapId) continue; // decisão #103: o Vale de Loren só tem portões e estátuas
                     var zen = CombatFormulas.ZenDrop(kill.MonsterLevel, _random);
                     owner.Zen += zen;
-                    var (xp, _) = await partyExperience.AwardAsync(db, owner, CombatFormulas.MonsterXpReward(kill.MonsterLevel), stoppingToken);
+                    var (xp, _) = await partyExperience.AwardAsync(db, owner, CombatFormulas.MonsterXpReward(kill.MonsterLevel, owner.Level, _random), stoppingToken);
                     if (QuestRules.RollQuestDrop(owner.Class, owner.QuestState, kill.MonsterLevel, _random) is { } questItem) // decisão #87
                         groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, questItem, 0, false, reservedFor: owner.Id);
                     if (ItemCatalog.RollMonsterDrop(kill.MonsterLevel, _random) is { } drop)
