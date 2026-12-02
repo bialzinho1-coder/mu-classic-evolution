@@ -27,6 +27,14 @@ public sealed class SkillService(
         GearBonuses Gear = default);
 
     /// <summary>Decisão #91: "Recupera HP/MP ao matar" — 1/8 do máximo.</summary>
+    /// <summary>Decisão #109: o golpe de habilidade num monstro pode errar (taxa de ataque × taxa de defesa) — 0 = "Errou".</summary>
+    private int PvmHitDamage(Character character, GearBonuses gear, int monsterLevel, int damage)
+    {
+        var (landed, factor) = CombatFormulas.RollPvmHit(character.Class, character.Level, character.TotalStrength, character.TotalAgility, character.TotalCommand,
+            monsterLevel, activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.AccuracyPercent), gear.AttackRate, _random);
+        return landed ? Math.Max(1, (int)(damage * factor)) : 0;
+    }
+
     private void RecoverOnKill(Character character, GearBonuses gear)
     {
         if (gear.HpOnKill) { var maxHp = PlayerGear.MaxHp(character, gear, activeBuffRegistry); health.Heal(character.Id, maxHp, maxHp / 8); }
@@ -281,6 +289,7 @@ public sealed class SkillService(
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.TotalAgility, _random, validation.CriticalBonus, validation.Gear.ExcellentChance); // #90/#91
         damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, validation.Gear, _random); // #93
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent));
+        damage = PvmHitDamage(character, validation.Gear, monster.Level, damage); // decisão #109: pode errar (0 = "Errou")
 
         bool killed;
         if (living)
@@ -288,7 +297,7 @@ public sealed class SkillService(
             if (monsterWorld.Hit(character.MapId, spawnId, damage, characterId) is not { } hit)
                 return Fail($"{monster.Name} já foi derrotado — espere ele voltar.");
             (currentHp, killed) = (hit.Hp, hit.Killed);
-            if (!killed) ChillIfIce(character.MapId, spawnId, skillId);
+            if (!killed && damage > 0) ChillIfIce(character.MapId, spawnId, skillId); // #109: errou, não gela
         }
         else
         {
@@ -410,6 +419,7 @@ public sealed class SkillService(
             var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(skillAttack, defense, character.TotalAgility, _random, criticalBonus, gear.ExcellentChance); // #90/#91
             damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93
             damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.CriticalDamagePercent));
+            damage = PvmHitDamage(character, gear, monster.Level, damage); // decisão #109
             anyCritical |= wasCritical;
             anyExcellent |= wasExcellent;
             totalDamage += damage;
@@ -419,7 +429,7 @@ public sealed class SkillService(
             {
                 var hit = monsterWorld.Hit(character.MapId, monster.SpawnId, damage, character.Id);
                 (currentHp, killed) = hit is { } h ? (h.Hp, h.Killed) : (0, false);
-                if (!killed) ChillIfIce(character.MapId, monster.SpawnId, skill.SkillId);
+                if (!killed && damage > 0) ChillIfIce(character.MapId, monster.SpawnId, skill.SkillId);
             }
             else
             {
@@ -626,7 +636,7 @@ public sealed class SkillService(
 
         var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
         var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
-        if (CombatFormulas.RollsMiss(target.Class, target.Agility, evasionBuff, accuracyBuff, _random))
+        if (CombatFormulas.RollsMiss(attacker.Class, attacker.Level, attacker.Agility, target.Class, target.Level, target.Agility, evasionBuff, accuracyBuff, _random)) // #109
         {
             return (true, $"{skill.Name} errou {targetCharacterName} (esquiva).", 0, false);
         }
@@ -769,7 +779,7 @@ public sealed class SkillService(
 
             var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
             var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
-            if (CombatFormulas.RollsMiss(target.Class, target.Agility, evasionBuff, accuracyBuff, _random))
+            if (CombatFormulas.RollsMiss(attacker.Class, attacker.Level, attacker.Agility, target.Class, target.Level, target.Agility, evasionBuff, accuracyBuff, _random)) // #109
             {
                 hitDetails.Add($"{target.Name} (errou)");
                 continue;

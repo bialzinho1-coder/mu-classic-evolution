@@ -69,9 +69,10 @@ public class ExcellentEffectsTests
         Assert.Equal(ClassicSkills.WithHpBonus(plain.MaxHp, 0.04), geared.MaxHp);
         Assert.Equal((int)(plain.MaxMp * 1.04), geared.MaxMp);
 
-        // Esquiva +10%: com 30% de base vira 33% — um sorteio de 0,31 passa a errar.
-        var agile = new DefenderStats(50, 10_000, 50, 0);
-        var r = new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(0.31));
+        // Esquiva +10% (#109: aumenta a taxa de defesa): Agi 600 → defesa 200 contra ataque 300 do monstro nível 60 = 33% de acerto;
+        // com a opção, 220 → 26,7% — um sorteio de 0,70 passa a errar.
+        var agile = new DefenderStats(50, 600, 50, 0);
+        var r = new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(0.70));
         Assert.False(r.Resolve(Guid.NewGuid(), agile, 60).Missed);
         Assert.True(r.Resolve(Guid.NewGuid(), agile with { EvasionBonus = 0.10 }, 60).Missed);
     }

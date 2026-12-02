@@ -25,6 +25,13 @@ public sealed class MonsterState
     public double WanderIn { get; set; }
     public double AttackIn { get; set; }
 
+    /// <summary>Decisão #109: segundos sem conseguir andar (parede no caminho) — desiste e volta pra casa.</summary>
+    public double StuckFor { get; set; }
+
+    /// <summary>Decisão #109: de quem desistiu (não dá pra chegar) e por quantos segundos ignora.</summary>
+    public Guid? GaveUpOn { get; set; }
+    public double GaveUpFor { get; set; }
+
     /// <summary>Decisão #84: gelo do mago (lento) ou Flecha de Gelo da elfa (parado) — segundos que faltam.</summary>
     public double SlowFor { get; set; }
     public double FrozenFor { get; set; }
@@ -68,8 +75,9 @@ public readonly record struct MonsterAttackIntent(int SpawnId, int Level, Guid T
 /// passeia em volta de casa; enxerga quem chega a <see cref="AggroRadius"/>; persegue até ficar a
 /// <see cref="AttackRange"/> e ataca a cada <see cref="AttackCooldownSeconds"/>;
 /// se o alvo o puxar pra longe de casa (<see cref="LeashRadius"/>) ele desiste, volta e recupera
-/// o HP; morto, renasce em casa depois de <see cref="RespawnSeconds"/>. Sem obstáculos: o servidor
-/// ainda não conhece as paredes do mapa.
+/// o HP; morto, renasce em casa depois de <see cref="RespawnSeconds"/>. Decisão #109: com o mapa de
+/// obstáculos (<c>blocked</c>), não atravessa paredes — escorrega ao longo delas e, preso por
+/// <see cref="StuckGiveUpSeconds"/>, desiste do alvo e volta pra casa (preso voltando, reaparece em casa).
 /// </summary>
 public static class MonsterBrain
 {
@@ -86,7 +94,10 @@ public static class MonsterBrain
     public const double AttackCooldownSeconds = 1.6;
     public static int MonsterHp(int level) => 50 + level * 15;
 
-    public static void Step(MonsterState m, double dt, IReadOnlyList<BrainTarget> players, Random random, List<MonsterAttackIntent> attacks)
+    public const double StuckGiveUpSeconds = 3, GiveUpIgnoreSeconds = 10;
+
+    public static void Step(MonsterState m, double dt, IReadOnlyList<BrainTarget> players, Random random, List<MonsterAttackIntent> attacks,
+        Func<float, float, bool>? blocked = null)
     {
         m.Moving = false;
         if (m.Dormant) return; // decisão #100: fora do evento
@@ -129,13 +140,15 @@ public static class MonsterBrain
             }
         }
 
+        if (m.GaveUpFor > 0 && (m.GaveUpFor -= dt) <= 0) m.GaveUpOn = null;
+
         // Procura alguém por perto (não enquanto volta pra casa).
         if (target is null && !m.Returning)
         {
             var best = float.MaxValue;
             foreach (var p in players)
             {
-                if (!p.CanBeAttacked || (m.Guard && !p.Outlaw)) continue; // decisão #108: o guarda só vai atrás de PK
+                if (!p.CanBeAttacked || (m.Guard && !p.Outlaw) || p.Id == m.GaveUpOn) continue; // #108: o guarda só vai atrás de PK; #109: desistiu
                 var d = Distance(m.X, m.Y, p.X, p.Y);
                 if (d <= AggroRadius && d < best && Distance(m.HomeX, m.HomeY, p.X, p.Y) <= LeashRadius)
                 {
@@ -149,7 +162,15 @@ public static class MonsterBrain
         if (target is { } t)
         {
             var d = Distance(m.X, m.Y, t.X, t.Y);
-            if (d > AttackRange) MoveToward(m, t.X, t.Y, (float)(ChaseSpeed * speed * dt), stopAt: AttackRange * 0.8f);
+            if (d > AttackRange)
+            {
+                if (!MoveToward(m, t.X, t.Y, (float)(ChaseSpeed * speed * dt), stopAt: AttackRange * 0.8f, blocked) && Stuck(m, dt))
+                {
+                    (m.GaveUpOn, m.GaveUpFor) = (t.Id, GiveUpIgnoreSeconds); // decisão #109: a parede não deixa chegar — desiste
+                    m.Target = null;
+                    m.Returning = true;
+                }
+            }
             else if (m.AttackIn <= 0)
             {
                 attacks.Add(new MonsterAttackIntent(m.SpawnId, m.Level, t.Id));
@@ -160,7 +181,8 @@ public static class MonsterBrain
 
         if (m.Returning)
         {
-            MoveToward(m, m.HomeX, m.HomeY, (float)(ChaseSpeed * speed * dt), stopAt: 0);
+            if (!MoveToward(m, m.HomeX, m.HomeY, (float)(ChaseSpeed * speed * dt), stopAt: 0, blocked) && Stuck(m, dt))
+                (m.X, m.Y) = (m.HomeX, m.HomeY); // decisão #109: preso no caminho de casa — reaparece lá
             if (Distance(m.X, m.Y, m.HomeX, m.HomeY) < 1f)
             {
                 m.Returning = false;
@@ -176,9 +198,19 @@ public static class MonsterBrain
             var radius = random.NextDouble() * WanderRadius;
             m.WanderX = m.HomeX + (float)(Math.Cos(angle) * radius);
             m.WanderY = m.HomeY + (float)(Math.Sin(angle) * radius);
+            if (blocked?.Invoke(m.WanderX, m.WanderY) == true) (m.WanderX, m.WanderY) = (m.HomeX, m.HomeY); // #109: não passeia pra dentro da parede
             m.WanderIn = 2 + random.NextDouble() * 3;
         }
-        MoveToward(m, m.WanderX, m.WanderY, (float)(WanderSpeed * speed * dt), stopAt: 0);
+        if (!MoveToward(m, m.WanderX, m.WanderY, (float)(WanderSpeed * speed * dt), stopAt: 0, blocked)) m.WanderIn = 0; // #109: bateu na parede — sorteia outro passeio
+    }
+
+    /// <summary>Decisão #109: conta o tempo preso; devolve true quando passou do limite (e zera).</summary>
+    private static bool Stuck(MonsterState m, double dt)
+    {
+        m.StuckFor += dt;
+        if (m.StuckFor < StuckGiveUpSeconds) return false;
+        m.StuckFor = 0;
+        return true;
     }
 
     /// <summary>Igual a ClassicSkills.IceSlowFactor (este arquivo também compila sozinho em testes do cérebro).</summary>
@@ -199,7 +231,7 @@ public static class MonsterBrain
     /// Afasta monstros vivos que ficaram colados (decisão #67): sem isso, quem persegue o mesmo
     /// alvo termina exatamente no mesmo lugar, um dentro do outro. Chamado depois do Step de todos.
     /// </summary>
-    public static void Separate(IReadOnlyList<MonsterState> monsters, double dt)
+    public static void Separate(IReadOnlyList<MonsterState> monsters, double dt, Func<float, float, bool>? blocked = null)
     {
         var strength = (float)Math.Min(1, dt * 6);
         for (var i = 0; i < monsters.Count; i++)
@@ -219,8 +251,9 @@ public static class MonsterBrain
                 (dx, dy, d) = (MathF.Cos(angle), MathF.Sin(angle), 1f);
             }
             var push = (PersonalSpace - Math.Max(d, 0.01f)) / 2 * strength;
-            (a.X, a.Y) = (a.X - dx / d * push, a.Y - dy / d * push);
-            (b.X, b.Y) = (b.X + dx / d * push, b.Y + dy / d * push);
+            var (ax, ay, bx, by) = (a.X - dx / d * push, a.Y - dy / d * push, b.X + dx / d * push, b.Y + dy / d * push);
+            if (blocked?.Invoke(ax, ay) != true) (a.X, a.Y) = (ax, ay); // #109: o empurrão não joga pra dentro da parede
+            if (blocked?.Invoke(bx, by) != true) (b.X, b.Y) = (bx, by);
         }
     }
 
@@ -260,16 +293,26 @@ public static class MonsterBrain
     private static void Respawn(MonsterState m)
     {
         (m.Alive, m.Hp, m.X, m.Y, m.Target, m.Returning) = (true, m.MaxHp, m.HomeX, m.HomeY, null, false);
-        (m.WanderX, m.WanderY, m.WanderIn, m.AttackIn) = (m.HomeX, m.HomeY, 1, 0);
+        (m.WanderX, m.WanderY, m.WanderIn, m.AttackIn, m.StuckFor) = (m.HomeX, m.HomeY, 1, 0, 0);
     }
 
-    private static void MoveToward(MonsterState m, float x, float y, float step, float stopAt)
+    /// <summary>Anda em direção ao ponto. Decisão #109: na parede, escorrega pelo eixo livre; devolve false se não saiu do lugar.</summary>
+    private static bool MoveToward(MonsterState m, float x, float y, float step, float stopAt, Func<float, float, bool>? blocked = null)
     {
         var d = Distance(m.X, m.Y, x, y);
-        if (d <= stopAt + 0.01f) return;
+        if (d <= stopAt + 0.01f) return true;
         var move = Math.Min(step, d - stopAt);
-        m.X += (x - m.X) / d * move;
-        m.Y += (y - m.Y) / d * move;
+        var (mx, my) = ((x - m.X) / d * move, (y - m.Y) / d * move);
+        if (blocked is not null && blocked(m.X + mx, m.Y + my))
+        {
+            if (Math.Abs(mx) > 0.001f && !blocked(m.X + Math.Sign(mx) * move, m.Y)) (mx, my) = (Math.Sign(mx) * move, 0);
+            else if (Math.Abs(my) > 0.001f && !blocked(m.X, m.Y + Math.Sign(my) * move)) (mx, my) = (0, Math.Sign(my) * move);
+            else return false;
+        }
+        m.X += mx;
+        m.Y += my;
         m.Moving = move > 0.001f;
+        if (m.Moving) m.StuckFor = 0;
+        return true;
     }
 }

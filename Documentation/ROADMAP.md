@@ -156,6 +156,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
+  - [x] Taxa de ataque/defesa do original e monstros que respeitam paredes ✅ (#109).
   - [x] Guardas da cidade, set party e 2ª classe visível ✅ (#108).
   - [x] Habilidades e bônus que faltavam ✅ (#107): opção Skill, Empalar, Defesa, duas mãos, Ancient e asas.
   - [x] PvP com tudo o que vale contra monstro ✅ (#106): defesa e Barreira, Gelo, área com Ctrl, invocação e desgaste.

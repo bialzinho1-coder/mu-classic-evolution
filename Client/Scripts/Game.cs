@@ -351,10 +351,10 @@ public partial class Game : Node3D
         _offlineAttacks.Clear();
         foreach (var m in _monsters.Values)
         {
-            MonsterBrain.Step(m.State, delta, players, _random, _offlineAttacks);
+            MonsterBrain.Step(m.State, delta, players, _random, _offlineAttacks, MapObstacles.For(GameSession.MapId)); // #109
             m.TargetingYou = m.State.Target == LocalHeroId;
         }
-        MonsterBrain.Separate(_monsters.Values.Select(m => m.State).ToList(), delta);
+        MonsterBrain.Separate(_monsters.Values.Select(m => m.State).ToList(), delta, MapObstacles.For(GameSession.MapId));
         foreach (var attack in _offlineAttacks)
         {
             if (OfflineHitSummon(attack)) continue; // decisão #86
@@ -1374,11 +1374,11 @@ public partial class Game : Node3D
         {
             var text = new Label3D
             {
-                Text = damage + (critical ? "!" : "") + (excellent ? "★" : ""),
+                Text = damage <= 0 ? "Errou" : damage + (critical ? "!" : "") + (excellent ? "★" : ""), // decisão #109: errou pela taxa de defesa
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                FontSize = critical || excellent ? 72 : 56,
+                FontSize = damage <= 0 ? 44 : critical || excellent ? 72 : 56,
                 OutlineSize = 12,
-                Modulate = excellent ? new Color(0.4f, 1f, 0.4f) : critical ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.85f, 0.2f),
+                Modulate = damage <= 0 ? new Color(0.8f, 0.8f, 0.8f) : excellent ? new Color(0.4f, 1f, 0.4f) : critical ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.85f, 0.2f),
             };
             _game.AddChild(text);
             text.GlobalPosition = _root.GlobalPosition + new Vector3(0, _label.Position.Y - 0.4f, 0);

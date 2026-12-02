@@ -445,8 +445,9 @@ public sealed class MonsterWorld
                     .Concat(_summons.Values.Where(s => s.MapId == mapId).Select(s => new BrainTarget(s.State.Id, s.State.X, s.State.Y))) // decisão #86
                     .ToList();
                 var attacks = new List<MonsterAttackIntent>();
-                foreach (var m in monsters.Values) MonsterBrain.Step(m, dt, targets, _random, attacks);
-                MonsterBrain.Separate(monsters.Values.ToList(), dt);
+                var blocked = MapObstacles.For(mapId); // decisão #109: os monstros não atravessam paredes
+                foreach (var m in monsters.Values) MonsterBrain.Step(m, dt, targets, _random, attacks, blocked);
+                MonsterBrain.Separate(monsters.Values.ToList(), dt, blocked);
 
                 foreach (var attack in attacks)
                 {

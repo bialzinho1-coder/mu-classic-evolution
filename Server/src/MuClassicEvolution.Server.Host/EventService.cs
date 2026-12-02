@@ -211,7 +211,7 @@ public sealed class EventService(
 
         var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
         var accuracyBuff = activeBuffRegistry.GetMagnitude(attackerCharacterId, BuffEffectType.AccuracyPercent);
-        if (CombatFormulas.RollsMiss(target.Class, target.Agility, evasionBuff, accuracyBuff, random))
+        if (CombatFormulas.RollsMiss(attacker.Class, attacker.Level, attacker.Agility, target.Class, target.Level, target.Agility, evasionBuff, accuracyBuff, random)) // #109
         {
             return (true, $"Errou o ataque contra {targetCharacterName} (esquiva).", 0, false);
         }

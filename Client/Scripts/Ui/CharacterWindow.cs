@@ -112,6 +112,11 @@ public sealed class CharacterWindow : GameWindow
             (s.UsesMagic ? $"Ataque mágico: {s.MagicAttackMin} – {s.MagicAttackMax}\n" : "") +
             $"Defesa: {s.Defense}" + (s.ArmorDefense > 0 ? $"  ({s.AgilityDefense} + {s.ArmorDefense} dos itens)" : "") + "\n" +
             $"Chance de crítico: {(s.CriticalChance * 100).ToString("0.0", Pt)}%\n" +
+            // Decisão #109: taxa de ataque e de defesa, como no original (contra monstro · contra jogador).
+            $"Taxa de ataque: {MuClassicEvolution.Server.Persistence.ClassFormulas.AttackRatePvm(s.Class, s.Level, s.TotalStrength, s.TotalAgility, s.TotalCommand) + s.Gear.AttackRate}" +
+            $"  ·  PvP {MuClassicEvolution.Server.Persistence.ClassFormulas.AttackRatePvp(s.Class, s.Level, s.TotalAgility) + s.Gear.AttackRate}\n" +
+            $"Taxa de defesa: {(int)(MuClassicEvolution.Server.Persistence.ClassFormulas.DefenseRatePvm(s.Class, s.TotalAgility) * (1 + s.Gear.EvasionBonus))}" +
+            $"  ·  PvP {(int)(MuClassicEvolution.Server.Persistence.ClassFormulas.DefenseRatePvp(s.Class, s.Level, s.TotalAgility) * (1 + s.Gear.EvasionBonus))}\n" +
             (s.Gear.ExcellentChance > 0 ? $"Chance de dano Excelente: {(s.Gear.ExcellentChance * 100).ToString("0", Pt)}%\n" : "") + // decisão #91
             GearLine(s.Gear) +
             $"Intervalo de ataque: {s.AttackCooldownMs} ms\n" +

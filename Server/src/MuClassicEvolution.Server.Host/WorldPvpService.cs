@@ -92,9 +92,11 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         world.SetSummonPlayerTarget(attacker.Id, target.Id); // decisão #106: a invocação ataca quem a dona ataca
         var inSiege = siege.Enemies(attacker.Id, target.Id) == true; // decisão #103: no cerco, lados inimigos lutam sem PK
         var label = skillName == "" ? "" : $"{skillName}: ";
-        // Decisão #106: a mesma defesa de contra monstro — Esquiva Excelente (#91) e o bloqueio do escudo (#92).
-        if (CombatFormulas.RollsMiss(target.Class, target.TotalAgility, buffs.GetMagnitude(target.Id, BuffEffectType.EvasionPercent) + targetGear.EvasionBonus,
-                buffs.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent) + gear.AttackRate / 1000.0, _random)) // #107: "taxa de ataque +N" do Ancient (N/1000 de acerto, próprio)
+        // Decisão #109: taxa de ataque PvP × taxa de defesa PvP (Esquiva Excelente #91 na defesa, "taxa de ataque +N" do Ancient #107 no ataque);
+        // depois, o bloqueio do escudo (#92).
+        if (CombatFormulas.RollsMiss(attacker.Class, attacker.Level, attacker.TotalAgility, target.Class, target.Level, target.TotalAgility,
+                buffs.GetMagnitude(target.Id, BuffEffectType.EvasionPercent) + targetGear.EvasionBonus,
+                buffs.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent), _random, gear.AttackRate))
             return (true, $"{label}{target.Name} esquivou.", 0, false);
         if (targetGear.ShieldBlock > 0 && _random.NextDouble() < targetGear.ShieldBlock)
             return (true, $"{label}{target.Name} bloqueou com o escudo.", 0, false);

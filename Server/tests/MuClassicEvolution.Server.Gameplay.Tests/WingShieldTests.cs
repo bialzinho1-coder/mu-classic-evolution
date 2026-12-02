@@ -33,9 +33,9 @@ public class WingShieldTests
         Assert.Equal(0.126, ShieldRules.Block(3013, 15), 6);
         Assert.Equal((2, 3), ItemCatalog.SizeOf(ItemCatalog.Templates[3014])); // Escudo Lendário
 
-        // Sorteio 0,31: sem escudo o golpe acerta (30% de esquiva no máximo); com o Escudo do Dragão, bloqueia.
-        var resolver = new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(0.31));
-        var agile = new DefenderStats(50, 10_000, 50, 0);
+        // Sorteio 0,05 e Agilidade 0 (o monstro sempre acerta pela taxa, #109): sem escudo o golpe entra; com o Escudo do Dragão (6%), bloqueia.
+        var resolver = new MonsterAttackResolver(new PlayerHealthRegistry(), new ManaRegistry(), new AbilityGaugeRegistry(), new FixedRandom(0.05));
+        var agile = new DefenderStats(50, 0, 50, 0);
         Assert.False(resolver.Resolve(Guid.NewGuid(), agile, 60).Missed);
         Assert.True(resolver.Resolve(Guid.NewGuid(), agile with { ShieldBlock = 0.06 }, 60).Missed);
 

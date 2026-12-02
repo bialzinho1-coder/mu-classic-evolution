@@ -144,4 +144,49 @@ public static class ClassFormulas
     public static int EvasionAgility(CharacterClass c, int agility) => (int)(For(c).EvasionPerAgility * agility);
 
     public static int SpeedAgility(CharacterClass c, int agility) => (int)(For(c).SpeedPerAgility * agility);
+
+    // --- Decisão #109: taxa de ataque e taxa de defesa, como no original (fórmulas do OpenMU, licença MIT) -------------
+    // As classes modernas usam as do Dark Knight.
+
+    /// <summary>Taxa de ataque contra monstro: 5 × nível + 1,5 × Agi + Força/4 (DL: 2,5 × Agi + Força/6 + Comando/10).</summary>
+    public static int AttackRatePvm(CharacterClass c, int level, int strength, int agility, int command) => c == CharacterClass.DarkLord
+        ? (int)(5 * level + 2.5 * agility + strength / 6.0 + command / 10.0)
+        : (int)(5 * level + 1.5 * agility + strength / 4.0);
+
+    /// <summary>Taxa de defesa contra monstro: Agi/3 (elfa Agi/4, DL Agi/7).</summary>
+    public static int DefenseRatePvm(CharacterClass c, int agility) => (int)(agility * c switch
+    {
+        CharacterClass.FairyElf => 0.25,
+        CharacterClass.DarkLord => 1.0 / 7,
+        _ => 1.0 / 3,
+    });
+
+    /// <summary>Taxa de ataque no PvP: 3 × nível + Agi × (DW 4, DK 4,5, elfa 0,6, MG 3,5, DL 4).</summary>
+    public static int AttackRatePvp(CharacterClass c, int level, int agility) => (int)(3 * level + agility * c switch
+    {
+        CharacterClass.DarkWizard or CharacterClass.DarkLord => 4,
+        CharacterClass.FairyElf => 0.6,
+        CharacterClass.MagicGladiator => 3.5,
+        _ => 4.5,
+    });
+
+    /// <summary>Taxa de defesa no PvP: 2 × nível + Agi × (DW 1/4, DK 1/2, elfa 1/10, MG 1/4, DL 1/2).</summary>
+    public static int DefenseRatePvp(CharacterClass c, int level, int agility) => (int)(2 * level + agility * c switch
+    {
+        CharacterClass.DarkWizard or CharacterClass.MagicGladiator => 0.25,
+        CharacterClass.FairyElf => 0.1,
+        _ => 0.5,
+    });
+
+    /// <summary>Monstros: taxa de ataque ≈ 5 × nível e de defesa ≈ 1,2 × nível (a escala da tabela do original; o valor exato é próprio).</summary>
+    public static int MonsterAttackRate(int level) => level * 5;
+    public static int MonsterDefenseRate(int level) => level * 6 / 5;
+
+    /// <summary>Chance de acertar (OpenMU): 1 − defesa/ataque; se a defesa passa do ataque, só 3%.</summary>
+    public const double MinHitChance = 0.03;
+    public static double HitChance(double attackRate, double defenseRate) =>
+        attackRate > 0 && defenseRate < attackRate ? 1 - defenseRate / attackRate : MinHitChance;
+
+    /// <summary>Contra monstro, quem tem a taxa de defesa acima da de ataque de quem bate leva só 30% do dano (OpenMU).</summary>
+    public const double OverratedDamageFactor = 0.3;
 }

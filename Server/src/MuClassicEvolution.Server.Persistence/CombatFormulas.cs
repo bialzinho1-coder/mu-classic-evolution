@@ -77,10 +77,34 @@ public static class CombatFormulas
     /// quem ataca (<see cref="BuffEffectType.AccuracyPercent"/>, subtrai da esquiva do
     /// alvo). O resultado final é limitado a 0-75% para nunca garantir erro total.
     /// </summary>
-    public static bool RollsMiss(CharacterClass targetClass, int targetAgility, double evasionBuff, double accuracyBuff, Random random)
+    /// <remarks>Decisão #109: agora é a taxa de ataque PvP de quem bate contra a taxa de defesa PvP do alvo (como no original).
+    /// A esquiva (Máscara da Ilusão, opção Excelente) aumenta a taxa de defesa; a precisão (Mira Calibrada) a de ataque;
+    /// <paramref name="flatAttackRate"/> é a "taxa de ataque +N" dos sets Ancient.</remarks>
+    public static bool RollsMiss(CharacterClass attackerClass, int attackerLevel, int attackerAgility,
+        CharacterClass targetClass, int targetLevel, int targetAgility, double evasionBuff, double accuracyBuff, Random random, int flatAttackRate = 0)
     {
-        var missChance = Math.Clamp(BaseEvasionChance(targetClass, targetAgility) + evasionBuff - accuracyBuff, 0, 0.75);
-        return random.NextDouble() < missChance;
+        var attackRate = ClassFormulas.AttackRatePvp(attackerClass, attackerLevel, attackerAgility) * (1 + accuracyBuff) + flatAttackRate;
+        var defenseRate = ClassFormulas.DefenseRatePvp(targetClass, targetLevel, targetAgility) * (1 + evasionBuff);
+        return random.NextDouble() < 1 - ClassFormulas.HitChance(attackRate, defenseRate); // sorteio baixo = erra (como a esquiva de antes)
+    }
+
+    /// <summary>Decisão #109: golpe de personagem em monstro — acertou? E o fator de dano (30% se a defesa do monstro passa do ataque).</summary>
+    public static (bool Hit, double DamageFactor) RollPvmHit(CharacterClass c, int level, int strength, int agility, int command, int monsterLevel,
+        double accuracyBuff, int flatAttackRate, Random random)
+    {
+        var attackRate = ClassFormulas.AttackRatePvm(c, level, strength, agility, command) * (1 + accuracyBuff) + flatAttackRate;
+        var defenseRate = ClassFormulas.MonsterDefenseRate(monsterLevel);
+        var hit = random.NextDouble() >= 1 - ClassFormulas.HitChance(attackRate, defenseRate);
+        return (hit, defenseRate > attackRate ? ClassFormulas.OverratedDamageFactor : 1);
+    }
+
+    /// <summary>Decisão #109: golpe de monstro em personagem (taxa de ataque do monstro contra a taxa de defesa do personagem).</summary>
+    public static (bool Hit, double DamageFactor) RollMonsterHit(int monsterLevel, CharacterClass targetClass, int targetAgility, double evasionBonus, Random random)
+    {
+        double attackRate = ClassFormulas.MonsterAttackRate(monsterLevel);
+        var defenseRate = ClassFormulas.DefenseRatePvm(targetClass, targetAgility) * (1 + evasionBonus);
+        var hit = random.NextDouble() >= 1 - ClassFormulas.HitChance(attackRate, defenseRate);
+        return (hit, defenseRate > attackRate ? ClassFormulas.OverratedDamageFactor : 1);
     }
 
     /// <summary>

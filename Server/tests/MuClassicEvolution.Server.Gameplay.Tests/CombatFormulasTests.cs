@@ -101,13 +101,15 @@ public class CombatFormulasTests
         Assert.Equal(expected, CombatFormulas.BaseEvasionChance(CharacterClass.DarkKnight, agility), precision: 10);
 
     [Fact]
-    public void RollsMiss_IsClampedBetween0And75Percent()
+    public void RollsMiss_UsesPvpAttackAndDefenseRates()
     {
-        // Esquiva enorme (base 30% + buff 100%) ainda fica em 75% — um sorteio de 0,80 nunca erra.
-        Assert.False(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, targetAgility: 400, evasionBuff: 1.0, accuracyBuff: 0, new FixedRandom(0.80)));
-        Assert.True(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, targetAgility: 400, evasionBuff: 1.0, accuracyBuff: 0, new FixedRandom(0.70)));
-        // Acerto maior que a esquiva vira 0%, nunca negativo — nenhum sorteio erra.
-        Assert.False(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, targetAgility: 0, evasionBuff: 0, accuracyBuff: 1.0, new FixedRandom(0.0)));
+        // Decisão #109: DK nível 100, Agi 200 → ataque 3×100 + 4,5×200 = 1200; alvo DK nível 100, Agi 200 → defesa 2×100 + 100 = 300.
+        // Acerto = 1 − 300/1200 = 75% (sorteio abaixo de 0,25 erra).
+        Assert.False(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, 100, 200, CharacterClass.DarkKnight, 100, 200, 0, 0, new FixedRandom(0.26)));
+        Assert.True(CombatFormulas.RollsMiss(CharacterClass.DarkKnight, 100, 200, CharacterClass.DarkKnight, 100, 200, 0, 0, new FixedRandom(0.24)));
+        // Defesa acima do ataque: só 3% de acerto.
+        Assert.True(CombatFormulas.RollsMiss(CharacterClass.FairyElf, 1, 10, CharacterClass.DarkKnight, 400, 2000, 0, 0, new FixedRandom(0.95)));
+        Assert.False(CombatFormulas.RollsMiss(CharacterClass.FairyElf, 1, 10, CharacterClass.DarkKnight, 400, 2000, 0, 0, new FixedRandom(0.98)));
     }
 
     [Fact]

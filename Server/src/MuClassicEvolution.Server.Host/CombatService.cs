@@ -202,6 +202,10 @@ public sealed class CombatService(
         var (damage, wasCritical, wasExcellent) = CombatFormulas.ComputeDamage(attack, defense, character.TotalAgility, _random, gear.CriticalBonus, gear.ExcellentChance);
         damage = ItemOptions.AfterHit(damage, wasCritical, wasExcellent, gear, _random); // #93: dano crítico/Excelente e dano dobrado
         damage = CombatFormulas.ApplyCriticalBonus(damage, wasCritical, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.CriticalDamagePercent)); // decisão #82
+        // Decisão #109: taxa de ataque × taxa de defesa do monstro — errou = 0 (o monstro percebe e vem do mesmo jeito).
+        var (landed, factor) = CombatFormulas.RollPvmHit(character.Class, character.Level, character.TotalStrength, character.TotalAgility, character.TotalCommand,
+            template.Level, activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.AccuracyPercent), gear.AttackRate, _random);
+        damage = landed ? Math.Max(1, (int)(damage * factor)) : 0;
         if (damage > 0 && DurabilityRules.WearWeapon(items, _random) is not null) await db.SaveChangesAsync(cancellationToken); // decisão #89
 
         bool killed;

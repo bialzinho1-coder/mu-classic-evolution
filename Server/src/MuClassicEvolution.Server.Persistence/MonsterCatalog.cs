@@ -40,9 +40,14 @@ public static class MonsterCatalog
     {
         var (_, x, y) = MapCatalog.RespawnPoint(mapId);
         var r = PkRules.SafeRadius + 45; // na estrada, logo depois da muralha
-        (int X, int Y)[] spots = [(x, y - r), (x, y + r), (x - r, y), (x + r, y)];
-        for (var i = 0; i < spots.Length; i++)
-            yield return new(9001 + i, "Guarda da Cidade", GuardLevel, spots[i].X, spots[i].Y, Hp: GuardHp, Guard: true);
+        (int X, int Y)[] dirs = [(0, -1), (0, 1), (-1, 0), (1, 0)];
+        for (var i = 0; i < dirs.Length; i++)
+        {
+            // Decisão #109: se o ponto cai numa parede ou casa, anda mais pra fora até achar chão livre.
+            var (gx, gy) = (x + dirs[i].X * r, y + dirs[i].Y * r);
+            for (var k = 0; k < 12 && MapObstacles.IsBlocked(mapId, gx, gy); k++) (gx, gy) = (gx + dirs[i].X * 5, gy + dirs[i].Y * 5);
+            yield return new(9001 + i, "Guarda da Cidade", GuardLevel, gx, gy, Hp: GuardHp, Guard: true);
+        }
     }
 
     public static readonly Dictionary<int, List<MonsterTemplate>> SpawnsByMap = new()

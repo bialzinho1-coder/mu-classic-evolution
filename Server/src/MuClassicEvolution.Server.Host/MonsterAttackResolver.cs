@@ -34,12 +34,13 @@ public sealed class MonsterAttackResolver(PlayerHealthRegistry health, ManaRegis
     public MonsterHitResult Resolve(Guid characterId, DefenderStats defender, int monsterLevel)
     {
         var maxHp = defender.MaxHp;
-        var evasion = Math.Min(ShieldRules.MaxEvasion, // #91: Esquiva +10%; #92: o escudo bloqueia por fora do teto da Agilidade
-            CombatFormulas.BaseEvasionChance(defender.Class, defender.Agility) * (1 + defender.EvasionBonus) + defender.ShieldBlock);
-        if (_random.NextDouble() < evasion)
+        // Decisão #109: taxa de ataque do monstro × taxa de defesa do personagem (a Esquiva +10% Excelente aumenta a de defesa);
+        // depois, o bloqueio do escudo (#92).
+        var (landed, factor) = CombatFormulas.RollMonsterHit(monsterLevel, defender.Class, defender.Agility, defender.EvasionBonus, _random);
+        if (!landed || (defender.ShieldBlock > 0 && _random.NextDouble() < defender.ShieldBlock))
             return new MonsterHitResult(0, true, health.GetCurrentHp(characterId, maxHp), maxHp, false);
 
-        var damage = CombatFormulas.MonsterDamage(monsterLevel, defender.Defense);
+        var damage = Math.Max(1, (int)(CombatFormulas.MonsterDamage(monsterLevel, defender.Defense) * factor));
         // Decisão #82: montado no Cavalo Sombrio, parte do dano é absorvida — e o cavalo pode se desgastar.
         var worn = false;
         if (defender.Absorb > 0)
