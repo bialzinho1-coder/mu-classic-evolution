@@ -6,9 +6,12 @@ extends SceneTree
 
 const SCALE := 0.12
 const CELL := 4
-const SIZE := 250 # 1000 / CELL
-# Decisão #118: Lorencia saiu (o mapa agora tem o tamanho do original; a grade nova vem com o cenário novo, na #119).
-const MAPS := {2: "res://Assets/Environment/noria.glb", 3: "res://Assets/Environment/devias.glb"}
+# Decisão #119: cada mapa com o seu tamanho (unidades lógicas) e, nos fiéis ao original, o y do mapa no −Z (decisão #117).
+const MAPS := {
+	1: ["res://Assets/Environment/lorencia.glb", 2048, true],
+	2: ["res://Assets/Environment/noria.glb", 1000, false],
+	3: ["res://Assets/Environment/devias.glb", 1000, false],
+}
 const OUT := "../Server/src/MuClassicEvolution.Server.Persistence/MapObstacles.Data.cs"
 
 func _initialize() -> void:
@@ -17,7 +20,11 @@ func _initialize() -> void:
 func _run() -> void:
 	var lines := PackedStringArray()
 	for map_id in MAPS.keys():
-		var scene: Node3D = load(MAPS[map_id]).instantiate()
+		var scene: Node3D = load(MAPS[map_id][0]).instantiate()
+		var map_size: int = MAPS[map_id][1]
+		var y_sign := -1.0 if MAPS[map_id][2] else 1.0
+		var center := map_size / 2.0
+		var grid: int = map_size / CELL
 		root.add_child(scene)
 		for i in 3:
 			await physics_frame
@@ -28,18 +35,18 @@ func _run() -> void:
 		query.shape = box
 		query.collide_with_areas = false
 		var bits := PackedByteArray()
-		bits.resize(SIZE * SIZE / 8 + 1)
+		bits.resize(grid * grid / 8 + 1)
 		var blocked := 0
-		for gy in SIZE:
-			for gx in SIZE:
+		for gy in grid:
+			for gx in grid:
 				var lx := gx * CELL + CELL / 2.0
 				var ly := gy * CELL + CELL / 2.0
-				query.transform = Transform3D(Basis(), Vector3((lx - 500) * SCALE, 1.1, (ly - 500) * SCALE))
+				query.transform = Transform3D(Basis(), Vector3((lx - center) * SCALE, 1.1, (ly - center) * SCALE * y_sign))
 				if space.intersect_shape(query, 1).size() > 0:
-					var i := gy * SIZE + gx
+					var i := gy * grid + gx
 					bits[i >> 3] |= 1 << (i & 7)
 					blocked += 1
-		print("mapa %d: %d células bloqueadas de %d" % [map_id, blocked, SIZE * SIZE])
+		print("mapa %d: %d células bloqueadas de %d" % [map_id, blocked, grid * grid])
 		lines.append("        [%d] = \"%s\"," % [map_id, Marshalls.raw_to_base64(bits)])
 		scene.queue_free()
 		await process_frame

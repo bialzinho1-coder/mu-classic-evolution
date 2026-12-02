@@ -16,6 +16,7 @@ public partial class Game
 {
     private static readonly Dictionary<int, string> MapImages = new()
     {
+        [1] = "res://Assets/Maps/lorencia_map.png", // decisão #119: a foto de cima da Lorencia nova (Tools/Blender/lorencia_scene.py)
         [2] = "res://Assets/Maps/noria_map.png",
         [3] = "res://Assets/Maps/devias_map.png",
     };
@@ -30,7 +31,13 @@ public partial class Game
     /// <summary>Troca o cenário de Lorencia pelo do mapa, se ele tiver um próprio.</summary>
     private static void LoadScenery(NavigationRegion3D navRegion, int mapId)
     {
-        // Decisão #118: mapa no tamanho do original cujo cenário 3D ainda não foi feito (Lorencia: #119) — chão provisório.
+        // Decisão #119: Lorencia (o cenário da cena Game.tscn) ganha as marcas das saídas.
+        if (mapId == 1)
+        {
+            navRegion.AddChild(BuildGateMarkers(mapId));
+            return;
+        }
+        // Decisão #118: mapa no tamanho do original cujo cenário 3D ainda não foi feito — chão provisório.
         if (MapCatalog.IsFaithful(mapId) && !Sceneries.ContainsKey(mapId))
         {
             if (navRegion.GetNodeOrNull("Lorencia") is { } old) { navRegion.RemoveChild(old); old.QueueFree(); }
@@ -101,10 +108,25 @@ public partial class Game
         }
         if (MapCatalog.TownArea(mapId) is { } town)
             Flat(town.MinX, town.MinY, town.MaxX + 1, town.MaxY + 1, 0.01f, Material(new Color(0.5f, 0.47f, 0.42f)));
+        root.AddChild(BuildGateMarkers(mapId));
+        return root;
+    }
+
+    /// <summary>Decisões #118/#119: as saídas do mapa marcadas no chão (azul; vermelho se o mapa ainda não abriu) e o nome do destino.</summary>
+    private static Node3D BuildGateMarkers(int mapId)
+    {
+        var root = new Node3D { Name = "GateMarkers" };
         foreach (var gate in MapTravelRules.Gates.Where(g => g.FromMap == mapId))
         {
             var closed = MapTravelRules.IsClosed(gate.ToMap);
-            Flat(gate.MinX, gate.MinY, gate.MaxX + 1, gate.MaxY + 1, 0.03f, Material(closed ? new Color(0.45f, 0.2f, 0.18f) : new Color(0.3f, 0.55f, 1f), glow: !closed));
+            var color = closed ? new Color(0.45f, 0.2f, 0.18f) : new Color(0.3f, 0.55f, 1f);
+            var (a, b) = (LogicalToWorldF(gate.MinX, gate.MinY), LogicalToWorldF(gate.MaxX + 1, gate.MaxY + 1));
+            root.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(Mathf.Abs(b.X - a.X), 0.02f, Mathf.Abs(b.Z - a.Z)) },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = color, EmissionEnabled = !closed, Emission = color * 0.6f },
+                Position = ((a + b) / 2) with { Y = 0.04f },
+            });
             var name = MapCatalog.Names.GetValueOrDefault(gate.ToMap, "?");
             root.AddChild(new Label3D
             {
