@@ -425,6 +425,7 @@ public sealed class ServerConnection : IDisposable
         // Decisão #99: pedido de amizade e cartas não lidas.
         FriendInvite = responseStream.Position < responseStream.Length && reader.ReadBoolean() ? (new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         UnreadLetters = responseStream.Position < responseStream.Length ? reader.ReadInt32() : 0;
+        Control = responseStream.Position < responseStream.Length ? reader.ReadByte() : (byte)0; // decisão #106: lento/congelado
         return (success, monsters, hits, died, hp, maxHp, players, chat, party, invite, teleport, summons);
     }
 
@@ -482,13 +483,14 @@ public sealed class ServerConnection : IDisposable
     public async Task<(bool Success, string Message, int DamageDealt, bool WasCritical, bool WasExcellent,
         bool MonsterKilled, int MonsterRemainingHp, int MonsterMaxHp, long XpGained, long ZenGained, bool LeveledUp, int NewLevel,
         string? DroppedItemName, bool DroppedItemIsExcellent, MonsterCounterInfo? Counter)> SendUseSkillOnMonsterAsync(
-        int skillId, int spawnId, CancellationToken cancellationToken = default)
+        int skillId, int spawnId, CancellationToken cancellationToken = default, bool forcePvp = false)
     {
         using var requestStream = new MemoryStream();
         using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
         {
             writer.Write(skillId);
             writer.Write(spawnId);
+            writer.Write(forcePvp); // decisão #106: Ctrl — a área também acerta jogadores no mundo aberto
         }
 
         var (_, plaintext) = await SendRequestAsync(1114, requestStream.ToArray(), cancellationToken);
@@ -715,6 +717,8 @@ public sealed class ServerConnection : IDisposable
     /// <summary>Decisão #99: pedido de amizade pendente e cartas não lidas (vêm na consulta do mundo).</summary>
     public (Guid InviterId, string InviterName)? FriendInvite { get; private set; }
     public int UnreadLetters { get; private set; }
+    /// <summary>Decisão #106: 0 nada, 1 lento (Gelo), 2 congelado (Flecha de Gelo).</summary>
+    public byte Control { get; private set; }
 
     /// <summary>Decisão #99 — SocialRequest (1180) → SocialResponse (1181): amigos e cartas.</summary>
     public async Task<(bool Success, string Message, SocialViewData View)> SendSocialAsync(byte action, string text, string text2, Guid id, CancellationToken cancellationToken = default)

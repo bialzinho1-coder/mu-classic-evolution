@@ -7,7 +7,7 @@ namespace MuClassicEvolution.Server.Network;
 /// </summary>
 public interface ISkillService
 {
-    Task<AttackResult> UseSkillOnMonsterAsync(Guid characterId, int skillId, int spawnId, CancellationToken cancellationToken);
+    Task<AttackResult> UseSkillOnMonsterAsync(Guid characterId, int skillId, int spawnId, CancellationToken cancellationToken, bool forcePvp = false);
 
     /// <summary>
     /// Etapa 4f (decisão #46) — contra jogador, dentro do Chaos Castle ou do Castle Siege

@@ -83,6 +83,7 @@ public partial class Game
         if (!success)
         {
             if (message.StartsWith("Chegue mais perto")) return; // o alvo andou: o herói continua indo atrás
+            if (message.StartsWith("Aguarde")) return; // #106: recarga do golpe não larga o alvo (antes o Gelo ia parar num monstro)
             _hud.Log(message, UiStyle.TextDim);
             _pvpTarget = null;
             return;

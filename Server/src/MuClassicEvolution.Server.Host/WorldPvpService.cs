@@ -64,6 +64,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
 
         var gear = await PlayerGear.LoadAsync(db, attacker, cancellationToken);
         var cooldown = Math.Max(300, CombatFormulas.AttackCooldownMs(attacker.Class, attacker.TotalAgility) - gear.SpeedMs);
+        if (controls.GetMagnitude(attackerId, ControlType.Slow) is { } slow) cooldown = CombatFormulas.ApplyPercentBonus(cooldown, slow); // #106: Gelo
         if (!attackCooldown.TryConsumeAttack(attackerId, cooldown)) return (false, "Aguarde o cooldown de ataque.", 0, false);
 
         var weaponDamage = weapon is not null && ItemCatalog.Templates.TryGetValue(weapon.TemplateId, out var wt)
@@ -72,6 +73,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         attack = CombatFormulas.ApplyPercentBonus(attack, buffs.GetMagnitude(attackerId, BuffEffectType.DamagePercent));
         attack += (int)buffs.GetMagnitude(attackerId, BuffEffectType.DamageFlat);
         attack = ItemOptions.ApplyDamage(attack, gear, attacker.Level);
+        DurabilityRules.WearWeapon(items, _random); // decisão #106: a arma também gasta no PvP (salva no HitAsync)
         return await HitAsync(db, attacker, target, attack, gear, "", cancellationToken);
     }
 
@@ -87,16 +89,32 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         defense += (int)buffs.GetMagnitude(target.Id, BuffEffectType.DefenseFlat);
 
         selfDefense.Grant(target.Id, attacker.Id); // quem apanhou pode revidar sem virar PK
+        world.SetSummonPlayerTarget(attacker.Id, target.Id); // decisão #106: a invocação ataca quem a dona ataca
         var inSiege = siege.Enemies(attacker.Id, target.Id) == true; // decisão #103: no cerco, lados inimigos lutam sem PK
         var label = skillName == "" ? "" : $"{skillName}: ";
-        if (CombatFormulas.RollsMiss(target.Class, target.TotalAgility, buffs.GetMagnitude(target.Id, BuffEffectType.EvasionPercent),
+        // Decisão #106: a mesma defesa de contra monstro — Esquiva Excelente (#91) e o bloqueio do escudo (#92).
+        if (CombatFormulas.RollsMiss(target.Class, target.TotalAgility, buffs.GetMagnitude(target.Id, BuffEffectType.EvasionPercent) + targetGear.EvasionBonus,
                 buffs.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent), _random))
             return (true, $"{label}{target.Name} esquivou.", 0, false);
+        if (targetGear.ShieldBlock > 0 && _random.NextDouble() < targetGear.ShieldBlock)
+            return (true, $"{label}{target.Name} bloqueou com o escudo.", 0, false);
 
         var (damage, critical, excellent) = CombatFormulas.ComputeDamage(attack, ItemOptions.TargetDefense(defense, gear, _random),
             attacker.TotalAgility, _random, gear.CriticalBonus, gear.ExcellentChance);
         damage = ItemOptions.AfterHit(damage, critical, excellent, gear, _random);
         if (targetGear.WingAbsorb > 0) damage = Math.Max(1, (int)(damage * (1 - Math.Min(0.9, targetGear.WingAbsorb)))); // asas do alvo
+        // Decisão #106: cavalo do Dark Lord (#82), "dano recebido −4%" (#91) e a Barreira de Alma do mago (#84), como contra monstro.
+        if (targetItems.Any(i => i.EquippedSlot == EquipmentSlot.Pet && i.TemplateId == PetRules.Horse && i.PetLife > 0))
+            damage = Math.Max(1, (int)(damage * (1 - PetRules.HorseAbsorb)));
+        if (targetGear.DamageReduction > 0) damage = Math.Max(1, (int)(damage * (1 - targetGear.DamageReduction)));
+        if (buffs.GetMagnitude(target.Id, BuffEffectType.SoulBarrier) is var barrier and > 0)
+        {
+            var targetMaxMp = PlayerGear.MaxMp(target, targetGear);
+            var (held, manaSpent) = ClassicSkills.ApplySoulBarrier(damage, barrier, mana.GetCurrentMana(target.Id, targetMaxMp), targetMaxMp);
+            if (manaSpent > 0 && mana.TryConsume(target.Id, targetMaxMp, manaSpent)) damage = held;
+        }
+        var reflected = targetGear.Reflect > 0 ? Math.Max(1, (int)(damage * targetGear.Reflect)) : 0; // "reflete 5%" (#91)
+        if (_random.NextDouble() < 1.0 / DurabilityRules.HitsPerArmorPoint) DurabilityRules.WearRandomArmor(targetItems, _random); // #106: armadura gasta
         var maxHp = PlayerGear.MaxHp(target, targetGear, buffs);
         // Decisão #105: o SD segura 90% do golpe; o teto por golpe vale pra parte que chega no HP.
         var maxSd = PlayerGear.MaxSd(target, targetGear, armor);
@@ -107,7 +125,18 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         var hit = toSd > 0 ? $"−{toSd} SD ({sd}/{maxSd}), −{toHp} HP ({hp}/{maxHp})" : $"−{toHp} HP ({hp}/{maxHp})";
         world.EnqueueChat([target.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "",
             $"{attacker.Name} te atacou{(skillName == "" ? "" : $" com {skillName}")}: {hit}."));
-        if (!died) return (true, $"{label}acertou {target.Name}: {hit}.", damage, false);
+        var reflectNote = "";
+        if (reflected > 0) // decisão #106: o reflexo volta pra quem bateu (aqui não derruba — fica com pelo menos 1 de HP, próprio)
+        {
+            var attackerMaxHp = PlayerGear.MaxHp(attacker, gear, buffs);
+            var back = Math.Min(reflected, health.GetCurrentHp(attacker.Id, attackerMaxHp) - 1);
+            if (back > 0) { health.ApplyDamage(attacker.Id, attackerMaxHp, back); reflectNote = $" {target.Name} refletiu {back} de dano."; }
+        }
+        if (!died)
+        {
+            await db.SaveChangesAsync(cancellationToken); // desgaste da arma/armadura
+            return (true, $"{label}acertou {target.Name}: {hit}.{reflectNote}", damage, false);
+        }
 
         // Morreu: renasce na cidade com a penalidade; quem matou pode subir de PK.
         mana.Refill(target.Id);

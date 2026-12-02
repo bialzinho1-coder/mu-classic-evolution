@@ -116,6 +116,7 @@ public partial class Game
 
         var buffs = new List<string>();
         buffs.Add(GuildWarStatus); // decisão #98
+        buffs.Add(ControlStatus); // decisão #106
         buffs.Add(MailStatus); // decisão #99
         buffs.Add(BloodCastleStatus); // decisão #100
         buffs.Add(DevilSquareStatus); // decisão #101
@@ -239,9 +240,13 @@ public partial class Game
     private async System.Threading.Tasks.Task CastAreaAsync(SkillTemplate s)
     {
         var inRange = _monsters.Values.Where(m => m.Alive && Flat(_player.GlobalPosition).DistanceTo(Flat(m.Position)) <= AreaReach).ToList();
-        if (inRange.Count == 0)
+        // Decisão #106: a área também acerta jogadores — com Ctrl no mundo aberto; sozinha no Chaos Castle e no cerco.
+        var forcePvp = Online && Input.IsKeyPressed(Key.Ctrl);
+        var playersNear = Online && (forcePvp || ChaosCastleRules.IsChaosCastle(GameSession.MapId) || GameSession.MapId == CastleSiegeRules.MapId)
+            && _others.Values.Any(o => !o.Dead && Flat(_player.GlobalPosition).DistanceTo(Flat(o.Position)) <= AreaReach);
+        if (inRange.Count == 0 && !playersNear)
         {
-            _hud.Log($"Nenhum monstro perto o bastante pra {s.Name}.", UiStyle.TextDim);
+            _hud.Log($"Ninguém perto o bastante pra {s.Name}.", UiStyle.TextDim);
             return;
         }
 
@@ -251,7 +256,7 @@ public partial class Game
             Play(SkillAnimation(s), restart: true);
             if (Online)
             {
-                var r = await GameSession.Connection!.SendUseSkillOnMonsterAsync(s.SkillId, inRange[0].SpawnId);
+                var r = await GameSession.Connection!.SendUseSkillOnMonsterAsync(s.SkillId, inRange.Count > 0 ? inRange[0].SpawnId : -1, forcePvp: forcePvp);
                 if (!r.Success)
                 {
                     _hud.Log(r.Message, UiStyle.TextDim);
@@ -260,7 +265,10 @@ public partial class Game
                 SpendSkill(s);
                 ConsumeSkillArrow(s);
                 ShowAreaEffect(s);
-                _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
+                if (r.DamageDealt > 0) _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
+                // Decisão #106: os jogadores que a área acertou vêm no fim da mensagem do servidor.
+                var players = r.Message.LastIndexOf($"{s.Name} acertou ", StringComparison.Ordinal);
+                if (players >= 0 && r.Message.IndexOf("jogador(es)", players, StringComparison.Ordinal) > 0) _hud.Log(r.Message[players..], UiStyle.Text);
                 await ApplyOnlineHitAsync(null, r.DamageDealt, r.WasCritical, r.WasExcellent, r.MonsterKilled, r.MonsterRemainingHp,
                     r.XpGained, r.ZenGained, r.LeveledUp, r.NewLevel, r.DroppedItemName, r.DroppedItemIsExcellent);
                 _monsterPollTimer = 0; // HP/morte de cada monstro chega na próxima consulta

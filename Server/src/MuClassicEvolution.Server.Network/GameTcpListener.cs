@@ -679,7 +679,7 @@ public sealed class GameTcpListener(
     private async Task HandleUseSkillOnMonsterRequestAsync(
         NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
     {
-        var (skillId, spawnId) = UseSkillOnMonsterRequestMessage.Read(plaintext);
+        var (skillId, spawnId, forcePvp) = UseSkillOnMonsterRequestMessage.Read(plaintext);
 
         AttackResult result;
         if (session.ActiveCharacterId is null)
@@ -688,7 +688,7 @@ public sealed class GameTcpListener(
         }
         else
         {
-            result = await skillService.UseSkillOnMonsterAsync(session.ActiveCharacterId.Value, skillId, spawnId, cancellationToken);
+            result = await skillService.UseSkillOnMonsterAsync(session.ActiveCharacterId.Value, skillId, spawnId, cancellationToken, forcePvp);
         }
 
         logger.LogInformation(

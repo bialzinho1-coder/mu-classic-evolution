@@ -10,7 +10,7 @@ namespace MuClassicEvolution.Server.Host;
 /// o que o cliente precisa pra desenhar o mapa e o próprio HP.
 /// </summary>
 public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health, PartyRegistry parties,
-    ActiveBuffRegistry buffs, TradeService trades, GuildWorldService guildWorld, SocialService social) : IMonsterService
+    ActiveBuffRegistry buffs, TradeService trades, GuildWorldService guildWorld, SocialService social, ActiveControlRegistry controls) : IMonsterService
 {
     private static readonly TimeSpan StatsMaxAge = TimeSpan.FromSeconds(2);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, int> _unread = new();
@@ -67,7 +67,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
         var snapshot = world.Poll(characterId) with { Party = PartyView(characterId), Invite = InviteView(characterId),
             TradeInvite = trades.InviteFor(characterId), TradeOpen = trades.IsOpen(characterId), // decisão #95
             GuildInvite = guildWorld.InviteFor(characterId), // decisão #97
-            FriendInvite = social.InviteFor(characterId), UnreadLetters = _unread.GetValueOrDefault(characterId) }; // decisão #99
+            FriendInvite = social.InviteFor(characterId), UnreadLetters = _unread.GetValueOrDefault(characterId), // decisão #99
+            Control = (byte)(controls.IsStunned(characterId) ? 2 : controls.GetMagnitude(characterId, ControlType.Slow) is not null ? 1 : 0) }; // #106
         var maxHp = world.MaxHpOf(characterId);
         return (snapshot, maxHp > 0 ? health.GetCurrentHp(characterId, maxHp) : 0, maxHp);
     }
@@ -97,7 +98,8 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
 
 /// <summary>Relógio do mundo dos monstros: 10 passos por segundo; grava no banco a ida pra cidade de quem morreu.</summary>
 public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuDbContext> dbContextFactory, ILogger<MonsterWorldTicker> logger,
-    PartyExperience partyExperience, GroundItemRegistry groundItems, PersonalStoreService stores, ChaosCastleService chaosCastle) : BackgroundService
+    PartyExperience partyExperience, GroundItemRegistry groundItems, PersonalStoreService stores, ChaosCastleService chaosCastle,
+    WorldPvpService worldPvp) : BackgroundService
 {
     private readonly Random _random = new();
 
@@ -130,6 +132,16 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     await db.SaveChangesAsync(stoppingToken);
                     world.EnqueueChat([characterId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"Você morreu e renasceu na cidade.{penalty}"));
                     logger.LogInformation("{Name} morreu pra um monstro e renasceu na cidade.", character.Name);
+                }
+
+                // Decisão #106: golpe de invocação num jogador — o PvP de sempre resolve (SD, defesa, morte, PK).
+                foreach (var (ownerId, targetId, level, summonName) in world.TakeSummonPvpHits())
+                {
+                    await using var db = await dbContextFactory.CreateDbContextAsync(stoppingToken);
+                    var owner = await db.Characters.FirstOrDefaultAsync(c => c.Id == ownerId, stoppingToken);
+                    var target = await db.Characters.FirstOrDefaultAsync(c => c.Id == targetId, stoppingToken);
+                    if (owner is null || target is null || worldPvp.Problem(owner, target, float.MaxValue) is not null) continue;
+                    await worldPvp.HitAsync(db, owner, target, SummonRules.Damage(level, 0), default, summonName, stoppingToken); // o ataque da invocação; a defesa do jogador entra no PvP
                 }
 
                 // Decisão #86: o que as invocações mataram vale XP, Zen e drop pra dona (como se ela tivesse matado).

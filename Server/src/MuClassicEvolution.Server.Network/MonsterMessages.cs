@@ -46,7 +46,8 @@ public readonly record struct MonstersSnapshot(IReadOnlyList<MonsterView> Monste
     IReadOnlyList<SummonView>? Summons = null, // decisão #86: invocações da elfa por perto
     PartyInviteView? TradeInvite = null, bool TradeOpen = false, // decisão #95: convite de troca e troca aberta
     PartyInviteView? GuildInvite = null, // decisão #97: convite de guilda
-    PartyInviteView? FriendInvite = null, int UnreadLetters = 0); // decisão #99: pedido de amizade e cartas não lidas
+    PartyInviteView? FriendInvite = null, int UnreadLetters = 0, // decisão #99: pedido de amizade e cartas não lidas
+    byte Control = 0); // decisão #106: 0 nada, 1 lento (Gelo), 2 congelado (Flecha de Gelo)
 
 /// <summary>Invocação da elfa como o cliente vê (decisão #86). <see cref="Mine"/> = é de quem consulta.</summary>
 public readonly record struct SummonView(Guid Id, string OwnerName, string Name, int Level, float X, float Y, int Hp, int MaxHp, bool Moving, bool Mine);
@@ -248,6 +249,7 @@ public static class MonstersResponseMessage
             writer.Write(friendInvite.InviterName);
         }
         writer.Write(snapshot.UnreadLetters);
+        writer.Write(snapshot.Control);
         return stream.ToArray();
     }
 
@@ -292,7 +294,8 @@ public static class MonstersResponseMessage
         PartyInviteView? guildInvite = stream.Position < stream.Length && reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         PartyInviteView? friendInvite = stream.Position < stream.Length && reader.ReadBoolean() ? new PartyInviteView(new Guid(reader.ReadBytes(16)), reader.ReadString()) : null;
         var unread = stream.Position < stream.Length ? reader.ReadInt32() : 0;
+        var control = stream.Position < stream.Length ? reader.ReadByte() : (byte)0; // decisão #106
         return (success, message, new MonstersSnapshot(monsters, hits, died, players, chat, party, invite, teleport, summons, tradeInvite, tradeOpen, guildInvite,
-            friendInvite, unread), hp, maxHp);
+            friendInvite, unread, control), hp, maxHp);
     }
 }

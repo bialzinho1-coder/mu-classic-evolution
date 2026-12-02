@@ -518,6 +518,26 @@ public sealed class MonsterWorld
         lock (_lock) return _summons.TryGetValue(ownerId, out var s) ? s : null;
     }
 
+    private readonly List<(Guid Owner, Guid Target, int Level, string Name)> _summonPvpHits = new();
+
+    /// <summary>Decisão #106: a invocação passa a atacar o jogador que a dona atacou (no PvP).</summary>
+    public void SetSummonPlayerTarget(Guid owner, Guid target)
+    {
+        lock (_lock)
+            if (_summons.TryGetValue(owner, out var s)) s.State.PlayerTarget = target;
+    }
+
+    /// <summary>Golpes das invocações em jogadores desde a última chamada (o PvP resolve o dano).</summary>
+    public List<(Guid Owner, Guid Target, int Level, string Name)> TakeSummonPvpHits()
+    {
+        lock (_lock)
+        {
+            var hits = _summonPvpHits.ToList();
+            _summonPvpHits.Clear();
+            return hits;
+        }
+    }
+
     /// <summary>Monstros que as invocações mataram desde a última chamada.</summary>
     public List<SummonKill> TakeSummonKills()
     {
@@ -543,6 +563,17 @@ public sealed class MonsterWorld
                 (summon.X, summon.Y, summon.Target) = (p.X + 12, p.Y + 6, null);
                 _summons[owner] = (summon, p.MapId);
                 continue;
+            }
+            // Decisão #106: atrás do jogador que a dona atacou, enquanto ele estiver vivo e perto.
+            if (summon.PlayerTarget is { } pvp)
+            {
+                if (_players.TryGetValue(pvp, out var tp) && tp.MapId == mapId && now - tp.DiedAt >= DeathGrace
+                    && MonsterBrain.Distance(tp.X, tp.Y, p.X, p.Y) <= SummonRules.GuardRadius * 2)
+                {
+                    if (SummonRules.StepAgainstPlayer(summon, tp.X, tp.Y, dt)) _summonPvpHits.Add((owner, pvp, summon.Kind.Level, summon.Kind.Name));
+                    continue;
+                }
+                summon.PlayerTarget = null;
             }
             if (!_maps.TryGetValue(mapId, out var monsters)) continue;
             var hits = new List<(SummonState, MonsterState)>();

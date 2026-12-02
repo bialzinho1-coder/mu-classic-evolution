@@ -20,6 +20,8 @@ public sealed class SummonState
     public double AttackIn { get; set; }
     public int? Target { get; set; }
     public bool Moving { get; set; }
+    /// <summary>Decisão #106: o jogador que a dona atacou (a invocação vai atrás dele).</summary>
+    public Guid? PlayerTarget { get; set; }
 }
 
 /// <summary>
@@ -127,6 +129,21 @@ public static class SummonRules
         }
         if (MonsterBrain.Distance(s.X, s.Y, ownerX, ownerY) > FollowDistance)
             MoveToward(s, ownerX, ownerY, (float)(Speed * dt), FollowDistance * 0.7f);
+    }
+
+    /// <summary>Decisão #106: um passo atrás de um jogador; devolve true quando golpeia.</summary>
+    public static bool StepAgainstPlayer(SummonState s, float targetX, float targetY, double dt)
+    {
+        s.Moving = false;
+        s.AttackIn -= dt;
+        if (MonsterBrain.Distance(s.X, s.Y, targetX, targetY) > AttackRange)
+        {
+            MoveToward(s, targetX, targetY, (float)(Speed * dt), AttackRange * 0.8f);
+            return false;
+        }
+        if (s.AttackIn > 0) return false;
+        s.AttackIn = AttackCooldownSeconds;
+        return true;
     }
 
     private static void MoveToward(SummonState s, float x, float y, float step, float stopAt)

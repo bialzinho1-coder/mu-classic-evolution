@@ -16,7 +16,7 @@ public sealed class SkillService(
     EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
     GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience, PartyRegistry parties,
-    PlayerHealthRegistry health, ComboRegistry combos, WorldPvpService worldPvp) : ISkillService
+    PlayerHealthRegistry health, ComboRegistry combos, WorldPvpService worldPvp, CastleSiegeService siege, ChaosCastleService chaosCastle) : ISkillService
 {
     private static bool InReach(Character character, MonsterView monster, float reach) =>
         MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
@@ -186,7 +186,7 @@ public sealed class SkillService(
         return new SkillValidation(true, null, weaponDamage, skillAttack, gear.CriticalBonus, gear);
     }
 
-    public async Task<AttackResult> UseSkillOnMonsterAsync(Guid characterId, int skillId, int spawnId, CancellationToken cancellationToken)
+    public async Task<AttackResult> UseSkillOnMonsterAsync(Guid characterId, int skillId, int spawnId, CancellationToken cancellationToken, bool forcePvp = false)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
@@ -202,8 +202,9 @@ public sealed class SkillService(
         {
             if (!ClassicSkills.NeedsTarget(skillId, preCheck.Type))
             {
-                if (!monsterWorld.Monsters(character.MapId).Any(m => m.Alive && InReach(character, m, PlayerReach.AreaRadius)))
-                    return Fail("Nenhum monstro perto o bastante pra habilidade em área.");
+                if (!monsterWorld.Monsters(character.MapId).Any(m => m.Alive && InReach(character, m, PlayerReach.AreaRadius))
+                    && PlayersInShape(character, SkillShape.AroundCaster, character.PositionX, character.PositionY, forcePvp).Count == 0) // #106
+                    return Fail("Ninguém perto o bastante pra habilidade em área.");
             }
             else
             {
@@ -225,8 +226,14 @@ public sealed class SkillService(
         {
             // Decisão #84: em volta do alvo, em linha ou em leque — a direção é a do monstro escolhido.
             var aim = living ? monsterWorld.Get(character.MapId, spawnId) : null;
-            return await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken,
-                shape, aim?.X ?? character.PositionX, aim?.Y ?? character.PositionY, validation.CriticalBonus, validation.Gear);
+            var (aimX, aimY) = (aim?.X ?? character.PositionX, aim?.Y ?? character.PositionY);
+            var onMonsters = await ApplyAoeToMonstersAsync(db, character, skillForTypeCheck, validation.SkillAttack, cancellationToken,
+                shape, aimX, aimY, validation.CriticalBonus, validation.Gear);
+            // Decisão #106: a área também acerta jogadores — inimigos no Chaos Castle e no cerco; no mundo aberto, só com Ctrl.
+            var (playerHits, playerDetails) = await AoeOnPlayersAsync(db, character, skillForTypeCheck, validation.SkillAttack, shape, aimX, aimY, validation.Gear, forcePvp, cancellationToken);
+            if (playerHits == 0) return onMonsters;
+            var onPlayers = $"{skillForTypeCheck.Name} acertou {playerHits} jogador(es): {playerDetails}.";
+            return onMonsters with { Success = true, Message = onMonsters.Success && onMonsters.DamageDealt > 0 ? $"{onMonsters.Message} {onPlayers}" : onPlayers };
         }
 
         if (!MonsterCatalog.SpawnsByMap.TryGetValue(character.MapId, out var spawns))
@@ -481,7 +488,44 @@ public sealed class SkillService(
         var validation = await ValidateAndConsumeAsync(db, attacker, skillId, cancellationToken);
         if (!validation.Success) return (false, validation.ErrorMessage!, 0, false);
         var attack = validation.SkillAttack + (int)activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamageFlat);
-        return await worldPvp.HitAsync(db, attacker, target, attack, validation.Gear, skill.Name, cancellationToken);
+        var result = await worldPvp.HitAsync(db, attacker, target, attack, validation.Gear, skill.Name, cancellationToken);
+        if (result.Success && result.DamageDealt > 0 && !result.TargetEliminated) ChillPlayerIfIce(target.Id, skillId); // decisão #106
+        return result;
+    }
+
+    /// <summary>Decisão #106: Gelo deixa o jogador lento e a Flecha de Gelo congela — com o teto anti-trava de 1,5 s do PvP (#48).</summary>
+    private void ChillPlayerIfIce(Guid targetId, int skillId)
+    {
+        if (skillId == ClassicSkills.Ice && activeControlRegistry.TryApplyControl(targetId, ControlType.Slow, 0.5))
+            monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "O Gelo te deixou lento!"));
+        else if (skillId == ClassicSkills.IceArrow && activeControlRegistry.TryApplyControl(targetId, ControlType.Stun, 1))
+            monsterWorld.EnqueueChat([targetId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", "A Flecha de Gelo te congelou!"));
+    }
+
+    /// <summary>Decisão #106: jogadores dentro do formato do golpe que podem apanhar (inimigos do evento, ou todos com Ctrl).</summary>
+    private List<(Guid Id, string Name)> PlayersInShape(Character attacker, SkillShape shape, float aimX, float aimY, bool force) =>
+        monsterWorld.PlayersNear(attacker.Id)
+            .Where(p => !p.Dead && ClassicSkills.InShape(shape, attacker.PositionX, attacker.PositionY, aimX, aimY, p.X, p.Y, PlayerReach.AreaRadius))
+            .Where(p => force || siege.Enemies(attacker.Id, p.CharacterId) == true || (chaosCastle.Fighting(attacker.Id) && chaosCastle.Fighting(p.CharacterId)))
+            .OrderBy(p => MonsterBrain.Distance(attacker.PositionX, attacker.PositionY, p.X, p.Y))
+            .Take(shape == SkillShape.Cone ? ClassicSkills.TripleShotTargets : int.MaxValue)
+            .Select(p => (p.CharacterId, p.Name)).ToList();
+
+    private async Task<(int Hits, string Details)> AoeOnPlayersAsync(MuDbContext db, Character attacker, SkillTemplate skill, int skillAttack,
+        SkillShape shape, float aimX, float aimY, GearBonuses gear, bool force, CancellationToken cancellationToken)
+    {
+        var details = new List<string>();
+        var attack = skillAttack + (int)activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamageFlat);
+        foreach (var (id, _) in PlayersInShape(attacker, shape, aimX, aimY, force))
+        {
+            var target = await db.Characters.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+            if (target is null || worldPvp.Problem(attacker, target, float.MaxValue) is not null) continue; // cidade, party, aliança, evento sem PvP
+            var result = await worldPvp.HitAsync(db, attacker, target, attack, gear, skill.Name, cancellationToken);
+            if (!result.Success) continue;
+            details.Add(result.TargetEliminated ? $"{target.Name} (derrotado)" : result.DamageDealt > 0 ? $"{target.Name} ({result.DamageDealt})" : $"{target.Name} (esquivou)");
+            if (result.DamageDealt > 0 && !result.TargetEliminated) ChillPlayerIfIce(target.Id, skill.SkillId);
+        }
+        return (details.Count, string.Join(", ", details));
     }
 
     public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerAsync(

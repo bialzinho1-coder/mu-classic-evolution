@@ -35,7 +35,13 @@ public partial class Game
     private bool HasHorse => _inventoryWindow.EquippedIn(Items.Slots.Pet) is { TemplateId: PetRules.Horse, PetLife: > 0 };
 
     /// <summary>Montado no Cavalo Sombrio, o Dark Lord anda 25% mais rápido.</summary>
-    private float CurrentWalkSpeed => WalkSpeed * (HasHorse ? (float)(1 + PetRules.HorseSpeedBonus) : 1f);
+    private float CurrentWalkSpeed => WalkSpeed * (HasHorse ? (float)(1 + PetRules.HorseSpeedBonus) : 1f)
+        * (PlayerControl switch { 2 => 0f, 1 => 0.5f, _ => 1f }); // decisão #106: congelado não anda, lento anda na metade
+
+    /// <summary>Decisão #106: controle que o servidor diz (1 lento, 2 congelado).</summary>
+    private byte PlayerControl => Online ? GameSession.Connection?.Control ?? 0 : (byte)0;
+
+    private string ControlStatus => PlayerControl switch { 2 => "CONGELADO", 1 => "Lento", _ => "" };
 
     private static string RavenModeName(RavenMode mode) => mode switch
     {
