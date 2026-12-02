@@ -154,6 +154,7 @@ public partial class Game
         else if (npc.Template.Kind == NpcKind.DevilSquare) TalkCharon(); // decisão #101
         else if (npc.Template.Kind == NpcKind.ChaosCastle) TalkChaosGuard(); // decisão #102
         else if (npc.Template.Kind == NpcKind.CastleSiege) TalkSiegeGuard(); // decisão #103
+        else if (npc.Template.Kind == NpcKind.CastleLord) TalkCastleLord(); // decisão #104
         else _ = OpenShopAsync(npc);
         return null;
     }

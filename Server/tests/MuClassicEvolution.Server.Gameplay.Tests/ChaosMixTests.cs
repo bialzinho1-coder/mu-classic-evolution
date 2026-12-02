@@ -85,6 +85,19 @@ public class ChaosMixTests
     }
 
     [Fact]
+    public void Mix_WithCastleTax_ChargesTheTaxToo()
+    {
+        var hero = Hero();
+        var sword = Bag(1, 0, 0, level: 9);
+        var items = new List<Item> { sword, Bag(JewelRules.Bless, 1, 0), Bag(JewelRules.Soul, 2, 0), Bag(ChaosMixRules.Chaos, 3, 0) };
+        var result = InventoryRules.ChaosMix(hero, items, items.Select(i => i.Id).ToList(), new FixedRandom(0.65), taxPercent: 3); // decisão #104
+
+        Assert.True(result.Success);
+        Assert.Equal(60_000, result.TaxPaid);              // 3% de 2 milhões, mesmo falhando
+        Assert.Equal(50_000_000 - 2_060_000, hero.Zen);
+    }
+
+    [Fact]
     public void Mix_UpgradeFailure_DestroysTheItem()
     {
         var hero = Hero();

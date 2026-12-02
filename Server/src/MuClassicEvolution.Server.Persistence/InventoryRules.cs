@@ -313,7 +313,7 @@ public static class InventoryRules
     }
 
     /// <summary>Resultado de uma combinação na máquina do Caos.</summary>
-    public readonly record struct ChaosMixResult(bool Success, string Message, bool? Succeeded, List<Item> Removed, List<Item> Created);
+    public readonly record struct ChaosMixResult(bool Success, string Message, bool? Succeeded, List<Item> Removed, List<Item> Created, long TaxPaid = 0);
 
     /// <summary>
     /// Máquina do Caos (decisão #71): combina os itens da mochila pedidos. Confere a receita
@@ -321,8 +321,16 @@ public static class InventoryRules
     /// Deu certo: os ingredientes somem e o resultado entra na mochila (no upgrade, o próprio item
     /// sobe 1). Deu errado: tudo o que foi colocado some — inclusive o item de +10 a +15.
     /// </summary>
-    public static ChaosMixResult ChaosMix(Character character, List<Item> items, IReadOnlyList<Guid> itemIds, Random random)
+    public static ChaosMixResult ChaosMix(Character character, List<Item> items, IReadOnlyList<Guid> itemIds, Random random, int taxPercent = 0)
     {
+        var result = ChaosMixCore(character, items, itemIds, random, taxPercent, out var taxPaid);
+        return result with { TaxPaid = taxPaid };
+    }
+
+    /// <summary>Decisão #104: a taxa do castelo soma ao Zen da combinação (e é cobrada junto, mesmo se a combinação falhar).</summary>
+    private static ChaosMixResult ChaosMixCore(Character character, List<Item> items, IReadOnlyList<Guid> itemIds, Random random, int taxPercent, out long taxPaid)
+    {
+        taxPaid = 0;
         var none = new List<Item>();
         if (itemIds.Count == 0 || itemIds.Distinct().Count() != itemIds.Count) return new(false, "Coloque os itens na máquina.", null, none, none);
         var inputs = new List<Item>();
@@ -336,7 +344,8 @@ public static class InventoryRules
 
         var plan = ChaosMixRules.Evaluate(inputs.Select(i => new MixInput(i.TemplateId, i.UpgradeLevel, i.IsExcellent)).ToList());
         if (!plan.Valid) return new(false, plan.Error ?? "Combinação inválida.", null, none, none);
-        if (character.Zen < plan.Zen) return new(false, $"Zen insuficiente: a combinação custa {plan.Zen:N0}.", null, none, none);
+        var tax = CastleSiegeRules.Tax(plan.Zen, taxPercent);
+        if (character.Zen < plan.Zen + tax) return new(false, $"Zen insuficiente: a combinação custa {plan.Zen + tax:N0}{(tax > 0 ? $" (com {taxPercent}% de taxa do castelo)" : "")}.", null, none, none);
 
         var upgraded = plan.Recipe == ChaosRecipe.ItemUpgrade ? inputs.Single(i => ItemCatalog.Templates[i.TemplateId].Slot != EquipmentSlot.Consumable) : null;
         var bagWithoutInputs = BagItems(items.Where(i => !inputs.Contains(i) || i == upgraded)).ToList();
@@ -347,7 +356,8 @@ public static class InventoryRules
                 return new(false, "Sem espaço na mochila pro resultado da combinação.", null, none, none);
         }
 
-        character.Zen -= plan.Zen;
+        character.Zen -= plan.Zen + tax;
+        taxPaid = tax;
         var succeeded = ChaosMixRules.Roll(plan, random);
         var removed = new List<Item>();
         foreach (var input in inputs.Where(i => i != upgraded || !succeeded))

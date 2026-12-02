@@ -13,6 +13,11 @@ public enum CastleSiegeAction : byte
     Register = 1,
     DeliverMarks = 2,
     Seal = 4,
+    // Decisão #104: o lorde, perto do Ancião do Castelo (fora do cerco). O valor vai junto no pedido.
+    SetStoreTax = 5,
+    SetChaosTax = 6,
+    Withdraw = 7,
+    LordMix = 8,
     DebugNextPhase = 9,
 }
 
@@ -22,14 +27,30 @@ public enum CastleSiegeAction : byte
 /// </summary>
 public readonly record struct CastleSiegeView(
     byte Phase, int SecondsLeft, string Owner, string Holder, bool MyGuildRegistered, int MyGuildMarks, string Ranking,
-    byte Side, int Structures, int SealSeconds, string Defenders, string Attackers, bool DebugAllowed, string NextBattle);
+    byte Side, int Structures, int SealSeconds, string Defenders, string Attackers, bool DebugAllowed, string NextBattle,
+    bool OwnsCastle = false, bool IsLord = false, int StoreTax = 0, int ChaosTax = 0, long Treasury = 0, bool LordMixReady = false); // decisão #104
 
 #if !GODOT
 public interface ICastleSiegeService
 {
-    System.Threading.Tasks.Task<(bool Success, string Message, CastleSiegeView View)> HandleAsync(Guid characterId, CastleSiegeAction action, System.Threading.CancellationToken cancellationToken);
+    System.Threading.Tasks.Task<(bool Success, string Message, CastleSiegeView View)> HandleAsync(Guid characterId, CastleSiegeAction action, long value, System.Threading.CancellationToken cancellationToken);
 }
 #endif
+
+/// <summary>Pedido: a ação e, pras do lorde, um valor (taxa em % ou Zen do saque).</summary>
+public static class CastleSiegeRequestMessage
+{
+    public static byte[] Write(CastleSiegeAction action, long value = 0)
+    {
+        var payload = new byte[9];
+        payload[0] = (byte)action;
+        BitConverter.GetBytes(value).CopyTo(payload, 1);
+        return payload;
+    }
+
+    public static (CastleSiegeAction Action, long Value) Read(byte[] payload) =>
+        ((CastleSiegeAction)payload[0], payload.Length >= 9 ? BitConverter.ToInt64(payload, 1) : 0);
+}
 
 public static class CastleSiegeResponseMessage
 {
@@ -53,6 +74,12 @@ public static class CastleSiegeResponseMessage
         w.Write(v.Attackers ?? "");
         w.Write(v.DebugAllowed);
         w.Write(v.NextBattle ?? "");
+        w.Write(v.OwnsCastle);
+        w.Write(v.IsLord);
+        w.Write(v.StoreTax);
+        w.Write(v.ChaosTax);
+        w.Write(v.Treasury);
+        w.Write(v.LordMixReady);
         return stream.ToArray();
     }
 
@@ -63,7 +90,8 @@ public static class CastleSiegeResponseMessage
         var success = r.ReadBoolean();
         var message = r.ReadString();
         var view = new CastleSiegeView(r.ReadByte(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadBoolean(), r.ReadInt32(), r.ReadString(),
-            r.ReadByte(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadBoolean(), r.ReadString());
+            r.ReadByte(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadBoolean(), r.ReadString(),
+            r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32(), r.ReadInt32(), r.ReadInt64(), r.ReadBoolean());
         return (success, message, view);
     }
 }

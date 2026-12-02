@@ -11,6 +11,14 @@ public sealed class Castle
 
     /// <summary>Nulo = sem dono. Guarda o Id da <b>guilda</b> que registrou o selo (a aliança dela é recalculada na hora).</summary>
     public Guid? OwnerAllianceId { get; set; }
+
+    // Decisão #104: o que o lorde controla.
+    public int StoreTaxPercent { get; set; }
+    public int ChaosTaxPercent { get; set; }
+    /// <summary>Cofre do castelo: as taxas entram aqui e só o lorde saca.</summary>
+    public long Treasury { get; set; }
+    /// <summary>Último Lord Mix (UTC): um por dia.</summary>
+    public DateTimeOffset? LastLordMixAt { get; set; }
 }
 
 /// <summary>Decisão #103: inscrição de uma guilda no Castle Siege da semana (o ciclo começa no domingo à 0h).</summary>

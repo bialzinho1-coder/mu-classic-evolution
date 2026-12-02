@@ -10,7 +10,7 @@ namespace MuClassicEvolution.Server.Host;
 /// (decisão #63, Era 2). O servidor é a autoridade: o cliente só pede, e toda regra de espaço,
 /// requisito e distância é conferida aqui.
 /// </summary>
-public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory, GroundItemRegistry groundItems) : IItemService
+public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory, GroundItemRegistry groundItems, CastleSiegeService siege) : IItemService
 {
     private readonly Random _random = new();
 
@@ -155,7 +155,9 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         if (!ShopCatalog.IsNear(npc, character.MapId, character.PositionX, character.PositionY))
             return (false, $"Chegue mais perto do {npc.Name}.", Snapshot(character, items));
 
-        var result = InventoryRules.ChaosMix(character, items, itemIds, _random);
+        var (castle, tax) = await siege.TaxAsync(db, chaos: true, cancellationToken); // decisão #104
+        var result = InventoryRules.ChaosMix(character, items, itemIds, _random, tax);
+        if (castle is not null) castle.Treasury += result.TaxPaid;
         if (result.Success)
         {
             db.Items.RemoveRange(result.Removed);

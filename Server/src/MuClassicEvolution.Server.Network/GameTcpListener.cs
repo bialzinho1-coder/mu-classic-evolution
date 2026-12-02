@@ -298,8 +298,9 @@ public sealed class GameTcpListener(
             }
             else if (header.Opcode == (ushort)GameOpcode.CastleSiegeRequest) // decisão #103
             {
+                var csRequest = plaintext.Length > 0 ? CastleSiegeRequestMessage.Read(plaintext) : default;
                 var csResult = session.ActiveCharacterId is { } csPlayer && plaintext.Length > 0
-                    ? await castleSiege.HandleAsync(csPlayer, (CastleSiegeAction)plaintext[0], cancellationToken)
+                    ? await castleSiege.HandleAsync(csPlayer, csRequest.Action, csRequest.Value, cancellationToken)
                     : (false, "Nenhum personagem ativo.", default(CastleSiegeView));
                 await SendPacketAsync(stream, channel, (ushort)GameOpcode.CastleSiegeResponse, session.SendSequence++,
                     CastleSiegeResponseMessage.Write(csResult.Item1, csResult.Item2, csResult.Item3), cancellationToken);

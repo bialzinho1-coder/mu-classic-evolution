@@ -155,7 +155,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 11 — Morte e PK: perda de XP/Zen ao morrer, PK fora de evento (assassino), legítima defesa ✅ (decisão #94).
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
-  - [ ] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); 14e o dono do castelo (taxas, cofre e Lord Mix).
+  - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
   - [ ] Era 15 — Mapas novos (Dungeon, Lost Tower, Atlans, Tarkan, Icarus) com monstros, chefes e invasões.
   - [ ] Era 16 — Pets e montarias: Anjo Guardião, Diabinho, Uniria e Dinorant.
   - [ ] Depois: Era 7e (Summoner e Rage Fighter), classes modernas, e o visual (heróis e sets no padrão da decisão #88, armas, efeitos, animações).

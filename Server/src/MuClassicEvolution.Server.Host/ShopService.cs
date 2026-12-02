@@ -13,20 +13,22 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class ShopService(
     IDbContextFactory<MuDbContext> dbContextFactory, PlayerHealthRegistry health, ManaRegistry mana, MonsterWorld monsterWorld,
-    ActiveBuffRegistry activeBuffs) : IShopService
+    ActiveBuffRegistry activeBuffs, CastleSiegeService siege) : IShopService
 {
     public const int MaxBuyQuantity = ConsumableCatalog.MaxStack;
 
-    public Task<(bool Success, string Message, List<ShopItemInfo> Items)> GetShopAsync(Guid characterId, int npcId, CancellationToken cancellationToken)
+    public async Task<(bool Success, string Message, List<ShopItemInfo> Items)> GetShopAsync(Guid characterId, int npcId, CancellationToken cancellationToken)
     {
         if (!ShopCatalog.Npcs.TryGetValue(npcId, out var npc) || npc.Kind != NpcKind.Shop)
-            return Task.FromResult((false, "Esse NPC não tem loja.", new List<ShopItemInfo>()));
+            return (false, "Esse NPC não tem loja.", new List<ShopItemInfo>());
 
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var (_, tax) = await siege.TaxAsync(db, chaos: false, cancellationToken); // decisão #104: preço com a taxa do castelo
         var items = npc.Stock
             .Where(ItemCatalog.Templates.ContainsKey)
-            .Select(id => new ShopItemInfo(ItemService.ToInfo(new Item { Id = Guid.Empty, TemplateId = id }), ShopCatalog.PriceOf(id)))
+            .Select(id => new ShopItemInfo(ItemService.ToInfo(new Item { Id = Guid.Empty, TemplateId = id }), CastleSiegeRules.WithTax(ShopCatalog.PriceOf(id), tax)))
             .ToList();
-        return Task.FromResult((true, $"{npc.Name}, {npc.Title}", items));
+        return (true, $"{npc.Name}, {npc.Title}{(tax > 0 ? $" · taxa do castelo {tax}%" : "")}", items);
     }
 
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> BuyAsync(
@@ -45,13 +47,15 @@ public sealed class ShopService(
             return (false, $"Chegue mais perto de {npc.Name}.", snapshot());
 
         quantity = Math.Clamp(quantity, 1, ConsumableCatalog.MaxStackOf(templateId));
-        var cost = ShopCatalog.PriceOf(templateId) * quantity;
+        var (castle, tax) = await siege.TaxAsync(db, chaos: false, cancellationToken); // decisão #104
+        var cost = CastleSiegeRules.WithTax(ShopCatalog.PriceOf(templateId), tax) * quantity;
         if (character.Zen < cost) return (false, $"Zen insuficiente: custa {cost:N0}.", snapshot());
 
         if (InventoryRules.PlanAdd(items, templateId, quantity) is not { } plan)
             return (false, "Sem espaço na mochila.", snapshot());
 
         character.Zen -= cost;
+        if (castle is not null) castle.Treasury += CastleSiegeRules.Tax(ShopCatalog.PriceOf(templateId), tax) * quantity; // a taxa vai pro cofre
         foreach (var created in InventoryRules.ApplyAdd(items, plan, characterId, templateId)) db.Items.Add(created);
         await db.SaveChangesAsync(cancellationToken);
         var name = ItemCatalog.Templates[templateId].Name;

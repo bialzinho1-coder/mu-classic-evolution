@@ -40,6 +40,22 @@ public static class CastleSiegeRules
     /// <summary>Chance de a Marca do Lorde cair de um monstro (próprio — no original cai de qualquer monstro, taxa não publicada).</summary>
     public const double SignOfLordChance = 0.002;
 
+    // --- decisão #104 (Era 14e): o dono do castelo ---------------------------------------------------------------------
+    /// <summary>O Ancião do Castelo, na Torre do Dragão: o lorde (mestre da guilda dona) ajusta as taxas, saca o cofre e faz o Lord Mix.</summary>
+    public const int SeniorNpcId = 43;
+    public static readonly (int X, int Y) Senior = (535, 225);
+    /// <summary>Taxa máxima (lojas e máquina do Caos), somada ao preço; o que entra vai pro cofre do castelo.</summary>
+    public const int MaxTaxPercent = 3;
+    /// <summary>Saque máximo do cofre por vez (guia oficial: 50 milhões).</summary>
+    public const long MaxWithdraw = 50_000_000;
+    /// <summary>Lord Mix, uma vez por dia (o guia não publica a tabela — próprio): 3 joias sorteadas entre Caos, Bênção, Alma e Vida.</summary>
+    public const int LordMixJewelCount = 3;
+    public static readonly int[] LordMixJewels = [ChaosMixRules.Chaos, JewelRules.Bless, JewelRules.Soul, JewelRules.Life];
+
+    /// <summary>Quanto de taxa sai sobre um preço.</summary>
+    public static long Tax(long price, int percent) => price * Math.Clamp(percent, 0, MaxTaxPercent) / 100;
+    public static long WithTax(long price, int percent) => price + Tax(price, percent);
+
     public const int MasterMinLevel = 200;
     public const int MinMembers = 20;
     public const int SelectedGuilds = 3;

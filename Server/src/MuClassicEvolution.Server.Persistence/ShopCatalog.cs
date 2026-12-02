@@ -88,6 +88,7 @@ public enum NpcKind
     DevilSquare = 7, // decisão #101: Charon (entrada do Devil Square)
     ChaosCastle = 8, // decisão #102: Guarda do Caos (entrada do Chaos Castle)
     CastleSiege = 9, // decisão #103: Guarda do Cerco (inscrição e Marcas do Lorde)
+    CastleLord = 10, // decisão #104: Ancião do Castelo (taxas, cofre e Lord Mix)
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -148,6 +149,7 @@ public static class ShopCatalog
         // Decisão #101: a Charon leva ao Devil Square (em Noria, como no original).
         new(ChaosCastleRules.NpcId, "Guarda do Caos", "Chaos Castle", 1, 470, 610, NpcKind.ChaosCastle, []), // decisão #102
         new(CastleSiegeRules.GuardsmanNpcId, "Guarda do Cerco", "Castle Siege", CastleSiegeRules.MapId, 560, 940, NpcKind.CastleSiege, []), // decisão #103
+        new(CastleSiegeRules.SeniorNpcId, "Ancião do Castelo", "Senhor do Castelo", CastleSiegeRules.MapId, CastleSiegeRules.Senior.X, CastleSiegeRules.Senior.Y, NpcKind.CastleLord, []), // decisão #104
         new(DevilSquareRules.CharonNpcId, "Charon", "Devil Square", 2, 520, 610, NpcKind.DevilSquare, []),
     }.ToDictionary(n => n.NpcId);
 

@@ -60,12 +60,24 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ChaosTaxPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("LastLordMixAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid?>("OwnerAllianceId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("StoreTaxPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Treasury")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 

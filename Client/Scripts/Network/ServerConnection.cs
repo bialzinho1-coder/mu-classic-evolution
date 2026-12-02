@@ -690,9 +690,10 @@ public sealed class ServerConnection : IDisposable
     }
 
     /// <summary>Decisão #103 — CastleSiegeRequest (1188) → CastleSiegeResponse (1189).</summary>
-    public async Task<(bool Success, string Message, MuClassicEvolution.Server.Network.CastleSiegeView View)> SendCastleSiegeAsync(byte action, CancellationToken cancellationToken = default)
+    public async Task<(bool Success, string Message, MuClassicEvolution.Server.Network.CastleSiegeView View)> SendCastleSiegeAsync(byte action, long value = 0, CancellationToken cancellationToken = default)
     {
-        var (_, plaintext) = await SendRequestAsync(1188, [action], cancellationToken);
+        var (_, plaintext) = await SendRequestAsync(1188,
+            MuClassicEvolution.Server.Network.CastleSiegeRequestMessage.Write((MuClassicEvolution.Server.Network.CastleSiegeAction)action, value), cancellationToken); // #104: com o valor
         return MuClassicEvolution.Server.Network.CastleSiegeResponseMessage.Read(plaintext);
     }
 

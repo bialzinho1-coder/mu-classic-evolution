@@ -324,7 +324,64 @@ public sealed class CastleSiegeService : ICastleSiegeService
 
     // --- pedidos ----------------------------------------------------------------------------------------------------------
 
-    public async Task<(bool Success, string Message, CastleSiegeView View)> HandleAsync(Guid characterId, CastleSiegeAction action, CancellationToken cancellationToken)
+    /// <summary>Decisão #104: a taxa do castelo (lojas ou máquina do Caos) e o castelo pra depositar; 0 sem dono ou durante o cerco.</summary>
+    public async Task<(Castle? Castle, int Percent)> TaxAsync(MuDbContext db, bool chaos, CancellationToken cancellationToken)
+    {
+        if (InBattle) return (null, 0); // como no original: sem taxa durante o cerco
+        var castle = await db.Castles.FirstOrDefaultAsync(cancellationToken);
+        if (castle?.OwnerAllianceId is null) return (null, 0);
+        var percent = chaos ? castle.ChaosTaxPercent : castle.StoreTaxPercent;
+        return percent > 0 ? (castle, percent) : (null, 0);
+    }
+
+    /// <summary>O personagem é o lorde: mestre da guilda dona do castelo.</summary>
+    private static bool IsLord(Character me, Castle castle) =>
+        castle.OwnerAllianceId is { } owner && me.GuildId == owner && me.GuildRank == GuildRank.Master;
+
+    private static bool LordMixReady(Castle castle, DateTimeOffset now) =>
+        castle.LastLordMixAt is not { } last || last.ToLocalTime().Date != now.Date;
+
+    private async Task<(bool, string)> LordAsync(MuDbContext db, Character me, CastleSiegeAction action, long value, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var castle = await CastleAsync(db, cancellationToken);
+        if (!IsLord(me, castle)) return (false, "Só o lorde do castelo (o mestre da guilda dona) fala disso com o Ancião.");
+        if (!ShopCatalog.IsNear(ShopCatalog.Npcs[CastleSiegeRules.SeniorNpcId], me.MapId, me.PositionX, me.PositionY)) return (false, "Fale com o Ancião do Castelo, na Torre do Dragão.");
+        if (InBattle) return (false, "Durante o cerco o Ancião não atende.");
+        switch (action)
+        {
+            case CastleSiegeAction.SetStoreTax or CastleSiegeAction.SetChaosTax:
+                var percent = (int)Math.Clamp(value, 0, CastleSiegeRules.MaxTaxPercent);
+                if (action == CastleSiegeAction.SetStoreTax) castle.StoreTaxPercent = percent;
+                else castle.ChaosTaxPercent = percent;
+                await db.SaveChangesAsync(cancellationToken);
+                return (true, $"Taxa {(action == CastleSiegeAction.SetStoreTax ? "das lojas" : "da máquina do Caos")}: {percent}%.");
+            case CastleSiegeAction.Withdraw:
+                var amount = Math.Min(Math.Min(value, CastleSiegeRules.MaxWithdraw), castle.Treasury);
+                if (amount <= 0) return (false, castle.Treasury == 0 ? "O cofre está vazio." : "Diga quanto quer sacar.");
+                castle.Treasury -= amount;
+                me.Zen += amount;
+                await db.SaveChangesAsync(cancellationToken);
+                return (true, $"Você sacou {amount:N0} Zen do cofre (sobraram {castle.Treasury:N0}).");
+            case CastleSiegeAction.LordMix:
+                if (!LordMixReady(castle, now)) return (false, "O Lord Mix é uma vez por dia — volte amanhã.");
+                var items = await db.Items.Where(i => i.CharacterId == me.Id).ToListAsync(cancellationToken);
+                var names = new List<string>();
+                for (var n = 0; n < CastleSiegeRules.LordMixJewelCount; n++)
+                {
+                    var jewel = CastleSiegeRules.LordMixJewels[Random.Shared.Next(CastleSiegeRules.LordMixJewels.Length)];
+                    if (InventoryRules.PlanAdd(items, jewel, 1) is not { } plan) break;
+                    foreach (var created in InventoryRules.ApplyAdd(items, plan, me.Id, jewel)) db.Items.Add(created);
+                    names.Add(ItemCatalog.Templates[jewel].Name);
+                }
+                if (names.Count == 0) return (false, "Abra espaço na mochila pro Lord Mix.");
+                castle.LastLordMixAt = DateTimeOffset.UtcNow;
+                await db.SaveChangesAsync(cancellationToken);
+                return (true, $"Lord Mix: {string.Join(", ", names)}.");
+        }
+        return (false, "Ação do castelo desconhecida.");
+    }
+
+    public async Task<(bool Success, string Message, CastleSiegeView View)> HandleAsync(Guid characterId, CastleSiegeAction action, long value, CancellationToken cancellationToken)
     {
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
         var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
@@ -336,6 +393,8 @@ public sealed class CastleSiegeService : ICastleSiegeService
             CastleSiegeAction.Register => await RegisterAsync(db, me, now, cancellationToken),
             CastleSiegeAction.DeliverMarks => await DeliverMarksAsync(db, me, now, cancellationToken),
             CastleSiegeAction.Seal => await StartSealAsync(db, me, cancellationToken),
+            CastleSiegeAction.SetStoreTax or CastleSiegeAction.SetChaosTax or CastleSiegeAction.Withdraw or CastleSiegeAction.LordMix
+                => await LordAsync(db, me, action, value, now, cancellationToken), // decisão #104
             CastleSiegeAction.DebugNextPhase when Debug => DebugNext(now),
             _ => (false, "Ação do Castle Siege desconhecida."),
         };
@@ -419,7 +478,11 @@ public sealed class CastleSiegeService : ICastleSiegeService
     {
         var (phase, ends) = Phase(now);
         var castle = await CastleAsync(db, cancellationToken);
-        var owner = castle.OwnerAllianceId is { } ownerId ? (await db.Guilds.FirstOrDefaultAsync(g => g.Id == ownerId, cancellationToken))?.Name ?? "" : "";
+        var ownerGuild = castle.OwnerAllianceId is { } ownerId ? await db.Guilds.FirstOrDefaultAsync(g => g.Id == ownerId, cancellationToken) : null;
+        var owner = ownerGuild?.Name ?? "";
+        var myGuild = me.GuildId is { } myId ? await db.Guilds.FirstOrDefaultAsync(g => g.Id == myId, cancellationToken) : null;
+        var ownsCastle = ownerGuild is not null && myGuild is not null && AllianceKey(ownerGuild) == AllianceKey(myGuild); // #104
+        var lord = IsLord(me, castle);
         var ranking = await RankingAsync(db, now, cancellationToken);
         var mine = me.GuildId is { } gid ? ranking.FirstOrDefault(r => r.Guild.Id == gid) : default;
         var lines = string.Join("\n", ranking.Select((r, i) => $"{i + 1}. {r.Guild.Name} — {r.Score} pts ({r.Marks} marcas){(i < CastleSiegeRules.SelectedGuilds && phase >= SiegePhase.Announced ? " ★" : "")}"));
@@ -431,7 +494,8 @@ public sealed class CastleSiegeService : ICastleSiegeService
             var seal = _sealer is null ? 0 : (int)(now - _sealStart).TotalSeconds;
             return new CastleSiegeView((byte)phase, (int)Math.Clamp((ends - now).TotalSeconds, 0, int.MaxValue), owner, _holderName,
                 mine.Guild is not null, mine.Marks, lines, (byte)SideLocked(me.Id), structures, seal, _defenderNames, _attackerNames, Debug,
-                CastleSiegeRules.NextBattle(now).ToString("ddd HH:mm", new System.Globalization.CultureInfo("pt-BR")));
+                CastleSiegeRules.NextBattle(now).ToString("ddd HH:mm", new System.Globalization.CultureInfo("pt-BR")),
+                ownsCastle, lord, castle.StoreTaxPercent, castle.ChaosTaxPercent, lord ? castle.Treasury : 0, lord && LordMixReady(castle, now));
         }
     }
 }

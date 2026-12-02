@@ -16,6 +16,7 @@ namespace MUClassicEvolution.Client;
 public partial class Game
 {
     private CastleSiegeWindow _csWindow = null!;
+    private CastleLordWindow _lordWindow = null!; // decisão #104
     private CastleSiegeView? _csView;
     private double _csPollTimer;
     private bool _csSealHinted;
@@ -34,6 +35,16 @@ public partial class Game
         _csWindow = new CastleSiegeWindow(new Vector2(340, 70));
         _csWindow.ActionRequested += action => _ = CastleSiegeAsync(action);
         _hud.AddWindow(_csWindow);
+        _lordWindow = new CastleLordWindow(new Vector2(340, 90));
+        _lordWindow.ActionRequested += (action, value) => _ = CastleSiegeAsync(action, value: value);
+        _hud.AddWindow(_lordWindow);
+    }
+
+    /// <summary>Decisão #104: o Ancião do Castelo, na Torre do Dragão.</summary>
+    private void TalkCastleLord()
+    {
+        if (!Online) { _hud.Log("Modo offline: o castelo é só online.", UiStyle.TextDim); return; }
+        _ = CastleSiegeAsync((byte)CastleSiegeAction.Get, openLord: true);
     }
 
     private void TalkSiegeGuard()
@@ -45,7 +56,7 @@ public partial class Game
     private void TickCastleSiege(double delta)
     {
         if (!Online || (_csPollTimer -= delta) > 0) return;
-        if (GameSession.MapId != CastleSiegeRules.MapId && !_csWindow.Visible) return;
+        if (GameSession.MapId != CastleSiegeRules.MapId && !_csWindow.Visible && !_lordWindow.Visible) return;
         _csPollTimer = 1;
         _ = CastleSiegeAsync((byte)CastleSiegeAction.Get, quiet: true);
     }
@@ -72,15 +83,19 @@ public partial class Game
         return null;
     }
 
-    private async System.Threading.Tasks.Task CastleSiegeAsync(byte action, bool openWindow = false, bool quiet = false)
+    private async System.Threading.Tasks.Task CastleSiegeAsync(byte action, bool openWindow = false, bool quiet = false, long value = 0, bool openLord = false)
     {
         try
         {
-            var (success, message, view) = await GameSession.Connection!.SendCastleSiegeAsync(action);
+            var (success, message, view) = await GameSession.Connection!.SendCastleSiegeAsync(action, value);
             _csView = view;
             if (message != "" && !quiet) _hud.Log(message, success ? UiStyle.Gold : UiStyle.TextDim);
             _csWindow.Set(view);
+            _lordWindow.Set(view);
             if (openWindow) _csWindow.Open();
+            if (openLord) _lordWindow.Open();
+            if (success && action is (byte)CastleSiegeAction.Withdraw or (byte)CastleSiegeAction.LordMix)
+                _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false); // o Zen ou as joias na mochila
             ApplySiegeSides(view);
             ApplySiegeBarriers(view);
             HintSeal(view);
@@ -129,8 +144,10 @@ public partial class Game
             _csBarriers[id] = (b.Node, present);
             changed = true;
         }
-        for (var gate = 1; gate <= 3; gate++) Want(gate, (view.Structures & (1 << gate)) != 0);
-        Want(ShieldBarrier, Enumerable.Range(4, 4).Any(i => (view.Structures & (1 << i)) != 0));
+        // Decisão #104: fora do cerco, a aliança dona entra e sai do castelo (portões e escudo abertos pra ela).
+        var ownerPasses = view.OwnsCastle && view.Phase != (byte)SiegePhase.Battle;
+        for (var gate = 1; gate <= 3; gate++) Want(gate, !ownerPasses && (view.Structures & (1 << gate)) != 0);
+        Want(ShieldBarrier, !ownerPasses && Enumerable.Range(4, 4).Any(i => (view.Structures & (1 << i)) != 0));
         if (changed) _csNeedsBake = true;
         // Uma refeita por vez: se outra ainda está rodando, tenta de novo na próxima consulta.
         if (_csNeedsBake && _csArena.GetParent() is NavigationRegion3D nav && !nav.IsBaking())

@@ -93,9 +93,25 @@ public class CastleSiegeTests
     }
 
     [Fact]
+    public void Lord_TaxesUpTo3Percent_AndTheSeniorIsInTheTower()
+    {
+        Assert.Equal(30, CastleSiegeRules.Tax(1000, 3));
+        Assert.Equal(30, CastleSiegeRules.Tax(1000, 9)); // no máximo 3%
+        Assert.Equal(0, CastleSiegeRules.Tax(1000, -1));
+        Assert.Equal(1020, CastleSiegeRules.WithTax(1000, 2));
+        var senior = ShopCatalog.Npcs[CastleSiegeRules.SeniorNpcId];
+        Assert.Equal((CastleSiegeRules.MapId, NpcKind.CastleLord), (senior.MapId, senior.Kind));
+        Assert.InRange(senior.X, CastleSiegeRules.TowerLeft, CastleSiegeRules.TowerRight);
+        Assert.InRange(senior.Y, CastleSiegeRules.WallBack, CastleSiegeRules.TowerFront);
+        Assert.Equal((CastleSiegeAction.Withdraw, 50_000_000L), CastleSiegeRequestMessage.Read(CastleSiegeRequestMessage.Write(CastleSiegeAction.Withdraw, CastleSiegeRules.MaxWithdraw)));
+        Assert.Equal((CastleSiegeAction.Get, 0L), CastleSiegeRequestMessage.Read([0])); // pedido antigo, só a ação
+    }
+
+    [Fact]
     public void Messages_CarryTheSiegeAndTheAlliance()
     {
-        var view = new CastleSiegeView(5, 3600, "Lobos", "Ursos", true, 12, "1. Ursos — 170 pts", 1, 0b1111_0010, 7, "Ursos, Corvos", "Lobos", true, "sáb 21:00");
+        var view = new CastleSiegeView(5, 3600, "Lobos", "Ursos", true, 12, "1. Ursos — 170 pts", 1, 0b1111_0010, 7, "Ursos, Corvos", "Lobos", true, "sáb 21:00",
+            OwnsCastle: true, IsLord: true, StoreTax: 2, ChaosTax: 3, Treasury: 1_234_567, LordMixReady: true);
         var (ok, message, back) = CastleSiegeResponseMessage.Read(CastleSiegeResponseMessage.Write(true, "oi", view));
         Assert.True(ok);
         Assert.Equal("oi", message);
