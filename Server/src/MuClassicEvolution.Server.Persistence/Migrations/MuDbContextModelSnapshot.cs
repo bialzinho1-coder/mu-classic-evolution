@@ -99,6 +99,10 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                     b.Property<int>("Agility")
                         .HasColumnType("integer");
 
+                    b.PrimitiveCollection<List<string>>("BlockedNames")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<int>("Class")
                         .HasColumnType("integer");
 
@@ -233,6 +237,26 @@ namespace MuClassicEvolution.Server.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Guilds");
+                });
+
+            modelBuilder.Entity("MuClassicEvolution.Server.Persistence.GuildHostility", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SideA")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SideB")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Hostilities");
                 });
 
             modelBuilder.Entity("MuClassicEvolution.Server.Persistence.Item", b =>

@@ -86,7 +86,7 @@ public sealed class ChaosCastleService(IDbContextFactory<MuDbContext> dbContextF
             _start = start;
             foreach (var c in _castles) c.Reset();
         }
-        world.EnqueueChat(world.OnlineIds(), System($"O Chaos Castle abriu! Fale com o Guarda do Caos, em Lorencia — começa em {(int)Math.Ceiling((start - now).TotalMinutes)} min."));
+        world.Announce(($"O Chaos Castle abriu! Fale com o Guarda do Caos, em Lorencia — começa em {(int)Math.Ceiling((start - now).TotalMinutes)} min."));
     }
 
     private void StartGame(DateTimeOffset now)

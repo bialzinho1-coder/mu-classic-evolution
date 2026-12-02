@@ -67,7 +67,7 @@ public sealed class DevilSquareService(IDbContextFactory<MuDbContext> dbContextF
             _start = start;
             foreach (var s in _squares) s.Reset();
         }
-        world.EnqueueChat(world.OnlineIds(), System($"O Devil Square abriu! Fale com a Charon, em Noria — começa em {(int)Math.Ceiling((start - now).TotalMinutes)} min."));
+        world.Announce(($"O Devil Square abriu! Fale com a Charon, em Noria — começa em {(int)Math.Ceiling((start - now).TotalMinutes)} min."));
     }
 
     /// <summary>As ondas acordam e param de renascer nos minutos do original (contando do início).</summary>

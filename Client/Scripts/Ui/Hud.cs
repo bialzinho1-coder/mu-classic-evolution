@@ -309,6 +309,32 @@ public sealed class Hud
     }
 
     private readonly Label _banner;
+    private Label? _notice;
+    private Tween? _noticeTween;
+
+    /// <summary>Decisão #111: anúncio pra todos (eventos, cerco) — dourado, no alto da tela, some em 8 s.</summary>
+    public void ShowNotice(string text)
+    {
+        if (_notice is null)
+        {
+            _notice = UiStyle.Label("", 20, UiStyle.Gold, outline: true);
+            _notice.Name = "Notice";
+            _notice.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+            _notice.AnchorLeft = 0; _notice.AnchorRight = 1;
+            _notice.OffsetTop = 70; _notice.OffsetBottom = 130;
+            _notice.HorizontalAlignment = HorizontalAlignment.Center;
+            _notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            _notice.MouseFilter = Control.MouseFilterEnum.Ignore;
+            _banner.GetParent().AddChild(_notice);
+        }
+        _noticeTween?.Kill();
+        _notice.Text = text;
+        _notice.Modulate = Colors.White;
+        _notice.Visible = true;
+        _noticeTween = _notice.CreateTween();
+        _noticeTween.TweenInterval(6.0);
+        _noticeTween.TweenProperty(_notice, "modulate:a", 0f, 2.0);
+    }
 
     public void ShowBanner(string text)
     {

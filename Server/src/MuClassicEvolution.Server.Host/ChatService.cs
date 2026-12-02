@@ -18,6 +18,7 @@ public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory,
 
     public async Task<(bool Success, string Message)> SendAsync(Guid characterId, string text, CancellationToken cancellationToken)
     {
+        if (ChatRules.ParseBlock(text) is { } block) return await BlockAsync(characterId, block.Action, block.Name, cancellationToken); // decisão #111
         var (command, error) = ChatRules.Parse(text);
         if (command is not { } cmd) return (false, error ?? "Mensagem inválida.");
         if (!TakeRateSlot(characterId)) return (false, "Calma — muitas mensagens seguidas.");
@@ -32,7 +33,46 @@ public sealed class ChatService(IDbContextFactory<MuDbContext> dbContextFactory,
 
         var (recipients, line, routeError) = Route(world, characterId, sender.Name, sender.GuildId, cmd, guildMembers, parties.MembersOf(characterId));
         if (routeError is not null) return (false, routeError);
+        // Decisão #111: quem bloqueou o autor não recebe a fala nem o sussurro.
+        if (cmd.Kind == ChatKind.Whisper && recipients.Count > 1 && world.Blocks(recipients[1], sender.Name))
+            return (false, $"{line.To} não está recebendo seus sussurros.");
+        if (cmd.Kind == ChatKind.Normal) recipients.RemoveAll(r => r != characterId && world.Blocks(r, sender.Name));
         world.EnqueueChat(recipients, line);
+        return (true, "OK");
+    }
+
+    /// <summary>Decisão #111: bloquear, desbloquear e listar.</summary>
+    private async Task<(bool, string)> BlockAsync(Guid characterId, byte action, string name, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (me is null) return (false, "Personagem não encontrado.");
+        string result;
+        switch (action)
+        {
+            case ChatRules.ListBlocked:
+                result = me.BlockedNames.Count == 0 ? "Você não bloqueou ninguém." : $"Bloqueados: {string.Join(", ", me.BlockedNames)}.";
+                break;
+            case ChatRules.Block:
+                if (name.Length == 0) return (false, "Bloquear: /bloquear Nome");
+                if (name.Equals(me.Name, StringComparison.OrdinalIgnoreCase)) return (false, "Bloquear você mesmo?");
+                var target = await db.Characters.Where(c => c.Name == name).Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
+                if (target is null) return (false, $"{name} não existe.");
+                if (me.BlockedNames.Contains(target, StringComparer.OrdinalIgnoreCase)) return (false, $"{target} já está bloqueado.");
+                if (me.BlockedNames.Count >= ChatRules.MaxBlocked) return (false, $"A lista já tem {ChatRules.MaxBlocked} bloqueados.");
+                me.BlockedNames = [.. me.BlockedNames, target];
+                result = $"{target} bloqueado: a fala, os sussurros e os convites dele não chegam mais. (/desbloquear {target})";
+                break;
+            default:
+                var found = me.BlockedNames.FirstOrDefault(n => n.Equals(name, StringComparison.OrdinalIgnoreCase));
+                if (found is null) return (false, $"{name} não está bloqueado.");
+                me.BlockedNames = me.BlockedNames.Where(n => n != found).ToList();
+                result = $"{found} desbloqueado.";
+                break;
+        }
+        await db.SaveChangesAsync(cancellationToken);
+        world.SetBlocked(characterId, me.BlockedNames);
+        world.EnqueueChat([characterId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", result));
         return (true, "OK");
     }
 

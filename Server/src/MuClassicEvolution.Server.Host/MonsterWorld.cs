@@ -37,6 +37,7 @@ public sealed class MonsterWorld
         public string Name { get; set; } = "";
         public byte ClassId { get; set; }
         public int QuestState { get; set; } // decisão #108
+        public HashSet<string> Blocked { get; set; } = new(StringComparer.OrdinalIgnoreCase); // decisão #111
         public int MapId { get; set; }
         public float X { get; set; }
         public float Y { get; set; }
@@ -276,6 +277,21 @@ public sealed class MonsterWorld
             foreach (var id in recipients.Distinct())
                 if (_players.TryGetValue(id, out var p) && p.PendingChat.Count < MaxPendingChat)
                     p.PendingChat.Add(line);
+    }
+
+    /// <summary>Decisão #111: anúncio pra todos os conectados (dourado, no alto da tela).</summary>
+    public void Announce(string text) => EnqueueChat(OnlineIds(), new ChatLine((byte)ChatKind.Announcement, Guid.Empty, "", "", text));
+
+    /// <summary>Decisão #111: a lista de bloqueados de quem entrou (vem do banco).</summary>
+    public void SetBlocked(Guid characterId, IEnumerable<string> names)
+    {
+        lock (_lock) GetOrAddPresence(characterId).Blocked = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Decisão #111: <paramref name="recipientId"/> bloqueou <paramref name="senderName"/>?</summary>
+    public bool Blocks(Guid recipientId, string senderName)
+    {
+        lock (_lock) return _players.TryGetValue(recipientId, out var p) && p.Blocked.Contains(senderName);
     }
 
     /// <summary>Limite de linhas guardadas por personagem entre duas consultas (proteção contra acúmulo).</summary>

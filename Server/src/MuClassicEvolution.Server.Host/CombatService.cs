@@ -10,7 +10,7 @@ namespace MuClassicEvolution.Server.Host;
 /// XP e level-up acontece aqui, nunca no cliente (ver Documentation/ARCHITECTURE.md).
 /// </summary>
 public sealed class CombatService(
-    IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
+    IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry,
     AttackCooldownRegistry attackCooldown, AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry,
     ActiveControlRegistry activeControlRegistry, GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience,
     RavenCooldownRegistry ravenCooldown, PlayerHealthRegistry health, ManaRegistry mana, CastleSiegeService siege) : ICombatService
@@ -263,16 +263,9 @@ public sealed class CombatService(
         // Desde a decisão #65 o monstro ataca sozinho (MonsterWorld) — não há mais revide "na hora".
         MonsterCounter? counter = null;
 
-        var eventExitNote = "";
-        if (false) // os eventos de verdade são as decisões #100 (Blood Castle) e #101 (Devil Square)
-        {
-            // Chefe de evento derrotado — sai automaticamente de volta para o mapa anterior.
-            var (exitOk, exitMessage) = await eventService.ExitEventAsync(characterId, cancellationToken);
-            eventExitNote = exitOk ? " Você voltou ao mapa anterior." : $" ({exitMessage})";
-        }
 
         var message = killed
-            ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "") + eventExitNote
+            ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
             : $"Acertou {template.Name} por {damage} de dano."
               + (counter is { PlayerDied: true } ? $" {template.Name} revidou e você morreu — renasceu na cidade." : "");
 

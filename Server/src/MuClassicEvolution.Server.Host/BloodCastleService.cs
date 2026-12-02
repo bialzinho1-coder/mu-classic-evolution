@@ -102,7 +102,7 @@ public sealed class BloodCastleService(IDbContextFactory<MuDbContext> dbContextF
             _start = start;
             foreach (var c in _castles) c.Reset();
         }
-        world.EnqueueChat(world.OnlineIds(), System($"O Blood Castle abriu! Fale com o Mensageiro do Arcanjo, em Devias — começa em {(int)Math.Ceiling((start - now).TotalMinutes)} min."));
+        world.Announce(($"O Blood Castle abriu! Fale com o Mensageiro do Arcanjo, em Devias — começa em {(int)Math.Ceiling((start - now).TotalMinutes)} min."));
     }
 
     private void StartGame(DateTimeOffset now)

@@ -29,3 +29,15 @@ public sealed class Guild
 
     public DateTimeOffset CreatedAt { get; set; }
 }
+
+/// <summary>
+/// Decisão #111: hostilidade entre alianças, como no original — os membros dos dois lados podem se atacar sem virar PK.
+/// O "lado" é a aliança (<see cref="Guild.AllianceId"/>) ou, sem aliança, a própria guilda.
+/// </summary>
+public sealed class GuildHostility
+{
+    public Guid Id { get; set; }
+    public Guid SideA { get; set; }
+    public Guid SideB { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}

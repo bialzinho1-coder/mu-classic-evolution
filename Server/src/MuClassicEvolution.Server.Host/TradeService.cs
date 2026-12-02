@@ -107,6 +107,7 @@ public sealed class TradeService(IDbContextFactory<MuDbContext> dbContextFactory
     {
         if (world.FindOnline(name) is not { } target) return (false, $"{name} não está conectado.");
         if (target.CharacterId == me.Id) return (false, "Você não pode trocar consigo mesmo.");
+        if (world.Blocks(target.CharacterId, me.Name)) return (false, $"{target.Name} não está aceitando convites seus."); // decisão #111
         if (NearProblem(me.Id, target.CharacterId, target.Name) is { } problem) return (false, problem);
         lock (_lock)
         {

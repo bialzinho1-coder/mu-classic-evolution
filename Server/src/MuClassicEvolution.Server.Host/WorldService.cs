@@ -31,6 +31,11 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
         monsterWorld.UpdatePresence(character.Id, character.MapId, character.PositionX, character.PositionY);
         stores.Close(character.Id); // decisão #96: voltou ao jogo — a loja de antes não fica aberta
         vaultLocks?.Lock(accountId); // decisão #110: com senha, o baú começa trancado
+        monsterWorld.SetBlocked(character.Id, character.BlockedNames); // decisão #111
+        // Decisão #111: avisa quem tem esse personagem na lista de amigos e está conectado.
+        var online = monsterWorld.OnlineIds();
+        var friends = await db.Friendships.Where(f => f.FriendId == character.Id).Select(f => f.CharacterId).ToListAsync(cancellationToken);
+        monsterWorld.EnqueueChat(friends.Where(online.Contains), new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"Seu amigo {character.Name} entrou no jogo."));
         return (true, "Entrou no mundo.", character.Id, character.MapId, mapName, character.PositionX, character.PositionY);
     }
 

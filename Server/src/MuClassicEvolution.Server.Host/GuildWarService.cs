@@ -35,6 +35,60 @@ public sealed class GuildWarService(IDbContextFactory<MuDbContext> dbContextFact
 
     private static (Guid, Guid) Pair(Guid a, Guid b) => a.CompareTo(b) < 0 ? (a, b) : (b, a);
 
+    // --- Decisão #111: hostilidade entre alianças ----------------------------------------------------------------------------
+    // Fica no banco (GuildHostility) e num cache aqui; o "lado" é a aliança ou, sem aliança, a guilda.
+
+    private HashSet<(Guid, Guid)>? _hostile;
+
+    public static Guid SideOf(Guild guild) => guild.AllianceId ?? guild.Id;
+
+    private async Task<HashSet<(Guid, Guid)>> HostileSetAsync(MuDbContext db, CancellationToken cancellationToken)
+    {
+        lock (_lock) if (_hostile is not null) return _hostile;
+        var rows = await db.Hostilities.Select(h => new { h.SideA, h.SideB }).ToListAsync(cancellationToken);
+        var set = rows.Select(r => Pair(r.SideA, r.SideB)).ToHashSet();
+        lock (_lock) return _hostile ??= set;
+    }
+
+    /// <summary>Os dois personagens (pelas guildas) estão em lados hostis?</summary>
+    public async Task<bool> HostileAsync(MuDbContext db, Guid? guildA, Guid? guildB, CancellationToken cancellationToken)
+    {
+        if (guildA is not { } a || guildB is not { } b || a == b) return false;
+        var set = await HostileSetAsync(db, cancellationToken);
+        lock (_lock) if (set.Count == 0) return false;
+        var guilds = await db.Guilds.Where(g => g.Id == a || g.Id == b).ToListAsync(cancellationToken);
+        if (guilds.Count != 2) return false;
+        var (sa, sb) = (SideOf(guilds.First(g => g.Id == a)), SideOf(guilds.First(g => g.Id == b)));
+        lock (_lock) return sa != sb && set.Contains(Pair(sa, sb));
+    }
+
+    /// <summary>O lado hostil a esse (nulo = nenhum).</summary>
+    public async Task<Guid?> RivalSideAsync(MuDbContext db, Guid side, CancellationToken cancellationToken)
+    {
+        var set = await HostileSetAsync(db, cancellationToken);
+        lock (_lock)
+            foreach (var (x, y) in set)
+                if (x == side || y == side) return x == side ? y : x;
+        return null;
+    }
+
+    public async Task SetHostileAsync(MuDbContext db, Guid sideA, Guid sideB, CancellationToken cancellationToken)
+    {
+        await HostileSetAsync(db, cancellationToken);
+        db.Hostilities.Add(new GuildHostility { Id = Guid.NewGuid(), SideA = sideA, SideB = sideB, CreatedAt = _clock() });
+        await db.SaveChangesAsync(cancellationToken);
+        lock (_lock) _hostile!.Add(Pair(sideA, sideB));
+    }
+
+    public async Task EndHostileAsync(MuDbContext db, Guid side, CancellationToken cancellationToken)
+    {
+        await HostileSetAsync(db, cancellationToken);
+        var rows = await db.Hostilities.Where(h => h.SideA == side || h.SideB == side).ToListAsync(cancellationToken);
+        db.Hostilities.RemoveRange(rows);
+        await db.SaveChangesAsync(cancellationToken);
+        lock (_lock) _hostile!.RemoveWhere(p => p.Item1 == side || p.Item2 == side);
+    }
+
     public War? WarOf(Guid guildId)
     {
         lock (_lock) return _wars.Find(w => w.Has(guildId) && w.Ends > _clock());

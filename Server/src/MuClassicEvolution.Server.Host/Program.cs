@@ -39,7 +39,6 @@ builder.Services.AddHostedService<ChaosCastleTicker>();
 builder.Services.AddSingleton<CastleSiegeService>(); // decisão #103
 builder.Services.AddSingleton<ICastleSiegeService>(sp => sp.GetRequiredService<CastleSiegeService>());
 builder.Services.AddHostedService<CastleSiegeTicker>();
-builder.Services.AddSingleton<EventSessionRegistry>();
 builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSingleton<AttackCooldownRegistry>();
 builder.Services.AddSingleton<RavenCooldownRegistry>(); // decisão #82

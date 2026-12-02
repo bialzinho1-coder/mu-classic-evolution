@@ -21,6 +21,11 @@ public sealed class PartyService(PartyRegistry parties, MonsterWorld world) : IP
             case PartyAction.Invite:
             {
                 if (world.FindOnline(name.Trim()) is not { } target) return (false, $"{name.Trim()} não está conectado.");
+                if (world.Blocks(target.CharacterId, me)) return (false, $"{target.Name} não está aceitando convites seus."); // decisão #111
+                // Decisão #111: como no original, só convida quem está à vista (mesmo mapa, perto).
+                if (world.Info(characterId) is not { } mine || world.Info(target.CharacterId) is not { } theirs || mine.MapId != theirs.MapId
+                    || MonsterBrain.Distance(mine.X, mine.Y, theirs.X, theirs.Y) > MonsterWorld.PlayerViewRange)
+                    return (false, $"Chegue perto de {target.Name} pra convidar.");
                 if (parties.Invite(characterId, target.CharacterId) is { } error) return (false, error);
                 Notify([characterId], $"Convite de party enviado pra {target.Name}.");
                 return (true, "OK");

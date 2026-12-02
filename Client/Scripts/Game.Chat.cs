@@ -37,6 +37,13 @@ public partial class Game
             else InviteToParty(name);
             return;
         }
+        // Decisão #111: "/bloquear Nome", "/desbloquear Nome", "/bloqueados" — o servidor guarda a lista.
+        if (ChatRules.ParseBlock(trimmed) is not null)
+        {
+            if (Online) _ = SendChatAsync(trimmed);
+            else _hud.Log("A lista de bloqueados só existe no jogo online.", UiStyle.TextDim);
+            return;
+        }
         var (command, error) = ChatRules.Parse(text);
         if (command is not { } cmd)
         {
@@ -85,6 +92,10 @@ public partial class Game
                 break;
             case ChatKind.System:
                 _hud.Log(line.Text, PartyColor);
+                break;
+            case ChatKind.Announcement: // decisão #111
+                _hud.Log(line.Text, UiStyle.Gold);
+                _hud.ShowNotice(line.Text);
                 break;
             default:
                 _hud.Log($"{line.From}: {line.Text}", UiStyle.Text);

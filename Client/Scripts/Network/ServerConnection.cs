@@ -768,7 +768,9 @@ public sealed class ServerConnection : IDisposable
             members.Add(new GuildMemberData(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadBoolean()));
         var (enemy, mine, theirs, left, pending) = (reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadString()); // #98
         var (alliance, pendingAlliance) = (reader.ReadString(), reader.ReadString()); // #103
-        return (success, message, new GuildViewData(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending, alliance, pendingAlliance));
+        var (hostile, pendingHostility) = stream.Position < stream.Length ? (reader.ReadString(), reader.ReadString()) : ("", ""); // #111
+        return (success, message, new GuildViewData(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending, alliance, pendingAlliance,
+            hostile, pendingHostility));
     }
 
     /// <summary>Decisão #95 — TradeRequest (1174) → TradeResponse (1175): a troca e a própria mochila.</summary>
@@ -1138,7 +1140,8 @@ public readonly record struct GuildMemberData(string Name, int Level, byte Class
 
 public readonly record struct GuildViewData(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, List<GuildMemberData> Members,
     string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "", // decisão #98
-    string Alliance = "", string PendingAllianceFrom = "") // decisão #103
+    string Alliance = "", string PendingAllianceFrom = "", // decisão #103
+    string Hostile = "", string PendingHostilityFrom = "") // decisão #111
 {
     public static readonly GuildViewData None = new(false, "", "", "", false, new());
 }

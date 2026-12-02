@@ -21,6 +21,8 @@ public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFa
     /// <summary>Decisão #103: pedido de aliança pendente, pela guilda que recebe (vale 60 s).</summary>
     private readonly Dictionary<Guid, (Guid FromGuild, string FromName, Guid FromMaster, DateTimeOffset At)> _alliances = new();
     public const int AllianceRequestSeconds = 60;
+    /// <summary>Decisão #111: pedido de hostilidade pendente, pelo lado que recebe (vale 60 s).</summary>
+    private readonly Dictionary<Guid, (Guid FromSide, string FromName, Guid FromMaster, DateTimeOffset At)> _hostilities = new();
     private readonly Func<DateTimeOffset> _clock = clock ?? (() => DateTimeOffset.UtcNow);
 
     /// <summary>Convite de guilda pendente (pro aviso na tela): quem convidou e o texto.</summary>
@@ -50,6 +52,9 @@ public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFa
             GuildAction.AcceptWar or GuildAction.DeclineWar => await RespondWarAsync(characterId, action == GuildAction.AcceptWar, cancellationToken),
             GuildAction.RequestAlliance => await RequestAllianceAsync(characterId, text, cancellationToken), // decisão #103
             GuildAction.AcceptAlliance or GuildAction.DeclineAlliance => await RespondAllianceAsync(characterId, action == GuildAction.AcceptAlliance, cancellationToken),
+            GuildAction.DeclareHostility => await DeclareHostilityAsync(characterId, text, cancellationToken), // decisão #111
+            GuildAction.AcceptHostility or GuildAction.DeclineHostility => await RespondHostilityAsync(characterId, action == GuildAction.AcceptHostility, cancellationToken),
+            GuildAction.EndHostility => await EndHostilityAsync(characterId, cancellationToken),
             GuildAction.LeaveAlliance => siege?.InBattle == true ? (false, "Não dá pra mudar de aliança durante o cerco.") : await guilds.LeaveAllianceAsync(characterId, cancellationToken),
             _ => (false, "Ação de guilda desconhecida."),
         };
@@ -199,6 +204,79 @@ public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFa
         return (ok, ok ? $"A {request.FromName} entrou na sua aliança." : message);
     }
 
+    // --- Decisão #111: hostilidade (como no original: o mestre declara, o mestre do outro lado aceita; acaba quando um desfaz) ---
+
+    private async Task<(Character? Me, Guild? Mine, string? Error)> MasterAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
+    {
+        var me = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (me?.GuildId is null || me.GuildRank != GuildRank.Master) return (null, null, "Só o mestre da guilda cuida da hostilidade.");
+        return (me, await db.Guilds.FirstAsync(g => g.Id == me.GuildId, cancellationToken), null);
+    }
+
+    private async Task<(bool, string)> DeclareHostilityAsync(Guid characterId, string targetGuild, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var (me, mine, error) = await MasterAsync(db, characterId, cancellationToken);
+        if (error is not null) return (false, error);
+        var target = await db.Guilds.FirstOrDefaultAsync(g => g.Name == (targetGuild ?? "").Trim(), cancellationToken);
+        if (target is null) return (false, $"Guilda {targetGuild} não encontrada.");
+        var (mySide, theirSide) = (GuildWarService.SideOf(mine!), GuildWarService.SideOf(target));
+        if (mySide == theirSide) return (false, target.Id == mine!.Id ? "Essa é a sua guilda." : $"A {target.Name} é da sua aliança.");
+        if (await wars.RivalSideAsync(db, mySide, cancellationToken) is not null) return (false, "Vocês já têm uma hostilidade — desfaça antes de declarar outra.");
+        if (await wars.RivalSideAsync(db, theirSide, cancellationToken) is not null) return (false, $"A {target.Name} já está em hostilidade com outra aliança.");
+        var rivalMaster = await db.Characters.FirstOrDefaultAsync(c => c.GuildId == target.Id && c.GuildRank == GuildRank.Master, cancellationToken);
+        if (rivalMaster is null || !world.IsOnline(rivalMaster.Id)) return (false, $"O mestre da {target.Name} precisa estar conectado pra aceitar.");
+        lock (_lock) _hostilities[theirSide] = (mySide, mine!.Name, characterId, _clock());
+        world.EnqueueChat([rivalMaster.Id], System($"A {mine!.Name} declarou hostilidade à sua aliança. Aceite ou recuse na janela da guilda (G)."));
+        return (true, $"Hostilidade declarada à {target.Name} — esperando o mestre deles aceitar.");
+    }
+
+    private async Task<(bool, string)> RespondHostilityAsync(Guid characterId, bool accept, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var (me, mine, error) = await MasterAsync(db, characterId, cancellationToken);
+        if (error is not null) return (false, error);
+        var mySide = GuildWarService.SideOf(mine!);
+        (Guid FromSide, string FromName, Guid FromMaster, DateTimeOffset At) request;
+        lock (_lock)
+        {
+            if (!_hostilities.Remove(mySide, out request) || _clock() - request.At >= TimeSpan.FromSeconds(AllianceRequestSeconds))
+                return (false, "Não há pedido de hostilidade pendente.");
+        }
+        if (!accept)
+        {
+            world.EnqueueChat([request.FromMaster], System($"A {mine!.Name} recusou a hostilidade."));
+            return (true, "Hostilidade recusada.");
+        }
+        if (await wars.RivalSideAsync(db, mySide, cancellationToken) is not null || await wars.RivalSideAsync(db, request.FromSide, cancellationToken) is not null)
+            return (false, "Um dos lados já está em outra hostilidade.");
+        await wars.SetHostileAsync(db, request.FromSide, mySide, cancellationToken);
+        var everyone = await db.Guilds.Where(g => g.Id == request.FromSide || g.AllianceId == request.FromSide || g.Id == mySide || g.AllianceId == mySide)
+            .Select(g => g.Id).ToListAsync(cancellationToken);
+        await wars.AnnounceAsync(everyone, $"Hostilidade: {request.FromName} × {mine!.Name}! Os membros das duas alianças podem se atacar sem virar PK.", cancellationToken);
+        return (true, "Hostilidade aceita!");
+    }
+
+    private async Task<(bool, string)> EndHostilityAsync(Guid characterId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var (me, mine, error) = await MasterAsync(db, characterId, cancellationToken);
+        if (error is not null) return (false, error);
+        var mySide = GuildWarService.SideOf(mine!);
+        if (await wars.RivalSideAsync(db, mySide, cancellationToken) is not { } rival) return (false, "Vocês não estão em hostilidade.");
+        await wars.EndHostileAsync(db, mySide, cancellationToken);
+        var everyone = await db.Guilds.Where(g => g.Id == rival || g.AllianceId == rival || g.Id == mySide || g.AllianceId == mySide)
+            .Select(g => g.Id).ToListAsync(cancellationToken);
+        await wars.AnnounceAsync(everyone, $"A {mine!.Name} desfez a hostilidade.", cancellationToken);
+        return (true, "Hostilidade desfeita.");
+    }
+
+    private string PendingHostilityFor(Guid side)
+    {
+        lock (_lock)
+            return _hostilities.TryGetValue(side, out var r) && _clock() - r.At < TimeSpan.FromSeconds(AllianceRequestSeconds) ? r.FromName : "";
+    }
+
     public async Task<GuildView> ViewAsync(Guid characterId, CancellationToken cancellationToken)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -222,7 +300,11 @@ public sealed class GuildWorldService(IDbContextFactory<MuDbContext> dbContextFa
             guild.AllianceId is { } allianceId
                 ? string.Join(", ", await db.Guilds.Where(g => g.AllianceId == allianceId && g.Id != guild.Id).Select(g => g.Name).OrderBy(n => n).ToListAsync(cancellationToken))
                 : "",
-            PendingAllianceFor(guild.Id));
+            PendingAllianceFor(guild.Id),
+            await wars.RivalSideAsync(db, GuildWarService.SideOf(guild), cancellationToken) is { } rivalSide // decisão #111
+                ? string.Join(", ", await db.Guilds.Where(g => g.Id == rivalSide || g.AllianceId == rivalSide).Select(g => g.Name).OrderBy(n => n).ToListAsync(cancellationToken))
+                : "",
+            PendingHostilityFor(GuildWarService.SideOf(guild)));
     }
 
     private string PendingAllianceFor(Guid guildId)

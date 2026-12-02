@@ -150,16 +150,16 @@ public sealed class CastleSiegeService : ICastleSiegeService
         switch (phase)
         {
             case SiegePhase.Registration:
-                _world.EnqueueChat(everyone, System("Castle Siege: as inscrições abriram! Mestres de guilda, falem com o Guarda do Cerco no Vale de Loren (saída oeste de Lorencia)."));
+                _world.Announce(("Castle Siege: as inscrições abriram! Mestres de guilda, falem com o Guarda do Cerco no Vale de Loren (saída oeste de Lorencia)."));
                 break;
             case SiegePhase.Marks:
-                _world.EnqueueChat(everyone, System("Castle Siege: hoje as guildas inscritas entregam as Marcas do Lorde ao Guarda do Cerco."));
+                _world.Announce(("Castle Siege: hoje as guildas inscritas entregam as Marcas do Lorde ao Guarda do Cerco."));
                 break;
             case SiegePhase.Announced:
                 await using (var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken))
                 {
                     var selected = (await RankingAsync(db, now, cancellationToken)).Take(CastleSiegeRules.SelectedGuilds).Select(r => r.Guild.Name).ToList();
-                    _world.EnqueueChat(everyone, System(selected.Count == 0
+                    _world.Announce((selected.Count == 0
                         ? "Castle Siege: nenhuma guilda se inscreveu — o castelo fica com quem está."
                         : $"Castle Siege: vão atacar o castelo {string.Join(", ", selected)} (e as alianças delas). Sábado, 21h!"));
                 }

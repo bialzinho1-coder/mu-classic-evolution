@@ -12,6 +12,8 @@ public enum ChatKind : byte
     Party = 4,
     /// <summary>Aviso do jogo (party: entrou, saiu, recusou...) — sem autor (decisão #74).</summary>
     System = 5,
+    /// <summary>Decisão #111: anúncio pra todo mundo (eventos, cerco) — em dourado e no alto da tela, como no original.</summary>
+    Announcement = 6,
 }
 
 /// <summary>O que o jogador digitou, já entendido: tipo, destinatário (sussurro) e o texto limpo.</summary>
@@ -30,6 +32,21 @@ public static class ChatRules
     /// <summary>Anti-spam: no máximo <see cref="BurstMessages"/> mensagens a cada <see cref="BurstSeconds"/> segundos.</summary>
     public const int BurstMessages = 4;
     public const double BurstSeconds = 2;
+
+    /// <summary>Decisão #111: lista de bloqueados (até <see cref="MaxBlocked"/>).</summary>
+    public const int MaxBlocked = 20;
+    public const byte Block = 1, Unblock = 2, ListBlocked = 3;
+
+    /// <summary>"/bloquear Nome", "/desbloquear Nome", "/bloqueados" — nulo = não é comando de bloqueio.</summary>
+    public static (byte Action, string Name)? ParseBlock(string raw)
+    {
+        var text = Clean(raw);
+        static string Rest(string t, int n) => t.Length > n ? t[n..].Trim() : "";
+        if (text.Equals("/bloqueados", StringComparison.OrdinalIgnoreCase)) return (ListBlocked, "");
+        if (text.StartsWith("/desbloquear", StringComparison.OrdinalIgnoreCase)) return (Unblock, Rest(text, 12));
+        if (text.StartsWith("/bloquear", StringComparison.OrdinalIgnoreCase)) return (Block, Rest(text, 9));
+        return null;
+    }
 
     /// <summary>Entende o que foi digitado. Erro = texto pra mostrar ao jogador (nada é enviado).</summary>
     public static (ChatCommand? Command, string? Error) Parse(string raw)

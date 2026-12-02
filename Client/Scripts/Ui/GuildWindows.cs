@@ -152,6 +152,12 @@ public sealed class GuildWindow : GameWindow
     private readonly Button _acceptAlliance;
     private readonly Button _declineAlliance;
     private readonly Button _leaveAlliance;
+    private readonly Label _hostility; // decisão #111
+    private readonly LineEdit _hostileField;
+    private readonly Button _declareHostility, _acceptHostility, _declineHostility, _endHostility;
+    public event Action<string>? HostilityDeclared;
+    public event Action<bool>? HostilityAnswered;
+    public event Action? EndHostilityRequested;
 
     public event Action<string>? AllianceRequested; // decisão #103
     public event Action<bool>? AllianceAnswered;
@@ -238,7 +244,27 @@ public sealed class GuildWindow : GameWindow
         _leaveAlliance.Pressed += () => LeaveAllianceRequested?.Invoke();
         Body.AddChild(_leaveAlliance);
 
-        var scroll = new ScrollContainer { Position = new Vector2(0, 222), Size = new Vector2(276, 216), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        // Decisão #111: hostilidade entre alianças (o mestre declara; o mestre do outro lado aceita; qualquer um dos dois desfaz).
+        _hostility = UiStyle.Label("", 12, new Color(1f, 0.6f, 0.2f));
+        _hostility.Position = new Vector2(0, 220);
+        _hostility.Size = new Vector2(276, 18);
+        Body.AddChild(_hostility);
+        _hostileField = new LineEdit { Position = new Vector2(0, 240), Size = new Vector2(150, 28), PlaceholderText = "Guilda hostil", MaxLength = 8, Name = "GuildHostileField" };
+        Body.AddChild(_hostileField);
+        Button HostilityButton(string text, string name, float x, float width, Action pressed)
+        {
+            var b = UiStyle.Button(text, 12);
+            (b.Name, b.Position, b.Size) = (name, new Vector2(x, 240), new Vector2(width, 28));
+            b.Pressed += pressed;
+            Body.AddChild(b);
+            return b;
+        }
+        _declareHostility = HostilityButton("Declarar hostilidade", "GuildDeclareHostility", 156, 120, () => HostilityDeclared?.Invoke(_hostileField.Text.Trim()));
+        _acceptHostility = HostilityButton("Aceitar hostilidade", "GuildAcceptHostility", 0, 134, () => HostilityAnswered?.Invoke(true));
+        _declineHostility = HostilityButton("Recusar", "GuildDeclineHostility", 142, 134, () => HostilityAnswered?.Invoke(false));
+        _endHostility = HostilityButton("Desfazer hostilidade", "GuildEndHostility", 0, 276, () => EndHostilityRequested?.Invoke());
+
+        var scroll = new ScrollContainer { Position = new Vector2(0, 276), Size = new Vector2(276, 164), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _members = new VBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
         _members.AddThemeConstantOverride("separation", 2);
         scroll.AddChild(_members);
@@ -278,6 +304,14 @@ public sealed class GuildWindow : GameWindow
         _acceptAlliance.Visible = _declineAlliance.Visible = view.IsMaster && pendingAlliance;
         _ally.Visible = _requestAlliance.Visible = view.InGuild && view.IsMaster && !pendingAlliance && !allied;
         _leaveAlliance.Visible = view.InGuild && view.IsMaster && !pendingAlliance && allied;
+        // Decisão #111: hostilidade.
+        var hostile = view.Hostile != "";
+        var pendingHostility = view.PendingHostilityFrom != "";
+        _hostility.Visible = view.InGuild;
+        _hostility.Text = pendingHostility ? $"{view.PendingHostilityFrom} declarou hostilidade!" : hostile ? $"Hostil: {view.Hostile}" : "Sem hostilidade";
+        _acceptHostility.Visible = _declineHostility.Visible = view.IsMaster && pendingHostility;
+        _hostileField.Visible = _declareHostility.Visible = view.InGuild && view.IsMaster && !pendingHostility && !hostile;
+        _endHostility.Visible = view.InGuild && view.IsMaster && !pendingHostility && hostile;
         if (!view.InGuild)
         {
             _title.Text = "Sem guilda";

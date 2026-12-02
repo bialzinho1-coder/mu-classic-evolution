@@ -77,6 +77,9 @@ public sealed class Character
     /// <summary>Habilidades aprendidas com pergaminho/orbe (decisão #79) — só o Dark Wizard e a Fairy Elf usam.</summary>
     public List<int> LearnedSkills { get; set; } = new();
 
+    /// <summary>Decisão #111: quem esse personagem bloqueou (fala, sussurro e convites dessas pessoas não chegam).</summary>
+    public List<string> BlockedNames { get; set; } = new();
+
     /// <summary>Missões de classe (decisão #87, <see cref="QuestRules"/>): feitas × 2 + 1 se a próxima está aceita.</summary>
     public int QuestState { get; set; }
 }

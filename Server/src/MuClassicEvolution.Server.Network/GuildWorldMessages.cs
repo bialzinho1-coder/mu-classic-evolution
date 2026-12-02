@@ -29,6 +29,11 @@ public enum GuildAction : byte
     AcceptAlliance = 12,
     DeclineAlliance = 13,
     LeaveAlliance = 14,
+    // Decisão #111: hostilidade entre alianças, como no original (com o aceite do mestre da outra).
+    DeclareHostility = 15,
+    AcceptHostility = 16,
+    DeclineHostility = 17,
+    EndHostility = 18,
 }
 
 public readonly record struct GuildMemberView(string Name, int Level, byte ClassId, bool IsMaster, bool Online);
@@ -36,7 +41,8 @@ public readonly record struct GuildMemberView(string Name, int Level, byte Class
 /// <summary>A guilda de quem consulta.</summary>
 public sealed record GuildView(bool InGuild, string Name, string Notice, string Emblem, bool IsMaster, IReadOnlyList<GuildMemberView> Members,
     string WarEnemy = "", int WarMine = 0, int WarTheirs = 0, int WarSecondsLeft = 0, string PendingWarFrom = "", // decisão #98
-    string Alliance = "", string PendingAllianceFrom = "") // decisão #103: as outras guildas da aliança e o pedido pendente
+    string Alliance = "", string PendingAllianceFrom = "", // decisão #103: as outras guildas da aliança e o pedido pendente
+    string Hostile = "", string PendingHostilityFrom = "") // decisão #111: as guildas do lado hostil e o pedido pendente
 {
     public static readonly GuildView None = new(false, "", "", "", false, []);
 }
@@ -91,6 +97,8 @@ public static class GuildResponseMessage
         writer.Write(view.PendingWarFrom);
         writer.Write(view.Alliance);
         writer.Write(view.PendingAllianceFrom);
+        writer.Write(view.Hostile); // decisão #111
+        writer.Write(view.PendingHostilityFrom);
         return stream.ToArray();
     }
 
@@ -106,6 +114,8 @@ public static class GuildResponseMessage
             members.Add(new GuildMemberView(reader.ReadString(), reader.ReadInt32(), reader.ReadByte(), reader.ReadBoolean(), reader.ReadBoolean()));
         var (enemy, mine, theirs, left, pending) = (reader.ReadString(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadString());
         var (alliance, pendingAlliance) = (reader.ReadString(), reader.ReadString());
-        return (success, message, new GuildView(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending, alliance, pendingAlliance));
+        var (hostile, pendingHostility) = stream.Position < stream.Length ? (reader.ReadString(), reader.ReadString()) : ("", ""); // #111
+        return (success, message, new GuildView(inGuild, name, notice, emblem, isMaster, members, enemy, mine, theirs, left, pending, alliance, pendingAlliance,
+            hostile, pendingHostility));
     }
 }

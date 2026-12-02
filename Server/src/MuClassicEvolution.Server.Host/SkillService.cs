@@ -12,11 +12,12 @@ namespace MuClassicEvolution.Server.Host;
 /// mensagem clara, não ignorados silenciosamente.
 /// </summary>
 public sealed class SkillService(
-    IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry, IEventService eventService,
-    EventSessionRegistry eventSessions, SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
+    IDbContextFactory<MuDbContext> dbContextFactory, MonsterSpawnRegistry spawnRegistry,
+    SkillCooldownRegistry skillCooldown, ManaRegistry manaRegistry,
     AbilityGaugeRegistry abilityGauge, ActiveBuffRegistry activeBuffRegistry, ActiveControlRegistry activeControlRegistry,
     GroundItemRegistry groundItems, MonsterWorld monsterWorld, PartyExperience partyExperience, PartyRegistry parties,
-    PlayerHealthRegistry health, ComboRegistry combos, WorldPvpService worldPvp, CastleSiegeService siege, ChaosCastleService chaosCastle) : ISkillService
+    PlayerHealthRegistry health, ComboRegistry combos, WorldPvpService worldPvp, CastleSiegeService siege, ChaosCastleService chaosCastle,
+    ShieldRegistry? shield = null) : ISkillService
 {
     private static bool InReach(Character character, MonsterView monster, float reach) =>
         MonsterBrain.Distance(character.PositionX, character.PositionY, monster.X, monster.Y) <= reach;
@@ -337,15 +338,9 @@ public sealed class SkillService(
         // Desde a decisão #65 o monstro ataca sozinho (MonsterWorld) — não há mais revide "na hora".
         MonsterCounter? counter = null;
 
-        var eventExitNote = "";
-        if (false) // os eventos de verdade são as decisões #100 (Blood Castle) e #101 (Devil Square)
-        {
-            var (exitOk, exitMessage) = await eventService.ExitEventAsync(characterId, cancellationToken);
-            eventExitNote = exitOk ? " Você voltou ao mapa anterior." : $" ({exitMessage})";
-        }
 
         var message = killed
-            ? $"{skill.Name} derrotou {monster.Name}! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "") + eventExitNote
+            ? $"{skill.Name} derrotou {monster.Name}! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
             : $"{skill.Name} acertou {monster.Name} por {damage} de dano."
               + (counter is { PlayerDied: true } ? $" {monster.Name} revidou e você morreu — renasceu na cidade." : "");
 
@@ -546,292 +541,10 @@ public sealed class SkillService(
         return (details.Count, string.Join(", ", details));
     }
 
-    public async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerAsync(
-        Guid characterId, int skillId, string targetCharacterName, CancellationToken cancellationToken)
-    {
-        if (!eventSessions.TryGet(characterId, out var attackerSession))
-            return await UseSkillOnPlayerInWorldAsync(characterId, skillId, targetCharacterName, cancellationToken); // decisão #94
-        if (attackerSession.EventType is not (EventType.ChaosCastle or EventType.CastleSiege))
-        {
-            return (false, "Você precisa estar no Chaos Castle ou no Castle Siege para usar uma habilidade contra outro jogador.", 0, false);
-        }
-
-        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-        var attacker = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
-        if (attacker is null)
-        {
-            return (false, "Personagem não encontrado.", 0, false);
-        }
-
-        SkillCatalog.Templates.TryGetValue(skillId, out var skillForTypeCheck);
-        if (skillForTypeCheck.Type == SkillType.Aoe)
-        {
-            return await ApplyAoeToPlayersAsync(db, attacker, attackerSession, skillId, cancellationToken);
-        }
-
-        var target = await db.Characters.FirstOrDefaultAsync(c => c.Name == targetCharacterName, cancellationToken);
-        if (target is null)
-        {
-            return (false, "Personagem não encontrado.", 0, false);
-        }
-
-        if (target.Id == attacker.Id)
-        {
-            return (false, "Você não pode usar uma habilidade contra si mesmo.", 0, false);
-        }
-
-        if (!eventSessions.TryGet(target.Id, out var targetSession) || targetSession.EventType != attackerSession.EventType)
-        {
-            return (false, "Esse jogador não está no mesmo evento que você.", 0, false);
-        }
-
-        if (attackerSession.EventType == EventType.CastleSiege)
-        {
-            var attackerGuild = attacker.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == attacker.GuildId, cancellationToken);
-            var targetGuild = target.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == target.GuildId, cancellationToken);
-            if (attackerGuild is null || targetGuild is null)
-            {
-                return (false, "Ambos precisam estar em uma guilda.", 0, false);
-            }
-
-            var attackerAllianceKey = attackerGuild.AllianceId ?? attackerGuild.Id;
-            var targetAllianceKey = targetGuild.AllianceId ?? targetGuild.Id;
-            if (attackerAllianceKey == targetAllianceKey)
-            {
-                return (false, "Você não pode usar uma habilidade contra alguém da sua própria aliança.", 0, false);
-            }
-        }
-
-        var validation = await ValidateAndConsumeAsync(db, attacker, skillId, cancellationToken);
-        if (!validation.Success)
-        {
-            return (false, validation.ErrorMessage!, 0, false);
-        }
-
-        SkillCatalog.Templates.TryGetValue(skillId, out var skill);
-
-        var armorDefenseTotal = await db.Items
-            .Where(i => i.CharacterId == target.Id && i.EquippedSlot != null && i.EquippedSlot != EquipmentSlot.WeaponRight && i.EquippedSlot != EquipmentSlot.WeaponLeft)
-            .ToListAsync(cancellationToken);
-        var armorDefenseSum = armorDefenseTotal
-            .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
-
-        var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseSum);
-        var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
-        if (targetDefenseBuff > 0)
-        {
-            defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
-        }
-        defense += (int)activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.DefenseFlat); // decisão #84: Defesa Maior da elfa
-
-        var skillAttack = validation.SkillAttack;
-        var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamagePercent);
-        if (attackerDamageBuff > 0)
-        {
-            skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, attackerDamageBuff);
-        }
-        skillAttack += (int)activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
-
-        var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
-        var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
-        if (CombatFormulas.RollsMiss(attacker.Class, attacker.Level, attacker.Agility, target.Class, target.Level, target.Agility, evasionBuff, accuracyBuff, _random)) // #109
-        {
-            return (true, $"{skill.Name} errou {targetCharacterName} (esquiva).", 0, false);
-        }
-
-        var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);
-
-
-        var pvpReduction = 1 - skill.PvpDamageReduction;
-        var damageAfterPvpSkillReduction = (int)(damage * pvpReduction);
-
-        var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damageAfterPvpSkillReduction, targetSession.ArenaShieldDefense);
-        targetSession.ArenaShieldDefense = newShieldDefense;
-
-        var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality);
-        var cappedDamage = CombatFormulas.ApplyPvpDamageCap(remainingDamage, targetMaxHp);
-        targetSession.ArenaHp -= cappedDamage;
-        var eliminated = targetSession.ArenaHp <= 0;
-
-        if (eliminated)
-        {
-            target.MapId = targetSession.PreviousMapId;
-            target.PositionX = targetSession.PreviousX;
-            target.PositionY = targetSession.PreviousY;
-
-            var scoreNote = "";
-            if (attackerSession.EventType == EventType.CastleSiege)
-            {
-                var attackerGuild = await db.Guilds.FirstOrDefaultAsync(g => g.Id == attacker.GuildId, cancellationToken);
-                if (attackerGuild is not null)
-                {
-                    attackerGuild.Score += 10; // mesmo valor de GuildScoreForKill em SiegeService
-                    scoreNote = " +10 pontos de guilda.";
-                }
-            }
-
-            await db.SaveChangesAsync(cancellationToken);
-            eventSessions.Remove(target.Id);
-
-            return (true, $"{skill.Name} eliminou {targetCharacterName}! Dano: {cappedDamage}.{scoreNote}", cappedDamage, true);
-        }
-
-        eventSessions.Set(target.Id, targetSession);
-
-        var controlNote = "";
-        if (ControlEffectCatalog.Definitions.TryGetValue(skillId, out var control))
-        {
-            var controlApplied = activeControlRegistry.TryApplyControl(target.Id, control.Type, control.Magnitude);
-            controlNote = controlApplied
-                ? control.Type == ControlType.Stun
-                    ? " Atordoou o alvo por 1,5s."
-                    : $" Aplicou lentidão ({control.Magnitude:P0} de cooldown) por 1,5s."
-                : " (controle resistido — alvo imune.)";
-        }
-
-        return (true, $"{skill.Name} acertou {targetCharacterName} por {cappedDamage} de dano (SD restante: {Math.Max(0, targetSession.ArenaShieldDefense)}, HP restante: {Math.Max(0, targetSession.ArenaHp)}).{controlNote}", cappedDamage, false);
-    }
-
-    /// <summary>
-    /// Decisão #49 — habilidade de tipo AoE contra jogadores: atinge todos os inimigos ativos no
-    /// mesmo evento (sem posição real de personagem, igual à versão PvE) — no Chaos Castle,
-    /// todos os outros participantes (todos-contra-todos); no Castle Siege, todos os de alianças
-    /// diferentes (reaproveita a mesma trava de amizade do caminho single-target). Mana/cooldown/
-    /// AG cobrados uma única vez em <see cref="ValidateAndConsumeAsync"/>, SD + teto de 40% +
-    /// ganho de AG aplicados individualmente por alvo, igual ao caminho single-target.
-    /// </summary>
-    private async Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> ApplyAoeToPlayersAsync(
-        MuDbContext db, Character attacker, EventSession attackerSession, int skillId, CancellationToken cancellationToken)
-    {
-        var validation = await ValidateAndConsumeAsync(db, attacker, skillId, cancellationToken);
-        if (!validation.Success)
-        {
-            return (false, validation.ErrorMessage!, 0, false);
-        }
-
-        SkillCatalog.Templates.TryGetValue(skillId, out var skill);
-
-        Guild? attackerGuild = null;
-        Guid? attackerAllianceKey = null;
-        if (attackerSession.EventType == EventType.CastleSiege)
-        {
-            attackerGuild = attacker.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == attacker.GuildId, cancellationToken);
-            attackerAllianceKey = attackerGuild?.AllianceId ?? attackerGuild?.Id;
-        }
-
-        var skillAttack = validation.SkillAttack;
-        var attackerDamageBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamagePercent);
-        if (attackerDamageBuff > 0)
-        {
-            skillAttack = CombatFormulas.ApplyPercentBonus(skillAttack, attackerDamageBuff);
-        }
-        skillAttack += (int)activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.DamageFlat); // decisão #84: Dano Maior da elfa
-
-        var pvpReduction = 1 - skill.PvpDamageReduction;
-        var totalDamage = 0;
-        var anyEliminated = false;
-        var hitDetails = new List<string>();
-
-        foreach (var participantId in eventSessions.GetActiveCharacterIds(attackerSession.EventType))
-        {
-            if (participantId == attacker.Id)
-            {
-                continue;
-            }
-
-            if (!eventSessions.TryGet(participantId, out var targetSession))
-            {
-                continue;
-            }
-
-            var target = await db.Characters.FirstOrDefaultAsync(c => c.Id == participantId, cancellationToken);
-            if (target is null)
-            {
-                continue;
-            }
-
-            if (attackerSession.EventType == EventType.CastleSiege)
-            {
-                var targetGuild = target.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == target.GuildId, cancellationToken);
-                var targetAllianceKey = targetGuild?.AllianceId ?? targetGuild?.Id;
-                if (attackerAllianceKey is not null && targetAllianceKey == attackerAllianceKey)
-                {
-                    continue; // mesma aliança — ignora, igual à trava do caminho single-target
-                }
-            }
-
-            var armorItems = await db.Items
-                .Where(i => i.CharacterId == target.Id && i.EquippedSlot != null && i.EquippedSlot != EquipmentSlot.WeaponRight && i.EquippedSlot != EquipmentSlot.WeaponLeft)
-                .ToListAsync(cancellationToken);
-            var armorDefenseSum = armorItems
-                .Where(i => ItemCatalog.Templates.ContainsKey(i.TemplateId))
-                .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
-
-            var defense = CombatFormulas.CharacterPhysicalDefense(target.Class, target.Agility, armorDefenseSum);
-            var targetDefenseBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.PhysicalDefensePercent);
-            if (targetDefenseBuff > 0)
-            {
-                defense = CombatFormulas.ApplyPercentBonus(defense, targetDefenseBuff);
-            }
-            defense += (int)activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.DefenseFlat); // decisão #84: Defesa Maior da elfa
-
-            var evasionBuff = activeBuffRegistry.GetMagnitude(target.Id, BuffEffectType.EvasionPercent);
-            var accuracyBuff = activeBuffRegistry.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent);
-            if (CombatFormulas.RollsMiss(attacker.Class, attacker.Level, attacker.Agility, target.Class, target.Level, target.Agility, evasionBuff, accuracyBuff, _random)) // #109
-            {
-                hitDetails.Add($"{target.Name} (errou)");
-                continue;
-            }
-
-            var (damage, _, _) = CombatFormulas.ComputeDamage(skillAttack, defense, attacker.Agility, _random);
-            var damageAfterPvpSkillReduction = (int)(damage * pvpReduction);
-
-
-            var (remainingDamage, newShieldDefense) = CombatFormulas.ApplyDamageWithShieldDefense(damageAfterPvpSkillReduction, targetSession.ArenaShieldDefense);
-            targetSession.ArenaShieldDefense = newShieldDefense;
-
-            var targetMaxHp = CombatFormulas.CharacterMaxHp(target.Class, target.Level, target.Vitality);
-            var cappedDamage = CombatFormulas.ApplyPvpDamageCap(remainingDamage, targetMaxHp);
-            targetSession.ArenaHp -= cappedDamage;
-            totalDamage += cappedDamage;
-
-            var eliminated = targetSession.ArenaHp <= 0;
-            if (eliminated)
-            {
-                anyEliminated = true;
-                target.MapId = targetSession.PreviousMapId;
-                target.PositionX = targetSession.PreviousX;
-                target.PositionY = targetSession.PreviousY;
-
-                if (attackerSession.EventType == EventType.CastleSiege && attackerGuild is not null)
-                {
-                    attackerGuild.Score += 10; // mesmo valor de GuildScoreForKill em SiegeService
-                }
-
-                eventSessions.Remove(target.Id);
-                hitDetails.Add($"{target.Name} (eliminado, {cappedDamage})");
-            }
-            else
-            {
-                eventSessions.Set(target.Id, targetSession);
-                hitDetails.Add($"{target.Name} ({cappedDamage})");
-            }
-        }
-
-        if (anyEliminated)
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-
-        if (hitDetails.Count == 0)
-        {
-            return (true, $"{skill.Name} não atingiu nenhum alvo válido (sem inimigos no evento).", 0, false);
-        }
-
-        return (true, $"{skill.Name} acertou {hitDetails.Count} jogador(es) em área: {string.Join(", ", hitDetails)}. Total: {totalDamage} de dano.", totalDamage, anyEliminated);
-    }
+    /// <summary>Habilidade num jogador: o PvP do mundo (decisões #94/#106). Decisão #111: o caminho antigo das arenas saiu.</summary>
+    public Task<(bool Success, string Message, int DamageDealt, bool TargetEliminated)> UseSkillOnPlayerAsync(
+        Guid characterId, int skillId, string targetCharacterName, CancellationToken cancellationToken) =>
+        UseSkillOnPlayerInWorldAsync(characterId, skillId, targetCharacterName, cancellationToken);
 
     /// <summary>Decisão #47 — habilidade de tipo Buff: sem alvo, afeta o próprio e, quando de grupo, aliados.</summary>
     public async Task<(bool Success, string Message)> UseBuffSkillAsync(Guid characterId, int skillId, CancellationToken cancellationToken)
@@ -875,70 +588,36 @@ public sealed class SkillService(
             return (false, validation.ErrorMessage!);
         }
 
-        // Escopo de grupo (decisão #47): limitado aos aliados no mesmo Castle Siege — o único
-        // contexto com conceito de "aliado" (Chaos Castle é todos-contra-todos, e fora de evento
-        // não há outros jogadores por perto no modelo atual). Pendência documentada.
         var targetIds = new List<Guid> { characterId };
-        if (effect.IsGroupScope && eventSessions.TryGet(characterId, out var casterSession) && casterSession.EventType == EventType.CastleSiege)
-        {
-            var casterGuild = character.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == character.GuildId, cancellationToken);
-            if (casterGuild is not null)
-            {
-                var casterAllianceKey = casterGuild.AllianceId ?? casterGuild.Id;
-                foreach (var participantId in eventSessions.GetActiveCharacterIds(EventType.CastleSiege))
-                {
-                    if (participantId == characterId) continue;
 
-                    var participant = await db.Characters.FirstOrDefaultAsync(c => c.Id == participantId, cancellationToken);
-                    var participantGuild = participant?.GuildId is null ? null : await db.Guilds.FirstOrDefaultAsync(g => g.Id == participant!.GuildId, cancellationToken);
-                    var participantAllianceKey = participantGuild is null ? (Guid?)null : participantGuild.AllianceId ?? participantGuild.Id;
-                    if (participantAllianceKey == casterAllianceKey)
-                    {
-                        targetIds.Add(participantId);
-                    }
-                }
-            }
-        }
-
-        // Decisão #82: fora do Castle Siege, buff de grupo vale pra party por perto (antes só valia no Siege).
-        if (effect.IsGroupScope && targetIds.Count == 1)
+        // Decisões #82/#111: buff de grupo vale pra party por perto.
+        if (effect.IsGroupScope)
         {
             foreach (var (memberId, _) in monsterWorld.PartyEligible(characterId, parties.MembersOf(characterId)))
                 if (memberId != characterId) targetIds.Add(memberId);
         }
 
+        // Decisão #111: recupera o SD/HP de verdade (antes só funcionava dentro das arenas antigas de evento).
         if (effect.IsInstantShieldRestore || effect.IsInstantHeal)
         {
-            var affected = 0;
             foreach (var targetId in targetIds)
             {
-                if (!eventSessions.TryGet(targetId, out var targetSession) ||
-                    targetSession.EventType is not (EventType.ChaosCastle or EventType.CastleSiege))
-                {
-                    continue; // Shield Defense/HP de arena só existem dentro desses eventos (decisão #34).
-                }
-
                 var targetCharacter = targetId == characterId ? character : await db.Characters.FirstOrDefaultAsync(c => c.Id == targetId, cancellationToken);
                 if (targetCharacter is null) continue;
-
-                if (effect.IsInstantShieldRestore)
+                var equipped = await db.Items.Where(i => i.CharacterId == targetId && i.EquippedSlot != null).ToListAsync(cancellationToken);
+                var gear = PlayerGear.Of(equipped);
+                if (effect.IsInstantShieldRestore && shield is not null)
                 {
-                    var maxSd = await ComputeMaxShieldDefenseAsync(db, targetId, cancellationToken);
-                    targetSession.ArenaShieldDefense = Math.Min(maxSd, targetSession.ArenaShieldDefense + (int)(maxSd * effect.Magnitude));
+                    var maxSd = PlayerGear.MaxSd(targetCharacter, gear, InventoryRules.EquippedArmorDefense(equipped));
+                    shield.Restore(targetId, maxSd, (int)(maxSd * effect.Magnitude));
                 }
-                else
+                else if (effect.IsInstantHeal)
                 {
-                    var maxHp = CombatFormulas.CharacterMaxHp(targetCharacter.Class, targetCharacter.Level, targetCharacter.Vitality);
-                    targetSession.ArenaHp = Math.Min(maxHp, targetSession.ArenaHp + (int)(maxHp * effect.Magnitude));
+                    var maxHp = PlayerGear.MaxHp(targetCharacter, gear, activeBuffRegistry);
+                    health.Heal(targetId, maxHp, (int)(maxHp * effect.Magnitude));
                 }
-
-                eventSessions.Set(targetId, targetSession);
-                affected++;
             }
-
-            return affected == 0
-                ? (false, $"{skill.Name} só tem efeito dentro de um evento com HP/Shield Defense de arena (Chaos Castle ou Castle Siege).")
-                : (true, $"{skill.Name} aplicado em {affected} personagem(ns).");
+            return (true, $"{skill.Name} aplicado em {targetIds.Count} personagem(ns).");
         }
 
         // Efeitos com duração (decisão #47): aplica/renova no ActiveBuffRegistry, sem empilhar
@@ -1023,15 +702,7 @@ public sealed class SkillService(
         {
             var maxHp = PlayerGear.MaxHp(target, await PlayerGear.LoadAsync(db, target.Id, cancellationToken), activeBuffRegistry); // #85/#91
             var amount = ClassicSkills.HealAmount(caster.TotalEnergy);
-            if (eventSessions.TryGet(target.Id, out var session) && session.EventType is EventType.ChaosCastle or EventType.CastleSiege)
-            {
-                session.ArenaHp = Math.Min(maxHp, session.ArenaHp + amount);
-                eventSessions.Set(target.Id, session);
-            }
-            else
-            {
-                health.Heal(target.Id, maxHp, amount);
-            }
+            health.Heal(target.Id, maxHp, amount);
             effectText = $"+{amount} de HP";
         }
         else
@@ -1078,7 +749,7 @@ public sealed class SkillService(
     private async Task<(bool Success, string Message)> SummonPartyAsync(MuDbContext db, Character caster, CancellationToken cancellationToken)
     {
         if (!MapCatalog.Names.ContainsKey(caster.MapId)) return (false, "Não dá pra convocar dentro de um evento.");
-        var members = parties.MembersOf(caster.Id).Where(id => id != caster.Id && monsterWorld.IsOnline(id) && !eventSessions.TryGet(id, out _)).ToList();
+        var members = parties.MembersOf(caster.Id).Where(id => id != caster.Id && monsterWorld.IsOnline(id)).ToList();
         if (members.Count == 0) return (false, "Ninguém da sua party pode ser convocado agora.");
         var validation = await ValidateAndConsumeAsync(db, caster, DarkLordSkills.Summon, cancellationToken);
         if (!validation.Success) return (false, validation.ErrorMessage!);
@@ -1095,23 +766,6 @@ public sealed class SkillService(
         await db.SaveChangesAsync(cancellationToken);
         monsterWorld.EnqueueChat(summoned.Select(m => m.Id), new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"{caster.Name} convocou você."));
         return (true, $"Convocou {summoned.Count} {(summoned.Count == 1 ? "membro" : "membros")} da party.");
-    }
-
-    /// <summary>Mesmo cálculo de EventService/SiegeService — Shield Defense máximo a partir de Asas + Escudo equipados.</summary>
-    private static async Task<int> ComputeMaxShieldDefenseAsync(MuDbContext db, Guid characterId, CancellationToken cancellationToken)
-    {
-        var shieldItems = await db.Items
-            .Where(i => i.CharacterId == characterId && (i.EquippedSlot == EquipmentSlot.Wings || i.EquippedSlot == EquipmentSlot.WeaponLeft))
-            .ToListAsync(cancellationToken);
-
-        var wingDefense = shieldItems
-            .Where(i => i.EquippedSlot == EquipmentSlot.Wings && ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
-        var shieldDefense = shieldItems
-            .Where(i => i.EquippedSlot == EquipmentSlot.WeaponLeft && ItemCatalog.Templates.ContainsKey(i.TemplateId))
-            .Sum(i => DurabilityRules.Defense(ItemCatalog.Templates[i.TemplateId], i));
-
-        return CombatFormulas.MaxShieldDefense(wingDefense, shieldDefense);
     }
 
     private static AttackResult Fail(string message) =>

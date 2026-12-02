@@ -156,7 +156,8 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         if (!inCastle && !inSiege && atWar && wars.RecordKill(attacker.GuildId!.Value, target.GuildId!.Value) is { } war)
             await wars.AnnounceAsync([war.A, war.B], $"Guerra: {attacker.Name} derrubou {target.Name}. Placar {war.AName} {war.KillsA} × {war.KillsB} {war.BName}.", cancellationToken);
 
-        var counts = !atWar && PkRules.KillCounts(target.PkLevel, selfDefense.Has(attacker.Id, target.Id));
+        var hostile = !atWar && await wars.HostileAsync(db, attacker.GuildId, target.GuildId, cancellationToken); // decisão #111: hostilidade = sem PK
+        var counts = !atWar && !hostile && PkRules.KillCounts(target.PkLevel, selfDefense.Has(attacker.Id, target.Id));
         var pkNote = "";
         if (counts)
         {

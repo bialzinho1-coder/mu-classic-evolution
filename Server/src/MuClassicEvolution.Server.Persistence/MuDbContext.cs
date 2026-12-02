@@ -28,6 +28,9 @@ public sealed class MuDbContext(DbContextOptions<MuDbContext> options) : DbConte
     // Decisão #103: inscrições do Castle Siege.
     public DbSet<SiegeRegistration> SiegeRegistrations => Set<SiegeRegistration>();
 
+    /// <summary>Decisão #111: hostilidade entre alianças.</summary>
+    public DbSet<GuildHostility> Hostilities => Set<GuildHostility>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Friendship>(entity => entity.HasIndex(f => new { f.CharacterId, f.FriendId }).IsUnique()); // decisão #99

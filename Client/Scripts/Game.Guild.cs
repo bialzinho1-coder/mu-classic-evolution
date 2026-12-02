@@ -13,7 +13,11 @@ public partial class Game
 {
     private const byte GuildGet = 0, GuildCreate = 1, GuildInviteAction = 2, GuildAccept = 3, GuildDecline = 4, GuildKick = 5, GuildLeave = 6, GuildNotice = 7,
         GuildDeclareWar = 8, GuildAcceptWar = 9, GuildDeclineWar = 10,
-        GuildRequestAlliance = 11, GuildAcceptAlliance = 12, GuildDeclineAlliance = 13, GuildLeaveAlliance = 14; // decisão #103
+        GuildRequestAlliance = 11, GuildAcceptAlliance = 12, GuildDeclineAlliance = 13, GuildLeaveAlliance = 14, // decisão #103
+        GuildDeclareHostility = 15, GuildAcceptHostility = 16, GuildDeclineHostility = 17, GuildEndHostility = 18; // decisão #111
+
+    /// <summary>Decisão #111: guildas do lado hostil (os membros delas aparecem com o nome em laranja).</summary>
+    private static System.Collections.Generic.HashSet<string> _hostileGuilds = new();
 
     /// <summary>Decisão #98: guilda inimiga na guerra (os membros dela aparecem com o nome em vermelho) e o placar pro HUD.</summary>
     private static string _warEnemy = "";
@@ -38,6 +42,9 @@ public partial class Game
         _guildWindow.AllianceRequested += guild => _ = GuildAsync(GuildRequestAlliance, guild); // decisão #103
         _guildWindow.AllianceAnswered += accept => _ = GuildAsync(accept ? GuildAcceptAlliance : GuildDeclineAlliance);
         _guildWindow.LeaveAllianceRequested += () => _ = GuildAsync(GuildLeaveAlliance);
+        _guildWindow.HostilityDeclared += guild => _ = GuildAsync(GuildDeclareHostility, guild); // decisão #111
+        _guildWindow.HostilityAnswered += accept => _ = GuildAsync(accept ? GuildAcceptHostility : GuildDeclineHostility);
+        _guildWindow.EndHostilityRequested += () => _ = GuildAsync(GuildEndHostility);
         _hud.AddWindow(_guildWindow);
         _guildInvite = new PartyInviteDialog(_hud.Overlay, "{0} te convida pra guilda.");
         _guildInvite.Accepted += id => _ = GuildAsync(GuildAccept, id: id);
@@ -86,6 +93,7 @@ public partial class Game
             if (message != "" && !quiet) _hud.Log(message, success ? UiStyle.Text : UiStyle.TextDim);
             _guildView = view;
             _warEnemy = view.WarEnemy;
+            _hostileGuilds = new System.Collections.Generic.HashSet<string>(view.Hostile.Split(", ", StringSplitOptions.RemoveEmptyEntries)); // decisão #111
             if (!quiet || _guildWindow.Visible) _guildWindow.Set(view);
             if (openCreate)
             {
