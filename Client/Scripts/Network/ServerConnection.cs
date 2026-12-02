@@ -392,7 +392,8 @@ public sealed class ServerConnection : IDisposable
         if (responseStream.Position < responseStream.Length)
             for (int i = 0, n = reader.ReadInt32(); i < n; i++)
                 players.Add(new PlayerViewData(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
-                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString(), reader.ReadString(), reader.ReadString())); // #94 PK; #96 loja; #97 guilda
+                    reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString(), reader.ReadString(), reader.ReadString(),
+                    reader.ReadInt32())); // #94 PK; #96 loja; #97 guilda; #108 missões (2ª classe)
         // Decisão #73: as linhas de chat que chegaram desde a última consulta.
         var chat = new List<ChatLineData>();
         if (responseStream.Position < responseStream.Length)
@@ -1148,7 +1149,8 @@ public readonly record struct ChatLineData(byte Kind, Guid FromId, string From, 
 public readonly record struct PlayerViewData(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead,
     byte PkLevel = 0, // decisão #94
     string StoreName = "", // decisão #96: loja pessoal aberta
-    string GuildName = "", string GuildEmblem = ""); // decisão #97
+    string GuildName = "", string GuildEmblem = "", // decisão #97
+    int QuestState = 0); // decisão #108: a 2ª classe dos outros
 
 /// <summary>Espelha MonsterView do servidor (decisão #65). X/Y em unidades lógicas.</summary>
 /// <summary>Invocação da elfa por perto (decisão #86).</summary>

@@ -106,7 +106,8 @@ public sealed class PartyExperience(PartyRegistry parties, MonsterWorld world)
             return (xp, LevelProgression.ApplyExperience(killer, xp) > 0);
         }
 
-        var shares = PartyRegistry.Shares(xp, world.PartyEligible(killer.Id, members));
+        var eligible = world.PartyEligible(killer.Id, members);
+        var shares = PartyRegistry.Shares(xp, eligible, eligible.Select(e => world.ClassOf(e.Id)).Distinct().Count()); // #108: set party
         var killerXp = shares.GetValueOrDefault(killer.Id, xp);
         await FeedPetsAsync(db, killer, killerXp, cancellationToken);
         var leveled = LevelProgression.ApplyExperience(killer, killerXp) > 0;

@@ -32,6 +32,8 @@ public sealed class MonsterState
     /// <summary>Decisão #100: não anda nem ataca (portão, estátua); não renasce; adormecido (fora do evento, nem aparece).</summary>
     public bool Passive { get; init; }
     public bool NoRespawn { get; init; }
+    /// <summary>Decisão #108: guarda da cidade.</summary>
+    public bool Guard { get; init; }
     public bool Dormant { get; set; }
 
     /// <summary>Decisão #100: parou de renascer (a fase acabou) — ao morrer, adormece.</summary>
@@ -42,7 +44,7 @@ public sealed class MonsterState
         SpawnId = t.SpawnId, Name = t.Name, Level = t.Level, HomeX = t.HomeX, HomeY = t.HomeY,
         X = t.HomeX, Y = t.HomeY, WanderX = t.HomeX, WanderY = t.HomeY,
         MaxHp = t.Hp > 0 ? t.Hp : MonsterBrain.MonsterHp(t.Level), Hp = t.Hp > 0 ? t.Hp : MonsterBrain.MonsterHp(t.Level),
-        Passive = t.Passive, NoRespawn = t.NoRespawn, Dormant = t.StartsDormant, Alive = !t.StartsDormant,
+        Passive = t.Passive, NoRespawn = t.NoRespawn, Dormant = t.StartsDormant, Alive = !t.StartsDormant, Guard = t.Guard,
     };
 
     /// <summary>Decisão #100: acorda (vivo, HP cheio, em casa) ou adormece.</summary>
@@ -55,7 +57,7 @@ public sealed class MonsterState
 }
 
 /// <summary>Personagem que o monstro pode enxergar/atacar.</summary>
-public readonly record struct BrainTarget(Guid Id, float X, float Y, bool CanBeAttacked = true);
+public readonly record struct BrainTarget(Guid Id, float X, float Y, bool CanBeAttacked = true, bool Outlaw = false); // #108: PK fora da zona segura
 
 /// <summary>O monstro decidiu bater nesse personagem neste passo (quem chama resolve o dano).</summary>
 public readonly record struct MonsterAttackIntent(int SpawnId, int Level, Guid TargetId);
@@ -117,7 +119,7 @@ public static class MonsterBrain
         if (m.Target is { } id)
         {
             foreach (var p in players)
-                if (p.Id == id && p.CanBeAttacked) target = p;
+                if (p.Id == id && p.CanBeAttacked && (!m.Guard || p.Outlaw)) target = p;
             if (target is null) m.Target = null;
             else if (Distance(m.HomeX, m.HomeY, target.Value.X, target.Value.Y) > LeashRadius || Distance(m.HomeX, m.HomeY, m.X, m.Y) > LeashRadius)
             {
@@ -133,7 +135,7 @@ public static class MonsterBrain
             var best = float.MaxValue;
             foreach (var p in players)
             {
-                if (!p.CanBeAttacked) continue;
+                if (!p.CanBeAttacked || (m.Guard && !p.Outlaw)) continue; // decisão #108: o guarda só vai atrás de PK
                 var d = Distance(m.X, m.Y, p.X, p.Y);
                 if (d <= AggroRadius && d < best && Distance(m.HomeX, m.HomeY, p.X, p.Y) <= LeashRadius)
                 {

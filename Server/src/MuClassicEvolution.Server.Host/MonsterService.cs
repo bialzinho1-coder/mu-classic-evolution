@@ -26,7 +26,7 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             var equipped = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(cancellationToken);
             if (world.RecentRelocation(characterId) is null)
                 world.UpdatePresence(characterId, character.MapId, character.PositionX, character.PositionY);
-            world.UpdateIdentity(characterId, character.Name, (byte)character.Class);
+            world.UpdateIdentity(characterId, character.Name, (byte)character.Class, character.QuestState); // #108: 2ª classe
             world.UpdatePk(characterId, character.PkLevel); // decisão #94
             var guild = character.GuildId is { } guildId ? await db.Guilds.FirstOrDefaultAsync(g => g.Id == guildId, cancellationToken) : null;
             world.UpdateGuild(characterId, guild?.Name ?? "", guild?.Emblem ?? ""); // decisão #97

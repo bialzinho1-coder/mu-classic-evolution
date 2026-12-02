@@ -122,11 +122,18 @@ public sealed class PartyRegistry(Func<DateTimeOffset>? clock = null)
     /// Divisão da XP de uma morte entre quem está apto (vivo, perto, mesmo mapa): o total ganha
     /// +5% por membro a mais e é repartido pelo nível de cada um (no mínimo 1 pra cada).
     /// </summary>
-    public static Dictionary<Guid, long> Shares(long xp, IReadOnlyList<(Guid Id, int Level)> eligible)
+    /// <summary>Decisão #108 (OpenMU): a XP da party é × 1,05 por membro a mais; com 3+ classes diferentes ("set party"), +10% (próprio).</summary>
+    public const int SetPartySize = 3;
+    public const double SetPartyBonus = 0.10;
+
+    public static double Multiplier(int members, int distinctClasses) =>
+        members < 2 ? 1 : Math.Pow(1 + BonusPerExtraMember, members - 1) + (distinctClasses >= SetPartySize ? SetPartyBonus : 0);
+
+    public static Dictionary<Guid, long> Shares(long xp, IReadOnlyList<(Guid Id, int Level)> eligible, int distinctClasses = 0)
     {
         if (eligible.Count == 0) return new();
         if (eligible.Count == 1) return new() { [eligible[0].Id] = xp };
-        var total = xp * (1 + BonusPerExtraMember * (eligible.Count - 1));
+        var total = xp * Multiplier(eligible.Count, distinctClasses);
         var levels = eligible.Sum(e => Math.Max(1, e.Level));
         return eligible.ToDictionary(e => e.Id, e => Math.Max(1, (long)(total * Math.Max(1, e.Level) / levels)));
     }

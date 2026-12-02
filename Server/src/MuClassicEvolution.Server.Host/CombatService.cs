@@ -142,6 +142,9 @@ public sealed class CombatService(
             return new AttackResult(false, "Monstro não encontrado neste mapa.", 0, false, false, false, 0, 0, 0, 0, false, 0);
         }
 
+        if (template.Guard) // decisão #108
+            return new AttackResult(false, "Os guardas da cidade não lutam com você.", 0, false, false, false, 0, 0, 0, 0, false, 0);
+
         // Decisão #103: portões e estátuas do castelo só apanham dos atacantes, durante o cerco.
         var structure = CastleSiegeRules.IsStructure(character.MapId, spawnId);
         if (structure && siege.StructureProblem(characterId) is { } siegeProblem)

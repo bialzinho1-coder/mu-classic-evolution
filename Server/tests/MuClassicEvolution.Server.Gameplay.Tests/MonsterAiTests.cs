@@ -153,7 +153,7 @@ public class MonsterAiTests
 
         Assert.True(world.Manages(1));
         Assert.False(world.Manages(EventMapIds.BloodCastle));
-        Assert.Equal(8, world.Monsters(1).Count);
+        Assert.Equal(8 + 4, world.Monsters(1).Count); // #108: + 4 guardas
 
         var first = world.Hit(1, 0, 60, hero)!.Value;
         Assert.Equal((65, 125, false), first);

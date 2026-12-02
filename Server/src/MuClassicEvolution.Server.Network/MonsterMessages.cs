@@ -17,7 +17,8 @@ public readonly record struct RespawnInfo(int MapId, int X, int Y);
 public readonly record struct PlayerView(Guid CharacterId, string Name, byte ClassId, int Level, float X, float Y, bool Dead,
     byte PkLevel = 0, // decisão #94: degrau de PK (cor do nome)
     string StoreName = "", // decisão #96: loja pessoal aberta (nome em cima do personagem)
-    string GuildName = "", string GuildEmblem = ""); // decisão #97: guilda e emblema em cima do personagem
+    string GuildName = "", string GuildEmblem = "", // decisão #97: guilda e emblema em cima do personagem
+    int QuestState = 0); // decisão #108: missões (a 2ª classe aparece pros outros)
 
 /// <summary>
 /// Uma linha de chat entregue (decisão #73). <see cref="Kind"/> = ChatKind (1 normal, 2 sussurro, 3 guilda,
@@ -175,6 +176,7 @@ public static class MonstersResponseMessage
             writer.Write(p.StoreName ?? "");
             writer.Write(p.GuildName ?? "");
             writer.Write(p.GuildEmblem ?? "");
+            writer.Write(p.QuestState);
         }
         var chat = snapshot.Chat ?? [];
         writer.Write(chat.Count);
@@ -274,7 +276,7 @@ public static class MonstersResponseMessage
         var players = new List<PlayerView>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             players.Add(new PlayerView(new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadByte(), reader.ReadInt32(),
-                reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString(), reader.ReadString(), reader.ReadString()));
+                reader.ReadSingle(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadInt32()));
         var chat = new List<ChatLine>();
         for (int i = 0, n = reader.ReadInt32(); i < n; i++)
             chat.Add(new ChatLine(reader.ReadByte(), new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString(), reader.ReadString()));

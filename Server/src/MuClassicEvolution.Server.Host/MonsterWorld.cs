@@ -36,6 +36,7 @@ public sealed class MonsterWorld
         public required Guid CharacterId { get; init; }
         public string Name { get; set; } = "";
         public byte ClassId { get; set; }
+        public int QuestState { get; set; } // decisão #108
         public int MapId { get; set; }
         public float X { get; set; }
         public float Y { get; set; }
@@ -132,13 +133,19 @@ public sealed class MonsterWorld
     }
 
     /// <summary>Nome e classe pra quem vê o personagem (decisão #72).</summary>
-    public void UpdateIdentity(Guid characterId, string name, byte classId)
+    public void UpdateIdentity(Guid characterId, string name, byte classId, int questState = 0)
     {
         lock (_lock)
         {
             var p = GetOrAddPresence(characterId);
-            (p.Name, p.ClassId) = (name, classId);
+            (p.Name, p.ClassId, p.QuestState) = (name, classId, questState); // #108: a 2ª classe aparece pros outros
         }
+    }
+
+    /// <summary>Decisão #108: classe de quem está no mundo (bônus de party por classes diferentes).</summary>
+    public byte ClassOf(Guid characterId)
+    {
+        lock (_lock) return _players.TryGetValue(characterId, out var p) ? p.ClassId : (byte)0;
     }
 
     /// <summary>Decisão #94: degrau de PK de quem está conectado (os outros veem a cor do nome).</summary>
@@ -210,7 +217,7 @@ public sealed class MonsterWorld
         return _players.Values
             .Where(p => p.CharacterId != viewerId && p.MapId == viewer.MapId && p.Name != ""
                         && (p.X - viewer.X) * (p.X - viewer.X) + (p.Y - viewer.Y) * (p.Y - viewer.Y) <= PlayerViewRange * PlayerViewRange)
-            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace, (byte)p.PkLevel, p.StoreName, p.GuildName, p.GuildEmblem))
+            .Select(p => new PlayerView(p.CharacterId, p.Name, p.ClassId, p.Stats.Level, p.X, p.Y, now - p.DiedAt < DeathGrace, (byte)p.PkLevel, p.StoreName, p.GuildName, p.GuildEmblem, p.QuestState))
             .ToList();
     }
 
@@ -395,6 +402,7 @@ public sealed class MonsterWorld
         lock (_lock)
         {
             if (!_maps.TryGetValue(mapId, out var monsters) || !monsters.TryGetValue(spawnId, out var m) || !m.Alive) return null;
+            if (m.Guard) return null; // decisão #108: guardas são invencíveis
             if (HitAllowed is { } allowed && !allowed(mapId, spawnId, attacker)) return null; // decisão #103
             var killed = MonsterBrain.ApplyDamage(m, damage, attacker);
             if (killed) MonsterKilled?.Invoke(mapId, spawnId, attacker);
@@ -432,7 +440,8 @@ public sealed class MonsterWorld
             {
                 var targets = _players.Values
                     .Where(p => p.MapId == mapId && p.Stats.Level > 0)
-                    .Select(p => new BrainTarget(p.CharacterId, p.X, p.Y, now - p.DiedAt >= DeathGrace))
+                    .Select(p => new BrainTarget(p.CharacterId, p.X, p.Y, now - p.DiedAt >= DeathGrace,
+                        PkRules.IsOutlaw(p.PkLevel) && !PkRules.IsSafe(mapId, p.X, p.Y))) // decisão #108: guardas
                     .Concat(_summons.Values.Where(s => s.MapId == mapId).Select(s => new BrainTarget(s.State.Id, s.State.X, s.State.Y))) // decisão #86
                     .ToList();
                 var attacks = new List<MonsterAttackIntent>();
@@ -577,7 +586,7 @@ public sealed class MonsterWorld
             }
             if (!_maps.TryGetValue(mapId, out var monsters)) continue;
             var hits = new List<(SummonState, MonsterState)>();
-            SummonRules.Step(summon, p.X, p.Y, monsters.Values.ToList(), dt, hits);
+            SummonRules.Step(summon, p.X, p.Y, monsters.Values.Where(m => !m.Guard).ToList(), dt, hits); // #108: não briga com guarda
             foreach (var (s, target) in hits)
                 if (MonsterBrain.ApplyDamage(target, SummonRules.Damage(s.Kind.Level, target.Level), s.Id))
                 {

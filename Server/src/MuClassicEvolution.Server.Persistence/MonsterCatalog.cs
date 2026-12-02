@@ -8,7 +8,8 @@ namespace MuClassicEvolution.Server.Persistence;
 /// e volta pra ela. Sem casa (-1, chefes de evento) o monstro fica parado e não ataca sozinho.
 /// </summary>
 public readonly record struct MonsterTemplate(int SpawnId, string Name, int Level, int HomeX = -1, int HomeY = -1,
-    bool Passive = false, bool NoRespawn = false, int Hp = 0, bool StartsDormant = false) // decisão #100: portão/estátua e monstros de evento
+    bool Passive = false, bool NoRespawn = false, int Hp = 0, bool StartsDormant = false, // decisão #100: portão/estátua e monstros de evento
+    bool Guard = false) // decisão #108: guarda da cidade — só ataca PK, ninguém ataca ele
 {
     public bool HasHome => HomeX >= 0 && HomeY >= 0;
 }
@@ -29,6 +30,19 @@ public static class MonsterCatalog
         for (var square = 1; square <= DevilSquareRules.Squares; square++) SpawnsByMap[DevilSquareRules.MapId(square)] = DevilSquareRules.Spawns(square); // decisão #101
         for (var castle = 1; castle <= ChaosCastleRules.Castles; castle++) SpawnsByMap[ChaosCastleRules.MapId(castle)] = ChaosCastleRules.Spawns(castle); // decisão #102
         SpawnsByMap[CastleSiegeRules.MapId] = CastleSiegeRules.Spawns(); // decisão #103: portões e estátuas do castelo
+        // Decisão #108: guardas nas quatro saídas de Lorencia, Noria e Devias (logo fora da zona segura).
+        foreach (var town in new[] { 1, 2, 3 }) SpawnsByMap[town].AddRange(TownGuards(town));
+    }
+
+    /// <summary>Guardas da cidade (OpenMU: nível 90, 10 mil de HP): atacam só PK de 1º/2º estágio fora da zona segura; invencíveis (próprio).</summary>
+    public static readonly int GuardLevel = 90, GuardHp = 10_000;
+    public static IEnumerable<MonsterTemplate> TownGuards(int mapId)
+    {
+        var (_, x, y) = MapCatalog.RespawnPoint(mapId);
+        var r = PkRules.SafeRadius + 45; // na estrada, logo depois da muralha
+        (int X, int Y)[] spots = [(x, y - r), (x, y + r), (x - r, y), (x + r, y)];
+        for (var i = 0; i < spots.Length; i++)
+            yield return new(9001 + i, "Guarda da Cidade", GuardLevel, spots[i].X, spots[i].Y, Hp: GuardHp, Guard: true);
     }
 
     public static readonly Dictionary<int, List<MonsterTemplate>> SpawnsByMap = new()

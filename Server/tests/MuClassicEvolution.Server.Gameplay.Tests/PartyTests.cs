@@ -84,7 +84,7 @@ public class PartyTests
         Assert.Equal(787, shares[a]);
         Assert.Equal(262, shares[b]);
         var five = Enumerable.Range(0, 5).Select(_ => (Guid.NewGuid(), 10)).ToList();
-        Assert.All(PartyRegistry.Shares(1_000, five).Values, v => Assert.Equal(240, v)); // 1.200 / 5
+        Assert.All(PartyRegistry.Shares(1_000, five).Values, v => Assert.Equal(243, v)); // #108: 1.000 × 1,05⁴ = 1.215 / 5
     }
 
     [Fact]
