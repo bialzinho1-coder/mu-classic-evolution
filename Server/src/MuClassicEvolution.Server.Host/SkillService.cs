@@ -78,6 +78,14 @@ public sealed class SkillService(
             var weapon = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == character.Id && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
             if (weapon is null || ClassicSkills.WeaponSkill(weapon.TemplateId) != skillId)
                 return new SkillValidation(false, $"{skill.Name} vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.", 0, 0);
+            if (!ItemOptions.HasSkill(weapon.Options)) // decisão #107
+                return new SkillValidation(false, "Essa arma veio sem a opção Skill — ela não dá o golpe.", 0, 0);
+        }
+        if (skillId == ClassicSkills.Defense) // decisão #107: a Defesa vem com o escudo
+        {
+            var shield = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == character.Id && i.EquippedSlot == EquipmentSlot.WeaponLeft, cancellationToken);
+            if (shield is null || !ShieldRules.GivesDefense(shield.TemplateId) || !ItemOptions.HasSkill(shield.Options))
+                return new SkillValidation(false, $"A Defesa vem com {ClassicSkills.WeaponSkillSource(skillId)}.", 0, 0);
         }
 
         if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff or SkillType.Mobility or SkillType.Aoe))
@@ -132,7 +140,7 @@ public sealed class SkillService(
 
         var maxAg = PlayerGear.MaxAg(character, gear); // decisão #105: AG do original
         var agCost = skill.AgCostFor(maxAg);
-        var currentAg = abilityGauge.GetCurrentAg(character.Id, maxAg, character.Class);
+        var currentAg = abilityGauge.GetCurrentAg(character.Id, maxAg, character.Class, gear.AgRecovery);
         if (agCost > 0 && currentAg < agCost)
         {
             return new SkillValidation(false, $"Ability Gauge insuficiente ({currentAg}/{agCost} necessário).", 0, 0);

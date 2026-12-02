@@ -36,6 +36,7 @@ public static class InventoryRules
         if (!ItemCatalog.FitsEquipmentSlot(template, slot)) return (false, "Esse item não vai nesse espaço de equipamento.");
         if (RequirementError(character, template) is { } error) return (false, error);
         if (PetProblem(character, item) is { } petError) return (false, petError);
+        if (TwoHandProblem(items, item, template, slot) is { } handError) return (false, handError); // decisão #107
         if (item.EquippedSlot == slot) return (true, $"Já está equipado: {template.Name}.");
 
         var occupant = items.Find(i => i.EquippedSlot == slot && i.Id != item.Id);
@@ -61,6 +62,18 @@ public static class InventoryRules
 
         (item.EquippedSlot, item.GridX, item.GridY) = (slot, null, null);
         return (true, $"Equipou: {template.Name}.");
+    }
+
+    /// <summary>Decisão #107: arma de duas mãos não vai com escudo (e vice-versa).</summary>
+    public static string? TwoHandProblem(List<Item> items, Item item, ItemTemplate template, EquipmentSlot slot)
+    {
+        if (slot == EquipmentSlot.WeaponRight && ItemCatalog.IsTwoHanded(template.TemplateId)
+            && items.Any(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponLeft && ShieldRules.IsShield(i.TemplateId)))
+            return $"{template.Name} usa as duas mãos: tire o escudo antes.";
+        if (slot == EquipmentSlot.WeaponLeft && ShieldRules.IsShield(template.TemplateId)
+            && items.Find(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponRight) is { } weapon && ItemCatalog.IsTwoHanded(weapon.TemplateId))
+            return $"{ItemCatalog.Templates[weapon.TemplateId].Name} usa as duas mãos: não dá pra usar escudo junto.";
+        return null;
     }
 
     public static string? RequirementError(Character character, ItemTemplate template)
@@ -382,6 +395,7 @@ public static class InventoryRules
         {
             Id = Guid.NewGuid(), CharacterId = character.Id, TemplateId = resultId, GridX = spot.X, GridY = spot.Y,
             Quantity = 1, CreatedAt = DateTimeOffset.UtcNow, UpgradeLevel = plan.ResultLevel, // decisão #100: capa +1..+7
+            Options = WingRules.RollCraftOptions(resultId, random), // decisão #107: asas de 2º nível — tipo da opção e a opção extra
         };
         items.Add(created);
         return new(true, $"Sucesso! A máquina do Caos criou: {NameOf(resultId)}.", true, removed, [created]);

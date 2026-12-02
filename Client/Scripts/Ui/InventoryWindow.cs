@@ -526,8 +526,10 @@ public sealed class InventoryWindow : GameWindow
         // Decisão #90: opções do item — azul (Sorte, Joia da Vida) e verde (Excelentes), como no original.
         var optionBlue = new Color(0.5f, 0.72f, 1f);
         if (ItemOptions.HasLuck(item.Options)) lines.Add(("Sorte (crítico +5%, Joia da Alma +25%)", optionBlue));
-        if (ItemOptions.Life(item.Options) > 0)
+        if (ItemOptions.Life(item.Options) > 0 && !WingRules.IsWing(item.TemplateId)) // #107: nas asas, a opção depende da asa (linhas abaixo)
             lines.Add(($"{(ItemOptions.GroupOf(item.TemplateId) == OptionGroup.Weapon ? "Dano" : "Defesa")} adicional +{ItemOptions.LifeBonus(item.Options)}", optionBlue));
+        foreach (var extra in ItemOptions.ExtraLines(item.TemplateId, item.Options, item.UpgradeLevel)) // decisão #107: Skill e opções das asas
+            lines.Add((extra, extra.StartsWith("Sem ") ? UiStyle.TextDim : optionBlue));
         foreach (var name in ItemOptions.ExcellentNames(item.TemplateId, ItemOptions.Effective(item.Options, item.IsExcellent)))
             lines.Add((name, ItemVisuals.ExcellentName));
         AddAncientLines(item, lines);

@@ -222,6 +222,10 @@ public static class ItemCatalog
         [902] = new ItemTemplate(902, "Espada Longa Temperada", EquipmentSlot.WeaponRight, 35, 65, 0, 120, AttributeType.Strength, 187),
         [903] = new ItemTemplate(903, "Lâmina do Cavaleiro Negro", EquipmentSlot.WeaponRight, 70, 110, 0, 220, AttributeType.Strength, 422),
         [904] = new ItemTemplate(904, "Espada Soberana das Trevas", EquipmentSlot.WeaponRight, 130, 170, 0, 380, AttributeType.Strength, 912),
+        // Decisão #107: lanças (duas mãos; dão o Empalar). Do original; o dano e a exigência são próprios, na escala das espadas do mesmo tier.
+        [25] = new ItemTemplate(25, "Lança Leve", EquipmentSlot.WeaponRight, 30, 55, 0, 50, AttributeType.Strength, 150),
+        [26] = new ItemTemplate(26, "Lança", EquipmentSlot.WeaponRight, 70, 105, 0, 150, AttributeType.Strength, 300),
+        [27] = new ItemTemplate(27, "Lança do Dragão", EquipmentSlot.WeaponRight, 125, 170, 0, 300, AttributeType.Strength, 620),
 
         // Dark Wizard (ENE)
         [1001] = new ItemTemplate(1001, "Cajado de Aprendiz", EquipmentSlot.WeaponRight, 8, 18, 0, 20, AttributeType.Energy, 24),
@@ -355,6 +359,9 @@ public static class ItemCatalog
     /// Sorteia o drop de um monstro abatido; nulo = não caiu nada. Primeiro os drops especiais
     /// (joias, Olho/Chave do Diabo), senão o drop normal — que não inclui esses nem os itens da máquina.
     /// </summary>
+    /// <summary>Decisão #107: armas que ocupam as duas mãos (como no original: espada grande, lanças e arcos) — sem escudo junto.</summary>
+    public static bool IsTwoHanded(int templateId) => templateId is 904 or (>= 25 and <= 27) || ArcheryRules.IsBow(templateId);
+
     public static (int TemplateId, bool IsExcellent, int Level)? RollMonsterDrop(int monsterLevel, Random random)
     {
         // Decisão #100: os ingredientes da Capa da Invisibilidade vêm com o nível do castelo pelo nível do monstro.

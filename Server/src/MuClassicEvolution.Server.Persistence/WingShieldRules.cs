@@ -14,8 +14,44 @@ public readonly record struct WingStats(int DamagePercent, int DamagePerLevel, i
 /// projeto) dão metade das de 1º nível. As de 2º nível e a capa saem da máquina do Caos com a Pena de Loch
 /// ou o Brasão do Monarca. Arquivo compartilhado com o cliente.
 /// </summary>
+/// <summary>Decisão #107: o que a Joia da Vida dá na asa (como no original, depende da asa).</summary>
+public enum WingLife
+{
+    Damage,
+    Wizardry,
+    HpRecovery,
+}
+
 public static class WingRules
 {
+    /// <summary>Opção da Joia da Vida por asa (OpenMU): Satã dano, Céu magia, Elfo recuperação de HP; as de 2º nível têm dois
+    /// tipos (sorteado ao criar) e a Capa do Lorde, dano.</summary>
+    public static WingLife LifeType(int templateId, bool alt) => templateId switch
+    {
+        Heaven => WingLife.Wizardry,
+        Elf => WingLife.HpRecovery,
+        Spirits or Dragon => alt ? WingLife.Damage : WingLife.HpRecovery,
+        Soul => alt ? WingLife.Wizardry : WingLife.HpRecovery,
+        Darkness => alt ? WingLife.Damage : WingLife.Wizardry,
+        _ => WingLife.Damage,
+    };
+
+    /// <summary>Opção extra das asas de 2º nível (OpenMU): 10% ao criar — +HP ou +MP (50 + 5 × nível) ou ignora 3% da defesa;
+    /// a Capa do Lorde: +Comando (10 + 5 × nível).</summary>
+    public const double SecondWingExtraChance = 0.10;
+    public const double ExtraIgnoreDefense = 0.03;
+    public static int ExtraHpMp(int level) => 50 + 5 * level;
+    public static int ExtraCommand(int level) => 10 + 5 * level;
+
+    /// <summary>Opções de uma asa recém-criada na máquina do Caos.</summary>
+    public static int RollCraftOptions(int resultId, Random random)
+    {
+        if (resultId != CapeOfLord && Array.IndexOf(SecondLevel, resultId) < 0) return 0;
+        var options = ItemOptions.WithWingAlt(0, random.NextDouble() < 0.5);
+        if (random.NextDouble() < SecondWingExtraChance) options = ItemOptions.WithWingExtra(options, resultId == CapeOfLord ? 1 : random.Next(1, 4));
+        return options;
+    }
+
     public const int Starter = 14;
     public const int Satan = 48, Heaven = 49, Elf = 50;
     public const int Spirits = 3101, Soul = 3102, Dragon = 3103, Darkness = 3104, CapeOfLord = 3105;
@@ -74,6 +110,10 @@ public static class ShieldRules
 
     public static bool IsShield(int templateId) => Stats.ContainsKey(templateId);
 
+    /// <summary>Decisão #107: os escudos que dão a habilidade Defesa no original (do Broquel ao Escudo do Dragão; o Pequeno, o de Chifre,
+    /// o Pipa, o Élfico e o Lendário não dão).</summary>
+    public static bool GivesDefense(int templateId) => templateId is >= 3004 and <= 3013;
+
     public static int DefenseRate(int templateId, int level) =>
         Stats.TryGetValue(templateId, out var s) ? s.DefenseRate + RateByLevel[Math.Clamp(level, 0, RateByLevel.Length - 1)] : 0;
 
@@ -118,6 +158,7 @@ public static class ItemClassRules
         [WingRules.Spirits] = [FE], [WingRules.Soul] = [DW], [WingRules.Dragon] = [DK], [WingRules.Darkness] = [MG], [WingRules.CapeOfLord] = [DL],
         [3000] = [DW, DK, FE], [3001] = [DK], [3002] = [DK], [3003] = [FE], [3004] = [DW, DK, FE], [3005] = [DK], [3006] = [DW, DK, FE],
         [3007] = [DK], [3008] = [DK, FE], [3009] = [DK], [3010] = [DK], [3011] = [DK, FE], [3012] = [DK], [3013] = [DK], [3014] = [DW, FE],
+        [25] = [DK, MG], [26] = [DK, MG], [27] = [DK, MG], // decisão #107: lanças
     };
 
     private static string Name(CharacterClass c) => c switch

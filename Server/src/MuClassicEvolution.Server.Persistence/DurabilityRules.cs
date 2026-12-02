@@ -74,7 +74,7 @@ public static class DurabilityRules
 
     /// <summary>Defesa da peça, já com a durabilidade.</summary>
     public static int Defense(ItemTemplate t, Item item) =>
-        (int)((ItemCatalog.EffectiveDefense(t, item.UpgradeLevel) + (t.BaseDefense > 0 ? ItemOptions.LifeBonus(item.Options) : 0)) * Factor(item));
+        (int)((ItemCatalog.EffectiveDefense(t, item.UpgradeLevel) + (t.BaseDefense > 0 && !WingRules.IsWing(t.TemplateId) ? ItemOptions.LifeBonus(item.Options) : 0)) * Factor(item));
 
     /// <summary>Gasta 1 ponto (se ainda tem). Devolve true se mudou.</summary>
     public static bool Wear(Item item)

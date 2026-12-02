@@ -44,7 +44,7 @@ public static class SkillLearningRules
         };
 
     /// <summary>Habilidades que não se aprendem com item: o Terremoto vem com o Cavalo Sombrio (decisão #82).</summary>
-    public static bool IsInnate(int skillId) => skillId == 1305 || ClassicSkills.IsWeaponSkill(skillId); // decisão #85: golpes da arma
+    public static bool IsInnate(int skillId) => skillId == 1305 || skillId == ClassicSkills.Defense || ClassicSkills.IsWeaponSkill(skillId); // #107: a Defesa vem com o escudo // decisão #85: golpes da arma
 
     /// <summary>Habilidade que o item ensina (nulo = não é pergaminho nem orbe).</summary>
     public static int? SkillTaughtBy(int templateId) => templateId switch

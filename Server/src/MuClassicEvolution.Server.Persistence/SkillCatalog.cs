@@ -138,6 +138,9 @@ public static class SkillCatalog
             Melee(907, "Golpe Furioso", SkillType.Aoe, level: 170, mana: 20, damage: 60, cooldownMs: 1500) with { AgCost = 20 },     // em volta
             Melee(908, "Golpe Mortal", SkillType.Basic, level: 160, mana: 12, damage: 70, cooldownMs: 1000) with { AgCost = 12 },
             new(909, "Fortaleza Maior", SkillType.Buff, CharacterClass.DarkKnight, 120, AttributeType.Strength, 0, 0, 0, 0, 3000, ManaCost: 22, AgCost: 24), // party
+            // Decisão #107 (OpenMU): Empalar — golpe das lanças (nível 28, MP 8, dano 15); Defesa — do escudo, 50% menos dano por 4 s (MP 30).
+            Melee(910, "Empalar", SkillType.Basic, level: 28, mana: 8, damage: 15, cooldownMs: 1000),
+            new(911, "Defesa", SkillType.Buff, CharacterClass.DarkKnight, 1, AttributeType.Strength, 0, 0, 0, 0, 4000, ManaCost: 30),
 
             // Dark Wizard — decisão #84: as magias do original (Energia pedida, MP e dano próprio do original;
             // a Barreira de Alma não existe nas versões clássicas da referência: Energia e MP próprios).

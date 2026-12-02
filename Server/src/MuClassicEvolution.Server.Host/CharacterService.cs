@@ -179,7 +179,7 @@ public sealed partial class CharacterService(
             c.Strength, c.Agility, c.Vitality, c.Energy, c.Command, c.FreePoints,
             CurrentHp: Math.Min(maxHp, healthRegistry.GetCurrentHp(c.Id, maxHp)), MaxHp: maxHp,
             CurrentMp: Math.Min(maxMp, manaRegistry.GetCurrentMana(c.Id, maxMp)), MaxMp: maxMp,
-            CurrentAg: abilityGaugeRegistry.GetCurrentAg(c.Id, maxAg, c.Class), MaxAg: maxAg,
+            CurrentAg: abilityGaugeRegistry.GetCurrentAg(c.Id, maxAg, c.Class, gear.AgRecovery), MaxAg: maxAg, // #107: recuperação de AG do Ancient
             LearnedSkills: SkillLearningRules.Format(c.LearnedSkills), QuestState: c.QuestState,
             PkLevel: c.PkLevel, PkSecondsLeft: c.PkSecondsLeft, // decisão #94
             CurrentSd: shieldRegistry.GetCurrentSd(c.Id, maxSd), MaxSd: maxSd); // decisão #105

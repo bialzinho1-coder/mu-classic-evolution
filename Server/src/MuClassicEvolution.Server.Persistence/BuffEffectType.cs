@@ -43,4 +43,7 @@ public enum BuffEffectType
 
     /// <summary>Fairy Elf "Flecha Infinita" (decisão #87) — os tiros não gastam flecha.</summary>
     InfiniteArrows,
+
+    /// <summary>Dark Knight "Defesa" do escudo (decisão #107) — fração a menos de dano recebido.</summary>
+    DamageTakenReduction,
 }

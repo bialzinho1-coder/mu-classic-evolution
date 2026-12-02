@@ -94,7 +94,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         var label = skillName == "" ? "" : $"{skillName}: ";
         // Decisão #106: a mesma defesa de contra monstro — Esquiva Excelente (#91) e o bloqueio do escudo (#92).
         if (CombatFormulas.RollsMiss(target.Class, target.TotalAgility, buffs.GetMagnitude(target.Id, BuffEffectType.EvasionPercent) + targetGear.EvasionBonus,
-                buffs.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent), _random))
+                buffs.GetMagnitude(attacker.Id, BuffEffectType.AccuracyPercent) + gear.AttackRate / 1000.0, _random)) // #107: "taxa de ataque +N" do Ancient (N/1000 de acerto, próprio)
             return (true, $"{label}{target.Name} esquivou.", 0, false);
         if (targetGear.ShieldBlock > 0 && _random.NextDouble() < targetGear.ShieldBlock)
             return (true, $"{label}{target.Name} bloqueou com o escudo.", 0, false);
@@ -107,6 +107,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         if (targetItems.Any(i => i.EquippedSlot == EquipmentSlot.Pet && i.TemplateId == PetRules.Horse && i.PetLife > 0))
             damage = Math.Max(1, (int)(damage * (1 - PetRules.HorseAbsorb)));
         if (targetGear.DamageReduction > 0) damage = Math.Max(1, (int)(damage * (1 - targetGear.DamageReduction)));
+        if (buffs.GetMagnitude(target.Id, BuffEffectType.DamageTakenReduction) is var guard and > 0) damage = Math.Max(1, (int)(damage * (1 - guard))); // #107: Defesa
         if (buffs.GetMagnitude(target.Id, BuffEffectType.SoulBarrier) is var barrier and > 0)
         {
             var targetMaxMp = PlayerGear.MaxMp(target, targetGear);

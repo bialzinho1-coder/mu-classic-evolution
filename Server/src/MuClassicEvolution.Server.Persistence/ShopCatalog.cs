@@ -115,7 +115,7 @@ public static class ShopCatalog
     {
         // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
         // Decisão #80: os sets do cavaleiro (couro com a calça nova e bronze); escamas só caem de monstro.
-        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
+        new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [25, 26, 27, 1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
             2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78,
             3000, 3004, 3001, 3002] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85); escudos de entrada do original (#92) */),
         new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 36, 37, 97]), // #102: Armadura do Guardião; #105: poções de SD

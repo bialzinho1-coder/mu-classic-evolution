@@ -17,7 +17,7 @@ public enum AncientEffect
     MaxHp, MaxMp,     // HP/MP máximos +N
     CriticalChance, ExcellentChance, DoubleDamage, IgnoreDefense, // chances (fração)
     CriticalDamage, ExcellentDamage, // dano +N nos golpes críticos/Excelentes
-    // Do original, ainda sem efeito aqui (não temos o sistema): AG máximo, recuperação de AG, taxa de ataque, arma de duas mãos.
+    // Do original; valem desde a decisão #107 (AG máximo, recuperação de AG, taxa de ataque, arma de duas mãos).
     MaxAbility, AbilityRecovery, AttackRate, TwoHanded,
 }
 
@@ -158,6 +158,11 @@ public static class AncientRules
         AncientEffect.IgnoreDefense => g with { IgnoreDefense = g.IgnoreDefense + o.Value },
         AncientEffect.CriticalDamage => g with { CriticalDamage = g.CriticalDamage + (int)o.Value },
         AncientEffect.ExcellentDamage => g with { ExcellentDamage = g.ExcellentDamage + (int)o.Value },
+        // Decisão #107: os que estavam sem efeito.
+        AncientEffect.MaxAbility => g with { AgMax = g.AgMax + (int)o.Value },
+        AncientEffect.AbilityRecovery => g with { AgRecovery = g.AgRecovery + (int)o.Value },
+        AncientEffect.AttackRate => g with { AttackRate = g.AttackRate + (int)o.Value },
+        AncientEffect.TwoHanded => g with { TwoHandedPercent = g.TwoHandedPercent + o.Value },
         _ => g,
     };
 
@@ -183,9 +188,9 @@ public static class AncientRules
         AncientEffect.IgnoreDefense => $"Chance de ignorar a defesa +{o.Value * 100:0}%",
         AncientEffect.CriticalDamage => $"Dano crítico +{o.Value}",
         AncientEffect.ExcellentDamage => $"Dano Excelente +{o.Value}",
-        AncientEffect.MaxAbility => $"AG máximo +{o.Value} (ainda sem efeito)",
-        AncientEffect.AbilityRecovery => $"Recuperação de AG +{o.Value} (ainda sem efeito)",
-        AncientEffect.AttackRate => $"Taxa de ataque +{o.Value} (ainda sem efeito)",
-        _ => $"Dano com arma de duas mãos +{o.Value * 100:0}% (ainda sem efeito)",
+        AncientEffect.MaxAbility => $"AG máximo +{o.Value}",
+        AncientEffect.AbilityRecovery => $"Recuperação de AG +{o.Value}",
+        AncientEffect.AttackRate => $"Taxa de ataque +{o.Value}",
+        _ => $"Dano com arma de duas mãos +{o.Value * 100:0}%",
     };
 }

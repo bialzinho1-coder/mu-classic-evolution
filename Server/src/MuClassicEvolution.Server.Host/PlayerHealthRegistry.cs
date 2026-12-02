@@ -14,6 +14,17 @@ public sealed class PlayerHealthRegistry(Func<DateTimeOffset>? clock = null)
     private readonly Dictionary<Guid, (double Hp, DateTimeOffset At, DateTimeOffset LastDamage)> _hp = new();
     private readonly Dictionary<(Guid Character, int MapId, int SpawnId), DateTimeOffset> _monsterNextAttack = new();
     private readonly Lock _lock = new();
+    private readonly Dictionary<Guid, double> _regenBonus = new();
+
+    /// <summary>Decisão #107: "recuperação de HP +N%" das asas (por segundo, somado à regeneração normal).</summary>
+    public void SetRegenBonus(Guid characterId, double fractionPerSecond)
+    {
+        lock (_lock)
+        {
+            if (fractionPerSecond > 0) _regenBonus[characterId] = fractionPerSecond;
+            else _regenBonus.Remove(characterId);
+        }
+    }
 
     public int GetCurrentHp(Guid characterId, int maxHp)
     {
@@ -77,6 +88,6 @@ public sealed class PlayerHealthRegistry(Func<DateTimeOffset>? clock = null)
         var regenFrom = state.LastDamage + CombatFormulas.HpRegenDelayAfterDamage;
         if (regenFrom < state.At) regenFrom = state.At;
         var seconds = Math.Max(0, (_clock() - regenFrom).TotalSeconds);
-        return Math.Min(maxHp, state.Hp + seconds * maxHp * CombatFormulas.HpRegenFractionPerSecond);
+        return Math.Min(maxHp, state.Hp + seconds * maxHp * (CombatFormulas.HpRegenFractionPerSecond + _regenBonus.GetValueOrDefault(characterId)));
     }
 }

@@ -23,6 +23,15 @@ public static class ItemOptions
 {
     private const int ExcellentMask = 0x3F;
     private const int LuckBit = 1 << 6;
+    /// <summary>Decisão #107: bit 7 ligado = a arma/escudo veio SEM a opção Skill (não dá o golpe). Itens antigos têm Skill.</summary>
+    private const int NoSkillBit = 1 << 7;
+    /// <summary>Decisão #107: asas de 2º nível — a opção extra (bits 19–20: 1 +HP, 2 +MP, 3 ignora defesa; na Capa do Lorde, 1 = +Comando)
+    /// e o tipo da opção da Joia da Vida (bit 21).</summary>
+    private const int WingExtraShift = 19;
+    private const int WingExtraMask = 0x3 << WingExtraShift;
+    private const int WingAltBit = 1 << 21;
+    /// <summary>Drop: metade das armas/escudos comuns vem sem Skill (OpenMU); Excelentes e Ancient sempre com.</summary>
+    public const double SkillDropChance = 0.5;
     private const int LifeShift = 8;
     private const int LifeMask = 0x7 << LifeShift;
 
@@ -44,6 +53,35 @@ public static class ItemOptions
 
     public static int WithLuck(int options, bool luck) => luck ? options | LuckBit : options & ~LuckBit;
     public static int WithLife(int options, int level) => (options & ~LifeMask) | (Math.Clamp(level, 0, 7) << LifeShift);
+    public static bool HasSkill(int options) => (options & NoSkillBit) == 0;
+    public static int WithSkill(int options, bool skill) => skill ? options & ~NoSkillBit : options | NoSkillBit;
+    public static int WingExtra(int options) => (options & WingExtraMask) >> WingExtraShift;
+    public static int WithWingExtra(int options, int extra) => (options & ~WingExtraMask) | (Math.Clamp(extra, 0, 3) << WingExtraShift);
+    public static bool WingAlt(int options) => (options & WingAltBit) != 0;
+    public static int WithWingAlt(int options, bool alt) => alt ? options | WingAltBit : options & ~WingAltBit;
+
+    /// <summary>Decisão #107: arma que dá golpe ou escudo que dá a Defesa — esses podem vir com ou sem a opção Skill.</summary>
+    public static bool CanHaveSkill(int templateId) => ClassicSkills.WeaponSkill(templateId) is not null || ShieldRules.GivesDefense(templateId);
+
+    /// <summary>Linhas a mais da dica do item (decisão #107): a opção Skill e as opções das asas.</summary>
+    public static IEnumerable<string> ExtraLines(int templateId, int options, int level)
+    {
+        if (CanHaveSkill(templateId))
+            yield return HasSkill(options)
+                ? $"Skill: {(ShieldRules.GivesDefense(templateId) ? "Defesa" : SkillCatalog.Templates.TryGetValue(ClassicSkills.WeaponSkill(templateId) ?? 0, out var s) ? s.Name : "golpe")}"
+                : "Sem a opção Skill (não dá o golpe)";
+        if (!WingRules.IsWing(templateId)) yield break;
+        if (Life(options) > 0)
+            yield return WingRules.LifeType(templateId, WingAlt(options)) switch
+            {
+                WingLife.Wizardry => $"Dano mágico adicional +{LifeBonus(options)}",
+                WingLife.HpRecovery => $"Recuperação de HP +{Life(options)}%",
+                _ => $"Dano adicional +{LifeBonus(options)}",
+            };
+        if (WingExtra(options) is var extra and > 0)
+            yield return templateId == WingRules.CapeOfLord ? $"Comando +{WingRules.ExtraCommand(level)}"
+                : extra switch { 1 => $"HP máximo +{WingRules.ExtraHpMp(level)}", 2 => $"MP máximo +{WingRules.ExtraHpMp(level)}", _ => "Ignora a defesa 3%" };
+    }
     public static int WithExcellent(int options, int mask) => (options & ~ExcellentMask) | (mask & ExcellentMask);
 
     public static OptionGroup GroupOf(ItemTemplate t) =>
@@ -79,7 +117,12 @@ public static class ItemOptions
     {
         if (GroupOf(templateId) == OptionGroup.None) return 0;
         var options = WithLuck(0, random.NextDouble() < LuckDropChance);
-        if (!excellent) return AncientRules.RollDrop(templateId, excellent, options, random); // decisão #93: às vezes Ancient
+        if (!excellent)
+        {
+            options = AncientRules.RollDrop(templateId, excellent, options, random); // decisão #93: às vezes Ancient
+            // Decisão #107: comum (nem Excelente nem Ancient) pode vir sem a opção Skill.
+            return !AncientRules.IsAncient(options) && CanHaveSkill(templateId) && random.NextDouble() >= SkillDropChance ? WithSkill(options, false) : options;
+        }
         var count = random.NextDouble() < 0.75 ? 1 : 2;
         var mask = 0;
         while (BitCount(mask) < count) mask |= 1 << random.Next(0, 6);
@@ -136,6 +179,27 @@ public static class ItemOptions
             if (WingRules.IsWing(p.TemplateId))
                 g = g with { WingDamage = g.WingDamage + WingRules.Damage(p.TemplateId, p.Level), WingAbsorb = g.WingAbsorb + WingRules.Absorb(p.TemplateId, p.Level) };
             if (ShieldRules.IsShield(p.TemplateId)) g = g with { ShieldBlock = g.ShieldBlock + ShieldRules.Block(p.TemplateId, p.Level), HasShield = true };
+            // Decisão #107: arma de duas mãos (vale o bônus Ancient) e as opções das asas.
+            if (ItemCatalog.IsTwoHanded(p.TemplateId)) g = g with { TwoHandedEquipped = true };
+            if (WingRules.IsWing(p.TemplateId))
+            {
+                var life = Life(options);
+                if (life > 0)
+                    g = WingRules.LifeType(p.TemplateId, WingAlt(options)) switch
+                    {
+                        WingLife.Wizardry => g with { WizardryDamage = g.WizardryDamage + life * LifeStep },
+                        WingLife.HpRecovery => g with { HpRecovery = g.HpRecovery + life * 0.01 },
+                        _ => g with { FinalDamage = g.FinalDamage + life * LifeStep },
+                    };
+                g = (WingExtra(options), p.TemplateId == WingRules.CapeOfLord) switch
+                {
+                    (1, true) => g with { Command = g.Command + WingRules.ExtraCommand(p.Level) },
+                    (1, false) => g with { HpFlat = g.HpFlat + WingRules.ExtraHpMp(p.Level) },
+                    (2, _) => g with { MpFlat = g.MpFlat + WingRules.ExtraHpMp(p.Level) },
+                    (3, _) => g with { IgnoreDefense = g.IgnoreDefense + WingRules.ExtraIgnoreDefense },
+                    _ => g,
+                };
+            }
             // Decisão #93: cada item Ancient dá +5 ou +10 de Vitalidade.
             if (AncientRules.IsAncient(p.Options)) g = g with { Vitality = g.Vitality + AncientRules.Bonus(p.Options) };
         }
@@ -164,7 +228,10 @@ public static class ItemOptions
 
     /// <summary>Decisão #93: habilidade com o "dano das habilidades +N" e, se for magia, o "dano mágico +%".</summary>
     public static int ApplySkill(int skillAttack, GearBonuses g, bool magic) =>
-        (int)((skillAttack + g.SkillDamage * ClassFormulas.DamageScale) * (magic ? 1 + g.WizardryPercent : 1));
+        (int)((skillAttack + (g.SkillDamage + (magic ? g.WizardryDamage : 0)) * ClassFormulas.DamageScale) * (magic ? 1 + g.WizardryPercent : 1) * TwoHanded(g)); // #107
+
+    /// <summary>Decisão #107: o "dano com arma de duas mãos +%" do set Ancient, se a arma equipada é de duas mãos.</summary>
+    public static double TwoHanded(GearBonuses g) => g.TwoHandedEquipped ? 1 + g.TwoHandedPercent : 1;
 
     /// <summary>Decisão #93: defesa a mais dos sets Ancient (fixa e, com escudo, a porcentagem da defesa das peças).</summary>
     public static int ExtraDefense(int armorDefense, GearBonuses g) =>
@@ -172,7 +239,7 @@ public static class ItemOptions
 
     /// <summary>Ataque com "Dano +nível/20" (na escala de dano do jogo, × 9,6), "Dano +2%" e o dano a mais das asas (decisão #92).</summary>
     public static int ApplyDamage(int attack, GearBonuses g, int level) =>
-        (int)((attack + (g.DamagePerLevel * level / 20.0 + g.FinalDamage) * ClassFormulas.DamageScale) * (1 + g.DamagePercent) * (1 + g.WingDamage)); // #93: + dano do set Ancient
+        (int)((attack + (g.DamagePerLevel * level / 20.0 + g.FinalDamage) * ClassFormulas.DamageScale) * (1 + g.DamagePercent) * (1 + g.WingDamage) * TwoHanded(g)); // #93: + dano do set Ancient; #107: duas mãos
 
     /// <summary>Zen do monstro com "Zen +40%".</summary>
     public static long ApplyZen(long zen, GearBonuses g) => (long)(zen * (1 + g.ZenPercent));
@@ -193,4 +260,7 @@ public readonly record struct GearBonuses(
     // Decisão #93: itens e sets Ancient.
     int Strength = 0, int Agility = 0, int Vitality = 0, int Energy = 0, int Command = 0,
     int SkillDamage = 0, int FinalDamage = 0, double WizardryPercent = 0, int Defense = 0, double ShieldDefensePercent = 0, bool HasShield = false,
-    int HpFlat = 0, int MpFlat = 0, double DoubleDamage = 0, double IgnoreDefense = 0, int CriticalDamage = 0, int ExcellentDamage = 0);
+    int HpFlat = 0, int MpFlat = 0, double DoubleDamage = 0, double IgnoreDefense = 0, int CriticalDamage = 0, int ExcellentDamage = 0,
+    // Decisão #107: os bônus Ancient que faltavam, a arma de duas mãos e as opções das asas.
+    int AgMax = 0, int AgRecovery = 0, int AttackRate = 0, double TwoHandedPercent = 0, bool TwoHandedEquipped = false,
+    int WizardryDamage = 0, double HpRecovery = 0);

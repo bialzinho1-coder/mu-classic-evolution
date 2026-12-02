@@ -9,16 +9,16 @@ namespace MuClassicEvolution.Server.Host;
 /// </summary>
 public sealed class AbilityGaugeRegistry
 {
-    private readonly Dictionary<Guid, (double Ag, int Max, CharacterClass Class)> _ag = new();
+    private readonly Dictionary<Guid, (double Ag, int Max, CharacterClass Class, int Bonus)> _ag = new();
     private readonly Lock _lock = new();
 
     /// <summary>AG atual (cheia na primeira vez). Guarda o máximo e a classe pra recarga.</summary>
-    public int GetCurrentAg(Guid characterId, int maxAg, CharacterClass characterClass)
+    public int GetCurrentAg(Guid characterId, int maxAg, CharacterClass characterClass, int recoveryBonus = 0)
     {
         lock (_lock)
         {
             var ag = _ag.TryGetValue(characterId, out var s) ? Math.Min(s.Ag, maxAg) : maxAg;
-            _ag[characterId] = (ag, maxAg, characterClass);
+            _ag[characterId] = (ag, maxAg, characterClass, recoveryBonus); // #107: "recuperação de AG +N" do Ancient
             return (int)ag;
         }
     }
@@ -28,7 +28,7 @@ public sealed class AbilityGaugeRegistry
         lock (_lock)
         {
             if (!_ag.TryGetValue(characterId, out var s) || s.Ag < cost) return false;
-            _ag[characterId] = (s.Ag - cost, s.Max, s.Class);
+            _ag[characterId] = (s.Ag - cost, s.Max, s.Class, s.Bonus);
             return true;
         }
     }
@@ -41,7 +41,7 @@ public sealed class AbilityGaugeRegistry
             {
                 if (inSafeZone(id) is not { } safe) continue; // desconectado: fica como está
                 var s = _ag[id];
-                if (s.Ag < s.Max) _ag[id] = (Math.Min(s.Max, s.Ag + VitalsRules.AgPerTick(s.Class, s.Max, safe)), s.Max, s.Class);
+                if (s.Ag < s.Max) _ag[id] = (Math.Min(s.Max, s.Ag + VitalsRules.AgPerTick(s.Class, s.Max, safe) + s.Bonus), s.Max, s.Class, s.Bonus);
             }
     }
 }

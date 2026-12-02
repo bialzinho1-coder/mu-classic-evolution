@@ -45,6 +45,7 @@ public static class BuffEffectCatalog
         // Dark Knight "Fortaleza Maior" (decisão #85): HP máximo a mais pra você e a party perto — força e duração pela
         // Vitalidade/Energia (ClassicSkills); este é o mínimo.
         [909] = new(BuffEffectType.MaxHpPercent, 0.12, 60, IsGroupScope: true, IsInstantShieldRestore: false, IsInstantHeal: false),
+        [911] = new(BuffEffectType.DamageTakenReduction, 0.50, 4, IsGroupScope: false, IsInstantShieldRestore: false, IsInstantHeal: false), // #107: Defesa
 
         // Decisão #84 — as do original. Os valores aqui são o mínimo: a força e a duração de verdade saem da
         // Energia (e Agilidade) de quem lança (ClassicSkills).

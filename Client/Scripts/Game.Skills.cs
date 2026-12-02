@@ -51,7 +51,7 @@ public partial class Game
         _hud.HotbarPressed += UseSkillSlot;
     }
 
-    private int? _barWeapon = -1;
+    private (int? Weapon, bool Skill, bool Defense)? _barKey; // decisão #107: arma, opção Skill e escudo com Defesa
 
     /// <summary>
     /// Monta a barra (decisão #85): DK e MG têm o golpe da arma equipada no 1º atalho, que muda quando troca de arma;
@@ -59,12 +59,16 @@ public partial class Game
     /// </summary>
     private void RebuildSkillBar()
     {
-        var weapon = _inventoryWindow?.EquippedIn(Items.Slots.Weapon)?.TemplateId;
-        if (weapon == _barWeapon && _skills.Count > 0) return;
-        _barWeapon = weapon;
+        var weaponItem = _inventoryWindow?.EquippedIn(Items.Slots.Weapon);
+        var shieldItem = _inventoryWindow?.EquippedIn(Items.Slots.Shield);
+        var weapon = weaponItem?.TemplateId;
+        var key = (weapon, weaponItem is not { } w || ItemOptions.HasSkill(w.Options),
+            shieldItem is { } sh && ShieldRules.GivesDefense(sh.TemplateId) && ItemOptions.HasSkill(sh.Options));
+        if (key == _barKey && _skills.Count > 0) return;
+        _barKey = key;
         var characterClass = (CharacterClass)GameSession.ActiveCharacterClass;
         _skills.Clear();
-        _skills.AddRange(ClassicSkills.Bar(characterClass, weapon).Take(Hud.HotbarSlots)
+        _skills.AddRange(ClassicSkills.Bar(characterClass, weapon, key.Item2, key.Item3).Take(Hud.HotbarSlots)
             .Select(id => id is { } skillId && SkillCatalog.Templates.TryGetValue(skillId, out var s) ? s : (SkillTemplate?)null));
         for (var i = 0; i < Hud.HotbarSlots; i++)
         {

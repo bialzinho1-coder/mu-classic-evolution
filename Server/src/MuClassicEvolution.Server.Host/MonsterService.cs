@@ -34,11 +34,13 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
             var horse = equipped.Find(i => i.TemplateId == PetRules.Horse && i.EquippedSlot == EquipmentSlot.Pet && i.PetLife > 0);
             var gear = character.Gear = PlayerGear.Of(equipped); // decisões #91/#93: opções Excelentes e itens Ancient
             var armorDefense = InventoryRules.EquippedArmorDefense(equipped);
+            health.SetRegenBonus(characterId, gear.HpRecovery); // decisão #107: asas com recuperação de HP
             world.UpdateStats(characterId, new DefenderStats(character.Level, character.TotalAgility, character.TotalVitality, armorDefense + ItemOptions.ExtraDefense(armorDefense, gear),
                 (horse is null ? 0 : PetRules.HorseDefense(character.TotalAgility)) + (int)buffs.GetMagnitude(characterId, BuffEffectType.DefenseFlat), // decisão #84: Defesa Maior
                 horse is null ? 0 : PetRules.HorseAbsorb, character.Class, buffs.GetMagnitude(characterId, BuffEffectType.SoulBarrier), character.TotalEnergy,
                 buffs.GetMagnitude(characterId, BuffEffectType.MaxHpPercent) + gear.HpPercent, // decisão #85: Fortaleza Maior; #91: HP +4%
-                gear.MpPercent, gear.DamageReduction, gear.Reflect, gear.EvasionBonus, gear.WingAbsorb, gear.ShieldBlock, // #92: asas e escudo
+                gear.MpPercent, gear.DamageReduction + buffs.GetMagnitude(characterId, BuffEffectType.DamageTakenReduction), // #107: Defesa do escudo
+                gear.Reflect, gear.EvasionBonus, gear.WingAbsorb, gear.ShieldBlock, // #92: asas e escudo
                 gear.HpFlat, gear.MpFlat)); // #93: HP/MP dos sets Ancient
         }
 
