@@ -156,6 +156,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
+  - [x] Tamanho de mapa por mapa (base pros mapas do tamanho do original) e câmera diagonal ✅ (#117); Lorencia fiel ao original em seguida (#118 dados, #119 cenário).
   - [x] Câmera de ângulo fixo e movimento sem trancos ✅ (#116); animações (corrida, golpes) depois, com o usuário.
   - [x] Invasões dourada e do Dragão Vermelho, Caixas da Sorte e de Kundun e o Golden Archer ✅ (#115).
   - [x] Anéis e colares do original (resistências), poções grandes, Antídoto e Cerveja ✅ (#114).

@@ -29,7 +29,7 @@ public sealed class GroundItemRegistry(Func<DateTimeOffset>? clock = null)
         int options = 0, int durability = DurabilityRules.Full)
     {
         var now = _clock();
-        var item = new GroundItem(Guid.NewGuid(), mapId, Math.Clamp(x, 0, 999), Math.Clamp(y, 0, 999), templateId, upgradeLevel, isExcellent,
+        var item = new GroundItem(Guid.NewGuid(), mapId, Math.Clamp(x, 0, MapCatalog.SizeOf(mapId) - 1), Math.Clamp(y, 0, MapCatalog.SizeOf(mapId) - 1), templateId, upgradeLevel, isExcellent,
             now, reservedFor, reservedFor is null ? now : now + OwnerPriority, Math.Max(1, quantity), options, durability);
         lock (_lock) _items[item.GroundId] = item;
         return item;

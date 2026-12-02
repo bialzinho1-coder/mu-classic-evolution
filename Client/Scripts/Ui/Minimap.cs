@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace MUClassicEvolution.Client.Ui;
@@ -13,7 +14,7 @@ public enum MarkerKind
     Npc,
 }
 
-/// <summary>Um ponto no mapa (decisão #75). X/Y em unidades lógicas (0-999); Facing = ângulo do herói.</summary>
+/// <summary>Um ponto no mapa (decisão #75). X/Y em unidades lógicas; Facing = pra onde o herói olha no plano lógico ((sen, cos) em (x, y)).</summary>
 public readonly record struct MapMarker(float X, float Y, MarkerKind Kind, string Name = "", float Facing = 0);
 
 /// <summary>
@@ -28,6 +29,15 @@ public sealed partial class Minimap : Control
 
     private readonly Texture2D? _texture;
     private readonly Label _caption;
+
+    /// <summary>
+    /// Decisão #117: como os eixos lógicos (x, y) aparecem na tela (direita, baixo) — com a câmera diagonal o minimapa e o
+    /// mapa grande giram junto, como no original. O Game atualiza a cada quadro.
+    /// </summary>
+    public static Transform2D View { get; set; } = Transform2D.Identity;
+
+    /// <summary>Direção na tela de um ângulo no plano lógico.</summary>
+    internal static Vector2 ScreenDir(float facing) => View.BasisXform(new Vector2(Mathf.Sin(facing), Mathf.Cos(facing))).Normalized();
     private readonly Func<List<MapMarker>> _markers;
 
     public Minimap(Texture2D? texture, Func<List<MapMarker>> markers)
@@ -70,13 +80,17 @@ public sealed partial class Minimap : Control
         var markers = _markers();
         var hero = markers.Find(m => m.Kind == MarkerKind.Hero);
         var scale = SizePx / (ViewRadius * 2); // pixels do minimapa por unidade lógica
-        Vector2 ToScreen(float x, float y) => new((x - hero.X) * scale + SizePx / 2, (y - hero.Y) * scale + SizePx / 2);
+        var center = new Vector2(SizePx / 2, SizePx / 2);
+        Vector2 ToScreen(float x, float y) => View.BasisXform(new Vector2(x - hero.X, y - hero.Y)) * scale + center;
 
         if (_texture is not null)
         {
-            var pxPerUnit = _texture.GetWidth() / 1000f;
-            var src = new Rect2((hero.X - ViewRadius) * pxPerUnit, (hero.Y - ViewRadius) * pxPerUnit, ViewRadius * 2 * pxPerUnit, ViewRadius * 2 * pxPerUnit);
-            DrawTextureRectRegion(_texture, new Rect2(Vector2.Zero, size), src);
+            // Decisão #117: a foto é desenhada no plano lógico e girada com a câmera (um pedaço maior, pra cobrir os cantos).
+            var pxPerUnit = _texture.GetWidth() / (float)Game.CurrentMapSize;
+            var r = ViewRadius * 1.5f;
+            DrawSetTransformMatrix(new Transform2D(View.X * scale, View.Y * scale, center - View.BasisXform(new Vector2(hero.X, hero.Y)) * scale));
+            DrawTextureRectRegion(_texture, new Rect2(hero.X - r, hero.Y - r, r * 2, r * 2), new Rect2((hero.X - r) * pxPerUnit, (hero.Y - r) * pxPerUnit, r * 2 * pxPerUnit, r * 2 * pxPerUnit));
+            DrawSetTransformMatrix(Transform2D.Identity);
         }
 
         foreach (var m in markers)
@@ -86,7 +100,7 @@ public sealed partial class Minimap : Control
             if (p.X < -4 || p.Y < -4 || p.X > SizePx + 4 || p.Y > SizePx + 4) continue;
             DrawMarker(this, p, m, 1f);
         }
-        DrawHero(this, new Vector2(SizePx / 2, SizePx / 2), hero.Facing, 1f);
+        DrawHero(this, center, ScreenDir(hero.Facing), 1f);
         DrawRect(new Rect2(Vector2.Zero, size), UiStyle.Gold, filled: false, width: 2);
     }
 
@@ -106,10 +120,9 @@ public sealed partial class Minimap : Control
         canvas.DrawCircle(p, radius, ColorOf(m.Kind));
     }
 
-    /// <summary>Seta branca apontando pra onde o herói olha (0 = sul, como o +Z do mundo).</summary>
-    internal static void DrawHero(CanvasItem canvas, Vector2 p, float facing, float zoom)
+    /// <summary>Seta branca apontando pra onde o herói olha (direção já na tela).</summary>
+    internal static void DrawHero(CanvasItem canvas, Vector2 p, Vector2 dir, float zoom)
     {
-        var dir = new Vector2(Mathf.Sin(facing), Mathf.Cos(facing));
         var side = new Vector2(-dir.Y, dir.X);
         var tip = p + dir * 7 * zoom;
         var a = p - dir * 4 * zoom + side * 4.5f * zoom;
@@ -148,10 +161,29 @@ public sealed partial class WorldMapOverlay : Control
         // Cabe entre o topo e a barra de baixo (~130 px) com espaço pro título.
         var mapPx = Mathf.Min(MapPx, view.Y - 190);
         var origin = new Vector2((view.X - mapPx) / 2, 44);
-        var scale = mapPx / 1000f;
+        // Decisão #117: o mapa gira com a câmera (diagonal: vira um losango, como no original) e cabe no quadro.
+        var size = (float)Game.CurrentMapSize;
+        var half = new Vector2(size / 2, size / 2);
+        var corners = new[] { new Vector2(0, 0), new Vector2(size, 0), new Vector2(size, size), new Vector2(0, size) };
+        var extent = 1f;
+        foreach (var c in corners)
+        {
+            var s = Minimap.View.BasisXform(c - half);
+            extent = Mathf.Max(extent, Mathf.Max(Mathf.Abs(s.X), Mathf.Abs(s.Y)));
+        }
+        var scale = mapPx / 2 / extent;
+        var mid = origin + new Vector2(mapPx / 2, mapPx / 2);
+        Vector2 ToScreen(float x, float y) => mid + Minimap.View.BasisXform(new Vector2(x, y) - half) * scale;
         DrawRect(new Rect2(origin - new Vector2(6, 30), new Vector2(mapPx + 12, mapPx + 36)), new Color(0.04f, 0.035f, 0.03f, 0.85f));
-        if (_texture is not null) DrawTextureRect(_texture, new Rect2(origin, new Vector2(mapPx, mapPx)), false, new Color(1, 1, 1, 0.92f));
-        DrawRect(new Rect2(origin, new Vector2(mapPx, mapPx)), UiStyle.Gold, filled: false, width: 2);
+        if (_texture is not null)
+        {
+            DrawSetTransformMatrix(new Transform2D(Minimap.View.X * scale, Minimap.View.Y * scale, mid - Minimap.View.BasisXform(half) * scale));
+            DrawTextureRect(_texture, new Rect2(0, 0, size, size), false, new Color(1, 1, 1, 0.92f));
+            DrawSetTransformMatrix(Transform2D.Identity);
+        }
+        var outline = corners.Select(c => ToScreen(c.X, c.Y)).ToList();
+        outline.Add(outline[0]);
+        DrawPolyline(outline.ToArray(), UiStyle.Gold, 2);
         DrawString(_font, origin + new Vector2(0, -10), $"{Game.CurrentMapName}  —  Tab ou M fecha", HorizontalAlignment.Left, -1, 16, UiStyle.Gold);
 
         var markers = _markers();
@@ -159,7 +191,7 @@ public sealed partial class WorldMapOverlay : Control
         foreach (var m in markers)
         {
             if (m.Kind == MarkerKind.Hero) continue;
-            var p = origin + new Vector2(m.X, m.Y) * scale;
+            var p = ToScreen(m.X, m.Y);
             Minimap.DrawMarker(this, p, m, 1.3f);
             if (m.Kind is not (MarkerKind.Npc or MarkerKind.Party) || m.Name == "") continue;
             // Nomes perto um do outro (os NPCs da praça) vão descendo pra não se sobrepor.
@@ -170,6 +202,6 @@ public sealed partial class WorldMapOverlay : Control
             DrawString(_font, rect.Position + new Vector2(0, 10), m.Name, HorizontalAlignment.Left, -1, 11, Minimap.ColorOf(m.Kind));
         }
         var hero = markers.Find(m => m.Kind == MarkerKind.Hero);
-        Minimap.DrawHero(this, origin + new Vector2(hero.X, hero.Y) * scale, hero.Facing, 1.5f);
+        Minimap.DrawHero(this, ToScreen(hero.X, hero.Y), Minimap.ScreenDir(hero.Facing), 1.5f);
     }
 }

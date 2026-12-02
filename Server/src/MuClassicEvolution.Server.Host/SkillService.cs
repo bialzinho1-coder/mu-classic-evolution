@@ -736,7 +736,7 @@ public sealed class SkillService(
         if (character is null) return (false, "Personagem não encontrado.", 0, 0);
         if (skillId != ClassicSkills.Teleport) return (false, "Essa habilidade não é o Teleporte.", character.PositionX, character.PositionY);
         if (!MapCatalog.Names.ContainsKey(character.MapId)) return (false, "Não dá pra se teleportar aqui.", character.PositionX, character.PositionY);
-        var (toX, toY) = (Math.Clamp(x, 0, MapCatalog.PlaceholderMapSize - 1), Math.Clamp(y, 0, MapCatalog.PlaceholderMapSize - 1));
+        var (toX, toY) = MapCatalog.Clamp(character.MapId, x, y);
         if (ClassicSkills.TeleportProblem(character.PositionX, character.PositionY, toX, toY) is { } problem)
             return (false, problem, character.PositionX, character.PositionY);
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace MuClassicEvolution.Server.Persistence;
@@ -30,10 +31,35 @@ public static class MapCatalog
     };
 
     /// <summary>
-    /// Tamanho de mapa provisório — Documentation/WORLD_CONTENT.md não define dimensões reais
-    /// ainda (pendência). Usado só para colocar um limite básico de movimentação.
+    /// Decisão #117: tamanho de cada mapa em unidades lógicas (0 até o tamanho − 1). Os mapas refeitos fiéis ao original
+    /// têm os 256 × 256 tiles dele, a <see cref="UnitsPerTile"/> unidades por tile (1 tile ≈ 0,96 m; Lorencia ≈ 246 m);
+    /// os que ainda não foram refeitos seguem com o tamanho provisório (<see cref="DefaultMapSize"/>, 120 m).
     /// </summary>
-    public const int PlaceholderMapSize = 1000;
+    public const int DefaultMapSize = 1000, UnitsPerTile = 8, OriginalTiles = 256;
+
+    /// <summary>Mapas já no tamanho e na disposição do original (decisão #117) — o resto usa <see cref="DefaultMapSize"/>.</summary>
+    private static readonly Dictionary<int, int> Sizes = new();
+
+    public static int SizeOf(int mapId) => Sizes.TryGetValue(mapId, out var size) ? size : DefaultMapSize;
+
+    /// <summary>O centro do mapa (fica na origem do mundo 3D no cliente).</summary>
+    public static int CenterOf(int mapId) => SizeOf(mapId) / 2;
+
+    /// <summary>
+    /// Decisão #117: mapa refeito fiel ao original (tamanho e orientação dele: o y cresce pro "norte", e a câmera diagonal
+    /// mostra o mapa como no MU — o cliente espelha o eixo y nesses mapas).
+    /// </summary>
+    public static bool IsFaithful(int mapId) => Sizes.ContainsKey(mapId);
+
+    /// <summary>Tile do original (0–255) → unidade lógica (o meio do tile).</summary>
+    public static int FromTile(int tile) => tile * UnitsPerTile + UnitsPerTile / 2;
+
+    /// <summary>Prende a posição dentro do mapa.</summary>
+    public static (int X, int Y) Clamp(int mapId, int x, int y)
+    {
+        var max = SizeOf(mapId) - 1;
+        return (Math.Clamp(x, 0, max), Math.Clamp(y, 0, max));
+    }
 
     /// <summary>
     /// Onde o personagem renasce ao morrer (decisão #64) e aonde o Pergaminho de Retorno leva:

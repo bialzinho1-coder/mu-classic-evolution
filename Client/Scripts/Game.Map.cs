@@ -113,7 +113,7 @@ public partial class Game
     {
         var list = new List<MapMarker>();
         var hero = WorldToLogicalF(_player.GlobalPosition);
-        list.Add(new MapMarker(hero.X, hero.Y, MarkerKind.Hero, "", _model.Rotation.Y));
+        list.Add(new MapMarker(hero.X, hero.Y, MarkerKind.Hero, "", HeroFacingOnMap()));
         foreach (var npc in _npcs.Values)
         {
             var p = WorldToLogicalF(npc.Position);
@@ -137,5 +137,12 @@ public partial class Game
         return list;
     }
 
-    private static Vector2 WorldToLogicalF(Vector3 p) => new(p.X / WorldScale + 500, p.Z / WorldScale + 500);
+    private static Vector2 WorldToLogicalF(Vector3 p) => new(p.X / WorldScale + MapCenter, p.Z * MapYSign / WorldScale + MapCenter);
+
+    /// <summary>Pra onde o herói olha, como ângulo no plano lógico do mapa (x, y) — o minimapa gira isso pra tela.</summary>
+    private float HeroFacingOnMap()
+    {
+        var r = _model.Rotation.Y; // mundo: (sen r, cos r) em (X, Z)
+        return Mathf.Atan2(Mathf.Sin(r), MapYSign * Mathf.Cos(r));
+    }
 }

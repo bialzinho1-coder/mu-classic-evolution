@@ -18,9 +18,20 @@ namespace MUClassicEvolution.Client;
 /// </summary>
 public partial class Game : Node3D
 {
-    // 1 unidade lógica do servidor (mapa 0-999) = 0,12 m → o mapa inteiro tem 120 m, centrado na origem.
+    // 1 unidade lógica do servidor = 0,12 m, com o centro do mapa na origem. Decisão #117: cada mapa tem o seu tamanho
+    // (os provisórios, 1000 = 120 m; os refeitos fiéis ao original, 256 tiles × 8 = 2048 ≈ 246 m).
     private const float WorldScale = 0.12f;
-    private const float MapHalfSize = 59f;
+    private static float MapHalfSize => CurrentMapSize * WorldScale / 2 - 1f;
+
+    /// <summary>Tamanho do mapa atual em unidades lógicas (decisão #117).</summary>
+    public static int CurrentMapSize => MapCatalog.SizeOf(GameSession.MapId);
+    private static int MapCenter => MapCatalog.CenterOf(GameSession.MapId);
+
+    /// <summary>
+    /// Decisão #117: nos mapas fiéis ao original o y lógico cresce pro −Z do mundo (no Godot o +Z aponta "pra baixo" visto de
+    /// cima), pra o mapa não aparecer espelhado em relação ao MU; nos provisórios segue como antes (+Z).
+    /// </summary>
+    private static float MapYSign => MapCatalog.IsFaithful(GameSession.MapId) ? -1f : 1f;
     private const float WalkSpeed = 4.5f;
     private const float AttackRange = 2.4f;
 
@@ -28,7 +39,8 @@ public partial class Game : Node3D
     private const float BowRange = 7.6f;
     private const double MoveSyncInterval = 0.25;
     private const double OfflineAttackCooldown = 0.9;
-    private static readonly Vector3 CameraOffset = new(0, 8.5f, 6.5f);
+    // Decisão #117: câmera diagonal, como no original (o mapa aparece girado 45°). Mesma altura e distância da #116.
+    private static readonly Vector3 CameraOffset = new(6.5f / Mathf.Sqrt2, 8.5f, 6.5f / Mathf.Sqrt2);
 
     // Monstros vivos (decisão #65): online o servidor manda posição/HP ~5×/s; offline o mesmo
     // MonsterBrain do servidor roda aqui. O catálogo (MonsterCatalog) é o mesmo arquivo do servidor.
@@ -1073,6 +1085,19 @@ public partial class Game : Node3D
         }
         _camera.GlobalPosition = _cameraFocus + (CameraOffset - Vector3.Up * 1.0f) * _zoom; // o zoom só aproxima: o ângulo não muda
         _camera.LookAt(_cameraFocus);
+        Minimap.View = ScreenBasisOfMap();
+    }
+
+    /// <summary>
+    /// Decisão #117: como os eixos lógicos do mapa aparecem na tela (direita, baixo) com a câmera atual — o minimapa e o
+    /// mapa grande giram junto, como no original.
+    /// </summary>
+    private Transform2D ScreenBasisOfMap()
+    {
+        var right = (_camera.GlobalBasis.X with { Y = 0 }).Normalized();
+        var forward = ((-_camera.GlobalBasis.Z) with { Y = 0 }).Normalized();
+        Vector2 OnScreen(Vector3 d) => new(d.Dot(right), -d.Dot(forward));
+        return new Transform2D(OnScreen(Vector3.Right), OnScreen(new Vector3(0, 0, MapYSign)), Vector2.Zero);
     }
 
     /// <summary>Decisão #116: quão rápido a câmera alcança o herói e o zoom alcança o alvo (por segundo).</summary>
@@ -1155,11 +1180,17 @@ public partial class Game : Node3D
 
     private static Vector2 Flat(Vector3 v) => new(v.X, v.Z);
 
-    private static Vector3 LogicalToWorld(int x, int y) => new((x - 500) * WorldScale, 0.1f, (y - 500) * WorldScale);
+    private static Vector3 LogicalToWorld(int x, int y) => LogicalToWorldF(x, y);
 
-    private static Vector2I WorldToLogical(Vector3 p) => new(
-        Math.Clamp((int)Math.Round(p.X / WorldScale + 500), 0, 999),
-        Math.Clamp((int)Math.Round(p.Z / WorldScale + 500), 0, 999));
+    /// <summary>Unidade lógica do mapa atual → mundo 3D (decisão #117: centro e tamanho de cada mapa).</summary>
+    private static Vector3 LogicalToWorldF(float x, float y) => new((x - MapCenter) * WorldScale, 0.1f, (y - MapCenter) * WorldScale * MapYSign);
+
+    private static Vector2I WorldToLogical(Vector3 p)
+    {
+        var f = WorldToLogicalF(p);
+        var max = CurrentMapSize - 1;
+        return new(Math.Clamp((int)Math.Round(f.X), 0, max), Math.Clamp((int)Math.Round(f.Y), 0, max));
+    }
 
     /// <summary>
     /// Item caído no chão (decisão #63): ícone de pé girando devagar + nome colorido (verde =
@@ -1368,7 +1399,7 @@ public partial class Game : Node3D
                 return;
             }
 
-            var target = new Vector3((State.X - 500) * WorldScale, 0, (State.Y - 500) * WorldScale);
+            var target = LogicalToWorldF(State.X, State.Y) with { Y = 0 };
             var current = _root.GlobalPosition;
             var next = current.DistanceTo(target) > 4f ? target : current.Lerp(target, (float)Math.Min(1, delta * 8));
             var step = new Vector2(next.X - current.X, next.Z - current.Z);

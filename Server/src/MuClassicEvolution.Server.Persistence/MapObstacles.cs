@@ -12,7 +12,10 @@ namespace MuClassicEvolution.Server.Persistence;
 /// </summary>
 public static partial class MapObstacles
 {
-    public const int Cell = 4, Size = 1000 / Cell;
+    public const int Cell = 4;
+
+    /// <summary>Células por lado da grade do mapa (decisão #117: cada mapa tem o seu tamanho).</summary>
+    public static int GridSize(int mapId) => MapCatalog.SizeOf(mapId) / Cell;
 
     // Lazy: o Data fica no outro arquivo (a ordem de inicialização entre arquivos parciais não é garantida).
     private static readonly Lazy<Dictionary<int, byte[]>> LazyGrids = new(() => Data.ToDictionary(kv => kv.Key, kv => Convert.FromBase64String(kv.Value)));
@@ -23,10 +26,11 @@ public static partial class MapObstacles
     public static bool IsBlocked(int mapId, float x, float y)
     {
         if (!Grids.TryGetValue(mapId, out var bits)) return false;
+        var size = GridSize(mapId);
         var gx = (int)MathF.Floor(x / Cell);
         var gy = (int)MathF.Floor(y / Cell);
-        if (gx < 0 || gy < 0 || gx >= Size || gy >= Size) return true; // fora do mapa
-        var i = gy * Size + gx;
+        if (gx < 0 || gy < 0 || gx >= size || gy >= size) return true; // fora do mapa
+        var i = gy * size + gx;
         return (bits[i >> 3] >> (i & 7) & 1) == 1;
     }
 

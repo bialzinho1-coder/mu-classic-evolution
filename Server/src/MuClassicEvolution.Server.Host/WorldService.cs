@@ -62,8 +62,7 @@ public sealed class WorldService(IDbContextFactory<MuDbContext> dbContextFactory
             (character.MapId, character.PositionX, character.PositionY) = moved;
         }
 
-        var clampedX = Math.Clamp(targetX, 0, MapCatalog.PlaceholderMapSize - 1);
-        var clampedY = Math.Clamp(targetY, 0, MapCatalog.PlaceholderMapSize - 1);
+        var (clampedX, clampedY) = MapCatalog.Clamp(character.MapId, targetX, targetY);
 
         var deltaX = clampedX - character.PositionX;
         var deltaY = clampedY - character.PositionY;
