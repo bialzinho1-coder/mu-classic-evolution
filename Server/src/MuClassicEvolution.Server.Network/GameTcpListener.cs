@@ -37,7 +37,8 @@ public sealed class GameTcpListener(
     IGuildWorldService guildWorldService,
     ISocialService socialService,
     IBloodCastleService bloodCastle,
-    IDevilSquareService devilSquare) : BackgroundService
+    IDevilSquareService devilSquare,
+    IChaosCastleService chaosCastle) : BackgroundService
 {
     /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
     private sealed class ConnectionSession
@@ -294,6 +295,14 @@ public sealed class GameTcpListener(
                 var (npcId, action) = TrainerRequestMessage.Read(plaintext);
                 await HandleInventoryActionAsync(stream, channel, session, GameOpcode.TrainerResponse,
                     id => itemService.TrainerAsync(id, npcId, action, cancellationToken), cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.ChaosCastleRequest) // decisão #102
+            {
+                var ccResult = session.ActiveCharacterId is { } ccPlayer && plaintext.Length > 0
+                    ? await chaosCastle.HandleAsync(ccPlayer, plaintext[0], cancellationToken)
+                    : (false, "Nenhum personagem ativo.", default(BloodCastleView));
+                await SendPacketAsync(stream, channel, (ushort)GameOpcode.ChaosCastleResponse, session.SendSequence++,
+                    BloodCastleResponseMessage.Write(ccResult.Item1, ccResult.Item2, ccResult.Item3), cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.DevilSquareRequest) // decisão #101
             {

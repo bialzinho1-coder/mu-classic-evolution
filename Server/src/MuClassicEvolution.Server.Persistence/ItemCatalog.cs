@@ -82,6 +82,8 @@ public static class ItemCatalog
         [94] = new ItemTemplate(94, "Osso de Sangue", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [95] = new ItemTemplate(95, "Pergaminho do Arcanjo", EquipmentSlot.Consumable, 0, 0, 0, 1),
         [96] = new ItemTemplate(96, "Arma do Arcanjo", EquipmentSlot.Consumable, 0, 0, 0, 1),
+        // Decisão #102: entrada do Chaos Castle (a Lumen vende).
+        [97] = new ItemTemplate(97, "Armadura do Guardião", EquipmentSlot.Consumable, 0, 0, 0, 15),
 
         // Pergaminhos do mago e orbes da elfa (decisão #79; habilidades do original desde a #84): usar ensina a habilidade
         // (SkillLearningRules). Requisitos = os da habilidade (nível e Energia/Agilidade), travados pela classe.
@@ -328,7 +330,7 @@ public static class ItemCatalog
     /// <summary>Itens que não entram no sorteio normal: os especiais acima e o que só sai da máquina do Caos.</summary>
     public static bool IsSpecialOrCrafted(int templateId) =>
         JewelRules.IsJewel(templateId) || ChaosMixRules.IsIngredient(templateId) || ChaosMixRules.IsCraftedOnly(templateId)
-        || templateId is BloodCastleRules.Cloak or BloodCastleRules.ArchangelWeapon
+        || templateId is BloodCastleRules.Cloak or BloodCastleRules.ArchangelWeapon or ChaosCastleRules.GuardsmanArmor
         || PetRules.IsSpirit(templateId) || PetRules.IsPet(templateId);
 
     /// <summary>Um sorteio só pros drops especiais (faixas acumuladas); nulo = nenhum.</summary>

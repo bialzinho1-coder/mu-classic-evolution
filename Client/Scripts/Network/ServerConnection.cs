@@ -689,6 +689,13 @@ public sealed class ServerConnection : IDisposable
         return MuClassicEvolution.Server.Network.BloodCastleResponseMessage.Read(plaintext);
     }
 
+    /// <summary>Decisão #102 — ChaosCastleRequest (1186) → ChaosCastleResponse (1187).</summary>
+    public async Task<(bool Success, string Message, MuClassicEvolution.Server.Network.BloodCastleView View)> SendChaosCastleAsync(byte action, CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1186, [action], cancellationToken);
+        return MuClassicEvolution.Server.Network.BloodCastleResponseMessage.Read(plaintext);
+    }
+
     /// <summary>Decisão #101 — DevilSquareRequest (1184) → DevilSquareResponse (1185), mesma visão do Blood Castle.</summary>
     public async Task<(bool Success, string Message, MuClassicEvolution.Server.Network.BloodCastleView View)> SendDevilSquareAsync(byte action, CancellationToken cancellationToken = default)
     {

@@ -27,6 +27,7 @@ public static class MonsterCatalog
     {
         for (var tier = 1; tier <= BloodCastleRules.Tiers; tier++) SpawnsByMap[BloodCastleRules.MapId(tier)] = BloodCastleRules.Spawns(tier);
         for (var square = 1; square <= DevilSquareRules.Squares; square++) SpawnsByMap[DevilSquareRules.MapId(square)] = DevilSquareRules.Spawns(square); // decisão #101
+        for (var castle = 1; castle <= ChaosCastleRules.Castles; castle++) SpawnsByMap[ChaosCastleRules.MapId(castle)] = ChaosCastleRules.Spawns(castle); // decisão #102
     }
 
     public static readonly Dictionary<int, List<MonsterTemplate>> SpawnsByMap = new()

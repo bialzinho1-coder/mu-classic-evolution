@@ -178,6 +178,9 @@ public enum GameOpcode : ushort
     // Decisão #101: Devil Square.
     DevilSquareRequest = 1184,
     DevilSquareResponse = 1185,
+    // Decisão #102: Chaos Castle.
+    ChaosCastleRequest = 1186,
+    ChaosCastleResponse = 1187,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

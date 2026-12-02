@@ -359,6 +359,20 @@ public sealed class MonsterWorld
         }
     }
 
+    /// <summary>Decisão #102: monstros fora da área (Chaos Castle encolhendo) são puxados pra borda de dentro.</summary>
+    public void ClampMonsters(int mapId, (int X0, int Y0, int X1, int Y1) area)
+    {
+        lock (_lock)
+            if (_maps.TryGetValue(mapId, out var monsters))
+                foreach (var m in monsters.Values.Where(m => m.Alive))
+                {
+                    (m.X, m.Y) = (Math.Clamp(m.X, area.X0 + 5, area.X1 - 5), Math.Clamp(m.Y, area.Y0 + 5, area.Y1 - 5));
+                    // A casa também vem pra dentro (senão o monstro volta andando pra fora da borda).
+                    (m.HomeX, m.HomeY) = (Math.Clamp(m.HomeX, area.X0 + 5, area.X1 - 5), Math.Clamp(m.HomeY, area.Y0 + 5, area.Y1 - 5));
+                    (m.WanderX, m.WanderY) = (m.X, m.Y);
+                }
+    }
+
     /// <summary>Decisão #100: os monstros do filtro param de renascer (os vivos continuam até morrer).</summary>
     public void StopRespawning(int mapId, Func<MonsterState, bool> which)
     {

@@ -25,7 +25,7 @@ public sealed class SelfDefenseRegistry(Func<DateTimeOffset>? clock = null)
 public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFactory, MonsterWorld world, PlayerHealthRegistry health,
     ManaRegistry mana, ActiveBuffRegistry buffs, ActiveControlRegistry controls, AttackCooldownRegistry attackCooldown,
     SelfDefenseRegistry selfDefense, GroundItemRegistry groundItems, PartyRegistry parties, ILogger<WorldPvpService> logger,
-    PersonalStoreService stores, GuildWarService wars)
+    PersonalStoreService stores, GuildWarService wars, ChaosCastleService chaosCastle)
 {
     private readonly Random _random = new();
 
@@ -37,7 +37,11 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         if (t.Dead || a.Dead) return $"{target.Name} já caiu.";
         if (a.MapId != t.MapId) return $"{target.Name} não está neste mapa.";
         if (PkRules.IsSafe(a.MapId, a.X, a.Y) || PkRules.IsSafe(t.MapId, t.X, t.Y)) return "Não dá pra lutar dentro da cidade.";
-        if (parties.MembersOf(attacker.Id).Contains(target.Id)) return $"{target.Name} é da sua party.";
+        // Decisão #102: no Chaos Castle é todos contra todos (sem party), mas só depois de começar.
+        var castle = ChaosCastleRules.IsChaosCastle(a.MapId);
+        if (castle && !(chaosCastle.Fighting(attacker.Id) && chaosCastle.Fighting(target.Id))) return "Espere o Chaos Castle começar.";
+        if (!castle && parties.MembersOf(attacker.Id).Contains(target.Id)) return $"{target.Name} é da sua party.";
+        if (!castle && (BloodCastleRules.IsBloodCastle(a.MapId) || DevilSquareRules.IsDevilSquare(a.MapId))) return "Não há PvP neste evento.";
         if ((a.X - t.X) * (a.X - t.X) + (a.Y - t.Y) * (a.Y - t.Y) > reach * reach) return $"Chegue mais perto de {target.Name}.";
         return null;
     }
@@ -104,10 +108,12 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         var (rMap, rx, ry) = world.KillPlayer(target.Id);
         stores.Close(target.Id); // decisão #96
         (target.MapId, target.PositionX, target.PositionY) = (rMap, rx, ry);
-        // Decisão #98: guerra de guildas — sem PK e sem penalidade de morte; o abate vai pro placar.
-        var atWar = wars.AtWar(attacker.GuildId, target.GuildId);
+        // Decisão #98: guerra de guildas — sem PK e sem penalidade de morte; o abate vai pro placar. #102: o Chaos Castle também.
+        var inCastle = ChaosCastleRules.IsChaosCastle(deathMap);
+        if (inCastle) chaosCastle.OnPlayerKilled(attacker.Id, target.Id);
+        var atWar = inCastle || wars.AtWar(attacker.GuildId, target.GuildId);
         var penalty = atWar ? "" : DeathPenalty.Apply(target, targetItems, deathMap, (int)dx, (int)dy, groundItems, db, _random);
-        if (atWar && wars.RecordKill(attacker.GuildId!.Value, target.GuildId!.Value) is { } war)
+        if (!inCastle && atWar && wars.RecordKill(attacker.GuildId!.Value, target.GuildId!.Value) is { } war)
             await wars.AnnounceAsync([war.A, war.B], $"Guerra: {attacker.Name} derrubou {target.Name}. Placar {war.AName} {war.KillsA} × {war.KillsB} {war.BName}.", cancellationToken);
 
         var counts = !atWar && PkRules.KillCounts(target.PkLevel, selfDefense.Has(attacker.Id, target.Id));

@@ -152,6 +152,7 @@ public partial class Game
         else if (npc.Template.Kind == NpcKind.GuildMaster) OpenGuildMaster(); // decisão #97
         else if (npc.Template.Kind is NpcKind.BloodCastle or NpcKind.Archangel) TalkBloodCastleNpc(npc.Template.Kind); // decisão #100
         else if (npc.Template.Kind == NpcKind.DevilSquare) TalkCharon(); // decisão #101
+        else if (npc.Template.Kind == NpcKind.ChaosCastle) TalkChaosGuard(); // decisão #102
         else _ = OpenShopAsync(npc);
         return null;
     }

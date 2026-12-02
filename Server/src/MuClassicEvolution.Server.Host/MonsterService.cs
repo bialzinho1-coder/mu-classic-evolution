@@ -97,7 +97,7 @@ public sealed class MonsterService(IDbContextFactory<MuDbContext> dbContextFacto
 
 /// <summary>Relógio do mundo dos monstros: 10 passos por segundo; grava no banco a ida pra cidade de quem morreu.</summary>
 public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuDbContext> dbContextFactory, ILogger<MonsterWorldTicker> logger,
-    PartyExperience partyExperience, GroundItemRegistry groundItems, PersonalStoreService stores) : BackgroundService
+    PartyExperience partyExperience, GroundItemRegistry groundItems, PersonalStoreService stores, ChaosCastleService chaosCastle) : BackgroundService
 {
     private readonly Random _random = new();
 
@@ -124,7 +124,9 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     // Decisão #94: penalidade de morte (XP, Zen e, pro PK, um item equipado no chão).
                     var spot = world.TakeDeathSpot(characterId) ?? (mapId, x, y);
                     var equipped = await db.Items.Where(i => i.CharacterId == characterId && i.EquippedSlot != null).ToListAsync(stoppingToken);
-                    var penalty = DeathPenalty.Apply(character, equipped, spot.MapId, (int)spot.X, (int)spot.Y, groundItems, db, _random);
+                    var inCastle = ChaosCastleRules.IsChaosCastle(spot.MapId); // decisão #102: cair no Chaos Castle não tem penalidade
+                    if (inCastle) chaosCastle.OnPlayerDied(characterId);
+                    var penalty = inCastle ? "" : DeathPenalty.Apply(character, equipped, spot.MapId, (int)spot.X, (int)spot.Y, groundItems, db, _random);
                     await db.SaveChangesAsync(stoppingToken);
                     world.EnqueueChat([characterId], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "", $"Você morreu e renasceu na cidade.{penalty}"));
                     logger.LogInformation("{Name} morreu pra um monstro e renasceu na cidade.", character.Name);

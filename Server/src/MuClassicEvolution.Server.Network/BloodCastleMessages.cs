@@ -14,6 +14,12 @@ public interface IBloodCastleService
     System.Threading.Tasks.Task<(bool Success, string Message, BloodCastleView View)> HandleAsync(Guid characterId, byte action, System.Threading.CancellationToken cancellationToken);
 }
 
+/// <summary>Decisão #102: Chaos Castle — mesma visão; ações 0 consultar, 1 entrar, 3 abrir já (teste).</summary>
+public interface IChaosCastleService
+{
+    System.Threading.Tasks.Task<(bool Success, string Message, BloodCastleView View)> HandleAsync(Guid characterId, byte action, System.Threading.CancellationToken cancellationToken);
+}
+
 /// <summary>Decisão #101: Devil Square — mesma visão (fase, praça, segundos, pontos/colocação, teste, próximo horário). Ações: 0 consultar, 1 entrar, 3 abrir já (teste).</summary>
 public interface IDevilSquareService
 {

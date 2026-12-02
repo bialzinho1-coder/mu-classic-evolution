@@ -33,6 +33,9 @@ builder.Services.AddHostedService<BloodCastleTicker>();
 builder.Services.AddSingleton<DevilSquareService>(); // decisão #101
 builder.Services.AddSingleton<IDevilSquareService>(sp => sp.GetRequiredService<DevilSquareService>());
 builder.Services.AddHostedService<DevilSquareTicker>();
+builder.Services.AddSingleton<ChaosCastleService>(); // decisão #102
+builder.Services.AddSingleton<IChaosCastleService>(sp => sp.GetRequiredService<ChaosCastleService>());
+builder.Services.AddHostedService<ChaosCastleTicker>();
 builder.Services.AddSingleton<EventSessionRegistry>();
 builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSingleton<AttackCooldownRegistry>();

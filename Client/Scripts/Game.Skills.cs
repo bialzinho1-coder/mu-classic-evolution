@@ -119,6 +119,7 @@ public partial class Game
         buffs.Add(MailStatus); // decisão #99
         buffs.Add(BloodCastleStatus); // decisão #100
         buffs.Add(DevilSquareStatus); // decisão #101
+        buffs.Add(ChaosCastleStatus); // decisão #102
         if (_stats.PkLevel > 0) // decisão #94: o próprio PK e quanto falta pra baixar
             buffs.Add($"{PkRules.Label(_stats.PkLevel)} ({_stats.PkSecondsLeft / 3600}h{_stats.PkSecondsLeft % 3600 / 60:00})");
         if (_clock < _buffUntil) buffs.Add($"{_buffName} {Math.Ceiling(_buffUntil - _clock):0}s");

@@ -9,8 +9,8 @@ public sealed class MonsterState
     public required int SpawnId { get; init; }
     public required string Name { get; init; }
     public required int Level { get; init; }
-    public required float HomeX { get; init; }
-    public required float HomeY { get; init; }
+    public required float HomeX { get; set; } // #102: o Chaos Castle muda a casa quando a área encolhe
+    public required float HomeY { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public int MaxHp { get; init; }

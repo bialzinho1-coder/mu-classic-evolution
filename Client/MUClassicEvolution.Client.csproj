@@ -53,6 +53,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\GuildEmblemRules.cs" Link="Scripts\Shared\GuildEmblemRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\BloodCastleRules.cs" Link="Scripts\Shared\BloodCastleRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DevilSquareRules.cs" Link="Scripts\Shared\DevilSquareRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ChaosCastleRules.cs" Link="Scripts\Shared\ChaosCastleRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Network\BloodCastleMessages.cs" Link="Scripts\Shared\BloodCastleMessages.cs" />
   </ItemGroup>
 </Project>

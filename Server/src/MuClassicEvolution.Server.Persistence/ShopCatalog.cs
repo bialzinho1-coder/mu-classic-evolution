@@ -84,6 +84,7 @@ public enum NpcKind
     BloodCastle = 5, // decisão #100: Mensageiro do Arcanjo (entrada)
     Archangel = 6,   // decisão #100: Arcanjo (entrega da arma)
     DevilSquare = 7, // decisão #101: Charon (entrada do Devil Square)
+    ChaosCastle = 8, // decisão #102: Guarda do Caos (entrada do Chaos Castle)
 }
 
 /// <summary>NPC fixo num mapa. Posição em unidades lógicas (0-999).</summary>
@@ -110,7 +111,7 @@ public static class ShopCatalog
         new(1, "Hanzo", "Ferreiro", 1, 468, 548, NpcKind.Shop, [1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
             2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78,
             3000, 3004, 3001, 3002] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85); escudos de entrada do original (#92) */),
-        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35]),
+        new(2, "Lumen", "Garçonete", 1, 532, 548, NpcKind.Shop, [30, 31, 32, 33, 34, 35, 97]), // #102: Armadura do Guardião
         new(3, "Guardião do Baú", "Baú", 1, 558, 548, NpcKind.Vault, []),
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.
         // Decisão #82: o Treinador dos pets do Dark Lord (no original fica em Lorencia) — cria o corvo e o cavalo a
@@ -142,6 +143,7 @@ public static class ShopCatalog
         new(36, "Arcanjo", "Blood Castle 6", 115, 545, 225, NpcKind.Archangel, []),
         new(37, "Arcanjo", "Blood Castle 7", 116, 545, 225, NpcKind.Archangel, []),
         // Decisão #101: a Charon leva ao Devil Square (em Noria, como no original).
+        new(ChaosCastleRules.NpcId, "Guarda do Caos", "Chaos Castle", 1, 470, 610, NpcKind.ChaosCastle, []), // decisão #102
         new(DevilSquareRules.CharonNpcId, "Charon", "Devil Square", 2, 520, 610, NpcKind.DevilSquare, []),
     }.ToDictionary(n => n.NpcId);
 
@@ -157,7 +159,8 @@ public static class ShopCatalog
         [86] = 100_000, [87] = 100_000, [88] = 100_000, [89] = 100_000, // itens das missões (decisão #87): à venda só pra teste
         [45] = 150_000, [46] = 150_000, [47] = 150_000, [48] = 450_000, [49] = 450_000, [50] = 450_000,
         // Decisão #92: ingredientes e asas de 2º nível (ninguém vende; o valor pesa na chance da máquina).
-        [91] = 300_000, [92] = 300_000, [93] = 150_000, [94] = 60_000, [95] = 60_000, [96] = 3, // decisão #100 [3101] = 1_500_000, [3102] = 1_500_000, [3103] = 1_500_000, [3104] = 1_500_000, [3105] = 1_500_000,
+        [91] = 300_000, [92] = 300_000, [93] = 150_000, [94] = 60_000, [95] = 60_000, [96] = 3, // decisão #100
+        [97] = 200_000, // decisão #102: Armadura do Guardião [3101] = 1_500_000, [3102] = 1_500_000, [3103] = 1_500_000, [3104] = 1_500_000, [3105] = 1_500_000,
     };
 
     /// <summary>Preço de compra de um item (por unidade). Sem preço fixo: cresce com o nível exigido.</summary>
