@@ -28,12 +28,60 @@ public partial class Game
         [3] = "res://Assets/Environment/devias.glb", // decisão #77
     };
 
+    // Decisão #121: textura de cada material do cenário de Lorencia (Tools/Textures/make_textures.py,
+    // arte própria) e quantos metros ela cobre antes de repetir. Projeção triplanar no mundo: o cenário
+    // é feito por código no Blender, sem UV.
+    private static readonly Dictionary<string, (string Texture, float Meters)> LorenciaTextures = new()
+    {
+        ["LorGrass"] = ("grass", 3f), ["LorGrassFar"] = ("grass", 4f), ["LorMeadow"] = ("grass", 3f),
+        ["LorDirt"] = ("dirt", 3f), ["LorGraveSoil"] = ("dirt", 3f),
+        ["LorPaving"] = ("cobble", 2.4f),
+        ["LorStone"] = ("blocks", 2f), ["LorStoneDark"] = ("blocks", 2f), ["LorStoneTop"] = ("blocks", 2f), ["LorStoneDarkTop"] = ("blocks", 2f),
+        ["LorRock"] = ("rock", 5f), ["LorMountain"] = ("rock", 12f),
+        ["LorRoofTile"] = ("roof", 1.6f), ["LorRoofSlate"] = ("roof", 1.6f),
+        ["LorWood"] = ("wood", 1.6f), ["LorWoodTrim"] = ("wood", 1.6f), ["LorBark"] = ("wood", 2f),
+        ["LorPlaster"] = ("plaster", 3f),
+    };
+
+    // Decisão #121: cores mais escuras que as do Blender pra pedra e calçamento (a praça ficava clara
+    // demais com o sol do jogo) e a água menos saturada; em sRGB, como no Godot.
+    private static readonly Dictionary<string, Color> LorenciaColors = new()
+    {
+        ["LorPaving"] = new Color(0.36f, 0.34f, 0.31f),
+        ["LorStone"] = new Color(0.47f, 0.45f, 0.41f), ["LorStoneTop"] = new Color(0.47f, 0.45f, 0.41f),
+        ["LorPlaster"] = new Color(0.80f, 0.74f, 0.63f),
+        ["LorWater"] = new Color(0.15f, 0.31f, 0.42f),
+    };
+
+    private static void ApplyLorenciaTextures(Node node)
+    {
+        if (node is MeshInstance3D mesh && mesh.Mesh is not null)
+            for (var i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+            {
+                if (mesh.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D c && LorenciaColors.TryGetValue(c.ResourceName, out var color))
+                    c.AlbedoColor = color;
+                if (mesh.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D m && m.AlbedoTexture is null
+                    && LorenciaTextures.TryGetValue(m.ResourceName, out var tex)
+                    && GD.Load<Texture2D>($"res://Assets/Textures/Lorencia/{tex.Texture}.png") is { } image)
+                {
+                    m.AlbedoTexture = image;
+                    m.Uv1Triplanar = true;
+                    m.Uv1WorldTriplanar = true;
+                    m.Uv1TriplanarSharpness = 4f;
+                    m.Uv1Scale = Vector3.One / tex.Meters;
+                    m.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+                }
+            }
+        foreach (var child in node.GetChildren()) ApplyLorenciaTextures(child);
+    }
+
     /// <summary>Troca o cenário de Lorencia pelo do mapa, se ele tiver um próprio.</summary>
     private static void LoadScenery(NavigationRegion3D navRegion, int mapId)
     {
         // Decisão #119: Lorencia (o cenário da cena Game.tscn) ganha as marcas das saídas.
         if (mapId == 1)
         {
+            if (navRegion.GetNodeOrNull("Lorencia") is { } town) ApplyLorenciaTextures(town);
             navRegion.AddChild(BuildGateMarkers(mapId));
             return;
         }

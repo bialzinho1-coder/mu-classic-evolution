@@ -156,6 +156,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
+  - [x] Acabamento de Lorencia: texturas próprias (grama, terra, calçamento, muralha, rocha, telhas, madeira, reboco) e a praça menos clara ✅ (#121).
   - [x] Modelos 3D dos monstros de Lorencia (Lich, Skeleton Warrior, Giant, Budge Dragon voando, Elite Bull Fighter e o Guarda da Cidade) ✅ (#120).
   - [x] Cenário 3D de Lorencia em tamanho real (cidade murada, praça, casas, florestas, cemitério e a cripta do Dungeon), paredes e minimapa ✅ (#119).
   - [x] Lorencia no tamanho e na disposição do original: cidade, NPCs, guardas, saídas e os 290 monstros ✅ (#118).
