@@ -197,7 +197,9 @@ public partial class Game
             var moving = step.LengthSquared() > 0.000004f;
             if (moving) _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-14f * (float)delta)), 0); // #116: vira suave
             _root.GlobalPosition = next;
-            Play(!moving ? "Idle" : _anim?.HasAnimation("Run") == true ? "Run" : "Walk"); // decisão #123: corre como o herói
+            var logical = WorldToLogical(next);
+            Play(!moving ? "Idle" // decisões #123/#124: anda na cidade e corre fora, como o herói
+                : !MovementRules.WalksAt(GameSession.MapId, logical.X, logical.Y) && _anim?.HasAnimation("Run") == true ? "Run" : "Walk");
         }
 
         public void FadeOut()
@@ -211,6 +213,13 @@ public partial class Game
         {
             if (_anim is null || !_anim.HasAnimation(name)) return;
             if (restart || _anim.CurrentAnimation != name) _anim.Play(name, customBlend: 0.2);
+            // Decisão #124: o mesmo ritmo do herói (corrida 4,5 m/s, andar na cidade 2,2 m/s) pra os pés não escorregarem.
+            _anim.SpeedScale = name switch
+            {
+                "Run" => MovementRules.RunSpeed / RunAnimationSpeed,
+                "Walk" => MovementRules.TownWalkSpeed / WalkAnimationSpeed,
+                _ => 1f,
+            };
         }
     }
 }

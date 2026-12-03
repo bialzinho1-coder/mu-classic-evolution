@@ -32,7 +32,17 @@ public partial class Game : Node3D
     /// cima), pra o mapa não aparecer espelhado em relação ao MU; nos provisórios segue como antes (+Z).
     /// </summary>
     private static float MapYSign => MapCatalog.IsFaithful(GameSession.MapId) ? -1f : 1f;
-    private const float WalkSpeed = 4.5f;
+    /// <summary>Decisão #124: anda na cidade (zona segura), corre fora dela, como no original.</summary>
+    private bool InTown
+    {
+        get
+        {
+            var p = WorldToLogical(_player.GlobalPosition);
+            return MovementRules.WalksAt(GameSession.MapId, p.X, p.Y);
+        }
+    }
+
+    private float WalkSpeed => InTown ? MovementRules.TownWalkSpeed : MovementRules.RunSpeed;
     private const float AttackRange = 2.4f;
 
     /// <summary>Alcance do arco (decisão #78): 7,6 m — o servidor aceita até 8,4 m (ArcheryRules.BowReach).</summary>
@@ -685,7 +695,12 @@ public partial class Game : Node3D
         _player.GlobalPosition = new Vector3(Mathf.Clamp(p.X, -MapHalfSize, MapHalfSize), p.Y, Mathf.Clamp(p.Z, -MapHalfSize, MapHalfSize));
 
         var moving = new Vector2(velocity.X, velocity.Z).Length() > 0.1f;
-        if (moving) Play(MoveAnimation);
+        if (moving)
+        {
+            var move = MoveAnimation;
+            if (_anim?.CurrentAnimation != move) Play(move);
+            else if (_anim is not null) _anim.SpeedScale = Mathf.Clamp(CurrentWalkSpeed / (move == "Run" ? RunAnimationSpeed : WalkAnimationSpeed), 0.6f, 2.2f);
+        }
         else if ((string?)_anim?.CurrentAnimation is "Walk" or "Run") Play("Idle");
 
         UpdateCamera(delta);
@@ -1120,19 +1135,24 @@ public partial class Game : Node3D
         _model.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Y), 0);
     }
 
-    // Decisão #123: a corrida do Mixamo cobre ~3,8 m por ciclo-segundo no tamanho do herói; o ritmo acompanha
-    // a velocidade de verdade (4,5 m/s a pé, +25% no cavalo) pra os pés não escorregarem.
-    private const float RunAnimationSpeed = 3.8f;
+    // Decisões #123/#124: no tamanho do herói, a corrida do Mixamo cobre ~2,8 m/s e o andar ~1,4 m/s; o ritmo
+    // acompanha a velocidade de verdade (cidade, campo, cavalo, lentidão) pra os pés não escorregarem.
+    private const float RunAnimationSpeed = 2.8f, WalkAnimationSpeed = 1.4f;
 
-    /// <summary>Anima o deslocamento com a corrida (decisão #123); modelos sem ela usam o andar.</summary>
-    private string MoveAnimation => _anim?.HasAnimation("Run") == true ? "Run" : "Walk";
+    /// <summary>Anda na cidade e corre fora (decisão #124); modelos sem corrida usam o andar.</summary>
+    private string MoveAnimation => !InTown && _anim?.HasAnimation("Run") == true ? "Run" : "Walk";
 
     private void Play(string name, bool restart = false)
     {
         if (_anim is null || !_anim.HasAnimation(name)) return;
         if (!restart && _anim.CurrentAnimation == name && _anim.IsPlaying()) return;
         if (!restart && (string)_anim.CurrentAnimation is "Attack" or "Cast" && _anim.IsPlaying()) return;
-        _anim.SpeedScale = name == "Run" ? Mathf.Clamp(CurrentWalkSpeed / RunAnimationSpeed, 0.8f, 1.6f) : 1f;
+        _anim.SpeedScale = name switch
+        {
+            "Run" => Mathf.Clamp(CurrentWalkSpeed / RunAnimationSpeed, 0.6f, 2.2f),
+            "Walk" => Mathf.Clamp(CurrentWalkSpeed / WalkAnimationSpeed, 0.6f, 2.2f),
+            _ => 1f,
+        };
         _anim.Play(name, customBlend: 0.15);
         if (restart) _anim.Seek(0, true);
     }
