@@ -685,8 +685,8 @@ public partial class Game : Node3D
         _player.GlobalPosition = new Vector3(Mathf.Clamp(p.X, -MapHalfSize, MapHalfSize), p.Y, Mathf.Clamp(p.Z, -MapHalfSize, MapHalfSize));
 
         var moving = new Vector2(velocity.X, velocity.Z).Length() > 0.1f;
-        if (moving) Play("Walk");
-        else if (_anim?.CurrentAnimation == "Walk") Play("Idle");
+        if (moving) Play(MoveAnimation);
+        else if ((string?)_anim?.CurrentAnimation is "Walk" or "Run") Play("Idle");
 
         UpdateCamera(delta);
         SyncMovement(delta);
@@ -1120,11 +1120,19 @@ public partial class Game : Node3D
         _model.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Y), 0);
     }
 
+    // Decisão #123: a corrida do Mixamo cobre ~3,8 m por ciclo-segundo no tamanho do herói; o ritmo acompanha
+    // a velocidade de verdade (4,5 m/s a pé, +25% no cavalo) pra os pés não escorregarem.
+    private const float RunAnimationSpeed = 3.8f;
+
+    /// <summary>Anima o deslocamento com a corrida (decisão #123); modelos sem ela usam o andar.</summary>
+    private string MoveAnimation => _anim?.HasAnimation("Run") == true ? "Run" : "Walk";
+
     private void Play(string name, bool restart = false)
     {
         if (_anim is null || !_anim.HasAnimation(name)) return;
         if (!restart && _anim.CurrentAnimation == name && _anim.IsPlaying()) return;
         if (!restart && (string)_anim.CurrentAnimation is "Attack" or "Cast" && _anim.IsPlaying()) return;
+        _anim.SpeedScale = name == "Run" ? Mathf.Clamp(CurrentWalkSpeed / RunAnimationSpeed, 0.8f, 1.6f) : 1f;
         _anim.Play(name, customBlend: 0.15);
         if (restart) _anim.Seek(0, true);
     }

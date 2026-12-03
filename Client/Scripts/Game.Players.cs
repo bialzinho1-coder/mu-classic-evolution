@@ -197,7 +197,7 @@ public partial class Game
             var moving = step.LengthSquared() > 0.000004f;
             if (moving) _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-14f * (float)delta)), 0); // #116: vira suave
             _root.GlobalPosition = next;
-            Play(moving ? "Walk" : "Idle");
+            Play(!moving ? "Idle" : _anim?.HasAnimation("Run") == true ? "Run" : "Walk"); // decisão #123: corre como o herói
         }
 
         public void FadeOut()
