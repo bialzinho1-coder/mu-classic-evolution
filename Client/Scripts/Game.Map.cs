@@ -43,23 +43,11 @@ public partial class Game
         ["LorPlaster"] = ("plaster", 3f),
     };
 
-    // Decisão #121: cores mais escuras que as do Blender pra pedra e calçamento (a praça ficava clara
-    // demais com o sol do jogo) e a água menos saturada; em sRGB, como no Godot.
-    private static readonly Dictionary<string, Color> LorenciaColors = new()
-    {
-        ["LorPaving"] = new Color(0.36f, 0.34f, 0.31f),
-        ["LorStone"] = new Color(0.47f, 0.45f, 0.41f), ["LorStoneTop"] = new Color(0.47f, 0.45f, 0.41f),
-        ["LorPlaster"] = new Color(0.80f, 0.74f, 0.63f),
-        ["LorWater"] = new Color(0.15f, 0.31f, 0.42f),
-    };
-
     private static void ApplyLorenciaTextures(Node node)
     {
         if (node is MeshInstance3D mesh && mesh.Mesh is not null)
             for (var i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
             {
-                if (mesh.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D c && LorenciaColors.TryGetValue(c.ResourceName, out var color))
-                    c.AlbedoColor = color;
                 if (mesh.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D m && m.AlbedoTexture is null
                     && LorenciaTextures.TryGetValue(m.ResourceName, out var tex)
                     && GD.Load<Texture2D>($"res://Assets/Textures/Lorencia/{tex.Texture}.png") is { } image)
