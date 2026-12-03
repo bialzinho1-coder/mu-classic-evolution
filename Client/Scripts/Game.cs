@@ -1273,10 +1273,29 @@ public partial class Game : Node3D
             ["Worm"] = ("worm", 1.6f, 0.8f, 0.9f),
             ["Ice Monster"] = ("ice_monster", 2.6f, 0.5f, 1.9f),
             ["Hommerd"] = ("hommerd", 2.8f, 0.6f, 2.1f),
+            // Lorencia do original (decisão #120).
+            ["Lich"] = ("lich", 2.6f, 0.5f, 2.0f),
+            ["Skeleton Warrior"] = ("skeleton_warrior", 2.4f, 0.5f, 1.8f),
+            ["Giant"] = ("giant", 3.6f, 0.9f, 3.0f),
+            ["Budge Dragon"] = ("budge_dragon", 2.9f, 0.7f, 2.2f),
+            ["Guarda da Cidade"] = ("town_guard", 2.6f, 0.5f, 1.9f),
         };
+
+        // Decisão #120: variações do mesmo modelo (como no original, o Elite Bull Fighter é o Bull Fighter
+        // com outra cor e um pouco maior).
+        private static readonly Dictionary<string, (string Base, Color Tint, float Scale)> Variants = new()
+        {
+            ["Elite Bull Fighter"] = ("Bull Fighter", new Color(0.62f, 0.42f, 0.40f), 1.12f),
+        };
+
+        // Decisão #120: quem voa fica no ar a essa altura (m), balançando; ao morrer, cai no chão.
+        private static readonly Dictionary<string, float> Flyers = new() { ["Budge Dragon"] = 1.1f };
 
         private readonly StaticBody3D _root;
         private readonly Node3D _visual;
+        private readonly Node3D _body; // o modelo dentro do _visual (escala da variação, altura do voo)
+        private readonly float _flyHeight;
+        private double _flyTime;
         private readonly AnimationPlayer? _anim;
         private readonly Label3D _label;
         private readonly Game _game;
@@ -1316,7 +1335,10 @@ public partial class Game : Node3D
                 _ => new Color(0.18f, 0.16f, 0.20f),
             };
 
-            (string File, float LabelHeight, float Radius, float Height) look = Looks.TryGetValue(template.Name, out var l) ? l : ("", 2.6f, 0.7f, 1.8f);
+            var variant = Variants.TryGetValue(template.Name, out var v) ? v : ((string Base, Color Tint, float Scale)?)null;
+            (string File, float LabelHeight, float Radius, float Height) look = Looks.TryGetValue(variant?.Base ?? template.Name, out var l) ? l : ("", 2.6f, 0.7f, 1.8f);
+            if (variant is { } vr) look = (look.File, look.LabelHeight * vr.Scale, look.Radius * vr.Scale, look.Height * vr.Scale);
+            _flyHeight = Flyers.GetValueOrDefault(template.Name);
             _root = new StaticBody3D { Name = owner is null ? $"Monster_{template.SpawnId}" : $"Summon_{owner}" };
             if (owner is null) _root.SetMeta("monster", template.SpawnId);
             else _root.CollisionLayer = 0; // invocação: o clique atravessa
@@ -1329,8 +1351,13 @@ public partial class Game : Node3D
             var path = $"res://Assets/Models/Monsters/{look.File}.glb";
             if (look.File != "" && ResourceLoader.Exists(path))
             {
-                _visual = GD.Load<PackedScene>(path).Instantiate<Node3D>();
-                _anim = _visual.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+                _body = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+                _anim = _body.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+                if (variant is { } tinted)
+                {
+                    _body.Scale = Vector3.One * tinted.Scale;
+                    Tint(_body, tinted.Tint);
+                }
                 if (_anim is not null)
                 {
                     foreach (var loop in new[] { "Idle", "Walk" })
@@ -1342,12 +1369,15 @@ public partial class Game : Node3D
             else
             {
                 // Sem modelo: o boneco provisório das Eras 1-4b.
-                _visual = new Node3D();
+                _body = new Node3D();
                 var material = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.8f };
-                _visual.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.6f, Height = 1.6f }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = material });
-                _visual.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f }, Position = new Vector3(0, 1.75f, 0.25f), MaterialOverride = material });
+                _body.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.6f, Height = 1.6f }, Position = new Vector3(0, 0.8f, 0), MaterialOverride = material });
+                _body.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f }, Position = new Vector3(0, 1.75f, 0.25f), MaterialOverride = material });
             }
-            _visual.Name = "Visual";
+            _body.Name = "Body";
+            _body.Position = new Vector3(0, _flyHeight, 0);
+            _visual = new Node3D { Name = "Visual" };
+            _visual.AddChild(_body);
             _root.AddChild(_visual);
             _label = new Label3D { Position = new Vector3(0, look.LabelHeight, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 38, OutlineSize = 9 };
             _root.AddChild(_label);
@@ -1355,6 +1385,19 @@ public partial class Game : Node3D
             game.AddChild(_root);
             _root.GlobalPosition = LogicalToWorld(template.HomeX, template.HomeY) with { Y = 0 };
             UpdateLabel();
+        }
+
+        /// <summary>Decisão #120: escurece/colore os materiais do modelo (variação do mesmo monstro).</summary>
+        private static void Tint(Node node, Color tint)
+        {
+            if (node is MeshInstance3D mesh && mesh.Mesh is not null)
+                for (var i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+                    if (mesh.GetActiveMaterial(i)?.Duplicate() is StandardMaterial3D m)
+                    {
+                        m.AlbedoColor *= tint;
+                        mesh.SetSurfaceOverrideMaterial(i, m);
+                    }
+            foreach (var child in node.GetChildren()) Tint(child, tint);
         }
 
         /// <summary>Invocação (decisão #86): posição, HP e se anda.</summary>
@@ -1399,6 +1442,13 @@ public partial class Game : Node3D
                 return;
             }
 
+            if (_flyHeight > 0)
+            {
+                // Voa: sobe e desce devagar e balança as asas de leve (decisão #120).
+                _flyTime += delta;
+                _body.Position = new Vector3(0, _flyHeight + 0.18f * Mathf.Sin((float)_flyTime * 2.2f), 0);
+                _body.Rotation = new Vector3(0.05f * Mathf.Sin((float)_flyTime * 1.7f), 0, 0.08f * Mathf.Sin((float)_flyTime * 1.3f));
+            }
             var target = LogicalToWorldF(State.X, State.Y) with { Y = 0 };
             var current = _root.GlobalPosition;
             var next = current.DistanceTo(target) > 4f ? target : current.Lerp(target, (float)Math.Min(1, delta * 8));
@@ -1454,6 +1504,7 @@ public partial class Game : Node3D
             _anim?.Pause();
             _busy = _hideIn = 1.3;
             _procedural = _visual.CreateTween().SetParallel();
+            if (_flyHeight > 0) _procedural.TweenProperty(_body, "position", new Vector3(0, 0.3f, 0), 0.45).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In); // cai do ar
             _procedural.TweenProperty(_visual, "rotation", new Vector3(0, 0, Mathf.DegToRad(95)), 0.45).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
             _procedural.TweenProperty(_visual, "position", new Vector3(0, -0.6f, 0), 0.8).SetDelay(0.5);
         }
@@ -1462,6 +1513,7 @@ public partial class Game : Node3D
         {
             _procedural?.Kill();
             (_visual.Position, _visual.Rotation, _visual.Scale) = (Vector3.Zero, Vector3.Zero, Vector3.One);
+            _body.Position = new Vector3(0, _flyHeight, 0);
             _root.GlobalPosition = LogicalToWorld((int)State.X, (int)State.Y) with { Y = 0 };
             _root.Visible = true;
             (_busy, _hideIn) = (0, -1);
