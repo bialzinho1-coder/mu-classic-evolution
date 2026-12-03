@@ -1283,7 +1283,7 @@ public partial class Game : Node3D
     /// estado vem do servidor (posição, HP, vivo) e o boneco desliza até lá; offline o mesmo estado
     /// é movido pelo <see cref="MonsterBrain"/> local. Desde a decisão #67 (Era 4c) usa o modelo
     /// 3D animado do tipo (Assets/Models/Monsters/*.glb: Idle/Walk/Attack/Death — o que faltar é
-    /// feito por código: bote no ataque, tombar na morte); sem o arquivo, volta à cápsula.
+    /// feito por código: bote no ataque, tombar na morte — o Budge Dragon tem os dois animados desde a #125); sem o arquivo, volta à cápsula.
     /// </summary>
     private sealed class Monster
     {
@@ -1526,6 +1526,12 @@ public partial class Game : Node3D
                 _anim.SpeedScale = 1;
                 _anim.Play("Death", customBlend: 0.1);
                 _busy = _hideIn = _anim.GetAnimation("Death").Length + 0.6;
+                // Decisão #125: o voador tomba no ar (animação) e despenca até o chão enquanto isso.
+                if (_flyHeight > 0)
+                {
+                    _procedural = _visual.CreateTween();
+                    _procedural.TweenProperty(_body, "position", new Vector3(0, 0.25f, 0), 0.6).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+                }
                 return;
             }
             // Tomba de lado e afunda no chão.
