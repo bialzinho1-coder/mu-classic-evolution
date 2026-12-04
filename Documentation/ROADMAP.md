@@ -156,6 +156,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
+  - [x] Dark Knight de olhar erguido e pés firmes: cabeça a 3° do horizonte, corrida menos inclinada, pés travados no chão nos golpes (passo limpo só quando o golpe pede) ✅ (#129).
   - [x] Dark Knight em pé como no MU: parado, andar e correr eretos, golpes saindo e voltando da pose em pé, espada sem o cabo extra ✅ (#128).
   - [x] Dark Knight novo do zero: corpo sem armadura em cinco regiões, set de Bronze em cinco peças independentes e cena de demonstração ✅ (#127).
   - [x] Animações dos heróis no ritmo do MU: golpes curtos que se alternam, um golpe por habilidade, velocidade pelo intervalo do ataque e dano no impacto ✅ (#126).
