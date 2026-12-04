@@ -193,7 +193,7 @@ public partial class Game
         _skillInFlight = true;
         try
         {
-            Play(SkillAnimation(s), restart: true);
+            PlaySkill(s);
             var (success, message) = await GameSession.Connection!.SendUseBuffSkillAsync(s.SkillId);
             _hud.Log(message, success ? UiStyle.Gold : UiStyle.TextDim);
             if (!success) return;

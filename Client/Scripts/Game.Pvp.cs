@@ -31,7 +31,7 @@ public partial class Game
     {
         if (_attackCooldown > 0 || _pvpInFlight) return;
         _attackCooldown = System.Math.Max(OfflineAttackCooldown, _stats.AttackCooldownMs / 1000.0 + 0.06);
-        Play("Attack", restart: true);
+        PlayAttack();
         _ = AttackPlayerOnlineAsync(target);
     }
 
@@ -59,7 +59,7 @@ public partial class Game
         try
         {
             FaceTowards(target.Position);
-            Play(SkillAnimation(s), restart: true);
+            PlaySkill(s);
             var r = await GameSession.Connection!.SendUseSkillOnPlayerAsync(s.SkillId, target.Name);
             if (r.Success)
             {

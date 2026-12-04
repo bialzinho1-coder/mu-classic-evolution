@@ -55,7 +55,7 @@ public partial class Game
         _skillInFlight = true;
         try
         {
-            Play(SkillAnimation(s), restart: true);
+            PlaySkill(s);
             if (Online)
             {
                 var (success, message) = await GameSession.Connection!.SendUseBuffSkillAsync(s.SkillId);

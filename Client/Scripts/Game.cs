@@ -145,8 +145,8 @@ public partial class Game : Node3D
         {
             foreach (var name in new[] { "Idle", "Walk", "Run" })
                 if (_anim.HasAnimation(name)) _anim.GetAnimation(name).LoopMode = Animation.LoopModeEnum.Linear;
-            foreach (var name in new[] { "Attack", "Hit", "Death" })
-                if (_anim.HasAnimation(name)) _anim.GetAnimation(name).LoopMode = Animation.LoopModeEnum.None;
+            foreach (var name in _anim.GetAnimationList())
+                if (name is "Hit" or "Death" || AnimationRules.IsAction(name)) _anim.GetAnimation(name).LoopMode = Animation.LoopModeEnum.None;
             _anim.AnimationFinished += _ => PlayIfIdle();
         }
 
@@ -741,7 +741,7 @@ public partial class Game : Node3D
         }
         // Mesmo intervalo do servidor (CombatFormulas.AttackCooldownMs) + folga da rede — senão ele recusa com "aguarde o cooldown".
         _attackCooldown = Math.Max(OfflineAttackCooldown, _stats.AttackCooldownMs / 1000.0 + 0.06);
-        Play("Attack", restart: true);
+        PlayAttack();
         if (HasBow) ShootArrowVisual(target);
 
         if (Online) _ = AttackOnlineAsync(target);
@@ -784,6 +784,8 @@ public partial class Game : Node3D
     private async System.Threading.Tasks.Task ApplyOnlineHitAsync(Monster? target, int damage, bool critical, bool excellent, bool killed, int remainingHp,
         long xp, long zen, bool leveledUp, int newLevel, string? dropName, bool dropExcellent)
     {
+        await WaitForImpactAsync(); // decisão #126: o número aparece quando a arma acerta, não no clique
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
         if (target is not null)
         {
             target.ShowDamage(damage, critical, excellent);
@@ -1135,9 +1137,44 @@ public partial class Game : Node3D
         _model.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Y), 0);
     }
 
-    // Decisões #123/#124: no tamanho do herói, a corrida do Mixamo cobre ~2,8 m/s e o andar ~1,4 m/s; o ritmo
-    // acompanha a velocidade de verdade (cidade, campo, cavalo, lentidão) pra os pés não escorregarem.
-    private const float RunAnimationSpeed = 2.8f, WalkAnimationSpeed = 1.4f;
+    // Decisões #123/#124/#126: no tamanho do herói, a corrida do Mixamo cobre ~3,5 m/s e o andar ~1,75 m/s (clipes a
+    // 30 quadros/s); o ritmo acompanha a velocidade de verdade (cidade, campo, cavalo, lentidão) pra os pés não escorregarem.
+    private const float RunAnimationSpeed = AnimationRules.RunClipSpeed, WalkAnimationSpeed = AnimationRules.WalkClipSpeed;
+
+    // Decisão #126: o golpe toca no ritmo do intervalo de ataque e o dano aparece quando a arma acerta.
+    private float _actionSpeed = 1f;
+    private int _swing;
+    private ulong _impactAtMs;
+
+    /// <summary>Toca um golpe do começo, na velocidade que cabe no intervalo até o próximo (decisão #126).</summary>
+    private void PlayAction(string clip, double window, bool melee)
+    {
+        if (_anim is null) return;
+        string? name = clip;
+        while (name is not null && !_anim.HasAnimation(name)) name = AnimationRules.Fallback(name);
+        if (name is null) return;
+        var length = _anim.GetAnimation(name).Length;
+        _actionSpeed = AnimationRules.ActionSpeed(length, window);
+        _impactAtMs = melee ? Time.GetTicksMsec() + (ulong)(AnimationRules.ImpactDelay(length, _actionSpeed) * 1000) : 0;
+        Play(name, restart: true);
+    }
+
+    /// <summary>Ataque normal: dois cortes que se alternam; o arco só tem o tiro (a flecha já mostra o tempo).</summary>
+    private void PlayAttack() => PlayAction(HasBow ? "Attack" : AnimationRules.AttackClip(_swing++), _attackCooldown, melee: !HasBow);
+
+    /// <summary>Cada habilidade com o seu golpe (AnimationRules.SkillClip), no ritmo da recarga dela.</summary>
+    private void PlaySkill(SkillTemplate s)
+    {
+        var clip = AnimationRules.SkillClip(s);
+        PlayAction(clip, CooldownSeconds(s), melee: clip.StartsWith("Skill", StringComparison.Ordinal));
+    }
+
+    private async System.Threading.Tasks.Task WaitForImpactAsync()
+    {
+        var now = Time.GetTicksMsec();
+        if (_impactAtMs > now)
+            await ToSignal(GetTree().CreateTimer((_impactAtMs - now) / 1000.0), SceneTreeTimer.SignalName.Timeout);
+    }
 
     /// <summary>Anda na cidade e corre fora (decisão #124); modelos sem corrida usam o andar.</summary>
     private string MoveAnimation => !InTown && _anim?.HasAnimation("Run") == true ? "Run" : "Walk";
@@ -1146,21 +1183,24 @@ public partial class Game : Node3D
     {
         if (_anim is null || !_anim.HasAnimation(name)) return;
         if (!restart && _anim.CurrentAnimation == name && _anim.IsPlaying()) return;
-        if (!restart && (string)_anim.CurrentAnimation is "Attack" or "Cast" && _anim.IsPlaying()) return;
+        // Um golpe em andamento não é cortado — mas depois do impacto, andar já pode interromper a recuperação (#126).
+        if (!restart && AnimationRules.IsAction(_anim.CurrentAnimation) && _anim.IsPlaying()
+            && (name is not ("Walk" or "Run") || _anim.CurrentAnimationPosition < _anim.CurrentAnimationLength * 0.55)) return;
+        var action = AnimationRules.IsAction(name);
         _anim.SpeedScale = name switch
         {
             "Run" => Mathf.Clamp(CurrentWalkSpeed / RunAnimationSpeed, 0.6f, 2.2f),
             "Walk" => Mathf.Clamp(CurrentWalkSpeed / WalkAnimationSpeed, 0.6f, 2.2f),
-            _ => 1f,
+            _ => action ? _actionSpeed : 1f,
         };
-        _anim.Play(name, customBlend: 0.15);
+        _anim.Play(name, customBlend: action ? 0.08 : 0.15);
         if (restart) _anim.Seek(0, true);
     }
 
     private void PlayIfIdle()
     {
         if (_dead) return; // caído até renascer
-        if (_anim is not null && !_anim.IsPlaying()) _anim.Play("Idle", customBlend: 0.15);
+        if (_anim is not null && !_anim.IsPlaying()) Play("Idle"); // pelo Play: volta a velocidade normal depois de um golpe acelerado (#126)
     }
 
     /// <summary>H: esconde/mostra o elmo equipado (só visual). Tirar o elmo de verdade é pelo inventário.</summary>
@@ -1556,6 +1596,7 @@ public partial class Game : Node3D
 
         public void ShowDamage(int damage, bool critical, bool excellent)
         {
+            if (!GodotObject.IsInstanceValid(_root)) return; // #126: o número espera a arma acertar; o monstro pode ter saído
             var text = new Label3D
             {
                 Text = damage <= 0 ? "Errou" : damage + (critical ? "!" : "") + (excellent ? "★" : ""), // decisão #109: errou pela taxa de defesa

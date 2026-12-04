@@ -274,7 +274,7 @@ public partial class Game
         try
         {
             FaceTowards(target.Position);
-            Play(SkillAnimation(s), restart: true);
+            PlaySkill(s);
             if (s.Type == SkillType.Mobility) Dash(target.Position);
 
             var many = ClassicSkills.HitsMany(s.SkillId, s.Type); // decisão #84: em volta do alvo, em linha ou em leque
@@ -335,7 +335,7 @@ public partial class Game
         _skillInFlight = true;
         try
         {
-            Play(SkillAnimation(s), restart: true);
+            PlaySkill(s);
             if (Online)
             {
                 var r = await GameSession.Connection!.SendUseSkillOnMonsterAsync(s.SkillId, inRange.Count > 0 ? inRange[0].SpawnId : -1, forcePvp: forcePvp);
@@ -469,10 +469,6 @@ public partial class Game
         if (!Online) _offlineInventory!.ShootArrow();
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
     }
-
-    /// <summary>O mago lança magia com a animação própria ("Cast"); os outros usam a do ataque.</summary>
-    private string SkillAnimation(SkillTemplate s) =>
-        s.Class == CharacterClass.DarkWizard && s.Type != SkillType.Mobility && _anim?.HasAnimation("Cast") == true ? "Cast" : "Attack";
 
     private Vector3 HeroForward => new(Mathf.Sin(_model.Rotation.Y), 0, Mathf.Cos(_model.Rotation.Y));
 
@@ -686,7 +682,7 @@ public partial class Game
         _skillInFlight = true;
         try
         {
-            Play(SkillAnimation(s), restart: true);
+            PlaySkill(s);
             if (Online)
             {
                 var (success, message) = await GameSession.Connection!.SendUseAllySkillAsync(s.SkillId, name ?? "");

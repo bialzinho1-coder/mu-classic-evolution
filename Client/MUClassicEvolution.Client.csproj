@@ -56,6 +56,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\AncientRules.cs" Link="Scripts\Shared\AncientRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\PkRules.cs" Link="Scripts\Shared\PkRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\MovementRules.cs" Link="Scripts\Shared\MovementRules.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\AnimationRules.cs" Link="Scripts\Shared\AnimationRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\TradeRules.cs" Link="Scripts\Shared\TradeRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\GuildEmblemRules.cs" Link="Scripts\Shared\GuildEmblemRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\BloodCastleRules.cs" Link="Scripts\Shared\BloodCastleRules.cs" />

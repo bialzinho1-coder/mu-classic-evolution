@@ -156,6 +156,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
+  - [x] Animações dos heróis no ritmo do MU: golpes curtos que se alternam, um golpe por habilidade, velocidade pelo intervalo do ataque e dano no impacto ✅ (#126).
   - [x] Budge Dragon com ataque (bote batendo as asas) e queda (tomba de lado e despenca) animados ✅ (#125).
   - [x] Anda na cidade (2,2 m/s) e corre fora (4,5 m/s), com o ritmo das animações acertado pela velocidade ✅ (#124).
   - [x] Animações do Mixamo nos cinco heróis (parado, corrida, golpe por classe, magia, tiro de arco, reação e queda) e o herói correndo ✅ (#123).
