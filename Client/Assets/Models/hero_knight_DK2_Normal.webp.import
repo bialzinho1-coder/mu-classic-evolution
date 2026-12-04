@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ce30uc5fcvoxd"
-path.s3tc="res://.godot/imported/hero_knight_Color_4.webp-722ef1e6fa9550788903e15043c5c244.s3tc.ctex"
+uid="uid://md1pwsxpdyog"
+path="res://.godot/imported/hero_knight_DK2_Normal.webp-d7e741939ca80d75b12dad31247f3035.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "1ec0eaeeb3b1a05e5a2c101c07171797"
+"md5": "08c1207fe2ba8338c79771b314ed3336"
 }
 
 [deps]
 
-source_file="res://Assets/Models/hero_knight_Color_4.webp"
-dest_files=["res://.godot/imported/hero_knight_Color_4.webp-722ef1e6fa9550788903e15043c5c244.s3tc.ctex"]
+source_file="res://Assets/Models/hero_knight_DK2_Normal.webp"
+dest_files=["res://.godot/imported/hero_knight_DK2_Normal.webp-d7e741939ca80d75b12dad31247f3035.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -41,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

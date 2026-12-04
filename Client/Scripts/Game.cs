@@ -974,7 +974,7 @@ public partial class Game : Node3D
         UpdatePotionSlots();
     }
 
-    /// <summary>Elmo e espada do modelo 3D acompanham o inventário (armadura/luvas/botas ainda não: falta o corpo "sem armadura").</summary>
+    /// <summary>As cinco peças de armadura e a arma do modelo 3D acompanham o inventário (decisões #80 e #127).</summary>
     private void ApplyEquipmentVisuals()
     {
         var helmEquipped = _inventoryWindow.EquippedIn(Items.Slots.Helm) is not null;

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1itujyithbwm"
-path="res://.godot/imported/hero_knight_Color_9.webp-ad392d86ece9bd6873ae43eb7bdc85a7.ctex"
+uid="uid://2plugk1fu8i7"
+path="res://.godot/imported/hero_knight_DK2_ORM.webp-3eb79f56beb5446c557169999768bc9d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "ddeefa8ec8f8d9f892efb33af5a794ed"
+"md5": "22ddea7a241bab8bd0fb3d657f53eca8"
 }
 
 [deps]
 
-source_file="res://Assets/Models/hero_knight_Color_9.webp"
-dest_files=["res://.godot/imported/hero_knight_Color_9.webp-ad392d86ece9bd6873ae43eb7bdc85a7.ctex"]
+source_file="res://Assets/Models/hero_knight_DK2_ORM.webp"
+dest_files=["res://.godot/imported/hero_knight_DK2_ORM.webp-3eb79f56beb5446c557169999768bc9d.ctex"]
 
 [params]
 

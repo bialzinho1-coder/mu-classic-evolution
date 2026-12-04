@@ -105,6 +105,25 @@ public static class ArmorSetRules
     public static int VisualTier(int templateId, CharacterClass wearer) =>
         PieceOf(templateId) is { } p && (p.Class == wearer || p.Tier == 0) ? p.Tier : 0;
 
+    /// <summary>Marca de "nada equipado nessa parte" e de "mostra o corpo" (decisão #127).</summary>
+    public const int NoTier = -1;
+
+    /// <summary>
+    /// Decisão #127: que peça o modelo mostra numa parte do corpo. <paramref name="equippedTier"/> é o tier da
+    /// peça equipada (<see cref="NoTier"/> = nada, ou elmo oculto); <paramref name="modelTiers"/>, os tiers que
+    /// o modelo tem pra essa parte; <paramref name="hasBody"/>, se ele tem o corpo sem armadura dessa parte.
+    /// Mostra o tier equipado ou, se o modelo ainda não tem esse, o mais próximo abaixo. Sem peça que sirva,
+    /// aparece o corpo (<see cref="NoTier"/>); o modelo antigo, que não tem corpo, mostra o set inicial.
+    /// </summary>
+    public static int ShownTier(int equippedTier, IReadOnlyCollection<int> modelTiers, bool hasBody)
+    {
+        var best = NoTier;
+        foreach (var t in modelTiers)
+            if (t <= equippedTier && t > best) best = t;
+        if (best != NoTier || hasBody || modelTiers.Count == 0) return best;
+        return modelTiers.Min();
+    }
+
     /// <summary>As 5 peças do set inicial da classe (kit de quem nasce).</summary>
     public static IEnumerable<(int TemplateId, EquipmentSlot Slot)> StarterSet(CharacterClass c)
     {

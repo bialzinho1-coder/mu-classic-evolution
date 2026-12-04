@@ -126,8 +126,9 @@ public partial class Game
             model.Scale = Vector3.One * 1.8f;
             _root.AddChild(model);
             _anim = model.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
-            // Decisão #80: o equipamento dos outros ainda não vem do servidor — mostra o set inicial da classe.
-            ShowArmorTiers(CollectArmorPieces(model), _ => 0);
+            // Decisão #80: o equipamento dos outros ainda não vem do servidor — mostra o set inicial da classe
+            // (o Dark Knight novo, decisão #127, aparece com o corpo sem armadura).
+            ShowArmorTiers(CollectArmorPieces(model), _ => ArmorSetRules.NoTier);
             if (_anim is not null)
             {
                 foreach (var loop in new[] { "Idle", "Walk", "Run" })

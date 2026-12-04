@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://capoao7vhc0kx"
-path.s3tc="res://.godot/imported/hero_knight_tripo_image_01a22eeb_2.001-tripo_image_01a22eeb_1.webp-f41e30e05921e4a67c2180dc4f565d9e.s3tc.ctex"
+uid="uid://dh6g6abb5o8fr"
+path="res://.godot/imported/hero_knight_dk2_color_face.webp-6095dfdc634bd8a54ac595e9b3c6ebc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "357b36faefcac090930cf4bd61bcd5d1"
+"md5": "e12f241edd0ea07ab285c498f1c7bd7b"
 }
 
 [deps]
 
-source_file="res://Assets/Models/hero_knight_tripo_image_01a22eeb_2.001-tripo_image_01a22eeb_1.webp"
-dest_files=["res://.godot/imported/hero_knight_tripo_image_01a22eeb_2.001-tripo_image_01a22eeb_1.webp-f41e30e05921e4a67c2180dc4f565d9e.s3tc.ctex"]
+source_file="res://Assets/Models/hero_knight_dk2_color_face.webp"
+dest_files=["res://.godot/imported/hero_knight_dk2_color_face.webp-6095dfdc634bd8a54ac595e9b3c6ebc2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -41,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
