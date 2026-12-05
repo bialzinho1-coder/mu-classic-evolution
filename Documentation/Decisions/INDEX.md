@@ -158,3 +158,6 @@
 | 146 | Lorencia: passeio de teste para o Diretor ver as peças novas na prática | ✅ Aprovado | 183 |  |
 | 147 | Lorencia, piloto: loja da Pasi virada e encostada na muralha, e ponte na largura certa | ✅ Aprovado | 184 |  |
 | 148 | Lorencia, piloto: ponte de dois módulos sem vãos, fogo animado nas tochas e água animada no chafariz | ✅ Aprovado | 185 |  |
+| 149 | Lorencia, piloto: o Diretor aprovou quatro peças no passeio de teste e recusou a folhagem de duas árvores | ✅ Aprovado | 186 |  |
+| 150 | Lorencia: a folhagem das árvores com folhas é refeita em placas, com imagens de folha CC0 | APROVADA | 187 | [`DEC-150_lorencia_folhagem_das_arvores.md`](DEC-150_lorencia_folhagem_das_arvores.md) |
+| 151 | Lorencia, piloto: copa da árvore de folha larga e do pinheiro refeita em placas de folhas | ✅ Aprovado | 188 |  |

@@ -29,7 +29,8 @@ FIELD_GAP = 3.0                    # distância mínima entre duas árvores solt
 TYPES = [
     {"nome": "lor_arvore_a", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_a.glb", "variacao": 0.12},
     {"nome": "lor_arvore_b", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_b.glb", "variacao": 0.15},
-    {"nome": "lor_arvore_seca", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_seca.glb", "variacao": 0.12},
+    {"nome": "lor_arvore_seca", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_seca.glb", "variacao": 0.12,
+     "afundar": 0.2},   # a raiz entra 20 cm no chão (pedido do Diretor, decisão #149)
 ]
 
 

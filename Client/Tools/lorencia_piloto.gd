@@ -113,14 +113,16 @@ static func build(layout_path: String) -> Node3D:
 	if layout.has("arvores"):
 		var trees: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(layout["arvores"]))
 		var models := []
+		var sink := []   # quanto a base do tipo entra no chão (m): raiz que nasce de dentro da terra, não pousada nela
 		for t in trees["tipos"]:
 			models.append(_meshes(t["arquivo"]))
+			sink.append(float(t.get("afundar", 0.0)))
 		var grove := Node3D.new()
 		grove.name = "Arvores"
 		root.add_child(grove)
 		for a in trees["arvores"]:
 			var place := Transform3D(Basis(Vector3.UP, deg_to_rad(float(a[3]))).scaled(Vector3.ONE * float(a[4])),
-				Vector3(float(a[1]) * TILE - HALF, 0, -(float(a[2]) * TILE - HALF)))
+				Vector3(float(a[1]) * TILE - HALF, -sink[int(a[0])] * float(a[4]), -(float(a[2]) * TILE - HALF)))
 			for m in models[int(a[0])]:
 				var node := MeshInstance3D.new()
 				node.mesh = m[0]

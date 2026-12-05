@@ -56,6 +56,7 @@ Como a imagem chega: o Diretor grava o arquivo na pasta da peça, no computador.
 | Fogo que veio pintado e parado no modelo (tochas) | `python Tools/Lorencia/tirar_fogo_glb.py <peça.glb>`, **depois** do ajuste: tira a chama pintada e grava os pontos em `<peça>.efeitos.json` (decisão #148) |
 | Efeito animado de uma peça (fogo, água) | Arquivo `<peça>.efeitos.json` ao lado do GLB: `fogo` (lista de pontos `[x, y, z]`), `agua` (`nivel`, `meio`, `lado`) e `queda` (`de`, `para`, `largura`), em metros, no espaço da peça. A cena de teste lê e anima (`Client/Tools/lorencia_piloto.gd`) |
 | Peça que se repete pelo mapa (árvores) | `--altura M` sozinho dá escala igual nos três eixos; os lugares saem de `python Tools/Lorencia/extrair_arvores.py` |
+| Copa de árvore (o gerador faz folha grande e chapada) | Depois do ajuste: `python Tools/Lorencia/folhagem_glb.py <entrada.glb> <saida.glb> --tipo larga\|pinheiro --folhas <imagem.png> --corte M` troca a copa por placas de folhas e mantém o tronco. As imagens saem de `python Tools/Lorencia/compor_folhas.py <pasta>`, a partir das folhas CC0 de `Tools/Lorencia/folhas_cc0/` (decisões #150 e #151). Cortes usados: folha larga 2,2 m; pinheiro 1,5 m |
 | O Diretor ver as peças na prática, antes de entrarem no jogo | Dois cliques em `VER_LORENCIA_NOVA.bat`, na raiz do projeto (decisão #146) |
 | Montar a cena de teste e fotografar | `Client/Assets/Environment/Lorencia/piloto.json` diz onde cada peça fica; `godot --path Client --script res://Tools/preview_lorencia.gd -- piloto <pasta> <x,y,nome[,zoom]>` |
 
