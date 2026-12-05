@@ -70,7 +70,8 @@ Uma decisão por vez. A primeira está registrada; as outras estão identificada
 | 1 | **A planta:** reconstruir a cidade na geometria do original, ou só trocar o visual do cenário atual | ✅ Aprovada a planta do original ([DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md)) |
 | 2 | Posso usar a grade de terreno que vem no OpenMU como referência de planta? | ✅ Sim, junto com a DEC-139 |
 | 3 | O que há em volta da cidade | ✅ Fosso com água e quatro pontes de pedra ([DEC-141](../Decisions/DEC-141_lorencia_entorno_da_cidade.md)). As cinco peças pequenas você decide olhando, na folha de estilo. A altura do que fica perto dos NPCs é regra da câmera, na direção de arte |
-| 4 | Plano do Tripo e uso comercial dos modelos | Identificada. Preciso que você me diga o plano da conta |
+| 4 | Uso do Tripo e teto de créditos | ✅ Uso autorizado ([DEC-142](../Decisions/DEC-142_lorencia_uso_do_tripo.md)); teto de trabalho do piloto: 180 créditos |
+| 4b | Padrão de criação de arte: a imagem de conceito vem do ChatGPT, você aprova, e só então o Tripo gera | ✅ Aprovado, com você gerando as imagens ([DEC-143](../Decisions/DEC-143_padrao_de_criacao_de_arte.md)). **O piloto espera as quatro imagens**, pelos [pedidos de arte](LORENCIA_CONCEPT_BRIEFS.md) |
 | 5 | Ponto de nascimento, Treinador e forma da zona segura (conflitos C-1 a C-3 da planta) | Identificada. Só importa na etapa 4 |
 | 6 | Máquina mínima e meta de quadros por segundo | Identificada. Importa a partir da etapa 2 |
 | 7 | Criar o agente de cenário 3D | Identificada. Importa na etapa 1 |

@@ -151,3 +151,5 @@
 | 139 | Reconstrução 3D de Lorencia: a cidade será construída sobre a planta do original | APROVADA | 176 | [`DEC-139_reconstrucao_3d_de_lorencia.md`](DEC-139_reconstrucao_3d_de_lorencia.md) |
 | 140 | Lorencia, etapa 1 (primeira parte): a cidade da planta aprovada montada em volumes simples, e a linha de base de desempenho | ✅ Aprovado | 177 |  |
 | 141 | Lorencia: em volta da cidade há um fosso com água, e as quatro entradas são pontes de pedra | APROVADA | 178 | [`DEC-141_lorencia_entorno_da_cidade.md`](DEC-141_lorencia_entorno_da_cidade.md) |
+| 142 | Lorencia: uso do Tripo autorizado, na conta Pro do Diretor | APROVADA | 179 | [`DEC-142_lorencia_uso_do_tripo.md`](DEC-142_lorencia_uso_do_tripo.md) |
+| 143 | Padrão de criação de arte do projeto: conceito no ChatGPT, aprovação do Diretor, modelo no Tripo | APROVADA | 180 | [`DEC-143_padrao_de_criacao_de_arte.md`](DEC-143_padrao_de_criacao_de_arte.md) |

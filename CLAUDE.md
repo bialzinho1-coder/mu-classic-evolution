@@ -13,6 +13,7 @@ O usuário é o **Proprietário e Diretor do Projeto**: autoridade máxima. Quem
 - **16 classes** (decisão #35: as 15 do roster oficial mais Lemuria), cada uma com as evoluções do original.
 - "Como no original" é o padrão das mecânicas; adaptação só quando necessária e registrada.
 - **Arte 100% própria.** Nunca extrair, copiar nem gerar a partir de arquivos ou imagens do jogo da Webzen. O MU é referência de aparência e ritmo; o desenho dos personagens e monstros segue o original, o estilo é nosso.
+- **Arte criada pelo padrão da decisão #143** (`Documentation/Workflows/PIPELINE_DE_ARTE.md`): pedido de arte → imagem de conceito que o usuário gera no ChatGPT e aprova → modelo no Tripo → Blender → Godot → aprovação no jogo. Sem imagem aprovada não se gera modelo. No ChatGPT só texto, nunca imagem do jogo.
 - Código próprio: OpenMU (licença MIT, em `Research/OpenMU`) é referência **de leitura**. Não usar código vazado do cliente original (MuMain) nem os arquivos de `Research/Mu-LinuxMUClassicEvolution`.
 - Equipamentos em peças separadas (elmo, armadura, calça, luvas, botas) sobre um corpo-base.
 - Mecânicas antes do visual: terminar a jogabilidade antes de refazer personagens, sets e animações. Era 16 (pets) está adiada.

@@ -27,16 +27,22 @@
 
 Créditos avulsos: US$ 10 por 1.000 créditos. Os preços estavam em promoção no dia da consulta e podem mudar.
 
-**O que eu não sei e não presumo:**
+**O que mudou depois da consulta:**
 
-- **Qual é o seu plano e quantos créditos você tem.** Nenhuma ferramenta do conector mostra isso. Sua conta tem modelos feitos por multi-vista, recurso que a página lista só nos planos pagos; isso sugere um plano pago, mas é dedução, não confirmação.
+- **O plano da conta é Pro**, informado por você em 2026-12-05.
+- **Os termos de uso foram lidos** (`tripo3d.ai/terms`, atualizados em 13 de novembro de 2026): o modelo gerado com assinatura paga é do assinante, com uso comercial, e continua sendo depois de cancelar; conteúdo pago não é usado para treinar modelos; os créditos mensais que sobram expiram no fim do mês. O resumo e as ressalvas estão na [DEC-142](../Decisions/DEC-142_lorencia_uso_do_tripo.md).
+- **Os termos e a página de preços não dizem a mesma coisa sobre o plano gratuito.** A página de preços fala em uso não comercial; os termos dizem que o resultado gratuito é público e que qualquer pessoa pode usá-lo, inclusive comercialmente. Nos dois casos a conclusão para o projeto é a mesma: nada gerado sem assinatura entra no jogo.
+
+**O que eu continuo sem saber e não presumo:**
+
+- **Quantos créditos restam neste mês e quando a conta renova.** Nenhuma ferramenta do conector mostra isso.
 - **O custo exato de cada geração.** A página dá uma média (15 créditos por modelo). O custo real muda com a qualidade, a textura, a malha de jogo e as repetições.
-
-**Por que o plano importa:** no plano Free os modelos são públicos e de uso não comercial. Se o jogo for distribuído, mesmo de graça, isso precisa estar resolvido antes de qualquer modelo do Tripo entrar no repositório. É uma das perguntas da [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md).
 
 ### De onde vem a imagem que alimenta o Tripo
 
-Regra do projeto (arte própria): **nunca** uma captura de tela, um arquivo ou um modelo do MU. As entradas permitidas são texto (os prompts do catálogo) ou uma folha de conceito feita por você ou gerada a partir de texto. As páginas de guia servem para entender o lugar, não para alimentar o gerador.
+Regra do projeto (arte própria): **nunca** uma captura de tela, um arquivo ou um modelo do MU.
+
+Desde 2026-12-05 (decisão [DEC-143](../Decisions/DEC-143_padrao_de_criacao_de_arte.md)), a entrada do Tripo é a **imagem de conceito aprovada pelo Diretor**, feita no ChatGPT a partir dos [pedidos de arte](LORENCIA_CONCEPT_BRIEFS.md), só com texto. O padrão completo está em [`../Workflows/PIPELINE_DE_ARTE.md`](../Workflows/PIPELINE_DE_ARTE.md). Os prompts em inglês do catálogo ficam como reserva, para o caso de uma peça ser gerada direto de texto.
 
 ## 2. O fluxo de 12 etapas
 

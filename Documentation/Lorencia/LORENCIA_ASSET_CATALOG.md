@@ -18,14 +18,14 @@
 | Campo | Valor |
 |---|---|
 | Nome | `lor_loja_pasi` |
-| Referência visual | Construção térrea em "U" aberto para leste, com a Pasi no vão. Reboco creme, vigas escuras, telhado de telha de duas águas, porta e duas janelas, placa de loja. **Planta: confirmada. Aparência: hipótese** |
+| Referência visual | Casa térrea pequena a oeste (5 × 5 tiles) e pátio murado a leste, onde fica a Pasi. O muro do fundo (norte) pode ser alto; **o que cerca o pátio a sul e a leste é mureta de 1 m**, com a abertura a leste (regra da câmera, depois do bloqueio da decisão #140). Reboco creme, vigas escuras, telhado de telha de duas águas, porta, janela e placa. **Planta: confirmada. Aparência: a da imagem de conceito que você aprovar** ([pedido de arte](LORENCIA_CONCEPT_BRIEFS.md)) |
 | Escala | 1:1 em metros; porta de 2,2 m ao lado do herói de 1,75 m |
 | Dimensões | 8,6 × 7,7 m de planta (9 × 8 tiles); parede de 3,4 m; cumeeira a 6 m |
 | Polígonos | 3 a 6 mil triângulos |
 | Materiais | Dois: paredes com madeira; telhado |
 | Texturas | 1024 px, cor e relevo |
 | Formato | GLB |
-| Colisão | Três caixas cheias seguindo o "U", do chão a 3,4 m. Telhado sem colisão |
+| Colisão | Caixas cheias seguindo a planta, do chão a pelo menos 1,6 m (a mureta tem 1 m no modelo e 1,6 m na colisão). Telhado sem colisão |
 | Nível de detalhe | Um modelo; versão leve automática do Godot |
 | Posição no mapa | Tiles 113–121 × 108–115, canto sudoeste da cidade. Frente para leste |
 
@@ -60,7 +60,7 @@ Stylized medieval fantasy town fountain for a top-down MMORPG, octagonal basin a
 | Campo | Valor |
 |---|---|
 | Nome | `lor_parapeito_4` |
-| Referência visual | Mureta de pedra com um pilar em cada ponta. **Posição: confirmada (fileira de obstáculo dos dois lados de cada corredor). Ser mureta de pedra e não cerca de madeira: hipótese.** Nenhuma fonte cita cerca de madeira em Lorencia |
+| Referência visual | Parapeito de ponte de pedra, com um pilar em cada ponta (decisão #141). **Posição: confirmada (fileira de obstáculo dos dois lados de cada corredor). Aparência: a da imagem de conceito que você aprovar** ([pedido de arte](LORENCIA_CONCEPT_BRIEFS.md)) |
 | Escala | 1:1; altura do peito do herói |
 | Dimensões | 3,84 m de comprimento (4 tiles) × 0,9 m × 1,1 m |
 | Polígonos | 100 a 400 triângulos |

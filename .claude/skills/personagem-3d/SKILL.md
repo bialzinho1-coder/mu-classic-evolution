@@ -10,6 +10,7 @@ argument-hint: "[personagem, monstro ou peça]"
 
 - Arte 100% própria. Nada extraído, importado ou gerado a partir de arquivo ou imagem do jogo original.
 - O desenho segue o MU original (o monstro é aquele monstro, o set é aquele set); só o estilo muda. As folhas de conceito e os vídeos do usuário são a referência do visual que ele aprova.
+- A arte nasce pelo padrão da decisão #143 (`Documentation/Workflows/PIPELINE_DE_ARTE.md`): pedido de arte, imagem de conceito gerada e aprovada pelo usuário, e só então o modelo. As regras de corpo, rig e pose desta skill valem a partir do modelo.
 - **Créditos pagos** (Tripo, imagem, vídeo): motivo e estimativa antes, "sim" do usuário, uma geração por vez. Referência medida no projeto: cerca de 65 créditos por personagem completo no Tripo.
 - Um trabalho no Blender por vez.
 - Mecânicas antes do visual: confirme com o Director que este trabalho visual está liberado.
