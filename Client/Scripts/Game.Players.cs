@@ -107,6 +107,7 @@ public partial class Game
         private readonly Label3D _label;
         private readonly Sprite3D _emblem; // decisão #97: emblema da guilda em cima do nome
         private Vector3 _target;
+        private float _speed = 4.5f;
         private bool _dead;
         private bool _placed;
 
@@ -170,7 +171,10 @@ public partial class Game
             _label.Modulate = siege?.Color ?? (view.GuildName != "" && view.GuildName == _warEnemy ? new Color(1f, 0.3f, 0.5f)
                 : view.GuildName != "" && _hostileGuilds.Contains(view.GuildName) ? new Color(1f, 0.55f, 0.1f) // #111 hostilidade
                 : PkColor(view.PkLevel)); // #103 cerco; #98 guerra; #94 PK
-            _target = LogicalToWorld((int)MathF.Round(view.X), (int)MathF.Round(view.Y)) with { Y = 0 };
+            var target = LogicalToWorld((int)MathF.Round(view.X), (int)MathF.Round(view.Y)) with { Y = 0 };
+            if (target != _target) // decisão #132: velocidade constante até a próxima atualização (antes 6,5 m/s fixos: andava aos arrancos)
+                _speed = Mathf.Clamp(_root.GlobalPosition.DistanceTo(target) / (float)MoveSyncInterval, 1.2f, 7f);
+            _target = target;
             if (!_placed)
             {
                 _root.GlobalPosition = _target;
@@ -193,7 +197,7 @@ public partial class Game
         {
             if (_dead) return;
             var current = _root.GlobalPosition;
-            var next = current.DistanceTo(_target) > 6f ? _target : current.MoveToward(_target, (float)(delta * 6.5));
+            var next = current.DistanceTo(_target) > 6f ? _target : current.MoveToward(_target, _speed * (float)delta);
             var step = new Vector2(next.X - current.X, next.Z - current.Z);
             var moving = step.LengthSquared() > 0.000004f;
             if (moving) _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-14f * (float)delta)), 0); // #116: vira suave

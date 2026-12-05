@@ -105,6 +105,7 @@ public static class MonsterBrain
     public const float LeashRadius = 110f;     // 13,2 m da casa
     public const float AttackRange = 14f;      // 1,7 m
     public const float ChaseSpeed = 25f;       // 3 m/s (o herói anda a 4,5 m/s — dá pra fugir)
+    public const float StandOff = 8f;          // 0,96 m: mais perto que isso do alvo, recua (decisão #132)
     public const float WanderSpeed = 9f;
     public const float WanderRadius = 25f;
     public const double RespawnSeconds = 5;
@@ -192,10 +193,16 @@ public static class MonsterBrain
                     m.Returning = true;
                 }
             }
-            else if (m.AttackIn <= 0)
+            else
             {
-                attacks.Add(new MonsterAttackIntent(m.SpawnId, m.Level, t.Id, m.Sheet));
-                m.AttackIn = m.Sheet.AttackDelayMs / 1000.0; // decisão #112: o ritmo de cada monstro
+                // Decisão #132: colado demais no alvo (renasceu em cima dele, ou ele veio pra cima) — dá um passo pra trás.
+                // No cliente o monstro deixou de ser um obstáculo que empurrava o herói; sem isso ficaria um dentro do outro.
+                if (d < StandOff) StepBack(m, t.X, t.Y, d, (float)(ChaseSpeed * 0.5f * speed * dt), blocked);
+                if (m.AttackIn <= 0)
+                {
+                    attacks.Add(new MonsterAttackIntent(m.SpawnId, m.Level, t.Id, m.Sheet));
+                    m.AttackIn = m.Sheet.AttackDelayMs / 1000.0; // decisão #112: o ritmo de cada monstro
+                }
             }
             return;
         }
@@ -316,6 +323,23 @@ public static class MonsterBrain
     {
         (m.Alive, m.Hp, m.X, m.Y, m.Target, m.Returning) = (true, m.MaxHp, m.HomeX, m.HomeY, null, false);
         (m.WanderX, m.WanderY, m.WanderIn, m.AttackIn, m.StuckFor) = (m.HomeX, m.HomeY, 1, 0, 0);
+    }
+
+    /// <summary>Decisão #132: afasta do alvo até <see cref="StandOff"/> (sem entrar em parede).</summary>
+    private static void StepBack(MonsterState m, float x, float y, float d, float step, Func<float, float, bool>? blocked)
+    {
+        var (dx, dy) = (m.X - x, m.Y - y);
+        if (d < 0.01f)
+        {
+            // Exatamente no mesmo ponto: sai numa direção fixa por spawn (determinístico), como no Separate.
+            var angle = (m.SpawnId * 2.399f) % MathF.Tau;
+            (dx, dy, d) = (MathF.Cos(angle), MathF.Sin(angle), 1f);
+        }
+        var move = Math.Min(step, StandOff - Math.Min(d, StandOff));
+        if (move <= 0.001f) return;
+        var (nx, ny) = (m.X + dx / d * move, m.Y + dy / d * move);
+        if (blocked?.Invoke(nx, ny) == true) return;
+        (m.X, m.Y, m.Moving) = (nx, ny, true);
     }
 
     /// <summary>Anda em direção ao ponto. Decisão #109: na parede, escorrega pelo eixo livre; devolve false se não saiu do lugar.</summary>

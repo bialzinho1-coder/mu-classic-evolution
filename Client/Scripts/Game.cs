@@ -44,6 +44,8 @@ public partial class Game : Node3D
 
     private float WalkSpeed => InTown ? MovementRules.TownWalkSpeed : MovementRules.RunSpeed;
     private const float AttackRange = 2.4f;
+    private const float ChaseSlack = 0.4f;      // #132: quanto entra além da borda do alcance ao perseguir
+    private const float ActionCutPoint = 0.55f; // #126/#132: fração do golpe a partir da qual andar pode interrompê-lo
 
     /// <summary>Alcance do arco (decisão #78): 7,6 m — o servidor aceita até 8,4 m (ArcheryRules.BowReach).</summary>
     private const float BowRange = 7.6f;
@@ -103,6 +105,7 @@ public partial class Game : Node3D
 
     private Vector3? _moveTarget;
     private Monster? _attackTarget;
+    private bool _closingIn;
     private double _moveSyncTimer;
     private Vector2I _lastSentLogical;
     private bool _moveInFlight;
@@ -309,6 +312,13 @@ public partial class Game : Node3D
         }
     }
 
+    /// <summary>Faz agora ou daqui a pouco (se a cena ainda existir).</summary>
+    private void After(double seconds, Action action)
+    {
+        if (seconds < 0.02) { action(); return; }
+        GetTree().CreateTimer(seconds).Timeout += () => { if (GodotObject.IsInstanceValid(this) && IsInsideTree()) action(); };
+    }
+
     private void ShowPlayerHit(int damage, bool missed)
     {
         var text = new Label3D
@@ -371,12 +381,14 @@ public partial class Game : Node3D
 
             foreach (var hit in hits)
             {
-                if (_monsters.TryGetValue(hit.SpawnId, out var attacker))
+                // Decisão #132: o tiro e o número do dano saem quando o golpe do monstro acerta, não quando ele começa.
+                var lands = 0.0;
+                if (_monsters.TryGetValue(hit.SpawnId, out var attacker)) lands = attacker.PlayAttack(_player.GlobalPosition);
+                After(lands, () =>
                 {
-                    attacker.PlayAttack(_player.GlobalPosition);
-                    ShowMonsterShot(attacker); // decisão #112: flecha, bola de energia, meteoro, gelo ou onda de poder
-                }
-                ShowPlayerHit(hit.Damage, hit.Missed);
+                    if (attacker is not null && attacker.Alive) ShowMonsterShot(attacker); // decisão #112: flecha, bola de energia, meteoro, gelo ou onda de poder
+                    ShowPlayerHit(hit.Damage, hit.Missed);
+                });
                 
             }
             if (maxHp > 0) _stats.SetHp(died is null ? hp : 0, maxHp);
@@ -658,10 +670,18 @@ public partial class Game : Node3D
         }
         else if (_attackTarget is { Alive: true } target)
         {
-            if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) > (HasBow ? BowRange : AttackRange))
+            // Decisão #132: depois de chegar, só volta a andar se o alvo sair mesmo do alcance; e ao perseguir entra um
+            // pouco além da borda — antes qualquer centímetro do monstro fazia o herói dar um passinho entre os golpes.
+            var range = HasBow ? BowRange : AttackRange;
+            var gap = Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position));
+            if (gap > range || (_closingIn && gap > range - ChaseSlack))
+            {
                 destination = target.Position;
+                _closingIn = true;
+            }
             else
             {
+                _closingIn = false;
                 destination = null;
                 FaceTowards(target.Position);
                 TryAttack(target);
@@ -669,7 +689,8 @@ public partial class Game : Node3D
         }
 
         var velocity = Vector3.Zero;
-        if (destination is { } dest)
+        if (ActionLocksMovement) { } // decisão #132: golpe em andamento = pés no chão (o destino fica guardado e ele anda em seguida)
+        else if (destination is { } dest)
         {
             if (_agent.TargetPosition.DistanceTo(dest) > 0.1f)
                 _agent.TargetPosition = dest;
@@ -1188,13 +1209,18 @@ public partial class Game : Node3D
     /// <summary>Anda na cidade e corre fora (decisão #124); modelos sem corrida usam o andar.</summary>
     private string MoveAnimation => !InTown && _anim?.HasAnimation("Run") == true ? "Run" : "Walk";
 
+    /// <summary>Decisão #132: enquanto o golpe não pode ser cortado pelo andar, o herói também não sai do lugar —
+    /// antes ele andava com o clipe do golpe tocando e deslizava em pé.</summary>
+    private bool ActionLocksMovement => _anim is not null && _anim.IsPlaying() && AnimationRules.IsAction(_anim.CurrentAnimation)
+        && _anim.CurrentAnimationPosition < _anim.CurrentAnimationLength * ActionCutPoint;
+
     private void Play(string name, bool restart = false)
     {
         if (_anim is null || !_anim.HasAnimation(name)) return;
         if (!restart && _anim.CurrentAnimation == name && _anim.IsPlaying()) return;
         // Um golpe em andamento não é cortado — mas depois do impacto, andar já pode interromper a recuperação (#126).
         if (!restart && AnimationRules.IsAction(_anim.CurrentAnimation) && _anim.IsPlaying()
-            && (name is not ("Walk" or "Run") || _anim.CurrentAnimationPosition < _anim.CurrentAnimationLength * 0.55)) return;
+            && (name is not ("Walk" or "Run") || _anim.CurrentAnimationPosition < _anim.CurrentAnimationLength * ActionCutPoint)) return;
         var action = AnimationRules.IsAction(name);
         _anim.SpeedScale = name switch
         {
@@ -1380,7 +1406,21 @@ public partial class Game : Node3D
         private bool _shownAlive = true;
         private double _busy;       // tempo restante de ataque/morte tocando (não troca pra Idle/Walk)
         private double _hideIn = -1; // morto: some depois da animação de queda
+        private readonly List<GeometryInstance3D> _meshes = new();
+        private Vector3 _followTarget;
+        private float _followSpeed = MinFollowSpeed;
+
+        // Decisão #132: segue a posição do servidor em velocidade constante (chega junto com a próxima atualização).
+        private const uint ClickLayer = 4; // camada 3: só o raio do clique enxerga (#132)
+        private const float MinFollowSpeed = 0.6f, MaxFollowSpeed = 4.5f;
+        // Trecho do golpe dentro do clipe de ataque longo (em segundos do clipe) e a velocidade em que ele toca.
+        private const double LongAttackClip = 4.0, StrikeFrom = 1.25, StrikeAt = 2.05, StrikeTo = 2.6;
+        private const float StrikeSpeed = 2f;
+        private float _walkClipSpeed; // m/s do clipe de andar em velocidade normal (0 = não se sabe; toca normal)
+        private const float HoldWhileAttacking = 1.5f; // atacando, não sai do lugar se o alvo estiver a menos disso
+        private const float SpawnFadeSeconds = 0.5f, DeathFadeSeconds = 0.6f;
         private Tween? _procedural;
+        private bool _wasHolding;
 
         public MonsterState State { get; }
         public bool TargetingYou { get; set; }
@@ -1416,7 +1456,9 @@ public partial class Game : Node3D
             (string File, float LabelHeight, float Radius, float Height) look = Looks.TryGetValue(variant?.Base ?? template.Name, out var l) ? l : ("", 2.6f, 0.7f, 1.8f);
             if (variant is { } vr) look = (look.File, look.LabelHeight * vr.Scale, look.Radius * vr.Scale, look.Height * vr.Scale);
             _flyHeight = Flyers.GetValueOrDefault(template.Name);
-            _root = new StaticBody3D { Name = owner is null ? $"Monster_{template.SpawnId}" : $"Summon_{owner}" };
+            // Decisão #132: o monstro fica numa camada só dele — o clique acha, mas o corpo do herói não bate nele.
+            // Antes era um obstáculo sólido: ao renascer ou andar pra cima do herói, empurrava ele parado.
+            _root = new StaticBody3D { Name = owner is null ? $"Monster_{template.SpawnId}" : $"Summon_{owner}", CollisionLayer = ClickLayer, CollisionMask = 0 };
             if (owner is null) _root.SetMeta("monster", template.SpawnId);
             else _root.CollisionLayer = 0; // invocação: o clique atravessa
             _root.AddChild(new CollisionShape3D
@@ -1439,6 +1481,7 @@ public partial class Game : Node3D
                 {
                     foreach (var loop in new[] { "Idle", "Walk" })
                         if (_anim.HasAnimation(loop)) _anim.GetAnimation(loop).LoopMode = Animation.LoopModeEnum.Linear;
+                    if (_anim.HasAnimation("Walk")) _walkClipSpeed = WalkInPlace(_anim.GetAnimation("Walk"));
                     foreach (var once in new[] { "Attack", "Death" })
                         if (_anim.HasAnimation(once)) _anim.GetAnimation(once).LoopMode = Animation.LoopModeEnum.None;
                 }
@@ -1461,7 +1504,47 @@ public partial class Game : Node3D
 
             game.AddChild(_root);
             _root.GlobalPosition = LogicalToWorld(template.HomeX, template.HomeY) with { Y = 0 };
+            _followTarget = _root.GlobalPosition;
+            foreach (var node in _body.FindChildren("*", "GeometryInstance3D", true, false))
+                if (node is GeometryInstance3D g) _meshes.Add(g);
+            // O deslocamento do clipe está na medida do esqueleto; no mundo o modelo é maior ou menor.
+            if (_walkClipSpeed > 0 && _body.FindChildren("*", "Skeleton3D", true, false).FirstOrDefault() is Skeleton3D skeleton)
+                _walkClipSpeed *= skeleton.GlobalBasis.Scale.X;
             UpdateLabel();
+        }
+
+        /// <summary>
+        /// Decisão #132: o clipe de andar dos monstros de pé leva o corpo pra frente (uns 3 m por ciclo) e volta de
+        /// estalo quando recomeça — o boneco se descolava da posição real e voltava escorregando. Aqui o avanço sai
+        /// do clipe (fica andando no lugar; quem anda é o monstro) e vira a velocidade natural do passo, usada pra
+        /// acertar o ritmo das pernas com a velocidade real. Devolve 0 quando o clipe já é no lugar.
+        /// </summary>
+        private static float WalkInPlace(Animation walk)
+        {
+            const string done = "walk_speed";
+            if (walk.HasMeta(done)) return walk.GetMeta(done).AsSingle(); // o clipe é dividido entre os monstros iguais
+            var speed = 0f;
+            for (var track = 0; track < walk.GetTrackCount(); track++)
+            {
+                if (walk.TrackGetType(track) != Animation.TrackType.Position3D || walk.TrackIsCompressed(track)) continue;
+                var keys = walk.TrackGetKeyCount(track);
+                if (keys < 2) continue;
+                var (from, to) = (walk.TrackGetKeyTime(track, 0), walk.TrackGetKeyTime(track, keys - 1));
+                var travel = walk.TrackGetKeyValue(track, keys - 1).AsVector3() - walk.TrackGetKeyValue(track, 0).AsVector3();
+                if (to - from < 0.1 || travel.Length() < 0.1f) continue;
+                for (var key = 0; key < keys; key++)
+                    walk.TrackSetKeyValue(track, key, walk.TrackGetKeyValue(track, key).AsVector3() - travel * (float)((walk.TrackGetKeyTime(track, key) - from) / (to - from)));
+                speed = Math.Max(speed, travel.Length() / (float)(to - from));
+            }
+            walk.SetMeta(done, speed);
+            return speed;
+        }
+
+        /// <summary>Decisão #132: 0 = sólido, 1 = invisível (aparece e some aos poucos, não de estalo).</summary>
+        private void SetFade(float t)
+        {
+            foreach (var g in _meshes)
+                if (GodotObject.IsInstanceValid(g)) g.Transparency = Mathf.Clamp(t, 0f, 1f);
         }
 
         /// <summary>Decisão #120: escurece/colore os materiais do modelo (variação do mesmo monstro).</summary>
@@ -1497,7 +1580,7 @@ public partial class Game : Node3D
         {
             Absent = absent;
             _root.Visible = !absent;
-            _root.CollisionLayer = absent ? 0u : 1u;
+            _root.CollisionLayer = absent ? 0u : ClickLayer;
             if (absent) State.Alive = false;
         }
 
@@ -1515,7 +1598,12 @@ public partial class Game : Node3D
             }
             if (!Alive)
             {
-                if (_hideIn > 0 && (_hideIn -= delta) <= 0) _root.Visible = false;
+                if (_hideIn > 0)
+                {
+                    _hideIn -= delta;
+                    if (_hideIn < DeathFadeSeconds) SetFade(1f - (float)Math.Max(0, _hideIn) / DeathFadeSeconds); // #132: o corpo some aos poucos
+                    if (_hideIn <= 0) _root.Visible = false;
+                }
                 return;
             }
 
@@ -1528,43 +1616,67 @@ public partial class Game : Node3D
             }
             var target = LogicalToWorldF(State.X, State.Y) with { Y = 0 };
             var current = _root.GlobalPosition;
-            var next = current.DistanceTo(target) > 4f ? target : current.Lerp(target, (float)Math.Min(1, delta * 8));
+            // Decisão #132: antes a posição era puxada com mais força logo depois de cada atualização do servidor e ia
+            // morrendo aos poucos — o monstro andava aos arrancos, com o clipe de andar sempre igual, e ainda rastejava
+            // os últimos centímetros parado. Agora anda em velocidade constante, no ritmo que o servidor mandou.
+            var gap = current.DistanceTo(target);
+            var holding = _busy > 0 && gap < HoldWhileAttacking; // batendo: fica onde está até o golpe acabar
+            if (target != _followTarget || _wasHolding != holding)
+            {
+                _followTarget = target;
+                _followSpeed = Mathf.Clamp(gap / (float)MoveSyncInterval, MinFollowSpeed, MaxFollowSpeed);
+            }
+            _wasHolding = holding;
+            if (_busy > 0 && !holding) _busy = 0; // o alvo se afastou: larga o golpe e anda (antes ia atrás na pose de ataque)
+            var next = gap > 4f ? target : holding ? current : current.MoveToward(target, _followSpeed * (float)delta);
             var step = new Vector2(next.X - current.X, next.Z - current.Z);
-            var moving = step.LengthSquared() > 0.000004f;
-            if (moving) _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-12f * (float)delta)), 0); // #116
+            var moving = !holding && gap > 0.02f;
+            if (moving && step.LengthSquared() > 0.000001f)
+                _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-12f * (float)delta)), 0); // #116
             _root.GlobalPosition = next;
-            if (_busy <= 0) PlayLoop(moving ? "Walk" : "Idle");
+            if (_busy <= 0) PlayLoop(moving ? "Walk" : "Idle", moving ? _followSpeed : 0f);
             UpdateLabel();
         }
 
-        /// <summary>O monstro bateu no herói: vira pra ele e toca o ataque (ou dá um bote, se não tiver animação).</summary>
-        public void PlayAttack(Vector3 victim)
+        /// <summary>
+        /// O monstro bateu no herói: vira pra ele e toca o ataque (ou dá um bote, se não tiver animação).
+        /// Devolve em quantos segundos o golpe acerta, pro número do dano sair nessa hora.
+        /// </summary>
+        public double PlayAttack(Vector3 victim)
         {
-            if (!Alive) return;
+            if (!Alive) return 0;
             var d = new Vector2(victim.X - _root.GlobalPosition.X, victim.Z - _root.GlobalPosition.Z);
             if (d.LengthSquared() > 0.0001f) _root.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Y), 0);
             if (_anim is not null && _anim.HasAnimation("Attack"))
             {
+                // Decisão #132: o clipe de ataque dos monstros de pé tem 6,6 s — 0,8 s parado, ergue os braços, bate
+                // aos 2,05 s e volta bem devagar. O monstro bate a cada ~1,6 s: o clipe recomeçava antes do golpe e,
+                // no fim da luta, ele seguia "atacando" por 6 s, até andando. Toca só o trecho do golpe, acelerado.
+                var length = _anim.GetAnimation("Attack").Length;
+                var strike = length > LongAttackClip;
+                _anim.SpeedScale = strike ? StrikeSpeed : 1f;
                 _anim.Play("Attack", customBlend: 0.1);
-                _anim.Seek(0, true);
-                _busy = _anim.GetAnimation("Attack").Length;
-                return;
+                _anim.Seek(strike ? StrikeFrom : 0, true);
+                _busy = strike ? (StrikeTo - StrikeFrom) / StrikeSpeed : length;
+                return strike ? (StrikeAt - StrikeFrom) / StrikeSpeed : 0;
             }
             _busy = 0.4;
             _procedural?.Kill();
             _procedural = _visual.CreateTween();
             _procedural.TweenProperty(_visual, "position", new Vector3(0, 0.1f, 0.55f), 0.12).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
             _procedural.TweenProperty(_visual, "position", Vector3.Zero, 0.25).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+            return 0.12;
         }
 
-        private void PlayLoop(string name)
+        private void PlayLoop(string name, float speed = 0f, double blend = 0.2)
         {
             if (_anim is null) return;
             var chosen = _anim.HasAnimation(name) ? name : _anim.HasAnimation("Walk") ? "Walk" : null;
             if (chosen is null) return;
             // Sem "Idle" (quadrúpede/aranha só têm o andar da Tripo): parado = andar bem devagar.
-            _anim.SpeedScale = name == "Idle" && chosen == "Walk" ? 0.15f : 1f;
-            if (_anim.CurrentAnimation != chosen || !_anim.IsPlaying()) _anim.Play(chosen, customBlend: 0.2);
+            // Decisão #132: o andar acompanha a velocidade real (passeando devagar, perseguindo depressa).
+            _anim.SpeedScale = name == "Idle" ? (chosen == "Walk" ? 0.15f : 1f) : speed > 0 && _walkClipSpeed > 0 ? Mathf.Clamp(speed / _walkClipSpeed, 0.5f, 2.4f) : 1f;
+            if (_anim.CurrentAnimation != chosen || !_anim.IsPlaying()) _anim.Play(chosen, customBlend: blend);
         }
 
         private void PlayDeath()
@@ -1598,9 +1710,16 @@ public partial class Game : Node3D
             (_visual.Position, _visual.Rotation, _visual.Scale) = (Vector3.Zero, Vector3.Zero, Vector3.One);
             _body.Position = new Vector3(0, _flyHeight, 0);
             _root.GlobalPosition = LogicalToWorld((int)State.X, (int)State.Y) with { Y = 0 };
+            _followTarget = _root.GlobalPosition;
             _root.Visible = true;
             (_busy, _hideIn) = (0, -1);
-            PlayLoop("Idle");
+            // Decisão #132: renasce já em pé e aparece aos poucos. Antes surgia de estalo ainda na pose de morto e
+            // "levantava" em 0,2 s, misturando a queda com o parado.
+            _anim?.Stop();
+            PlayLoop("Idle", blend: 0);
+            SetFade(1f);
+            _procedural = _visual.CreateTween();
+            _procedural.TweenMethod(Callable.From<float>(SetFade), 1f, 0f, SpawnFadeSeconds);
         }
 
         public void ShowDamage(int damage, bool critical, bool excellent)

@@ -21,6 +21,26 @@ public class MonsterAiTests
     }
 
     [Fact]
+    public void Monster_OnTopOfItsTarget_StepsBack_AndKeepsAttacking() // decisão #132
+    {
+        var m = Bull();
+        var hero = Guid.NewGuid();
+        var attacks = new List<MonsterAttackIntent>();
+        var onTop = new List<BrainTarget> { new(hero, 500, 500) };   // o herói parado no ponto onde o monstro nasce
+
+        Run(m, 2, onTop, attacks);
+
+        var d = MonsterBrain.Distance(m.X, m.Y, 500, 500);
+        Assert.InRange(d, MonsterBrain.StandOff - 0.05f, MonsterBrain.AttackRange);
+        Assert.NotEmpty(attacks);
+
+        var (x, y) = (m.X, m.Y);
+        Run(m, 2, onTop, attacks);                                    // na distância certa, não fica se mexendo
+        Assert.Equal(x, m.X, 3);
+        Assert.Equal(y, m.Y, 3);
+    }
+
+    [Fact]
     public void Monster_IgnoresFarPlayers_ChasesNearOnes_AndAttacksOnCooldown()
     {
         var m = Bull();
