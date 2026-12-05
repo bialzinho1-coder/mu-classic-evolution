@@ -11,7 +11,7 @@
 | Tem integração com o Claude? | Sim. O conector "Tripo Studio" está ligado nesta sessão à sua conta pessoal | Fiz **uma** chamada de leitura (lista de modelos). Nenhuma geração |
 | Tem API? | Sim, de dois tipos: o conector (usa os créditos da conta do Studio) e a API de plataforma, com chave própria e cobrança separada | Página de preços ("créditos compartilhados entre Studio e MCP"); a API de plataforma não foi usada |
 | Formatos de exportação | GLB (nativo), FBX, OBJ e USDZ | Descrição das ferramentas do conector; a página oficial cita FBX e GLB |
-| Compatibilidade | GLB entra no Blender e no Godot 4. A página lista ponte direta para Blender e Godot nos planos pagos | Página oficial. **A confirmar no piloto:** o GLB nativo pode vir com uma compressão (meshopt) que o Blender não lê; nesse caso pede-se a exportação convertida |
+| Compatibilidade | GLB entra no Blender e no Godot 4. A página lista ponte direta para Blender e Godot nos planos pagos | Página oficial. **Confirmado no piloto (decisão #144):** o GLB nativo vem com compressão meshopt e o Blender 5.3 lê. O JPEG que o Blender grava na exportação não abre no Godot 4.7; as texturas são regravadas por `Tools/Lorencia/regravar_texturas_glb.py` |
 | Malha para jogo | "Smart Mesh": malha em quadrados ou triângulos com quantidade de polígonos ajustável | Página oficial. Não testado |
 
 ### Limites e uso comercial, por plano (página oficial de preços, 2026-12-05)

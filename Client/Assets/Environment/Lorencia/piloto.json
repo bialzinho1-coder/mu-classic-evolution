@@ -1,0 +1,11 @@
+{
+  "versao": 1,
+  "origem": "Cena de teste do piloto de Lorencia (decisão #143). Posições em tiles contínuos: inteiro = canto do tile. Lida por Tools/lorencia_piloto.gd.",
+  "sem_volumes": ["E3", "F1"],
+  "sem_chao": [[131, 89, 136, 104]],
+  "pecas": [
+    {"nome": "lor_loja_pasi", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_loja_pasi.glb", "tile": [117.5, 112.0], "giro": 0},
+    {"nome": "lor_fonte", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_fonte.glb", "tile": [141.0, 128.0], "giro": 0},
+    {"nome": "lor_ponte", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_ponte.glb", "tile": [134.0, 97.0], "giro": 0, "y": -2.56}
+  ]
+}

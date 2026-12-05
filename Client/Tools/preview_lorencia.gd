@@ -1,7 +1,7 @@
 extends SceneTree
 ## Decisão #139, etapa 1: mostra um cenário de Lorencia pela câmera do jogo, sem abrir o jogo, mede o que é desenhado
 ## e grava uma foto de cada ponto. Não liga no servidor e não usa nenhum código do jogo.
-## Uso: godot --path Client --script res://Tools/preview_lorencia.gd -- <atual|bloqueio> <pasta de saída> <x,y,nome[,zoom]> [...]
+## Uso: godot --path Client --script res://Tools/preview_lorencia.gd -- <atual|bloqueio|piloto> <pasta de saída> <x,y,nome[,zoom]> [...]
 ##      (x, y em tiles do mapa; a pasta de saída é um caminho do sistema)
 
 const TILE := 0.96
@@ -9,6 +9,7 @@ const HALF := 122.88
 const SCENES := {
 	"atual": "res://Assets/Environment/lorencia.glb",
 	"bloqueio": "res://Assets/Environment/Lorencia/lorencia_bloqueio.scn",
+	"piloto": "res://Assets/Environment/Lorencia/piloto.json",  # montado na hora por Tools/lorencia_piloto.gd
 }
 # A mesma câmera do jogo (Game.cs, CameraOffset; Game.tscn, Camera3D).
 const CAMERA_OFFSET := Vector3(4.596, 8.5, 4.596)
@@ -20,7 +21,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 3 or not SCENES.has(args[0]):
-		print("uso: -- <atual|bloqueio> <pasta> <x,y,nome> ...")
+		print("uso: -- <atual|bloqueio|piloto> <pasta> <x,y,nome> ...")
 		quit(1)
 		return
 	var which: String = args[0]
@@ -59,7 +60,11 @@ func _run() -> void:
 	world.add_child(sun)
 
 	var t0 := Time.get_ticks_msec()
-	var scenery: Node3D = load(SCENES[which]).instantiate()
+	var scenery: Node3D
+	if which == "piloto":
+		scenery = load("res://Tools/lorencia_piloto.gd").build(SCENES[which])
+	else:
+		scenery = load(SCENES[which]).instantiate()
 	world.add_child(scenery)
 	var load_ms := Time.get_ticks_msec() - t0
 

@@ -31,6 +31,27 @@ O que o bloqueio mostrou:
 
 Falta na etapa 1: a chave do cliente que troca o cenário, o passeio dentro do jogo (as duas coisas pedem o jogo fechado, para recompilar) e a folha de estilo.
 
+### Etapa 2, primeiro lote do piloto (2026-12-05, decisão #144)
+
+Você enviou seis imagens de conceito. Três viraram modelo no Tripo, foram ajustadas à medida da planta e fotografadas pela câmera do jogo, numa cena de teste **fora do jogo**:
+
+| Peça | Imagem | No jogo | Triângulos |
+|---|---|---|---|
+| Loja da Pasi | [conceito](conceitos/lor_loja_pasi/conceito_01.png) | [perto](conceitos/lor_loja_pasi/no_jogo_01.jpg), [de longe](conceitos/lor_loja_pasi/no_jogo_02.jpg) | 18.786 |
+| Fonte | [conceito](conceitos/lor_fonte/conceito_01.png) | [perto](conceitos/lor_fonte/no_jogo_01.jpg), [de longe](conceitos/lor_fonte/no_jogo_02.jpg) | 11.476 |
+| Ponte | [conceito](conceitos/lor_ponte/conceito_01.png) | [perto](conceitos/lor_ponte/no_jogo_01.jpg), [de longe](conceitos/lor_ponte/no_jogo_02.jpg) | 5.588 |
+
+O que o lote mostrou:
+
+1. **O caminho funciona.** As três peças ficaram reconhecíveis em relação às imagens, com a grade de ferro, o portão e a estátua modelados de verdade. Cerca de um minuto por peça no Tripo.
+2. **A minha dúvida sobre peça fina não se confirmou** na grade da loja. A dúvida sobre peça modular continua sem resposta: a imagem do parapeito veio como ponte inteira.
+3. **A ponte é mais curta que o corredor** e foi esticada 41% para a foto. A definitiva pede uma imagem mais comprida, ou dois vãos.
+4. **Fogo e água vieram como malha parada.** Viram luz, partícula e material próprio no ajuste.
+5. **A planta da loja no modelo não bate com as células bloqueadas da grade.** A colisão segue a grade; a aparência precisa de ajuste, ou de um aceite seu.
+6. **O custo em créditos não foi medido**: o conector do Tripo não informa o gasto.
+
+Falta: a sua aprovação das três peças, as três árvores (esperam a sua confirmação de que saíram só de texto), a colisão e a limpeza das peças.
+
 ## 2. Etapas e travas
 
 Cada etapa só começa com a trava da anterior liberada **por você**.

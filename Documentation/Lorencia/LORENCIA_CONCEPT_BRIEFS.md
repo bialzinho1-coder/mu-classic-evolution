@@ -2,6 +2,8 @@
 
 > Etapa 1 do [padrão de criação de arte](../Workflows/PIPELINE_DE_ARTE.md). São os textos para colar no ChatGPT. Quem gera e aprova as imagens é o Diretor. Planta: [`LORENCIA_MAP_LAYOUT.md`](LORENCIA_MAP_LAYOUT.md). Estilo: [`LORENCIA_ART_DIRECTION.md`](LORENCIA_ART_DIRECTION.md). Fichas técnicas: [`LORENCIA_ASSET_CATALOG.md`](LORENCIA_ASSET_CATALOG.md).
 
+> **Situação em 2026-12-05 (decisão #144).** Você enviou seis imagens: loja, fonte, ponte e três árvores. As três primeiras já viraram modelo. As imagens seguiram um caminho visual próprio (pedra escura, gótico, telhado verde, ferro), diferente da paleta do bloco de estilo abaixo, e **a imagem aprovada manda**. O pedido P3 (trecho de parapeito) foi respondido com uma ponte inteira; os textos abaixo ficam como registro do que foi pedido. Para os próximos pedidos, o bloco de estilo deve ser reescrito a partir das imagens aprovadas. Situação de cada peça: [`conceitos/LEIA-ME.md`](conceitos/LEIA-ME.md).
+
 ## Como usar
 
 1. No ChatGPT, crie um **Projeto** chamado "Lorencia" e cole o **bloco de estilo** nas instruções do projeto. Sem projeto, cole o bloco como primeira mensagem da conversa.

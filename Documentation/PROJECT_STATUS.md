@@ -8,7 +8,7 @@
 >
 > **Como é mantido:** os blocos entre `<!-- AUTO -->` são contados pelo script `python Tools/Docs/painel_status.py --atualizar`; o resto é escrito pelo Game Director nas skills `mu-encerrar` e `atualizar-documentacao`. Para conferir se o painel bate com o projeto: `python Tools/Docs/painel_status.py`.
 
-**Última atualização:** 2026-12-05 — padrão de criação de arte aprovado (DEC-143); o piloto de Lorencia espera as imagens de conceito do Diretor.
+**Última atualização:** 2026-12-05 — primeiro lote do piloto de Lorencia: loja, fonte e ponte da imagem de conceito até a câmera do jogo (#144).
 
 ## 1. Identificação
 
@@ -205,14 +205,14 @@ A fonte oficial é o [`DECISIONS.md`](DECISIONS.md); a numeração é a dele. Re
 <!-- AUTO:decisoes -->
 | Estado | Quantas | Quais |
 |---|---|---|
-| APROVADA | 140 | #1 a #143, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
+| APROVADA | 141 | #1 a #144, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
 | EM ANÁLISE | 0 | nenhuma |
 | AGUARDANDO APROVAÇÃO | 0 | nenhuma |
 | PROPOSTA | 0 | nenhuma |
 | REJEITADA | 0 | nenhuma |
 | SUBSTITUÍDA | 3 | #10 Base das 16 classes: apenas as 3 clássicas + 13 criações próprias, sem copiar o roster…; #14 Sistema de Reset incluído; #16 Parâmetros do sistema de Reset aprovados |
 
-- **Última decisão registrada:** #143 — Padrão de criação de arte do projeto: conceito no ChatGPT, aprovação do Diretor,….
+- **Última decisão registrada:** #144 — Lorencia, piloto, primeiro lote: três peças levadas da imagem de conceito até a câmera….
 - **Pendências sem definição** (seção "Decisões Pendentes" do `DECISIONS.md`): 27.
 <!-- /AUTO:decisoes -->
 
@@ -267,13 +267,13 @@ Esta seção é reescrita a cada encerramento de sessão (`/mu-encerrar`) e lida
 
 - **Última gravação:** 2026-12-05, na entrega do bloqueio de Lorencia (a sessão seguiu aberta).
 - **Concluído e validado na sessão:** #134 a #138 e o planejamento de Lorencia, com commit e push. **DEC-139 aprovada** pelo Diretor ("Aprovo a A"): a cidade será construída sobre a planta do original.
-- **Feito e conferido fora do jogo:** #140, a cidade em volumes simples e a linha de base de desempenho. Conferido por fotos pela câmera do jogo; **não** conferido dentro do jogo.
+- **Feito e conferido fora do jogo:** #140, a cidade em volumes simples e a linha de base; **#144, o primeiro lote do piloto**: loja da Pasi, fonte e ponte geradas no Tripo a partir das imagens do Diretor, ajustadas e fotografadas pela câmera do jogo numa cena de teste. **Não** conferido dentro do jogo, e **ainda sem a aprovação do Diretor** para as três peças.
 - **Em andamento:** Lorencia, etapa 1. Falta: a chave do cliente que troca o cenário (em `Game.Map.cs`, `LoadScenery`, mantendo o nome de nó `Lorencia`), o campo do cenário atual sem a cidade antiga, o passeio do Diretor dentro do jogo e a folha de estilo. As duas primeiras pedem recompilar o cliente: só com o jogo fechado.
-- **Sem commit no momento desta gravação:** os registros da DEC-142 e da DEC-143 aprovadas, o padrão de criação de arte, os pedidos de arte do piloto e as linhas novas em `CLAUDE.md` e na skill `personagem-3d`, esperando o "sim" do Diretor. A #139, a #140 e a #141 estão no repositório (commit `106bf8a`). Se `git status` estiver limpo, o commit foi feito.
+- **Sem commit no momento desta gravação:** tudo da #144 (imagens de conceito, três modelos, ferramentas de ajuste, cena de teste e fotos), esperando o "sim" do Diretor. A #142 e a #143 estão no repositório (commit `f5542a1`). Se `git status` estiver limpo, o commit foi feito.
 - **Testes (2026-12-05):** 59 de rede e 398 de jogo passando, medidos no encerramento do #138. Não foram rodados de novo: nenhum código do jogo mudou desde o #134 (a #140 só acrescenta ferramentas e uma cena que o jogo não carrega) e o jogo estava aberto pelo Diretor.
 - **Decisões que esperam o Diretor:** nenhuma registrada. **DEC-142** (uso do Tripo) e **DEC-143** (padrão de criação de arte, com ele gerando as imagens no ChatGPT) aprovadas. Identificadas, a apresentar uma por vez: quatro de Lorencia (ponto de nascimento, Treinador e zona segura; máquina mínima e meta de quadros; agente de cenário 3D; prioridade em relação ao inventário e à Era 15) e cinco do inventário (seção 5).
-- **Nenhum crédito do Tripo foi gasto.** Uso autorizado pelo Diretor (DEC-142), com teto de trabalho de 180 créditos no piloto. A conta é do plano Pro e tem cerca de 18 mil créditos, pelo que ele informou em 2026-12-05; o conector não mostra o saldo.
-- **Ponto exato de continuidade:** o piloto espera as **imagens de conceito** das quatro peças, que o Diretor gera no ChatGPT com os pedidos de `Documentation/Lorencia/LORENCIA_CONCEPT_BRIEFS.md` e grava em `Documentation/Lorencia/conceitos/<peça>/conceito_01.png`. Com a imagem aprovada: `/mu Lorencia, piloto: gerar no Tripo a peça <nome> a partir do conceito aprovado`. Com o jogo fechado: `/mu Lorencia, etapa 1: criar a chave de cenário e levar o bloqueio para dentro do jogo`. A outra frente em espera continua sendo a escolha entre a **Frente 0 do inventário** e a **Era 15**.
+- **Créditos do Tripo:** três gerações feitas em 2026-12-05 (loja, fonte, ponte). **O custo real não foi medido**: o conector não informa o gasto nem o saldo; só o Diretor vê isso, no Tripo Studio. Teto de trabalho do piloto: 180 créditos (DEC-142).
+- **Ponto exato de continuidade:** o Diretor precisa (1) aprovar ou pedir mudança nas três peças, pelas fotos de `Documentation/Lorencia/conceitos/<peça>/no_jogo_*.jpg`; (2) confirmar que as três árvores saíram só de texto; (3) dizer quanto o Tripo descontou. Depois: `/mu Lorencia, piloto: gerar as árvores, dar colisão e limpeza às peças aprovadas`. Com o jogo fechado: `/mu Lorencia, etapa 1: criar a chave de cenário e levar o piloto para dentro do jogo`. A outra frente em espera continua sendo a escolha entre a **Frente 0 do inventário** e a **Era 15**.
 - **Avisos:** os agentes `backend-multiplayer-engineer`, `character-3d-specialist` e `documentation-research-specialist` ainda não foram usados numa tarefa real; as skills `mu-retomar` e `mu-encerrar` ainda não rodaram numa sessão nova aberta em `C:\MUClassicEvolution`; não existe agente de cenário 3D; um agente pode ficar parado esperando permissão para rodar um comando.
 
 ## 8. Quando atualizar este painel

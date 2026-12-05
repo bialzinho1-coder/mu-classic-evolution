@@ -62,6 +62,8 @@ Tudo em metros, conferido ao lado do herói (1,75 m). 1 tile = 0,96 m.
 
 ## 5. Materiais
 
+> **Atualização de 2026-12-05 (decisão #144).** As tabelas das seções 5 e 6 eram hipóteses minhas, escritas antes das imagens de conceito. As imagens que você enviou apontam outro caminho: **pedra cinza-escura com musgo, formas góticas, telhado de escamas verdes, ferro forjado preto, folhagem roxa e fogo de tocha**. Onde a imagem e estas tabelas divergem, vale a imagem. As tabelas serão reescritas quando você aprovar as três primeiras peças no jogo.
+
 | Material | Onde | Aparência proposta | Situação |
 |---|---|---|---|
 | Pedra da muralha | Muralha, portões, parapeitos, fonte | Blocos grandes, cinza quente, juntas escuras, cantos gastos | Hipótese |
