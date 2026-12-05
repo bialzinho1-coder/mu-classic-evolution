@@ -38,7 +38,7 @@
 | Arquivos de regras (`*Rules.cs`, `*Formulas.cs`) | 32 |
 | Arquivos de teste: jogo / rede | 60 / 9 |
 | Arquivos de áudio no cliente | 0 |
-| Último commit que mexeu no código do jogo | 054fc8e (2026-12-05) Add account sign-up, character creation and saved progress as the game's entry flow (#134) |
+| Último commit que mexeu no código do jogo | 50a827b (2026-12-05) Lorencia: approve the original floor plan (#139) and block out the town in simple volumes (#140) |
 <!-- /AUTO:fatos -->
 
 Medidas escritas à mão, com a origem:
