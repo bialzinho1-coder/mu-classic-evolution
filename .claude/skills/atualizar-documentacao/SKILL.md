@@ -25,7 +25,8 @@ Fase 7 do fluxo. Um agente só escreve estes arquivos, no fim da tarefa.
 | `Documentation/Decisions/INDEX.md` | Não editar à mão: `python Tools/Docs/gerar_indice_decisoes.py` |
 | "Decisões Pendentes" em `DECISIONS.md` | Tirar o que a entrega resolveu; acrescentar o que ela deixou em aberto |
 | `Documentation/Architecture/MAPA_DO_CODIGO.md` | Só se surgiu sistema, projeto ou pasta nova |
-| `Documentation/GDD.md` | Só se mudou design ou o resumo do estado atual |
+| `Documentation/GDD.md` | Só se mudou design |
+| `Documentation/PROJECT_STATUS.md` (o painel) | `python Tools/Docs/painel_status.py --atualizar` para as contagens e decisões; à mão, só o que a entrega mudou: o sistema (status, implementado, pendente, última validação com a prova), problemas abertos ou corrigidos, etapa do roadmap, e a data no topo. A seção de continuidade é da skill `mu-encerrar` |
 
 ## Formato da linha de decisão
 
@@ -41,11 +42,12 @@ Fase 7 do fluxo. Um agente só escreve estes arquivos, no fim da tarefa.
 
 - Não criar documento novo quando um existente cobre o assunto.
 - Não mover nem renomear documento: há referências a eles no código e em outros documentos.
-- Não registrar como feito o que só foi planejado.
+- Não registrar como feito o que só foi planejado. No painel, nenhum sistema muda para "Funcionando" sem a decisão ou o teste que prova.
+- Não copiar para o painel o que já está no roadmap ou no `DECISIONS.md`: o painel resume e aponta.
 - Não registrar como aprovada uma decisão que o Diretor não aprovou explicitamente. Proposta fica em "Decisões Propostas", com o estado dela.
 
 ## Fechar
 
-1. Rode `python Tools/Docs/gerar_indice_decisoes.py`.
+1. Rode `python Tools/Docs/gerar_indice_decisoes.py` e depois `python Tools/Docs/painel_status.py --atualizar`.
 2. Confira com `git diff --stat -- Documentation` que só mudou o esperado.
 3. Entregue ao Director a lista de documentos alterados. O commit espera o "sim" do usuário.

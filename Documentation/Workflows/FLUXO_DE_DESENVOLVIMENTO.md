@@ -35,7 +35,7 @@ Quando o pedido entra por `/mu` (decisão #137), o Game Director trabalha em dez
 Entender o pedido, consultar a documentação e definir o escopo.
 
 - Escrever em uma frase o que o jogador passa a poder fazer.
-- Consultar o índice de decisões, o mapa do código, o roadmap e as pendências.
+- Consultar o painel ([`PROJECT_STATUS.md`](../PROJECT_STATUS.md)), o índice de decisões, o mapa do código, o roadmap e as pendências. No começo da sessão, o painel é conferido contra o repositório (skill `mu-retomar`, decisão #138).
 - Verificar se o pedido entra em conflito com alguma decisão aprovada, ou se alguma precisa ser revista.
 - Saída: escopo, tamanho da tarefa, o que já existe e os conflitos encontrados.
 
@@ -83,6 +83,7 @@ Gasto de créditos pagos espera o "sim" do Diretor em qualquer categoria. Se a p
 
 - Linha nova em `DECISIONS.md`, `ROADMAP.md` e, em etapa de jogo, `PLANO_DE_CRIACAO.md`.
 - Índice de decisões regerado; pendências resolvidas saem da lista; mapa do código atualizado se surgiu sistema novo.
+- Painel atualizado: o sistema que mudou, os problemas abertos ou corrigidos e a etapa do roadmap. A continuidade é escrita no encerramento da sessão (skill `mu-encerrar`).
 - Um agente só escreve esses arquivos, no fim.
 
 ### 8. Entrega

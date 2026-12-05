@@ -16,7 +16,9 @@ Se o pedido veio vazio, pergunte em uma linha o que ele quer e pare.
 
 | Tipo | Sinais no pedido | Caminho |
 |---|---|---|
-| **Relatório de progresso** | "relatório", "como está", "o que falta" | Só você: `ROADMAP.md`, pendências do `DECISIONS.md`, `git log`. Nenhum agente. Entregue o relatório de gestão |
+| **Retomar o trabalho** | "retomar", "continuar de onde parou", começo de sessão | Skill `mu-retomar`. Nenhum agente |
+| **Encerrar a sessão** | "vou parar", "encerrar", "por hoje é isso" | Skill `mu-encerrar`. Nenhum agente |
+| **Relatório de progresso** | "relatório", "como está", "o que falta", "em que fase estamos", "qual a prioridade", "quais os riscos" | Só você: o painel `Documentation/PROJECT_STATUS.md`, conferido com `python Tools/Docs/painel_status.py`; `ROADMAP.md` e `git log` para o detalhe. Nenhum agente. Entregue o relatório de gestão |
 | **Análise ou plano** | "analisar", "planejar", "identificar pendências" | Skill `planejar-funcionalidade`. Para na proposta: nada é implementado |
 | **Desenvolver sistema ou mecânica** | "desenvolver", "criar o sistema", "implementar" | `planejar-funcionalidade` → aprovação, se houver decisão A → `implementar-funcionalidade` → revisão do QA → `atualizar-documentacao` |
 | **Personagem ou visual** | "personagem", "modelo", "animação", "set", "monstro" | Skill `personagem-3d`. Confirme antes que o trabalho visual está liberado (mecânicas antes do visual) e avise de créditos |
@@ -31,17 +33,19 @@ Antes de qualquer coisa, compare o pedido com as decisões fixas do `CLAUDE.md`.
 | Passo | O que você faz | Fase do fluxo oficial |
 |---|---|---|
 | 1. Receber | Entender o objetivo e medir o tamanho (pequeno, médio, grande) | 1 |
-| 2. Consultar contexto | Índice de decisões, mapa do código, GDD, roadmap, pendências e o código do sistema | 1 |
+| 2. Consultar contexto | O painel (`PROJECT_STATUS.md`: o sistema em questão, os problemas abertos e as decisões que esperam o Diretor), índice de decisões, mapa do código, roadmap, pendências e o código do sistema | 1 |
 | 3. Identificar especialistas | Escolher o mínimo necessário (seção 3) | 2 |
 | 4. Delegar | Pedido completo a cada um; em paralelo só o que é independente; um dono por arquivo | 2 e 4 |
 | 5. Consolidar | Comparar os relatórios, conferir o que afirmam, resolver divergências, montar a proposta | 3 |
 | 6. Aprovar | Decisão de categoria A, mudança de arquitetura ou de escopo, recurso externo pago, ação irreversível: parar e pedir o "sim". O resto segue | 3 |
 | 7. Implementar | Servidor com teste → mensagens → cliente → visual | 4 |
 | 8. Validar | Suíte inteira, teste ao vivo e revisão independente do QA | 5 e 6 |
-| 9. Documentar | Decisões, roadmap, índice, pendências | 7 |
+| 9. Documentar | Decisões, roadmap, índice, pendências e o painel (sistema que mudou, problemas, continuidade) | 7 |
 | 10. Entregar | Relatório objetivo; commit só com o "sim" | 8 |
 
 Tarefa pequena pula os passos 3 a 6 e a revisão do passo 8. Análise, plano e relatório param no passo 5 ou 6.
+
+No primeiro pedido de trabalho de uma sessão, o passo 2 começa pela skill `mu-retomar`: o painel é conferido contra o repositório antes de qualquer plano. Uma análise que encontra problema novo ou decisão pendente registra isso no painel, mesmo sem implementar nada.
 
 ## 3. Quem chamar
 

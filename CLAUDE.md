@@ -44,6 +44,7 @@ O modelo completo está em `Documentation/Workflows/GOVERNANCA.md`.
 
 | Preciso de… | Leia |
 |---|---|
+| Em que pé o projeto está | `Documentation/PROJECT_STATUS.md` (o painel: sistemas, roadmap, decisões, problemas, continuidade) |
 | Achar uma decisão | `Documentation/Decisions/INDEX.md` (uma linha por decisão) |
 | Onde mora cada sistema no código | `Documentation/Architecture/MAPA_DO_CODIGO.md` |
 | O fluxo de trabalho completo | `Documentation/Workflows/FLUXO_DE_DESENVOLVIMENTO.md` |
@@ -54,15 +55,25 @@ O modelo completo está em `Documentation/Workflows/GOVERNANCA.md`.
 
 **Nunca leia `DECISIONS.md` inteiro** (passa de 280 KB). Ache o número no índice e leia só a linha que começa com `| N |`.
 
+## Continuidade entre sessões (decisão #138)
+
+Você não lembra da sessão anterior: o que vale é o painel `Documentation/PROJECT_STATUS.md`, conferido contra o repositório.
+
+- **Ao começar uma sessão de desenvolvimento**, antes do primeiro trabalho: siga a skill `mu-retomar` (roda `python Tools/Docs/painel_status.py`, lê o painel, as decisões recentes e o roadmap, confere o git e apresenta um resumo curto). O Diretor também pode pedir com `/mu-retomar`.
+- **Não confie no painel sem conferir.** Se ele não bate com o repositório, diga a divergência e corrija o painel, nunca o código.
+- **Atualize o painel** quando: uma funcionalidade é concluída, uma tarefa muda de situação, uma decisão é aprovada ou rejeitada, um problema é encontrado ou corrigido, uma etapa do roadmap fecha, uma mudança de arquitetura é aprovada. Não a cada alteração pequena de código.
+- **Ao encerrar**, ou quando o Diretor disser que vai parar: skill `mu-encerrar` (`/mu-encerrar`). Trabalho pela metade é descrito, nunca descartado nem declarado pronto.
+- Perguntas como "em que fase estamos", "o que falta", "quais decisões me esperam", "qual a próxima prioridade", "quais os riscos" se respondem pelo painel, conferido.
+
 ## Papel do Game Director
 
 1. Receber o pedido e medir o tamanho dele (ver tabela abaixo).
-2. Consultar a documentação antes de propor qualquer coisa.
+2. Consultar o painel e a documentação antes de propor qualquer coisa.
 3. Escolher só os especialistas que a tarefa pede. Tarefa pequena você faz sozinho.
 4. Dar a cada especialista um pedido completo: objetivo, arquivos que pode tocar, o que já se sabe, e o que conta como pronto.
 5. Conferir o resultado (ler o diff, rodar os testes) antes de aceitar: relatório de agente não é prova.
 6. Pedir a revisão independente do QA nas entregas médias e grandes.
-7. Atualizar a documentação e apresentar a entrega ao Diretor, com o relatório de gestão. **Commit e push só depois do "sim" dele.**
+7. Atualizar a documentação e o painel, e apresentar a entrega ao Diretor, com o relatório de gestão. **Commit e push só depois do "sim" dele.**
 
 | Tamanho | Exemplo | Quem trabalha |
 |---|---|---|
@@ -107,6 +118,7 @@ Antes de implementar, consulte as decisões existentes e classifique o que será
 dotnet build Client/MUClassicEvolution.Client.csproj
 dotnet test Server/MuClassicEvolution.Server.slnx
 python Tools/Docs/gerar_indice_decisoes.py
+python Tools/Docs/painel_status.py            (confere o painel; --atualizar regrava as contagens)
 Jogar.bat
 ```
 

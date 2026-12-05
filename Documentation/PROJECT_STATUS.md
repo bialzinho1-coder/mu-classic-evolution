@@ -1,0 +1,285 @@
+# Painel de controle — MU Classic Evolution
+
+> Referência central de acompanhamento e continuidade (decisão #138). Diz **em que pé o projeto está de fato**, para o Game Director retomar o trabalho em qualquer sessão.
+>
+> Este painel **não substitui** os documentos oficiais: o planejamento é o [`ROADMAP.md`](ROADMAP.md), as decisões são o [`DECISIONS.md`](DECISIONS.md) e o código está descrito em [`Architecture/MAPA_DO_CODIGO.md`](Architecture/MAPA_DO_CODIGO.md). Ele resume o estado deles e aponta para lá.
+>
+> **Regra de escrita:** nada entra como funcionando sem evidência no código, numa decisão registrada ou num teste. O que foi lido e não reproduzido é dito assim.
+>
+> **Como é mantido:** os blocos entre `<!-- AUTO -->` são contados pelo script `python Tools/Docs/painel_status.py --atualizar`; o resto é escrito pelo Game Director nas skills `mu-encerrar` e `atualizar-documentacao`. Para conferir se o painel bate com o projeto: `python Tools/Docs/painel_status.py`.
+
+**Última atualização:** 2026-12-05 — criação do painel e primeiro encerramento de sessão (decisão #138).
+
+## 1. Identificação
+
+| | |
+|---|---|
+| **Projeto** | MU Classic Evolution |
+| **Objetivo** | MMORPG próprio para PC no estilo do MU Online clássico (97d/99i): mecânicas "como no original", arte e código 100% próprios, nível 1 a 400, sem Reset e sem Master Level |
+| **Tecnologias** | Cliente em Godot 4.7.2 (C#); servidor em .NET 10 (C#); banco PostgreSQL 17 com Entity Framework; protocolo de rede próprio sobre TCP, com canal cifrado; Blender e Tripo para arte |
+| **Arquitetura aprovada** | Cliente-servidor com **servidor autoritativo** (o cliente nunca decide regra de jogo); cliente próprio e protocolo próprio (decisão #3, restaurada pela #56) — detalhes em [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| **Versão** | **Não há número de versão definido** (nenhuma marca no git, nada no `project.godot` nem nos projetos .NET). A referência é o commit e o número da última decisão |
+
+## 2. Estado geral
+
+- **Fase atual:** Etapa 9 do roadmap ("Polimento e Testes"), dentro do **Plano de mecânicas**: terminar toda a jogabilidade antes do visual (escolha do Diretor em 2026-12-01). As Eras 10 a 14 estão fechadas; a próxima era de jogo é a 15 (mapas novos). A Era 16 (pets) está adiada.
+- **Última funcionalidade de jogo concluída:** conta, criação de personagem e progresso salvo (decisão #134, 2026-12-05), testada ao vivo.
+- **Últimas etapas de organização:** equipe de agentes (#135), governança (#136), central de comando `/mu` (#137) e este painel (#138). Não mudaram o jogo.
+- **Progresso:** não há percentual geral, porque os itens do roadmap têm tamanhos muito diferentes. O que dá para medir está abaixo.
+
+<!-- AUTO:fatos -->
+| Fato contado no repositório | Valor |
+|---|---|
+| Roadmap: itens marcados / em aberto | 137 / 33 |
+| Classes no servidor / com criação liberada no jogo | 16 / 5 |
+| Opcodes do protocolo | 126 |
+| Migrações do banco | 25 |
+| Serviços / registros em memória (`Server.Host`) | 24 / 13 |
+| Arquivos de regras (`*Rules.cs`, `*Formulas.cs`) | 32 |
+| Arquivos de teste: jogo / rede | 60 / 9 |
+| Arquivos de áudio no cliente | 0 |
+| Último commit que mexeu no código do jogo | 054fc8e (2026-12-05) Add account sign-up, character creation and saved progress as the game's entry flow (#134) |
+<!-- /AUTO:fatos -->
+
+Medidas escritas à mão, com a origem:
+
+| Medida | Valor | Origem |
+|---|---|---|
+| Testes automatizados | 457 passando (398 de jogo, 59 de rede), 0 falhando | Execução de 2026-12-05 (ver seção 7) |
+| Mapas jogáveis, com cenário 3D e monstros | 3 de 12 (Lorencia, Noria, Devias) | Decisões #24, #76, #77, #119; pendências do `DECISIONS.md` |
+| Classes com boneco próprio | 5 de 16 | `Client/Assets/Models/hero_*.glb`; decisões #78 e #81 |
+
+## 3. Sistemas do jogo
+
+Legenda: **✅ Funcionando** (código, teste automatizado ou ao vivo registrado, sem pendência que impeça o uso) · **🟡 Parcial** (funciona em parte; o que falta está listado) · **⬜ Não iniciado** · **⏸ Adiado**.
+
+"Suíte" é a execução automatizada de 2026-12-05. "Ao vivo" é o teste com o jogo e o servidor reais, registrado na decisão citada.
+
+| Sistema | Status | Última validação |
+|---|---|---|
+| Cliente Godot | 🟡 Parcial | Ao vivo: #134 (2026-12-05) |
+| Servidor C#/.NET | ✅ Funcionando | Suíte: 2026-12-05 |
+| Comunicação de rede | ✅ Funcionando | Suíte (59 de rede): 2026-12-05 · Ao vivo: #134 |
+| Login e autenticação | 🟡 Parcial | Ao vivo: #134 (2026-12-05) |
+| Sistema de personagens | ✅ Funcionando | Ao vivo: #134 (2026-12-05) |
+| 16 classes | 🟡 Parcial | Suíte · Ao vivo: #78, #81, #82 (cinco classes) |
+| Evoluções | 🟡 Parcial | Ao vivo: #87 (2026-12-01) |
+| Atributos e habilidades | 🟡 Parcial | Suíte · Ao vivo: #83 a #86, #113 |
+| Inventário | 🟡 Parcial | Suíte (só as regras) · Ao vivo: #110, #133 |
+| Equipamentos | 🟡 Parcial | Suíte · Ao vivo: #89 a #93, #114 |
+| Combate | ✅ Funcionando | Suíte · Ao vivo: #94, #105, #106, #109 |
+| Monstros | 🟡 Parcial | Suíte · Ao vivo: #112, #118, #120 |
+| Mapas | 🟡 Parcial | Ao vivo: #117 a #119 (2026-12-02) |
+| Experiência e progressão | ✅ Funcionando | Suíte · Ao vivo: #112; #134 (nível salvo) |
+| Banco de dados | 🟡 Parcial | Ao vivo: #134 (progresso salvo depois de encerrar o processo à força) |
+| Multiplayer | 🟡 Parcial | Ao vivo: #72 a #74, #95 a #99 |
+| Interface | 🟡 Parcial | Ao vivo: #134 (telas de entrada); janelas a cada decisão |
+| Áudio | ⬜ Não iniciado | — |
+| Animações | 🟡 Parcial | Ao vivo: #123 a #132 |
+| Segurança | 🟡 Parcial | Leitura do QA em 2026-12-05 (nada reproduzido) |
+| Testes | 🟡 Parcial | Suíte: 2026-12-05 |
+
+### Cliente Godot
+- **Implementado:** telas de entrada (`Login`, `CharacterSelect`, `CharacterCreate`), cena do jogo (`Game.cs` e um arquivo `Game.<Tema>.cs` por sistema), HUD e uma janela por sistema em `Scripts/Ui/`, `Jogar.bat` que abre o jogo e liga o servidor sozinho (#134).
+- **Pendente:** áudio; visual definitivo de heróis e sets; cenas antigas de depuração (`World`, `DarkKnightDemo`) ainda no projeto; telas e jogabilidade do cliente não têm especialista próprio na equipe.
+- **Depende de:** servidor e protocolo.
+
+### Servidor C#/.NET
+- **Implementado:** três projetos (`Persistence` com as regras e o banco, `Network` com o protocolo, `Host` com os serviços e o estado em memória); atende na porta 55901.
+- **Pendente:** controle de concorrência e sessão única (problemas P-01 e P-02); estratégia de hospedagem.
+- **Depende de:** banco de dados.
+
+### Comunicação de rede
+- **Implementado:** protocolo próprio (#21), handshake com identidade do servidor e canal cifrado, despacho por opcode num único `enum GameOpcode`.
+- **Pendente:** limite de taxa, reconexão e token de sessão; identidade do servidor em produção; lista de opcodes no documento do protocolo (pendência da decisão #21).
+- **Depende de:** —.
+
+### Login e autenticação
+- **Implementado:** criar conta e entrar (#26, #134), senha com PBKDF2, sessão ligada à conexão.
+- **Pendente:** o servidor **não recusa** a segunda conexão da mesma conta ou personagem (P-01); sessão vive só enquanto o socket está aberto; senha do baú sem limite de tentativas.
+- **Depende de:** rede, banco.
+
+### Sistema de personagens
+- **Implementado:** criar com nome e classe, escolher, até 5 por conta, posição, nível e itens salvos (#27, #28, #134).
+- **Pendente:** apagar personagem; gênero por classe (fica para a fase de arte).
+- **Depende de:** login.
+
+### 16 classes
+- **Implementado:** as 16 (decisão #35) existem no servidor com ficha e habilidades. **Cinco** podem ser criadas no jogo e têm boneco: Dark Knight, Dark Wizard, Fairy Elf, Magic Gladiator e Dark Lord (os dois últimos liberam com nível 220 e 250 na conta).
+- **Pendente:** Summoner, Rage Fighter, Crusader, Lemuria e as modernas não aparecem na criação nem têm boneco; evoluções do Alchemist e 2ª evolução do Grow Lancer sem fonte confiável.
+- **Depende de:** fase de visual (depois das mecânicas); decisões do Diretor.
+
+### Evoluções
+- **Implementado:** missões de 2ª classe do original com Sebina e Marlon (Blade Knight, Soul Master, Muse Elf) e o Combo (#87); 2ª classe visível para os outros (#108).
+- **Pendente:** missões de evolução das demais classes.
+- **Depende de:** classes.
+
+### Atributos e habilidades
+- **Implementado:** fórmulas por classe como no original (#83), pontos por nível, frutas (#110); habilidades das classes clássicas como no original (#84 a #86, #107, #113); catálogos das 8 modernas e das 8 clássicas no servidor (#42 a #50).
+- **Pendente:** deslocamento das habilidades de Mobilidade (#48); ícones das habilidades fora das cinco classes jogáveis; alcance de grupo dos buffs fora do Castle Siege.
+- **Depende de:** combate.
+
+### Inventário
+- **Implementado:** grade 8×8 com tamanho por item, 12 slots, mover, largar, pegar (#63, #133); lojas (#68); baú com senha e pilhas (#69, #110); troca (#95); loja pessoal (#96).
+- **Pendente:** integridade (P-01 a P-07) antes de crescer; plano em seis frentes no [relatório de 2026-12-05](Reports/2026-12-05_teste_central_de_comando.md), ainda **proposta**.
+- **Depende de:** cinco decisões do Diretor (seção 5).
+
+### Equipamentos
+- **Implementado:** armas das 16 classes (#41, #52), sets de armadura em três níveis para cinco classes (#80, #81), asas, capa e escudos (#92), anéis e colares (#114), +0 a +15 com joias e máquina do Caos (#70, #71), durabilidade (#89), Sorte e Excelentes (#90, #91), Ancient (#93).
+- **Pendente:** sets das outras classes com bônus de 5 peças (#38); valores das Esferas de socket; equipamento aparecendo no boneco dos outros jogadores; peças trocando no modelo 3D.
+- **Depende de:** estrutura do catálogo (P-08); decisões do Diretor.
+
+### Combate
+- **Implementado:** contra monstros e contra jogadores, PK e legítima defesa (#94), SD e AG (#105), taxa de ataque e defesa (#109), teto de 40% por golpe em PvP (#40).
+- **Pendente:** ajuste fino dos números com jogadores reais.
+- **Depende de:** —.
+
+### Monstros
+- **Implementado:** posição e comportamento no servidor (#65), respeitam paredes (#109), ficha e XP do original (#112); Lorencia com 290 monstros (#118), Noria e Devias povoadas; invasões (#115); 14 modelos de monstro.
+- **Pendente:** monstros e chefes dos outros 9 mapas (Era 15); algumas animações de ataque e queda.
+- **Depende de:** mapas.
+
+### Mapas
+- **Implementado:** Lorencia em tamanho real (#118, #119), Noria (#76), Devias (#77), viagem entre eles, minimapa.
+- **Pendente:** Dungeon, Lost Tower, Atlans, Tarkan, Icarus e os demais (Era 15).
+- **Depende de:** —. É a próxima era de jogo no roadmap.
+
+### Experiência e progressão
+- **Implementado:** nível 1 a 400, curva e XP por monstro do original (#112), divisão em party (#74), perda ao morrer (#94). Sem Reset, sem Master Level.
+- **Pendente:** balanceamento com jogadores reais.
+- **Depende de:** —.
+
+### Banco de dados
+- **Implementado:** PostgreSQL com migrações do Entity Framework; tabelas de conta, personagem, itens, baú, guilda, castelo, amigos, cartas, inscrições e hostilidades.
+- **Pendente:** nenhum controle de concorrência nas gravações (P-02); pasta `Database/` vazia; cópia de segurança e hospedagem sem definição.
+- **Depende de:** —.
+
+### Multiplayer
+- **Implementado:** ver os outros jogadores (#72), chat (#73), party (#74), amigos e correio (#99), guildas e guerra (#97, #98), troca e loja pessoal, eventos em horário fixo e Castle Siege (#100 a #104).
+- **Pendente:** equipamento dos outros no boneco; instâncias de evento isoladas; **nunca testado com muitos jogadores reais ao mesmo tempo**.
+- **Depende de:** rede, integridade do inventário.
+
+### Interface
+- **Implementado:** HUD no estilo do MU (#62), inventário, janelas de cada sistema, minimapa e mapa grande (#75), telas de entrada (#134).
+- **Pendente:** ícones próprios para arcos, cajados e orbes; janela de teleporte; histórico e abas do chat.
+- **Depende de:** —.
+
+### Áudio
+- **Implementado:** nada. Não há arquivo de som nem código de áudio no cliente, e nenhuma decisão registrada sobre o assunto.
+- **Pendente:** tudo (música, efeitos, vozes), a começar pela decisão de como produzir.
+- **Depende de:** decisão do Diretor (identidade e custo).
+
+### Animações
+- **Implementado:** cinco heróis animados (#123) no ritmo do MU (#126); Dark Knight refeito do zero em corpo e peças (#127 a #132); monstros de Lorencia animados.
+- **Pendente:** refazer os outros heróis e sets no padrão das decisões #88 e #127.
+- **Depende de:** fim das mecânicas (decisão fixa: mecânicas antes do visual).
+
+### Segurança
+- **Implementado:** servidor autoritativo, canal cifrado, senha com PBKDF2, toda consulta de item filtrada pelo personagem da sessão.
+- **Pendente:** P-01 a P-07; limite de taxa; validação de movimento por tempo.
+- **Depende de:** Frente 0 do plano do inventário.
+
+### Testes
+- **Implementado:** 457 testes automatizados das regras e das mensagens; teste ao vivo a cada etapa, com imagem e conferência no banco.
+- **Pendente:** nenhum teste chega aos serviços com banco de verdade (P-09); não há teste de ponta a ponta automatizado; o roteiro do teste ao vivo não está versionado.
+- **Depende de:** —.
+
+## 4. Roadmap
+
+O planejamento oficial é o [`ROADMAP.md`](ROADMAP.md). Aqui fica só o estado dele.
+
+- **Concluídas:** Etapas 1 a 8. Na Etapa 9: Eras 1 a 9 do plano de criação e Eras 10 a 14 do plano de mecânicas.
+- **Em andamento:** nenhuma etapa de jogo aberta. Há uma **proposta** parada: o plano do inventário.
+- **Próximas, na ordem do roadmap:** Era 15 (mapas novos, monstros, chefes e invasões); depois Era 7e (Summoner e Rage Fighter), classes modernas e o visual.
+- **Recomendação do Game Director ainda não aprovada como prioridade:** fazer a Frente 0 do inventário (integridade) antes da Era 15, porque cada item e mapa novo aumenta o valor do que pode ser duplicado.
+- **Adiada:** Era 16 (pets e montarias).
+- **Pausada:** Etapa 10 (compatibilidade com o cliente oficial), descontinuada pela decisão #56.
+- **Bloqueadas:** as Frentes 3 e 5 do plano do inventário, até as decisões da seção 5.
+- **Dependências:** catálogo completo depende da estrutura do catálogo (P-08); visual depende do fim das mecânicas.
+- **Riscos:** ver seção 6 e "Riscos" no fim dela.
+
+## 5. Decisões
+
+A fonte oficial é o [`DECISIONS.md`](DECISIONS.md); a numeração é a dele. Registros `DEC` existem a partir da #136.
+
+<!-- AUTO:decisoes -->
+| Estado | Quantas | Quais |
+|---|---|---|
+| APROVADA | 135 | #1 a #138, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
+| EM ANÁLISE | 0 | nenhuma |
+| AGUARDANDO APROVAÇÃO | 0 | nenhuma |
+| PROPOSTA | 0 | nenhuma |
+| REJEITADA | 0 | nenhuma |
+| SUBSTITUÍDA | 3 | #10 Base das 16 classes: apenas as 3 clássicas + 13 criações próprias, sem copiar o roster…; #14 Sistema de Reset incluído; #16 Parâmetros do sistema de Reset aprovados |
+
+- **Última decisão registrada:** #138 — Painel de controle permanente: PROJECT_STATUS.md, /mu-retomar e /mu-encerrar.
+- **Pendências sem definição** (seção "Decisões Pendentes" do `DECISIONS.md`): 27.
+<!-- /AUTO:decisoes -->
+
+**Identificadas, ainda não apresentadas ao Diretor** (não têm número nem registro `DEC`; nasceram do plano do inventário e serão apresentadas uma por vez quando o trabalho começar):
+
+1. Arma presa à classe, como no original, ou livre pelo atributo, como está hoje.
+2. Armadura das classes sem catálogo aprovado.
+3. Sockets ficam no escopo ou não (não existem no 97d/99i).
+4. Expansão da mochila e do baú.
+5. Zen direto no personagem ou caindo no chão.
+
+## 6. Problemas
+
+Prioridade: **Alta** (impede crescer ou ameaça a economia) · **Média** · **Baixa**. O responsável é o papel da equipe que corrige; quem decide a ordem é o Game Director.
+
+| ID | Tipo | Problema | Prioridade | Responsável | Situação |
+|---|---|---|---|---|---|
+| P-01 | Segurança | O servidor não recusa a segunda conexão da mesma conta ou personagem | Alta | Backend | Aberto — confirmado no código, exploração não reproduzida |
+| P-02 | Arquitetura | Nenhum controle de concorrência nas gravações: duas operações podem sobrescrever Zen ou duplicar item | Alta | Backend | Aberto — lido no código, não reproduzido |
+| P-03 | Bug | Largar no chão cria o item antes de gravar a remoção; pegar tira do chão antes de gravar | Alta | Backend | Aberto — confirmado no código |
+| P-04 | Bug | Pets do Dark Lord perdem nível, experiência e vida ao ir para o baú ou para o chão | Alta | Backend | Aberto — confirmado no código |
+| P-05 | Integração | A troca não fecha quando o jogador sai ou morre, e confere distância só depois de executar | Média | Backend | Aberto — confirmado no código |
+| P-06 | Segurança | O mesmo item pode estar na vitrine da loja pessoal e na troca; comprador não confirma preço visto | Média | Backend | Aberto — brecha confirmada, efeito não reproduzido |
+| P-07 | Bug | Sacar Zen do baú com o menor número possível estoura a conta | Baixa | Backend | Aberto — confirmado na regra |
+| P-08 | Arquitetura | Propriedades do item espalhadas em listas de ID; a fórmula de ID dos sets não comporta 16 classes e o catálogo sobrescreve ID repetido sem erro | Alta | Arquiteto e Backend | Aberto — confirmado no código |
+| P-09 | Testes | Nenhum teste automatizado chega aos serviços com banco de verdade | Alta | QA | Aberto |
+| P-10 | Segurança | Sem limite de taxa no protocolo; senha do baú sem limite de tentativas | Média | Backend | Aberto — pendência antiga (#21) |
+| P-11 | Segurança | Movimento validado só por distância, sem tempo decorrido | Média | Backend | Aberto — pendência antiga (#28) |
+| P-12 | Integração | O modo offline do cliente reimplementa regras e já diverge do servidor (equipar confere só Força) | Média | Game Director | Aberto — confirmado no código |
+| P-13 | Desempenho | O sorteio de drop é uniforme sobre o catálogo inteiro: cada item novo dilui a chance dos outros | Média | Designer e Backend | Aberto — confirmado no código |
+| P-14 | Desempenho | O cliente pede os itens do chão do mapa inteiro a cada 3 s, sem limite de alcance; nunca medido com muitos jogadores | Baixa | Arquiteto | Aberto — não medido |
+| P-15 | Arquitetura | Código parado no repositório: `Server.Network/Original` (Etapa 10 pausada), `Database/` vazia, documentos `*_DRAFT.md` | Baixa | Diretor decide | Aberto — aguardando escolha |
+| P-16 | Testes | O roteiro do teste ao vivo não está versionado no repositório | Baixa | QA | Aberto |
+
+A origem dos itens P-01 a P-09 e P-12 a P-14 é o [relatório de 2026-12-05](Reports/2026-12-05_teste_central_de_comando.md); a de P-15 e P-16, a [auditoria inicial](Reports/2026-12-05_auditoria_inicial.md).
+
+**Riscos principais:**
+
+- **Economia:** duplicação de item e Zen (P-01, P-02) fica mais cara a cada conteúdo novo.
+- **Escala:** o jogo nunca foi testado com muitos jogadores ao mesmo tempo.
+- **Balanceamento:** os números de AG, do teto de 40% e das armas nunca foram ajustados com jogadores reais.
+- **Custo de arte:** 11 classes e 9 mapas ainda sem modelo; cada geração consome créditos pagos.
+- **Fontes:** o que está marcado como Hipótese sobre o original precisa de fonte antes de virar regra.
+
+## 7. Continuidade
+
+Esta seção é reescrita a cada encerramento de sessão (`/mu-encerrar`) e lida a cada retomada (`/mu-retomar`).
+
+- **Última sessão encerrada:** 2026-12-05 (encerramento de teste da decisão #138; a sessão em si seguiu aberta).
+- **Concluído e validado na sessão:** #134 (conta, criação de personagem e progresso salvo — teste ao vivo), #135 (equipe de agentes), #136 (governança), #137 (central de comando `/mu`, testada com três especialistas). Todos com commit e push.
+- **Feito, não validado em sessão nova:** #138 (este painel, `/mu-retomar`, `/mu-encerrar`). Testado só dentro da sessão que o criou.
+- **Em andamento:** nada pela metade no código do jogo. O plano do inventário é proposta, não trabalho iniciado.
+- **Sem commit no momento desta gravação:** os arquivos da própria #138, esperando o "sim" do Diretor. Se `git status` estiver limpo, o commit foi feito.
+- **Testes (2026-12-05):** 59 de rede, recompilados, e 398 de jogo sobre os binários já compilados (o jogo estava aberto pelo Diretor, com o servidor ligado; o código não muda desde o #134). Todos passaram. A suíte de jogo **não** foi recompilada nesta conferência.
+- **Decisões que esperam o Diretor:** nenhuma registrada; cinco identificadas (seção 5), a apresentar uma por vez.
+- **Ponto exato de continuidade:** escolher a próxima frente — **Frente 0 do inventário** (recomendação do Game Director) ou **Era 15** (ordem do roadmap). Para a primeira: `/mu Desenvolver a Frente 0 do inventário (integridade)`.
+- **Avisos:** os agentes `backend-multiplayer-engineer`, `character-3d-specialist` e `documentation-research-specialist` ainda não foram usados numa tarefa real; as skills `mu-retomar` e `mu-encerrar` ainda não rodaram numa sessão nova aberta em `C:\MUClassicEvolution`.
+
+## 8. Quando atualizar este painel
+
+Atualiza-se quando: uma funcionalidade é concluída; uma tarefa muda de situação; uma decisão é aprovada, rejeitada ou substituída; um problema é encontrado ou corrigido; uma etapa do roadmap fecha; uma mudança de arquitetura é aprovada; uma sessão encerra um ciclo de trabalho.
+
+Não se atualiza a cada alteração pequena de código.
+
+| O que mudou | O que mexer |
+|---|---|
+| Contagens, decisões, último commit de código | `python Tools/Docs/painel_status.py --atualizar` |
+| Um sistema ganhou ou perdeu algo | A linha dele na tabela e o bloco dele na seção 3, com a decisão ou o teste que prova |
+| Problema novo ou resolvido | Seção 6: linha nova com o próximo `P-nn`, ou a situação "Corrigido (#N)". Problema corrigido fica na tabela até o encerramento seguinte e depois sai |
+| Fim de sessão | Seção 7 inteira e a data no topo |

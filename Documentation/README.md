@@ -5,6 +5,7 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 | Documento | Propósito |
 |---|---|
 | [`GDD.md`](GDD.md) | 📖 Game Design Document consolidado — resumo de leitura único de todo o design do jogo. Comece por aqui. |
+| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | 📊 O painel de controle: em que pé o projeto está de fato — sistemas, roadmap, decisões, problemas e continuidade entre sessões (decisão #138). |
 | [`PLANO_DE_CRIACAO.md`](PLANO_DE_CRIACAO.md) | 🗺️ Sequência de construção do jogo jogável, era por era (HUD → inventário → combate → economia → multiplayer → classes → eventos). |
 | [`DECISIONS.md`](DECISIONS.md) | Registro formal das decisões técnicas já aprovadas e das que ainda estão pendentes de definição. |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Explica a separação entre cliente, servidor e banco de dados, e como eles se comunicam. |

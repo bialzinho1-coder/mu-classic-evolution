@@ -147,3 +147,4 @@
 | 135 | Equipe de agentes, fluxo de trabalho e documentação organizada | ✅ Aprovado | 172 |  |
 | 136 | Modelo de governança e tomada de decisões | APROVADA | 173 | [`DEC-136_modelo_de_governanca.md`](DEC-136_modelo_de_governanca.md) |
 | 137 | Central de comando: `/mu` como entrada única, com o Game Director na sessão principal | ✅ Aprovado | 174 |  |
+| 138 | Painel de controle permanente: `PROJECT_STATUS.md`, `/mu-retomar` e `/mu-encerrar` | ✅ Aprovado | 175 |  |

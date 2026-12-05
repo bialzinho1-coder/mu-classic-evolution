@@ -38,11 +38,12 @@ Requisitos: .NET SDK 10, Godot 4.7.2 (edição Mono/.NET) com o comando `godot` 
 
 - [`Documentation/GDD.md`](Documentation/GDD.md) — o design do jogo num documento só. Comece por aqui.
 - [`Documentation/DECISIONS.md`](Documentation/DECISIONS.md) — todas as decisões aprovadas; o índice está em [`Documentation/Decisions/INDEX.md`](Documentation/Decisions/INDEX.md).
+- [`Documentation/PROJECT_STATUS.md`](Documentation/PROJECT_STATUS.md) — o painel: em que pé o projeto está, sistema por sistema.
 - [`Documentation/ROADMAP.md`](Documentation/ROADMAP.md) — etapas concluídas e pendentes.
 - [`Documentation/ARCHITECTURE.md`](Documentation/ARCHITECTURE.md) e [`Documentation/Architecture/MAPA_DO_CODIGO.md`](Documentation/Architecture/MAPA_DO_CODIGO.md) — as camadas e onde mora cada sistema.
 - [`Documentation/Workflows/`](Documentation/Workflows) — o fluxo de desenvolvimento e a equipe de agentes.
 - [`CLAUDE.md`](CLAUDE.md) — as regras de trabalho, em versão curta.
-- `/mu <pedido>` — a central de comando: a entrada para qualquer trabalho no jogo numa sessão aberta nesta pasta.
+- `/mu <pedido>` — a central de comando: a entrada para qualquer trabalho no jogo numa sessão aberta nesta pasta. `/mu-retomar` recupera o contexto no começo da sessão e `/mu-encerrar` registra o ponto de parada no fim.
 
 ## Status Atual
 

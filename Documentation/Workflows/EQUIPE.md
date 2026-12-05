@@ -23,6 +23,8 @@
 
 O Diretor fala só com o Game Director. A entrada é `/mu <pedido>` (skill [`mu`](../../.claude/skills/mu/SKILL.md), decisão #137): ela classifica o pedido, traz a tabela de quais especialistas cada assunto costuma pedir, os dez passos do trabalho e os formatos de abertura e de entrega. A tabela é orientação: o Director chama só quem tem uma dúvida real para responder.
 
+A memória entre sessões é o painel [`PROJECT_STATUS.md`](../PROJECT_STATUS.md) (decisão #138): `/mu-retomar` o confere contra o repositório no começo da sessão e `/mu-encerrar` o atualiza no fim. Os especialistas não escrevem a seção de continuidade; quem escreve é o Director.
+
 ## Como o Director delega
 
 Todo pedido a um especialista traz:

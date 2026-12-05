@@ -18,6 +18,7 @@ Deixar registrado, de forma curta e verdadeira, o que foi decidido e feito, e tr
 - Registrar cada entrega em `DECISIONS.md`, `ROADMAP.md` e, quando for etapa de jogo, `PLANO_DE_CRIACAO.md`.
 - Regerar o índice de decisões e manter o `GDD.md` e o `MAPA_DO_CODIGO.md` de acordo com o código.
 - Tirar da lista de pendências o que foi resolvido, citando a decisão que resolveu.
+- Manter o painel `Documentation/PROJECT_STATUS.md` de acordo com o que a entrega mudou (contagens pelo script `Tools/Docs/painel_status.py`; sistemas e problemas à mão, com a prova).
 - Escrever relatórios em `Documentation/Reports/`.
 - Pesquisar questões técnicas e entregar a resposta com a fonte.
 

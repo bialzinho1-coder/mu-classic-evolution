@@ -142,12 +142,7 @@ Esse processo está documentado passo a passo (incluindo os erros encontrados e 
 
 ## 11. Estado Atual do Projeto
 
-O projeto está em desenvolvimento ativo. Resumo do que funciona de ponta a ponta, testado (atualizado em 2026-12-05, decisão #135):
-
-- **Entrada no jogo:** o jogo abre na tela de entrada, cria conta e personagem com nome e classe, e todo o progresso fica salvo no servidor (decisão #134). `Jogar.bat` abre com dois cliques e o jogo liga o servidor sozinho.
-- **Servidor:** conta e login, personagens, mundo com Lorencia, Noria e Devias e viagem entre eles, monstros com posição e inteligência próprias, combate contra monstros e contra jogadores (PK e legítima defesa), habilidades das classes clássicas como no original, itens completos (grade 8×8, joias, máquina do Caos, durabilidade, opções Excelentes, Ancient, asas e escudos), lojas, baú, troca e loja pessoal, chat, party, amigos e correio, guildas e guerra de guildas, os 4 eventos clássicos em horário fixo e invasões. São 457 testes automatizados.
-- **Cliente:** cena jogável com HUD no estilo do MU, inventário, e janela para cada sistema acima; cinco classes com boneco (Dark Knight, Dark Wizard, Fairy Elf, Magic Gladiator, Dark Lord); três cenários em 3D.
-- **Pendências maiores conhecidas:** os outros 9 mapas com seus monstros e chefes (Era 15); pets e montarias (Era 16, adiada); Summoner, Rage Fighter e as classes modernas, que existem no servidor mas não têm boneco nem aparecem na criação; o visual definitivo de heróis, sets e animações, que fica para depois da jogabilidade; apagar personagem; reconexão de sessão e limite de taxa no protocolo.
+O estado atual — sistema por sistema, com o que funciona, o que falta, os problemas conhecidos e o ponto de continuidade — fica num lugar só: o painel [`PROJECT_STATUS.md`](PROJECT_STATUS.md) (decisão #138). Este documento descreve o **design** do jogo; o painel descreve o **andamento**.
 
 Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.md). Registro de **toda** decisão tomada no projeto (incluindo reversões e os motivos de cada uma) em [`DECISIONS.md`](DECISIONS.md) — esse é o documento mais completo e atualizado do projeto; em caso de dúvida ou conflito, ele é a fonte da verdade. Para achar uma decisão sem ler o arquivo inteiro, use [`Decisions/INDEX.md`](Decisions/INDEX.md).
 
@@ -156,6 +151,7 @@ Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.m
 | Documento | Conteúdo |
 |---|---|
 | [`DECISIONS.md`](DECISIONS.md) | Todo o histórico de decisões — a fonte da verdade do projeto |
+| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | O painel: estado real de cada sistema, problemas conhecidos e continuidade entre sessões |
 | [`ROADMAP.md`](ROADMAP.md) | Etapas de desenvolvimento, concluídas e pendentes |
 | [`Decisions/INDEX.md`](Decisions/INDEX.md) | Índice das decisões, uma linha por decisão |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) / [`PROTOCOL.md`](PROTOCOL.md) | Arquitetura técnica e protocolo de rede |
@@ -176,3 +172,4 @@ Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.m
 |---|---|
 | 2026-11-29 | Documento criado, consolidando os documentos individuais existentes para facilitar a leitura e o onboarding (ex.: ao subir o projeto para o GitHub). |
 | 2026-12-05 | §10 e §11 atualizados para o estado real do projeto; mapa dos documentos ganhou o índice de decisões, o mapa do código e os fluxos (decisão #135). |
+| 2026-12-05 | §11 passou a apontar para o painel `PROJECT_STATUS.md`, que concentra o estado do projeto (decisão #138). |
