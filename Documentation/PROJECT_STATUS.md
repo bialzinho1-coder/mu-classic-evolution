@@ -38,7 +38,7 @@
 | Arquivos de regras (`*Rules.cs`, `*Formulas.cs`) | 32 |
 | Arquivos de teste: jogo / rede | 60 / 9 |
 | Arquivos de áudio no cliente | 0 |
-| Último commit que mexeu no código do jogo | 8ea7b76 (2026-12-05) Lorencia pilot: approvals, sunken dead-tree roots and leaf-card canopies from CC0 leaf images (#149-#151) |
+| Último commit que mexeu no código do jogo | fa25f28 (2026-12-05) Lorencia pilot: broadleaf trees as the map enclosure, pines in the field, taller trunks and deeper bases (#152) |
 <!-- /AUTO:fatos -->
 
 Medidas escritas à mão, com a origem:
@@ -269,7 +269,7 @@ Esta seção é reescrita a cada encerramento de sessão (`/mu-encerrar`) e lida
 - **Concluído e validado na sessão:** #134 a #138 e o planejamento de Lorencia, com commit e push. **DEC-139 aprovada** pelo Diretor ("Aprovo a A"): a cidade será construída sobre a planta do original.
 - **Feito e conferido fora do jogo:** #140, a cidade em volumes simples e a linha de base; **#144 a #148**, loja da Pasi, fonte com água animada, ponte de dois módulos com fogo animado e as três árvores, 606 no mapa. **Aprovadas pelo Diretor no passeio de teste (#149):** loja, fonte, ponte e árvore seca. **#151 e #152:** copa em placas de folhas; folha larga no cerco (379) com tronco alto e copa pequena, pinheiro no campo (170) com mais tronco, bases mais fundas, **ainda sem a aprovação do Diretor**. Tudo visível no passeio (`VER_LORENCIA_NOVA.bat`). **Nada** está dentro do jogo.
 - **Em andamento:** Lorencia, etapa 1. Falta: a chave do cliente que troca o cenário (em `Game.Map.cs`, `LoadScenery`, mantendo o nome de nó `Lorencia`), o campo do cenário atual sem a cidade antiga, o passeio do Diretor dentro do jogo e a folha de estilo. As duas primeiras pedem recompilar o cliente: só com o jogo fechado.
-- **Sem commit no momento desta gravação:** a #152 (`Tools/Lorencia/folhagem_glb.py`, `extrair_arvores.py`, `arvores.json`, `lor_arvore_a.glb` e `lor_arvore_b.glb` novos, `Client/Tools/passeio_lorencia.gd`, fotos e documentação), esperando o "sim" do Diretor. As #149 a #151 estão no repositório (commit `8ea7b76`). Se `git status` estiver limpo, o commit foi feito.
+- **Sem commit no momento desta gravação:** nada. A decisão #152 está no repositório (commit `fa25f28`). Se `git status` mostrar algo, é trabalho novo.
 - **Testes (2026-12-05):** 59 de rede e 398 de jogo passando, medidos no encerramento do #138. Não foram rodados de novo: nenhum código do jogo mudou desde o #134 (a #140 só acrescenta ferramentas e uma cena que o jogo não carrega) e o jogo estava aberto pelo Diretor.
 - **Decisões que esperam o Diretor:** nenhuma registrada. **DEC-142** (uso do Tripo) e **DEC-143** (padrão de criação de arte, com ele gerando as imagens no ChatGPT) aprovadas. Identificadas, a apresentar uma por vez: quatro de Lorencia (ponto de nascimento, Treinador e zona segura; máquina mínima e meta de quadros; agente de cenário 3D; prioridade em relação ao inventário e à Era 15) e cinco do inventário (seção 5).
 - **Créditos do Tripo:** seis gerações feitas em 2026-12-05 (loja, fonte, ponte e três árvores). **O custo real não foi medido**: o conector não informa o gasto nem o saldo; só o Diretor vê isso, no Tripo Studio. Pela estimativa de 15 a 45 por geração, o piloto pode ter passado do teto de trabalho de 180 créditos (DEC-142); as três últimas foram pedidas pelo Diretor.
