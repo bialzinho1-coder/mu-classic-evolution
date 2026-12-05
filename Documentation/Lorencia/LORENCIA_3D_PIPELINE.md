@@ -120,6 +120,8 @@ Desenho proposto pelo arquiteto de software, depois de ler o código. Os pontos 
 
 Uma chave do cliente escolhe entre o cenário atual e o novo, que entra **com o mesmo nome de nó**. O cenário atual não é apagado nem alterado. Para voltar atrás, desliga-se a chave. O servidor continua com a grade de paredes atual até a promoção do cenário novo.
 
+**Feito na decisão #157.** A chave é `Game.NewLorencia` (`Client/Scripts/Game.Map.cs`): liga com `-- --lorencia-nova` na linha de comando (`JOGAR_LORENCIA_NOVA.bat`) ou com `MU_LORENCIA_NOVA=1`. Por enquanto a cena nova é montada na hora por `Client/Tools/lorencia_piloto.gd` a partir de `piloto.json`, e não pela cena pronta `lorencia_v2.tscn` prevista acima: isso só funciona rodando do projeto, não num jogo exportado. Com a chave ligada, a malha de navegação usa folga de 0,25 m, o raio do mouse ignora o corpo de colisão do cenário e o clique no chão vale no plano do chão.
+
 ## 6. A grade de paredes do servidor
 
 O servidor usa uma grade de 512 × 512 células para os monstros não atravessarem paredes. Ela é gerada a partir das colisões do cenário e também decide onde os monstros de Lorencia nascem.

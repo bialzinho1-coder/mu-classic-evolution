@@ -136,6 +136,7 @@ public partial class Game : Node3D
         if (!Online && GameSession.MapId == 0) GameSession.MapId = GameSession.ActiveCharacterClass == (byte)CharacterClass.FairyElf ? 2 : 1; // a elfa nasce em Noria (decisão #78)
         var navRegion = GetNode<NavigationRegion3D>("Navigation");
         LoadScenery(navRegion, GameSession.MapId);
+        _newSceneryBody = GameSession.MapId == 1 && NewLorencia ? navRegion.GetNodeOrNull<StaticBody3D>("Lorencia/Colisao") : null;
 
         // Malha de navegação gerada das colisões do cenário (muralhas, casas, troncos, cercas) —
         // é o que faz o clique-pra-andar contornar obstáculos e passar pelos portões.
@@ -586,10 +587,12 @@ public partial class Game : Node3D
             var playerHit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, collisionMask: 2));
             if (playerHit.Count > 0 && playerHit["collider"].As<Node>() is { } p && p.HasMeta("player") && StartPvp(p.GetMeta("player").AsString())) return;
         }
-        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
-        if (hit.Count == 0) return;
+        // Decisão #157: na Lorencia nova o cenário não entra neste raio (ver SkipNewScenery); o clique no chão vale no plano do chão.
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(SkipNewScenery(PhysicsRayQueryParameters3D.Create(from, to)));
+        var floor = _newSceneryBody is null ? null : FloorPoint(from, to);
+        if (hit.Count == 0 && floor is null) return;
 
-        var collider = hit["collider"].As<Node>();
+        var collider = hit.Count == 0 ? null : hit["collider"].As<Node>();
         if (TryClickNpc(collider)) return;
         _npcTarget = null;
         if (collider is not null && collider.HasMeta("player"))
@@ -619,7 +622,7 @@ public partial class Game : Node3D
 
         _attackTarget = null;
         _pickupTarget = null;
-        _moveTarget = hit["position"].AsVector3();
+        _moveTarget = floor ?? hit["position"].AsVector3();
     }
 
     /// <summary>

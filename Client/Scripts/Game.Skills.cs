@@ -738,7 +738,9 @@ public partial class Game
     {
         var mouse = GetViewport().GetMousePosition();
         var from = _camera.ProjectRayOrigin(mouse);
-        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + _camera.ProjectRayNormal(mouse) * 300f));
+        var to = from + _camera.ProjectRayNormal(mouse) * 300f;
+        if (_newSceneryBody is not null) return FloorPoint(from, to); // decisão #157: na Lorencia nova o chão é o plano do chão
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
         return hit.Count == 0 ? null : hit["position"].AsVector3();
     }
 
@@ -749,7 +751,7 @@ public partial class Game
         var from = _camera.ProjectRayOrigin(mouse);
         var query = PhysicsRayQueryParameters3D.Create(from, from + _camera.ProjectRayNormal(mouse) * 300f);
         query.CollisionMask = 0xFFFFFFFF;
-        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(SkipNewScenery(query));
         if (hit.Count == 0) return null;
         var collider = hit["collider"].As<Node>();
         return collider is not null && collider.HasMeta("player") ? collider.GetMeta("player").AsString() : null;
@@ -761,7 +763,7 @@ public partial class Game
     {
         var mouse = GetViewport().GetMousePosition();
         var from = _camera.ProjectRayOrigin(mouse);
-        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + _camera.ProjectRayNormal(mouse) * 300f));
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(SkipNewScenery(PhysicsRayQueryParameters3D.Create(from, from + _camera.ProjectRayNormal(mouse) * 300f)));
         if (hit.Count == 0) return null;
         var collider = hit["collider"].As<Node>();
         return collider is not null && collider.HasMeta("monster") && _monsters.TryGetValue(collider.GetMeta("monster").AsInt32(), out var m) && m.Alive ? m : null;

@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bu422yii6i4jn"
+path.s3tc="res://.godot/imported/lor_ponte_modulo_Color_01a247a4-69d2-7546-b5e6-8966e1430e3b.jpg-60e8399a28ee8bf15b94310976959483.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "f196474a22a7ffbfbbeca84c3df4854e"
+}
+
+[deps]
+
+source_file="res://Assets/Environment/Lorencia/Props/lor_ponte_modulo_Color_01a247a4-69d2-7546-b5e6-8966e1430e3b.jpg"
+dest_files=["res://.godot/imported/lor_ponte_modulo_Color_01a247a4-69d2-7546-b5e6-8966e1430e3b.jpg-60e8399a28ee8bf15b94310976959483.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

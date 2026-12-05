@@ -63,13 +63,83 @@ public partial class Game
         foreach (var child in node.GetChildren()) ApplyLorenciaTextures(child);
     }
 
+    /// <summary>
+    /// Chave de cenário de Lorencia (DEC-139, etapa 1; decisão #157). Desligada, o jogo usa o cenário atual, que é o padrão.
+    /// Ligada, usa a Lorencia nova: a planta do original em volumes simples e as peças do piloto, com a colisão pela grade
+    /// do mapa (DEC-156). Liga-se ao abrir o jogo com <c>-- --lorencia-nova</c> (JOGAR_LORENCIA_NOVA.bat) ou com a
+    /// variável de ambiente <c>MU_LORENCIA_NOVA=1</c>. O servidor não sabe da chave: a grade de paredes dele continua a
+    /// do cenário atual até a promoção do cenário novo.
+    /// </summary>
+    public static bool NewLorencia { get; } =
+        OS.GetCmdlineUserArgs().Contains("--lorencia-nova") || OS.GetEnvironment("MU_LORENCIA_NOVA") == "1";
+
+    private const string NewLorenciaBuilder = "res://Tools/lorencia_piloto.gd";
+    private const string NewLorenciaLayout = "res://Assets/Environment/Lorencia/piloto.json";
+    private const float NewLorenciaAgentRadius = 0.25f; // uma célula da malha de navegação (0,25 m)
+
+    /// <summary>
+    /// Monta a Lorencia nova com o mesmo montador do passeio de teste (Tools/lorencia_piloto.gd): o que o Diretor aprovou
+    /// lá é o que entra aqui. Devolve null se algo faltar, e o jogo fica com o cenário atual.
+    /// </summary>
+    private static Node3D? BuildNewLorencia()
+    {
+        if (!ResourceLoader.Exists(NewLorenciaBuilder) || !Godot.FileAccess.FileExists(NewLorenciaLayout))
+        {
+            GD.PushWarning("Lorencia nova: faltam o montador ou a planta; fica o cenário atual.");
+            return null;
+        }
+        var built = GD.Load<GDScript>(NewLorenciaBuilder).Call("build", NewLorenciaLayout, false).As<Node3D>();
+        if (built is null) GD.PushWarning("Lorencia nova: o montador não devolveu a cena; fica o cenário atual.");
+        return built;
+    }
+
+    /// <summary>O corpo de colisão da Lorencia nova (nulo com o cenário atual ou em outro mapa).</summary>
+    private StaticBody3D? _newSceneryBody;
+
+    /// <summary>
+    /// Decisão #157: a colisão da Lorencia nova são caixas cheias de 1,8 m que seguem a grade do mapa (DEC-156), e não a
+    /// casca dos modelos: há caixa onde o jogador vê piso, água ou uma grade de ferro vazada. Um raio do mouse que parasse
+    /// nelas erraria o chão e esconderia o NPC atrás da grade. Por isso, na Lorencia nova, o raio do mouse ignora o
+    /// cenário (acha NPC, monstro, jogador e item), e o clique no chão vale no plano do chão (FloorPoint), como no original.
+    /// </summary>
+    private PhysicsRayQueryParameters3D SkipNewScenery(PhysicsRayQueryParameters3D query)
+    {
+        if (_newSceneryBody is not null) query.Exclude = new Godot.Collections.Array<Rid> { _newSceneryBody.GetRid() };
+        return query;
+    }
+
+    /// <summary>Onde o raio cruza o chão (altura zero); nulo se ele não desce.</summary>
+    private static Vector3? FloorPoint(Vector3 from, Vector3 to)
+    {
+        var dir = to - from;
+        if (dir.Y > -0.0001f) return null;
+        var point = from + dir * (-from.Y / dir.Y);
+        var half = MapCatalog.SizeOf(1) * WorldScale / 2f;
+        return Mathf.Abs(point.X) > half || Mathf.Abs(point.Z) > half ? null : point;
+    }
+
     /// <summary>Troca o cenário de Lorencia pelo do mapa, se ele tiver um próprio.</summary>
     private static void LoadScenery(NavigationRegion3D navRegion, int mapId)
     {
         // Decisão #119: Lorencia (o cenário da cena Game.tscn) ganha as marcas das saídas.
         if (mapId == 1)
         {
-            if (navRegion.GetNodeOrNull("Lorencia") is { } town) ApplyLorenciaTextures(town);
+            // Decisão #157: com a chave ligada, a Lorencia nova entra no lugar da atual, com o mesmo nome de nó.
+            if (NewLorencia && BuildNewLorencia() is { } pilot)
+            {
+                if (navRegion.GetNodeOrNull("Lorencia") is { } current) { navRegion.RemoveChild(current); current.QueueFree(); }
+                pilot.Name = "Lorencia";
+                navRegion.AddChild(pilot);
+                // A colisão nova segue a grade do mapa (DEC-156), e nela há passagem de 2 tiles (1,92 m), como o portão
+                // da loja da Pasi. Com a folga de 0,5 m do cenário atual o caminho não passa ali; com 0,25 m passa.
+                // Vale só para esta cena: a malha é uma cópia, a do cenário atual não muda.
+                if (navRegion.NavigationMesh?.Duplicate() is NavigationMesh mesh)
+                {
+                    mesh.AgentRadius = NewLorenciaAgentRadius;
+                    navRegion.NavigationMesh = mesh;
+                }
+            }
+            else if (navRegion.GetNodeOrNull("Lorencia") is { } town) ApplyLorenciaTextures(town);
             navRegion.AddChild(BuildGateMarkers(mapId));
             return;
         }
@@ -203,6 +273,7 @@ public partial class Game
     private void BuildMap()
     {
         var path = MapImages.GetValueOrDefault(GameSession.MapId); // decisão #118: mapa sem foto (Lorencia nova, até a #119) fica liso
+        if (GameSession.MapId == 1 && NewLorencia) path = null; // decisão #157: a foto é do cenário atual; a da Lorencia nova é refeita na promoção
         // Decisão #103: as arenas dos eventos e o Vale de Loren têm cenário próprio — minimapa liso em vez da foto de Lorencia.
         var id = GameSession.MapId;
         var ownArena = id == CastleSiegeRules.MapId || BloodCastleRules.IsBloodCastle(id) || DevilSquareRules.IsDevilSquare(id) || ChaosCastleRules.IsChaosCastle(id);

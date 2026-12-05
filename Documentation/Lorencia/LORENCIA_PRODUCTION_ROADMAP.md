@@ -85,6 +85,22 @@ O piso da ponte perdeu a lombada e o pátio da loja ficou nivelado: o pé do her
 
 Você decidiu que a colisão segue sempre a grade original, também por dentro das peças ([DEC-156](../Decisions/DEC-156_lorencia_colisao_por_dentro_das_pecas.md)): as diferenças da loja e da ponte ficam aceitas. Falta levar o piloto para dentro do jogo.
 
+### Etapa 1, segunda parte: a chave de cenário e o piloto dentro do jogo (2026-12-05, decisão #157)
+
+A chave que escolhe entre o cenário atual e o novo existe. Com dois cliques em `JOGAR_LORENCIA_NOVA.bat` o jogo abre com a Lorencia nova: a planta do original em volumes simples e as seis peças do piloto. O `Jogar.bat` continua abrindo o cenário atual.
+
+| Ponto | Cenário atual | Lorencia nova | Foto |
+|---|---|---|---|
+| Praça e fonte | 40 quadros por segundo | 40 | [foto](conceitos/dentro_do_jogo/01_praca_e_fonte.jpg) |
+| Loja da Pasi | 42 | 40 | [foto](conceitos/dentro_do_jogo/02_loja_da_pasi.jpg) |
+| Ponte sul | 40 | 41 | [foto](conceitos/dentro_do_jogo/03_ponte_sul.jpg) |
+| Pinheiros do campo | 42 | 40 | [foto](conceitos/dentro_do_jogo/04_pinheiros_do_campo.jpg) |
+| Cerco norte | 42 | 39 | [foto](conceitos/dentro_do_jogo/05_cerco_norte.jpg) |
+
+Medido em modo offline, 1600 × 900, GTX 1650 Ti, sem o limite da tela, com o editor e o Blender abertos ao fundo. O cenário novo não pesou mais que o atual; a memória de vídeo subiu de 957 para 1.064 MB. O herói entra e sai do pátio da loja, atravessa a ponte e para na fonte e no fosso.
+
+Falta: **você andar pela cidade dentro do jogo e aprovar** (é a trava desta etapa e a do piloto), e o teste online. Enquanto o cenário novo não for promovido (etapa 4), o servidor usa a grade de paredes do cenário atual: monstro pode atravessar a muralha nova, o herói nasce ao lado da fonte porque o ponto de nascimento cai dentro dela, e o minimapa de Lorencia fica liso.
+
 ## 2. Etapas e travas
 
 Cada etapa só começa com a trava da anterior liberada **por você**.

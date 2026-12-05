@@ -166,3 +166,4 @@
 | 154 | Lorencia, piloto: o Diretor aprovou no passeio de teste as duas árvores com folhas | ✅ Aprovado | 191 |  |
 | 155 | Lorencia, piloto: colisão e limpeza das seis peças aprovadas | ✅ Aprovado | 192 |  |
 | 156 | Lorencia: a colisão do cenário novo segue sempre a grade do mapa original, por fora e por dentro das peças | APROVADA | 193 | [`DEC-156_lorencia_colisao_por_dentro_das_pecas.md`](DEC-156_lorencia_colisao_por_dentro_das_pecas.md) |
+| 157 | Lorencia, etapa 1: chave de cenário, e o piloto entra no jogo atrás dela | ✅ Aprovado | 194 |  |
