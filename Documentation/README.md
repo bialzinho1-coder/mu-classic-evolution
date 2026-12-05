@@ -9,7 +9,12 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 | [`DECISIONS.md`](DECISIONS.md) | Registro formal das decisões técnicas já aprovadas e das que ainda estão pendentes de definição. |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Explica a separação entre cliente, servidor e banco de dados, e como eles se comunicam. |
 | [`ROADMAP.md`](ROADMAP.md) | Lista as etapas planejadas de desenvolvimento, da estruturação até o lançamento. |
-| [`CLASSES.md`](CLASSES.md) | ✅ Roster aprovado das 15 classes do jogo, com nomes e evoluções oficiais do MU Online. |
+| [`Workflows/FLUXO_DE_DESENVOLVIMENTO.md`](Workflows/FLUXO_DE_DESENVOLVIMENTO.md) | 🧭 As 8 fases de toda tarefa, do planejamento à entrega (decisão #135). |
+| [`Workflows/EQUIPE.md`](Workflows/EQUIPE.md) | 👥 A equipe de agentes e as regras de coordenação (decisão #135). |
+| [`Architecture/MAPA_DO_CODIGO.md`](Architecture/MAPA_DO_CODIGO.md) | 🧩 Onde mora cada sistema no código, como ele está organizado de fato. |
+| [`Decisions/INDEX.md`](Decisions/INDEX.md) | 🔎 Uma linha por decisão, para achar sem ler `DECISIONS.md` inteiro. Gerado por script. |
+| [`Reports/`](Reports) | 🗂️ Auditorias, revisões independentes e passagens de sessão, nomeadas `AAAA-MM-DD_tema.md`. |
+| [`CLASSES.md`](CLASSES.md) | ✅ Roster aprovado das 16 classes do jogo (decisão #35), com nomes e evoluções oficiais do MU Online. |
 | [`CLASSES_DRAFT.md`](CLASSES_DRAFT.md) | ⛔ Descartado — rascunho de classes originais, substituído por `CLASSES.md`. Mantido só como histórico. |
 | [`RESET_AND_EVENTS.md`](RESET_AND_EVENTS.md) | ✅ Parâmetros aprovados dos 4 eventos clássicos (sem sistema de Reset — revertido). |
 | [`RESET_AND_EVENTS_DRAFT.md`](RESET_AND_EVENTS_DRAFT.md) | Histórico — rascunho original (incluía Reset, depois revertido). |
@@ -17,7 +22,7 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 | [`GUILDS_DRAFT.md`](GUILDS_DRAFT.md) | Histórico — rascunho aprovado e promovido para `GUILDS.md`. |
 | [`PROTOCOL.md`](PROTOCOL.md) | ✅ Especificação aprovada do protocolo de rede (Etapa 3). |
 | [`PROTOCOL_DRAFT.md`](PROTOCOL_DRAFT.md) | Histórico — rascunho aprovado e promovido para `PROTOCOL.md`. |
-| [`CHARACTER_SYSTEMS.md`](CHARACTER_SYSTEMS.md) | ✅ Curva de XP, atributos e requisitos de evolução das 15 classes, aprovados. |
+| [`CHARACTER_SYSTEMS.md`](CHARACTER_SYSTEMS.md) | ✅ Curva de XP, atributos e requisitos de evolução das classes, aprovados. |
 | [`CHARACTER_SYSTEMS_DRAFT.md`](CHARACTER_SYSTEMS_DRAFT.md) | Histórico — rascunho aprovado e promovido para `CHARACTER_SYSTEMS.md`. |
 | [`WORLD_CONTENT.md`](WORLD_CONTENT.md) | ✅ Mapas, monstros e economia básica (Etapa 7), aprovados. |
 | [`WORLD_CONTENT_DRAFT.md`](WORLD_CONTENT_DRAFT.md) | Histórico — rascunho aprovado e promovido para `WORLD_CONTENT.md`. |

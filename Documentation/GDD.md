@@ -138,17 +138,18 @@ O visual do jogo é **100% autoral**, produzido com um pipeline próprio validad
 2. **Rig e animações** feitos manualmente em Blender quando a automação da ferramenta não está disponível — skinning por proximidade ao osso mais próximo (necessário porque modelos gerados por IA costumam ter a malha fragmentada em várias peças soltas), e um conjunto base de animações por classe (Idle, Walk, Attack, Hit, Death).
 3. **Integração no Godot:** o modelo anima e se move de verdade, seguindo a posição de personagem que já existe no servidor.
 
-Esse processo está documentado passo a passo (incluindo os erros encontrados e corrigidos no caminho) nas decisões #53, #57 e #58 de `DECISIONS.md`. Escala para as outras 15 classes é a próxima etapa de produção — o custo real medido é de ~65 créditos (Tripo) por geração de personagem completo.
+Esse processo está documentado passo a passo (incluindo os erros encontrados e corrigidos no caminho) nas decisões #53, #57 e #58 de `DECISIONS.md`. Depois dele, Dark Wizard, Fairy Elf, Magic Gladiator e Dark Lord ganharam boneco (decisões #78 e #81); o padrão visual definitivo é o das decisões #88 e #127, e a escala para as demais classes fica para depois da jogabilidade (mecânicas antes do visual) — o custo real medido é de ~65 créditos (Tripo) por geração de personagem completo.
 
 ## 11. Estado Atual do Projeto
 
-O projeto está em desenvolvimento ativo. Um resumo honesto do que já funciona, de ponta a ponta, testado:
+O projeto está em desenvolvimento ativo. Resumo do que funciona de ponta a ponta, testado (atualizado em 2026-12-05, decisão #135):
 
-- **Servidor:** login, criação/seleção de personagem, entrar no mundo, movimentação, combate PvE contra monstros, subida de nível com distribuição de pontos de atributo, inventário/equipar, guildas, os 4 eventos clássicos (incluindo Castle Siege), e o catálogo completo de habilidades das 16 classes (todos os 6 tiers, incluindo AoE, controle/CC, buffs e taxa de acerto/esquiva).
-- **Cliente:** primeira versão jogável em Lorencia (decisão #60) — herói 3D com rosto, armadura em 5 peças, espada e 5 animações; clique pra andar (com desvio de obstáculos), clique no monstro pra atacar, HUD de HP/MP/XP; movimento e ataque passam pelo servidor de verdade. A antiga tela de depuração continua disponível para testar sistemas sem cena 3D.
-- **Pendências maiores conhecidas:** as outras 15 classes ainda não têm modelo 3D; só Lorencia existe como cenário (e ainda sem texturas); monstros ainda são marcadores simples e não revidam; capacete, escudo e o conjunto "sem armadura" ainda não existem; inventário, habilidades e guildas ainda não têm interface dentro da cena jogável.
+- **Entrada no jogo:** o jogo abre na tela de entrada, cria conta e personagem com nome e classe, e todo o progresso fica salvo no servidor (decisão #134). `Jogar.bat` abre com dois cliques e o jogo liga o servidor sozinho.
+- **Servidor:** conta e login, personagens, mundo com Lorencia, Noria e Devias e viagem entre eles, monstros com posição e inteligência próprias, combate contra monstros e contra jogadores (PK e legítima defesa), habilidades das classes clássicas como no original, itens completos (grade 8×8, joias, máquina do Caos, durabilidade, opções Excelentes, Ancient, asas e escudos), lojas, baú, troca e loja pessoal, chat, party, amigos e correio, guildas e guerra de guildas, os 4 eventos clássicos em horário fixo e invasões. São 457 testes automatizados.
+- **Cliente:** cena jogável com HUD no estilo do MU, inventário, e janela para cada sistema acima; cinco classes com boneco (Dark Knight, Dark Wizard, Fairy Elf, Magic Gladiator, Dark Lord); três cenários em 3D.
+- **Pendências maiores conhecidas:** os outros 9 mapas com seus monstros e chefes (Era 15); pets e montarias (Era 16, adiada); Summoner, Rage Fighter e as classes modernas, que existem no servidor mas não têm boneco nem aparecem na criação; o visual definitivo de heróis, sets e animações, que fica para depois da jogabilidade; apagar personagem; reconexão de sessão e limite de taxa no protocolo.
 
-Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.md). Registro de **toda** decisão tomada no projeto (incluindo reversões e os motivos de cada uma) em [`DECISIONS.md`](DECISIONS.md) — esse é o documento mais completo e atualizado do projeto; em caso de dúvida ou conflito, ele é a fonte da verdade.
+Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.md). Registro de **toda** decisão tomada no projeto (incluindo reversões e os motivos de cada uma) em [`DECISIONS.md`](DECISIONS.md) — esse é o documento mais completo e atualizado do projeto; em caso de dúvida ou conflito, ele é a fonte da verdade. Para achar uma decisão sem ler o arquivo inteiro, use [`Decisions/INDEX.md`](Decisions/INDEX.md).
 
 ## 12. Mapa dos Documentos
 
@@ -156,7 +157,10 @@ Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.m
 |---|---|
 | [`DECISIONS.md`](DECISIONS.md) | Todo o histórico de decisões — a fonte da verdade do projeto |
 | [`ROADMAP.md`](ROADMAP.md) | Etapas de desenvolvimento, concluídas e pendentes |
+| [`Decisions/INDEX.md`](Decisions/INDEX.md) | Índice das decisões, uma linha por decisão |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) / [`PROTOCOL.md`](PROTOCOL.md) | Arquitetura técnica e protocolo de rede |
+| [`Architecture/MAPA_DO_CODIGO.md`](Architecture/MAPA_DO_CODIGO.md) | Onde mora cada sistema no código |
+| [`Workflows/`](Workflows) | Fluxo de desenvolvimento e equipe de agentes |
 | [`CLASSES.md`](CLASSES.md) / [`CLASSES_MODERNAS_LVL400.md`](CLASSES_MODERNAS_LVL400.md) | Roster de classes e identidade de combate |
 | [`CHARACTER_SYSTEMS.md`](CHARACTER_SYSTEMS.md) | XP, atributos, evolução |
 | [`COMBAT_AND_ITEMS.md`](COMBAT_AND_ITEMS.md) | Fórmulas de combate e sistema de itens |
@@ -171,3 +175,4 @@ Checklist completo e cronológico de todas as etapas em [`ROADMAP.md`](ROADMAP.m
 | Data | Alteração |
 |---|---|
 | 2026-11-29 | Documento criado, consolidando os documentos individuais existentes para facilitar a leitura e o onboarding (ex.: ao subir o projeto para o GitHub). |
+| 2026-12-05 | §10 e §11 atualizados para o estado real do projeto; mapa dos documentos ganhou o índice de decisões, o mapa do código e os fluxos (decisão #135). |

@@ -1,41 +1,48 @@
 # MU Classic Evolution
 
-Recriação própria e independente de um MMORPG no estilo clássico do MU Online, inspirado nas versões **97d/99i**, construída do zero com cliente, servidor e protocolo próprios — sem reaproveitar código de projetos de terceiros.
-
-> ⚠️ Projeto em fase de **estruturação inicial**. Nenhuma funcionalidade de gameplay foi implementada ainda.
+Recriação própria e independente de um MMORPG no estilo clássico do MU Online, inspirado nas versões **97d/99i**, construída do zero com cliente, servidor e protocolo próprios — sem reaproveitar código nem arte de terceiros.
 
 ## Visão Geral
 
-O MU Classic Evolution busca reproduzir a sensação de jogo das versões clássicas do MU Online (progressão de nível, classes, evoluções clássicas), construindo toda a stack tecnológica de forma independente e moderna.
+O MU Classic Evolution busca reproduzir a sensação de jogo das versões clássicas do MU Online (progressão do nível 1 ao 400, classes e evoluções do original, sem Reset e sem Master Level), com tecnologia moderna e arte 100% própria.
 
-Documentação completa das decisões, arquitetura e plano de desenvolvimento está na pasta [`Documentation/`](Documentation/README.md).
+A documentação completa das decisões, da arquitetura e do plano de desenvolvimento está na pasta [`Documentation/`](Documentation/README.md).
+
+## Como jogar (desenvolvimento)
+
+Dê dois cliques em [`Jogar.bat`](Jogar.bat). Ele compila o cliente e abre o jogo; a tela de entrada liga o servidor desta máquina sozinha. Crie a conta, crie o personagem e jogue: o progresso fica salvo.
+
+Requisitos: .NET SDK 10, Godot 4.7.2 (edição Mono/.NET) com o comando `godot` disponível, e PostgreSQL em execução.
 
 ## Estrutura do Projeto
 
 | Pasta | Finalidade |
 |---|---|
-| [`Client/`](Client) | Cliente do jogo, desenvolvido em **Godot 4.x** (edição Mono/C#). |
-| [`Server/`](Server) | Servidor de jogo independente, desenvolvido em **C#/.NET**. |
-| [`Database/`](Database) | Scripts, schemas e migrações do banco de dados. |
-| [`Documentation/`](Documentation/README.md) | Documentação técnica e de decisões do projeto. |
-| [`Research/`](Research) | Pesquisas técnicas que embasam as decisões do projeto (ex: `TECHNICAL_RESEARCH.md`). |
-| [`Tools/`](Tools) | Ferramentas auxiliares de desenvolvimento (editores, scripts, geradores). |
+| [`Client/`](Client) | Cliente do jogo, em **Godot 4.7.2** (C#). |
+| [`Server/`](Server) | Servidor de jogo independente e autoritativo, em **C#/.NET 10**, com os testes automatizados. |
+| [`Documentation/`](Documentation/README.md) | Decisões, design, arquitetura, fluxo de trabalho e relatórios. |
+| [`Research/`](Research) | Pesquisas técnicas que embasam as decisões. |
+| [`Tools/`](Tools) | Ferramentas de desenvolvimento (scripts do Blender, texturas, documentação). |
+| [`Database/`](Database) | Vazia hoje: o esquema do banco é criado pelas migrações que ficam dentro do servidor. |
+| [`.claude/`](.claude) | Agentes especializados e procedimentos da equipe de desenvolvimento assistido. |
 
 ## Tecnologias
 
 - **Cliente:** Godot 4.7.2 (Mono/C#)
 - **Servidor:** .NET SDK 10.0 (C#)
-- **Banco de dados:** PostgreSQL (confirmado — ver [`Documentation/DECISIONS.md`](Documentation/DECISIONS.md))
-- **Protocolo de rede:** protocolo próprio (especificado — ver [`Documentation/PROTOCOL.md`](Documentation/PROTOCOL.md))
+- **Banco de dados:** PostgreSQL
+- **Protocolo de rede:** próprio, sobre TCP, cifrado — ver [`Documentation/PROTOCOL.md`](Documentation/PROTOCOL.md)
 - **Controle de versão:** Git
 
 ## Documentos do Projeto
 
-- [`Documentation/DECISIONS.md`](Documentation/DECISIONS.md) — decisões técnicas aprovadas e pendentes.
-- [`Documentation/ARCHITECTURE.md`](Documentation/ARCHITECTURE.md) — separação entre cliente, servidor e banco de dados.
-- [`Documentation/ROADMAP.md`](Documentation/ROADMAP.md) — etapas planejadas de desenvolvimento.
-- [`Research/TECHNICAL_RESEARCH.md`](Research/TECHNICAL_RESEARCH.md) — registro de pesquisas sobre OpenMU e MU Linux 97K.
+- [`Documentation/GDD.md`](Documentation/GDD.md) — o design do jogo num documento só. Comece por aqui.
+- [`Documentation/DECISIONS.md`](Documentation/DECISIONS.md) — todas as decisões aprovadas; o índice está em [`Documentation/Decisions/INDEX.md`](Documentation/Decisions/INDEX.md).
+- [`Documentation/ROADMAP.md`](Documentation/ROADMAP.md) — etapas concluídas e pendentes.
+- [`Documentation/ARCHITECTURE.md`](Documentation/ARCHITECTURE.md) e [`Documentation/Architecture/MAPA_DO_CODIGO.md`](Documentation/Architecture/MAPA_DO_CODIGO.md) — as camadas e onde mora cada sistema.
+- [`Documentation/Workflows/`](Documentation/Workflows) — o fluxo de desenvolvimento e a equipe de agentes.
+- [`CLAUDE.md`](CLAUDE.md) — as regras de trabalho, em versão curta.
 
 ## Status Atual
 
-**Etapa 1 — Estruturação Oficial** (em andamento): ambiente de desenvolvimento preparado e estrutura de documentação criada. Nenhum código de gameplay, dependência adicional ou repositório externo foi incorporado ainda.
+Em desenvolvimento ativo. O jogo abre, cria conta e personagem e salva o progresso; servidor e cliente cobrem combate, habilidades, itens, economia, party, guildas e os eventos clássicos em três mapas (Lorencia, Noria e Devias). O resumo atualizado do que funciona e do que falta está na seção 11 do [`GDD`](Documentation/GDD.md).

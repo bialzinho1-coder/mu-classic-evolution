@@ -1,0 +1,145 @@
+# Índice das decisões
+
+> Uma linha por decisão de [`../DECISIONS.md`](../DECISIONS.md), que continua sendo o registro oficial e completo.
+> Este índice existe pra **achar** a decisão sem ler o arquivo inteiro (ele passa de 280 KB). Pra ler uma decisão,
+> busque pela linha que começa com `| N |` em `DECISIONS.md` — a coluna "Linha" dá a posição na data em que o índice foi gerado.
+>
+> Gerado por `Tools/Docs/gerar_indice_decisoes.py`. Não edite à mão: rode o script depois de registrar uma decisão.
+
+| # | Tema | Status | Linha |
+|---|---|---|---|
+| 1 | Cliente próprio desenvolvido em Godot 4.x | ✅ Aprovado | 11 |
+| 2 | Servidor independente desenvolvido em C#/.NET | ✅ Aprovado | 12 |
+| 3 | Comunicação cliente-servidor via protocolo próprio (não reaproveitado de outro projeto). Tinha sido revisada em 2026-11-29 pela decisão #54… | ✅ Aprovado (restaurada) | 13 |
+| 4 | Referência de design e balanceamento: MU clássico 97d/99i | ✅ Aprovado | 14 |
+| 5 | Progressão de nível de 1 a 400 | ✅ Aprovado | 15 |
+| 6 | 16 classes planejadas → 15 classes planejadas no total (revisado — ver decisão #13) | ✅ Aprovado (revisado) | 16 |
+| 7 | Sistema de evoluções clássicas (sem Master Level) | ✅ Aprovado | 17 |
+| 8 | Sem Master Level | ✅ Aprovado | 18 |
+| 9 | "MU Linux 97K" descartado como fonte — não será baixado, executado ou usado em nenhuma etapa. REVISADA em 2026-11-27 (ver histórico): o usuário… | ✅ Aprovado (revisada) | 19 |
+| 10 | Base das 16 classes: apenas as 3 clássicas + 13 criações próprias, sem copiar o roster moderno. SUPERADA pela decisão #13 — o usuário decidiu… | ⛔ Superada | 20 |
+| 11 | Estrutura de evolução | ✅ Aprovado (com exceção documentada) | 21 |
+| 12 | Nomes de evolução das 3 classes clássicas | ✅ Aprovado | 22 |
+| 13 | Roster final de classes = nomes e evoluções OFICIAIS do MU Online | ✅ Aprovado | 23 |
+| 14 | Sistema de Reset incluído. REVERTIDA em 2026-11-27 — o usuário decidiu que não haverá sistema de Reset. O nível 400 é o teto definitivo e final de… | ⛔ Revertida | 24 |
+| 15 | Eventos clássicos incluídos | ✅ Aprovado | 25 |
+| 16 | Parâmetros do sistema de Reset aprovados. SEM EFEITO — decisão #14 (base) foi revertida; não há sistema de Reset no projeto | ⛔ Sem efeito (base revertida) | 26 |
+| 17 | Parâmetros dos 4 eventos clássicos aprovados | ✅ Aprovado | 27 |
+| 18 | Sistema de guildas aprovado | ✅ Aprovado | 28 |
+| 19 | Pontuação de guilda e inscrição de alianças para o Castle Siege aprovadas | ✅ Aprovado | 29 |
+| 20 | PostgreSQL confirmado como banco de dados definitivo | ✅ Aprovado | 30 |
+| 21 | Especificação do protocolo de rede aprovada | ✅ Aprovado | 31 |
+| 22 | Biblioteca criptográfica definida | ✅ Aprovado | 32 |
+| 23 | Sistemas de personagem aprovados | ✅ Aprovado | 33 |
+| 24 | Mundo e conteúdo aprovados | ✅ Aprovado | 34 |
+| 25 | Combate e itens aprovados | ✅ Aprovado | 35 |
+| 26 | Modelo de autenticação implementado | ✅ Aprovado | 36 |
+| 27 | Criação de personagem implementada | ✅ Aprovado | 37 |
+| 28 | Entrar no mundo e movimentação implementados | ✅ Aprovado | 38 |
+| 29 | Monstros e combate implementados | ✅ Aprovado | 39 |
+| 30 | Itens e inventário implementados | ✅ Aprovado | 40 |
+| 31 | Guildas implementadas | ✅ Aprovado | 41 |
+| 32 | Eventos clássicos implementados | ✅ Aprovado | 42 |
+| 33 | Castle Siege implementado | ✅ Aprovado | 43 |
+| 34 | Identidade de combate e balanceamento das 7 classes "modernas" aprovados | ✅ Aprovado | 44 |
+| 35 | Lemuria adicionada como 16ª classe | ✅ Aprovado | 46 |
+| 36 | Catálogo completo de habilidades das 8 classes modernas aprovado | ✅ Aprovado | 48 |
+| 37 | Revisão do catálogo de habilidades (decisão #36) em 4 pontos, a pedido do usuário | ✅ Aprovado | 50 |
+| 38 | Catálogo completo de equipamentos das 8 classes modernas aprovado | ✅ Aprovado | 52 |
+| 39 | Retune da calibração "quente" do Endgame, a pedido do usuário | ✅ Aprovado | 54 |
+| 40 | Etapas 1 e 2 do plano de implementação (decisão #39) feitas e testadas de ponta a ponta | ✅ Aprovado | 56 |
+| 41 | Etapa 3 implementada (Dano Mínimo-Máximo, Opção B), a pedido do usuário — revisa a decisão #25 | ✅ Aprovado | 58 |
+| 42 | Modelo de MP para habilidades aprovado (Etapa 4a) | ✅ Aprovado | 60 |
+| 43 | Etapa 4b implementada e testada | ✅ Aprovado | 62 |
+| 44 | Etapas 4c e 4d implementadas e testadas | ✅ Aprovado | 64 |
+| 45 | Etapa 4e implementada e testada — habilidades usáveis em combate de verdade (PvE) | ✅ Aprovado | 66 |
+| 46 | Etapa 4f implementada e testada — habilidades contra jogador (Chaos Castle e Castle Siege) | ✅ Aprovado | 68 |
+| 47 | Os 8 Buffs implementados e testados — habilidades do tipo Buff usáveis em combate | ✅ Aprovado | 70 |
+| 48 | Habilidades de Mobilidade/Controle implementadas e testadas — todas as 8 usáveis em combate | ✅ Aprovado | 72 |
+| 49 | Habilidades de AoE implementadas e testadas — as 8 últimas habilidades pendentes do catálogo, agora todas usáveis em combate | ✅ Aprovado | 74 |
+| 50 | Catálogo de habilidades das 8 classes clássicas criado e implementado diretamente | ✅ Aprovado | 76 |
+| 51 | Sistema de taxa de acerto/esquiva implementado — fecha a pendência aberta desde a decisão #47 | ✅ Aprovado | 78 |
+| 52 | Catálogo de armas das 8 classes clássicas criado e implementado diretamente | ✅ Aprovado | 80 |
+| 53 | Primeira prova de conceito visual no cliente Godot — modelo 3D autoral do Dark Knight | ✅ Aprovado | 82 |
+| 54 | ⛔ SUPERADA pela decisão #56 (2026-11-29) — o usuário reconsiderou e voltou ao caminho autoral; o pivô abaixo não está mais em vigor, mantido só… | ✅ Aprovado | 84 |
+| 55 | ⛔ SUPERADA pela decisão #56 (2026-11-29) — vestigial, nunca foi ligada a nenhum handler real; código mantido em… | ✅ Aprovado | 86 |
+| 56 | Reversão do pivô de arquitetura — volta ao cliente e protocolo próprios, decisão #3 restaurada | ✅ Aprovado | 88 |
+| 57 | Pipeline de produção de arte 3D validado na prática — Dark Knight com rig e 4 animações, substituindo o modelo estático da decisão #53 | ✅ Aprovado | 90 |
+| 58 | Movimentação real do avatar 3D implementada — o Dark Knight da decisão #57 anda de verdade, ligado à mesma posição do `MoveRequest` | ✅ Aprovado | 92 |
+| 59 | Testes automatizados de gameplay, limpeza da documentação e pontos de atributo ao subir de nível | ✅ Aprovado | 94 |
+| 60 | Primeira versão jogável: herói completo + Lorencia + cena `Game.tscn` ligada ao servidor | ✅ Aprovado | 96 |
+| 61 | Capacete removível no herói | ✅ Aprovado | 98 |
+| 62 | Plano de criação em 8 eras e Era 1 — HUD de jogo | ✅ Aprovado | 99 |
+| 63 | Era 2 — Inventário estilo MU | ✅ Aprovado | 100 |
+| 64 | Era 3 — Personagem vivo | ✅ Aprovado | 101 |
+| 65 | Era 4a — Monstros vivos no servidor | ✅ Aprovado | 102 |
+| 66 | Era 4b — Habilidades na barra 1–0 | ✅ Aprovado | 103 |
+| 67 | Era 4c — Modelos 3D dos monstros de Lorencia | ✅ Aprovado | 104 |
+| 68 | Era 5a — Lojas de Lorencia e consumíveis | ✅ Aprovado | 105 |
+| 69 | Era 5b — Baú da conta | ✅ Aprovado | 106 |
+| 70 | Era 5c — Joias de Bless e Soul | ✅ Aprovado | 107 |
+| 71 | Era 5d — Máquina do Caos | ✅ Aprovado | 108 |
+| 72 | Era 6a — Ver os outros jogadores | ✅ Aprovado | 109 |
+| 73 | Era 6b — Chat | ✅ Aprovado | 110 |
+| 74 | Era 6c — Party | ✅ Aprovado | 111 |
+| 75 | Era 6d — Minimapa e mapa grande | ✅ Aprovado | 112 |
+| 76 | Era 6e — Noria | ✅ Aprovado | 113 |
+| 77 | Era 6f — Devias e viagem entre mapas | ✅ Aprovado | 114 |
+| 78 | Era 7a — Dark Wizard e Fairy Elf | ✅ Aprovado | 115 |
+| 79 | Era 7b — Mago e elfa jogando como no original | ✅ Aprovado | 116 |
+| 80 | Era 7c — Sets de armadura por classe | ✅ Aprovado | 117 |
+| 81 | Era 7d — Magic Gladiator e Dark Lord | ✅ Aprovado | 118 |
+| 82 | Mecânicas antes do visual: ficha de todas as classes e o Dark Lord como no original | ✅ Aprovado | 119 |
+| 83 | Era 8a — Cada classe com as fórmulas do original | ✅ Aprovado | 120 |
+| 84 | Era 8b — Mago e elfa com as habilidades do original | ✅ Aprovado | 121 |
+| 85 | Era 8c — Dark Knight e Magic Gladiator como no original | ✅ Aprovado | 122 |
+| 86 | Era 8d — Invocações da elfa | ✅ Aprovado | 123 |
+| 87 | Era 8e — Missões de classe e Combo do Blade Knight | ✅ Aprovado | 124 |
+| 88 | Era 9a — Padrão visual e ícones das habilidades | ✅ Aprovado | 125 |
+| 89 | Era 10a — Durabilidade e conserto dos itens | ✅ Aprovado | 126 |
+| 90 | Era 10b — Sorte, Joia da Vida e as opções Excelentes no item | ✅ Aprovado | 127 |
+| 91 | Era 10c — efeito das opções Excelentes | ✅ Aprovado | 128 |
+| 92 | Era 10d — asas, capa e escudos com efeito, como no original | ✅ Aprovado | 129 |
+| 93 | Era 10e — itens e sets Ancient, como no original | ✅ Aprovado | 130 |
+| 94 | Era 11 — morte e PK, como no original | ✅ Aprovado | 131 |
+| 95 | Era 12a — troca entre jogadores, como no original | ✅ Aprovado | 132 |
+| 96 | Era 12b — loja pessoal, como no original | ✅ Aprovado | 133 |
+| 97 | Era 13a — guilda no jogo, como no original | ✅ Aprovado | 134 |
+| 98 | Era 13b — guerra de guildas | ✅ Aprovado | 135 |
+| 99 | Era 13c — lista de amigos e correio, como no original | ✅ Aprovado | 136 |
+| 100 | Era 14a — Blood Castle, como no original | ✅ Aprovado | 137 |
+| 101 | Era 14b — Devil Square, como no original | ✅ Aprovado | 138 |
+| 102 | Era 14c — Chaos Castle, como no original | ✅ Aprovado | 139 |
+| 103 | Era 14d — Castle Siege, como no original | ✅ Aprovado | 140 |
+| 104 | Era 14e — o dono do castelo, como no original | ✅ Aprovado | 141 |
+| 105 | SD e AG como no original | ✅ Aprovado | 142 |
+| 106 | PvP com tudo o que vale contra monstro | ✅ Aprovado | 143 |
+| 107 | Habilidades e bônus do original que faltavam | ✅ Aprovado | 144 |
+| 108 | Cidade e party como no original | ✅ Aprovado | 145 |
+| 109 | Combate como no original: taxa de ataque/defesa e paredes | ✅ Aprovado | 146 |
+| 110 | Itens como no original: frutas, senha do baú, pilhas e trava da troca | ✅ Aprovado | 147 |
+| 111 | Social e eventos como no original | ✅ Aprovado | 148 |
+| 112 | Monstros e progressão como no original | ✅ Aprovado | 149 |
+| 113 | As magias do mago que faltavam, o veneno e a barra escolhida pelo jogador | ✅ Aprovado | 150 |
+| 114 | Anéis, colares e as poções que faltavam | ✅ Aprovado | 151 |
+| 115 | Invasões, caixas e o Golden Archer | ✅ Aprovado | 152 |
+| 116 | Câmera e movimento sem trancos | ✅ Aprovado | 153 |
+| 117 | Base dos mapas em tamanho real e câmera diagonal | ✅ Aprovado | 154 |
+| 118 | Lorencia no tamanho e na disposição do original | ✅ Aprovado | 155 |
+| 119 | Cenário 3D de Lorencia em tamanho real | ✅ Aprovado | 156 |
+| 120 | Modelos 3D dos monstros de Lorencia | ✅ Aprovado | 157 |
+| 121 | Acabamento de Lorencia: texturas e cores | ✅ Aprovado | 158 |
+| 122 | Pose das armas e cores de Lorencia no cenário | ✅ Aprovado | 159 |
+| 123 | Animações do Mixamo nos heróis | ✅ Aprovado | 160 |
+| 124 | Anda na cidade, corre fora | ✅ Aprovado | 161 |
+| 125 | Ataque e queda animados do Budge Dragon | ✅ Aprovado | 162 |
+| 126 | Animações dos heróis no ritmo do MU | ✅ Aprovado | 163 |
+| 127 | Dark Knight novo, do zero: corpo sem armadura e cinco peças independentes | ✅ Aprovado | 164 |
+| 128 | Dark Knight em pé, como no MU | ✅ Aprovado | 165 |
+| 129 | Dark Knight: olhar erguido e pés firmes no chão | ✅ Aprovado | 166 |
+| 130 | Dark Knight com corpo de gente: em pé de verdade, mão fechada na espada, rosto visível ao aproximar | ✅ Aprovado | 167 |
+| 131 | Dark Knight com os movimentos do vídeo de referência | ✅ Aprovado | 168 |
+| 132 | Fim dos deslizes: herói no golpe e parado, monstros andando e atacando, e a aparição dos monstros | ✅ Aprovado | 169 |
+| 133 | Itens no chão sem colisão, e herói que para em vez de correr no lugar | ✅ Aprovado | 170 |
+| 134 | Conta, criar personagem com nome e progresso salvo — o jogo abre como jogo de verdade | ✅ Aprovado | 171 |
+| 135 | Equipe de agentes, fluxo de trabalho e documentação organizada | ✅ Aprovado | 172 |

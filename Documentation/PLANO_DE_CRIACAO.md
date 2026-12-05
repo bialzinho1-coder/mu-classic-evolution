@@ -4,6 +4,8 @@
 
 ## Como cada etapa funciona
 
+> Desde a decisão #135 estes passos fazem parte do fluxo de 8 fases descrito em [`Workflows/FLUXO_DE_DESENVOLVIMENTO.md`](Workflows/FLUXO_DE_DESENVOLVIMENTO.md), que acrescenta a análise técnica e a revisão independente.
+
 1. **Desenho curto** do que vai ser feito, com números e regras.
 2. **Servidor primeiro**, com testes automatizados — ele é a autoridade das regras.
 3. **Cliente** (Godot): interface e visual.

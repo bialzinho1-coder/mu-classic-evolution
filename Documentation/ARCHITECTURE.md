@@ -7,7 +7,7 @@ Este documento descreve a separação de responsabilidades entre as três camada
 ```
 ┌─────────────┐      protocolo próprio      ┌─────────────┐      SQL      ┌──────────────┐
 │   Client    │ ◄─────────────────────────► │   Server    │ ◄───────────► │  Database    │
-│  (Godot 4.x)│         (rede/TCP?)         │ (C#/.NET)   │               │ (PostgreSQL) │
+│  (Godot 4.x)│        (TCP cifrado)        │ (C#/.NET)   │               │ (PostgreSQL) │
 └─────────────┘                              └─────────────┘               └──────────────┘
 ```
 
@@ -23,12 +23,16 @@ As três camadas são **independentes** entre si: cada uma pode ser desenvolvida
 
 - **Tecnologia:** C#/.NET (SDK 10.0).
 - **Responsabilidade:** autoridade sobre o estado do jogo — autenticação, posição dos personagens, combate, economia, progressão de nível (1–400), classes e evoluções. É o único componente que fala diretamente com o banco de dados.
-- **Independência:** por ser um servidor "independente" (decisão aprovada), não reaproveita código-fonte de outros emuladores (ex.: OpenMU); pesquisas sobre esses projetos servem apenas como referência de comportamento esperado, não como base de código (ver [`DECISIONS.md`](DECISIONS.md), decisão pendente sobre escopo de uso da pesquisa).
+- **Independência:** por ser um servidor "independente" (decisão aprovada), não reaproveita código-fonte de outros emuladores (ex.: OpenMU); pesquisas sobre esses projetos servem apenas como referência de leitura do comportamento esperado, nunca como base de código (decisões #54 e #56 em [`DECISIONS.md`](DECISIONS.md)).
 
 ## Database (`/Database`)
 
 - **Tecnologia:** PostgreSQL (✅ confirmado — decisão #20 em [`DECISIONS.md`](DECISIONS.md)).
-- **Responsabilidade:** persistência de contas, personagens, itens, e demais dados de longa duração. Acessado exclusivamente pelo Server — o Client nunca acessa o banco diretamente.
+- **Responsabilidade:** persistência de contas, personagens, itens, e demais dados de longa duração. Acessado exclusivamente pelo Server — o Client nunca acessa o banco diretamente. O esquema é criado pelas migrações do Entity Framework, que ficam dentro do servidor (`Server/src/MuClassicEvolution.Server.Persistence/Migrations`); a pasta `/Database` da raiz está vazia hoje.
+
+## Como o código está organizado de fato
+
+A divisão em projetos, onde ficam as regras do jogo, quais arquivos o cliente compartilha com o servidor e onde mora cada sistema estão em [`Architecture/MAPA_DO_CODIGO.md`](Architecture/MAPA_DO_CODIGO.md). Dois pontos que este resumo não mostra: as regras e os catálogos do jogo ficam no projeto `Server.Persistence` (não só o acesso ao banco), e o cliente compila os mesmos arquivos de regra do servidor por vínculo — para mostrar e prever, nunca para decidir.
 
 ## Protocolo de Comunicação
 
