@@ -1,6 +1,6 @@
 # Lorencia — roteiro de produção (Fase F)
 
-> **Estado: PROPOSTA.** Depende da sua decisão na [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md). Este roteiro não substitui o [`ROADMAP.md`](../ROADMAP.md) do projeto: é o plano de uma frente, que só entra lá se você aprovar. Parte técnica em [`LORENCIA_3D_PIPELINE.md`](LORENCIA_3D_PIPELINE.md).
+> **Estado: em andamento.** A planta foi aprovada em 2026-12-05 ([DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md)); a etapa 0 está concluída. Este roteiro não substitui o [`ROADMAP.md`](../ROADMAP.md) do projeto: é o plano de uma frente, que só entra lá se você aprovar. Parte técnica em [`LORENCIA_3D_PIPELINE.md`](LORENCIA_3D_PIPELINE.md).
 
 ## 1. Onde estamos
 
@@ -14,6 +14,22 @@ Entregue para a sua avaliação, sem modelar nada e sem gastar créditos:
 | D | Direção artística | [`LORENCIA_ART_DIRECTION.md`](LORENCIA_ART_DIRECTION.md) |
 | E | Lista de assets e prompts do Tripo | [`LORENCIA_ASSET_CATALOG.md`](LORENCIA_ASSET_CATALOG.md) |
 | F | Plano de produção e integração | Este documento e [`LORENCIA_3D_PIPELINE.md`](LORENCIA_3D_PIPELINE.md) |
+
+### Etapa 1, primeira parte (2026-12-05, decisão #140)
+
+Feito **fora do jogo**, porque o jogo estava aberto e o cliente não podia ser recompilado:
+
+- A planta aprovada virou 189 volumes simples e uma cena de bloqueio, com colisão em caixas cheias.
+- Fotos pela câmera do jogo, com um boneco de 1,75 m: [vista geral](bloqueio/bloqueio_vista_geral.jpg), [praça](bloqueio/bloqueio_praca.jpg), [portão sul](bloqueio/bloqueio_portao_sul.jpg), [corredor sul](bloqueio/bloqueio_corredor_sul.jpg), [loja da Pasi](bloqueio/bloqueio_loja_pasi.jpg), [ferraria](bloqueio/bloqueio_ferraria.jpg), [bar](bloqueio/bloqueio_bar.jpg), [pátio do baú sul](bloqueio/bloqueio_bau_sul.jpg). Para comparar, o cenário atual: [vista geral](bloqueio/atual_vista_geral.jpg), [praça](bloqueio/atual_praca.jpg).
+- Linha de base de desempenho do cenário atual, no [pipeline](LORENCIA_3D_PIPELINE.md#7-metas-de-desempenho).
+
+O que o bloqueio mostrou:
+
+1. A cidade se lê como núcleo murado com quatro corredores. O corredor de 4 tiles comporta o herói com folga.
+2. **A Pasi fica escondida da câmera** se o braço sul da loja tiver altura de parede. A câmera olha de sudeste: o que fica a sudeste de um NPC precisa ser baixo (balcão, mureta) ou a câmera precisa de transparência. O mesmo vale para a Lumen, dentro do recinto do bar. **Nem todo obstáculo da grade é parede alta.**
+3. As peças pequenas, com 1,2 m, não escondem o herói.
+
+Falta na etapa 1: a chave do cliente que troca o cenário, o passeio dentro do jogo (as duas coisas pedem o jogo fechado, para recompilar) e a folha de estilo.
 
 ## 2. Etapas e travas
 
@@ -51,8 +67,8 @@ Uma decisão por vez. A primeira está registrada; as outras estão identificada
 
 | # | Decisão | Situação |
 |---|---|---|
-| 1 | **A planta:** reconstruir a cidade na geometria do original, ou só trocar o visual do cenário atual | [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md), aguardando aprovação |
-| 2 | Posso usar a grade de terreno que vem no OpenMU como referência de planta? | Faz parte da DEC-139 (é a base da planta) |
+| 1 | **A planta:** reconstruir a cidade na geometria do original, ou só trocar o visual do cenário atual | ✅ Aprovada a planta do original ([DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md)) |
+| 2 | Posso usar a grade de terreno que vem no OpenMU como referência de planta? | ✅ Sim, junto com a DEC-139 |
 | 3 | O que há em volta da cidade: fosso com água e pontes, ou outra coisa? E as cinco peças pequenas, o que são? | Identificada. Você pode responder de memória ou com capturas suas |
 | 4 | Plano do Tripo e uso comercial dos modelos | Identificada. Preciso que você me diga o plano da conta |
 | 5 | Ponto de nascimento, Treinador e forma da zona segura (conflitos C-1 a C-3 da planta) | Identificada. Só importa na etapa 4 |

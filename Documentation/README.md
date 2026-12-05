@@ -16,7 +16,7 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 | [`Decisions/MODELO_DEC.md`](Decisions/MODELO_DEC.md) | 📝 Modelo do registro de decisão estratégica; os registros ficam ao lado, como `DEC-<n>_<tema>.md`. |
 | [`Architecture/MAPA_DO_CODIGO.md`](Architecture/MAPA_DO_CODIGO.md) | 🧩 Onde mora cada sistema no código, como ele está organizado de fato. |
 | [`Decisions/INDEX.md`](Decisions/INDEX.md) | 🔎 Uma linha por decisão, para achar sem ler `DECISIONS.md` inteiro. Gerado por script. |
-| [`Lorencia/`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md) | 🏰 Projeto de reconstrução 3D de Lorencia (**proposta**, DEC-139): pesquisa de referência, auditoria e plantas, direção de arte, catálogo de assets com prompts do Tripo, pipeline e roteiro de produção. |
+| [`Lorencia/`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md) | 🏰 Projeto de reconstrução 3D de Lorencia (planta aprovada na decisão #139; produção em etapas): pesquisa de referência, auditoria e plantas, direção de arte, catálogo de assets com prompts do Tripo, pipeline e roteiro de produção. |
 | [`Reports/`](Reports) | 🗂️ Auditorias, revisões independentes e passagens de sessão, nomeadas `AAAA-MM-DD_tema.md`. |
 | [`CLASSES.md`](CLASSES.md) | ✅ Roster aprovado das 16 classes do jogo (decisão #35), com nomes e evoluções oficiais do MU Online. |
 | [`CLASSES_DRAFT.md`](CLASSES_DRAFT.md) | ⛔ Descartado — rascunho de classes originais, substituído por `CLASSES.md`. Mantido só como histórico. |

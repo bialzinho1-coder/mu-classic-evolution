@@ -1,6 +1,6 @@
 # Lorencia — catálogo de assets e prompts do Tripo (Fase E)
 
-> **Estado: PROPOSTA.** Nenhum modelo foi gerado e nenhum crédito foi gasto. A lista depende da planta da [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md): se a planta mudar, o catálogo muda junto. Posições em tiles do jogo ([`LORENCIA_MAP_LAYOUT.md`](LORENCIA_MAP_LAYOUT.md)); estilo em [`LORENCIA_ART_DIRECTION.md`](LORENCIA_ART_DIRECTION.md); orçamentos e exportação em [`LORENCIA_3D_PIPELINE.md`](LORENCIA_3D_PIPELINE.md).
+> **Estado: PROPOSTA sobre planta aprovada.** Nenhum modelo foi gerado e nenhum crédito foi gasto. A planta é a da [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md), aprovada em 2026-12-05; a aparência e cada lote de geração ainda esperam o Diretor. Posições em tiles do jogo ([`LORENCIA_MAP_LAYOUT.md`](LORENCIA_MAP_LAYOUT.md)); estilo em [`LORENCIA_ART_DIRECTION.md`](LORENCIA_ART_DIRECTION.md); orçamentos e exportação em [`LORENCIA_3D_PIPELINE.md`](LORENCIA_3D_PIPELINE.md).
 
 ## 1. Regras do catálogo
 

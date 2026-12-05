@@ -148,4 +148,5 @@
 | 136 | Modelo de governança e tomada de decisões | APROVADA | 173 | [`DEC-136_modelo_de_governanca.md`](DEC-136_modelo_de_governanca.md) |
 | 137 | Central de comando: `/mu` como entrada única, com o Game Director na sessão principal | ✅ Aprovado | 174 |  |
 | 138 | Painel de controle permanente: `PROJECT_STATUS.md`, `/mu-retomar` e `/mu-encerrar` | ✅ Aprovado | 175 |  |
-| 139 | Reconstrução 3D de Lorencia: a planta da cidade | AGUARDANDO APROVAÇÃO | 183 | [`DEC-139_reconstrucao_3d_de_lorencia.md`](DEC-139_reconstrucao_3d_de_lorencia.md) |
+| 139 | Reconstrução 3D de Lorencia: a cidade será construída sobre a planta do original | APROVADA | 176 | [`DEC-139_reconstrucao_3d_de_lorencia.md`](DEC-139_reconstrucao_3d_de_lorencia.md) |
+| 140 | Lorencia, etapa 1 (primeira parte): a cidade da planta aprovada montada em volumes simples, e a linha de base de desempenho | ✅ Aprovado | 177 |  |

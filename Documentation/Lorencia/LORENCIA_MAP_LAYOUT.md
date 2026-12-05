@@ -1,6 +1,6 @@
 # Lorencia — auditoria do mapa atual e planta proposta (Fases B e C)
 
-> **Estado: PROPOSTA.** A auditoria (seção 2) descreve o que existe hoje e foi medida. A planta (seções 3 a 6) é proposta e faz parte da [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md): nada foi construído nem alterado no jogo. A pesquisa que sustenta a planta está em [`LORENCIA_REFERENCE_RESEARCH.md`](LORENCIA_REFERENCE_RESEARCH.md).
+> **Estado: PLANTA APROVADA** pelo Diretor em 2026-12-05 ([DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md), alternativa A). A auditoria (seção 2) descreve o cenário que está no jogo hoje. Os conflitos da seção 6 **não** foram decididos. A pesquisa que sustenta a planta está em [`LORENCIA_REFERENCE_RESEARCH.md`](LORENCIA_REFERENCE_RESEARCH.md).
 
 ## 1. Coordenadas e escala
 

@@ -1,6 +1,6 @@
 # Lorencia — pipeline de produção 3D e integração (Fase F, parte técnica)
 
-> **Estado: PROPOSTA.** Nada aqui foi executado: nenhum modelo foi gerado, nenhum crédito foi gasto e nenhum arquivo do jogo foi alterado. Faz parte da proposta [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md). O roteiro com as etapas e as aprovações está em [`LORENCIA_PRODUCTION_ROADMAP.md`](LORENCIA_PRODUCTION_ROADMAP.md); a lista de assets, em [`LORENCIA_ASSET_CATALOG.md`](LORENCIA_ASSET_CATALOG.md).
+> **Estado: em uso desde a aprovação da planta** (2026-12-05). Nenhum modelo foi gerado e nenhum crédito foi gasto. Faz parte da decisão [DEC-139](../Decisions/DEC-139_reconstrucao_3d_de_lorencia.md). O roteiro com as etapas e as aprovações está em [`LORENCIA_PRODUCTION_ROADMAP.md`](LORENCIA_PRODUCTION_ROADMAP.md); a lista de assets, em [`LORENCIA_ASSET_CATALOG.md`](LORENCIA_ASSET_CATALOG.md).
 
 ## 1. O Tripo: o que foi verificado em 2026-12-05
 
@@ -148,7 +148,17 @@ O servidor usa uma grade de 512 × 512 células para os monstros não atravessar
 | Texturas | 11 imagens de 512 px, aplicadas por projeção | Decisão #121 |
 | Quadros por segundo | 126 a 141 | Decisão #119. **Não serve de base:** o jogo não desliga o sincronismo com a tela, então o número pode estar preso à taxa do monitor |
 
-Triângulos e chamadas de desenho **por quadro**, memória de vídeo e tempo de carga do mapa atual **ainda não foram medidos**. É a primeira tarefa do piloto.
+**Por quadro, medido em 2026-12-05** (decisão #140) com `Client/Tools/preview_lorencia.gd`: mesma câmera e luz do jogo, sem personagens, GTX 1650 Ti, Ryzen 7 4800H, janela de 1600 × 700.
+
+| Ponto | Cenário atual: primitivas | Cenário atual: chamadas de desenho | Bloqueio da planta nova: primitivas | Bloqueio: chamadas |
+|---|---|---|---|---|
+| Praça | 267.928 | 116 | 28.536 | 52 |
+| Portão sul | 262.368 | 108 | 28.380 | 48 |
+| Floresta (atual) / corredor sul (bloqueio) | 255.540 | 89 | 27.096 | 44 |
+
+- O cenário atual desenha cerca de cinco vezes os triângulos do arquivo a cada quadro. É coerente com cada material ser um único objeto do tamanho do mapa: nada fica de fora da tela, e a sombra repete tudo. O cenário novo, em peças separadas, deve desenhar só o que está perto.
+- **A meta de 300 mil primitivas para o cenário inclui as passadas de sombra**, porque é assim que o contador do motor conta.
+- **Não medido ainda:** o tempo de quadro (a leitura não foi confiável, com a janela sem foco e o sincronismo ligado), a memória de vídeo só do cenário, o tempo de carga com o cálculo do caminho do herói, e tudo isso dentro do jogo com personagens.
 
 ### Metas propostas (a confirmar com a medição da linha de base)
 

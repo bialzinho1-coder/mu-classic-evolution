@@ -4,9 +4,9 @@
 |---|---|
 | **Identificador** | DEC-139 |
 | **Título** | Reconstrução 3D de Lorencia: a planta da cidade |
-| **Status** | AGUARDANDO APROVAÇÃO |
-| **Data** | 2026-12-05 (proposta) · — (decisão) |
-| **Substitui / substituída por** | Se aprovada na alternativa A, revê o cenário da cidade das decisões #118 e #119 (a muralha, as 14 casas, a praça e a fonte). Não toca nas posições de jogo que essas decisões fixaram |
+| **Status** | APROVADA |
+| **Data** | 2026-12-05 (proposta) · 2026-12-05 (decisão) |
+| **Substitui / substituída por** | Aprovada na alternativa A: revê o cenário da cidade das decisões #118 e #119 (a muralha, as 14 casas, a praça e a fonte). Não toca nas posições de jogo que essas decisões fixaram |
 
 ## Contexto
 
@@ -85,4 +85,10 @@ Uma pergunta faz parte desta decisão, porque é a base da planta: **a grade de 
 
 ## Decisão do Diretor
 
-> Preenchido só com a autorização explícita do Diretor: o que ele decidiu, com as palavras dele, e a data. Enquanto estiver vazio, a decisão **não** está aprovada.
+**Alternativa A, aprovada em 2026-12-05.** Palavras do Diretor: "Aprovo a A".
+
+A pergunta feita a ele foi: "Na DEC-139, qual você escolhe: A, B, C ou D?", com a alternativa A descrita como "construir sobre a planta do original (recomendada). Aprovar a A inclui aceitar a grade de terreno do OpenMU como referência de planta."
+
+**O que a aprovação cobre:** a planta 3 como base da Lorencia definitiva; a grade de terreno do repositório do OpenMU como referência de planta; a produção em etapas do roteiro, com o cenário novo atrás de uma chave do cliente e o servidor intocado até a promoção.
+
+**O que a aprovação não cobre** e continua esperando o Diretor: o gasto de créditos do Tripo (cada lote), a folha de estilo, o piloto, a promoção do cenário novo e as decisões identificadas na seção acima (entorno da cidade e peças pequenas, plano do Tripo, ponto de nascimento, Treinador, zona segura, máquina mínima, agente de cenário, prioridade).
