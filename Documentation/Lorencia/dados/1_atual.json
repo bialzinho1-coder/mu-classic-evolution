@@ -1,0 +1,85 @@
+{
+  "titulo": "1. Lorencia ATUAL no jogo (cenário provisório, decisões #118 a #122)",
+  "mostrar_paredes": true,
+  "vista_cidade": [86, 80, 182, 156],
+  "notas": [
+    "Fonte: Tools/Blender/lorencia_scene.py, MapCatalog, ShopCatalog, MonsterCatalog e MapTravelRules.",
+    "Cinza escuro: células de parede que o servidor usa hoje (MapObstacles).",
+    "Tudo é geometria simples feita por código: caixas, cilindros e esferas."
+  ],
+  "legenda": [
+    ["Cidade (zona segura)", "cidade"], ["Praça", "praca"], ["Área de nascimento", "nascimento"],
+    ["Área de monstros", "monstros"], ["Cemitério", "cemiterio"], ["Saída para outro mapa", "saida"],
+    ["Estrada de terra", "estrada"], ["Rua calçada", "rua"], ["Muralha", "muro"],
+    ["Casa", "construcao"], ["NPC", "npc"], ["Guarda", "guarda"], ["Parede no servidor", "parede"]
+  ],
+  "areas": [
+    {"nome": "Bull Fighters e Budge Dragons", "tipo": "monstros", "tiles": [135, 20, 240, 88]},
+    {"nome": "Spiders e Budge Dragons", "tipo": "monstros", "tiles": [180, 90, 226, 244]},
+    {"nome": "Hounds e Elite Bull Fighters", "tipo": "monstros", "tiles": [8, 11, 94, 244]},
+    {"nome": "Giants", "tipo": "monstros", "tiles": [8, 11, 60, 80]},
+    {"nome": "Cemitério: Lichs e Skeletons", "tipo": "cemiterio", "tiles": [95, 166, 175, 244]},
+    {"nome": "Cidade", "tipo": "cidade", "tiles": [95, 89, 172, 147]},
+    {"nome": "Nascimento", "tipo": "nascimento", "tiles": [133, 118, 151, 135]},
+    {"nome": "Devias", "tipo": "saida", "tiles": [5, 38, 6, 41], "rotulo": false},
+    {"nome": "Noria", "tipo": "saida", "tiles": [213, 246, 217, 247], "rotulo": false},
+    {"nome": "Dungeon", "tipo": "saida", "tiles": [121, 232, 123, 233], "rotulo": false}
+  ],
+  "circulos": [
+    {"nome": "Praça", "tipo": "praca", "centro": [135, 127], "raio_tiles": 16.1},
+    {"nome": "Fonte", "tipo": "agua", "centro": [135, 127], "raio_tiles": 3.5}
+  ],
+  "linhas": [
+    {"nome": "Estrada para Devias", "tipo": "estrada", "largura_tiles": 4.4, "pontos": [[95, 127], [80, 124], [62, 112], [42, 84], [24, 56], [12, 42], [4, 40]]},
+    {"nome": "Estrada para Noria", "tipo": "estrada", "largura_tiles": 4.4, "pontos": [[173, 125], [188, 132], [200, 158], [206, 190], [212, 222], [215, 240], [215, 250]]},
+    {"nome": "Estrada para o Dungeon", "tipo": "estrada", "largura_tiles": 4.4, "pontos": [[131, 148], [130, 165], [126, 190], [123, 212], [122, 230]]},
+    {"nome": "Estrada do sul", "tipo": "estrada", "largura_tiles": 4.4, "pontos": [[131, 89], [134, 72], [148, 54], [170, 40], [196, 34]]},
+    {"nome": "Rua sul", "tipo": "rua", "largura_tiles": 5.2, "pontos": [[131, 89], [135, 127]]},
+    {"nome": "Rua norte", "tipo": "rua", "largura_tiles": 5.2, "pontos": [[131, 148], [135, 127]]},
+    {"nome": "Rua oeste", "tipo": "rua", "largura_tiles": 5.2, "pontos": [[95, 127], [135, 127]]},
+    {"nome": "Rua leste", "tipo": "rua", "largura_tiles": 5.2, "pontos": [[173, 125], [135, 127]]},
+    {"nome": "Muralha sul (oeste do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[94.5, 88.5], [126, 88.5]]},
+    {"nome": "Muralha sul (leste do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[136, 88.5], [172.5, 88.5]]},
+    {"nome": "Muralha norte (oeste do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[94.5, 147.5], [126, 147.5]]},
+    {"nome": "Muralha norte (leste do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[136, 147.5], [172.5, 147.5]]},
+    {"nome": "Muralha oeste (sul do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[94.5, 88.5], [94.5, 122]]},
+    {"nome": "Muralha oeste (norte do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[94.5, 132], [94.5, 147.5]]},
+    {"nome": "Muralha leste (sul do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[172.5, 88.5], [172.5, 120]]},
+    {"nome": "Muralha leste (norte do portão)", "tipo": "muro", "largura_tiles": 1.4, "pontos": [[172.5, 130], [172.5, 147.5]]}
+  ],
+  "construcoes": [
+    {"id": "A1", "nome": "Ferraria do Hanzo (chaminé)", "centro": [111, 143], "tamanho": [6, 6]},
+    {"id": "A2", "nome": "Bar da Lumen", "centro": [123, 142], "tamanho": [8, 6]},
+    {"id": "A3", "nome": "Loja da Pasi", "centro": [111, 113], "tamanho": [6, 6]},
+    {"id": "A4", "nome": "Casa do baú 1", "centro": [146, 104], "tamanho": [8, 6]},
+    {"id": "A5", "nome": "Casa do baú 2", "centro": [156, 143], "tamanho": [7, 6]},
+    {"id": "A6", "nome": "Estábulo do Treinador", "centro": [120, 119], "tamanho": [6, 6]},
+    {"id": "A7", "nome": "Casa", "centro": [103, 100], "tamanho": [6, 6]},
+    {"id": "A8", "nome": "Casa", "centro": [116, 97], "tamanho": [7, 5]},
+    {"id": "A9", "nome": "Casa", "centro": [160, 99], "tamanho": [7, 6]},
+    {"id": "A10", "nome": "Casa", "centro": [165, 113], "tamanho": [6, 6]},
+    {"id": "A11", "nome": "Casa", "centro": [165, 136], "tamanho": [6, 7]},
+    {"id": "A12", "nome": "Casa", "centro": [103, 140], "tamanho": [6, 6]},
+    {"id": "A13", "nome": "Casa", "centro": [140, 97], "tamanho": [6, 5]},
+    {"id": "A14", "nome": "Casa", "centro": [103, 116], "tamanho": [5, 6]},
+    {"id": "CR", "nome": "Cripta: entrada do Dungeon", "centro": [122, 237], "tamanho": [12, 8], "tipo": "especial"}
+  ],
+  "pontos": [
+    {"nome": "Hanzo (ferreiro)", "tipo": "npc", "tile": [116, 141]},
+    {"nome": "Lumen (poções)", "tipo": "npc", "tile": [123, 135]},
+    {"nome": "Pasi (maga)", "tipo": "npc", "tile": [118, 113]},
+    {"nome": "Guardião do Baú", "tipo": "npc", "tile": [146, 110]},
+    {"nome": "Guardião do Baú", "tipo": "npc", "tile": [147, 145]},
+    {"nome": "Treinador (próprio)", "tipo": "npc", "tile": [128, 120]},
+    {"nome": "Marlon (missões)", "tipo": "npc", "tile": [138, 131]},
+    {"nome": "Guarda do Caos (próprio)", "tipo": "npc", "tile": [150, 120]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [131, 88]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [173, 125]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [94, 125]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [94, 130]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [131, 148]},
+    {"nome": "Saída: Devias", "tipo": "npc", "tile": [5, 39], "sempre": true},
+    {"nome": "Saída: Noria", "tipo": "npc", "tile": [215, 246], "sempre": true},
+    {"nome": "Saída: Dungeon (fechada)", "tipo": "npc", "tile": [122, 232], "sempre": true}
+  ]
+}

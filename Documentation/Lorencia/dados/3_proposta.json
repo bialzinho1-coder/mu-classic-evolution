@@ -1,0 +1,794 @@
+{
+ "titulo": "3. PROPOSTA: Lorencia na geometria do original (aguarda a sua aprovação)",
+ "vista_cidade": [
+  88,
+  82,
+  180,
+  172
+ ],
+ "notas": [
+  "Nada disto foi construído. É a planta proposta na DEC-139.",
+  "As posições de NPCs, guardas, saídas e nascimento NÃO mudam.",
+  "Volumes escuros: obstáculos na posição exata do original (muralha, paredes, parapeitos, objetos). As caixas azuis e roxas agrupam esses volumes nas construções e peças a modelar.",
+  "O que cada volume É (ferraria, bar, fosso, ponte) é interpretação: a grade só diz onde há obstáculo.",
+  "Linha cinza fina: onde fica a muralha do cenário atual, que sairia.",
+  "Laranja: pontos do jogo em conflito com a planta, que precisam da sua decisão.",
+  "Rosa: os quatro assets do piloto."
+ ],
+ "legenda": [
+  [
+   "Chão da cidade (calçamento)",
+   "cidade"
+  ],
+  [
+   "Em volta da cidade: fosso ou outra coisa (a confirmar)",
+   "massa"
+  ],
+  [
+   "Corredor de entrada (ponte, por hipótese)",
+   "ponte"
+  ],
+  [
+   "Obstáculo na posição do original (muralha, parede, parapeito)",
+   "muro"
+  ],
+  [
+   "Construção a modelar (caixa envolvente)",
+   "construcao_nova"
+  ],
+  [
+   "Peça pequena a modelar (uso a definir)",
+   "objeto"
+  ],
+  [
+   "Fonte",
+   "agua"
+  ],
+  [
+   "Área de nascimento",
+   "nascimento"
+  ],
+  [
+   "NPC",
+   "npc"
+  ],
+  [
+   "Guarda",
+   "guarda"
+  ],
+  [
+   "Conflito a decidir",
+   "duvida"
+  ],
+  [
+   "Asset do piloto",
+   "piloto"
+  ]
+ ],
+ "poligonos": [
+  {
+   "nome": "Em volta da cidade",
+   "tipo": "massa",
+   "alfa": 235,
+   "pontos": [
+    [
+     122,
+     167
+    ],
+    [
+     148,
+     167
+    ],
+    [
+     156,
+     164
+    ],
+    [
+     168,
+     151
+    ],
+    [
+     173,
+     132
+    ],
+    [
+     173,
+     124
+    ],
+    [
+     168,
+     100
+    ],
+    [
+     153,
+     90
+    ],
+    [
+     108,
+     90
+    ],
+    [
+     101,
+     104
+    ],
+    [
+     96,
+     124
+    ],
+    [
+     96,
+     132
+    ],
+    [
+     98,
+     151
+    ],
+    [
+     105,
+     162
+    ]
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "nome": "Bull Fighters e Budge Dragons",
+   "tipo": "monstros",
+   "tiles": [
+    135,
+    20,
+    240,
+    88
+   ]
+  },
+  {
+   "nome": "Spiders e Budge Dragons",
+   "tipo": "monstros",
+   "tiles": [
+    180,
+    90,
+    226,
+    244
+   ]
+  },
+  {
+   "nome": "Hounds e Elite Bull Fighters",
+   "tipo": "monstros",
+   "tiles": [
+    8,
+    11,
+    94,
+    244
+   ]
+  },
+  {
+   "nome": "Giants",
+   "tipo": "monstros",
+   "tiles": [
+    8,
+    11,
+    60,
+    80
+   ]
+  },
+  {
+   "nome": "Lichs e Skeletons",
+   "tipo": "cemiterio",
+   "tiles": [
+    95,
+    168,
+    175,
+    244
+   ],
+   "alfa": 150
+  },
+  {
+   "nome": "Cidade",
+   "tipo": "cidade",
+   "tiles": [
+    111,
+    105,
+    156,
+    150
+   ],
+   "rotulo": false
+  },
+  {
+   "nome": "Muralha atual (sai)",
+   "tipo": "duvida",
+   "tiles": [
+    95,
+    89,
+    172,
+    147
+   ],
+   "alfa": 0,
+   "rotulo": false
+  },
+  {
+   "nome": "Nascimento",
+   "tipo": "nascimento",
+   "tiles": [
+    133,
+    118,
+    151,
+    135
+   ],
+   "rotulo": false
+  },
+  {
+   "nome": "Devias",
+   "tipo": "saida",
+   "tiles": [
+    5,
+    38,
+    6,
+    41
+   ],
+   "rotulo": false
+  },
+  {
+   "nome": "Noria",
+   "tipo": "saida",
+   "tiles": [
+    213,
+    246,
+    217,
+    247
+   ],
+   "rotulo": false
+  },
+  {
+   "nome": "Dungeon",
+   "tipo": "saida",
+   "tiles": [
+    121,
+    232,
+    123,
+    233
+   ],
+   "rotulo": false
+  }
+ ],
+ "circulos": [
+  {
+   "nome": "Fonte central",
+   "tipo": "agua",
+   "centro": [
+    140.5,
+    127.5
+   ],
+   "raio_tiles": 2.0
+  }
+ ],
+ "linhas": [
+  {
+   "nome": "Estrada para Devias",
+   "tipo": "estrada",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     95,
+     127.5
+    ],
+    [
+     80,
+     124
+    ],
+    [
+     62,
+     112
+    ],
+    [
+     42,
+     84
+    ],
+    [
+     24,
+     56
+    ],
+    [
+     12,
+     42
+    ],
+    [
+     4,
+     40
+    ]
+   ]
+  },
+  {
+   "nome": "Estrada para Noria",
+   "tipo": "estrada",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     173,
+     127.5
+    ],
+    [
+     188,
+     132
+    ],
+    [
+     200,
+     158
+    ],
+    [
+     206,
+     190
+    ],
+    [
+     212,
+     222
+    ],
+    [
+     215,
+     240
+    ],
+    [
+     215,
+     250
+    ]
+   ]
+  },
+  {
+   "nome": "Estrada para o Dungeon",
+   "tipo": "estrada",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     133.5,
+     167
+    ],
+    [
+     130,
+     180
+    ],
+    [
+     126,
+     195
+    ],
+    [
+     123,
+     212
+    ],
+    [
+     122,
+     230
+    ]
+   ]
+  },
+  {
+   "nome": "Estrada do sul",
+   "tipo": "estrada",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     133.5,
+     88
+    ],
+    [
+     134,
+     72
+    ],
+    [
+     148,
+     54
+    ],
+    [
+     170,
+     40
+    ],
+    [
+     196,
+     34
+    ]
+   ]
+  },
+  {
+   "nome": "Corredor sul",
+   "tipo": "ponte",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     133.5,
+     88.5
+    ],
+    [
+     133.5,
+     105
+    ]
+   ]
+  },
+  {
+   "nome": "Corredor norte",
+   "tipo": "ponte",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     133.5,
+     150
+    ],
+    [
+     133.5,
+     166.5
+    ]
+   ]
+  },
+  {
+   "nome": "Corredor oeste",
+   "tipo": "ponte",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     95.5,
+     127.5
+    ],
+    [
+     111,
+     127.5
+    ]
+   ]
+  },
+  {
+   "nome": "Corredor leste",
+   "tipo": "ponte",
+   "largura_tiles": 4,
+   "pontos": [
+    [
+     156,
+     127.5
+    ],
+    [
+     172.5,
+     127.5
+    ]
+   ]
+  }
+ ],
+ "construcoes": [
+  {
+   "id": "E1",
+   "nome": "Ferraria do Hanzo (12 x 10 tiles)",
+   "centro": [
+    118.5,
+    143.5
+   ],
+   "tamanho": [
+    12,
+    10
+   ],
+   "tipo": "construcao_nova",
+   "vazado": true
+  },
+  {
+   "id": "E2",
+   "nome": "Bar da Lumen (11 x 23), com balcão",
+   "centro": [
+    125,
+    128
+   ],
+   "tamanho": [
+    11,
+    23
+   ],
+   "tipo": "construcao_nova",
+   "vazado": true
+  },
+  {
+   "id": "E3",
+   "nome": "Loja da Pasi (9 x 8). CASA DO PILOTO",
+   "centro": [
+    117,
+    111.5
+   ],
+   "tamanho": [
+    9,
+    8
+   ],
+   "tipo": "construcao_nova",
+   "vazado": true
+  },
+  {
+   "id": "E4",
+   "nome": "Casa do baú sul (9 x 8) e muro do pátio",
+   "centro": [
+    141,
+    111.5
+   ],
+   "tamanho": [
+    9,
+    8
+   ],
+   "tipo": "construcao_nova",
+   "vazado": true
+  },
+  {
+   "id": "E4",
+   "nome": "",
+   "centro": [
+    149.5,
+    116.5
+   ],
+   "tamanho": [
+    8,
+    2
+   ],
+   "tipo": "construcao_nova",
+   "vazado": true
+  },
+  {
+   "id": "E5",
+   "nome": "Casa do baú norte (16 x 10), com pátio",
+   "centro": [
+    145.5,
+    143.5
+   ],
+   "tamanho": [
+    16,
+    10
+   ],
+   "tipo": "construcao_nova",
+   "vazado": true
+  },
+  {
+   "id": "O1",
+   "nome": "Peças de 6 x 2 na rua leste (bancos ou bancas: a definir)",
+   "centro": [
+    147.5,
+    124.5
+   ],
+   "tamanho": [
+    6,
+    2
+   ],
+   "tipo": "objeto",
+   "vazado": true
+  },
+  {
+   "id": "O1",
+   "nome": "",
+   "centro": [
+    147.5,
+    130.5
+   ],
+   "tamanho": [
+    6,
+    2
+   ],
+   "tipo": "objeto",
+   "vazado": true
+  },
+  {
+   "id": "O2",
+   "nome": "Peças de 2 x 3 (postes ou estátuas: a definir)",
+   "centro": [
+    135.5,
+    122
+   ],
+   "tamanho": [
+    2,
+    3
+   ],
+   "tipo": "objeto",
+   "vazado": true
+  },
+  {
+   "id": "O2",
+   "nome": "",
+   "centro": [
+    135.5,
+    133
+   ],
+   "tamanho": [
+    2,
+    3
+   ],
+   "tipo": "objeto",
+   "vazado": true
+  },
+  {
+   "id": "O3",
+   "nome": "Peça de 4 x 6 diante do bar (a definir)",
+   "centro": [
+    127.5,
+    127.5
+   ],
+   "tamanho": [
+    4,
+    6
+   ],
+   "tipo": "objeto",
+   "vazado": true
+  },
+  {
+   "id": "CR",
+   "nome": "Estrutura da entrada do Dungeon",
+   "centro": [
+    121,
+    234
+   ],
+   "tamanho": [
+    19,
+    19
+   ],
+   "tipo": "especial",
+   "status": "interpretacao"
+  }
+ ],
+ "pontos": [
+  {
+   "nome": "Hanzo",
+   "tipo": "npc",
+   "tile": [
+    116,
+    141
+   ]
+  },
+  {
+   "nome": "Lumen",
+   "tipo": "npc",
+   "tile": [
+    123,
+    135
+   ]
+  },
+  {
+   "nome": "Pasi",
+   "tipo": "npc",
+   "tile": [
+    118,
+    113
+   ]
+  },
+  {
+   "nome": "Baú",
+   "tipo": "npc",
+   "tile": [
+    146,
+    110
+   ]
+  },
+  {
+   "nome": "Baú",
+   "tipo": "npc",
+   "tile": [
+    147,
+    145
+   ]
+  },
+  {
+   "nome": "Marlon",
+   "tipo": "npc",
+   "tile": [
+    138,
+    131
+   ]
+  },
+  {
+   "nome": "Guarda do Caos",
+   "tipo": "npc",
+   "tile": [
+    150,
+    120
+   ]
+  },
+  {
+   "nome": "Guarda",
+   "tipo": "guarda",
+   "tile": [
+    131,
+    88
+   ]
+  },
+  {
+   "nome": "Guarda",
+   "tipo": "guarda",
+   "tile": [
+    173,
+    125
+   ]
+  },
+  {
+   "nome": "Guarda",
+   "tipo": "guarda",
+   "tile": [
+    94,
+    125
+   ]
+  },
+  {
+   "nome": "Guarda",
+   "tipo": "guarda",
+   "tile": [
+    94,
+    130
+   ]
+  },
+  {
+   "nome": "Guarda",
+   "tipo": "guarda",
+   "tile": [
+    131,
+    148
+   ]
+  },
+  {
+   "nome": "CONFLITO: Treinador (128,120) cai dentro do bar",
+   "tipo": "duvida",
+   "tile": [
+    128,
+    120
+   ]
+  },
+  {
+   "nome": "CONFLITO: ponto de nascimento (142,126) cai dentro da fonte",
+   "tipo": "duvida",
+   "tile": [
+    142,
+    126
+   ]
+  },
+  {
+   "nome": "PILOTO: casa",
+   "tipo": "piloto",
+   "tile": [
+    115,
+    110
+   ]
+  },
+  {
+   "nome": "PILOTO: fonte",
+   "tipo": "piloto",
+   "tile": [
+    140,
+    129
+   ]
+  },
+  {
+   "nome": "PILOTO: trecho de parapeito",
+   "tipo": "piloto",
+   "tile": [
+    136,
+    97
+   ]
+  },
+  {
+   "nome": "PILOTO: árvore",
+   "tipo": "piloto",
+   "tile": [
+    142,
+    84
+   ]
+  },
+  {
+   "nome": "Saída: Devias",
+   "tipo": "npc",
+   "tile": [
+    5,
+    39
+   ],
+   "sempre": true
+  },
+  {
+   "nome": "Saída: Noria",
+   "tipo": "npc",
+   "tile": [
+    215,
+    246
+   ],
+   "sempre": true
+  },
+  {
+   "nome": "Saída: Dungeon",
+   "tipo": "npc",
+   "tile": [
+    122,
+    232
+   ],
+   "sempre": true
+  }
+ ],
+ "grade_original": "obstaculos"
+}

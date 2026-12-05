@@ -8,7 +8,7 @@
 >
 > **Como é mantido:** os blocos entre `<!-- AUTO -->` são contados pelo script `python Tools/Docs/painel_status.py --atualizar`; o resto é escrito pelo Game Director nas skills `mu-encerrar` e `atualizar-documentacao`. Para conferir se o painel bate com o projeto: `python Tools/Docs/painel_status.py`.
 
-**Última atualização:** 2026-12-05 — criação do painel e primeiro encerramento de sessão (decisão #138).
+**Última atualização:** 2026-12-05 — planejamento da reconstrução 3D de Lorencia entregue para avaliação (proposta DEC-139).
 
 ## 1. Identificação
 
@@ -30,7 +30,7 @@
 <!-- AUTO:fatos -->
 | Fato contado no repositório | Valor |
 |---|---|
-| Roadmap: itens marcados / em aberto | 137 / 33 |
+| Roadmap: itens marcados / em aberto | 137 / 34 |
 | Classes no servidor / com criação liberada no jogo | 16 / 5 |
 | Opcodes do protocolo | 126 |
 | Migrações do banco | 25 |
@@ -189,7 +189,7 @@ Legenda: **✅ Funcionando** (código, teste automatizado ou ao vivo registrado,
 O planejamento oficial é o [`ROADMAP.md`](ROADMAP.md). Aqui fica só o estado dele.
 
 - **Concluídas:** Etapas 1 a 8. Na Etapa 9: Eras 1 a 9 do plano de criação e Eras 10 a 14 do plano de mecânicas.
-- **Em andamento:** nenhuma etapa de jogo aberta. Há uma **proposta** parada: o plano do inventário.
+- **Em andamento:** nenhuma etapa de jogo aberta. Há duas **propostas** paradas: o plano do inventário e a reconstrução 3D de Lorencia ([`Lorencia/`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md), DEC-139), com o planejamento entregue e a produção esperando o Diretor.
 - **Próximas, na ordem do roadmap:** Era 15 (mapas novos, monstros, chefes e invasões); depois Era 7e (Summoner e Rage Fighter), classes modernas e o visual.
 - **Recomendação do Game Director ainda não aprovada como prioridade:** fazer a Frente 0 do inventário (integridade) antes da Era 15, porque cada item e mapa novo aumenta o valor do que pode ser duplicado.
 - **Adiada:** Era 16 (pets e montarias).
@@ -205,14 +205,14 @@ A fonte oficial é o [`DECISIONS.md`](DECISIONS.md); a numeração é a dele. Re
 <!-- AUTO:decisoes -->
 | Estado | Quantas | Quais |
 |---|---|---|
-| APROVADA | 135 | #1 a #138, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
+| APROVADA | 135 | #1 a #139, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
 | EM ANÁLISE | 0 | nenhuma |
-| AGUARDANDO APROVAÇÃO | 0 | nenhuma |
+| AGUARDANDO APROVAÇÃO | 1 | #139 Reconstrução 3D de Lorencia: a planta da cidade |
 | PROPOSTA | 0 | nenhuma |
 | REJEITADA | 0 | nenhuma |
 | SUBSTITUÍDA | 3 | #10 Base das 16 classes: apenas as 3 clássicas + 13 criações próprias, sem copiar o roster…; #14 Sistema de Reset incluído; #16 Parâmetros do sistema de Reset aprovados |
 
-- **Última decisão registrada:** #138 — Painel de controle permanente: PROJECT_STATUS.md, /mu-retomar e /mu-encerrar.
+- **Última decisão registrada:** #139 — Reconstrução 3D de Lorencia: a planta da cidade.
 - **Pendências sem definição** (seção "Decisões Pendentes" do `DECISIONS.md`): 27.
 <!-- /AUTO:decisoes -->
 
@@ -223,6 +223,8 @@ A fonte oficial é o [`DECISIONS.md`](DECISIONS.md); a numeração é a dele. Re
 3. Sockets ficam no escopo ou não (não existem no 97d/99i).
 4. Expansão da mochila e do baú.
 5. Zen direto no personagem ou caindo no chão.
+
+**Identificadas no planejamento de Lorencia**, a apresentar depois da DEC-139, uma por vez (lista em [`Lorencia/LORENCIA_PRODUCTION_ROADMAP.md`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md)): o que há em volta da cidade e o que são as cinco peças pequenas; plano do Tripo e uso comercial dos modelos; ponto de nascimento, Treinador e forma da zona segura; máquina mínima e meta de quadros; agente de cenário 3D; prioridade em relação ao inventário e à Era 15.
 
 ## 6. Problemas
 
@@ -246,8 +248,10 @@ Prioridade: **Alta** (impede crescer ou ameaça a economia) · **Média** · **B
 | P-14 | Desempenho | O cliente pede os itens do chão do mapa inteiro a cada 3 s, sem limite de alcance; nunca medido com muitos jogadores | Baixa | Arquiteto | Aberto — não medido |
 | P-15 | Arquitetura | Código parado no repositório: `Server.Network/Original` (Etapa 10 pausada), `Database/` vazia, documentos `*_DRAFT.md` | Baixa | Diretor decide | Aberto — aguardando escolha |
 | P-16 | Testes | O roteiro do teste ao vivo não está versionado no repositório | Baixa | QA | Aberto |
+| P-17 | Bug | A grade de paredes do servidor não enxerga as 14 casas de Lorencia (só as portas): para o servidor, um monstro pode atravessá-las. O gerador testa uma caixa menor que a célula, e as paredes das casas caem na divisa entre células | Média | Arquiteto e Backend | Aberto — confirmado nos dados (`python Tools/Lorencia/auditar_mapa.py`), não conferido ao vivo; some se o cenário novo for promovido (DEC-139) |
+| P-18 | Arquitetura | O cenário de Lorencia não tem a forma da cidade original (muralha 16 tiles além do anel real, 14 casas sem correspondência, fonte fora do lugar) | Média | Diretor decide | Aberto — é o assunto da DEC-139 |
 
-A origem dos itens P-01 a P-09 e P-12 a P-14 é o [relatório de 2026-12-05](Reports/2026-12-05_teste_central_de_comando.md); a de P-15 e P-16, a [auditoria inicial](Reports/2026-12-05_auditoria_inicial.md).
+A origem dos itens P-01 a P-09 e P-12 a P-14 é o [relatório de 2026-12-05](Reports/2026-12-05_teste_central_de_comando.md); a de P-15 e P-16, a [auditoria inicial](Reports/2026-12-05_auditoria_inicial.md); a de P-17 e P-18, a [auditoria de Lorencia](Lorencia/LORENCIA_MAP_LAYOUT.md).
 
 **Riscos principais:**
 
@@ -261,15 +265,15 @@ A origem dos itens P-01 a P-09 e P-12 a P-14 é o [relatório de 2026-12-05](Rep
 
 Esta seção é reescrita a cada encerramento de sessão (`/mu-encerrar`) e lida a cada retomada (`/mu-retomar`).
 
-- **Última sessão encerrada:** 2026-12-05 (encerramento de teste da decisão #138; a sessão em si seguiu aberta).
-- **Concluído e validado na sessão:** #134 (conta, criação de personagem e progresso salvo — teste ao vivo), #135 (equipe de agentes), #136 (governança), #137 (central de comando `/mu`, testada com três especialistas). Todos com commit e push.
-- **Feito, não validado em sessão nova:** #138 (este painel, `/mu-retomar`, `/mu-encerrar`). Testado só dentro da sessão que o criou.
-- **Em andamento:** nada pela metade no código do jogo. O plano do inventário é proposta, não trabalho iniciado.
-- **Sem commit no momento desta gravação:** os arquivos da própria #138, esperando o "sim" do Diretor. Se `git status` estiver limpo, o commit foi feito.
-- **Testes (2026-12-05):** 59 de rede, recompilados, e 398 de jogo sobre os binários já compilados (o jogo estava aberto pelo Diretor, com o servidor ligado; o código não muda desde o #134). Todos passaram. A suíte de jogo **não** foi recompilada nesta conferência.
-- **Decisões que esperam o Diretor:** nenhuma registrada; cinco identificadas (seção 5), a apresentar uma por vez.
-- **Ponto exato de continuidade:** escolher a próxima frente — **Frente 0 do inventário** (recomendação do Game Director) ou **Era 15** (ordem do roadmap). Para a primeira: `/mu Desenvolver a Frente 0 do inventário (integridade)`.
-- **Avisos:** os agentes `backend-multiplayer-engineer`, `character-3d-specialist` e `documentation-research-specialist` ainda não foram usados numa tarefa real; as skills `mu-retomar` e `mu-encerrar` ainda não rodaram numa sessão nova aberta em `C:\MUClassicEvolution`.
+- **Última gravação:** 2026-12-05, na entrega do planejamento de Lorencia (a sessão seguiu aberta).
+- **Concluído e validado na sessão:** #134 a #138, todos com commit e push.
+- **Entregue para avaliação, nada aprovado:** o planejamento da reconstrução 3D de Lorencia (Fases A a F), em [`Lorencia/`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md). Nenhum modelo gerado, nenhum crédito gasto, nenhum arquivo do jogo alterado.
+- **Em andamento:** nada pela metade no código do jogo. O plano do inventário e o de Lorencia são propostas.
+- **Sem commit no momento desta gravação:** `Documentation/Lorencia/`, `Tools/Lorencia/`, `Documentation/Decisions/DEC-139_*.md` e as linhas correspondentes em `DECISIONS.md`, `ROADMAP.md`, `README.md`, no índice e neste painel, esperando o "sim" do Diretor. Se `git status` estiver limpo, o commit foi feito.
+- **Testes (2026-12-05):** 59 de rede e 398 de jogo passando, medidos no encerramento do #138. Não foram rodados de novo: o código do jogo não mudou desde o #134 e o jogo estava aberto pelo Diretor.
+- **Decisões que esperam o Diretor:** **DEC-139** (a planta de Lorencia), aguardando aprovação. Identificadas e ainda não apresentadas: cinco do inventário e seis de Lorencia (seção 5).
+- **Ponto exato de continuidade:** a resposta do Diretor à DEC-139. Se aprovar a planta: `/mu Lorencia, etapa 1: medir a linha de base, criar a chave de cenário e montar o bloqueio em volumes`. A outra frente em espera continua sendo a escolha entre a **Frente 0 do inventário** e a **Era 15**.
+- **Avisos:** o agente `mu-game-designer` pediu permissão para rodar um comando durante a pesquisa e ficou parado até o Diretor responder; os agentes `backend-multiplayer-engineer`, `character-3d-specialist` e `documentation-research-specialist` ainda não foram usados numa tarefa real; as skills `mu-retomar` e `mu-encerrar` ainda não rodaram numa sessão nova aberta em `C:\MUClassicEvolution`; não existe agente de cenário 3D.
 
 ## 8. Quando atualizar este painel
 

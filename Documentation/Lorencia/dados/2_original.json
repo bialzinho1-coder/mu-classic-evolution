@@ -1,0 +1,59 @@
+{
+  "titulo": "2. Lorencia ORIGINAL: o que as fontes confirmam (0.75 a Season 6)",
+  "grade_original": true,
+  "vista_cidade": [88, 82, 180, 172],
+  "notas": [
+    "Fonte da grade: terreno que o OpenMU (licença MIT) traz no repositório, lido em modo leitura. Posições dos NPCs: código do OpenMU e guia oficial da Webzen.",
+    "A grade diz ONDE há obstáculo, não O QUE ele é. Os nomes das pegadas são interpretação.",
+    "Nenhuma fonte de texto descreve a aparência (fachadas, telhados, cores).",
+    "Contorno vermelho: pegadas de obstáculo dentro da cidade."
+  ],
+  "legenda": [
+    ["Zona segura caminhável", "seguro"],
+    ["Obstáculo em zona segura (muralha, prédio, objeto)", "muro"],
+    ["Obstáculo fora da zona segura (natureza não confirmada)", "massa"],
+    ["Área de nascimento", "nascimento"],
+    ["Saída para outro mapa", "saida"],
+    ["NPC do original", "npc"],
+    ["Guarda", "guarda"],
+    ["NPC do original que o jogo ainda não tem", "duvida"]
+  ],
+  "areas": [
+    {"nome": "Nascimento (133-151 x 118-135)", "tipo": "nascimento", "tiles": [133, 118, 151, 135], "rotulo": false},
+    {"nome": "Devias", "tipo": "saida", "tiles": [5, 38, 6, 41], "rotulo": false},
+    {"nome": "Noria", "tipo": "saida", "tiles": [213, 246, 217, 247], "rotulo": false},
+    {"nome": "Dungeon", "tipo": "saida", "tiles": [121, 232, 123, 233], "rotulo": false}
+  ],
+  "construcoes": [
+    {"id": "R1", "nome": "Pegada noroeste, 12 x 10 tiles. Hanzo fica ao lado (interpretação: ferraria)", "centro": [118.5, 143.5], "tamanho": [12, 10], "vazado": true},
+    {"id": "R2", "nome": "Pegada centro-oeste, 11 x 23. Lumen fica dentro, atrás de um balcão (interpretação: bar)", "centro": [125, 128], "tamanho": [11, 23], "vazado": true},
+    {"id": "R3", "nome": "Pegada sudoeste, 9 x 8. Pasi fica ao lado (interpretação: loja)", "centro": [117, 111.5], "tamanho": [9, 8], "vazado": true},
+    {"id": "R4", "nome": "Pegada sul, 9 x 8, com pátio murado a leste. Guardião do Baú no pátio", "centro": [141, 111.5], "tamanho": [9, 8], "vazado": true},
+    {"id": "R5", "nome": "Pegada nordeste, 16 x 10, com pátio. Guardião do Baú no pátio", "centro": [145.5, 143.5], "tamanho": [16, 10], "vazado": true},
+    {"id": "R6", "nome": "Objeto central, 4 x 4 (interpretação: fonte)", "centro": [140.5, 127.5], "tamanho": [4, 4], "vazado": true},
+    {"id": "R7", "nome": "Muro do pátio sul, 8 x 2", "centro": [149.5, 116.5], "tamanho": [8, 2], "vazado": true},
+    {"id": "R8", "nome": "Duas peças de 6 x 2 ladeando a rua leste (uso não confirmado)", "centro": [147.5, 124.5], "tamanho": [6, 2], "vazado": true},
+    {"id": "R8", "nome": "", "centro": [147.5, 130.5], "tamanho": [6, 2], "vazado": true},
+    {"id": "R9", "nome": "Duas peças de 2 x 3 (uso não confirmado)", "centro": [135.5, 122], "tamanho": [2, 3], "vazado": true},
+    {"id": "R9", "nome": "", "centro": [135.5, 133], "tamanho": [2, 3], "vazado": true},
+    {"id": "R10", "nome": "Peça de 4 x 6 diante do bar (uso não confirmado)", "centro": [127.5, 127.5], "tamanho": [4, 6], "vazado": true}
+  ],
+  "pontos": [
+    {"nome": "Hanzo (116,141)", "tipo": "npc", "tile": [116, 141]},
+    {"nome": "Lumen (123,135)", "tipo": "npc", "tile": [123, 135]},
+    {"nome": "Pasi (118,113)", "tipo": "npc", "tile": [118, 113]},
+    {"nome": "Baú (146,110)", "tipo": "npc", "tile": [146, 110]},
+    {"nome": "Baú (147,145)", "tipo": "npc", "tile": [147, 145]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [131, 88]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [173, 125]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [94, 125]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [94, 130]},
+    {"nome": "Guarda", "tipo": "guarda", "tile": [131, 148]},
+    {"nome": "Amy, poções (127,86)", "tipo": "duvida", "tile": [127, 86]},
+    {"nome": "Harold (183,137)", "tipo": "duvida", "tile": [183, 137], "sempre": true},
+    {"nome": "Martin (6,145)", "tipo": "duvida", "tile": [6, 145], "sempre": true},
+    {"nome": "Saída: Devias", "tipo": "npc", "tile": [5, 39], "sempre": true},
+    {"nome": "Saída: Noria", "tipo": "npc", "tile": [215, 246], "sempre": true},
+    {"nome": "Saída: Dungeon", "tipo": "npc", "tile": [122, 232], "sempre": true}
+  ]
+}

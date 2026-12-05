@@ -178,7 +178,9 @@ Legenda de status: ✅ Aprovado · 🟡 Proposto (em avaliação) · ⬜ Pendent
 
 > Desde a decisão #136, cada proposta estratégica entra aqui com o número reservado, o estado (PROPOSTA, EM ANÁLISE ou AGUARDANDO APROVAÇÃO) e o link do registro `Decisions/DEC-<n>_<tema>.md`. Só vai para a tabela de aprovadas com a autorização explícita do Diretor — ver [`Workflows/GOVERNANCA.md`](Workflows/GOVERNANCA.md).
 
-Nenhuma no momento.
+| # | Proposta | Estado | Registro |
+|---|---|---|---|
+| 139 | **Reconstrução 3D de Lorencia: a planta da cidade** — pedido do Diretor para transformar a Lorencia provisória num cenário 3D definitivo, com modelos do Tripo, começando por pesquisa, auditoria e planejamento. Entregues para avaliação as seis fases (pesquisa, auditoria, planta, direção de arte, catálogo com prompts, pipeline e roteiro) em [`Lorencia/`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md), com três plantas nas coordenadas do jogo. A pesquisa mostrou que a cidade do cenário atual não tem a forma da original (núcleo murado de 46 × 46 tiles com quatro corredores, cinco construções e fonte de 4 × 4). A decisão pedida: construir sobre a planta do original (recomendada), só trocar o visual da planta atual, esperar referências, ou não fazer agora. Nenhum modelo gerado, nenhum crédito gasto, nenhum arquivo do jogo alterado. | AGUARDANDO APROVAÇÃO | [DEC-139](Decisions/DEC-139_reconstrucao_3d_de_lorencia.md) |
 
 ## Decisões Pendentes (a definir)
 
