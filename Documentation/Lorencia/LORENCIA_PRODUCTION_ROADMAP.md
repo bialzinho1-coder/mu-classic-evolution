@@ -50,7 +50,25 @@ O que o lote mostrou:
 5. **A planta da loja no modelo não bate com as células bloqueadas da grade.** A colisão segue a grade; a aparência precisa de ajuste, ou de um aceite seu.
 6. **O custo em créditos não foi medido**: o conector do Tripo não informa o gasto.
 
-Falta: a sua aprovação das três peças, as três árvores (esperam a sua confirmação de que saíram só de texto), a colisão e a limpeza das peças.
+Falta: a sua aprovação das três peças, a colisão e a limpeza delas. As três árvores foram geradas em seguida (abaixo).
+
+### Etapa 2, segundo lote do piloto: as árvores (2026-12-05, decisão #145)
+
+Você confirmou que as três imagens saíram de texto e disse onde cada árvore fica. As três viraram modelo e foram distribuídas pelo mapa inteiro, na cena de teste **fora do jogo**:
+
+| Árvore | Onde fica (a sua regra) | Quantas | Imagem | No jogo | Triângulos |
+|---|---|---|---|---|---|
+| Pinheiro | Em volta de todo o mapa | 379 | [conceito](conceitos/lor_arvore_b/conceito_01.png) | [perto](conceitos/lor_arvore_b/no_jogo_01.jpg), [de longe](conceitos/lor_arvore_b/no_jogo_02.jpg) | 3.519 |
+| Árvore seca | Onde nascem os esqueletos | 57 | [conceito](conceitos/lor_arvore_seca/conceito_01.png) | [perto](conceitos/lor_arvore_seca/no_jogo_01.jpg), [de longe](conceitos/lor_arvore_seca/no_jogo_02.jpg) | 2.880 |
+| Folha larga | O resto do campo | 170 | [conceito](conceitos/lor_arvore_a/conceito_01.png) | [perto](conceitos/lor_arvore_a/no_jogo_01.jpg), [de longe](conceitos/lor_arvore_a/no_jogo_02.jpg), [cobrindo o herói](conceitos/lor_arvore_a/no_jogo_03_cobrindo_o_heroi.jpg) | 3.981 |
+
+Como os lugares foram achados: a grade de terreno diz onde não se anda. A massa bloqueada que encosta na borda do mapa recebeu os pinheiros, em duas fileiras; cada obstáculo pequeno e solto (até 4 células) recebeu uma árvore, seca se está na área dos esqueletos, de folha larga se não está. **É hipótese**: a grade não diz o que há em cada célula. Os 92 obstáculos maiores ficaram sem peça.
+
+O que o lote mostrou:
+
+1. **A copa cobre o herói** quando ele passa a noroeste de um grupo de árvores. Reduzi as alturas (6,0, 7,5 e 4,5 m) e o problema diminuiu, mas continua. É a próxima escolha de jogo: árvore mais baixa, copa transparente na frente do herói, ou as duas.
+2. **A árvore seca foi a melhor.** A folhagem das outras duas veio em placas inteiras e fica grossa de perto.
+3. **Peso:** 228 a 398 mil primitivas por quadro no campo, acima do cenário atual. As árvores precisam de uma versão leve antes de entrar no jogo.
 
 ## 2. Etapas e travas
 

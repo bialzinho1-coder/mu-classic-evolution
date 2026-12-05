@@ -154,3 +154,4 @@
 | 142 | Lorencia: uso do Tripo autorizado, na conta Pro do Diretor | APROVADA | 179 | [`DEC-142_lorencia_uso_do_tripo.md`](DEC-142_lorencia_uso_do_tripo.md) |
 | 143 | Padrão de criação de arte do projeto: conceito no ChatGPT, aprovação do Diretor, modelo no Tripo | APROVADA | 180 | [`DEC-143_padrao_de_criacao_de_arte.md`](DEC-143_padrao_de_criacao_de_arte.md) |
 | 144 | Lorencia, piloto, primeiro lote: três peças levadas da imagem de conceito até a câmera do jogo | ✅ Aprovado | 181 |  |
+| 145 | Lorencia, piloto, segundo lote: as três árvores geradas e distribuídas pelo mapa inteiro | ✅ Aprovado | 182 |  |

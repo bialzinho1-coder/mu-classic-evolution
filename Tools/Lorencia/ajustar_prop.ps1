@@ -12,3 +12,5 @@ Start-Process -FilePath "blender-launcher.exe" -ArgumentList $lista -Wait -Windo
 $n = 0
 while (-not (Test-Path $relatorio) -and $n -lt 40) { Start-Sleep -Seconds 3; $n++ }
 if (Test-Path $relatorio) { Get-Content $relatorio -Encoding UTF8 } else { "sem relatório: o Blender não terminou ou não abriu" }
+# O JPEG que o Blender grava não abre no Godot 4.7: as texturas do arquivo de saída são regravadas.
+if (($args -notcontains '--so-medir') -and (Test-Path $args[1])) { python (Join-Path $PSScriptRoot "regravar_texturas_glb.py") $args[1] }

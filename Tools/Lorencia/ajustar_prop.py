@@ -7,7 +7,8 @@ Opções:
     --giro GRAUS        gira em torno do eixo vertical antes de medir (0, 90, 180, 270)
     --largura M         medida final no eixo X do Blender (leste-oeste do mapa), em metros
     --fundo M           medida final no eixo Y do Blender (norte-sul do mapa); sem isto, a escala é uniforme
-    --altura M          medida final no eixo Z; sem isto, segue a escala horizontal
+    --altura M          medida final no eixo Z; sem isto, segue a escala horizontal.
+                        Só a altura, sem largura nem fundo: escala igual nos três eixos (árvores)
     --textura PX        reduz as texturas para no máximo PX de lado
     --so-medir          só imprime as medidas, não grava nada
 
@@ -97,9 +98,12 @@ def main():
 
     lo, hi = bounds(objs)
     size = hi - lo
-    sx = (opt["largura"] / size.x) if opt["largura"] else 1.0
-    sy = (opt["fundo"] / size.y) if opt["fundo"] else sx
-    sz = (opt["altura"] / size.z) if opt["altura"] else (sx + sy) / 2.0
+    if opt["altura"] and not opt["largura"] and not opt["fundo"]:
+        sx = sy = sz = opt["altura"] / size.z   # só a altura: escala igual nos três eixos (árvores)
+    else:
+        sx = (opt["largura"] / size.x) if opt["largura"] else 1.0
+        sy = (opt["fundo"] / size.y) if opt["fundo"] else sx
+        sz = (opt["altura"] / size.z) if opt["altura"] else (sx + sy) / 2.0
     center = Vector(((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0, lo.z))
     fix = Matrix.Diagonal((sx, sy, sz, 1.0)) @ Matrix.Translation(-center)
     for o in objs:

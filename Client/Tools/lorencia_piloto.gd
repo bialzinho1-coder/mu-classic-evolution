@@ -8,6 +8,7 @@ const TILE := 0.96
 const HALF := 122.88
 const WATER_Y := -1.6
 const MIN_WALL := 1.8
+const TREE_RANGE := 40.0  # além disto a árvore não é desenhada nem faz sombra: a câmera do jogo não chega a ver tão longe
 const BLOCKOUT := "res://Assets/Environment/Lorencia/bloqueio.json"
 const COLORS := {
 	"grama": Color("4D6B33"), "calcamento": Color("5C574F"), "muralha": Color("787369"), "construcao": Color("CCBDA1"),
@@ -105,7 +106,50 @@ static func build(layout_path: String) -> Node3D:
 		prop.position = Vector3(float(p["tile"][0]) * TILE - HALF, float(p.get("y", 0.0)), -(float(p["tile"][1]) * TILE - HALF))
 		prop.rotation_degrees = Vector3(0, float(p.get("giro", 0.0)), 0)
 		root.add_child(prop)
+
+	# As árvores do mapa (Tools/Lorencia/extrair_arvores.py): um modelo por tipo, repetido em cada lugar.
+	# Um nó por árvore, para a câmera descartar as que estão fora da tela.
+	if layout.has("arvores"):
+		var trees: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(layout["arvores"]))
+		var models := []
+		for t in trees["tipos"]:
+			models.append(_meshes(t["arquivo"]))
+		var grove := Node3D.new()
+		grove.name = "Arvores"
+		root.add_child(grove)
+		for a in trees["arvores"]:
+			var place := Transform3D(Basis(Vector3.UP, deg_to_rad(float(a[3]))).scaled(Vector3.ONE * float(a[4])),
+				Vector3(float(a[1]) * TILE - HALF, 0, -(float(a[2]) * TILE - HALF)))
+			for m in models[int(a[0])]:
+				var node := MeshInstance3D.new()
+				node.mesh = m[0]
+				node.transform = place * m[1]
+				node.visibility_range_end = TREE_RANGE
+				grove.add_child(node)
 	return root
+
+## As malhas de um GLB, cada uma com a sua posição dentro do modelo.
+static func _meshes(path: String) -> Array:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(path), state) != OK:
+		push_error("piloto: não abriu %s" % path)
+		return []
+	var scene: Node3D = doc.generate_scene(state)
+	var found := []
+	var stack: Array = [[scene, Transform3D()]]
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var node: Node = item[0]
+		var xf: Transform3D = item[1]
+		if node is Node3D:
+			xf = xf * (node as Node3D).transform
+		if node is MeshInstance3D:
+			found.append([(node as MeshInstance3D).mesh, xf])
+		for child in node.get_children():
+			stack.append([child, xf])
+	scene.free()
+	return found
 
 static func _mark(cells: Dictionary, r: Array) -> void:
 	for ty in range(int(r[1]), int(r[3]) + 1):
