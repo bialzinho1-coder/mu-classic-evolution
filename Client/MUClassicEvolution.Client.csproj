@@ -66,5 +66,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\CastleSiegeRules.cs" Link="Scripts\Shared\CastleSiegeRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\VitalsRules.cs" Link="Scripts\Shared\VitalsRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Network\CastleSiegeMessages.cs" Link="Scripts\Shared\CastleSiegeMessages.cs" />
+    <!-- Decisão #134: a tela de entrada avisa com a mesma regra de usuário e senha do servidor. -->
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\AccountRules.cs" Link="Scripts\Shared\AccountRules.cs" />
   </ItemGroup>
 </Project>

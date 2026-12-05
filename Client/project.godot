@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="MU Classic Evolution"
-run/main_scene="res://Scenes/Game.tscn"
+run/main_scene="res://Scenes/Login.tscn"
 config/features=PackedStringArray("4.7", "C#")
 
 [display]

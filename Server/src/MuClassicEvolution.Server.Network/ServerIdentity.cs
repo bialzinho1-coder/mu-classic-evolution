@@ -25,6 +25,41 @@ public sealed class ServerIdentity
         PublicKey = privateKey.GeneratePublicKey();
     }
 
+    /// <summary>
+    /// Decisão #134: onde o servidor local guarda a identidade — na pasta do usuário, fora do repositório.
+    /// Ao lado fica o <c>.pub</c> (só a chave pública), que o cliente da mesma máquina lê pra conferir o servidor.
+    /// </summary>
+    public static string DefaultKeyFile => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MUClassicEvolution", "server_identity.key");
+
+    /// <summary>
+    /// Decisão #134: identidade que não muda a cada vez que o servidor liga — lê a chave do arquivo ou, se não
+    /// houver (ou estiver estragado), cria uma e grava. Sempre regrava o <c>.pub</c> com a chave pública.
+    /// </summary>
+    public static ServerIdentity LoadOrCreate(string keyFile)
+    {
+        ServerIdentity? identity = null;
+        if (File.Exists(keyFile))
+        {
+            try
+            {
+                var seed = Convert.FromHexString(File.ReadAllText(keyFile).Trim());
+                if (seed.Length == Ed25519PrivateKeyParameters.KeySize) identity = new ServerIdentity(new Ed25519PrivateKeyParameters(seed, 0));
+            }
+            catch (FormatException) { }
+        }
+
+        if (identity is null)
+        {
+            identity = CreateEphemeralForDevelopment();
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(keyFile))!);
+            File.WriteAllText(keyFile, Convert.ToHexString(identity.PrivateKey.GetEncoded()));
+        }
+
+        File.WriteAllText(Path.ChangeExtension(keyFile, ".pub"), Convert.ToHexString(identity.PublicKey.GetEncoded()));
+        return identity;
+    }
+
     public static ServerIdentity CreateEphemeralForDevelopment()
     {
         var random = new SecureRandom();

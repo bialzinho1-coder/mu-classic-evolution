@@ -1,73 +1,130 @@
+using System;
 using Godot;
+using MUClassicEvolution.Client.Ui;
 
 namespace MUClassicEvolution.Client;
 
 /// <summary>
-/// Tela de seleção de personagem — esqueleto da Etapa 5. Ainda não busca personagens reais
-/// do servidor (não há opcode definido para isso, nem autenticação implementada); só mostra
-/// a estrutura da tela, conforme escopo da Etapa 5.
+/// Tela de escolher personagem (decisão #134): a lista vem do servidor no login, com classe e nível de como o
+/// personagem foi deixado. Enter ou dois cliques entram no jogo; o último personagem usado já vem marcado.
 /// </summary>
 public partial class CharacterSelect : Control
 {
-    private ItemList _characterList = null!;
+    public const int MaxCharacters = 5; // o mesmo limite do servidor (CharacterService)
+
+    private ItemList _list = null!;
+    private Button _enterButton = null!;
+    private Button _createButton = null!;
     private Button _backButton = null!;
-    private Button _createCharacterButton = null!;
-    private Button _enterWorldButton = null!;
-    private Label _statusLabel = null!;
+    private Label _status = null!;
+    private bool _busy;
 
     public override void _Ready()
     {
-        _characterList = GetNode<ItemList>("%CharacterList");
-        _backButton = GetNode<Button>("%BackButton");
-        _createCharacterButton = GetNode<Button>("%CreateCharacterButton");
-        _enterWorldButton = GetNode<Button>("%EnterWorldButton");
-        _statusLabel = GetNode<Label>("%StatusLabel");
+        var box = StartUi.Frame(this, "Escolha o personagem", $"{GameSession.Characters.Count} de {MaxCharacters} personagens na conta");
 
-        RefreshCharacterList();
+        _list = new ItemList { Name = "CharacterList", CustomMinimumSize = new Vector2(0, 196), AllowReselect = true };
+        _list.AddThemeFontSizeOverride("font_size", 17);
+        _list.AddThemeColorOverride("font_color", UiStyle.Text);
+        _list.AddThemeColorOverride("font_selected_color", UiStyle.Gold);
+        _list.AddThemeConstantOverride("v_separation", 10);
+        _list.AddThemeStyleboxOverride("panel", UiStyle.Slot());
+        // O foco é desenhado por cima das linhas: só o filete, sem fundo, senão apaga o texto.
+        var focus = UiStyle.Slot(highlighted: true);
+        focus.DrawCenter = false;
+        _list.AddThemeStyleboxOverride("focus", focus);
+        _list.AddThemeColorOverride("font_hovered_color", UiStyle.Text);
+        _list.AddThemeColorOverride("font_hovered_selected_color", UiStyle.Gold);
+        _list.AddThemeStyleboxOverride("selected", UiStyle.Fill(UiStyle.StoneLight));
+        _list.AddThemeStyleboxOverride("selected_focus", UiStyle.Fill(UiStyle.StoneLight));
+        box.AddChild(_list);
 
-        _backButton.Pressed += OnBackPressed;
-        _createCharacterButton.Pressed += OnCreateCharacterPressed;
-        _enterWorldButton.Pressed += OnEnterWorldPressed;
-    }
+        _enterButton = StartUi.Button("EnterWorldButton", "Entrar no jogo");
+        _createButton = StartUi.Button("CreateCharacterButton", "Criar personagem");
+        _status = StartUi.Status();
+        _backButton = StartUi.Button("BackButton", "Sair da conta", small: true);
+        box.AddChild(_enterButton);
+        box.AddChild(_createButton);
+        box.AddChild(_status);
+        box.AddChild(new HSeparator());
+        box.AddChild(_backButton);
 
-    private void RefreshCharacterList()
-    {
-        _characterList.Clear();
-        foreach (var c in GameSession.Characters)
+        var remembered = StartUi.Recall("personagem");
+        for (var i = 0; i < GameSession.Characters.Count; i++)
         {
-            _characterList.AddItem($"{c.Name} — Classe #{c.ClassId} — Nível {c.Level}");
+            var c = GameSession.Characters[i];
+            _list.AddItem($"  {c.Name}     {ClassInfo.Name(c.ClassId)}     Nível {c.Level}");
+            if (c.Name == remembered) _list.Select(i);
         }
+        if (_list.ItemCount > 0 && _list.GetSelectedItems().Length == 0) _list.Select(0);
+
+        _enterButton.Disabled = _list.ItemCount == 0;
+        if (GameSession.Characters.Count >= MaxCharacters)
+        {
+            _createButton.Disabled = true;
+            _createButton.Text = $"Criar personagem (limite de {MaxCharacters} atingido)";
+        }
+        if (_list.ItemCount == 0) StartUi.Say(_status, "Esta conta ainda não tem personagem. Crie o primeiro.");
+
+        _list.ItemActivated += index => { _ = EnterAsync(); };
+        _enterButton.Pressed += () => _ = EnterAsync();
+        _createButton.Pressed += () => GetTree().ChangeSceneToFile("res://Scenes/CharacterCreate.tscn");
+        _backButton.Pressed += OnBackPressed;
+        _list.GrabFocus();
     }
 
-    private async void OnEnterWorldPressed()
+    private async System.Threading.Tasks.Task EnterAsync()
     {
-        var selected = _characterList.GetSelectedItems();
+        if (_busy) return;
+        var selected = _list.GetSelectedItems();
         if (selected.Length == 0 || GameSession.Connection is null)
         {
-            _statusLabel.Text = "Selecione um personagem (e esteja conectado) antes de entrar no mundo.";
-            _statusLabel.Modulate = Colors.Orange;
+            StartUi.Say(_status, GameSession.Connection is null ? "Sem conexão — saia da conta e entre de novo." : "Escolha um personagem.", ok: false);
             return;
         }
 
-        var characterName = GameSession.Characters[selected[0]].Name;
-        _enterWorldButton.Disabled = true;
-
-        var (success, message, mapId, mapName, posX, posY) = await GameSession.Connection.SendEnterWorldAsync(characterName);
-
-        _statusLabel.Text = message;
-        _statusLabel.Modulate = success ? Colors.LightGreen : Colors.Orange;
-        _enterWorldButton.Disabled = false;
-
-        if (success)
+        var character = GameSession.Characters[selected[0]];
+        _busy = true;
+        _enterButton.Disabled = true;
+        StartUi.Say(_status, $"Entrando com {character.Name}...");
+        try
         {
-            GameSession.ActiveCharacterName = characterName;
-            GameSession.ActiveCharacterClass = GameSession.Characters[selected[0]].ClassId;
-            GameSession.MapId = mapId;
-            GameSession.MapName = mapName;
-            GameSession.PositionX = posX;
-            GameSession.PositionY = posY;
+            if (await EnterWorldAsync(character.Name, character.ClassId) is { } problem)
+            {
+                StartUi.Say(_status, problem, ok: false);
+                return;
+            }
             GetTree().ChangeSceneToFile("res://Scenes/Game.tscn");
         }
+        catch (Exception e)
+        {
+            StartUi.Say(_status, "A conexão com o servidor caiu: " + e.Message, ok: false);
+        }
+        finally
+        {
+            _busy = false;
+            if (IsInsideTree()) _enterButton.Disabled = false;
+        }
+    }
+
+    /// <summary>
+    /// Pede ao servidor pra entrar no mundo com o personagem e deixa a sessão pronta pra cena do jogo.
+    /// Devolve o motivo da recusa, ou nulo se entrou. Usado também logo depois de criar um personagem.
+    /// </summary>
+    public static async System.Threading.Tasks.Task<string?> EnterWorldAsync(string name, byte classId)
+    {
+        if (GameSession.Connection is null) return "Sem conexão — saia da conta e entre de novo.";
+        var (success, message, mapId, mapName, posX, posY) = await GameSession.Connection.SendEnterWorldAsync(name);
+        if (!success) return message;
+
+        GameSession.ActiveCharacterName = name;
+        GameSession.ActiveCharacterClass = classId;
+        GameSession.MapId = mapId;
+        GameSession.MapName = mapName;
+        GameSession.PositionX = posX;
+        GameSession.PositionY = posY;
+        StartUi.Remember("personagem", name);
+        return null;
     }
 
     private void OnBackPressed()
@@ -75,10 +132,5 @@ public partial class CharacterSelect : Control
         GameSession.Connection?.Dispose();
         GameSession.Connection = null;
         GetTree().ChangeSceneToFile("res://Scenes/Login.tscn");
-    }
-
-    private void OnCreateCharacterPressed()
-    {
-        GetTree().ChangeSceneToFile("res://Scenes/CharacterCreate.tscn");
     }
 }

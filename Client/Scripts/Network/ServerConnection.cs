@@ -208,6 +208,47 @@ public sealed class ServerConnection : IDisposable
     }
 
     /// <summary>
+    /// Decisão #134: chave pública do servidor desta máquina — o servidor local grava ela num arquivo na pasta do
+    /// usuário (ServerIdentity.DefaultKeyFile, com final .pub) e o cliente lê de lá pra conferir com quem está falando.
+    /// Nulo se o servidor nunca foi ligado aqui.
+    /// </summary>
+    public static byte[]? LocalServerPublicKey()
+    {
+        try
+        {
+            var file = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MUClassicEvolution", "server_identity.pub");
+            if (!File.Exists(file)) return null;
+            var key = Convert.FromHexString(File.ReadAllText(file).Trim());
+            return key.Length == 32 ? key : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Decisão #134: "Criar conta" (opcode 1192, resposta 1193). O pedido tem o formato do login; criar não
+    /// autentica — mande <see cref="SendLoginAsync"/> em seguida na mesma conexão.
+    /// </summary>
+    public async Task<(bool Success, string Message)> SendRegisterAsync(string username, string password, CancellationToken cancellationToken = default)
+    {
+        using var requestStream = new MemoryStream();
+        using (var writer = new BinaryWriter(requestStream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(username);
+            writer.Write(password);
+        }
+
+        var (_, plaintext) = await SendRequestAsync(1192, requestStream.ToArray(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+
+    /// <summary>
     /// Envia um CharacterCreateRequest (opcode 1010) e lê o CharacterCreateResponse (1011) —
     /// só funciona depois de um <see cref="SendLoginAsync"/> bem-sucedido NA MESMA conexão
     /// (o servidor associa a sessão autenticada ao socket, não ao pacote).

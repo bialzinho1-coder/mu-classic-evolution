@@ -46,7 +46,11 @@ public sealed class GameTcpListener(
         public uint SendSequence;
         public Guid? AccountId;
         public Guid? ActiveCharacterId;
+        public int RegisterAttempts; // decisão #134
     }
+
+    /// <summary>Decisão #134: quantas vezes uma mesma conexão pode pedir "Criar conta".</summary>
+    private const int MaxRegisterAttemptsPerConnection = 5;
 
     // ClientHello: [2 bytes versão do protocolo][32 bytes chave pública efêmera X25519]
     private const int ClientHelloSize = 2 + SecureChannel.X25519PublicKeySize;
@@ -54,7 +58,10 @@ public sealed class GameTcpListener(
     // ServerHello: [32 bytes chave pública efêmera][64 bytes assinatura Ed25519][8 bytes salt de sessão]
     private const int ServerHelloSize = SecureChannel.X25519PublicKeySize + SecureChannel.Ed25519SignatureSize + SecureChannel.SessionSaltSize;
 
-    private readonly ServerIdentity _identity = ServerIdentity.CreateEphemeralForDevelopment();
+    // Decisão #134: no desenvolvimento a identidade fica guardada (o cliente local lê a chave pública do arquivo).
+    private readonly ServerIdentity _identity = options.Value.PersistIdentity
+        ? ServerIdentity.LoadOrCreate(ServerIdentity.DefaultKeyFile)
+        : ServerIdentity.CreateEphemeralForDevelopment();
 
     public ServerIdentity Identity => _identity;
 
@@ -161,6 +168,10 @@ public sealed class GameTcpListener(
             if (header.Opcode == (ushort)GameOpcode.LoginRequest)
             {
                 await HandleLoginRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.RegisterAccountRequest)
+            {
+                await HandleRegisterAccountRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.CharacterCreateRequest)
             {
@@ -826,6 +837,22 @@ public sealed class GameTcpListener(
 
         var responsePayload = LoginResponseMessage.Write(success, message, characters);
         await SendPacketAsync(stream, channel, (ushort)GameOpcode.LoginResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    /// <summary>Decisão #134: "Criar conta" da tela de entrada. Não autentica — o cliente manda o login em seguida.</summary>
+    private async Task HandleRegisterAccountRequestAsync(
+        NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var (username, password) = LoginRequestMessage.Read(plaintext);
+        var (success, message) = ++session.RegisterAttempts > MaxRegisterAttemptsPerConnection
+            ? (false, "Muitas tentativas de criar conta — feche o jogo e abra de novo.")
+            : await loginService.RegisterAsync(username, password, cancellationToken);
+
+        logger.LogInformation(
+            "Criação de conta de {Endpoint}: usuário={Username}, sucesso={Success}.", endpoint, username, success);
+
+        var responsePayload = RegisterAccountResponseMessage.Write(success, message);
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.RegisterAccountResponse, session.SendSequence++, responsePayload, cancellationToken);
     }
 
     private async Task HandleCharacterCreateRequestAsync(

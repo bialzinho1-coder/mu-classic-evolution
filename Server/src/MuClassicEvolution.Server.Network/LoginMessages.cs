@@ -187,6 +187,9 @@ public enum GameOpcode : ushort
     CastleSiegeResponse = 1189,
     VaultLockRequest = 1190, // decisão #110: senha do baú
     VaultLockResponse = 1191,
+    // Decisão #134: criar conta pela tela de entrada (o pedido tem o formato do LoginRequest).
+    RegisterAccountRequest = 1192,
+    RegisterAccountResponse = 1193,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>
@@ -200,6 +203,26 @@ public enum EventType : byte
 
 /// <summary>Informação de um personagem na resposta de login (lista de seleção de personagem).</summary>
 public readonly record struct LoginCharacterInfo(string Name, byte ClassId, int Level);
+
+/// <summary>Decisão #134: resposta do "Criar conta" — deu certo ou não, e a mensagem pra mostrar.</summary>
+public static class RegisterAccountResponseMessage
+{
+    public static byte[] Write(bool success, string message)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(success);
+        writer.Write(message);
+        return stream.ToArray();
+    }
+
+    public static (bool Success, string Message) Read(byte[] payload)
+    {
+        using var stream = new MemoryStream(payload);
+        using var reader = new BinaryReader(stream);
+        return (reader.ReadBoolean(), reader.ReadString());
+    }
+}
 
 public static class LoginRequestMessage
 {

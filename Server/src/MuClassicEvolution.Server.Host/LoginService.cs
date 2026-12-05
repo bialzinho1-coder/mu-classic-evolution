@@ -34,4 +34,37 @@ public sealed class LoginService(IDbContextFactory<MuDbContext> dbContextFactory
 
         return (true, "Login bem-sucedido.", account.Id, characters);
     }
+
+    /// <summary>Decisão #134: cria a conta pedida na tela de entrada (regras em <see cref="AccountRules"/>).</summary>
+    public async Task<(bool Success, string Message)> RegisterAsync(string username, string password, CancellationToken cancellationToken)
+    {
+        if (AccountRules.UsernameProblem(username) is { } badUsername) return (false, badUsername);
+        if (AccountRules.PasswordProblem(password) is { } badPassword) return (false, badPassword);
+
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        // "Heroi" e "heroi" são a mesma conta pra quem cria (o login continua exigindo como foi escrito).
+        var lowered = username.ToLowerInvariant();
+        if (await db.Accounts.AnyAsync(a => a.Username.ToLower() == lowered, cancellationToken))
+            return (false, "Já existe uma conta com esse usuário.");
+
+        db.Accounts.Add(new Account
+        {
+            Id = Guid.NewGuid(),
+            Username = username,
+            PasswordHash = PasswordHasher.Hash(password),
+            CreatedAt = DateTimeOffset.UtcNow,
+        });
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            return (false, "Já existe uma conta com esse usuário."); // duas criações ao mesmo tempo
+        }
+
+        return (true, "Conta criada.");
+    }
 }
