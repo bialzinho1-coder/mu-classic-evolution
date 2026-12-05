@@ -38,7 +38,7 @@
 | Arquivos de regras (`*Rules.cs`, `*Formulas.cs`) | 32 |
 | Arquivos de teste: jogo / rede | 60 / 9 |
 | Arquivos de áudio no cliente | 0 |
-| Último commit que mexeu no código do jogo | 2355755 (2026-12-05) Lorencia pilot, first batch: shop, fountain and bridge from concept art to the game camera (#144) |
+| Último commit que mexeu no código do jogo | 16b6d8f (2026-12-05) Lorencia pilot, second batch: three trees generated and placed across the map (#145) |
 <!-- /AUTO:fatos -->
 
 Medidas escritas à mão, com a origem:
@@ -269,7 +269,7 @@ Esta seção é reescrita a cada encerramento de sessão (`/mu-encerrar`) e lida
 - **Concluído e validado na sessão:** #134 a #138 e o planejamento de Lorencia, com commit e push. **DEC-139 aprovada** pelo Diretor ("Aprovo a A"): a cidade será construída sobre a planta do original.
 - **Feito e conferido fora do jogo:** #140, a cidade em volumes simples e a linha de base; **#144**, loja da Pasi, fonte e ponte geradas no Tripo a partir das imagens do Diretor; **#145**, as três árvores (folha larga, pinheiro, seca) geradas e distribuídas pelo mapa inteiro, 606 ao todo. Tudo fotografado pela câmera do jogo numa cena de teste. **Não** conferido dentro do jogo, e **ainda sem a aprovação do Diretor** para as seis peças.
 - **Em andamento:** Lorencia, etapa 1. Falta: a chave do cliente que troca o cenário (em `Game.Map.cs`, `LoadScenery`, mantendo o nome de nó `Lorencia`), o campo do cenário atual sem a cidade antiga, o passeio do Diretor dentro do jogo e a folha de estilo. As duas primeiras pedem recompilar o cliente: só com o jogo fechado.
-- **Sem commit no momento desta gravação:** tudo da #145 (três modelos de árvore, `arvores.json`, `extrair_arvores.py`, mudanças nas ferramentas e fotos), esperando o "sim" do Diretor. A #144 está no repositório (commit `2355755`). Se `git status` estiver limpo, o commit foi feito.
+- **Sem commit no momento desta gravação:** nada. A #145 está no repositório (commit `16b6d8f`), assim como a #144 (commit `2355755`).
 - **Testes (2026-12-05):** 59 de rede e 398 de jogo passando, medidos no encerramento do #138. Não foram rodados de novo: nenhum código do jogo mudou desde o #134 (a #140 só acrescenta ferramentas e uma cena que o jogo não carrega) e o jogo estava aberto pelo Diretor.
 - **Decisões que esperam o Diretor:** nenhuma registrada. **DEC-142** (uso do Tripo) e **DEC-143** (padrão de criação de arte, com ele gerando as imagens no ChatGPT) aprovadas. Identificadas, a apresentar uma por vez: quatro de Lorencia (ponto de nascimento, Treinador e zona segura; máquina mínima e meta de quadros; agente de cenário 3D; prioridade em relação ao inventário e à Era 15) e cinco do inventário (seção 5).
 - **Créditos do Tripo:** seis gerações feitas em 2026-12-05 (loja, fonte, ponte e três árvores). **O custo real não foi medido**: o conector não informa o gasto nem o saldo; só o Diretor vê isso, no Tripo Studio. Pela estimativa de 15 a 45 por geração, o piloto pode ter passado do teto de trabalho de 180 créditos (DEC-142); as três últimas foram pedidas pelo Diretor.
