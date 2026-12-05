@@ -106,6 +106,7 @@ static func build(layout_path: String) -> Node3D:
 		prop.position = Vector3(float(p["tile"][0]) * TILE - HALF, float(p.get("y", 0.0)), -(float(p["tile"][1]) * TILE - HALF))
 		prop.rotation_degrees = Vector3(0, float(p.get("giro", 0.0)), 0)
 		root.add_child(prop)
+		_effects(prop, p["arquivo"])
 
 	# As árvores do mapa (Tools/Lorencia/extrair_arvores.py): um modelo por tipo, repetido em cada lugar.
 	# Um nó por árvore, para a câmera descartar as que estão fora da tela.
@@ -184,3 +185,229 @@ static func _box(tools: Dictionary, key: String, lo: Vector3, hi: Vector3) -> vo
 	var box := BoxMesh.new()
 	box.size = mx - mn
 	_tool(tools, key).append_from(box, 0, Transform3D(Basis(), (mn + mx) / 2.0))
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Efeitos (decisão #148): o que no modelo veio parado e precisa se mexer. Os pontos ficam em <peça>.efeitos.json,
+# ao lado do GLB, no espaço da peça: "fogo" (tochas), "agua" (espelho d'água) e "queda" (jato caindo).
+
+const WATER_SHADER := """
+shader_type spatial;
+render_mode blend_mix, cull_back, depth_draw_opaque, specular_schlick_ggx;
+uniform sampler2D ondas_a : repeat_enable, hint_normal;
+uniform sampler2D ondas_b : repeat_enable, hint_normal;
+uniform sampler2D brilho : repeat_enable;
+uniform vec4 cor : source_color = vec4(0.16, 0.42, 0.58, 0.22);
+void fragment() {
+	vec2 uv = UV * 1.2;
+	vec3 a = texture(ondas_a, uv + TIME * vec2(0.035, 0.02)).rgb;
+	vec3 b = texture(ondas_b, uv * 1.6 - TIME * vec2(0.02, 0.04)).rgb;
+	NORMAL_MAP = mix(a, b, 0.5);
+	NORMAL_MAP_DEPTH = 1.3;
+	float f = texture(brilho, uv * 1.3 + TIME * vec2(0.05, -0.03)).r * texture(brilho, uv * 1.9 - TIME * vec2(0.04, 0.05)).r;
+	float luz = smoothstep(0.34, 0.75, f);
+	ALBEDO = cor.rgb + vec3(0.5, 0.6, 0.65) * luz;
+	ALPHA = clamp(cor.a + luz * 0.3, 0.0, 1.0);
+	ROUGHNESS = 0.08;
+	SPECULAR = 0.7;
+}
+"""
+
+static func _effects(prop: Node3D, glb_path: String) -> void:
+	var side := glb_path.get_basename() + ".efeitos.json"
+	if not FileAccess.file_exists(side):
+		return
+	var fx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(side))
+	for f in fx.get("fogo", []):
+		prop.add_child(_fire(Vector3(f[0], f[1], f[2])))
+	if fx.has("agua"):
+		prop.add_child(_water(fx["agua"]))
+	for q in fx.get("queda", []):
+		var from := Vector3(q["de"][0], q["de"][1], q["de"][2])
+		var to := Vector3(q["para"][0], q["para"][1], q["para"][2])
+		prop.add_child(_fall(from, to, float(q.get("largura", 0.2))))
+		prop.add_child(_splash(to))
+
+## Mancha redonda e macia, para as partículas.
+static func _blob() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 64
+	tex.height = 64
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	return tex
+
+static func _particle_quad(additive: bool) -> QuadMesh:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = _blob()
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1, 1)
+	quad.material = mat
+	return quad
+
+static func _ramp(offsets: Array, colors: Array) -> GradientTexture1D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array(offsets)
+	g.colors = PackedColorArray(colors)
+	var tex := GradientTexture1D.new()
+	tex.gradient = g
+	return tex
+
+static func _curve(points: Array) -> CurveTexture:
+	var c := Curve.new()
+	for p in points:
+		c.add_point(p)
+	var tex := CurveTexture.new()
+	tex.curve = c
+	return tex
+
+## Fogo de tocha: partículas que sobem e uma luz quente que tremula.
+static func _fire(at: Vector3) -> Node3D:
+	var node := Node3D.new()
+	node.name = "Fogo"
+	node.position = at
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = 0.13
+	m.direction = Vector3.UP
+	m.spread = 9.0
+	m.initial_velocity_min = 1.0
+	m.initial_velocity_max = 1.7
+	m.gravity = Vector3(0, 0.8, 0)
+	m.scale_min = 0.36
+	m.scale_max = 0.52
+	# larga embaixo e fina em cima: a forma de língua de fogo
+	m.scale_curve = _curve([Vector2(0, 0.75), Vector2(0.2, 1.0), Vector2(1, 0.08)])
+	m.color_ramp = _ramp([0.0, 0.12, 0.5, 1.0],
+		[Color(1, 0.72, 0.25, 0), Color(1, 0.55, 0.14, 0.7), Color(1, 0.26, 0.03, 0.55), Color(0.45, 0.05, 0, 0)])
+	var p := GPUParticles3D.new()
+	p.amount = 26
+	p.lifetime = 0.75
+	p.preprocess = 1.0
+	p.randomness = 0.4
+	p.process_material = m
+	p.draw_pass_1 = _particle_quad(true)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-0.8, -0.3, -0.8), Vector3(1.6, 2.2, 1.6))
+	node.add_child(p)
+	var light := Tocha.new()
+	light.position = Vector3(0, 0.35, 0)
+	light.light_color = Color(1.0, 0.62, 0.28)
+	light.omni_range = 6.0
+	light.omni_attenuation = 1.4
+	# sem reflexo: no chão liso ele vira uma bolinha de luz solta, longe da tocha
+	light.light_specular = 0.0
+	light.shadow_enabled = false
+	node.add_child(light)
+	return node
+
+## Espelho d'água com ondas e brilho que andam, por cima da água pintada do modelo.
+static func _water(w: Dictionary) -> MeshInstance3D:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(float(w["lado"]), float(w["lado"]))
+	var shader := Shader.new()
+	shader.code = WATER_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("ondas_a", _noise(3, true))
+	mat.set_shader_parameter("ondas_b", _noise(7, true))
+	mat.set_shader_parameter("brilho", _noise(11, false))
+	plane.material = mat
+	var node := MeshInstance3D.new()
+	node.name = "Agua"
+	node.mesh = plane
+	node.position = Vector3(float(w["meio"][0]), float(w["nivel"]), float(w["meio"][1]))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+static func _noise(seed_value: int, normal: bool) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.seed = seed_value
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = 0.022
+	var tex := NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 256
+	tex.seamless = true
+	tex.as_normal_map = normal
+	tex.bump_strength = 5.0
+	tex.noise = n
+	return tex
+
+## Jato de água caindo de um ponto a outro, em arco.
+static func _fall(from: Vector3, to: Vector3, width: float) -> GPUParticles3D:
+	var time := sqrt(2.0 * max(0.1, from.y - to.y) / 9.8)
+	var flat := Vector3(to.x - from.x, 0, to.z - from.z) / time
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	m.emission_box_extents = Vector3(0.03, 0.02, width / 2.0) if abs(flat.x) >= abs(flat.z) else Vector3(width / 2.0, 0.02, 0.03)
+	m.direction = flat.normalized() if flat.length() > 0.01 else Vector3.DOWN
+	m.spread = 5.0
+	m.initial_velocity_min = flat.length() * 0.9
+	m.initial_velocity_max = flat.length() * 1.1
+	m.gravity = Vector3(0, -9.8, 0)
+	m.scale_min = 0.12
+	m.scale_max = 0.2
+	m.color_ramp = _ramp([0.0, 0.1, 0.8, 1.0],
+		[Color(0.85, 0.95, 1, 0), Color(0.85, 0.95, 1, 0.9), Color(0.7, 0.88, 1, 0.7), Color(0.7, 0.88, 1, 0)])
+	var p := GPUParticles3D.new()
+	p.name = "Queda"
+	p.position = from
+	p.amount = 80
+	p.lifetime = time
+	p.preprocess = 1.0
+	p.process_material = m
+	p.draw_pass_1 = _particle_quad(false)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-1.5, -(from.y - to.y) - 0.5, -1.5), Vector3(3.0, from.y - to.y + 1.0, 3.0))
+	return p
+
+## Respingo onde o jato bate na água.
+static func _splash(at: Vector3) -> GPUParticles3D:
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = 0.12
+	m.direction = Vector3.UP
+	m.spread = 60.0
+	m.initial_velocity_min = 0.7
+	m.initial_velocity_max = 1.5
+	m.gravity = Vector3(0, -6.0, 0)
+	m.scale_min = 0.07
+	m.scale_max = 0.14
+	m.color_ramp = _ramp([0.0, 0.15, 1.0], [Color(1, 1, 1, 0), Color(0.95, 0.98, 1, 0.9), Color(0.9, 0.96, 1, 0)])
+	var p := GPUParticles3D.new()
+	p.name = "Respingo"
+	p.position = at
+	p.amount = 28
+	p.lifetime = 0.45
+	p.preprocess = 0.5
+	p.process_material = m
+	p.draw_pass_1 = _particle_quad(false)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-1, -0.3, -1), Vector3(2, 1.5, 2))
+	return p
+
+
+## Luz de tocha: a força tremula sozinha.
+class Tocha extends OmniLight3D:
+	var base := 2.2
+	var t := 0.0
+	var phase := 0.0
+
+	func _ready() -> void:
+		phase = randf() * 100.0
+
+	func _process(delta: float) -> void:
+		t += delta
+		light_energy = base * (0.8 + 0.13 * sin(t * 11.0 + phase) + 0.07 * sin(t * 23.7 + phase * 1.7))

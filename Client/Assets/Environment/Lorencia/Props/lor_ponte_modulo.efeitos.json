@@ -1,0 +1,15 @@
+{
+ "fogo": [
+  [
+   3.445,
+   2.752,
+   -2.536
+  ],
+  [
+   3.447,
+   3.02,
+   2.701
+  ]
+ ],
+ "origem": "Pontos das chamas achados por Tools/Lorencia/tirar_fogo_glb.py (decisao #148). x leste, y altura, z sul, em metros, no espaco da peca."
+}

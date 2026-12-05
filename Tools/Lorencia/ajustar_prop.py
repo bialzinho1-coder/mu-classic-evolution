@@ -8,8 +8,14 @@ Opções:
     --largura M         medida final no eixo X do Blender (leste-oeste do mapa), em metros
     --fundo M           medida final no eixo Y do Blender (norte-sul do mapa); sem isto, a escala é uniforme
     --altura M          medida final no eixo Z; sem isto, segue a escala horizontal.
-                        Só a altura, sem largura nem fundo: escala igual nos três eixos (árvores)
+                        Só a altura, sem largura nem fundo: escala igual nos três eixos (árvores).
+                        Só o fundo, sem largura nem altura: idem
     --textura PX        reduz as texturas para no máximo PX de lado
+    --alinhar           antes de tudo, endireita a peça: gira até 15 graus para a base ficar reta com os eixos
+    --cortar-oeste F    depois do giro, corta fora uma faixa desse lado (F = fração da medida da peça nesse eixo;
+    --cortar-leste F    0.06 = 6%). Serve para tirar a grade ou a mureta do lado que encosta numa parede.
+    --cortar-sul F      O corte fica aberto: é a face que encosta na parede.
+    --cortar-norte F
     --so-medir          só imprime as medidas, não grava nada
 
 O relatório é impresso e também gravado em <entrada.glb>.relatorio.txt.
@@ -19,8 +25,9 @@ A peça sai com a base no chão e o centro da planta na origem.
 import sys
 import traceback
 import bpy
+import bmesh
 from mathutils import Matrix, Vector
-from math import radians
+from math import radians, cos, sin
 
 LOG = []
 
@@ -32,12 +39,15 @@ def out(text):
 
 def args():
     a = sys.argv[sys.argv.index("--") + 1:]
-    opt = {"giro": 0.0, "largura": None, "fundo": None, "altura": None, "textura": None, "so_medir": False}
+    opt = {"giro": 0.0, "largura": None, "fundo": None, "altura": None, "textura": None, "so_medir": False,
+           "alinhar": False, "cortar-oeste": 0.0, "cortar-leste": 0.0, "cortar-sul": 0.0, "cortar-norte": 0.0}
     pos = []
     i = 0
     while i < len(a):
         if a[i] == "--so-medir":
             opt["so_medir"] = True
+        elif a[i] == "--alinhar":
+            opt["alinhar"] = True
         elif a[i].startswith("--"):
             opt[a[i][2:]] = float(a[i + 1])
             i += 1
@@ -56,6 +66,50 @@ def bounds(objs):
             lo = Vector((min(lo.x, w.x), min(lo.y, w.y), min(lo.z, w.z)))
             hi = Vector((max(hi.x, w.x), max(hi.y, w.y), max(hi.z, w.z)))
     return lo, hi
+
+
+def straighten(objs):
+    """Ângulo, em graus, que deixa a base da peça reta com os eixos (menor caixa em volta do pé da peça)."""
+    lo, hi = bounds(objs)
+    foot = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
+    foot = [(w.x, w.y) for w in foot if w.z < lo.z + 0.12 * (hi.z - lo.z)]
+    best = (1e18, 0.0)
+    for step in range(-60, 61):
+        deg = step * 0.25
+        c, s = cos(radians(deg)), sin(radians(deg))
+        xs = [x * c - y * s for x, y in foot]
+        ys = [x * s + y * c for x, y in foot]
+        area = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if area < best[0]:
+            best = (area, deg)
+    return best[1]
+
+
+def cut(objs, opt):
+    """Corta fora uma faixa de cada lado pedido. Os planos são medidos na caixa da peça antes do corte."""
+    lo, hi = bounds(objs)
+    size = hi - lo
+    planes = []   # ponto do plano e normal apontando para o lado que sai
+    if opt["cortar-oeste"]:
+        planes.append((Vector((lo.x + opt["cortar-oeste"] * size.x, 0, 0)), Vector((-1, 0, 0))))
+    if opt["cortar-leste"]:
+        planes.append((Vector((hi.x - opt["cortar-leste"] * size.x, 0, 0)), Vector((1, 0, 0))))
+    if opt["cortar-sul"]:
+        planes.append((Vector((0, lo.y + opt["cortar-sul"] * size.y, 0)), Vector((0, -1, 0))))
+    if opt["cortar-norte"]:
+        planes.append((Vector((0, hi.y - opt["cortar-norte"] * size.y, 0)), Vector((0, 1, 0))))
+    for o in objs:
+        inv = o.matrix_world.inverted()
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for co, no in planes:
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6,
+                                   plane_co=inv @ co, plane_no=(inv.to_3x3().transposed().inverted() @ no).normalized(),
+                                   clear_outer=True, clear_inner=False)
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.update()
+    return len(planes)
 
 
 def report(tag, objs):
@@ -90,16 +144,29 @@ def main():
         world = o.matrix_world.copy()
         o.parent = None
         o.matrix_world = world
+    bpy.context.view_layer.update()
+    if opt["alinhar"]:
+        deg = straighten(objs)
+        rot = Matrix.Rotation(radians(deg), 4, "Z")
+        for o in objs:
+            o.matrix_world = rot @ o.matrix_world
+        bpy.context.view_layer.update()
+        out("alinhado: %.2f graus" % deg)
     if opt["giro"]:
         rot = Matrix.Rotation(radians(opt["giro"]), 4, "Z")
         for o in objs:
             o.matrix_world = rot @ o.matrix_world
     bpy.context.view_layer.update()
+    n = cut(objs, opt)
+    if n:
+        out("cortes feitos: %d" % n)
 
     lo, hi = bounds(objs)
     size = hi - lo
     if opt["altura"] and not opt["largura"] and not opt["fundo"]:
         sx = sy = sz = opt["altura"] / size.z   # só a altura: escala igual nos três eixos (árvores)
+    elif opt["fundo"] and not opt["largura"] and not opt["altura"]:
+        sx = sy = sz = opt["fundo"] / size.y    # só o fundo: escala igual nos três eixos
     else:
         sx = (opt["largura"] / size.x) if opt["largura"] else 1.0
         sy = (opt["fundo"] / size.y) if opt["fundo"] else sx

@@ -51,9 +51,12 @@ Como a imagem chega: o Diretor grava o arquivo na pasta da peça, no computador.
 
 | Passo | Comando |
 |---|---|
-| Medir ou ajustar um modelo | `powershell -File Tools\Lorencia\ajustar_prop.ps1 <entrada.glb> <saida.glb> --largura M [--fundo M] [--altura M] [--giro GRAUS] [--textura PX]` (com `--so-medir`, só mede) |
+| Medir ou ajustar um modelo | `powershell -File Tools\Lorencia\ajustar_prop.ps1 <entrada.glb> <saida.glb> --largura M [--fundo M] [--altura M] [--giro GRAUS] [--alinhar] [--cortar-oeste F] [--textura PX]` (com `--so-medir`, só mede). **Antes de escolher o giro, ver a peça de cima** (`preview_lorencia.gd ... x,y,nome,14,topo`) ao lado da imagem de conceito: a loja da Pasi entrou um quarto de volta errada por falta disso. **A largura de uma ponte se mede pelo piso entre os parapeitos**, não pela caixa da peça |
 | Regravar as texturas para o Godot | Feito pelo próprio `ajustar_prop.ps1` no fim (`Tools/Lorencia/regravar_texturas_glb.py`) |
+| Fogo que veio pintado e parado no modelo (tochas) | `python Tools/Lorencia/tirar_fogo_glb.py <peça.glb>`, **depois** do ajuste: tira a chama pintada e grava os pontos em `<peça>.efeitos.json` (decisão #148) |
+| Efeito animado de uma peça (fogo, água) | Arquivo `<peça>.efeitos.json` ao lado do GLB: `fogo` (lista de pontos `[x, y, z]`), `agua` (`nivel`, `meio`, `lado`) e `queda` (`de`, `para`, `largura`), em metros, no espaço da peça. A cena de teste lê e anima (`Client/Tools/lorencia_piloto.gd`) |
 | Peça que se repete pelo mapa (árvores) | `--altura M` sozinho dá escala igual nos três eixos; os lugares saem de `python Tools/Lorencia/extrair_arvores.py` |
+| O Diretor ver as peças na prática, antes de entrarem no jogo | Dois cliques em `VER_LORENCIA_NOVA.bat`, na raiz do projeto (decisão #146) |
 | Montar a cena de teste e fotografar | `Client/Assets/Environment/Lorencia/piloto.json` diz onde cada peça fica; `godot --path Client --script res://Tools/preview_lorencia.gd -- piloto <pasta> <x,y,nome[,zoom]>` |
 
 Cuidados aprendidos no primeiro lote: o Blender da loja do Windows só roda em segundo plano pelo lançador e não enxerga arquivos em AppData (os arquivos de trabalho ficam em `C:\tmp`); o modelo baixado do Tripo é dado de fora e fica numa pasta própria, fora do repositório, até ser ajustado.

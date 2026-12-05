@@ -1,8 +1,9 @@
 extends SceneTree
 ## Decisão #139, etapa 1: mostra um cenário de Lorencia pela câmera do jogo, sem abrir o jogo, mede o que é desenhado
 ## e grava uma foto de cada ponto. Não liga no servidor e não usa nenhum código do jogo.
-## Uso: godot --path Client --script res://Tools/preview_lorencia.gd -- <atual|bloqueio|piloto> <pasta de saída> <x,y,nome[,zoom]> [...]
-##      (x, y em tiles do mapa; a pasta de saída é um caminho do sistema)
+## Uso: godot --path Client --script res://Tools/preview_lorencia.gd -- <atual|bloqueio|piloto> <pasta de saída> <x,y,nome[,zoom[,topo]]> [...]
+##      (x, y em tiles do mapa; a pasta de saída é um caminho do sistema; com "topo", vista de cima com o norte para cima
+##       e o zoom passa a ser a altura da faixa vista, em tiles)
 
 const TILE := 0.96
 const HALF := 122.88
@@ -94,8 +95,16 @@ func _run() -> void:
 		var zoom := float(parts[3]) if parts.size() > 3 else 1.0  # 1 = a camera do jogo; maior = vista de cima, mais longe
 		var pos := Vector3((tx + 0.5) * TILE - HALF, 0, -((ty + 0.5) * TILE - HALF))
 		hero.position = pos + Vector3(0, HERO_HEIGHT / 2.0, 0)
-		camera.position = pos + CAMERA_OFFSET * zoom
-		camera.look_at(pos + Vector3(0, 1.0, 0))
+		if parts.size() > 4 and parts[4] == "topo":
+			# vista de cima, norte para cima; o zoom é a altura da faixa vista, em tiles
+			camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+			camera.size = zoom * TILE
+			camera.position = pos + Vector3(0, 60, 0)
+			camera.rotation_degrees = Vector3(-90, 0, 0)
+		else:
+			camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+			camera.position = pos + CAMERA_OFFSET * zoom
+			camera.look_at(pos + Vector3(0, 1.0, 0))
 		for f in 40:
 			await process_frame
 		await RenderingServer.frame_post_draw

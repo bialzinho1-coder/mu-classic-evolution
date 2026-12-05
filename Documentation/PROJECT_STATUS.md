@@ -8,7 +8,7 @@
 >
 > **Como é mantido:** os blocos entre `<!-- AUTO -->` são contados pelo script `python Tools/Docs/painel_status.py --atualizar`; o resto é escrito pelo Game Director nas skills `mu-encerrar` e `atualizar-documentacao`. Para conferir se o painel bate com o projeto: `python Tools/Docs/painel_status.py`.
 
-**Última atualização:** 2026-12-05 — segundo lote do piloto de Lorencia: as três árvores geradas e distribuídas pelo mapa, fora do jogo (#145).
+**Última atualização:** 2026-12-05 — ponte de dois módulos sem vãos, fogo animado nas tochas e água animada no chafariz (#148); loja da Pasi virada (#147); passeio de teste (#146).
 
 ## 1. Identificação
 
@@ -205,14 +205,14 @@ A fonte oficial é o [`DECISIONS.md`](DECISIONS.md); a numeração é a dele. Re
 <!-- AUTO:decisoes -->
 | Estado | Quantas | Quais |
 |---|---|---|
-| APROVADA | 142 | #1 a #145, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
+| APROVADA | 145 | #1 a #148, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
 | EM ANÁLISE | 0 | nenhuma |
 | AGUARDANDO APROVAÇÃO | 0 | nenhuma |
 | PROPOSTA | 0 | nenhuma |
 | REJEITADA | 0 | nenhuma |
 | SUBSTITUÍDA | 3 | #10 Base das 16 classes: apenas as 3 clássicas + 13 criações próprias, sem copiar o roster…; #14 Sistema de Reset incluído; #16 Parâmetros do sistema de Reset aprovados |
 
-- **Última decisão registrada:** #145 — Lorencia, piloto, segundo lote: as três árvores geradas e distribuídas pelo mapa inteiro.
+- **Última decisão registrada:** #148 — Lorencia, piloto: ponte de dois módulos sem vãos, fogo animado nas tochas e água….
 - **Pendências sem definição** (seção "Decisões Pendentes" do `DECISIONS.md`): 27.
 <!-- /AUTO:decisoes -->
 
@@ -267,13 +267,14 @@ Esta seção é reescrita a cada encerramento de sessão (`/mu-encerrar`) e lida
 
 - **Última gravação:** 2026-12-05, na entrega do bloqueio de Lorencia (a sessão seguiu aberta).
 - **Concluído e validado na sessão:** #134 a #138 e o planejamento de Lorencia, com commit e push. **DEC-139 aprovada** pelo Diretor ("Aprovo a A"): a cidade será construída sobre a planta do original.
-- **Feito e conferido fora do jogo:** #140, a cidade em volumes simples e a linha de base; **#144**, loja da Pasi, fonte e ponte geradas no Tripo a partir das imagens do Diretor; **#145**, as três árvores (folha larga, pinheiro, seca) geradas e distribuídas pelo mapa inteiro, 606 ao todo. Tudo fotografado pela câmera do jogo numa cena de teste. **Não** conferido dentro do jogo, e **ainda sem a aprovação do Diretor** para as seis peças.
+- **Feito e conferido fora do jogo:** #140, a cidade em volumes simples e a linha de base; **#144**, loja da Pasi, fonte e ponte geradas no Tripo a partir das imagens do Diretor; **#145**, as três árvores (folha larga, pinheiro, seca) geradas e distribuídas pelo mapa inteiro, 606 ao todo; **#147**, loja virada e encostada na muralha; **#148**, ponte de dois módulos sem vãos (escolha do Diretor), fogo animado nas tochas e água animada no chafariz. Tudo fotografado pela câmera do jogo numa cena de teste e visível no passeio (`VER_LORENCIA_NOVA.bat`). **Não** conferido dentro do jogo, e **ainda sem a aprovação do Diretor** para as seis peças.
 - **Em andamento:** Lorencia, etapa 1. Falta: a chave do cliente que troca o cenário (em `Game.Map.cs`, `LoadScenery`, mantendo o nome de nó `Lorencia`), o campo do cenário atual sem a cidade antiga, o passeio do Diretor dentro do jogo e a folha de estilo. As duas primeiras pedem recompilar o cliente: só com o jogo fechado.
-- **Sem commit no momento desta gravação:** nada. A #145 está no repositório (commit `16b6d8f`), assim como a #144 (commit `2355755`).
+- **Sem commit no momento desta gravação:** a #146 (passeio de teste: `VER_LORENCIA_NOVA.bat`, `Client/Tools/passeio_lorencia.gd`), a #147 (loja e ponte corrigidas, `lor_ponte_modulo.glb`, opções novas do `ajustar_prop.py`, fotos) e a #148 (`Tools/Lorencia/tirar_fogo_glb.py`, os dois `.efeitos.json`, fogo e água em `Client/Tools/lorencia_piloto.gd`, `lor_ponte.glb` removido, fotos), esperando o "sim" do Diretor. A #145 está no repositório (commit `16b6d8f`). Se `git status` estiver limpo, o commit foi feito.
 - **Testes (2026-12-05):** 59 de rede e 398 de jogo passando, medidos no encerramento do #138. Não foram rodados de novo: nenhum código do jogo mudou desde o #134 (a #140 só acrescenta ferramentas e uma cena que o jogo não carrega) e o jogo estava aberto pelo Diretor.
 - **Decisões que esperam o Diretor:** nenhuma registrada. **DEC-142** (uso do Tripo) e **DEC-143** (padrão de criação de arte, com ele gerando as imagens no ChatGPT) aprovadas. Identificadas, a apresentar uma por vez: quatro de Lorencia (ponto de nascimento, Treinador e zona segura; máquina mínima e meta de quadros; agente de cenário 3D; prioridade em relação ao inventário e à Era 15) e cinco do inventário (seção 5).
 - **Créditos do Tripo:** seis gerações feitas em 2026-12-05 (loja, fonte, ponte e três árvores). **O custo real não foi medido**: o conector não informa o gasto nem o saldo; só o Diretor vê isso, no Tripo Studio. Pela estimativa de 15 a 45 por geração, o piloto pode ter passado do teto de trabalho de 180 créditos (DEC-142); as três últimas foram pedidas pelo Diretor.
-- **Ponto exato de continuidade:** o Diretor precisa (1) aprovar ou pedir mudança nas seis peças, pelas fotos de `Documentation/Lorencia/conceitos/<peça>/no_jogo_*.jpg`; (2) escolher o que fazer com a copa que cobre o herói (árvore mais baixa, copa transparente, ou as duas); (3) dizer quanto o Tripo descontou. Depois: `/mu Lorencia, piloto: versão leve das árvores, colisão e limpeza das peças aprovadas`. Com o jogo fechado: `/mu Lorencia, etapa 1: criar a chave de cenário e levar o piloto para dentro do jogo`. A outra frente em espera continua sendo a escolha entre a **Frente 0 do inventário** e a **Era 15**.
+- **Para ver as peças novas na prática:** dois cliques em `VER_LORENCIA_NOVA.bat`, na raiz do projeto (passeio de teste, não é o jogo; #146).
+- **Ponto exato de continuidade:** o Diretor está conferindo as peças pelo passeio de teste. A ponte está escolhida (dois módulos). Ele precisa (1) aprovar ou pedir mudança na ponte com fogo, na fonte com água, na loja corrigida e nas árvores; (2) escolher o que fazer com a copa que cobre o herói (árvore mais baixa, copa transparente, ou as duas); (3) dizer quanto o Tripo descontou. Depois: `/mu Lorencia, piloto: versão leve das árvores, colisão e limpeza das peças aprovadas`. Com o jogo fechado: `/mu Lorencia, etapa 1: criar a chave de cenário e levar o piloto para dentro do jogo`. A outra frente em espera continua sendo a escolha entre a **Frente 0 do inventário** e a **Era 15**.
 - **Avisos:** os agentes `backend-multiplayer-engineer`, `character-3d-specialist` e `documentation-research-specialist` ainda não foram usados numa tarefa real; as skills `mu-retomar` e `mu-encerrar` ainda não rodaram numa sessão nova aberta em `C:\MUClassicEvolution`; não existe agente de cenário 3D; um agente pode ficar parado esperando permissão para rodar um comando.
 
 ## 8. Quando atualizar este painel

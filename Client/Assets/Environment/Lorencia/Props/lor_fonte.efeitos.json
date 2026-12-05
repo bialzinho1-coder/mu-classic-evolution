@@ -1,0 +1,7 @@
+{
+ "origem": "Medido no modelo em 2026-12-05 (decisao #148). x leste, y altura, z sul, em metros, no espaco da peca.",
+ "agua": {"nivel": 1.17, "meio": [0.0, 0.0], "lado": 2.84},
+ "queda": [
+  {"de": [0.55, 3.0, 0.02], "para": [0.82, 1.17, 0.0], "largura": 0.22}
+ ]
+}

@@ -155,3 +155,6 @@
 | 143 | Padrão de criação de arte do projeto: conceito no ChatGPT, aprovação do Diretor, modelo no Tripo | APROVADA | 180 | [`DEC-143_padrao_de_criacao_de_arte.md`](DEC-143_padrao_de_criacao_de_arte.md) |
 | 144 | Lorencia, piloto, primeiro lote: três peças levadas da imagem de conceito até a câmera do jogo | ✅ Aprovado | 181 |  |
 | 145 | Lorencia, piloto, segundo lote: as três árvores geradas e distribuídas pelo mapa inteiro | ✅ Aprovado | 182 |  |
+| 146 | Lorencia: passeio de teste para o Diretor ver as peças novas na prática | ✅ Aprovado | 183 |  |
+| 147 | Lorencia, piloto: loja da Pasi virada e encostada na muralha, e ponte na largura certa | ✅ Aprovado | 184 |  |
+| 148 | Lorencia, piloto: ponte de dois módulos sem vãos, fogo animado nas tochas e água animada no chafariz | ✅ Aprovado | 185 |  |
