@@ -14,6 +14,20 @@ O fluxo inteiro só se aplica às tarefas médias e grandes. Medir o tamanho é 
 | Médio | Mecânica nova dentro de um sistema que já existe | Todas; a 3 é curta | Director + 1 ou 2 especialistas + QA |
 | Grande | Sistema novo, mudança de arquitetura, de protocolo ou de banco | Todas, com autorização na 3 | Arquiteto e Designer primeiro; depois implementação, QA e documentação |
 
+## Os dez passos da central de comando
+
+Quando o pedido entra por `/mu` (decisão #137), o Game Director trabalha em dez passos. Eles são as mesmas 8 fases, vistas do lado de quem coordena:
+
+| Passo do Director | Fase |
+|---|---|
+| 1. Receber a solicitação · 2. Consultar o contexto | 1. Planejamento |
+| 3. Identificar especialistas · 4. Delegar | 2. Análise técnica (e 4, na implementação) |
+| 5. Consolidar · 6. Aprovar | 3. Proposta |
+| 7. Implementar | 4. Implementação |
+| 8. Validar | 5. Testes e 6. Revisão independente |
+| 9. Documentar | 7. Documentação |
+| 10. Entregar | 8. Entrega |
+
 ## As 8 fases
 
 ### 1. Planejamento
@@ -83,6 +97,8 @@ O Director apresenta ao Diretor do Projeto o **relatório de gestão** (modelo e
 - **próxima etapa recomendada**.
 
 Tarefa pequena dispensa o relatório completo: basta dizer o que mudou e o que ficou de fora.
+
+Toda entrega feita pela central de comando lista também: arquivos criados ou modificados, testes executados e o resultado deles, e a documentação atualizada (formato na skill `mu`).
 
 **Commit e push só depois do "sim" do usuário.** Um commit por etapa, direto no `main`, com mensagem em inglês.
 

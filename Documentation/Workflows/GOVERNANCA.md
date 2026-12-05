@@ -27,9 +27,11 @@ Nenhum especialista, nem o Game Director, altera uma decisão estratégica aprov
 
 ### O que sempre espera o "sim" do Diretor, em qualquer categoria
 
-- Gasto de **créditos pagos** (com motivo e estimativa antes).
+- Gasto de **créditos pagos** e **aquisição de serviços ou recursos externos** (com motivo e estimativa antes).
 - **Commit e push.** Autonomia é fazer o trabalho sem perguntar, não publicar sem perguntar.
-- Ação difícil de desfazer: apagar dados, reescrever histórico do git, publicar algo para fora.
+- Ação destrutiva ou difícil de desfazer: apagar dados, reescrever histórico do git, publicar algo para fora.
+
+Fora dessa lista e das decisões de categoria A, o Game Director não pede autorização para cada operação técnica: decide, segue e relata no fim (decisão #137).
 
 ## 3. O registro DEC
 

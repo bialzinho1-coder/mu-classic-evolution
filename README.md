@@ -42,6 +42,7 @@ Requisitos: .NET SDK 10, Godot 4.7.2 (edição Mono/.NET) com o comando `godot` 
 - [`Documentation/ARCHITECTURE.md`](Documentation/ARCHITECTURE.md) e [`Documentation/Architecture/MAPA_DO_CODIGO.md`](Documentation/Architecture/MAPA_DO_CODIGO.md) — as camadas e onde mora cada sistema.
 - [`Documentation/Workflows/`](Documentation/Workflows) — o fluxo de desenvolvimento e a equipe de agentes.
 - [`CLAUDE.md`](CLAUDE.md) — as regras de trabalho, em versão curta.
+- `/mu <pedido>` — a central de comando: a entrada para qualquer trabalho no jogo numa sessão aberta nesta pasta.
 
 ## Status Atual
 

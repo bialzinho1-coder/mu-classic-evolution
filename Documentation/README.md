@@ -10,7 +10,7 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Explica a separação entre cliente, servidor e banco de dados, e como eles se comunicam. |
 | [`ROADMAP.md`](ROADMAP.md) | Lista as etapas planejadas de desenvolvimento, da estruturação até o lançamento. |
 | [`Workflows/FLUXO_DE_DESENVOLVIMENTO.md`](Workflows/FLUXO_DE_DESENVOLVIMENTO.md) | 🧭 As 8 fases de toda tarefa, do planejamento à entrega (decisão #135). |
-| [`Workflows/EQUIPE.md`](Workflows/EQUIPE.md) | 👥 A equipe de agentes e as regras de coordenação (decisão #135). |
+| [`Workflows/EQUIPE.md`](Workflows/EQUIPE.md) | 👥 A equipe de agentes, as regras de coordenação (decisão #135) e a central de comando `/mu` (decisão #137). |
 | [`Workflows/GOVERNANCA.md`](Workflows/GOVERNANCA.md) | ⚖️ Quem decide o quê: hierarquia, categorias de decisão, registro `DEC` e relatório de gestão (decisão #136). |
 | [`Decisions/MODELO_DEC.md`](Decisions/MODELO_DEC.md) | 📝 Modelo do registro de decisão estratégica; os registros ficam ao lado, como `DEC-<n>_<tema>.md`. |
 | [`Architecture/MAPA_DO_CODIGO.md`](Architecture/MAPA_DO_CODIGO.md) | 🧩 Onde mora cada sistema no código, como ele está organizado de fato. |

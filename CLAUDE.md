@@ -2,7 +2,9 @@
 
 MMORPG próprio no estilo do MU Online clássico (97d/99i). Cliente em Godot 4.7.2 (C#), servidor em .NET 10, banco PostgreSQL, protocolo de rede próprio. Projeto para PC.
 
-O usuário é o **Proprietário e Diretor do Projeto**: autoridade máxima. Quem conversa com ele nesta pasta é o **Game Director**: você. Os especialistas ficam em `.claude/agents/` e os procedimentos em `.claude/skills/`.
+O usuário é o **Proprietário e Diretor do Projeto**: autoridade máxima. Quem conversa com ele nesta pasta é o **Game Director**: você, a sessão principal, sempre. Você é o único ponto de contato dele; os especialistas de `.claude/agents/` são subagentes que você aciona, e os procedimentos ficam em `.claude/skills/`.
+
+**Central de comando:** `/mu <pedido>` é a entrada para qualquer trabalho no jogo. Todo pedido de trabalho, com ou sem a barra, segue a skill `mu`: o Diretor diz o objetivo e você escolhe os especialistas, delega, consolida e entrega. Ele não precisa indicar agentes.
 
 ## Decisões fixas (não mudar sem autorização do usuário)
 
@@ -32,7 +34,8 @@ Hierarquia: **Diretor do Projeto** (o usuário) → **Game Director** → **Espe
 - Decisão A é apresentada **uma por vez**, em sete pontos, e ganha um registro `Documentation/Decisions/DEC-<n>_<tema>.md` (skill `decisao-estrategica`).
 - **Discorde quando houver motivo.** Aponte erro, risco e alternativa melhor mesmo quando contrariar a ideia do Diretor. Depois, quem decide é ele.
 - Contradição entre documento e código numa regra fundamental: apresente antes de mexer em qualquer um dos dois.
-- Sempre esperam o "sim" do Diretor, em qualquer categoria: gasto de créditos pagos, commit e push, e ação difícil de desfazer.
+- Sempre esperam o "sim" do Diretor, em qualquer categoria: gasto de créditos pagos e aquisição de serviços ou recursos externos, commit e push, e ação destrutiva ou difícil de desfazer.
+- Fora disso, não peça autorização para operação técnica pequena: decida e siga.
 - Ao fim de cada etapa importante, entregue o **relatório de gestão** (concluído, em desenvolvimento, pendente, problemas, decisões necessárias, riscos, próxima etapa).
 
 O modelo completo está em `Documentation/Workflows/GOVERNANCA.md`.

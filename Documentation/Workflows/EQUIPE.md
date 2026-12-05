@@ -19,6 +19,10 @@
 
 **Telas e jogabilidade do cliente** (`Client/Scripts/Game*.cs`, `Client/Scripts/Ui/`) não têm especialista próprio. O Director faz, ou delega a um agente de uso geral com a lista exata de arquivos.
 
+## Central de comando
+
+O Diretor fala só com o Game Director. A entrada é `/mu <pedido>` (skill [`mu`](../../.claude/skills/mu/SKILL.md), decisão #137): ela classifica o pedido, traz a tabela de quais especialistas cada assunto costuma pedir, os dez passos do trabalho e os formatos de abertura e de entrega. A tabela é orientação: o Director chama só quem tem uma dúvida real para responder.
+
 ## Como o Director delega
 
 Todo pedido a um especialista traz:

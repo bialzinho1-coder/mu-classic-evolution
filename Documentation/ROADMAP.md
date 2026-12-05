@@ -156,6 +156,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
+  - [x] Central de comando: `/mu <pedido>` como entrada única, Game Director na sessão principal escolhendo e acionando os especialistas, formatos de abertura e de entrega, e teste controlado com o plano do inventário (não muda o jogo; nada do inventário foi implementado) — decisão #137
   - [x] Governança: hierarquia Diretor → Game Director → Especialistas, decisões em três categorias (estratégica, técnica, operacional), registro `DEC` por decisão estratégica e relatório de gestão (não muda o jogo) — decisão #136
   - [x] Equipe de agentes e fluxo de trabalho: `CLAUDE.md`, 6 especialistas, 10 skills, fluxo de 8 fases, mapa do código e índice de decisões; documentos desatualizados corrigidos (não muda o jogo) — decisão #135
   - [x] Conta, criar personagem e progresso salvo: o jogo abre na tela de entrada (criar conta, criar personagem com nome e classe, escolher personagem), liga o servidor sozinho e tudo que o herói fizer fica salvo; `Jogar.bat` abre com dois cliques — decisão #134
