@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tira da grade de terreno de Lorencia os lugares das árvores do mapa (decisão #145).
+"""Tira da grade de terreno de Lorencia os lugares das árvores do mapa (decisões #145 e #152).
 
     python Tools/Lorencia/extrair_arvores.py
 
@@ -7,9 +7,12 @@ Lê a grade de terreno que o OpenMU (MIT) traz no repositório (Research/OpenMU,
 Client/Assets/Environment/Lorencia/arvores.json. A grade só diz onde não se anda; **não diz o que há em cada célula**.
 A regra abaixo é a do Diretor (2026-12-05) aplicada a essa grade, e é hipótese até ele conferir no jogo:
 
-  - pinheiro (lor_arvore_b): em volta de todo o mapa, na beira da massa bloqueada que encosta na borda;
+  - árvore de folha larga (lor_arvore_a): o cerco, em volta de todo o mapa, na beira da massa bloqueada que encosta
+    na borda;
   - árvore seca (lor_arvore_seca): os obstáculos pequenos e soltos dentro da área onde nascem os esqueletos;
-  - árvore de folha larga (lor_arvore_a): os obstáculos pequenos e soltos do resto do campo.
+  - pinheiro (lor_arvore_b): os obstáculos pequenos e soltos do resto do campo.
+
+Na decisão #145 o cerco era de pinheiro e o campo de folha larga; o Diretor trocou os dois na #152.
 
 Toda árvore fica numa célula que já é bloqueada: a colisão do servidor não muda.
 """
@@ -23,14 +26,16 @@ OUT = os.path.join(REPO, "Client", "Assets", "Environment", "Lorencia", "arvores
 CITY = (94, 88, 174, 168)          # a cidade, o fosso e as pontes: nada daqui é árvore do campo
 SKELETONS = (95, 168, 175, 244)    # área do Skeleton Warrior e do Lich (MonsterCatalog.LorenciaAreas): x1, y1, x2, y2
 SMALL = 4                          # mancha solta de até 4 células = uma árvore
-PINE_ROWS = (1, 3)                 # distância, em células, da beira da massa da borda até cada fileira de pinheiros
-PINE_GAP = 3.2                     # distância mínima entre dois pinheiros, em tiles
+RING_ROWS = (1, 3)                 # distância, em células, da beira da massa da borda até cada fileira do cerco
+RING_GAP = 3.2                     # distância mínima entre duas árvores do cerco, em tiles
 FIELD_GAP = 3.0                    # distância mínima entre duas árvores soltas do campo, em tiles
 TYPES = [
-    {"nome": "lor_arvore_a", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_a.glb", "variacao": 0.12},
-    {"nome": "lor_arvore_b", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_b.glb", "variacao": 0.15},
+    {"nome": "lor_arvore_a", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_a.glb", "variacao": 0.12,
+     "afundar": 0.4},   # as bases entram no chão (pedidos do Diretor, decisões #149 e #152)
+    {"nome": "lor_arvore_b", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_b.glb", "variacao": 0.15,
+     "afundar": 0.12},  # a raiz do pinheiro é baixa: mais que isto ela some toda
     {"nome": "lor_arvore_seca", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_seca.glb", "variacao": 0.12,
-     "afundar": 0.2},   # a raiz entra 20 cm no chão (pedido do Diretor, decisão #149)
+     "afundar": 0.3},
 ]
 
 
@@ -91,9 +96,9 @@ def main():
             thinned += 1
             continue
         field.append((cx, cy))
-        add(2 if inside(SKELETONS, int(cx), int(cy)) else 0, cx, cy)
+        add(2 if inside(SKELETONS, int(cx), int(cy)) else 1, cx, cy)
 
-    # pinheiros: distância de cada célula da borda até o chão livre mais próximo
+    # o cerco: distância de cada célula da borda até o chão livre mais próximo
     dist = {}
     q = deque()
     for (x, y) in border:
@@ -110,29 +115,29 @@ def main():
             if n in border and n not in dist:
                 dist[n] = dist[(x, y)] + 1
                 q.append(n)
-    cand = sorted(c for c, d in dist.items() if d in PINE_ROWS and not inside(CITY, c[0], c[1]))
+    cand = sorted(c for c, d in dist.items() if d in RING_ROWS and not inside(CITY, c[0], c[1]))
     rng.shuffle(cand)
     grid = {}
     for (x, y) in cand:
         px = x + 0.5 + rng.uniform(-0.3, 0.3)
         py = y + 0.5 + rng.uniform(-0.3, 0.3)
-        gx, gy = int(px // PINE_GAP), int(py // PINE_GAP)
+        gx, gy = int(px // RING_GAP), int(py // RING_GAP)
         near = False
         for ix in range(gx - 1, gx + 2):
             for iy in range(gy - 1, gy + 2):
                 for (ox, oy) in grid.get((ix, iy), ()):
-                    if (ox - px) ** 2 + (oy - py) ** 2 < PINE_GAP ** 2:
+                    if (ox - px) ** 2 + (oy - py) ** 2 < RING_GAP ** 2:
                         near = True
         if near:
             continue
         grid.setdefault((gx, gy), []).append((px, py))
-        add(1, px, py)
+        add(0, px, py)
 
     trees.sort(key=lambda t: (t[0], t[2], t[1]))
     out = {
         "versao": 1,
         "origem": "Lugares tirados da grade de terreno do repositorio do OpenMU (MIT) por Tools/Lorencia/extrair_arvores.py, "
-                  "com a regra do Diretor de 2026-12-05 (decisao #145). A grade nao diz o que ha em cada celula: e hipotese.",
+                  "com a regra do Diretor de 2026-12-05 (decisoes #145 e #152). A grade nao diz o que ha em cada celula: e hipotese.",
         "tipos": TYPES,
         "colunas": ["tipo", "x", "y", "giro", "escala"],
         "arvores": trees,

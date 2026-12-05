@@ -161,3 +161,4 @@
 | 149 | Lorencia, piloto: o Diretor aprovou quatro peças no passeio de teste e recusou a folhagem de duas árvores | ✅ Aprovado | 186 |  |
 | 150 | Lorencia: a folhagem das árvores com folhas é refeita em placas, com imagens de folha CC0 | APROVADA | 187 | [`DEC-150_lorencia_folhagem_das_arvores.md`](DEC-150_lorencia_folhagem_das_arvores.md) |
 | 151 | Lorencia, piloto: copa da árvore de folha larga e do pinheiro refeita em placas de folhas | ✅ Aprovado | 188 |  |
+| 152 | Lorencia, piloto: árvore de folha larga passa a ser o cerco do mapa, pinheiro vai para o campo, troncos mais altos e bases mais fundas | ✅ Aprovado | 189 |  |

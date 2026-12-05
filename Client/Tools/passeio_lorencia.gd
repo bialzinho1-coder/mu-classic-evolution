@@ -1,5 +1,5 @@
 extends SceneTree
-## Passeio de teste pela Lorencia nova (decisões #144 a #148): abre a cena de teste do piloto numa janela, com um herói
+## Passeio de teste pela Lorencia nova (decisões #144 a #152): abre a cena de teste do piloto numa janela, com um herói
 ## de teste e a câmera do jogo, para o Diretor andar e ver as peças antes de elas entrarem no jogo.
 ## Não é o jogo: não liga no servidor, não tem monstros nem colisão, e não usa nenhum código do jogo.
 ## Uso: godot --path Client --script res://Tools/passeio_lorencia.gd            (ou dois cliques em VER_LORENCIA_NOVA.bat)
@@ -30,9 +30,9 @@ class Passeio extends Node3D:
 		[KEY_2, "Fonte", 144.0, 124.0],
 		[KEY_3, "Ponte sul", 134.0, 97.0],
 		[KEY_4, "Árvores secas (esqueletos)", 140.0, 209.0],
-		[KEY_5, "Pinheiros (borda do mapa)", 8.0, 65.0],
-		[KEY_6, "Árvores do campo", 43.0, 104.0],
-		[KEY_7, "Copa cobrindo o herói", 43.0, 112.0],
+		[KEY_5, "Cerco do mapa (folha larga)", 8.0, 65.0],
+		[KEY_6, "Pinheiros do campo", 43.0, 104.0],
+		[KEY_7, "Debaixo dos pinheiros", 43.0, 112.0],
 		[KEY_8, "Ponte norte", 134.0, 159.0],
 	]
 

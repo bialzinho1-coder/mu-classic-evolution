@@ -2,7 +2,7 @@
 """Troca a copa de uma árvore gerada por placas de galho com folhas (decisão #150).
 
     python Tools/Lorencia/folhagem_glb.py <entrada.glb> <saida.glb> --tipo larga|pinheiro --folhas <imagem.png>
-                                          --corte M [--semente N]
+                                          --corte M [--tronco M] [--afinar F] [--tufos N] [--copa L,A] [--semente N]
 
 Por quê: o gerador de modelos faz malha fechada, e folhagem fina vira poucas folhas grandes e chapadas. Aqui o
 tronco e os galhos grossos do modelo ficam; os triângulos de folha, acima da altura --corte, saem; no lugar entram
@@ -21,6 +21,7 @@ import argparse, colorsys, io, json, math, random, struct
 from PIL import Image
 
 WOOD_HUE = 50.0      # matiz (graus) abaixo disto é madeira; acima, folha ou musgo
+FOOT = 0.7           # até esta altura (m) é raiz: não estica quando o tronco é alongado
 UP = (0.0, 1.0, 0.0)
 
 
@@ -68,17 +69,19 @@ class Cards:
                      base, base + 2, base + 1, base, base + 3, base + 2]      # verso
 
 
-def broadleaf(leaf_points, rng):
+def broadleaf(leaf_points, rng, tufts, scale):
     """Um tufo de duas placas cruzadas em cada ponto da copa antiga, e um miolo escuro para ela não ficar oca."""
     cards = Cards()
     ys = [p[1] for p in leaf_points]
     y_min, y_max = min(ys), max(ys)
-    center = (sum(p[0] for p in leaf_points) / len(leaf_points), y_min + (y_max - y_min) * 0.45,
+    # a saia da copa (o quinto de baixo) fica sem folha: é o que deixa o tronco e os galhos à mostra
+    leaf_points = [p for p in leaf_points if p[1] >= y_min + (y_max - y_min) * 0.2] or leaf_points
+    center = (sum(p[0] for p in leaf_points) / len(leaf_points), y_min + (y_max - y_min) * 0.5,
               sum(p[2] for p in leaf_points) / len(leaf_points))
     # pontos bem espalhados pela copa: sempre o mais longe dos já escolhidos
     chosen = [leaf_points[rng.randrange(len(leaf_points))]]
     far = [dist2(p, chosen[0]) for p in leaf_points]
-    while len(chosen) < min(120, len(leaf_points)):
+    while len(chosen) < min(tufts, len(leaf_points)):
         k = max(range(len(leaf_points)), key=far.__getitem__)
         chosen.append(leaf_points[k])
         far = [min(f, dist2(p, leaf_points[k])) for f, p in zip(far, leaf_points)]
@@ -100,19 +103,19 @@ def broadleaf(leaf_points, rng):
     for p in chosen:
         out = unit(sub(p, center))
         height = (p[1] - y_min) / max(0.01, y_max - y_min)
-        tuft(sub(p, mul(out, 0.3)), out, rng.uniform(1.7, 2.3), min(1.0, 0.62 + 0.38 * height + rng.uniform(-0.06, 0.06)))
-    for _ in range(40):
+        tuft(sub(p, mul(out, 0.3 * scale)), out, rng.uniform(1.7, 2.3) * scale, min(1.0, 0.62 + 0.38 * height + rng.uniform(-0.06, 0.06)))
+    for _ in range(max(4, tufts // 4)):
         p = chosen[rng.randrange(len(chosen))]
         out = unit(sub(p, center))
         at = add(center, mul(sub(p, center), rng.uniform(0.35, 0.6)))
-        tuft(at, out, rng.uniform(2.0, 2.6), rng.uniform(0.38, 0.5))
+        tuft(at, out, rng.uniform(2.0, 2.6) * scale, rng.uniform(0.38, 0.5))
     return cards
 
 
 def pine(axis, low, top, reach, rng):
     """Galhos em andares: cada um é uma placa quase deitada e outra em pé, do tronco para fora."""
     cards = Cards()
-    start = low + 0.35
+    start = low + 0.15
     end = top - 0.9
     tiers = int((end - start) / 0.36) + 1
     turn = rng.uniform(0, 360)
@@ -120,7 +123,8 @@ def pine(axis, low, top, reach, rng):
         t = tier / float(max(1, tiers - 1))
         y = start + (end - start) * t
         length = 0.55 + (reach - 0.55) * (1.0 - t) ** 0.9
-        count = int(round(8 - 3.5 * t))
+        # os primeiros andares são ralos (aparece o tronco); o meio é cheio; a ponta afina
+        count = 3 + int(t / 0.25 * 4) if t < 0.25 else int(round(7.5 - 3.5 * (t - 0.25) / 0.75))
         turn += 360.0 / count / 2.0 + rng.uniform(-8, 8)
         for i in range(count):
             az = math.radians(turn + i * 360.0 / count + rng.uniform(-9, 9))
@@ -156,6 +160,13 @@ def main():
     ap.add_argument("--tipo", required=True, choices=["larga", "pinheiro"])
     ap.add_argument("--folhas", required=True)
     ap.add_argument("--corte", type=float, required=True, help="altura (m) acima da qual a folha antiga sai")
+    ap.add_argument("--tronco", type=float, default=None,
+                    help="estica o tronco para a copa começar nesta altura (m); sem isto, começa no corte")
+    ap.add_argument("--afinar", type=float, default=1.0,
+                    help="com --tronco: quanto da grossura do tronco e da raiz sobra (1 = igual, 0.5 = metade)")
+    ap.add_argument("--tufos", type=int, default=120, help="larga: quantos tufos de folha na copa")
+    ap.add_argument("--copa", default="1,1",
+                    help="larga: largura,altura da copa em relação à do modelo (0.6,0.7 = copa mais estreita e mais baixa)")
     ap.add_argument("--semente", type=int, default=7)
     args = ap.parse_args()
     rng = random.Random(args.semente)
@@ -211,9 +222,7 @@ def main():
         hue = colorsys.rgb_to_hsv(*c)[0] * 360.0
         radius = math.hypot(mid[0] - axis[0], mid[2] - axis[1])
         wood = hue < WOOD_HUE
-        if args.tipo == "pinheiro":
-            wood = wood and radius < 0.5        # no pinheiro gerado, o escuro longe do tronco é folha na sombra
-        if mid[1] > args.corte and not wood:
+        if mid[1] > args.corte and (not wood or args.tipo == "pinheiro"):
             leaf_points.append(tuple(mid))
             reach = max(reach, radius)
         else:
@@ -221,12 +230,53 @@ def main():
             if wood and 0.5 < mid[1] < args.corte and (wood_uv is None or 0.2 < sum(c) / 3.0 < 0.35):
                 wood_uv = (sum(uvs[v][0] for v in tri) / 3.0, sum(uvs[v][1] for v in tri) / 3.0)   # um ponto de casca
     assert leaf_points, "nenhuma folha achada acima do corte"
+    near_cut = [math.hypot(pos[v][0] - axis[0], pos[v][2] - axis[1]) for v in set(keep)
+                if args.corte - 0.5 <= pos[v][1] <= args.corte]
+    girth = sum(near_cut) / len(near_cut) if near_cut else 0.25      # raio do tronco na altura do corte
+    top = max(p[1] for p in pos)
+    start_at = args.tronco if args.tronco else args.corte
+    crown_w, crown_h = [float(x) for x in args.copa.split(",")]
+    if start_at > args.corte or (crown_w, crown_h) != (1.0, 1.0):
+        # O tronco estica do fim da raiz (FOOT) até o corte; o que está acima do corte só sobe junto.
+        grow = (start_at - FOOT) / (args.corte - FOOT)
+        lift = start_at - args.corte
+
+        def raised(y):
+            if y <= args.corte:
+                return y if y <= FOOT else FOOT + (y - FOOT) * grow
+            return start_at + (y - args.corte) * (crown_h if args.tipo == "larga" else 1.0)
+
+        pa, poff, pstride = where(prim["attributes"]["POSITION"])
+        pstride = pstride or 12
+        # O tronco gerado é grosso demais para ficar comprido: tronco e raiz encolhem para o eixo (--afinar), e no
+        # pinheiro o tronco ainda afina um quarto da raiz até o corte (lá nada do modelo fica acima do corte).
+        taper = 0.25 if args.tipo == "pinheiro" else 0.0
+
+        def slim(y):
+            trunk_k = args.afinar * (1.0 - taper * min(1.0, max(0.0, (y - FOOT) / (args.corte - FOOT))))
+            if y <= args.corte or args.tipo != "larga":
+                return trunk_k
+            blend = min(1.0, (y - args.corte) / 0.8)       # os galhos passam da grossura do tronco à largura da copa
+            return trunk_k + (crown_w - trunk_k) * blend
+
+        pos = [(axis[0] + (q[0] - axis[0]) * slim(q[1]), raised(q[1]), axis[1] + (q[2] - axis[1]) * slim(q[1])) for q in pos]
+        girth *= args.afinar * (1.0 - taper)
+        for k, q in enumerate(pos):
+            struct.pack_into("<fff", blob, poff + k * pstride, *q)
+        pa["min"] = [min(q[i] for q in pos) for i in range(3)]
+        pa["max"] = [max(q[i] for q in pos) for i in range(3)]
+        if args.tipo == "larga":   # a copa da folha larga sobe com os galhos; o pinheiro mantém a altura total
+            leaf_points = [(axis[0] + (q[0] - axis[0]) * crown_w, start_at + (q[1] - args.corte) * crown_h,
+                            axis[1] + (q[2] - axis[1]) * crown_w) for q in leaf_points]
+            top = start_at + (top - args.corte) * crown_h
+            reach *= crown_w
+        else:
+            leaf_points = [(q[0], q[1] + lift, q[2]) for q in leaf_points]
     for k, v in enumerate(keep):
         struct.pack_into(fmt, blob, off + k * size, v)
     a["count"] = len(keep)
-    top = max(p[1] for p in pos)
 
-    cards = broadleaf(leaf_points, rng) if args.tipo == "larga" else pine(axis, args.corte, top, reach * 1.08, rng)
+    cards = broadleaf(leaf_points, rng, args.tufos, min(1.0, (crown_w + 1.0) / 2.0)) if args.tipo == "larga" else pine(axis, start_at, top, reach, rng)
 
     def push(data, target=None):
         while len(blob) % 4:
@@ -270,7 +320,7 @@ def main():
     if args.tipo == "pinheiro":
         # o tronco por dentro da copa: um cone de seis lados, pintado com um ponto de casca da textura do modelo
         p, n, t, i = [], [], [], []
-        for ring, (y, r) in enumerate(((args.corte - 0.4, 0.2), (top - 0.3, 0.025))):
+        for ring, (y, r) in enumerate(((start_at - 0.3, girth * 0.9), (top - 0.3, 0.025))):
             for s in range(6):
                 ang = s * math.tau / 6.0
                 p.append((axis[0] + math.cos(ang) * r, y, axis[1] + math.sin(ang) * r))
@@ -292,8 +342,8 @@ def main():
         f.write(b"glTF" + struct.pack("<II", 2, total))
         f.write(struct.pack("<I", len(text)) + b"JSON" + text)
         f.write(struct.pack("<I", len(blob)) + b"BIN\x00" + bytes(blob))
-    print("%s: folha antiga tirada=%d triangulos | tronco=%d | placas=%d (%d triangulos) | total=%d | %d bytes" % (
-        args.saida, len(leaf_points), len(keep) // 3 + extra, len(cards.pos) // 4, len(cards.idx) // 3,
+    print("%s: altura=%.2f m | raio da copa=%.2f m | folha antiga tirada=%d triangulos | tronco=%d | placas=%d (%d triangulos) | total=%d | %d bytes" % (
+        args.saida, top, reach, len(leaf_points), len(keep) // 3 + extra, len(cards.pos) // 4, len(cards.idx) // 3,
         len(keep) // 3 + extra + len(cards.idx) // 3, total))
 
 
