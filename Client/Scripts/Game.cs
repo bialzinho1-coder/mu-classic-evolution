@@ -536,8 +536,8 @@ public partial class Game : Node3D
 
         if (@event is InputEventMouseButton { Pressed: true } mouse)
         {
-            if (mouse.ButtonIndex == MouseButton.WheelUp) _zoomTarget = Mathf.Clamp(_zoomTarget - 0.1f, 0.5f, 1.6f);
-            else if (mouse.ButtonIndex == MouseButton.WheelDown) _zoomTarget = Mathf.Clamp(_zoomTarget + 0.1f, 0.5f, 1.6f);
+            if (mouse.ButtonIndex == MouseButton.WheelUp) _zoomTarget = Mathf.Clamp(_zoomTarget - 0.1f, ZoomMin, ZoomMax);
+            else if (mouse.ButtonIndex == MouseButton.WheelDown) _zoomTarget = Mathf.Clamp(_zoomTarget + 0.1f, ZoomMin, ZoomMax);
             else if (mouse.ButtonIndex == MouseButton.Right && _inventoryWindow.Held is not null) _inventoryWindow.CancelHold();
             else if (mouse.ButtonIndex == MouseButton.Right && _vaultWindow.Held is not null) _vaultWindow.CancelHold();
             else if (mouse.ButtonIndex == MouseButton.Left)
@@ -1100,8 +1100,15 @@ public partial class Game : Node3D
             _cameraFocus = _cameraFocus.Lerp(focus, 1f - Mathf.Exp(-CameraFollow * (float)delta));
             _zoom = Mathf.Lerp(_zoom, _zoomTarget, 1f - Mathf.Exp(-CameraZoomSpeed * (float)delta));
         }
-        _camera.GlobalPosition = _cameraFocus + (CameraOffset - Vector3.Up * 1.0f) * _zoom; // o zoom só aproxima: o ângulo não muda
-        _camera.LookAt(_cameraFocus);
+        // Do zoom normal pra fora o ângulo é fixo, como no MU. Decisão #130: ao aproximar, a câmera também desce
+        // e mira na altura do rosto, pra dar pra ver o personagem de frente em vez de só o topo da cabeça.
+        var arm = CameraOffset - Vector3.Up * 1.0f;
+        var near = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, ZoomMin, Mathf.Min(_zoom, 1f)));
+        var flat = (arm with { Y = 0 }).Normalized();
+        var pitch = Mathf.Lerp(Mathf.Atan2(arm.Y, (arm with { Y = 0 }).Length()), Mathf.DegToRad(CloseUpPitch), near);
+        var target = _cameraFocus + Vector3.Up * (CloseUpRise * near);
+        _camera.GlobalPosition = target + (flat * Mathf.Cos(pitch) + Vector3.Up * Mathf.Sin(pitch)) * (arm.Length() * _zoom);
+        _camera.LookAt(target);
         Minimap.View = ScreenBasisOfMap();
     }
 
@@ -1119,6 +1126,8 @@ public partial class Game : Node3D
 
     /// <summary>Decisão #116: quão rápido a câmera alcança o herói e o zoom alcança o alvo (por segundo).</summary>
     private const float CameraFollow = 14f, CameraZoomSpeed = 10f, TurnSpeed = 18f;
+    /// <summary>Zoom: 1 é a distância normal. No mais perto a câmera fica a <see cref="CloseUpPitch"/> graus do chão e mira <see cref="CloseUpRise"/> m acima do peito.</summary>
+    private const float ZoomMin = 0.3f, ZoomMax = 1.6f, CloseUpPitch = 12f, CloseUpRise = 0.45f;
 
     /// <summary>Decisão #116: vira o herói aos poucos na direção do movimento (rápido: ~0,15 s pra meia volta).</summary>
     private void TurnTowards(Vector2 direction, double delta)
@@ -1193,7 +1202,7 @@ public partial class Game : Node3D
             "Walk" => Mathf.Clamp(CurrentWalkSpeed / WalkAnimationSpeed, 0.6f, 2.2f),
             _ => action ? _actionSpeed : 1f,
         };
-        _anim.Play(name, customBlend: action ? 0.08 : 0.15);
+        _anim.Play(name, customBlend: action ? 0.12 : 0.22); // decisão #130: trocas um pouco mais longas, sem tranco
         if (restart) _anim.Seek(0, true);
     }
 
