@@ -163,3 +163,4 @@
 | 151 | Lorencia, piloto: copa da árvore de folha larga e do pinheiro refeita em placas de folhas | ✅ Aprovado | 188 |  |
 | 152 | Lorencia, piloto: árvore de folha larga passa a ser o cerco do mapa, pinheiro vai para o campo, troncos mais altos e bases mais fundas | ✅ Aprovado | 189 |  |
 | 153 | Lorencia, piloto: tronco do pinheiro refeito, fechado | ✅ Aprovado | 190 |  |
+| 154 | Lorencia, piloto: o Diretor aprovou no passeio de teste as duas árvores com folhas | ✅ Aprovado | 191 |  |
