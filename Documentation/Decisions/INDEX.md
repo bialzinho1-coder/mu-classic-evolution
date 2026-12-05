@@ -150,3 +150,4 @@
 | 138 | Painel de controle permanente: `PROJECT_STATUS.md`, `/mu-retomar` e `/mu-encerrar` | ✅ Aprovado | 175 |  |
 | 139 | Reconstrução 3D de Lorencia: a cidade será construída sobre a planta do original | APROVADA | 176 | [`DEC-139_reconstrucao_3d_de_lorencia.md`](DEC-139_reconstrucao_3d_de_lorencia.md) |
 | 140 | Lorencia, etapa 1 (primeira parte): a cidade da planta aprovada montada em volumes simples, e a linha de base de desempenho | ✅ Aprovado | 177 |  |
+| 141 | Lorencia: em volta da cidade há um fosso com água, e as quatro entradas são pontes de pedra | APROVADA | 178 | [`DEC-141_lorencia_entorno_da_cidade.md`](DEC-141_lorencia_entorno_da_cidade.md) |

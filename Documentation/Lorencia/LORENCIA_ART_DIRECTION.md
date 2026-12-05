@@ -21,7 +21,7 @@ E os dois limites: **não** transformar a cidade em vila medieval genérica; **n
 | Cidade murada no meio de uma planície de grama, com árvores altas; clima de chuva forte | **Confirmado** como descrição geral | Guias citados na [pesquisa](LORENCIA_REFERENCE_RESEARCH.md) |
 | Fonte na praça | Confirmada em Season 21; **hipótese** no clássico | Pesquisa, item B2 |
 | Paredes claras, madeira aparente, telhado marrom-avermelhado | **Hipótese.** É lembrança, sem fonte que se possa citar | — |
-| Fosso com água e pontes nos quatro lados | **Hipótese.** A grade mostra a faixa em volta e os corredores com parapeito, mas não diz o que são | — |
+| Fosso com água e pontes de pedra nos quatro lados | **Decisão do projeto** (aprovada por você). A grade mostra a faixa em volta e os corredores com parapeito, mas não diz o que são; não há fonte que confirme | [DEC-141](../Decisions/DEC-141_lorencia_entorno_da_cidade.md) |
 | Cores, materiais, formato dos telhados, piso da praça | **Não encontrado** | — |
 
 **Como fechar o que falta, sem ferir a regra de arte própria:**
@@ -37,6 +37,7 @@ A câmera do jogo é fixa, diagonal, inclinada 49° e a cerca de 10,7 m do heró
 - **O telhado é o que mais aparece.** Ele recebe a maior parte dos polígonos e da textura de cada construção.
 - **Só duas faces de cada prédio ficam visíveis.** As portas e os detalhes importantes ficam nessas faces sempre que a planta permitir.
 - **Nada pode esconder o herói.** Parede de construção com até 3,6 m; beiral curto; árvore dentro da cidade só com a sua aprovação.
+- **Nada pode esconder um NPC.** A câmera olha de sudeste para noroeste. O bloqueio (decisão #140) mostrou a Pasi sumindo atrás do braço sul da própria loja. Regra: o que fica **a sul e a leste de um NPC**, até 5 tiles dele, tem no máximo 1,2 m (balcão, mureta, bancada), ou é aberto (pilar e cobertura, sem parede). Vale para a Pasi, para a Lumen dentro do recinto do bar e para os baús. Nem todo obstáculo da planta é parede alta: a planta diz onde não se anda, não a altura.
 - **O chão ocupa metade da tela.** Calçamento e grama precisam de textura boa e de variação (manchas, juntas, desgaste perto das portas).
 - **Detalhe fino some.** A 10 m, o que se lê é a silhueta, o volume e a cor. Relevo de telha, viga e pedra é modelado grosso ou vai na textura.
 
@@ -71,7 +72,7 @@ Tudo em metros, conferido ao lado do herói (1,75 m). 1 tile = 0,96 m.
 | Calçamento | Chão da cidade e dos corredores | Pedra irregular, cinza escuro | Já aprovado (decisões #121 e #122) |
 | Grama | Campo | Verde fechado, com tufos | Já aprovado (#121) |
 | Ferro | Ferragens, lampiões, ferraria | Quase preto, pouco brilho | Hipótese |
-| Água | Fonte e, se confirmado, o fosso | Azul-esverdeado escuro, pouca transparência | Já existe no cenário |
+| Água | Fonte e fosso (decisão #141) | Azul-esverdeado escuro, pouca transparência | Já existe no cenário |
 
 Regra de material: superfície fosca. Nada de metal espelhado nem de reflexo molhado.
 

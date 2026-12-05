@@ -8,7 +8,7 @@
 >
 > **Como é mantido:** os blocos entre `<!-- AUTO -->` são contados pelo script `python Tools/Docs/painel_status.py --atualizar`; o resto é escrito pelo Game Director nas skills `mu-encerrar` e `atualizar-documentacao`. Para conferir se o painel bate com o projeto: `python Tools/Docs/painel_status.py`.
 
-**Última atualização:** 2026-12-05 — planta de Lorencia aprovada (decisão #139) e cidade montada em volumes, fora do jogo (decisão #140).
+**Última atualização:** 2026-12-05 — DEC-141 aprovada: em volta de Lorencia há um fosso com água, e as entradas são pontes de pedra.
 
 ## 1. Identificação
 
@@ -205,14 +205,14 @@ A fonte oficial é o [`DECISIONS.md`](DECISIONS.md); a numeração é a dele. Re
 <!-- AUTO:decisoes -->
 | Estado | Quantas | Quais |
 |---|---|---|
-| APROVADA | 137 | #1 a #140, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
+| APROVADA | 138 | #1 a #141, menos as listadas abaixo — ver o [índice](Decisions/INDEX.md) |
 | EM ANÁLISE | 0 | nenhuma |
 | AGUARDANDO APROVAÇÃO | 0 | nenhuma |
 | PROPOSTA | 0 | nenhuma |
 | REJEITADA | 0 | nenhuma |
 | SUBSTITUÍDA | 3 | #10 Base das 16 classes: apenas as 3 clássicas + 13 criações próprias, sem copiar o roster…; #14 Sistema de Reset incluído; #16 Parâmetros do sistema de Reset aprovados |
 
-- **Última decisão registrada:** #140 — Lorencia, etapa 1 (primeira parte): a cidade da planta aprovada montada em volumes….
+- **Última decisão registrada:** #141 — Lorencia: em volta da cidade há um fosso com água, e as quatro entradas são pontes de….
 - **Pendências sem definição** (seção "Decisões Pendentes" do `DECISIONS.md`): 27.
 <!-- /AUTO:decisoes -->
 
@@ -224,7 +224,7 @@ A fonte oficial é o [`DECISIONS.md`](DECISIONS.md); a numeração é a dele. Re
 4. Expansão da mochila e do baú.
 5. Zen direto no personagem ou caindo no chão.
 
-**Identificadas no planejamento de Lorencia**, a apresentar uma por vez (a planta, DEC-139, já foi aprovada) (lista em [`Lorencia/LORENCIA_PRODUCTION_ROADMAP.md`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md)): o que há em volta da cidade e o que são as cinco peças pequenas; plano do Tripo e uso comercial dos modelos; ponto de nascimento, Treinador e forma da zona segura; máquina mínima e meta de quadros; agente de cenário 3D; prioridade em relação ao inventário e à Era 15.
+**Identificadas no planejamento de Lorencia**, a apresentar uma por vez (a planta, DEC-139, e o entorno da cidade, DEC-141, já foram aprovados) (lista em [`Lorencia/LORENCIA_PRODUCTION_ROADMAP.md`](Lorencia/LORENCIA_PRODUCTION_ROADMAP.md)): plano do Tripo e uso comercial dos modelos; ponto de nascimento, Treinador e forma da zona segura; máquina mínima e meta de quadros; agente de cenário 3D; prioridade em relação ao inventário e à Era 15.
 
 ## 6. Problemas
 
@@ -269,9 +269,9 @@ Esta seção é reescrita a cada encerramento de sessão (`/mu-encerrar`) e lida
 - **Concluído e validado na sessão:** #134 a #138 e o planejamento de Lorencia, com commit e push. **DEC-139 aprovada** pelo Diretor ("Aprovo a A"): a cidade será construída sobre a planta do original.
 - **Feito e conferido fora do jogo:** #140, a cidade em volumes simples e a linha de base de desempenho. Conferido por fotos pela câmera do jogo; **não** conferido dentro do jogo.
 - **Em andamento:** Lorencia, etapa 1. Falta: a chave do cliente que troca o cenário (em `Game.Map.cs`, `LoadScenery`, mantendo o nome de nó `Lorencia`), o campo do cenário atual sem a cidade antiga, o passeio do Diretor dentro do jogo e a folha de estilo. As duas primeiras pedem recompilar o cliente: só com o jogo fechado.
-- **Sem commit no momento desta gravação:** o registro da aprovação da DEC-139 e os arquivos da #140, esperando o "sim" do Diretor. Se `git status` estiver limpo, o commit foi feito.
+- **Sem commit no momento desta gravação:** o registro da DEC-141 aprovada e a regra da câmera na direção de arte, esperando o "sim" do Diretor. A #139 e a #140 estão no repositório (commit `50a827b`). Se `git status` estiver limpo, o commit foi feito.
 - **Testes (2026-12-05):** 59 de rede e 398 de jogo passando, medidos no encerramento do #138. Não foram rodados de novo: nenhum código do jogo mudou desde o #134 (a #140 só acrescenta ferramentas e uma cena que o jogo não carrega) e o jogo estava aberto pelo Diretor.
-- **Decisões que esperam o Diretor:** nenhuma registrada. Identificadas, a apresentar uma por vez: seis de Lorencia e cinco do inventário (seção 5). A próxima de Lorencia: o que há em volta da cidade e o que são as peças pequenas, que agora inclui a altura do que fica a sudeste dos NPCs.
+- **Decisões que esperam o Diretor:** nenhuma registrada. **DEC-141 aprovada** ("Aprovo a A"): fosso com água e pontes de pedra. Identificadas, a apresentar uma por vez: cinco de Lorencia e cinco do inventário (seção 5). A próxima de Lorencia: o plano do Tripo e o uso comercial dos modelos, que precisa do Diretor dizer o plano da conta.
 - **Nenhum crédito do Tripo foi gasto.** O plano e o saldo da conta continuam desconhecidos.
 - **Ponto exato de continuidade:** com o jogo fechado, `/mu Lorencia, etapa 1: criar a chave de cenário e levar o bloqueio para dentro do jogo`. A outra frente em espera continua sendo a escolha entre a **Frente 0 do inventário** e a **Era 15**.
 - **Avisos:** os agentes `backend-multiplayer-engineer`, `character-3d-specialist` e `documentation-research-specialist` ainda não foram usados numa tarefa real; as skills `mu-retomar` e `mu-encerrar` ainda não rodaram numa sessão nova aberta em `C:\MUClassicEvolution`; não existe agente de cenário 3D; um agente pode ficar parado esperando permissão para rodar um comando.

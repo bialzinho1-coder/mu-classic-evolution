@@ -87,8 +87,8 @@ As plantas são desenhadas por `python Tools/Lorencia/gerar_plantas.py` a partir
 | Interior caminhável | 113–153 × 108–148 | 41 × 41 tiles (39 × 39 m) | Confirmado | — |
 | Anel em volta | Oeste x 111–112 · leste x 154–156 · sul y 105–107 · norte y 149–150 | 2 a 3 tiles de espessura | Confirmado | Muralha: interpretação (três guias dizem "cidade murada") |
 | Portões | Sul e norte em x 132–135; oeste e leste em y 126–129 | 4 tiles de vão (3,8 m) | Confirmado | Arco ou torres: hipótese |
-| Corredores de entrada | Sul y 89–104 · norte y 151–166 · oeste x 96–110 · leste x 157–172 | 4 tiles de largura, 15 a 16 de comprimento | Confirmado | **Ponte: hipótese.** Há uma fileira de obstáculo de cada lado, o que combina com um parapeito |
-| Em volta da cidade | Mancha arredondada, de x 96 a 172 e de y 90 a 166 | 12 a 16 tiles de largura | Confirmado | **Não se sabe.** Fosso com água é a hipótese; mata fechada ou rochedo são alternativas |
+| Corredores de entrada | Sul y 89–104 · norte y 151–166 · oeste x 96–110 · leste x 157–172 | 4 tiles de largura, 15 a 16 de comprimento | Confirmado | **Ponte de pedra com parapeito** (decisão #141, escolha do projeto). Há uma fileira de obstáculo de cada lado |
+| Em volta da cidade | Mancha arredondada, de x 96 a 172 e de y 90 a 166 | 12 a 16 tiles de largura | Confirmado | **Fosso com água** (decisão #141, escolha do projeto; o original não foi confirmado por fonte) |
 
 ### Construções e peças
 
@@ -116,7 +116,7 @@ Hanzo, Lumen, Pasi, os dois Guardiões do Baú, os cinco guardas, as três saíd
 |---|---|---|
 | Cidade | Retângulo de 78 × 59 tiles | Núcleo de 46 × 46 tiles (anel incluso) |
 | Entradas | Portões largos na borda do retângulo | Portões de 4 tiles e corredores de 15 a 16 tiles |
-| Em volta | Campo aberto encostado na muralha | Faixa de 12 a 16 tiles em volta (fosso, a confirmar) |
+| Em volta | Campo aberto encostado na muralha | Faixa de 12 a 16 tiles em volta: fosso com água (decisão #141) |
 | Construções | 14 casas iguais | 5 construções diferentes, cada uma com a sua função |
 | Fonte | 7 tiles, em (135,127) | 4 tiles, em 139–142 × 126–129 |
 | Peças urbanas | 8 lampiões, 7 grupos de caixotes, 7 árvores | 5 peças nas posições do original; o resto só com a sua aprovação |

@@ -114,7 +114,7 @@ Dimensões em tiles de planta (1 tile = 0,96 m). Orçamentos por tipo no pipelin
 | M1 | `lor_muralha_4` | Trecho reto de muralha | 4 × 2 | Anel da cidade | Cerca de 40 | Caixa | Posição confirmada; aparência hipótese |
 | M2 | `lor_muralha_canto` | Canto da muralha | 3 × 3 | Quatro cantos do anel | 4 | Caixa | Idem |
 | M3 | `lor_portao` | Portão com arco, vão de 4 tiles | 8 × 3 | Sul e norte em x 132–135; oeste e leste em y 126–129 | 4 | Dois pilares; arco sem colisão | Vão confirmado; arco hipótese |
-| C1 | `lor_ponte_4` | Trecho do piso do corredor | 4 × 4 | Quatro corredores | 16 | Nenhuma (é chão) | **Depende de você confirmar que é ponte** |
+| C1 | `lor_ponte_4` | Trecho do piso do corredor | 4 × 4 | Quatro corredores | 16 | Nenhuma (é chão) | Ponte de pedra: decisão #141. Aparência: hipótese |
 | O1 | `lor_banco` ou `lor_banca` | Peça de 6 × 2 ladeando a rua leste | 6 × 2 | 145–150 × 124–125 e 130–131 | 2 | Caixa | Posição confirmada; **o que é: a definir com você** |
 | O2 | `lor_poste` ou `lor_estatua` | Peça de 2 × 3 | 2 × 3 | 135–136 × 121–123 e 132–134 | 2 | Caixa | Idem |
 | O3 | A definir | Peça de 4 × 6 diante do bar | 4 × 6 | 126–129 × 125–130 | 1 | Caixa | Idem |
@@ -147,7 +147,7 @@ Slightly exaggerated chunky proportions, hand-painted texture, matte surfaces, n
 | M1 | `Modular straight town wall segment for a top-down MMORPG, four metres long, two metres thick, five metres high, large rough warm-grey stone blocks, walkway on top with a low crenellated edge, flat ends so segments can be placed side by side.` |
 | M2 | `Modular corner piece of a stone town wall for a top-down MMORPG, three by three metres, five metres high, large rough warm-grey stone blocks, slightly thicker than the wall like a low square bastion, crenellated top.` |
 | M3 | `Stylized medieval fantasy town gate for a top-down MMORPG, stone gatehouse with a four metre wide and four and a half metre high open archway, two thick square stone pillars, large rough warm-grey stone blocks, crenellated top, raised iron portcullis visible under the arch.` |
-| C1 | `Modular straight bridge deck segment for a top-down MMORPG, four by four metres, heavy weathered wooden planks on thick stone supports, flat ends so segments can be placed in a row.` |
+| C1 | `Modular straight bridge deck segment for a top-down MMORPG, four by four metres, large worn paving stones on thick stone supports, flat ends so segments can be placed in a row.` |
 | V2 | `Stylized tall conifer-like fantasy tree for a top-down MMORPG, about nine metres tall, straight thick trunk, layered dark green canopy in four tiers.` |
 | V3 | `Stylized low leafy bush for a top-down MMORPG, about one metre tall and one and a half metres wide, dense dark green foliage in three clumps.` |
 | R1–R3 | `Stylized mossy boulder for a top-down MMORPG, about two metres wide, faceted warm-grey rock with a few cracks and patches of moss.` (variar o tamanho: 0,6 m, 1,2 m, 2,5 m) |
