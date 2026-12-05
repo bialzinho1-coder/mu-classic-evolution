@@ -4,8 +4,8 @@
 |---|---|
 | **Identificador** | DEC-156 |
 | **Título** | Lorencia: por dentro de uma peça aprovada (pátio da loja, boca da ponte), a colisão segue a grade do mapa original ou o modelo que o Diretor aprovou |
-| **Status** | EM ANÁLISE |
-| **Data** | 2026-12-05 (da proposta) |
+| **Status** | APROVADA |
+| **Data** | 2026-12-05 (da proposta) · 2026-12-05 (da decisão) |
 | **Substitui / substituída por** | — |
 
 ## Contexto
@@ -66,4 +66,8 @@ Vale a alternativa A, que é o que está na cena de teste desde a #155. O piloto
 
 ## Decisão do Diretor
 
-> Preenchido só com a autorização explícita do Diretor. Enquanto estiver vazio, a decisão **não** está aprovada.
+**Aprovada a alternativa A em 2026-12-05.** Palavras do Diretor, à pergunta "qual você aprova para a DEC-156: A (a grade manda sempre), B (por dentro, o modelo) ou C (refazer a loja)?": "A".
+
+O que fica valendo: a colisão do cenário novo segue sempre a grade do mapa original, por fora e por dentro das peças. A colisão feita na #155 fica como está. As diferenças entre o que o modelo mostra e o que bloqueia (portão, pátio e banca da loja; postes da ponta da ponte) ficam aceitas. A recomendação da equipe era a alternativa B; o Diretor escolheu a A.
+
+Nota da equipe, que não faz parte da decisão: para as próximas peças, a diferença só diminui se o modelo já nascer com a planta do original; isso depende da imagem de conceito e do ajuste de cada peça.

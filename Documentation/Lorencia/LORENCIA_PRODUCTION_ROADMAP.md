@@ -47,7 +47,7 @@ O que o lote mostrou:
 2. **A minha dúvida sobre peça fina não se confirmou** na grade da loja. A dúvida sobre peça modular continua sem resposta: a imagem do parapeito veio como ponte inteira.
 3. **A ponte é mais curta que o corredor** e foi esticada 41% para a foto. A definitiva pede uma imagem mais comprida, ou dois vãos.
 4. **Fogo e água vieram como malha parada.** Viram luz, partícula e material próprio no ajuste.
-5. **A planta da loja no modelo não bate com as células bloqueadas da grade.** A colisão segue a grade; a aparência precisa de ajuste, ou de um aceite seu.
+5. **A planta da loja no modelo não bate com as células bloqueadas da grade.** A colisão segue a grade; a aparência precisa de ajuste, ou de um aceite seu. **Aceite dado em 2026-12-05 (DEC-156).**
 6. **O custo em créditos não foi medido**: o conector do Tripo não informa o gasto.
 
 Falta: a sua aprovação das três peças, a colisão e a limpeza delas. As três árvores foram geradas em seguida (abaixo).
@@ -83,7 +83,7 @@ As seis peças aprovadas ganharam colisão e passaram pela conferência, na cena
 
 O piso da ponte perdeu a lombada e o pátio da loja ficou nivelado: o pé do herói não afunda mais. No passeio (`VER_LORENCIA_NOVA.bat`) o herói de teste para nas paredes e a tecla C mostra a colisão.
 
-Falta: a sua decisão sobre o lado de dentro das peças ([DEC-156](../Decisions/DEC-156_lorencia_colisao_por_dentro_das_pecas.md)), e levar o piloto para dentro do jogo.
+Você decidiu que a colisão segue sempre a grade original, também por dentro das peças ([DEC-156](../Decisions/DEC-156_lorencia_colisao_por_dentro_das_pecas.md)): as diferenças da loja e da ponte ficam aceitas. Falta levar o piloto para dentro do jogo.
 
 ## 2. Etapas e travas
 
