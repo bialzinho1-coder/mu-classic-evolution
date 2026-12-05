@@ -31,11 +31,11 @@ RING_GAP = 3.2                     # distância mínima entre duas árvores do c
 FIELD_GAP = 3.0                    # distância mínima entre duas árvores soltas do campo, em tiles
 TYPES = [
     {"nome": "lor_arvore_a", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_a.glb", "variacao": 0.12,
-     "afundar": 0.4},   # as bases entram no chão (pedidos do Diretor, decisões #149 e #152)
+     "afundar": 0.4, "colisao_raio": 0.4},   # as bases entram no chão (pedidos do Diretor, decisões #149 e #152)
     {"nome": "lor_arvore_b", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_b.glb", "variacao": 0.15,
-     "afundar": 0.2},   # a raiz do pinheiro tem 0,5 m: sobra uns 0,3 m à vista
+     "afundar": 0.2, "colisao_raio": 0.3},   # a raiz do pinheiro tem 0,5 m: sobra uns 0,3 m à vista
     {"nome": "lor_arvore_seca", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_seca.glb", "variacao": 0.12,
-     "afundar": 0.3},
+     "afundar": 0.3, "colisao_raio": 0.4},   # colisao_raio: cilindro no tronco (m), do chão a 1,8 m
 ]
 
 

@@ -1,9 +1,11 @@
 extends SceneTree
-## Passeio de teste pela Lorencia nova (decisões #144 a #153): abre a cena de teste do piloto numa janela, com um herói
+## Passeio de teste pela Lorencia nova (decisões #144 a #155): abre a cena de teste do piloto numa janela, com um herói
 ## de teste e a câmera do jogo, para o Diretor andar e ver as peças antes de elas entrarem no jogo.
-## Não é o jogo: não liga no servidor, não tem monstros nem colisão, e não usa nenhum código do jogo.
+## Não é o jogo: não liga no servidor, não tem monstros e não usa nenhum código do jogo. A colisão é a do cenário
+## novo (decisão #155): o herói de teste para onde há parede, e a tecla C mostra as formas em vermelho.
 ## Uso: godot --path Client --script res://Tools/passeio_lorencia.gd            (ou dois cliques em VER_LORENCIA_NOVA.bat)
-##      godot --path Client --script res://Tools/passeio_lorencia.gd -- teste <foto.jpg>   (abre, fotografa e fecha)
+##      godot --path Client --script res://Tools/passeio_lorencia.gd -- teste <foto.jpg> [lugar 1-8] [colisao]
+##                                                                             (abre, fotografa e fecha)
 
 const LAYOUT := "res://Assets/Environment/Lorencia/piloto.json"
 
@@ -13,6 +15,8 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() >= 2 and args[0] == "teste":
 		walk.test_photo = args[1]
+		walk.test_place = int(args[2]) - 1 if args.size() >= 3 else 0
+		walk.test_collision = args.size() >= 4 and args[3] == "colisao"
 	root.add_child.call_deferred(walk)
 
 
@@ -37,6 +41,11 @@ class Passeio extends Node3D:
 	]
 
 	var test_photo := ""
+	var test_place := 0
+	var test_collision := false
+	var seen: Node3D           # a colisão desenhada em vermelho (tecla C)
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var bumped := false
 	var hero: MeshInstance3D
 	var camera: Camera3D
 	var label: Label
@@ -77,7 +86,15 @@ class Passeio extends Node3D:
 		sun.directional_shadow_max_distance = 60.0
 		add_child(sun)
 
-		add_child(load("res://Tools/lorencia_piloto.gd").build(LAYOUT))
+		var scenery: Node3D = load("res://Tools/lorencia_piloto.gd").build(LAYOUT, test_collision)
+		add_child(scenery)
+		seen = scenery.get_node("ColisaoVisivel")
+		# o corpo do herói para a colisão: um cilindro de 0,3 m de raio, da canela ao peito (não toca o chão)
+		var feeler := CylinderShape3D.new()
+		feeler.radius = 0.3
+		feeler.height = 1.0
+		probe.shape = feeler
+		probe.collide_with_areas = false
 
 		hero = MeshInstance3D.new()
 		var capsule := CapsuleMesh.new()
@@ -108,7 +125,12 @@ class Passeio extends Node3D:
 		label.add_theme_font_size_override("font_size", 15)
 		panel.add_child(label)
 
-		_go(0)
+		_go(test_place)
+
+	## Dá para ficar neste ponto? (Fora de qualquer forma de colisão.)
+	func _free(at: Vector3) -> bool:
+		probe.transform = Transform3D(Basis(), Vector3(at.x, 0.9, at.z))
+		return get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty()
 
 	func _go(index: int) -> void:
 		var p: Array = PLACES[index]
@@ -120,6 +142,8 @@ class Passeio extends Node3D:
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode == KEY_ESCAPE:
 				get_tree().quit()
+			if event.keycode == KEY_C:
+				seen.visible = not seen.visible
 			for i in PLACES.size():
 				if event.keycode == PLACES[i][0]:
 					_go(i)
@@ -155,6 +179,7 @@ class Passeio extends Node3D:
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
 			move += Vector3(1, 0, -1)
 		var ground := Vector3(hero.position.x, 0, hero.position.z)
+		var before := ground
 		if move != Vector3.ZERO:
 			has_target = false
 			ground += move.normalized() * speed * delta
@@ -169,21 +194,34 @@ class Passeio extends Node3D:
 				ground += to.normalized() * step
 		ground.x = clamp(ground.x, -HALF + 1.0, HALF - 1.0)
 		ground.z = clamp(ground.z, -HALF + 1.0, HALF - 1.0)
+		# Colisão: se o passo entra numa parede, tenta escorregar por um dos eixos; se não dá, para (como no jogo, #133).
+		# Quem já está dentro de uma forma (chegou pelo atalho de teclado) pode sair andando.
+		bumped = false
+		if ground != before and _free(before) and not _free(ground):
+			if _free(Vector3(ground.x, 0, before.z)):
+				ground = Vector3(ground.x, 0, before.z)
+			elif _free(Vector3(before.x, 0, ground.z)):
+				ground = Vector3(before.x, 0, ground.z)
+			else:
+				ground = before
+				has_target = false
+			bumped = true
 		hero.position = ground + Vector3(0, HERO_HEIGHT / 2.0, 0)
 		camera.position = ground + CAMERA_OFFSET * zoom
 		camera.look_at(ground + Vector3(0, 1.0, 0))
 
 		var tx := int(floor((ground.x + HALF) / TILE))
 		var ty := int(floor((-ground.z + HALF) / TILE))
-		var text := "LORENCIA NOVA - passeio de teste (não é o jogo: sem monstros e sem colisão)\n"
-		text += "Andar: clique no chão ou W A S D      Correr: segure Shift      Zoom: roda do mouse      Sair: Esc\n"
+		var text := "LORENCIA NOVA - passeio de teste (não é o jogo: sem monstros; o herói de teste para nas paredes)\n"
+		text += "Andar: clique no chão ou W A S D      Correr: segure Shift      Zoom: roda do mouse      Ver a colisão: C      Sair: Esc\n"
 		text += "Ir direto:  "
 		for i in PLACES.size():
 			text += "%d %s   " % [i + 1, PLACES[i][1]]
 			if i == 3:
 				text += "
                  "
-		text += "\nPosição no mapa: (%d, %d)      %d quadros por segundo" % [tx, ty, int(Engine.get_frames_per_second())]
+		text += "\nPosição no mapa: (%d, %d)      %d quadros por segundo%s" % [tx, ty, int(Engine.get_frames_per_second()),
+			"      PAREDE" if bumped else ""]
 		label.text = text
 
 		if test_photo != "":

@@ -164,3 +164,5 @@
 | 152 | Lorencia, piloto: árvore de folha larga passa a ser o cerco do mapa, pinheiro vai para o campo, troncos mais altos e bases mais fundas | ✅ Aprovado | 189 |  |
 | 153 | Lorencia, piloto: tronco do pinheiro refeito, fechado | ✅ Aprovado | 190 |  |
 | 154 | Lorencia, piloto: o Diretor aprovou no passeio de teste as duas árvores com folhas | ✅ Aprovado | 191 |  |
+| 155 | Lorencia, piloto: colisão e limpeza das seis peças aprovadas | ✅ Aprovado | 192 |  |
+| 156 | Lorencia: por dentro de uma peça aprovada, a colisão segue a grade original ou o modelo | EM ANÁLISE | 200 | [`DEC-156_lorencia_colisao_por_dentro_das_pecas.md`](DEC-156_lorencia_colisao_por_dentro_das_pecas.md) |

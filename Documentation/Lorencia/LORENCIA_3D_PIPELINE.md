@@ -86,7 +86,7 @@ O arquivo de trabalho do Blender fica fora do jogo, em `Client/ArtSource/Lorenci
 
 - Formato **GLB**, em metros, um arquivo por asset, com as texturas dentro.
 - Antes de entrar no jogo, um script confere cada arquivo: triângulos, materiais, tamanho das texturas, dimensões, origem no chão e presença da colisão. Fora do orçamento, não entra.
-- O molde desse script já existe: `Tools/Lorencia/auditar_mapa.py` lê um `.glb` e conta triângulos e materiais.
+- O script é `Tools/Lorencia/conferir_prop.py` (decisão #155). Exceção de orçamento só com o motivo escrito nele: hoje, a loja da Pasi (10 mil triângulos).
 
 ## 5. Integração com o Godot
 

@@ -1,0 +1,38 @@
+{
+ "versao": 1,
+ "origem": "Caixas cheias dos volumes do bloqueio que a peça substitui (a colisão segue a grade do mapa). Gerado por Tools/Lorencia/gerar_colisao.py; não editar à mão.",
+ "altura": 1.8,
+ "piso": 0.37,
+ "caixas": [
+  [
+   -4.32,
+   -3.55,
+   4.32,
+   -2.59
+  ],
+  [
+   -4.32,
+   -2.59,
+   0.48,
+   2.21
+  ],
+  [
+   -4.32,
+   2.21,
+   2.4,
+   4.13
+  ],
+  [
+   3.36,
+   -2.59,
+   4.32,
+   -1.63
+  ],
+  [
+   3.36,
+   0.29,
+   4.32,
+   4.13
+  ]
+ ]
+}

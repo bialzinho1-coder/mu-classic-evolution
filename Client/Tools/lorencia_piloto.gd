@@ -8,6 +8,7 @@ const TILE := 0.96
 const HALF := 122.88
 const WATER_Y := -1.6
 const MIN_WALL := 1.8
+const WALL := 1.8   # altura da colisão: a faixa que o gerador da grade de paredes do servidor testa
 const TREE_RANGE := 40.0  # além disto a árvore não é desenhada nem faz sombra: a câmera do jogo não chega a ver tão longe
 const BLOCKOUT := "res://Assets/Environment/Lorencia/bloqueio.json"
 const COLORS := {
@@ -16,7 +17,8 @@ const COLORS := {
 	"parapeito": Color("6B665D"), "margem": Color("5A554C"),
 }
 
-static func build(layout_path: String) -> Node3D:
+## show_collision: desenha a colisão em vermelho transparente (o nó "ColisaoVisivel" existe sempre; só muda se aparece).
+static func build(layout_path: String, show_collision := false) -> Node3D:
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BLOCKOUT))
 	var root := Node3D.new()
@@ -93,6 +95,22 @@ static func build(layout_path: String) -> Node3D:
 		node.mesh = st.commit()
 		root.add_child(node)
 
+	# Colisão (decisão #155): formas cheias, do chão a WALL, seguindo a grade do mapa e não a casca dos modelos.
+	# Chão; volumes do bloqueio que ainda não têm modelo; o fosso; as caixas de cada peça; um cilindro por tronco.
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	root.add_child(body)
+	var red := SurfaceTool.new()
+	red.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_solid(body, null, Vector3(-HALF, -0.2, -HALF), Vector3(HALF, 0.0, HALF))
+	for v in data["volumes"]:
+		var moat: bool = v["tipo"] == "entorno"
+		if not moat and (skip_ids.has(v["id"]) or _inside_any(holes, v["tiles"])):
+			continue
+		var a := _corner(v["tiles"][0], v["tiles"][3] + 1)
+		var b := _corner(v["tiles"][2] + 1, v["tiles"][1])
+		_solid(body, red, Vector3(a.x, WATER_Y if moat else 0.0, a.z), Vector3(b.x, max(float(v["altura"]), WALL), b.z))
+
 	# As peças do piloto, já na medida (Tools/Lorencia/ajustar_prop.py). Posição em tiles contínuos: inteiro = canto do tile.
 	for p in layout.get("pecas", []):
 		var doc := GLTFDocument.new()
@@ -107,6 +125,16 @@ static func build(layout_path: String) -> Node3D:
 		prop.rotation_degrees = Vector3(0, float(p.get("giro", 0.0)), 0)
 		root.add_child(prop)
 		_effects(prop, p["arquivo"])
+		# as caixas da peça (<peça>.colisao.json, de Tools/Lorencia/gerar_colisao.py), no espaço dela
+		var side: String = String(p["arquivo"]).get_basename() + ".colisao.json"
+		if FileAccess.file_exists(side):
+			if float(p.get("giro", 0.0)) != 0.0:
+				push_error("piloto: %s está girada e a colisão em caixas não gira" % p["nome"])
+			var col: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(side))
+			var base: float = prop.position.y + float(col.get("piso", 0.0))
+			for c in col.get("caixas", []):
+				_solid(body, red, Vector3(prop.position.x + float(c[0]), base, prop.position.z + float(c[1])),
+					Vector3(prop.position.x + float(c[2]), base + float(col.get("altura", WALL)), prop.position.z + float(c[3])))
 
 	# As árvores do mapa (Tools/Lorencia/extrair_arvores.py): um modelo por tipo, repetido em cada lugar.
 	# Um nó por árvore, para a câmera descartar as que estão fora da tela.
@@ -114,9 +142,11 @@ static func build(layout_path: String) -> Node3D:
 		var trees: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(layout["arvores"]))
 		var models := []
 		var sink := []   # quanto a base do tipo entra no chão (m): raiz que nasce de dentro da terra, não pousada nela
+		var trunk := []  # raio do cilindro de colisão do tronco (m); a copa não tem colisão
 		for t in trees["tipos"]:
 			models.append(_meshes(t["arquivo"]))
 			sink.append(float(t.get("afundar", 0.0)))
+			trunk.append(float(t.get("colisao_raio", 0.0)))
 		var grove := Node3D.new()
 		grove.name = "Arvores"
 		root.add_child(grove)
@@ -129,7 +159,51 @@ static func build(layout_path: String) -> Node3D:
 				node.transform = place * m[1]
 				node.visibility_range_end = TREE_RANGE
 				grove.add_child(node)
+			var r: float = trunk[int(a[0])] * float(a[4])
+			if r > 0.0:
+				var cyl := CylinderShape3D.new()
+				cyl.radius = r
+				cyl.height = WALL
+				var shape := CollisionShape3D.new()
+				shape.shape = cyl
+				shape.position = Vector3(place.origin.x, WALL / 2.0, place.origin.z)
+				body.add_child(shape)
+				var drawn := CylinderMesh.new()
+				drawn.top_radius = r
+				drawn.bottom_radius = r
+				drawn.height = WALL
+				drawn.radial_segments = 8
+				drawn.rings = 1
+				red.append_from(drawn, 0, Transform3D(Basis(), shape.position))
+
+	var red_mat := StandardMaterial3D.new()
+	red_mat.albedo_color = Color(0.9, 0.12, 0.1, 0.4)
+	red_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	red_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	red_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	red.set_material(red_mat)
+	var seen := MeshInstance3D.new()
+	seen.name = "ColisaoVisivel"
+	seen.mesh = red.commit()
+	seen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	seen.visible = show_collision
+	root.add_child(seen)
 	return root
+
+## Uma caixa cheia de colisão; com tool, também entra no desenho da colisão (um nada maior, para não brigar com o modelo).
+static func _solid(body: StaticBody3D, tool: SurfaceTool, lo: Vector3, hi: Vector3) -> void:
+	var mn := Vector3(min(lo.x, hi.x), min(lo.y, hi.y), min(lo.z, hi.z))
+	var mx := Vector3(max(lo.x, hi.x), max(lo.y, hi.y), max(lo.z, hi.z))
+	var box := BoxShape3D.new()
+	box.size = mx - mn
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.position = (mn + mx) / 2.0
+	body.add_child(shape)
+	if tool != null:
+		var drawn := BoxMesh.new()
+		drawn.size = mx - mn + Vector3(0.02, 0.02, 0.02)
+		tool.append_from(drawn, 0, Transform3D(Basis(), shape.position))
 
 ## As malhas de um GLB, cada uma com a sua posição dentro do modelo.
 static func _meshes(path: String) -> Array:

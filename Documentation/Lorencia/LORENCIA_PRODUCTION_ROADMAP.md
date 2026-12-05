@@ -70,6 +70,21 @@ O que o lote mostrou:
 2. **A árvore seca foi a melhor.** A folhagem das outras duas veio em placas inteiras e fica grossa de perto.
 3. **Peso:** 228 a 398 mil primitivas por quadro no campo, acima do cenário atual. As árvores precisam de uma versão leve antes de entrar no jogo.
 
+### Etapa 2, colisão e limpeza do piloto (2026-12-05, decisão #155)
+
+As seis peças aprovadas ganharam colisão e passaram pela conferência, na cena de teste **fora do jogo**:
+
+| Peça | Triângulos | Colisão | Bate com a grade? |
+|---|---|---|---|
+| Loja da Pasi | 9.999 (eram 16.450; teto próprio de 10 mil) | 5 caixas | **Não por inteiro**: portão, pátio e banca ([desenho](conceitos/colisao/lor_loja_pasi_colisao.png), [de cima](conceitos/lor_loja_pasi/no_jogo_08_colisao_de_cima.jpg)) |
+| Fonte | 8.000 (eram 11.476) | 1 caixa | Sim ([foto](conceitos/lor_fonte/no_jogo_05_colisao.jpg)) |
+| Ponte (dois módulos) | 11.108 | 2 caixas por módulo, nos parapeitos | Piso e parapeitos sim; os postes da ponta ficam sobre tiles livres ([desenho](conceitos/colisao/lor_ponte_modulo_colisao.png)) |
+| Árvores (606) | 1.408, 1.376 e 2.880 | Um cilindro por tronco | Sim ([foto](conceitos/lor_arvore_b/no_jogo_10_colisao_no_tronco.jpg)) |
+
+O piso da ponte perdeu a lombada e o pátio da loja ficou nivelado: o pé do herói não afunda mais. No passeio (`VER_LORENCIA_NOVA.bat`) o herói de teste para nas paredes e a tecla C mostra a colisão.
+
+Falta: a sua decisão sobre o lado de dentro das peças ([DEC-156](../Decisions/DEC-156_lorencia_colisao_por_dentro_das_pecas.md)), e levar o piloto para dentro do jogo.
+
 ## 2. Etapas e travas
 
 Cada etapa só começa com a trava da anterior liberada **por você**.
