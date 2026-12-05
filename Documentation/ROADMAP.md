@@ -156,6 +156,7 @@ Este roadmap descreve as etapas planejadas de desenvolvimento, em ordem lógica 
   - [x] Era 12 — ~~Troca entre jogadores~~ ✅ (decisão #95); ~~loja pessoal~~ ✅ (#96).
   - [x] Era 13 — ~~Guilda no jogo (criar, emblema, membros, convite)~~ ✅ (decisão #97); ~~guerra de guildas~~ ✅ (#98); ~~lista de amigos e correio~~ ✅ (#99).
   - [x] Era 14 — Eventos no jogo, como no original e em horário fixo: ~~Blood Castle~~ ✅ (decisão #100); ~~Devil Square~~ ✅ (#101); ~~Chaos Castle~~ ✅ (#102); ~~Castle Siege~~ ✅ (#103); ~~o dono do castelo~~ ✅ (#104).
+  - [x] Itens no chão sem colisão: o herói passa por cima deles (o clique continua pegando) e, travado em qualquer obstáculo, para em vez de correr no lugar ✅ (#133).
   - [x] Fim dos deslizes: herói não escorrega no golpe nem é empurrado parado; monstros andam no lugar certo, batem com o golpe inteiro e aparecem aos poucos ✅ (#132).
   - [x] Dark Knight com os movimentos do vídeo de referência: braços em "A" e arma apontando pro chão no parado e no andar, golpe com braço esticado que segura a pose no fim, corrida inclinada ✅ (#131).
   - [x] Dark Knight com corpo de gente: pernas esticadas em pé, mão fechada no cabo da espada, câmera que desce até o rosto ao aproximar ✅ (#130).

@@ -45,6 +45,8 @@ public partial class Game : Node3D
     private float WalkSpeed => InTown ? MovementRules.TownWalkSpeed : MovementRules.RunSpeed;
     private const float AttackRange = 2.4f;
     private const float ChaseSlack = 0.4f;      // #132: quanto entra além da borda do alcance ao perseguir
+    private const uint ClickLayer = 4;          // camada 3: só o raio do clique enxerga — monstros (#132) e itens no chão (#133); o herói não bate neles
+    private const double BlockedLimit = 0.4;    // #133: travado num obstáculo por esse tempo = larga a ordem e para
     private const float ActionCutPoint = 0.55f; // #126/#132: fração do golpe a partir da qual andar pode interrompê-lo
 
     /// <summary>Alcance do arco (decisão #78): 7,6 m — o servidor aceita até 8,4 m (ArcheryRules.BowReach).</summary>
@@ -106,6 +108,7 @@ public partial class Game : Node3D
     private Vector3? _moveTarget;
     private Monster? _attackTarget;
     private bool _closingIn;
+    private double _blockedFor; // #133: há quanto tempo o herói manda andar e não sai do lugar
     private double _moveSyncTimer;
     private Vector2I _lastSentLogical;
     private bool _moveInFlight;
@@ -711,11 +714,21 @@ public partial class Game : Node3D
 
         velocity.Y = _player.IsOnFloor() ? 0 : _player.Velocity.Y - 20f * (float)delta;
         _player.Velocity = velocity;
+        var before = Flat(_player.GlobalPosition);
         _player.MoveAndSlide();
         var p = _player.GlobalPosition;
         _player.GlobalPosition = new Vector3(Mathf.Clamp(p.X, -MapHalfSize, MapHalfSize), p.Y, Mathf.Clamp(p.Z, -MapHalfSize, MapHalfSize));
 
         var moving = new Vector2(velocity.X, velocity.Z).Length() > 0.1f;
+        // Decisão #133: mandou andar e o corpo quase não saiu do lugar (parede, portão, NPC na frente) — depois de um
+        // instante larga a ordem e para, em vez de ficar correndo sem sair do lugar.
+        var wanted = new Vector2(velocity.X, velocity.Z).Length() * (float)delta;
+        _blockedFor = moving && Flat(_player.GlobalPosition).DistanceTo(before) < wanted * 0.2f ? _blockedFor + delta : 0;
+        if (_blockedFor > BlockedLimit)
+        {
+            (_moveTarget, _pickupTarget, _attackTarget, _npcTarget, _pvpTarget) = (null, null, null, null, null);
+            (_blockedFor, moving) = (0, false);
+        }
         if (moving)
         {
             var move = MoveAnimation;
@@ -1311,7 +1324,8 @@ public partial class Game : Node3D
         public GroundItemView(Game game, GroundItemData item, Vector3 position)
         {
             GroundId = item.GroundId;
-            _root = new StaticBody3D { Name = $"Ground_{item.Name}" };
+            // Decisão #133: só o clique enxerga o item — antes era um bloco sólido de 0,9 m e o herói batia nele e corria sem sair do lugar.
+            _root = new StaticBody3D { Name = $"Ground_{item.Name}", CollisionLayer = ClickLayer, CollisionMask = 0 };
             _root.SetMeta("ground_item", item.GroundId.ToString());
             _root.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.9f, 0.6f, 0.9f) }, Position = new Vector3(0, 0.3f, 0) });
 
@@ -1411,7 +1425,6 @@ public partial class Game : Node3D
         private float _followSpeed = MinFollowSpeed;
 
         // Decisão #132: segue a posição do servidor em velocidade constante (chega junto com a próxima atualização).
-        private const uint ClickLayer = 4; // camada 3: só o raio do clique enxerga (#132)
         private const float MinFollowSpeed = 0.6f, MaxFollowSpeed = 4.5f;
         // Trecho do golpe dentro do clipe de ataque longo (em segundos do clipe) e a velocidade em que ele toca.
         private const double LongAttackClip = 4.0, StrikeFrom = 1.25, StrikeAt = 2.05, StrikeTo = 2.6;
