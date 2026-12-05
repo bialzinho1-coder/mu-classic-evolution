@@ -21,6 +21,7 @@ Fase 7 do fluxo. Um agente só escreve estes arquivos, no fim da tarefa.
 | `Documentation/DECISIONS.md` | Uma linha nova no fim da tabela "Decisões Aprovadas", logo antes de "## Decisões Propostas" |
 | `Documentation/ROADMAP.md` | Uma linha `- [x]` no bloco em andamento, acima da linha da etapa anterior |
 | `Documentation/PLANO_DE_CRIACAO.md` | Só para etapa de jogo: acrescentar `; tema ✅ (#N)` na era correspondente |
+| `Documentation/Decisions/DEC-<N>_<tema>.md` | Só para decisão estratégica (categoria A): o registro completo, pela skill `decisao-estrategica`. A linha do `DECISIONS.md` traz o link |
 | `Documentation/Decisions/INDEX.md` | Não editar à mão: `python Tools/Docs/gerar_indice_decisoes.py` |
 | "Decisões Pendentes" em `DECISIONS.md` | Tirar o que a entrega resolveu; acrescentar o que ela deixou em aberto |
 | `Documentation/Architecture/MAPA_DO_CODIGO.md` | Só se surgiu sistema, projeto ou pasta nova |
@@ -41,6 +42,7 @@ Fase 7 do fluxo. Um agente só escreve estes arquivos, no fim da tarefa.
 - Não criar documento novo quando um existente cobre o assunto.
 - Não mover nem renomear documento: há referências a eles no código e em outros documentos.
 - Não registrar como feito o que só foi planejado.
+- Não registrar como aprovada uma decisão que o Diretor não aprovou explicitamente. Proposta fica em "Decisões Propostas", com o estado dela.
 
 ## Fechar
 

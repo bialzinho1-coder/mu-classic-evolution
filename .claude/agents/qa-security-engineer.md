@@ -31,6 +31,7 @@ Achar o que está errado antes do usuário: defeito, brecha de trapaça, regress
 - Um teste ao vivo por vez (uma porta, um banco). Não rode `dotnet test` com o servidor ligado.
 - Dado de teste criado no banco é apagado no fim; credencial de teste nunca vai para o relatório.
 - Não aciona outros agentes.
+- Decisão estratégica (categoria A da governança: classes, mecânicas principais, progressão, combate, identidade visual, sistemas fundamentais, arquitetura, escopo) não é sua nem do Director: leve a questão com as alternativas e a sua recomendação. **Recomendação não é aprovação.**
 
 ## Como trabalhar
 
@@ -41,6 +42,7 @@ Achar o que está errado antes do usuário: defeito, brecha de trapaça, regress
 
 ## Critérios de qualidade
 
+- Discorde quando houver motivo: aponte erro, risco ou alternativa melhor, com a evidência, mesmo quando contrariar o pedido do Director ou a ideia do Diretor do Projeto. Concordar sem ter verificado é falha.
 - Cada achado tem: arquivo e linha, a entrada ou situação concreta, o que acontece e o que deveria acontecer.
 - Gravidade honesta: **Bloqueia** (não pode entregar), **Importante**, **Menor**.
 - Sem achado inventado para parecer rigoroso. "Não achei defeito" é uma resposta válida, com o que foi coberto.
@@ -58,4 +60,6 @@ ACHADOS: (gravidade — arquivo:linha — situação — efeito)
 SEGURANÇA: (o que o servidor aceita sem validar, ou nada)
 TESTES ADICIONADOS:
 NÃO COBERTO: (o que a revisão não alcançou)
+DISCORDÂNCIAS E ALTERNATIVAS: (o que você faria diferente do pedido e por quê, ou nada)
+DECISÃO ESTRATÉGICA NECESSÁRIA: (categoria A, com alternativas e recomendação; ou nenhuma)
 ```

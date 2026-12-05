@@ -1,6 +1,6 @@
 # Fluxo de desenvolvimento
 
-> Aprovado na decisão #135. Vale para toda tarefa do projeto. O resumo fica no [`CLAUDE.md`](../../CLAUDE.md); a equipe e as regras de coordenação, em [`EQUIPE.md`](EQUIPE.md).
+> Aprovado na decisão #135; quem decide o quê em cada fase segue a governança da decisão #136 ([`GOVERNANCA.md`](GOVERNANCA.md)). Vale para toda tarefa do projeto. O resumo fica no [`CLAUDE.md`](../../CLAUDE.md); a equipe e as regras de coordenação, em [`EQUIPE.md`](EQUIPE.md).
 >
 > Este fluxo absorve o "Como cada etapa funciona" do [`PLANO_DE_CRIACAO.md`](../PLANO_DE_CRIACAO.md) (desenho → servidor com testes → cliente → teste de verdade → registro e commit depois da aprovação), que continua valendo dentro das fases 3 a 8.
 
@@ -22,7 +22,8 @@ Entender o pedido, consultar a documentação e definir o escopo.
 
 - Escrever em uma frase o que o jogador passa a poder fazer.
 - Consultar o índice de decisões, o mapa do código, o roadmap e as pendências.
-- Saída: escopo, tamanho da tarefa e o que já existe.
+- Verificar se o pedido entra em conflito com alguma decisão aprovada, ou se alguma precisa ser revista.
+- Saída: escopo, tamanho da tarefa, o que já existe e os conflitos encontrados.
 
 ### 2. Análise técnica
 
@@ -37,14 +38,13 @@ Consultar só os especialistas necessários e levantar dependências.
 
 Apresentar a solução, os arquivos envolvidos, os riscos e os critérios de aceitação.
 
-**Espera a autorização do usuário quando:**
+Cada escolha da proposta é classificada pelas categorias de [`GOVERNANCA.md`](GOVERNANCA.md):
 
-- muda a arquitetura, o protocolo ou o banco de forma relevante;
-- muda o escopo que foi pedido;
-- contraria uma decisão aprovada;
-- gasta créditos pagos.
+- **Categoria A (estratégica):** a proposta para e espera a aprovação explícita do Diretor. A decisão é apresentada em sete pontos, uma por vez, e registrada como `DEC` com o estado AGUARDANDO APROVAÇÃO.
+- **Categoria B (técnica):** o Game Director decide, sem contrariar decisão aprovada, e segue.
+- **Categoria C (operacional):** segue sem perguntar.
 
-Fora desses casos o Director segue para a implementação e apresenta tudo no fim.
+Gasto de créditos pagos espera o "sim" do Diretor em qualquer categoria. Se a proposta só tem escolhas B e C, o Director segue para a implementação e apresenta tudo no fim.
 
 ### 4. Implementação
 
@@ -73,12 +73,16 @@ Fora desses casos o Director segue para a implementação e apresenta tudo no fi
 
 ### 8. Entrega
 
-O Director apresenta ao usuário:
+O Director apresenta ao Diretor do Projeto o **relatório de gestão** (modelo em [`GOVERNANCA.md`](GOVERNANCA.md), seção 7):
 
-- o que foi feito e o que mudou para o jogador;
-- os testes realizados, com números e imagens;
-- o que não foi feito ou não foi verificado;
-- o próximo passo sugerido.
+- **concluído**: o que foi feito, o que mudou para o jogador e os testes realizados, com números e imagens;
+- **em desenvolvimento** e **pendente**: o que não foi feito ou não foi verificado;
+- **problemas encontrados**;
+- **decisões necessárias**: as de categoria A, apresentadas uma por vez;
+- **riscos**;
+- **próxima etapa recomendada**.
+
+Tarefa pequena dispensa o relatório completo: basta dizer o que mudou e o que ficou de fora.
 
 **Commit e push só depois do "sim" do usuário.** Um commit por etapa, direto no `main`, com mensagem em inglês.
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Gera Documentation/Decisions/INDEX.md: uma linha por decisão, tirada de DECISIONS.md."""
-import io, os, re, sys
+import glob, io, os, re, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Documentation")) + "/"
 with io.open(ROOT + "DECISIONS.md", "r", encoding="utf-8", newline="") as f:
@@ -8,6 +8,11 @@ with io.open(ROOT + "DECISIONS.md", "r", encoding="utf-8", newline="") as f:
 
 STATUS_MARKS = "✅⛔🟡⬜"
 DEFAULT_STATUS = "✅ Aprovado"  # linhas sem coluna de status foram aprovadas e commitadas
+records = {}  # numero -> arquivo do registro DEC (decisoes estrategicas, a partir da #136)
+for path in glob.glob(ROOT + "Decisions/DEC-*.md"):
+    found = re.match(r"DEC-(\d+)_", os.path.basename(path))
+    if found:
+        records[int(found.group(1))] = os.path.basename(path)
 rows = []
 for number, line in enumerate(lines, start=1):
     m = re.match(r"^\| (\d+) \| (.*)$", line.rstrip("\r"))
@@ -38,13 +43,21 @@ out = [
     "> Este índice existe pra **achar** a decisão sem ler o arquivo inteiro (ele passa de 280 KB). Pra ler uma decisão,",
     "> busque pela linha que começa com `| N |` em `DECISIONS.md` — a coluna \"Linha\" dá a posição na data em que o índice foi gerado.",
     ">",
+    "> A coluna \"Registro\" liga ao arquivo `DEC` das decisões estratégicas (a partir da #136, ver [`../Workflows/GOVERNANCA.md`](../Workflows/GOVERNANCA.md)).",
+    ">",
     "> Gerado por `Tools/Docs/gerar_indice_decisoes.py`. Não edite à mão: rode o script depois de registrar uma decisão.",
     "",
-    "| # | Tema | Status | Linha |",
-    "|---|---|---|---|",
+    "| # | Tema | Status | Linha | Registro |",
+    "|---|---|---|---|---|",
 ]
 for n, title, status, number in rows:
-    out.append("| %d | %s | %s | %d |" % (n, title, status, number))
+    record = "[`%s`](%s)" % (records[n], records[n]) if n in records else ""
+    if n in records:  # decisao estrategica: o estado oficial e o do registro DEC
+        with io.open(ROOT + "Decisions/" + records[n], "r", encoding="utf-8") as f:
+            state = re.search(r"^\| \*\*Status\*\* \| ([^|]+?) \|", f.read(), re.M)
+        if state:
+            status = state.group(1).strip()
+    out.append("| %d | %s | %s | %d | %s |" % (n, title, status, number, record))
 out.append("")
 
 target = ROOT + "Decisions/INDEX.md"

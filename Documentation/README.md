@@ -11,6 +11,8 @@ Esta pasta reúne a documentação técnica e de planejamento do projeto. Cada d
 | [`ROADMAP.md`](ROADMAP.md) | Lista as etapas planejadas de desenvolvimento, da estruturação até o lançamento. |
 | [`Workflows/FLUXO_DE_DESENVOLVIMENTO.md`](Workflows/FLUXO_DE_DESENVOLVIMENTO.md) | 🧭 As 8 fases de toda tarefa, do planejamento à entrega (decisão #135). |
 | [`Workflows/EQUIPE.md`](Workflows/EQUIPE.md) | 👥 A equipe de agentes e as regras de coordenação (decisão #135). |
+| [`Workflows/GOVERNANCA.md`](Workflows/GOVERNANCA.md) | ⚖️ Quem decide o quê: hierarquia, categorias de decisão, registro `DEC` e relatório de gestão (decisão #136). |
+| [`Decisions/MODELO_DEC.md`](Decisions/MODELO_DEC.md) | 📝 Modelo do registro de decisão estratégica; os registros ficam ao lado, como `DEC-<n>_<tema>.md`. |
 | [`Architecture/MAPA_DO_CODIGO.md`](Architecture/MAPA_DO_CODIGO.md) | 🧩 Onde mora cada sistema no código, como ele está organizado de fato. |
 | [`Decisions/INDEX.md`](Decisions/INDEX.md) | 🔎 Uma linha por decisão, para achar sem ler `DECISIONS.md` inteiro. Gerado por script. |
 | [`Reports/`](Reports) | 🗂️ Auditorias, revisões independentes e passagens de sessão, nomeadas `AAAA-MM-DD_tema.md`. |
@@ -33,7 +35,7 @@ Pesquisas técnicas que embasam essas decisões (ex.: estudo de outros emuladore
 
 ## Convenção de status
 
-Os documentos desta pasta (especialmente `DECISIONS.md`) usam os seguintes marcadores de status:
+Os documentos desta pasta (especialmente `DECISIONS.md`) usam os seguintes marcadores de status. As decisões estratégicas registradas a partir da #136 usam os seis estados de [`Workflows/GOVERNANCA.md`](Workflows/GOVERNANCA.md) (PROPOSTA, EM ANÁLISE, AGUARDANDO APROVAÇÃO, APROVADA, REJEITADA, SUBSTITUÍDA):
 
 - ✅ **Aprovado** — decisão confirmada pelo responsável do projeto.
 - 🟡 **Proposto** — sugestão em avaliação, ainda não confirmada.

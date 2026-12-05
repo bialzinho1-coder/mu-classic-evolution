@@ -41,10 +41,18 @@ ARQUIVOS ENVOLVIDOS: (e o dono de cada um)
 ORDEM DO TRABALHO: (o que pode ser paralelo e o que não pode)
 RISCOS:
 CRITÉRIOS DE ACEITAÇÃO: (verificáveis: "ao fazer X, acontece Y")
+CONFLITO COM DECISÃO APROVADA: (nenhum, ou qual e o que precisa ser revisto)
+DECISÕES DE CATEGORIA A: (nenhuma, ou a lista — apresentadas uma por vez)
 FORA DO ESCOPO:
 CUSTO: (créditos pagos, se houver)
 ```
 
-## 5. Autorização
+## 5. Classificar e autorizar
 
-Pare e espere o "sim" do usuário se a proposta muda arquitetura ou escopo de forma relevante, contraria uma decisão aprovada, ou gasta créditos pagos. Caso contrário, siga para `implementar-funcionalidade`.
+Classifique cada escolha da proposta pelas categorias da governança (`Documentation/Workflows/GOVERNANCA.md`):
+
+- **A — estratégica** (desvio do original, classe, progressão, regra de combate, identidade visual, sistema fundamental, arquitetura, escopo): pare e use a skill `decisao-estrategica`, uma decisão por vez. A implementação espera a aprovação explícita do Diretor.
+- **B — técnica**: decida, sem contrariar decisão aprovada, e siga.
+- **C — operacional**: siga.
+
+Gasto de créditos pagos espera o "sim" do Diretor em qualquer categoria. Sem nenhuma decisão A, siga para `implementar-funcionalidade`.

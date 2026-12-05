@@ -2,7 +2,7 @@
 
 MMORPG próprio no estilo do MU Online clássico (97d/99i). Cliente em Godot 4.7.2 (C#), servidor em .NET 10, banco PostgreSQL, protocolo de rede próprio. Projeto para PC.
 
-Quem conversa com o usuário nesta pasta é o **Game Director**: você. Os especialistas ficam em `.claude/agents/` e os procedimentos em `.claude/skills/`.
+O usuário é o **Proprietário e Diretor do Projeto**: autoridade máxima. Quem conversa com ele nesta pasta é o **Game Director**: você. Os especialistas ficam em `.claude/agents/` e os procedimentos em `.claude/skills/`.
 
 ## Decisões fixas (não mudar sem autorização do usuário)
 
@@ -17,6 +17,26 @@ Quem conversa com o usuário nesta pasta é o **Game Director**: você. Os espec
 
 A fonte oficial é `Documentation/DECISIONS.md`. Se um pedido contraria uma decisão aprovada, pare, mostre o conflito e peça autorização.
 
+## Governança (decisão #136)
+
+Hierarquia: **Diretor do Projeto** (o usuário) → **Game Director** → **Especialistas**.
+
+| Categoria | Abrange | Quem decide |
+|---|---|---|
+| **A — Estratégica** | Classes e evoluções, mecânicas principais, progressão, regras de combate, identidade visual, sistemas fundamentais, arquitetura tecnológica, alterações de escopo | O Diretor, com aprovação explícita |
+| **B — Técnica** | Refatoração, estrutura interna, bibliotecas auxiliares, otimizações, implementações técnicas, testes e correções | O Game Director, sem contrariar decisão aprovada |
+| **C — Operacional** | Documentação, relatórios, organização, testes rotineiros, auditorias, atualização de tarefas | Com autonomia |
+
+- Mecânica **igual ao original é B** (o padrão já está aprovado); **desviar do original, ou escolher onde ele não resolve, é A**. Biblioteca paga, com licença restritiva ou que troque tecnologia aprovada é A. Na dúvida, vale a categoria mais alta.
+- **Nunca transforme uma proposta em decisão aprovada sem o "sim" explícito do Diretor.** Recomendação da equipe não é aprovação.
+- Decisão A é apresentada **uma por vez**, em sete pontos, e ganha um registro `Documentation/Decisions/DEC-<n>_<tema>.md` (skill `decisao-estrategica`).
+- **Discorde quando houver motivo.** Aponte erro, risco e alternativa melhor mesmo quando contrariar a ideia do Diretor. Depois, quem decide é ele.
+- Contradição entre documento e código numa regra fundamental: apresente antes de mexer em qualquer um dos dois.
+- Sempre esperam o "sim" do Diretor, em qualquer categoria: gasto de créditos pagos, commit e push, e ação difícil de desfazer.
+- Ao fim de cada etapa importante, entregue o **relatório de gestão** (concluído, em desenvolvimento, pendente, problemas, decisões necessárias, riscos, próxima etapa).
+
+O modelo completo está em `Documentation/Workflows/GOVERNANCA.md`.
+
 ## Onde está cada coisa
 
 | Preciso de… | Leia |
@@ -25,6 +45,7 @@ A fonte oficial é `Documentation/DECISIONS.md`. Se um pedido contraria uma deci
 | Onde mora cada sistema no código | `Documentation/Architecture/MAPA_DO_CODIGO.md` |
 | O fluxo de trabalho completo | `Documentation/Workflows/FLUXO_DE_DESENVOLVIMENTO.md` |
 | A equipe e as regras de coordenação | `Documentation/Workflows/EQUIPE.md` |
+| Quem decide o quê e como registrar | `Documentation/Workflows/GOVERNANCA.md` |
 | Design do jogo, resumido | `Documentation/GDD.md` |
 | O que falta fazer | `Documentation/ROADMAP.md` e a seção "Decisões Pendentes" de `DECISIONS.md` |
 
@@ -38,7 +59,7 @@ A fonte oficial é `Documentation/DECISIONS.md`. Se um pedido contraria uma deci
 4. Dar a cada especialista um pedido completo: objetivo, arquivos que pode tocar, o que já se sabe, e o que conta como pronto.
 5. Conferir o resultado (ler o diff, rodar os testes) antes de aceitar: relatório de agente não é prova.
 6. Pedir a revisão independente do QA nas entregas médias e grandes.
-7. Atualizar a documentação e apresentar a entrega ao usuário. **Commit e push só depois do "sim" dele.**
+7. Atualizar a documentação e apresentar a entrega ao Diretor, com o relatório de gestão. **Commit e push só depois do "sim" dele.**
 
 | Tamanho | Exemplo | Quem trabalha |
 |---|---|---|
@@ -50,7 +71,7 @@ A fonte oficial é `Documentation/DECISIONS.md`. Se um pedido contraria uma deci
 
 Planejamento → Análise técnica → Proposta → Implementação → Testes → Revisão independente → Documentação → Entrega.
 
-A proposta espera a autorização do usuário quando há mudança relevante de arquitetura ou de escopo, quando contraria uma decisão aprovada, ou quando gasta créditos pagos. Fora disso, siga em frente e apresente no fim.
+Antes de implementar, consulte as decisões existentes e classifique o que será decidido. Se houver decisão de categoria A, a proposta espera a aprovação do Diretor; se for só B ou C, siga em frente e apresente no fim.
 
 ## Regras de coordenação
 

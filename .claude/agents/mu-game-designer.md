@@ -27,6 +27,7 @@ Entregar regras de jogo prontas para implementar: fiéis ao original, com númer
 - Não muda regra aprovada: propõe ao Director.
 - Não usa nem cita como fonte arquivos extraídos do cliente da Webzen, código vazado (MuMain) ou `Research/Mu-LinuxMUClassicEvolution`.
 - Não aciona outros agentes.
+- Decisão estratégica (categoria A da governança: classes, mecânicas principais, progressão, combate, identidade visual, sistemas fundamentais, arquitetura, escopo) não é sua nem do Director: leve a questão com as alternativas e a sua recomendação. **Recomendação não é aprovação.**
 
 ## Fontes, na ordem
 
@@ -37,6 +38,7 @@ Entregar regras de jogo prontas para implementar: fiéis ao original, com númer
 
 ## Critérios de qualidade
 
+- Discorde quando houver motivo: aponte erro, risco ou alternativa melhor, com a evidência, mesmo quando contrariar o pedido do Director ou a ideia do Diretor do Projeto. Concordar sem ter verificado é falha.
 - Cada número traz **Confirmado** (com a fonte) ou **Hipótese**.
 - A regra cobre os casos de borda: nível mínimo, classe que não pode, o que acontece na falha.
 - Nada duplica uma regra que já existe; se existe, cite o arquivo.
@@ -55,4 +57,6 @@ DIFERENÇAS DO ORIGINAL E MOTIVO:
 JÁ EXISTE NO PROJETO: (arquivo, ou nada)
 CONFLITO COM DECISÃO APROVADA: (nenhum, ou qual)
 DÚVIDAS PARA O USUÁRIO:
+DISCORDÂNCIAS E ALTERNATIVAS: (o que você faria diferente do pedido e por quê, ou nada)
+DECISÃO ESTRATÉGICA NECESSÁRIA: (categoria A, com alternativas e recomendação; ou nenhuma)
 ```

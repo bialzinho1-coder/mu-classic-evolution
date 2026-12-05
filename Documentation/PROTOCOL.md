@@ -1,6 +1,6 @@
 # Protocolo de Rede (Aprovado)
 
-> ✅ Especificação aprovada (decisão #21 em [`DECISIONS.md`](DECISIONS.md)), substituindo [`PROTOCOL_DRAFT.md`](PROTOCOL_DRAFT.md) (mantido só como histórico). Protocolo próprio (decisão #3) — baseado na recomendação de segurança de [`../Research/ReverseEngineering/NETWORK_PROTOCOL_RESEARCH.md`](../Research/ReverseEngineering/NETWORK_PROTOCOL_RESEARCH.md), sem copiar o formato de pacote literal do OpenMU ou do Mu-Linux.
+> ✅ Especificação aprovada (decisão #21 em [`DECISIONS.md`](DECISIONS.md)), substituindo [`PROTOCOL_DRAFT.md`](PROTOCOL_DRAFT.md) (mantido só como histórico). Protocolo próprio (decisão #3) — baseado na recomendação de segurança de [`../Research/ReverseEngineering/NETWORK_PROTOCOL_RESEARCH.md`](ReverseEngineering/NETWORK_PROTOCOL_RESEARCH.md), sem copiar o formato de pacote literal do OpenMU ou do Mu-Linux.
 
 ## Transporte
 

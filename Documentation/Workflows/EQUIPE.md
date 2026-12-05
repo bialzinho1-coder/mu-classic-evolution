@@ -6,6 +6,7 @@
 
 | Papel | Onde está definido | Edita | Modelo |
 |---|---|---|---|
+| **Proprietário e Diretor do Projeto** (o usuário) | [`GOVERNANCA.md`](GOVERNANCA.md) — autoridade máxima | Decide a estratégia; aprova as decisões de categoria A | — |
 | **Game Director** (coordenação) | [`CLAUDE.md`](../../CLAUDE.md) — é a conversa principal | Tudo, quando faz a tarefa sozinho; cliente (telas e jogabilidade) | O da sessão |
 | Software Architect | `software-architect.md` | Nada: analisa e propõe | Mais capaz |
 | MU Online Game Designer | `mu-game-designer.md` | Documentos de design | Intermediário |
@@ -55,13 +56,11 @@ Quase toda funcionalidade passa por eles. Em cada tarefa, cada um tem um dono s�
 - `Server/src/MuClassicEvolution.Server.Network/LoginMessages.cs` (o `enum GameOpcode` com todos os opcodes)
 - `Documentation/DECISIONS.md`, `ROADMAP.md`, `PLANO_DE_CRIACAO.md`
 
-## Quando parar e perguntar ao usuário
+## Quando parar e perguntar ao Diretor
 
-- A solução contraria uma decisão aprovada.
-- Muda arquitetura, protocolo, banco ou o escopo pedido de forma relevante.
-- Vai gastar créditos pagos.
-- Ação difícil de desfazer: apagar dados, reescrever histórico do git, publicar algo.
-- Dois especialistas discordam e a escolha muda o jogo para o jogador.
+Quem decide o quê está em [`GOVERNANCA.md`](GOVERNANCA.md): decisão de categoria A espera a aprovação explícita do Diretor; gasto de créditos, commit e push e ação difícil de desfazer esperam o "sim" dele em qualquer categoria.
+
+Vale também para a equipe: quando dois especialistas discordam e a escolha muda o jogo para o jogador, o Director não desempata sozinho — leva as duas posições ao Diretor.
 
 ## Custo
 
