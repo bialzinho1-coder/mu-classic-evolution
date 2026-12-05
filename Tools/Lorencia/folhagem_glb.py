@@ -9,8 +9,10 @@ tronco e os galhos grossos do modelo ficam; os triângulos de folha, acima da al
 placas finas com a imagem de um galho com folhas (transparente em volta), que é como os jogos fazem copa de árvore.
 
   larga     a copa segue a forma da copa antiga: um tufo de placas em cada ponto dela, mais um miolo escuro.
-  pinheiro  galhos em andares em volta do tronco, compridos e caídos embaixo, curtos em cima; o tronco é
-            completado até a ponta, porque o modelo gerado não o traz por dentro da copa.
+  pinheiro  galhos em andares em volta do tronco, compridos e caídos embaixo, curtos em cima. Do modelo gerado só
+            fica a raiz: o tronco dele é uma casca aberta, misturada com pedaços de copa, e ao esticar vira tábuas
+            soltas (defeito visto pelo Diretor, decisão #153). O tronco é refeito inteiro, fechado, da raiz à ponta,
+            com uma casca desenhada aqui mesmo nas cores de madeira do modelo.
 
 A imagem das folhas vem de Tools/Lorencia/compor_folhas.py (larga: 4 tufos em grade 2 x 2; pinheiro: 2 galhos lado a
 lado, pé embaixo). A entrada é o modelo já ajustado pelo ajustar_prop (altura final, base no chão). x leste, y altura.
@@ -22,6 +24,7 @@ from PIL import Image
 
 WOOD_HUE = 50.0      # matiz (graus) abaixo disto é madeira; acima, folha ou musgo
 FOOT = 0.7           # até esta altura (m) é raiz: não estica quando o tronco é alongado
+ROOT_TOP = 0.5       # pinheiro: do modelo gerado só fica a raiz, até esta altura (m); o tronco é refeito
 UP = (0.0, 1.0, 0.0)
 
 
@@ -153,6 +156,42 @@ def pine(axis, low, top, reach, rng):
     return cards
 
 
+def bark_image(colors, rng):
+    """Casca de árvore desenhada por conta: veios compridos na vertical, nas cores de madeira do modelo.
+    Emenda dos dois lados (dá a volta no tronco) e em cima e embaixo (repete ao longo dele)."""
+    size = 128
+    ranked = sorted(colors, key=sum) or [(0.2, 0.15, 0.1), (0.4, 0.32, 0.24)]
+    q = max(1, len(ranked) // 4)
+    dark = [sum(c[i] for c in ranked[:q]) / q for i in range(3)]
+    light = [sum(c[i] for c in ranked[-q:]) / q for i in range(3)]
+
+    def layer(nx, ny):
+        grid = [[rng.random() for _ in range(nx)] for _ in range(ny)]
+
+        def at(x, y):
+            fx, fy = x * nx / float(size), y * ny / float(size)
+            x0, y0 = int(fx) % nx, int(fy) % ny
+            x1, y1 = (x0 + 1) % nx, (y0 + 1) % ny
+            tx, ty = fx - int(fx), fy - int(fy)
+            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            top = grid[y0][x0] + (grid[y0][x1] - grid[y0][x0]) * tx
+            low = grid[y1][x0] + (grid[y1][x1] - grid[y1][x0]) * tx
+            return top + (low - top) * ty
+        return at
+
+    streak, mid, fine = layer(14, 2), layer(28, 6), layer(48, 20)
+    img = Image.new("RGB", (size, size))
+    out = img.load()
+    for y in range(size):
+        for x in range(size):
+            v = 0.55 * streak(x, y) + 0.3 * mid(x, y) + 0.15 * fine(x, y)
+            v = min(1.0, max(0.0, (v - 0.25) / 0.5)) ** 1.4          # sulcos escuros, cristas claras
+            out[x, y] = tuple(min(255, int(255 * (dark[i] * 0.9 + (light[i] * 1.35 - dark[i] * 0.9) * v))) for i in range(3))
+    data = io.BytesIO()
+    img.save(data, "PNG")
+    return data.getvalue()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("entrada")
@@ -212,7 +251,7 @@ def main():
     trunk = [pos[v] for v in set(idx) if args.corte - 0.9 <= pos[v][1] <= args.corte - 0.2] or pos
     axis = (sum(p[0] for p in trunk) / len(trunk), sum(p[2] for p in trunk) / len(trunk))
 
-    keep, leaf_points, wood_uv, reach = [], [], None, 0.0
+    keep, leaf_points, bark, reach = [], [], [], 0.0
     for k in range(0, len(idx), 3):
         tri = idx[k:k + 3]
         mid = [sum(pos[v][i] for v in tri) / 3.0 for i in range(3)]
@@ -222,17 +261,26 @@ def main():
         hue = colorsys.rgb_to_hsv(*c)[0] * 360.0
         radius = math.hypot(mid[0] - axis[0], mid[2] - axis[1])
         wood = hue < WOOD_HUE
-        if mid[1] > args.corte and (not wood or args.tipo == "pinheiro"):
+        if args.tipo == "pinheiro":
+            if mid[1] > args.corte:
+                leaf_points.append(tuple(mid))
+                reach = max(reach, radius)
+            if wood and mid[1] < args.corte:
+                bark.append(c)
+                if max(pos[v][1] for v in tri) <= ROOT_TOP:
+                    keep.extend(tri)                 # só a raiz fica
+        elif mid[1] > args.corte and not wood:
             leaf_points.append(tuple(mid))
             reach = max(reach, radius)
         else:
             keep.extend(tri)
-            if wood and 0.5 < mid[1] < args.corte and (wood_uv is None or 0.2 < sum(c) / 3.0 < 0.35):
-                wood_uv = (sum(uvs[v][0] for v in tri) / 3.0, sum(uvs[v][1] for v in tri) / 3.0)   # um ponto de casca
     assert leaf_points, "nenhuma folha achada acima do corte"
-    near_cut = [math.hypot(pos[v][0] - axis[0], pos[v][2] - axis[1]) for v in set(keep)
-                if args.corte - 0.5 <= pos[v][1] <= args.corte]
-    girth = sum(near_cut) / len(near_cut) if near_cut else 0.25      # raio do tronco na altura do corte
+    def median_radius(lo, hi, among):
+        rs = sorted(math.hypot(pos[v][0] - axis[0], pos[v][2] - axis[1]) for v in among if lo <= pos[v][1] <= hi)
+        return rs[len(rs) // 2] if rs else None
+
+    girth = (median_radius(args.corte - 0.5, args.corte, set(idx)) or 0.25) * args.afinar    # raio do tronco no corte
+    flare = (median_radius(ROOT_TOP - 0.15, ROOT_TOP, set(keep)) or girth * 1.6) * args.afinar  # e no alto da raiz
     top = max(p[1] for p in pos)
     start_at = args.tronco if args.tronco else args.corte
     crown_w, crown_h = [float(x) for x in args.copa.split(",")]
@@ -260,7 +308,6 @@ def main():
             return trunk_k + (crown_w - trunk_k) * blend
 
         pos = [(axis[0] + (q[0] - axis[0]) * slim(q[1]), raised(q[1]), axis[1] + (q[2] - axis[1]) * slim(q[1])) for q in pos]
-        girth *= args.afinar * (1.0 - taper)
         for k, q in enumerate(pos):
             struct.pack_into("<fff", blob, poff + k * pstride, *q)
         pa["min"] = [min(q[i] for q in pos) for i in range(3)]
@@ -318,18 +365,28 @@ def main():
 
     extra = 0
     if args.tipo == "pinheiro":
-        # o tronco por dentro da copa: um cone de seis lados, pintado com um ponto de casca da textura do modelo
+        # o tronco inteiro, fechado: oito lados, grosso onde sai da raiz, afinando até a ponta
+        doc["images"].append({"bufferView": push(bark_image(bark, rng)), "mimeType": "image/png", "name": "lor_casca_pinheiro"})
+        doc["samplers"].append({"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497})
+        doc["textures"].append({"source": len(doc["images"]) - 1, "sampler": len(doc["samplers"]) - 1})
+        doc["materials"].append({"name": "lor_casca_pinheiro", "doubleSided": False,
+                                 "pbrMetallicRoughness": {"baseColorTexture": {"index": len(doc["textures"]) - 1},
+                                                          "metallicFactor": 0.0, "roughnessFactor": 0.95}})
+        sides = 8
+        rings = ((0.1, flare), (ROOT_TOP + 0.3, girth * 1.12), (start_at, girth * 0.85), (top - 0.3, 0.025))
         p, n, t, i = [], [], [], []
-        for ring, (y, r) in enumerate(((start_at - 0.3, girth * 0.9), (top - 0.3, 0.025))):
-            for s in range(6):
-                ang = s * math.tau / 6.0
+        for y, r in rings:
+            for s in range(sides + 1):                   # o primeiro ponto repete no fim: a casca emenda ali
+                ang = s * math.tau / sides
                 p.append((axis[0] + math.cos(ang) * r, y, axis[1] + math.sin(ang) * r))
                 n.append((math.cos(ang), 0.0, math.sin(ang)))
-                t.append(wood_uv or (0.5, 0.5))
-        for s in range(6):
-            b, c, d, e = s, (s + 1) % 6, 6 + s, 6 + (s + 1) % 6
-            i += [b, d, c, c, d, e, b, c, d, c, e, d]
-        primitive(p, n, t, i, prim["material"])
+                t.append((2.0 * s / sides, -y / 1.6))
+        for ring in range(len(rings) - 1):
+            for s in range(sides):
+                b = ring * (sides + 1) + s
+                c, d, e = b + 1, b + sides + 1, b + sides + 2
+                i += [b, d, c, c, d, e]
+        primitive(p, n, t, i, len(doc["materials"]) - 1)
         extra = len(i) // 3
 
     while len(blob) % 4:

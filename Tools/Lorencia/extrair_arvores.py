@@ -33,7 +33,7 @@ TYPES = [
     {"nome": "lor_arvore_a", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_a.glb", "variacao": 0.12,
      "afundar": 0.4},   # as bases entram no chão (pedidos do Diretor, decisões #149 e #152)
     {"nome": "lor_arvore_b", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_b.glb", "variacao": 0.15,
-     "afundar": 0.12},  # a raiz do pinheiro é baixa: mais que isto ela some toda
+     "afundar": 0.2},   # a raiz do pinheiro tem 0,5 m: sobra uns 0,3 m à vista
     {"nome": "lor_arvore_seca", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_arvore_seca.glb", "variacao": 0.12,
      "afundar": 0.3},
 ]
