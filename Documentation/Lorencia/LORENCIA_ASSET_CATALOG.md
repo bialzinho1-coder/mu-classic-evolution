@@ -115,7 +115,7 @@ Dimensões em tiles de planta (1 tile = 0,96 m). Orçamentos por tipo no pipelin
 | E5 | `lor_casa_bau_norte` | Casa do baú em "U", com pátio | 16 × 10 | 138–153 × 139–148 | 1 | Caixas; pátio livre | Idem |
 | M1 | `lor_muralha_4` | Trecho reto de muralha | 4 × 2 | Anel da cidade | Cerca de 40 | Caixa | Posição confirmada; aparência hipótese |
 | M2 | `lor_muralha_canto` | Canto da muralha | 3 × 3 | Quatro cantos do anel | 4 | Caixa | Idem |
-| M3 | `lor_portao` | Portão com arco, vão de 4 tiles | 8 × 3 | Sul e norte em x 132–135; oeste e leste em y 126–129 | 4 | Dois pilares; arco sem colisão | Vão confirmado; arco hipótese |
+| M3 | `lor_portao` | Portão com arco, vão de 4 tiles | 8 × 3 | Sul e norte em x 132–135; oeste e leste em y 126–129 | 4 | Dois pilares; arco sem colisão | Vão confirmado; arco hipótese. O pedido de arte (#158) propõe uma torre de 1 × 4 por lado (8 no total), sem arco; o Diretor decide ao aprovar a imagem |
 | C1 | `lor_ponte_4` | Trecho do piso do corredor | 4 × 4 | Quatro corredores | 16 | Nenhuma (é chão) | Ponte de pedra: decisão #141. Aparência: hipótese |
 | O1 | `lor_banco` ou `lor_banca` | Peça de 6 × 2 ladeando a rua leste | 6 × 2 | 145–150 × 124–125 e 130–131 | 2 | Caixa | Posição confirmada; **o que é: a definir com você** |
 | O2 | `lor_poste` ou `lor_estatua` | Peça de 2 × 3 | 2 × 3 | 135–136 × 121–123 e 132–134 | 2 | Caixa | Idem |

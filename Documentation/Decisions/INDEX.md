@@ -167,3 +167,4 @@
 | 155 | Lorencia, piloto: colisão e limpeza das seis peças aprovadas | ✅ Aprovado | 192 |  |
 | 156 | Lorencia: a colisão do cenário novo segue sempre a grade do mapa original, por fora e por dentro das peças | APROVADA | 193 | [`DEC-156_lorencia_colisao_por_dentro_das_pecas.md`](DEC-156_lorencia_colisao_por_dentro_das_pecas.md) |
 | 157 | Lorencia, etapa 1: chave de cenário, e o piloto entra no jogo atrás dela | ✅ Aprovado | 194 |  |
+| 158 | Lorencia, etapa 3, lote da muralha: pedidos de arte do trecho reto, do canto e da torre do portão | ✅ Aprovado | 195 |  |

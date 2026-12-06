@@ -13,6 +13,8 @@ Aqui ficam as imagens de conceito **aprovadas pelo Diretor**, uma pasta por peç
 
 **Dentro do jogo (decisão #157):** a pasta `dentro_do_jogo/` tem as fotos tiradas pela cena do jogo de verdade, com o HUD e os NPCs, com a chave de cenário ligada: `01_praca_e_fonte`, `02_loja_da_pasi`, `03_ponte_sul`, `04_pinheiros_do_campo`, `05_cerco_norte` e `06_entrou_no_patio_andando`; a `00_cenario_atual_mesma_praca` é a mesma praça no cenário atual, para comparar. Para ver andando: dois cliques em `JOGAR_LORENCIA_NOVA.bat`, na raiz do projeto.
 
+**Lote da muralha (decisão #158), esperando a sua imagem:** os pedidos estão em `../LORENCIA_CONCEPT_BRIEFS.md`, seção "Lote 3a". A imagem aprovada de cada peça entra como `conceito_01.png` em `lor_muralha_4/` (trecho reto), `lor_muralha_canto/` (canto) e `lor_portao/` (torre do portão); as pastas são criadas quando a primeira imagem chegar. Em `dentro_do_jogo/`, as fotos `07_heroi_some_atras_da_muralha_sul`, `08_portao_sul_em_blocos` e `09_heroi_some_atras_da_muralha_leste` mostram a muralha em volumes simples com a altura de 4,8 m: o herói some atrás dela.
+
 Regras:
 
 - Única exceção à arte própria (decisão #150): imagens de folha com licença CC0, anotadas em `Tools/Lorencia/folhas_cc0/ORIGEM.md` e em `Client/Assets/Environment/Lorencia/Props/LICENCAS.md`.

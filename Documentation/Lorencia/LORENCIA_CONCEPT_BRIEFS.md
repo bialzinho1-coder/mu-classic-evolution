@@ -1,8 +1,10 @@
-# Lorencia — pedidos de arte do piloto
+# Lorencia — pedidos de arte
 
 > Etapa 1 do [padrão de criação de arte](../Workflows/PIPELINE_DE_ARTE.md). São os textos para colar no ChatGPT. Quem gera e aprova as imagens é o Diretor. Planta: [`LORENCIA_MAP_LAYOUT.md`](LORENCIA_MAP_LAYOUT.md). Estilo: [`LORENCIA_ART_DIRECTION.md`](LORENCIA_ART_DIRECTION.md). Fichas técnicas: [`LORENCIA_ASSET_CATALOG.md`](LORENCIA_ASSET_CATALOG.md).
 
 > **Situação em 2026-12-05 (decisão #144).** Você enviou seis imagens: loja, fonte, ponte e três árvores. As três primeiras já viraram modelo. As imagens seguiram um caminho visual próprio (pedra escura, gótico, telhado verde, ferro), diferente da paleta do bloco de estilo abaixo, e **a imagem aprovada manda**. O pedido P3 (trecho de parapeito) foi respondido com uma ponte inteira; os textos abaixo ficam como registro do que foi pedido. Para os próximos pedidos, o bloco de estilo deve ser reescrito a partir das imagens aprovadas. Situação de cada peça: [`conceitos/LEIA-ME.md`](conceitos/LEIA-ME.md).
+
+> **Lote da muralha (2026-12-05).** Os pedidos do trecho reto, do canto e do portão estão na seção [Lote 3a](#lote-3a--muralha-canto-e-portão), no fim deste documento, com um bloco de estilo novo, escrito a partir das imagens que você aprovou. As seções P1 a P4 abaixo são as do piloto e ficam como registro.
 
 ## Como usar
 
@@ -81,3 +83,99 @@ Oito metros de altura. Tronco grosso e torto, com 60 centímetros de diâmetro, 
 ## Depois da aprovação
 
 Para cada imagem aprovada o Game Director gera o modelo no Tripo (estimativa de 15 a 45 créditos por peça, a medir), ajusta no Blender, monta a cena de teste e manda a foto pela câmera do jogo, ao lado do herói. Aí vem a sua segunda aprovação, a da peça no jogo.
+
+## Lote 3a — muralha, canto e portão
+
+> Escrito em 2026-12-05, depois do piloto. **Nada foi gerado e nenhum crédito foi gasto.** As medidas vêm da grade da planta aprovada (`Client/Assets/Environment/Lorencia/bloqueio.json`), porque a colisão segue sempre a grade (DEC-156): peça que nasce fora da medida da grade fica com parede invisível ou atravessável, como aconteceu no pátio da loja.
+
+### O que a planta exige
+
+| Peça | Pasta | Medida na grade | Quantas | Observação |
+|---|---|---|---|---|
+| Trecho reto de muralha | `conceitos/lor_muralha_4/` | 4 tiles de comprimento (3,84 m) × 2 de espessura (1,92 m) | 35 a 40 | O anel tem 2 tiles de espessura a oeste, a norte e em parte do sul, e 3 a leste e no resto do sul: nos trechos de 3 a mesma peça entra mais grossa |
+| Canto da muralha | `conceitos/lor_muralha_canto/` | 3 × 3 tiles (2,88 m) | 4 | Só o canto sudeste tem 3 × 3 na grade; o sudoeste tem 2 × 3, o nordeste 3 × 2 e o noroeste 2 × 2: nesses três a mesma peça entra mais estreita |
+| Torre do portão | `conceitos/lor_portao/` | 1 tile de largura (0,96 m) × 4 de profundidade (3,84 m) | 8 (duas por portão) | O vão entre as duas torres tem 4 tiles (3,84 m) e fica livre. No portão norte a grade só tem 3 de profundidade: lá a torre entra mais curta |
+
+Três coisas que o piloto ensinou e que mudam estes pedidos:
+
+1. **Peça repetida precisa de emenda escondida.** O trecho reto tem um contraforte numa ponta só: ao repetir, o contraforte cobre a emenda, como os pilares cobrem a da ponte.
+2. **O portão é pedido como uma torre só, não como um portão inteiro.** Duas torres iguais, uma de cada lado, deixam o vão exatamente com os 4 tiles da grade. Um portão inteiro numa imagem só sairia com o vão em outra medida.
+3. **Sem arco por cima do vão.** A câmera olha de cima: um arco cobriria o herói durante a passagem. Se você quiser o arco mesmo assim, há uma frase opcional no pedido; ele entra sem colisão e esconde o herói por uns 3 tiles.
+
+**Achado que pesa na altura** (fotos de dentro do jogo: [muralha sul](conceitos/dentro_do_jogo/07_heroi_some_atras_da_muralha_sul.jpg), [muralha leste](conceitos/dentro_do_jogo/09_heroi_some_atras_da_muralha_leste.jpg)): com a muralha de 4,8 m do bloqueio, o herói some inteiro quando anda por dentro da cidade encostado na muralha sul ou na leste, que são as que ficam entre ele e a câmera. Pela conta do ângulo da câmera (não medido ponto a ponto), ele fica todo escondido até perto de 2 tiles da muralha e em parte até perto de 3. No vão do portão ele aparece ([foto](conceitos/dentro_do_jogo/08_portao_sul_em_blocos.jpg)). É a mesma questão da copa que cobre o herói, ainda sem decisão. Os pedidos abaixo mantêm os 4,8 m da direção de arte; a altura final se acerta no ajuste do modelo, sem refazer a imagem.
+
+### Como usar (lote 3a)
+
+1. No ChatGPT, no projeto "Lorencia", **troque o bloco de estilo pelo novo**, abaixo.
+2. **Anexe as três imagens que você já aprovou** (loja, fonte e ponte) e diga "use estas como referência de estilo". Elas são suas. Continue sem anexar imagem de jogo e sem citar nome de jogo.
+3. Um pedido por vez. Antes de aprovar, confira: a peça está sozinha e inteira? As pontas que emendam estão retas? Parece feita da mesma pedra da ponte e da fonte?
+4. Mande aqui a imagem aprovada de cada peça. O modelo no Tripo só começa depois, com a sua autorização e a estimativa na frente.
+
+### Bloco de estilo novo (colar uma vez)
+
+```text
+Você vai criar artes de conceito para os cenários de um MMORPG de fantasia medieval sombria, com câmera fixa vista de cima em diagonal. Todas as peças pertencem à mesma cidade murada e precisam parecer feitas pelo mesmo pedreiro. Regras para todas as imagens:
+
+- Um único objeto por imagem, inteiro, centralizado, sem cortar nenhuma parte.
+- Vista isométrica de três quartos, de cima, a cerca de 45 graus, mostrando o topo e duas faces.
+- Fundo liso cinza-claro. Sem chão, sem cenário em volta, sem personagens, sem texto, sem moldura, sem marca-d'água.
+- Luz neutra e uniforme, sem sombra forte projetada.
+- Estilo de pintura detalhada, gótico sombrio, materiais foscos e gastos pelo tempo. Nem fotografia, nem desenho infantil.
+- Pedra: blocos grandes e irregulares de pedra cinza-acastanhada, com tons quentes, juntas escuras, cantos lascados, musgo e um pouco de hera nas juntas e na base.
+- Pilares quadrados e robustos, com capeamento de pedra em degraus e um painel rebaixado em cada face, com um entalhe simples (estrela de oito pontas ou flor-de-lis).
+- Ferro forjado quase preto, com pontas de lança. Madeira escura. Telhado, quando houver, de placas verdes envelhecidas.
+- Fogo só em braseiros de ferro presos à pedra.
+- Imagem quadrada, em alta resolução.
+
+Não copie o visual de nenhum jogo, marca ou artista existente.
+```
+
+### M1 — Trecho reto da muralha
+
+Pasta: `conceitos/lor_muralha_4/`
+
+```text
+Trecho reto da muralha de uma cidade medieval, peça modular para repetir em fila, uma ao lado da outra.
+
+Planta retangular: 4 metros de comprimento por 2 metros de espessura. Altura de 4,8 metros. Parede cheia de blocos grandes de pedra, um pouco mais larga na base. Em cima, um caminho de ronda plano, com ameias baixas (parapeito dentado) só na borda de um dos lados compridos, o lado de fora.
+
+Numa das duas pontas, e só nela, um contraforte: um pilar quadrado um pouco mais grosso que a parede e 60 centímetros mais alto, com capeamento em degraus e um painel entalhado na face de fora. A outra ponta é reta, lisa e sem enfeite, cortada como se a parede continuasse: é ali que a próxima peça encosta.
+
+Sem porta, sem janela, sem torre, sem escada, sem tocha. Musgo na base e nas juntas.
+```
+
+### M2 — Canto da muralha
+
+Pasta: `conceitos/lor_muralha_canto/`
+
+```text
+Torre de canto da muralha de uma cidade medieval: o bastião baixo e quadrado onde duas muralhas se encontram em ângulo reto.
+
+Planta quadrada de 3 por 3 metros. Altura de 5,6 metros, um pouco mais alta que a muralha de 4,8 metros que encosta nela. Parede cheia de blocos grandes de pedra, mais larga na base. Topo plano com ameias baixas nos quatro lados. Um pilar de quina em cada canto, com capeamento em degraus. Um painel entalhado no meio de cada uma das duas faces de fora.
+
+Duas faces vizinhas, as de dentro, são lisas e retas no meio, sem enfeite: é onde as muralhas encostam.
+
+Sem porta, sem janela, sem telhado, sem escada. Um braseiro de ferro apagado no centro do topo. Musgo e hera na base.
+```
+
+### M3 — Torre do portão
+
+Pasta: `conceitos/lor_portao/`
+
+É **uma torre só**. No jogo entram duas iguais, uma de cada lado da entrada, com 4 metros livres entre elas; a ponte aprovada chega até elas.
+
+```text
+Torre de portão da muralha de uma cidade medieval: um pilar alto e estreito que marca um dos lados da entrada da cidade. A imagem mostra uma torre só, sem a outra e sem arco.
+
+Planta retangular estreita: 1,2 metro de largura por 3,8 metros de profundidade. Altura de 6,5 metros, mais alta que a muralha de 4,8 metros. Corpo cheio de blocos grandes de pedra, mais largo na base, com um ressalto de pedra a meia altura. Topo com capeamento em degraus e quatro pináculos pequenos de pedra, um em cada quina.
+
+Na face comprida voltada para a passagem: um painel entalhado com uma estrela de oito pontas, um braseiro de ferro com fogo preso à pedra a 3 metros de altura, e um estandarte de pano azul-escuro com borda dourada pendurado numa haste de ferro. A face comprida oposta é lisa e reta: é onde a muralha encosta.
+
+Sem porta, sem grade, sem arco, sem ponte. Musgo na base.
+```
+
+Frase opcional, só se você quiser o arco por cima da passagem (ele cobre o herói enquanto passa): acrescente ao fim do pedido `Do alto da face voltada para a passagem sai metade de um arco de pedra, cortado reto no meio, como se a outra metade viesse da torre do outro lado.`
+
+### Depois da aprovação (lote 3a)
+
+São três modelos. Pela referência da página do Tripo (15 créditos por modelo, até o triplo com repetições), o lote fica entre 45 e 135 créditos; **o gasto real do piloto não foi medido**, porque o conector não informa. Nada é gerado sem o seu "sim" com esse número na frente. Cada peça passa depois pelo ajuste de medida, pela redução de triângulos, pela colisão pela grade e pela conferência (`Tools/Lorencia/conferir_prop.py`), e você aprova olhando dentro do jogo (`JOGAR_LORENCIA_NOVA.bat`).

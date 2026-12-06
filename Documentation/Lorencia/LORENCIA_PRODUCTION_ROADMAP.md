@@ -101,6 +101,12 @@ Medido em modo offline, 1600 × 900, GTX 1650 Ti, sem o limite da tela, com o ed
 
 Falta: **você andar pela cidade dentro do jogo e aprovar** (é a trava desta etapa e a do piloto), e o teste online. Enquanto o cenário novo não for promovido (etapa 4), o servidor usa a grade de paredes do cenário atual: monstro pode atravessar a muralha nova, o herói nasce ao lado da fonte porque o ponto de nascimento cai dentro dela, e o minimapa de Lorencia fica liso.
 
+### Etapa 3, lote (a): pedidos de arte da muralha (2026-12-05, decisão #158)
+
+Os pedidos de arte do trecho reto, do canto e da torre do portão estão escritos em `LORENCIA_CONCEPT_BRIEFS.md`, seção "Lote 3a", com as medidas da grade e um bloco de estilo novo, tirado das imagens aprovadas. Nada foi gerado. Próximo passo: você criar as três imagens no ChatGPT e mandar as aprovadas; depois, o seu "sim" para os modelos (45 a 135 créditos, referência).
+
+Ponto para você olhar: com 4,8 m, a muralha esconde o herói que anda encostado nela pelo lado de dentro, no sul e no leste ([foto](conceitos/dentro_do_jogo/07_heroi_some_atras_da_muralha_sul.jpg)).
+
 ## 2. Etapas e travas
 
 Cada etapa só começa com a trava da anterior liberada **por você**.
