@@ -124,6 +124,8 @@ Dimensões em tiles de planta (1 tile = 0,96 m). Orçamentos por tipo no pipelin
 | V3 | `lor_arbusto` | Arbusto baixo | — | Campo, junto à faixa em volta da cidade | Lote | Nenhuma | Hipótese |
 | R1–R3 | `lor_pedra_a`, `_b`, `_c` | Três pedras de tamanhos diferentes | — | Campo | Lote | Caixa nas grandes | Posições soltas confirmadas na grade |
 
+**Lote 3b (decisão #163, 2026-12-06):** os pedidos de arte de E1, E2, E4 e E5 estão escritos ([pedidos](LORENCIA_CONCEPT_BRIEFS.md), seção "Lote 3b"). O bar (E2) foi dividido em duas peças, `lor_bar` (casa do balcão, 11 × 7 tiles) e `lor_bar_patio` (pátio murado, 10 × 16), para não sair com metade do detalhe das outras. A aparência das quatro segue as imagens que o Diretor aprovar (pedra escura e telhado verde, como a casa do mago), não os prompts da seção 4.
+
 ### Só com a sua aprovação (nenhuma fonte)
 
 Barril, caixote, lampião, placa de rua, poço, carroça, banca de mercador. Dão vida à cidade, mas a pesquisa não achou nenhum deles. Entram um a um, se você quiser, e nunca onde a planta do original tem chão livre de passagem.

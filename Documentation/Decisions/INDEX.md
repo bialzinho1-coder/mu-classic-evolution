@@ -172,3 +172,4 @@
 | 160 | Lorencia nova, jogo online: o herói nascia preso e escondido | ✅ Aprovado | 197 |  |
 | 161 | Lorencia, anel da muralha: frestas fechadas nos encontros e as quatro pontes | ✅ Aprovado | 198 |  |
 | 162 | Lorencia, casa do mago (loja da Pasi): a cerca do portão e a mureta encostam na muralha | ✅ Aprovado | 199 |  |
+| 163 | Lorencia, etapa 3, lote (b): pedidos de arte das quatro construções | ✅ Aprovado | 200 |  |

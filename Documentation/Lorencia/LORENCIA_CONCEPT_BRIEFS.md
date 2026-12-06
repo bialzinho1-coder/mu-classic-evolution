@@ -6,6 +6,8 @@
 
 > **Lote da muralha (2026-12-05).** Os pedidos do trecho reto, do canto e do portão estão na seção [Lote 3a](#lote-3a--muralha-canto-e-portão), no fim deste documento, com um bloco de estilo novo, escrito a partir das imagens que você aprovou. As seções P1 a P4 abaixo são as do piloto e ficam como registro.
 
+> **Lote das construções (2026-12-06, decisão #163).** Os pedidos da ferraria, do bar (duas imagens) e das duas casas do baú estão na seção [Lote 3b](#lote-3b--as-quatro-construções), no fim deste documento. Cada um leva anexada a planta da peça (`conceitos/<peça>/planta.png`).
+
 ## Como usar
 
 1. No ChatGPT, crie um **Projeto** chamado "Lorencia" e cole o **bloco de estilo** nas instruções do projeto. Sem projeto, cole o bloco como primeira mensagem da conversa.
@@ -181,3 +183,142 @@ Frase opcional, só se você quiser o arco por cima da passagem (ele cobre o her
 ### Depois da aprovação (lote 3a)
 
 São três modelos. Pela referência da página do Tripo (15 créditos por modelo, até o triplo com repetições), o lote fica entre 45 e 135 créditos; **o gasto real do piloto não foi medido**, porque o conector não informa. Nada é gerado sem o seu "sim" com esse número na frente. Cada peça passa depois pelo ajuste de medida, pela redução de triângulos, pela colisão pela grade e pela conferência (`Tools/Lorencia/conferir_prop.py`), e você aprova olhando dentro do jogo (`JOGAR_LORENCIA_NOVA.bat`).
+
+## Lote 3b — as quatro construções
+
+> Escrito em 2026-12-06 (decisão #163), depois de o Diretor confirmar no jogo a muralha, as pontes e a casa do mago. **Nada foi gerado e nenhum crédito foi gasto.** São as construções que ainda aparecem como blocos lisos: a ferraria, o bar e as duas casas do baú.
+
+### O que a planta exige
+
+As medidas vêm da grade aprovada (`Client/Assets/Environment/Lorencia/bloqueio.json`). Cada peça tem um desenho da planta em `conceitos/<peça>/planta.png`, feito da grade por `python Tools/Lorencia/planta_da_peca.py`: é para **anexar ao pedido**.
+
+| Pedido | Peça | Pasta | Medida na grade | Quem fica ali | O que encosta na muralha |
+|---|---|---|---|---|---|
+| C1 | Ferraria | `conceitos/lor_ferraria/` | 12 × 10 tiles; frente cortada em diagonal | Ferreiro (Hanzo), em pé diante da forja | O fundo (norte) e o lado esquerdo (oeste) |
+| C2 | Bar, casa do balcão | `conceitos/lor_bar/` | 11 × 7 tiles | Taberneira (Lumen), **atrás do balcão** | Nada: fica no meio da cidade |
+| C3 | Bar, pátio murado | `conceitos/lor_bar_patio/` | 10 × 16 tiles | Ninguém; o herói entra e anda lá dentro | Nada |
+| C4 | Casa do baú sul | `conceitos/lor_casa_bau_sul/` | 17 × 10 tiles (casa de 9 × 8 e pátio) | Guardião do Baú, no pátio, ao lado da casa | A frente (sul) e o lado direito (leste) |
+| C5 | Casa do baú norte | `conceitos/lor_casa_bau_norte/` | 16 × 10 tiles, em "U" | Guardião do Baú, num nicho da fachada | O fundo (norte) e o lado direito (leste) |
+
+O que mudou em relação aos pedidos anteriores, e por quê:
+
+1. **A planta vai anexada.** A colisão segue sempre a grade (DEC-156). Quando o modelo nasce com outra forma, o herói esbarra em parede que não se vê ou atravessa o que se vê, como no portão da casa do mago. O desenho da planta dá ao ChatGPT a forma certa; ainda assim ele pode errar, e o que sobrar eu acerto no Blender.
+2. **O bar são duas imagens.** Ele tem 11 × 23 tiles (22 metros de comprimento). Numa imagem só, o modelo sairia com metade do detalhe das outras peças. Dividido em casa do balcão e pátio, cada parte fica do tamanho da casa do mago.
+3. **O que fica entre a câmera e alguém é baixo.** A câmera olha de sudeste. Pela regra da direção de arte, o que está a sul e a leste de um NPC tem no máximo 1,2 metro. Por isso o balcão do bar fica ao ar livre, sem toldo, e os pátios são fechados por mureta, não por parede.
+4. **A face que encosta na muralha é lisa.** Ninguém vê, e enfeite ali atravessaria a muralha.
+5. **Sem chama pintada.** O fogo de verdade é posto no jogo, nos braseiros; chama pintada no modelo fica parada.
+
+### Como usar (lote 3b)
+
+1. No ChatGPT, no projeto "Lorencia", mantenha o **bloco de estilo novo** (o do lote 3a, acima).
+2. Em cada pedido, **anexe a `planta.png` da peça** e duas ou três imagens suas já aprovadas (a casa do mago, a muralha e o portão), dizendo "use estas como referência de estilo". Continue sem anexar imagem de jogo e sem citar nome de jogo.
+3. Um pedido por vez. Antes de aprovar, confira: a forma bate com a planta? O que devia ser baixo está baixo? O lugar do NPC está vazio? Parece da mesma cidade da casa do mago?
+4. Grave a imagem aprovada na pasta da peça como `conceito_01.png` e mande aqui. O modelo no Tripo só começa depois, com a estimativa na frente e o seu "sim".
+
+### C1 — Ferraria
+
+Pasta: `conceitos/lor_ferraria/` · anexar `planta.png`
+
+```text
+Ferraria de uma cidade medieval murada, encaixada num canto de dentro da muralha.
+
+A imagem anexada chamada "planta" mostra a forma vista de cima, com um quadrado para cada metro. Siga essa forma e essas medidas. Desenhe a construção como quem está no canto de baixo à direita da planta, olhando para o canto de cima à esquerda (a seta vermelha). O que está riscado na planta é baixo, no máximo 1,2 metro. Os textos, a grade e as cores da planta não aparecem no desenho.
+
+Planta: 12 metros de largura no fundo; 6 metros de profundidade no lado esquerdo e 3 metros no lado direito. A frente é cortada em diagonal e fica virada para quem olha. Paredes grossas de pedra escura com 3,4 metros de altura. Telhado de placas verdes envelhecidas, com a cumeeira a 6 metros no máximo.
+
+A frente em diagonal é aberta: um alpendre sustentado por pilares de pedra, com a forja de pedra lá dentro cheia de brasas, um fole grande, e ferramentas, escudos e espadas pendurados na parede do fundo. No canto da frente, à esquerda, uma chaminé alta de pedra, com base de 3 por 1 metros.
+
+Diante da chaminé, soltos no chão e baixos (até 1 metro): uma bigorna sobre um toco de madeira, uma tina de pedra com água e uma bancada com martelos e lâminas por terminar. O ferreiro fica em pé ao lado da bigorna: deixe esse lugar vazio.
+
+O fundo e o lado esquerdo são paredes lisas e retas, sem enfeite, porque encostam na muralha. Sem pessoas, sem a muralha da cidade, sem chama alta.
+```
+
+### C2 — Bar, casa do balcão
+
+Pasta: `conceitos/lor_bar/` · anexar `planta.png`
+
+```text
+Taberna de uma cidade medieval murada: a casa do balcão, com o balcão do lado de fora, ao ar livre.
+
+A imagem anexada chamada "planta" mostra a forma vista de cima, com um quadrado para cada metro. Siga essa forma e essas medidas. Desenhe a construção como quem está no canto de baixo à direita da planta, olhando para o canto de cima à esquerda (a seta vermelha). O que está riscado na planta é baixo, no máximo 1,2 metro. Os textos, a grade e as cores da planta não aparecem no desenho.
+
+Planta: 11 metros de largura por 6 de profundidade. No fundo, uma casa comprida e estreita de pedra escura, de 10 por 2 metros, com parede de 3,4 metros e telhado de duas águas de placas verdes envelhecidas. Atrás dela, à direita, um anexo um pouco mais alto, de 5 por 2 metros, com uma chaminé de pedra.
+
+Na frente da casa, ao ar livre: um balcão comprido de madeira escura sobre base de pedra, com 8 metros de comprimento e 1,1 metro de altura, com canecas, pratos e um barril pequeno em cima. Entre o balcão e a casa há um corredor de 1 metro, de chão de pedra: é ali que a taberneira fica, deixe-o vazio. A parede da casa atrás do corredor tem prateleiras com garrafas, barris deitados e uma porta de madeira.
+
+À direita do balcão, um pilar quadrado e robusto de pedra, com um braseiro de ferro apagado e uma placa de madeira pendurada com uma caneca pintada.
+
+Nenhum toldo, telhado ou viga por cima do balcão, e nada alto na frente dele: quem olha de cima precisa ver inteira a pessoa que fica atrás do balcão. Sem pessoas.
+```
+
+### C3 — Bar, pátio murado
+
+Pasta: `conceitos/lor_bar_patio/` · anexar `planta.png`
+
+Entra no jogo logo ao sul da casa do balcão: o muro alto continua a parede esquerda da casa. O lado direito é aberto, virado para a praça da fonte.
+
+```text
+Pátio de uma taberna medieval, ao ar livre, sem nenhum telhado: um muro alto de um lado, uma mureta baixa do outro, mesas e barris.
+
+A imagem anexada chamada "planta" mostra a forma vista de cima, com um quadrado para cada metro. Siga essa forma e essas medidas. Desenhe a construção como quem está no canto de baixo à direita da planta, olhando para o canto de cima à esquerda (a seta vermelha). O que está riscado na planta é baixo, no máximo 1,2 metro. Os textos, a grade e as cores da planta não aparecem no desenho.
+
+Planta: 10 metros de largura por 16 de comprimento, em forma de "L". Os lados de cima e da direita são abertos. Piso de lajes de pedra, plano e fino, rente ao chão.
+
+Lado esquerdo: um muro de pedra escura com 2,5 metros de altura e 13 metros de comprimento, com capeamento de pedra e hera. Encostados nele, pelo lado de dentro: dois bancos compridos de madeira, de 2 metros cada, e, no canto de baixo, uma pilha de barris de 2 por 2 metros.
+
+Lado de baixo: uma mureta larga de pedra com 1,1 metro de altura e 10 metros de comprimento, com um canteiro de flores roxas por cima. Encostada nela, pelo lado de dentro, uma mesa comprida de madeira com dois bancos, de 2 por 3 metros. Na ponta direita da mureta, um pilar baixo de pedra. Do lado de fora da mureta, perto da ponta direita, um pedestal de pedra de 2 por 2 metros com um braseiro de ferro apagado.
+
+Tudo, menos o muro da esquerda, tem no máximo 1,2 metro de altura. O meio do pátio fica vazio. Sem pessoas.
+```
+
+### C4 — Casa do baú sul
+
+Pasta: `conceitos/lor_casa_bau_sul/` · anexar `planta.png`
+
+```text
+Casa-forte de uma cidade medieval murada, onde os moradores guardam os seus bens, com um pátio ao lado.
+
+A imagem anexada chamada "planta" mostra a forma vista de cima, com um quadrado para cada metro. Siga essa forma e essas medidas. Desenhe a construção como quem está no canto de baixo à direita da planta, olhando para o canto de cima à esquerda (a seta vermelha). O que está riscado na planta é baixo, no máximo 1,2 metro. Os textos, a grade e as cores da planta não aparecem no desenho.
+
+Planta: 17 metros de largura por 10 de profundidade. À esquerda fica a casa; à direita, o pátio.
+
+A casa: um corpo de 8 por 4 metros na frente e, atrás dele, do lado esquerdo, um segundo corpo que recua em degraus por mais 4 metros. Paredes grossas de pedra escura com 3,4 metros de altura, janelas pequenas com grade de ferro, telhado de placas verdes envelhecidas com a cumeeira a 6 metros no máximo. A porta, de madeira reforçada com ferro, fica na face direita da casa, virada para o pátio.
+
+O pátio: calçado de lajes de pedra, plano, de 8 por 8 metros. No fundo dele, uma mureta de pedra com 1,2 metro de altura e 8 metros de comprimento. Entra-se no pátio pelo canto de cima à esquerda, pelo vão entre a casa e a mureta. Na borda da frente, à direita, uma fila de caixotes e barris com 4 metros de comprimento e 1 metro de altura. Perto do meio, à direita, um baú grande de ferro e madeira, com 2 metros de largura e 1 de altura, sobre um estrado de pedra.
+
+O guardião fica em pé no pátio, logo à direita da porta da casa: deixe esse lugar vazio. Nada alto no pátio.
+
+A frente do conjunto (a de baixo na planta) e o lado direito do pátio encostam na muralha: a face da frente da casa é lisa e reta, sem enfeite, e o pátio não tem mureta nesses dois lados. Sem pessoas, sem a muralha da cidade.
+```
+
+### C5 — Casa do baú norte
+
+Pasta: `conceitos/lor_casa_bau_norte/` · anexar `planta.png`
+
+```text
+Casa-forte de uma cidade medieval murada, em forma de "U", com um pátio no meio aberto para a frente.
+
+A imagem anexada chamada "planta" mostra a forma vista de cima, com um quadrado para cada metro. Siga essa forma e essas medidas. Desenhe a construção como quem está no canto de baixo à direita da planta, olhando para o canto de cima à esquerda (a seta vermelha). O que está riscado na planta é baixo, no máximo 1,2 metro. Os textos, a grade e as cores da planta não aparecem no desenho.
+
+Planta: 16 metros de largura por 10 de profundidade.
+
+No fundo, o corpo principal: comprido, de 16 por 4 metros, de pedra escura, com parede de 3,4 metros e telhado de placas verdes envelhecidas, cumeeira a 6 metros no máximo. No meio da fachada virada para o pátio há um nicho de 2 metros de largura e 1 de profundidade, com uma porta-forte de ferro no fundo. O guardião fica em pé nesse nicho: deixe-o vazio.
+
+Do lado esquerdo, uma ala alta de 3 por 4 metros avança para a frente, com o mesmo telhado.
+
+Todo o resto que fecha o pátio é baixo, no máximo 1,2 metro. À esquerda, saindo da ala: uma bancada de pedra de 5 por 2 metros, com baús pequenos e sacos em cima. À direita: uma mureta de pedra em "L", com caixotes encostados. Na frente, dos dois lados da entrada do pátio: dois pedestais quadrados de pedra, de 2 por 2 metros, cada um com um braseiro de ferro apagado.
+
+O pátio é calçado de lajes de pedra, plano, e a entrada entre os dois pedestais tem 7 metros de largura.
+
+O fundo e o lado direito são paredes lisas e retas, sem enfeite, porque encostam na muralha. Sem pessoas, sem a muralha da cidade.
+```
+
+### Depois da aprovação (lote 3b)
+
+São cinco modelos. Pela referência da página do Tripo (15 créditos por modelo, até o triplo com repetições), o lote fica entre **75 e 225 créditos**; o gasto real dos lotes anteriores não foi medido, porque o conector não informa. Nada é gerado sem o seu "sim" com esse número na frente. Cada peça passa depois pelo ajuste de medida contra a planta, pela redução de triângulos, pela colisão pela grade, pela conferência (`Tools/Lorencia/conferir_prop.py`) e pela foto dentro do jogo; você aprova olhando no jogo (`JOGAR_LORENCIA_NOVA.bat`).
+
+Três pontos que você decide quando vir as peças no jogo, e que não travam as imagens:
+
+- **Casas altas escondem o herói que passa por trás.** A casa do baú sul fica a leste da entrada do portão sul: com 6 metros de cumeeira, ela cobre parte de quem entra por ali. É a mesma questão da muralha e da copa das árvores.
+- **O Treinador** (NPC do projeto) está hoje em cima da mureta sul do pátio do bar (conflito C-2 da planta). Ele precisa mudar de lugar antes de a cidade nova virar o padrão.
+- **As cinco peças pequenas** (duas ao lado da rua leste, duas na rua do portão, uma diante do bar) continuam como blocos: são o lote 3c.

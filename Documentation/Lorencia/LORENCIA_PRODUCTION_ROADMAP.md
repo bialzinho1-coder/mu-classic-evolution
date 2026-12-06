@@ -123,6 +123,14 @@ Você andou pela cidade e mostrou as aberturas nos encontros das peças. Agora c
 
 Limites: os módulos de ponte foram esticados de 9% a 15% no comprimento; a base das torres e a margem do fosso (a faixa cinza entre a muralha e a água) são cor lisa, sem textura.
 
+### Etapa 3, lote (a), acerto: a casa do mago encosta na muralha (2026-12-06, decisão #162)
+
+Você abriu o jogo, confirmou os encontros da muralha e as pontes, e mostrou a cerca do portão da casa do mago parando antes da muralha. A cerca foi esticada até a muralha sul e a loja foi 0,25 tile para oeste. Você reabriu o jogo e confirmou: "Ficou boa".
+
+### Etapa 3, lote (b): pedidos de arte das construções (2026-12-06, decisão #163)
+
+Você escolheu as construções como a próxima frente. Os pedidos de arte da ferraria, do bar (em duas imagens: casa do balcão e pátio) e das duas casas do baú estão em `LORENCIA_CONCEPT_BRIEFS.md`, seção "Lote 3b". Cada peça tem a planta desenhada da grade em `conceitos/<peça>/planta.png`, para anexar ao pedido. Nada foi gerado. Próximo passo: você criar as cinco imagens no ChatGPT e mandar as aprovadas; depois, o seu "sim" para os modelos (75 a 225 créditos, referência).
+
 ## 2. Etapas e travas
 
 Cada etapa só começa com a trava da anterior liberada **por você**.
