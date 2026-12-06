@@ -38,7 +38,7 @@
 | Arquivos de regras (`*Rules.cs`, `*Formulas.cs`) | 32 |
 | Arquivos de teste: jogo / rede | 60 / 9 |
 | Arquivos de áudio no cliente | 0 |
-| Último commit que mexeu no código do jogo | 2606cd9 (2026-12-05) Lorencia stage 1: scenery switch, and the pilot runs in the game behind it (#157) |
+| Último commit que mexeu no código do jogo | 3d76939 (2026-12-05) Build the Lorencia city wall ring from the Director's concept art (#159) |
 <!-- /AUTO:fatos -->
 
 Medidas escritas à mão, com a origem:
