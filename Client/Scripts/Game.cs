@@ -761,10 +761,80 @@ public partial class Game : Node3D
         if (closest == Vector3.Zero && ++_spawnWaitFrames < 120)
             return false;
 
+        // Decisão #160: na Lorencia nova o ponto andável mais próximo pode ser um bolsão fechado da planta (um tile
+        // livre no meio de uma construção) ou o topo de um bloco — de lá o herói não sai. Vale o chão ligado à cidade.
+        if (_newSceneryBody is not null && closest != Vector3.Zero && ReachableGround(map, closest) is { } open)
+            closest = open;
+
         if (closest != Vector3.Zero && Flat(closest).DistanceTo(Flat(_player.GlobalPosition)) > 0.3f)
+        {
             _player.GlobalPosition = closest + Vector3.Up * 0.1f;
+            var logical = WorldToLogical(_player.GlobalPosition);
+            if (Online && ((Vector2)(logical - _lastSentLogical)).Length() > ServerMoveStep)
+                _ = RelocateOnServerAsync(logical);
+        }
         _spawnSnapped = true;
         return true;
+    }
+
+    /// <summary>Passo de cada pedido ao levar o herói a um ponto distante (o servidor aceita 50 unidades por pedido).</summary>
+    private const float ServerMoveStep = 40f;
+
+    /// <summary>
+    /// Decisão #160: devolve o chão andável mais próximo de <paramref name="from"/> que tem caminho até a chegada da
+    /// cidade do mapa, ou <c>null</c> se o próprio ponto já serve. Procura em anéis de um tile em volta.
+    /// </summary>
+    private static Vector3? ReachableGround(Rid map, Vector3 from)
+    {
+        var (_, townX, townY) = MapCatalog.RespawnPoint(GameSession.MapId);
+        var town = NavigationServer3D.MapGetClosestPoint(map, LogicalToWorld(townX, townY));
+        if (town == Vector3.Zero) return null;
+
+        bool Reaches(Vector3 p)
+        {
+            if (Mathf.Abs(p.Y - town.Y) > 0.5f) return false; // em cima de um bloco, não no chão
+            var path = NavigationServer3D.MapGetPath(map, p, town, true);
+            return path.Length > 0 && Flat(path[^1]).DistanceTo(Flat(town)) < 0.5f;
+        }
+
+        if (Reaches(from)) return null;
+        const float tile = 0.96f;
+        for (var radius = tile; radius <= 40 * tile; radius += tile)
+            for (var i = 0; i < 16; i++)
+            {
+                var angle = Mathf.Tau * i / 16;
+                var probe = new Vector3(from.X + Mathf.Cos(angle) * radius, town.Y, from.Z + Mathf.Sin(angle) * radius);
+                var near = NavigationServer3D.MapGetClosestPoint(map, probe);
+                if (Flat(near).DistanceTo(Flat(probe)) < 0.3f && Reaches(near)) return near;
+            }
+        return town;
+    }
+
+    /// <summary>
+    /// Decisão #160: avisa o servidor de que o herói foi levado a um ponto longe do salvo, em passos que ele aceita —
+    /// senão o primeiro movimento seria recusado e o herói voltaria para o lugar de onde não sai.
+    /// </summary>
+    private async System.Threading.Tasks.Task RelocateOnServerAsync(Vector2I to)
+    {
+        _moveInFlight = true;
+        try
+        {
+            var at = (Vector2)_lastSentLogical;
+            var goal = (Vector2)to;
+            for (var guard = 0; guard < 64 && at.DistanceTo(goal) > 0.5f; guard++)
+            {
+                var next = at.DistanceTo(goal) <= ServerMoveStep ? goal : at + (goal - at).Normalized() * ServerMoveStep;
+                var (success, _, x, y) = await GameSession.Connection!.SendMoveAsync(Mathf.RoundToInt(next.X), Mathf.RoundToInt(next.Y));
+                if (!success) break;
+                at = new Vector2(x, y);
+                _lastSentLogical = new Vector2I(x, y);
+                (GameSession.PositionX, GameSession.PositionY) = (x, y);
+            }
+        }
+        finally
+        {
+            _moveInFlight = false;
+        }
     }
 
     private void TryAttack(Monster target)

@@ -6,6 +6,9 @@ extends SceneTree
 ##      (x, y em tiles do mapa; com --lorencia-nova a chave de cenário fica ligada, como no JOGAR_LORENCIA_NOVA.bat)
 ##      anda:ax,ay,bx,by,nome  em vez de um ponto: põe o herói em A, clica no chão em B como o jogador faria e diz onde
 ##                             ele parou (prova que o clique-para-andar contorna a colisão do cenário)
+##      nasce:sx,sy,bx,by,nome  como se o servidor tivesse salvo o herói em S (tiles, pode ter fração; canto do tile =
+##                             inteiro): põe ele lá, refaz o encaixe do nascimento, fotografa onde ficou e clica no
+##                             chão em B para ver se ele sai do lugar (decisão #160)
 
 const TILE := 0.96
 const HALF := 122.88
@@ -43,6 +46,21 @@ func _run() -> void:
 		label, load_ms, scenery.get_child_count() if scenery != null else -1,
 		RenderingServer.get_video_adapter_name(), OS.get_processor_name(), str(root.size)])
 	for i in range(2, args.size()):
+		if String(args[i]).begins_with("nasce:"):
+			# como se o servidor tivesse salvo o herói em S: põe ele lá, refaz o encaixe do nascimento e clica em B
+			var s: PackedStringArray = String(args[i]).substr(6).split(",")
+			player.global_position = Vector3(float(s[0]) * TILE - HALF, 0.1, -(float(s[1]) * TILE - HALF))
+			game.set("_spawnSnapped", false)
+			game.set("_spawnWaitFrames", 0)
+			for f in 30:
+				await process_frame
+			var born := player.global_position
+			await RenderingServer.frame_post_draw
+			var shot := "%s/jogo_%s_nasce_%s.jpg" % [out_dir, label, s[4]]
+			root.get_texture().get_image().save_jpg(shot, 0.88)
+			print("nasce=%s salvo=(%s,%s) ficou=(%.2f,%.2f) altura=%.2f foto=%s" % [s[4], s[0], s[1], (born.x + HALF) / TILE, (-born.z + HALF) / TILE, born.y, shot])
+			await _walk(game, player, PackedStringArray(["", "", s[2], s[3], s[4]]))
+			continue
 		if String(args[i]).begins_with("anda:"):
 			await _walk(game, player, String(args[i]).substr(5).split(","))
 			continue
@@ -78,7 +96,8 @@ func _run() -> void:
 func _walk(game: Node, player: Node3D, parts: PackedStringArray) -> void:
 	var a := Vector3((float(parts[0]) + 0.5) * TILE - HALF, 0.1, -((float(parts[1]) + 0.5) * TILE - HALF))
 	var b := Vector3((float(parts[2]) + 0.5) * TILE - HALF, 0.0, -((float(parts[3]) + 0.5) * TILE - HALF))
-	player.global_position = a
+	if parts[0] != "":
+		player.global_position = a
 	for f in 60:
 		await process_frame
 	var camera: Camera3D = game.get_node("Camera3D")
