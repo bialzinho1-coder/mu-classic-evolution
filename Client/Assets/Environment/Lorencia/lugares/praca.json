@@ -1,0 +1,12 @@
+{
+  "versao": 1,
+  "lugar": "praca",
+  "origem": "Peças soltas em volta da fonte (volumes O1 e O2 da grade), decisão #165. O que cada bloco é no original não tem fonte (LORENCIA_OBJETOS_POR_LUGAR.md, seções 6 e 7): são propostas da equipe. O1: duas bancas de mercado sem toldo ladeando a rua leste. O2: carga de mercado (barris, caixotes, sacos) a sudoeste e uma carroça carregada a noroeste. As mesas ficam só no pátio do bar.",
+  "sem_desenho": ["O1", "O2"],
+  "objetos": [
+    {"nome": "praca_banca_norte", "arranjo": "banca_cheia", "tile": [148.0, 131.0]},
+    {"nome": "praca_banca_sul", "arranjo": "banca_cheia_b", "tile": [148.0, 125.0], "giro": 180},
+    {"nome": "praca_carga", "arranjo": "carga_mercado", "tile": [136.0, 122.5]},
+    {"nome": "praca_carroca", "arranjo": "carroca_carregada", "tile": [136.0, 133.3], "giro": 180}
+  ]
+}

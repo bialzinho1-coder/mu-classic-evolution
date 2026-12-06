@@ -21,7 +21,14 @@ BUDGET = {
     "grande": (8000, 15000, 2048),
     "arvore": (1500, 3000, 1024),
     "muralha": (1500, 4000, 1024),     # trecho e canto: repetem-se pelo anel (16 trechos, 4 cantos)
+    "objeto": (100, 4000, 1024),       # objeto solto do cenário (baú, carroça, cavalete): decisão #164
+    # Alvenaria de um lugar inteiro (Tools/Lorencia/gerar_alvenaria.py, decisão #165): paredes, muretas, balcão,
+    # pisos e telhados num arquivo só. Medido: bar 6,3 mil (21 x 13 tiles, o maior), casas do baú 4,2 e 5,5 mil.
+    # Teto de 10 mil = o maior lugar medido mais metade, e o mesmo teto da loja da Pasi. As imagens são os azulejos
+    # de Kit/texturas, divididos por todos os lugares (512 px; 1024 só com decisão).
+    "alvenaria": (1500, 10000, 1024),
 }
+ALVENARIA_MATERIAIS = 7                # os materiais do kit (lor_kit_*), os mesmos em todos os lugares
 KIND = {
     "lor_loja_pasi": "casa",
     "lor_fonte": "fonte",
@@ -32,12 +39,24 @@ KIND = {
     "lor_muralha_4": "muralha",
     "lor_muralha_canto": "muralha",
     "lor_portao": "grande",
+    "lor_galpao_ferreiro": "casa",
+    "lor_bau_aberto": "objeto",        # decisão #165: o baú é um objeto só; o arranjo é montado na cena (arranjos.json)
+    "lor_bau_fechado": "objeto",
+    "lor_moedas": "objeto",
+    "lor_espada_tesouro": "objeto",
+    "lor_corrente": "objeto",
+    "lor_barril": "objeto",
+    "lor_carroca": "objeto",
+    "lor_cavalete": "objeto",
+    "lor_caixa_balas": "objeto",
 }
 PER_PIECE = {"lor_ponte_modulo": 2}    # quantas vezes o arquivo entra em uma peça
 # Teto próprio de uma peça, com o motivo (decisão em que foi registrado). Aparece no relatório como exceção.
 EXCEPTION = {
     "lor_loja_pasi": (10000, "#155: a peça aprovada é torre, pátio, banca e cerca de ferro, não a casa térrea do "
                              "orçamento; abaixo de 10 mil o portão de ferro se desfaz"),
+    "lor_galpao_ferreiro": (10000, "#164: galpão com toldo de varas, cavalete de lanças e caixote de espadas, todos "
+                                   "finos; a versão de 6 mil foi vista só de longe e não foi posta no jogo"),
 }
 
 
@@ -106,12 +125,16 @@ def check(path, tree_types, sunk):
                 loose += islands(pos, idx)[1:]
     sizes = []
     for im in doc.get("images", []):
+        if "uri" in im:                                      # azulejo do kit: arquivo ao lado, um só para todos os lugares
+            sizes.append(Image.open(os.path.join(os.path.dirname(path), im["uri"])).size)
+            continue
         v = doc["bufferViews"][im["bufferView"]]
         start = v.get("byteOffset", 0)
         sizes.append(Image.open(io.BytesIO(blob[start:start + v["byteLength"]])).size)
-    kind = KIND.get(name)
+    kind = KIND.get(name) or ("alvenaria" if name.endswith("_alvenaria") else None)
     times = PER_PIECE.get(name, 1)
-    collision = os.path.exists(os.path.splitext(path)[0] + ".colisao.json") or name in tree_types
+    # A alvenaria não tem arquivo de colisão: fica em tile que a grade bloqueia (conferido por gerar_alvenaria.py).
+    collision = os.path.exists(os.path.splitext(path)[0] + ".colisao.json") or name in tree_types or kind == "alvenaria"
     problems, notes = [], []
     if kind is None:
         problems.append("sem tipo em conferir_prop.py")
@@ -126,7 +149,7 @@ def check(path, tree_types, sunk):
             notes.append("triângulos abaixo da faixa (%d): não é defeito" % t_min)
         if any(max(s) > px for s in sizes):
             problems.append("imagem de %d px acima do máximo %d" % (max(max(s) for s in sizes), px))
-    if len(doc.get("materials", [])) > 3:
+    if len(doc.get("materials", [])) > (ALVENARIA_MATERIAIS if kind == "alvenaria" else 3):
         problems.append("%d materiais" % len(doc["materials"]))
     if lo[1] < -0.05:
         if name in sunk:        # a peça entra afundada de propósito (a ponte desce ao fosso; a loja enterra a plataforma)
@@ -166,9 +189,25 @@ def main():
                 sunk[os.path.splitext(os.path.basename(doc["arquivos"][piece["arquivo"]]))[0]] = -piece["y"]
     layout = os.path.join(folder, "..", "piloto.json")
     if os.path.exists(layout):
-        for piece in json.load(open(layout, encoding="utf-8"))["pecas"]:
+        scene = json.load(open(layout, encoding="utf-8"))
+        for piece in scene["pecas"]:
             if piece.get("y", 0) < 0:
                 sunk[os.path.splitext(os.path.basename(piece["arquivo"]))[0]] = -piece["y"]
+        # Os objetos soltos (decisão #164) não têm arquivo de colisão: ficam em tile que a grade já bloqueia.
+        # Desde a decisão #165 eles vêm dos arquivos de lugar ("lugares") e dos arranjos ("arranjos").
+        things = list(scene.get("objetos", []))
+        root = os.path.join(folder, "..", "..", "..", "..")          # a pasta Client (res://)
+        for ref in scene.get("lugares", []):
+            place = json.load(open(os.path.join(root, ref.replace("res://", "")), encoding="utf-8"))
+            things += place.get("objetos", [])
+        if "arranjos" in scene:
+            groups = json.load(open(os.path.join(root, scene["arranjos"].replace("res://", "")), encoding="utf-8"))
+            for group in groups.values():
+                if isinstance(group, dict):
+                    things += group.get("partes", [])
+        for thing in things:
+            if "arquivo" in thing:
+                tree_types.add(os.path.splitext(os.path.basename(thing["arquivo"]))[0])
     bad = 0
     for f in sorted(os.listdir(folder)):
         if not f.endswith(".glb"):

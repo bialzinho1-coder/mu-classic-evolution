@@ -1,0 +1,13 @@
+{
+  "versao": 1,
+  "lugar": "ferraria",
+  "origem": "Cena do ferreiro Hanzo (volume E1 e a fileira O4 da grade): objetos soltos em tiles bloqueados (decisões #164 e #165). O galpão é a peça lor_galpao_ferreiro, que continua em piloto.json porque tem colisão em caixas própria.",
+  "sem_desenho": ["O4"],
+  "objetos": [
+    {"nome": "ferreiro_carroca", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_carroca.glb", "tile": [121.05, 143.95], "giro": 0, "escala": 0.5},
+    {"nome": "ferreiro_caixa_balas", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_caixa_balas.glb", "tile": [118.2, 143.38], "giro": 0, "escala": 0.8},
+    {"nome": "ferreiro_baus", "arranjo": "baus_empilhados", "tile": [119.6, 143.45], "giro": -12, "escala": 0.8},
+    {"nome": "ferreiro_cavalete_1", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_cavalete.glb", "tile": [127.0, 146.5], "escala": 0.9},
+    {"nome": "ferreiro_cavalete_2", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_cavalete.glb", "tile": [129.0, 146.5], "escala": 0.9}
+  ]
+}

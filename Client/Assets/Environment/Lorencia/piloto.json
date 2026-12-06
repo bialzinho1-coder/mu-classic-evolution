@@ -1,12 +1,111 @@
 {
-  "versao": 1,
-  "origem": "Cena de teste do piloto de Lorencia (decisão #143). Posições em tiles contínuos: inteiro = canto do tile. As quatro pontes (dois módulos em fila cada, decisão #148) saem do arquivo do anel desde a decisão #161: entram por baixo do arco do portão e a colisão delas é a da grade. A loja fica 0,3 tile ao norte do centro dos volumes dela (o portão do modelo cai mais perto da abertura da grade; mais que isso a cerca dos fundos invade a rua), 0,25 tile a oeste (o fundo dela encosta na muralha oeste; a cerca ao sul do portão foi esticada até a muralha sul por Tools/Lorencia/esticar_glb.py, decisão #162) e desce 0,37 m: o pátio dela é uma plataforma, e o herói anda na altura zero (decisão #155). Fogo e água: <peça>.efeitos.json ao lado do GLB. Colisão: <peça>.colisao.json (Tools/Lorencia/gerar_colisao.py) e, nas árvores, colisao_raio em arvores.json. A muralha (decisão #159): os volumes de muralha do bloqueio não são desenhados (sem_desenho_tipos) mas continuam valendo como colisão; no lugar deles entram os trechos, cantos e portões de muralha.json (Tools/Lorencia/gerar_muralha.py). Lida por Tools/lorencia_piloto.gd.",
-  "sem_volumes": ["E3", "F1"],
-  "sem_desenho_tipos": ["muralha"],
-  "muralha": "res://Assets/Environment/Lorencia/muralha.json",
-  "arvores": "res://Assets/Environment/Lorencia/arvores.json",
-  "pecas": [
-    {"nome": "lor_loja_pasi", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_loja_pasi.glb", "tile": [117.25, 112.3], "giro": 0, "y": -0.37},
-    {"nome": "lor_fonte", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_fonte.glb", "tile": [141.0, 128.0], "giro": 0}
-  ]
+ "versao": 1,
+ "origem": "Cena de teste do piloto de Lorencia (decisão #143). Posições em tiles contínuos: inteiro = canto do tile. As quatro pontes (dois módulos em fila cada, decisão #148) saem do arquivo do anel desde a decisão #161: entram por baixo do arco do portão e a colisão delas é a da grade. A loja fica 0,3 tile ao norte do centro dos volumes dela (o portão do modelo cai mais perto da abertura da grade; mais que isso a cerca dos fundos invade a rua), 0,25 tile a oeste (o fundo dela encosta na muralha oeste; a cerca ao sul do portão foi esticada até a muralha sul por Tools/Lorencia/esticar_glb.py, decisão #162) e desce 0,37 m: o pátio dela é uma plataforma, e o herói anda na altura zero (decisão #155). Fogo e água: <peça>.efeitos.json ao lado do GLB. Colisão: <peça>.colisao.json (Tools/Lorencia/gerar_colisao.py) e, nas árvores, colisao_raio em arvores.json. A muralha (decisão #159): os volumes de muralha do bloqueio não são desenhados (sem_desenho_tipos) mas continuam valendo como colisão; no lugar deles entram os trechos, cantos e portões de muralha.json (Tools/Lorencia/gerar_muralha.py). Lida por Tools/lorencia_piloto.gd.",
+ "sem_volumes": [
+  "E3",
+  "F1",
+  "E1"
+ ],
+ "sem_desenho": [
+  "E2",
+  "E4",
+  "E5"
+ ],
+ "sem_desenho_tipos": [
+  "muralha"
+ ],
+ "muralha": "res://Assets/Environment/Lorencia/muralha.json",
+ "arvores": "res://Assets/Environment/Lorencia/arvores.json",
+ "pecas": [
+  {
+   "nome": "lor_loja_pasi",
+   "arquivo": "res://Assets/Environment/Lorencia/Props/lor_loja_pasi.glb",
+   "tile": [
+    117.25,
+    112.3
+   ],
+   "giro": 0,
+   "y": -0.37
+  },
+  {
+   "nome": "lor_fonte",
+   "arquivo": "res://Assets/Environment/Lorencia/Props/lor_fonte.glb",
+   "tile": [
+    141.0,
+    128.0
+   ],
+   "giro": 0
+  },
+  {
+   "nome": "lor_galpao_ferreiro",
+   "arquivo": "res://Assets/Environment/Lorencia/Props/lor_galpao_ferreiro.glb",
+   "tile": [
+    118.75,
+    144.0
+   ],
+   "giro": 0,
+   "y": -0.28
+  },
+  {
+   "nome": "lor_bar_alvenaria",
+   "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bar_alvenaria.glb",
+   "tile": [
+    125,
+    128
+   ],
+   "giro": 0
+  },
+  {
+   "nome": "lor_casa_bau_sul_alvenaria",
+   "arquivo": "res://Assets/Environment/Lorencia/Props/lor_casa_bau_sul_alvenaria.glb",
+   "tile": [
+    145,
+    112
+   ],
+   "giro": 0
+  },
+  {
+   "nome": "lor_casa_bau_norte_alvenaria",
+   "arquivo": "res://Assets/Environment/Lorencia/Props/lor_casa_bau_norte_alvenaria.glb",
+   "tile": [
+    146,
+    144
+   ],
+   "giro": 0
+  }
+ ],
+ "arranjos": "res://Assets/Environment/Lorencia/arranjos.json",
+ "lugares": [
+  "res://Assets/Environment/Lorencia/lugares/ferraria.json",
+  "res://Assets/Environment/Lorencia/lugares/bar.json",
+  "res://Assets/Environment/Lorencia/lugares/casa_bau_sul.json",
+  "res://Assets/Environment/Lorencia/lugares/casa_bau_norte.json",
+  "res://Assets/Environment/Lorencia/lugares/praca.json"
+ ],
+ "kit": {
+  "arquivo": "res://Assets/Environment/Lorencia/Kit/lor_kit_moveis.glb",
+  "modulos": {
+   "braseiro": {
+    "fogo": [
+     [
+      0.0,
+      0.96,
+      0.0
+     ]
+    ]
+   },
+   "tocha_parede": {
+    "fogo": [
+     [
+      0.0,
+      0.547,
+      0.237
+     ]
+    ]
+   },
+   "banca_varal": {
+    "sombra": false
+   }
+  }
+ }
 }

@@ -10,6 +10,7 @@ const WATER_Y := -1.6
 const MIN_WALL := 1.8
 const WALL := 1.8   # altura da colisão: a faixa que o gerador da grade de paredes do servidor testa
 const TREE_RANGE := 40.0  # além disto a árvore não é desenhada nem faz sombra: a câmera do jogo não chega a ver tão longe
+const THING_RANGE := 45.0  # o mesmo para móveis e objetos soltos (decisão #165)
 const BLOCKOUT := "res://Assets/Environment/Lorencia/bloqueio.json"
 const COLORS := {
 	"grama": Color("4D6B33"), "calcamento": Color("5C574F"), "muralha": Color("787369"), "construcao": Color("CCBDA1"),
@@ -28,6 +29,35 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	var holes: Array = layout.get("sem_chao", [])  # retângulos de tiles em que a própria peça traz o piso (a ponte)
 	# Tipos de volume que já têm modelo por cima mas continuam valendo como colisão (a muralha: decisão #159).
 	var no_draw: Array = layout.get("sem_desenho_tipos", [])
+	# Volumes que têm objetos soltos por cima (decisão #164): o bloco não é desenhado, a colisão dele continua valendo.
+	var no_draw_ids: Array = layout.get("sem_desenho", []).duplicate()
+	# Os lugares (decisão #165): um arquivo por lugar (bar, casas do baú, ferraria), com a alvenaria dele em "pecas"
+	# e os móveis e objetos em "objetos". Um lugar só esconde o DESENHO de um volume ("sem_desenho"); a colisão é
+	# sempre a da grade (DEC-156), por isso "sem_volumes" e "sem_chao" são recusados em arquivo de lugar.
+	var place_pieces: Array = []
+	var place_things: Array = []
+	for place_path in layout.get("lugares", []):
+		var place: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(place_path))
+		var place_name: String = place.get("lugar", String(place_path).get_file().get_basename())
+		if place.has("sem_volumes") or place.has("sem_chao"):
+			push_error("piloto: %s não pode ter sem_volumes nem sem_chao (apagariam a colisão da grade)" % place_path)
+		for id in place.get("sem_desenho", []):
+			if not no_draw_ids.has(id):
+				no_draw_ids.append(id)
+		for pp in place.get("pecas", []):
+			place_pieces.append(pp)
+		var count := 0
+		for o in place.get("objetos", []):
+			var entry: Dictionary = o.duplicate()
+			if not entry.has("nome"):
+				var model: String = entry["kit"] if entry.has("kit") else String(entry["arquivo"]).get_file().get_basename()
+				entry["nome"] = "%s_%s_%d" % [place_name, model, count]
+			count += 1
+			entry["lugar"] = place_name
+			place_things.append(entry)
+	# Materiais do kit (nome começando por "lor_kit_"): o mesmo nome em arquivos diferentes vira um material só,
+	# para as texturas de azulejo não subirem uma vez por lugar.
+	var shared := {}
 	var ring := {}
 	if layout.has("muralha"):
 		ring = JSON.parse_string(FileAccess.get_file_as_string(layout["muralha"]))
@@ -84,7 +114,7 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	# Volumes do bloqueio que ainda não têm modelo.
 	for v in data["volumes"]:
 		var kind: String = v["tipo"]
-		if kind == "entorno" or skip_ids.has(v["id"]) or no_draw.has(kind) or _inside_any(holes, v["tiles"]) or _inside_any(ring_holes, v["tiles"]):
+		if kind == "entorno" or skip_ids.has(v["id"]) or no_draw.has(kind) or no_draw_ids.has(v["id"]) or _inside_any(holes, v["tiles"]) or _inside_any(ring_holes, v["tiles"]):
 			continue
 		var a := _corner(v["tiles"][0], v["tiles"][3] + 1)
 		var b := _corner(v["tiles"][2] + 1, v["tiles"][1])
@@ -141,7 +171,7 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 		_solid(body, red, Vector3(a.x, WATER_Y if moat else 0.0, a.z), Vector3(b.x, max(float(v["altura"]), WALL), b.z))
 
 	# As peças do piloto, já na medida (Tools/Lorencia/ajustar_prop.py). Posição em tiles contínuos: inteiro = canto do tile.
-	for p in layout.get("pecas", []):
+	for p in layout.get("pecas", []) + place_pieces:
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		var err := doc.append_from_file(ProjectSettings.globalize_path(p["arquivo"]), state)
@@ -149,6 +179,7 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 			push_error("piloto: não abriu %s (erro %d)" % [p["arquivo"], err])
 			continue
 		var prop: Node3D = doc.generate_scene(state)
+		_share(prop, shared)
 		prop.name = p["nome"]
 		prop.position = Vector3(float(p["tile"][0]) * TILE - HALF, float(p.get("y", 0.0)), -(float(p["tile"][1]) * TILE - HALF))
 		prop.rotation_degrees = Vector3(0, float(p.get("giro", 0.0)), 0)
@@ -164,6 +195,60 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 			for c in col.get("caixas", []):
 				_solid(body, red, Vector3(prop.position.x + float(c[0]), base, prop.position.z + float(c[1])),
 					Vector3(prop.position.x + float(c[2]), base + float(col.get("altura", WALL)), prop.position.z + float(c[3])))
+
+	# Os objetos soltos (decisão #164): baú, carroça, cavalete. Um modelo por objeto, sem piso e sem parede, posto no
+	# lugar em tiles contínuos, girado e com escala à vontade. Não têm colisão própria: a colisão é a da grade
+	# (DEC-156), então cada um fica em tile que a grade bloqueia. Cada arquivo é aberto uma vez e repetido.
+	# Móveis do kit (decisão #165): um arquivo só ("kit" em piloto.json) com um nó por móvel, feito no Blender com as
+	# texturas das peças pagas. A entrada do objeto traz "kit": "<nome do nó>" no lugar de "arquivo".
+	var all_things: Array = layout.get("objetos", []) + place_things
+	if not all_things.is_empty():
+		var things := Node3D.new()
+		things.name = "Objetos"
+		root.add_child(things)
+		var opened := {}
+		var kit: Dictionary = layout.get("kit", {})
+		# Arranjos (decisão #165): o objeto é criado sozinho (um baú, um monte de moedas) e o arranjo (baú fechado embaixo,
+		# aberto em cima, moedas dentro) é uma lista de partes com posição e giro próprios, reaproveitada em vários lugares.
+		var arrangements: Dictionary = {}
+		if layout.has("arranjos"):
+			arrangements = JSON.parse_string(FileAccess.get_file_as_string(layout["arranjos"]))
+		var by_place := {}
+		for o in all_things:
+			var thing: Node3D = null
+			if o.has("arranjo"):
+				if not arrangements.has(o["arranjo"]):
+					push_error("piloto: não existe o arranjo %s (%s)" % [o["arranjo"], o["nome"]])
+					continue
+				thing = Node3D.new()
+				for part in arrangements[o["arranjo"]]["partes"]:
+					var child := _thing(part, opened, kit, shared)
+					if child == null:
+						continue
+					var at: Array = part.get("pos", [0.0, 0.0, 0.0])
+					var turn: Array = part.get("rot", [0.0, 0.0, 0.0])
+					child.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
+					child.rotation_degrees = Vector3(float(turn[0]), float(turn[1]), float(turn[2]))
+					child.scale = Vector3.ONE * float(part.get("escala", 1.0))
+					thing.add_child(child)
+			else:
+				thing = _thing(o, opened, kit, shared)
+			if thing == null:
+				continue
+			thing.name = o["nome"]
+			thing.position = Vector3(float(o["tile"][0]) * TILE - HALF, float(o.get("y", 0.0)), -(float(o["tile"][1]) * TILE - HALF))
+			var lean: Array = o.get("inclina", [0.0, 0.0])
+			thing.rotation_degrees = Vector3(float(lean[0]), float(o.get("giro", 0.0)), float(lean[1]))
+			thing.scale = Vector3.ONE * float(o.get("escala", 1.0))
+			things.add_child(thing)
+			var place_key: String = o.get("lugar", "soltos")
+			if not by_place.has(place_key):
+				by_place[place_key] = []
+			by_place[place_key].append(thing)
+		for place_key in by_place:
+			_merge(things, place_key, by_place[place_key])
+		for ofile in opened:
+			(opened[ofile] as Node3D).free()
 
 	# O anel da muralha (Tools/Lorencia/gerar_muralha.py): trechos, cantos, portões e pontes. Cada arquivo é aberto
 	# uma vez e repetido; a colisão é a dos volumes do bloqueio, que continuam valendo (a colisão segue a grade).
@@ -343,6 +428,131 @@ void fragment() {
 	SPECULAR = 0.7;
 }
 """
+
+## Uma cópia de um objeto solto ("arquivo") ou de um móvel do kit ("kit"), já com a distância de desenho, a sombra e
+## o fogo dele. Cada arquivo é aberto uma vez (opened) e repetido.
+static func _thing(entry: Dictionary, opened: Dictionary, kit: Dictionary, shared: Dictionary) -> Node3D:
+	var file: String = kit.get("arquivo", "") if entry.has("kit") else entry.get("arquivo", "")
+	if file == "":
+		push_error("piloto: objeto sem arquivo, ou pede o kit e piloto.json não tem \"kit\": %s" % str(entry))
+		return null
+	if not opened.has(file):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		if doc.append_from_file(ProjectSettings.globalize_path(file), state) != OK:
+			push_error("piloto: não abriu %s" % file)
+			return null
+		opened[file] = doc.generate_scene(state)
+		_share(opened[file], shared)
+	var source: Node = opened[file]
+	if entry.has("kit"):
+		source = (opened[file] as Node).find_child(entry["kit"], true, false)
+		if source == null:
+			push_error("piloto: o kit não tem o móvel %s" % entry["kit"])
+			return null
+	var thing: Node3D = (source as Node3D).duplicate()
+	thing.transform = Transform3D.IDENTITY
+	_far(thing, THING_RANGE)
+	_joinable(thing)
+	if entry.has("kit"):
+		var module: Dictionary = kit.get("modulos", {}).get(entry["kit"], {})
+		if not bool(module.get("sombra", true)):
+			_no_shadow(thing)
+		if not bool(entry.get("apagado", false)):
+			for f in module.get("fogo", []):
+				thing.add_child(_fire(Vector3(f[0], f[1], f[2])))
+	else:
+		_effects(thing, file)
+	return thing
+
+## Marca as malhas do próprio modelo (antes de entrarem fogo e efeitos) como as que podem ser juntadas por lugar.
+static func _joinable(node: Node) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		node.set_meta("junta", true)
+	for child in node.get_children():
+		_joinable(child)
+
+static func _joinables(node: Node, found: Array) -> void:
+	if node is MeshInstance3D and node.has_meta("junta") and (node as MeshInstance3D).mesh != null:
+		found.append(node)
+	for child in node.get_children():
+		_joinables(child, found)
+
+## Junta os objetos de um lugar que usam o mesmo material numa malha só (decisão #165). Cada caneca e cada prato é um
+## objeto solto no arquivo do lugar, mas desenhar um por um dobrava os desenhos por quadro: aqui o lugar inteiro vira
+## um desenho por material. O nó de cada objeto continua na cena (nome, posição, fogo), só fica sem malha própria.
+static func _merge(things: Node3D, place: String, list: Array) -> void:
+	var found: Array = []
+	for thing in list:
+		_joinables(thing, found)
+	if found.size() < 2:
+		return
+	var places: Array = []
+	var box := AABB()
+	for i in found.size():
+		var mi: MeshInstance3D = found[i]
+		var xf := Transform3D.IDENTITY
+		var walk: Node = mi
+		while walk != things and walk != null:
+			xf = (walk as Node3D).transform * xf
+			walk = walk.get_parent()
+		places.append(xf)
+		var part: AABB = xf * mi.get_aabb()
+		box = part if i == 0 else box.merge(part)
+	var centre := box.get_center()
+	var tools := {}
+	for i in found.size():
+		var mi: MeshInstance3D = found[i]
+		var xf: Transform3D = (places[i] as Transform3D).translated(-centre)
+		for s in mi.mesh.get_surface_count():
+			var mat: Material = mi.get_active_material(s)
+			var key := "%d_%d" % [mat.get_instance_id() if mat != null else 0, mi.cast_shadow]
+			if not tools.has(key):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				tools[key] = {"tool": st, "material": mat, "sombra": mi.cast_shadow}
+			(tools[key]["tool"] as SurfaceTool).append_from(mi.mesh, s, xf)
+		mi.mesh = null
+	var reach := THING_RANGE + Vector2(box.size.x, box.size.z).length() * 0.5
+	var n := 0
+	for key in tools:
+		var joined := MeshInstance3D.new()
+		joined.name = "junto_%s_%d" % [place, n]
+		n += 1
+		joined.mesh = (tools[key]["tool"] as SurfaceTool).commit()
+		joined.mesh.surface_set_material(0, tools[key]["material"])
+		joined.cast_shadow = tools[key]["sombra"]
+		joined.position = centre
+		joined.visibility_range_end = reach
+		things.add_child(joined)
+
+## Troca os materiais do kit pelo primeiro de mesmo nome que já foi aberto (um material e um jogo de texturas por nome).
+static func _share(node: Node, shared: Dictionary) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			var mat: Material = mesh.surface_get_material(s)
+			if mat == null or not String(mat.resource_name).begins_with("lor_kit_"):
+				continue
+			if shared.has(mat.resource_name):
+				mesh.surface_set_material(s, shared[mat.resource_name])
+			else:
+				shared[mat.resource_name] = mat
+	for child in node.get_children():
+		_share(child, shared)
+
+## Deixa de desenhar o objeto além de uma distância (a câmera do jogo vê uns 30 m).
+static func _far(node: Node, distance: float) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).visibility_range_end = distance
+	for child in node.get_children():
+		_far(child, distance)
+
+static func _no_shadow(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_no_shadow(child)
 
 static func _effects(prop: Node3D, glb_path: String) -> void:
 	var side := glb_path.get_basename() + ".efeitos.json"

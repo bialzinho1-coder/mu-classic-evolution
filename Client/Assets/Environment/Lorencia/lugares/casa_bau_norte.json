@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "lugar": "casa_bau_norte",
+  "origem": "Casa do baú norte (volume E5 da grade), em U. Rascunho do Game Director para a decisão #165. A muralha passa a norte (linhas 149 e 150) e a leste (colunas 154 a 156). O guardião fica no nicho da fachada, tiles livres (147, 145) e (148, 145), olhando para sul: o nicho não tem telhado por cima, e o que está a sul e a leste dele tem no máximo 1,2 m.",
+  "ancora": [146, 144],
+  "livre": [[147, 145, 148, 145]],
+  "alvenaria": [
+    {"id": "corpo", "tipo": "parede", "tiles": [138, 146, 153, 148], "altura": 3.4},
+    {"id": "corpo_telhado", "tipo": "telhado", "tiles": [138, 146, 153, 148], "base": 3.4, "cumeeira": 5.0, "eixo": "x", "beiral": 0.15},
+    {"id": "frente_oeste", "tipo": "parede", "tiles": [138, 145, 146, 145], "altura": 2.7, "janelas": [{"lado": "sul", "pos": 142.5, "base": 1.15, "altura": 0.9, "tipo": "grade"}, {"lado": "sul", "pos": 145.0, "base": 1.15, "altura": 0.9, "tipo": "veneziana"}]},
+    {"id": "frente_oeste_telhado", "tipo": "telhado", "tiles": [138, 145, 146, 145], "base": 2.7, "cumeeira": 3.3, "aguas": 1, "sobe": "norte", "beiral": 0.1},
+    {"id": "frente_leste", "tipo": "parede", "tiles": [149, 145, 153, 145], "altura": 2.7, "janelas": [{"lado": "sul", "pos": 150.5, "base": 1.15, "altura": 0.9, "tipo": "grade"}]},
+    {"id": "frente_leste_telhado", "tipo": "telhado", "tiles": [149, 145, 153, 145], "base": 2.7, "cumeeira": 3.3, "aguas": 1, "sobe": "norte", "beiral": 0.1},
+    {"id": "ala_oeste", "tipo": "parede", "tiles": [138, 141, 140, 144], "altura": 3.4, "janelas": [{"lado": "leste", "pos": 144.0, "largura": 0.75, "tipo": "grade"}, {"lado": "sul", "pos": 139.5, "tipo": "veneziana"}]},
+    {"id": "ala_oeste_telhado", "tipo": "telhado", "tiles": [138, 141, 140, 144], "base": 3.4, "cumeeira": 4.6, "eixo": "y", "beiral": 0.15},
+    {"id": "bancada_oeste", "tipo": "pedestal", "tiles": [141, 141, 145, 142], "altura": 0.8},
+    {"id": "estrado_leste", "tipo": "pedestal", "tiles": [150, 141, 153, 142], "altura": 0.4},
+    {"id": "mureta_leste", "tipo": "mureta", "tiles": [152, 143, 153, 144], "altura": 1.1},
+    {"id": "pedestal_braseiro_oeste", "tipo": "pedestal", "tiles": [142, 139, 143, 140], "altura": 0.8},
+    {"id": "pedestal_braseiro_leste", "tipo": "pedestal", "tiles": [151, 139, 152, 140], "altura": 0.8},
+    {"id": "piso_patio", "tipo": "piso", "tiles": [141, 139, 151, 144]},
+    {"id": "piso_nicho", "tipo": "piso", "tiles": [147, 145, 148, 145]}
+  ],
+  "objetos": [
+    {"nome": "bau_norte_porta_forte", "kit": "porta_forte", "tile": [148.0, 146.042]},
+    {"nome": "bau_norte_braseiro_o", "kit": "braseiro", "tile": [143.0, 140.0], "y": 0.8},
+    {"nome": "bau_norte_braseiro_l", "kit": "braseiro", "tile": [152.0, 140.0], "y": 0.8},
+    {"nome": "bau_norte_tocha_o", "kit": "tocha_parede", "tile": [146.55, 145.042], "y": 1.9},
+    {"nome": "bau_norte_tocha_l", "kit": "tocha_parede", "tile": [149.45, 145.042], "y": 1.9},
+    {"nome": "bau_norte_estandarte", "kit": "estandarte_parede", "tile": [140.958, 142.0], "giro": 90, "y": 3.1},
+    {"nome": "bau_norte_bancada_baus", "arranjo": "baus_empilhados", "tile": [142.3, 141.8], "y": 0.8, "escala": 0.8},
+    {"nome": "bau_norte_bancada_sacos", "arranjo": "sacos_empilhados", "tile": [143.75, 141.9], "giro": 90, "y": 0.8, "escala": 0.9},
+    {"nome": "bau_norte_bancada_caixote", "kit": "caixote_baixo", "tile": [144.7, 142.1], "giro": -15, "y": 0.8},
+    {"nome": "bau_norte_bancada_bau", "kit": "bau_pequeno", "tile": [145.35, 141.6], "giro": -20, "y": 0.8},
+    {"nome": "bau_norte_bancada_pote", "kit": "pote", "tile": [141.4, 141.35], "y": 0.8},
+    {"nome": "bau_norte_estrado_caixotes", "arranjo": "caixotes_empilhados", "tile": [150.5, 141.9], "y": 0.4, "escala": 0.85},
+    {"nome": "bau_norte_estrado_tesouro", "arranjo": "bau_aberto_com_tesouro", "tile": [152.2, 142.0], "giro": -12, "y": 0.4, "escala": 0.65},
+    {"nome": "bau_norte_estrado_barril", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb", "tile": [153.4, 141.5], "giro": 60, "y": 0.4, "escala": 0.48},
+    {"nome": "bau_norte_estrado_sacos", "kit": "saco", "tile": [153.3, 142.45], "giro": 30, "y": 0.4}
+  ]
+}

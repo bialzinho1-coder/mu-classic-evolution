@@ -187,6 +187,10 @@ São três modelos. Pela referência da página do Tripo (15 créditos por model
 ## Lote 3b — as quatro construções
 
 > Escrito em 2026-12-06 (decisão #163), depois de o Diretor confirmar no jogo a muralha, as pontes e a casa do mago. **Nada foi gerado e nenhum crédito foi gasto.** São as construções que ainda aparecem como blocos lisos: a ferraria, o bar e as duas casas do baú.
+>
+> **Situação em 2026-12-06 (decisão #164):** os pedidos abaixo descrevem cada construção como uma peça inteira. Esse jeito foi reprovado pelo Diretor: a ferraria e o pátio gerados assim saíram com parede em dobro e objetos no lugar errado. **Daqui em diante o pedido é por objeto** (um baú, uma bigorna, uma carroça), sozinho, sem piso e sem parede; se a imagem vier com cenário, só o objeto é gerado. Parede, piso e mureta não vão ao Tripo: fazem-se no Blender com a pintura das peças que já existem. As medidas da grade e o lugar de cada NPC nas tabelas abaixo continuam valendo para o encaixe. Os textos por construção ficam como referência do que cada lugar tem, e serão reescritos por objeto quando o Diretor escolher o próximo lugar.
+
+> **Situação em 2026-12-06 (decisão #165):** a regra "objeto unitário, depois compor" vale para todo pedido novo: um objeto por imagem (um baú fechado, um baú aberto, uma espada), e o arranjo é montado na cena (`arranjos.json`). O bar (C2 e C3), as duas casas do baú (C4 e C5) e a praça foram montados pela equipe **sem imagem de conceito do Diretor**, com alvenaria gerada da grade e o kit de móveis, de modo que os pedidos C2 a C5 abaixo **não foram usados para gerar nada** e seguem como referência do conteúdo de cada lugar. O `lor_bau` de #164 foi retirado. Um pedido que ainda cabe: uma imagem de conceito de UM baú fechado, porque o baú novo difere da imagem que o Diretor mandou (sem pés de garra, sem cadeado, cantoneiras menores).
 
 ### O que a planta exige
 

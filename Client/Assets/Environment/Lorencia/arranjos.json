@@ -1,0 +1,1591 @@
+{
+ "versao": 1,
+ "origem": "Arranjos de objetos de Lorencia (decisão #165). Regra do Diretor: o objeto é criado sozinho (um baú, as moedas, a espada) e o arranjo é montado na cena, para as peças servirem em outros lugares. Cada parte tem pos [x, y, z] em metros e rot [x, y, z] em graus, no espaço do arranjo (x leste, y para cima, z sul; frente em +z). O lugar chama o arranjo com {\"arranjo\": nome, \"tile\", \"giro\", \"escala\"}.",
+ "baus_empilhados": {
+  "descricao": "Baú fechado embaixo, baú aberto em cima meio girado, moedas dentro e a espada fincada nelas. 1,05 x 1,2 m de pegada, 1,95 m de altura na escala 1.",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_aberto.glb",
+    "pos": [
+     0.04,
+     0.755,
+     0.02
+    ],
+    "rot": [
+     4,
+     28,
+     -3
+    ]
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_moedas.glb",
+    "pos": [
+     0.049,
+     0.843,
+     0.017
+    ],
+    "rot": [
+     4.0,
+     28.0,
+     -3.0
+    ]
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_espada_tesouro.glb",
+    "pos": [
+     0.257,
+     0.931,
+     -0.104
+    ],
+    "rot": [
+     -4.21,
+     48.27,
+     -12.45
+    ]
+   }
+  ]
+ },
+ "bau_aberto_com_tesouro": {
+  "descricao": "Um baú aberto no chão, com moedas e a espada. 1,05 x 1,12 m, 1,2 m de altura.",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_aberto.glb",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_moedas.glb",
+    "pos": [
+     0.005,
+     0.088,
+     -0.004
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_espada_tesouro.glb",
+    "pos": [
+     0.24,
+     0.188,
+     -0.02
+    ],
+    "rot": [
+     -9,
+     20,
+     -11
+    ]
+   }
+  ]
+ },
+ "bau_aberto_com_moedas": {
+  "descricao": "Um baú aberto no chão, só com as moedas.",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_aberto.glb",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_moedas.glb",
+    "pos": [
+     0.005,
+     0.088,
+     -0.004
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "mesa_posta": {
+  "descricao": "Mesa comprida (no eixo z) com um banco de cada lado e a mesa posta. 1,95 x 2,75 m.",
+  "partes": [
+   {
+    "kit": "mesa",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "banco",
+    "pos": [
+     -0.72,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   {
+    "kit": "banco",
+    "pos": [
+     0.72,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     0.18,
+     0.8,
+     -0.75
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     -0.22,
+     0.8,
+     0.3
+    ],
+    "rot": [
+     0,
+     140,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     0.2,
+     0.8,
+     1.0
+    ],
+    "rot": [
+     0,
+     -60,
+     0
+    ]
+   },
+   {
+    "kit": "prato",
+    "pos": [
+     0.1,
+     0.8,
+     0.08
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "pao",
+    "pos": [
+     0.1,
+     0.83,
+     0.08
+    ],
+    "rot": [
+     0,
+     25,
+     0
+    ]
+   },
+   {
+    "kit": "prato",
+    "pos": [
+     -0.15,
+     0.8,
+     0.9
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     -0.12,
+     0.8,
+     -0.3
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "prato",
+    "pos": [
+     -0.2,
+     0.8,
+     -0.95
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "mesa_posta_b": {
+  "descricao": "A mesma mesa com outra arrumação: cesto de pães, barrilete e canecas.",
+  "partes": [
+   {
+    "kit": "mesa",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "banco",
+    "pos": [
+     -0.72,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   {
+    "kit": "banco",
+    "pos": [
+     0.72,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   {
+    "kit": "cesto_paes",
+    "pos": [
+     0.0,
+     0.8,
+     -0.55
+    ],
+    "rot": [
+     0,
+     20,
+     0
+    ]
+   },
+   {
+    "kit": "barrilete",
+    "pos": [
+     -0.1,
+     0.8,
+     0.85
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     0.25,
+     0.8,
+     0.55
+    ],
+    "rot": [
+     0,
+     30,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     -0.25,
+     0.8,
+     0.15
+    ],
+    "rot": [
+     0,
+     200,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     0.2,
+     0.8,
+     -1.05
+    ],
+    "rot": [
+     0,
+     -90,
+     0
+    ]
+   },
+   {
+    "kit": "prato",
+    "pos": [
+     0.18,
+     0.8,
+     0.05
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     0.05,
+     0.8,
+     0.35
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "prateleira_cheia": {
+  "descricao": "Prateleira de parede com barriletes, garrafas e canecas. Parede no plano z = 0.",
+  "partes": [
+   {
+    "kit": "prateleira",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "barrilete",
+    "pos": [
+     -0.95,
+     0.14,
+     0.17
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   {
+    "kit": "barrilete",
+    "pos": [
+     -0.45,
+     0.14,
+     0.17
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     0.45,
+     0.14,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     0.95,
+     0.14,
+     0.17
+    ],
+    "rot": [
+     0,
+     70,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     -1.05,
+     0.66,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     -0.85,
+     0.66,
+     0.21
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     -0.62,
+     0.66,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     -0.3,
+     0.66,
+     0.17
+    ],
+    "rot": [
+     0,
+     40,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     0.3,
+     0.66,
+     0.17
+    ],
+    "rot": [
+     0,
+     -30,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     0.55,
+     0.66,
+     0.17
+    ],
+    "rot": [
+     0,
+     100,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     0.9,
+     0.66,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     1.1,
+     0.66,
+     0.14
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     -0.9,
+     1.18,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     -0.5,
+     1.18,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "prato",
+    "pos": [
+     0.4,
+     1.18,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "prato",
+    "pos": [
+     0.8,
+     1.18,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     1.1,
+     1.18,
+     0.17
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "banca_cheia": {
+  "descricao": "Banca de mercado sem toldo, com cestos, potes, panos e sacos; dois postes com varal de flâmulas. Comprida no eixo x: 5,6 x 1,75 m.",
+  "partes": [
+   {
+    "kit": "banca_mesa",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "banca_poste",
+    "pos": [
+     -2.52,
+     0,
+     -0.45
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "banca_poste",
+    "pos": [
+     2.52,
+     0,
+     -0.45
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "banca_varal",
+    "pos": [
+     0,
+     0,
+     -0.45
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "escala": 0.9
+   },
+   {
+    "kit": "cesto",
+    "pos": [
+     -2.1,
+     0.85,
+     0.25
+    ],
+    "rot": [
+     0,
+     15,
+     0
+    ]
+   },
+   {
+    "kit": "cesto",
+    "pos": [
+     -1.45,
+     0.85,
+     -0.2
+    ],
+    "rot": [
+     0,
+     -20,
+     0
+    ]
+   },
+   {
+    "kit": "cesto_paes",
+    "pos": [
+     -0.75,
+     0.85,
+     0.3
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     -0.1,
+     0.85,
+     -0.25
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     0.35,
+     0.85,
+     0.2
+    ],
+    "rot": [
+     0,
+     80,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     0.75,
+     0.85,
+     -0.3
+    ],
+    "rot": [
+     0,
+     200,
+     0
+    ]
+   },
+   {
+    "kit": "rolo_pano",
+    "pos": [
+     1.5,
+     0.85,
+     0.1
+    ],
+    "rot": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "kit": "rolo_pano_azul",
+    "pos": [
+     1.5,
+     0.85,
+     -0.4
+    ],
+    "rot": [
+     0,
+     -8,
+     0
+    ]
+   },
+   {
+    "kit": "rolo_pano",
+    "pos": [
+     1.55,
+     1.04,
+     -0.15
+    ],
+    "rot": [
+     0,
+     4,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     2.2,
+     0.85,
+     0.25
+    ],
+    "rot": [
+     0,
+     80,
+     0
+    ]
+   },
+   {
+    "kit": "caixote_baixo",
+    "pos": [
+     2.2,
+     0.85,
+     -0.4
+    ],
+    "rot": [
+     0,
+     12,
+     0
+    ],
+    "escala": 0.8
+   }
+  ]
+ },
+ "banca_cheia_b": {
+  "descricao": "A mesma banca com outra mercadoria, cheia de ponta a ponta: caixotes, sacos, pães, garrafas, potes e panos; dois postes sem varal, com um pano pendurado.",
+  "partes": [
+   {
+    "kit": "banca_mesa",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "banca_poste",
+    "pos": [
+     -2.52,
+     0,
+     -0.45
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "banca_poste",
+    "pos": [
+     2.52,
+     0,
+     -0.45
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "caixote_baixo",
+    "pos": [
+     -2.15,
+     0.85,
+     0.05
+    ],
+    "rot": [
+     0,
+     -10,
+     0
+    ]
+   },
+   {
+    "kit": "cesto",
+    "pos": [
+     -2.15,
+     1.26,
+     0.05
+    ],
+    "rot": [
+     0,
+     30,
+     0
+    ],
+    "escala": 0.9
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     -1.25,
+     0.85,
+     0.25
+    ],
+    "rot": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     -1.2,
+     1.04,
+     0.2
+    ],
+    "rot": [
+     0,
+     35,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     -1.25,
+     0.85,
+     -0.4
+    ],
+    "rot": [
+     0,
+     -15,
+     0
+    ]
+   },
+   {
+    "kit": "cesto_paes",
+    "pos": [
+     -0.4,
+     0.85,
+     0.35
+    ],
+    "rot": [
+     0,
+     -25,
+     0
+    ]
+   },
+   {
+    "kit": "pao",
+    "pos": [
+     0.1,
+     0.85,
+     0.5
+    ],
+    "rot": [
+     0,
+     40,
+     0
+    ]
+   },
+   {
+    "kit": "pao",
+    "pos": [
+     0.15,
+     0.85,
+     0.25
+    ],
+    "rot": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "kit": "barrilete",
+    "pos": [
+     -0.35,
+     0.85,
+     -0.4
+    ],
+    "rot": [
+     0,
+     180,
+     0
+    ]
+   },
+   {
+    "kit": "barrilete",
+    "pos": [
+     0.1,
+     0.85,
+     -0.4
+    ],
+    "rot": [
+     0,
+     180,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     0.62,
+     0.85,
+     -0.35
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     0.8,
+     0.85,
+     -0.3
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     0.7,
+     0.85,
+     -0.52
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "garrafa",
+    "pos": [
+     0.92,
+     0.85,
+     -0.5
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     0.75,
+     0.85,
+     0.35
+    ],
+    "rot": [
+     0,
+     60,
+     0
+    ]
+   },
+   {
+    "kit": "caneca",
+    "pos": [
+     1.0,
+     0.85,
+     0.25
+    ],
+    "rot": [
+     0,
+     150,
+     0
+    ]
+   },
+   {
+    "kit": "prato",
+    "pos": [
+     0.5,
+     0.85,
+     0.1
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     1.45,
+     0.85,
+     0.15
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     1.9,
+     0.85,
+     -0.3
+    ],
+    "rot": [
+     0,
+     120,
+     0
+    ]
+   },
+   {
+    "kit": "pote",
+    "pos": [
+     1.45,
+     0.85,
+     -0.4
+    ],
+    "rot": [
+     0,
+     40,
+     0
+    ]
+   },
+   {
+    "kit": "rolo_pano_azul",
+    "pos": [
+     2.2,
+     0.85,
+     0.3
+    ],
+    "rot": [
+     0,
+     95,
+     0
+    ]
+   },
+   {
+    "kit": "balde",
+    "pos": [
+     2.3,
+     0.85,
+     -0.35
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "cesto",
+    "pos": [
+     1.9,
+     0.85,
+     0.4
+    ],
+    "rot": [
+     0,
+     -30,
+     0
+    ],
+    "escala": 0.9
+   }
+  ]
+ },
+ "pilha_barris": {
+  "descricao": "Canto de barris: três em pé, um deitado e um caixote. 1,9 x 1,9 m, até 1,05 m.",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
+    "pos": [
+     -0.5,
+     0,
+     -0.45
+    ],
+    "rot": [
+     0,
+     20,
+     0
+    ],
+    "escala": 0.62
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
+    "pos": [
+     -0.48,
+     0,
+     0.42
+    ],
+    "rot": [
+     0,
+     140,
+     0
+    ],
+    "escala": 0.6
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
+    "pos": [
+     0.38,
+     0,
+     -0.5
+    ],
+    "rot": [
+     0,
+     250,
+     0
+    ],
+    "escala": 0.64
+   },
+   {
+    "kit": "barril_deitado",
+    "pos": [
+     0.35,
+     0,
+     0.4
+    ],
+    "rot": [
+     0,
+     15,
+     0
+    ]
+   },
+   {
+    "kit": "balde",
+    "pos": [
+     -0.02,
+     0,
+     0.02
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "sacos_empilhados": {
+  "descricao": "Três sacos de grão empilhados.",
+  "partes": [
+   {
+    "kit": "saco",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     0.05,
+     0,
+     0.42
+    ],
+    "rot": [
+     0,
+     12,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     0.02,
+     0.19,
+     0.2
+    ],
+    "rot": [
+     0,
+     95,
+     0
+    ]
+   }
+  ]
+ },
+ "caixotes_empilhados": {
+  "descricao": "Um caixote, um caixote baixo ao lado e um saco em cima. Até 0,96 m.",
+  "partes": [
+   {
+    "kit": "caixote",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     8,
+     0
+    ]
+   },
+   {
+    "kit": "caixote_baixo",
+    "pos": [
+     0.78,
+     0,
+     0.05
+    ],
+    "rot": [
+     0,
+     -12,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     0.0,
+     0.707,
+     0.0
+    ],
+    "rot": [
+     0,
+     30,
+     0
+    ],
+    "escala": 0.85
+   }
+  ]
+ },
+ "carga_mercado": {
+  "descricao": "Carga descarregada na praça: barris em pé e deitado, caixotes, sacos, um banquinho e um balde. 1,9 x 2,8 m, comprida no eixo z, até 1,05 m.",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
+    "pos": [
+     -0.5,
+     0,
+     -0.95
+    ],
+    "rot": [
+     0,
+     30,
+     0
+    ],
+    "escala": 0.62
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
+    "pos": [
+     0.42,
+     0,
+     -1.0
+    ],
+    "rot": [
+     0,
+     200,
+     0
+    ],
+    "escala": 0.6
+   },
+   {
+    "kit": "barril_deitado",
+    "pos": [
+     0.3,
+     0,
+     -0.1
+    ],
+    "rot": [
+     0,
+     80,
+     0
+    ]
+   },
+   {
+    "kit": "caixote",
+    "pos": [
+     -0.5,
+     0,
+     -0.05
+    ],
+    "rot": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "kit": "caixote_baixo",
+    "pos": [
+     -0.52,
+     0.707,
+     -0.05
+    ],
+    "rot": [
+     0,
+     32,
+     0
+    ],
+    "escala": 0.9
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     -0.45,
+     0,
+     0.75
+    ],
+    "rot": [
+     0,
+     12,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     -0.42,
+     0.19,
+     0.8
+    ],
+    "rot": [
+     0,
+     60,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     0.4,
+     0,
+     0.7
+    ],
+    "rot": [
+     0,
+     100,
+     0
+    ]
+   },
+   {
+    "kit": "banquinho",
+    "pos": [
+     0.5,
+     0,
+     1.15
+    ],
+    "rot": [
+     0,
+     20,
+     0
+    ]
+   },
+   {
+    "kit": "balde",
+    "pos": [
+     -0.15,
+     0,
+     1.2
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kit": "cesto",
+    "pos": [
+     0.4,
+     0.255,
+     0.7
+    ],
+    "rot": [
+     0,
+     15,
+     0
+    ],
+    "escala": 0.9
+   }
+  ]
+ },
+ "carroca_carregada": {
+  "descricao": "A carroça do ferreiro com sacos e um barrilete ao pé. Cabe em 2 x 3 tiles.",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_carroca.glb",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "escala": 0.5
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     0.0,
+     0,
+     1.1
+    ],
+    "rot": [
+     0,
+     20,
+     0
+    ]
+   },
+   {
+    "kit": "saco",
+    "pos": [
+     0.05,
+     0.19,
+     1.12
+    ],
+    "rot": [
+     0,
+     70,
+     0
+    ]
+   },
+   {
+    "kit": "barrilete",
+    "pos": [
+     -0.55,
+     0,
+     1.15
+    ],
+    "rot": [
+     0,
+     40,
+     0
+    ]
+   },
+   {
+    "kit": "caixote_baixo",
+    "pos": [
+     0.55,
+     0,
+     1.1
+    ],
+    "rot": [
+     0,
+     -10,
+     0
+    ],
+    "escala": 0.9
+   }
+  ]
+ }
+}

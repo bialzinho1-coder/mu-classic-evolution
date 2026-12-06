@@ -1,0 +1,100 @@
+{
+  "versao": 1,
+  "origem": "Texturas de azulejo de Lorencia, feitas por Tools/Lorencia/gerar_texturas_kit.py (decisão #165): recortes da pintura das peças pagas (pedra, laje, folhagem), arte livre CC0 de Research/CC0 (madeira, ferro) e uma desenhada pelo script (telha). Crédito gasto: zero. 'metros' é o tamanho real de uma repetição; quem pinta pela posição no mundo usa u = distância / metros[0], v = altura / metros[1].",
+  "materiais": {
+    "lor_kit_pedra": {
+      "metros": [
+        3.2,
+        3.09
+      ],
+      "px": [
+        512,
+        512
+      ],
+      "origem": "lor_muralha_4 (muralha da cidade): três fiadas do meio da face sul (0,81 a 2,36 m de altura, x de -2,9 a 0,7 m) empilhadas sobre as mesmas três fiadas da face norte (x de -2,0 a 1,6 m)",
+      "peca": "lor_muralha_4.glb",
+      "cor": "lor_kit_pedra_cor.jpg",
+      "normal": "lor_kit_pedra_normal.png",
+      "orm": "lor_kit_pedra_orm.jpg"
+    },
+    "lor_kit_laje": {
+      "metros": [
+        3.0,
+        3.0
+      ],
+      "px": [
+        512,
+        512
+      ],
+      "origem": "lor_loja_pasi (loja da Pasi): piso do pátio visto de cima, x de -0,5 a 2,9 m, z de -0,4 a 3,0 m",
+      "peca": "lor_loja_pasi.glb",
+      "cor": "lor_kit_laje_cor.jpg",
+      "normal": "lor_kit_laje_normal.png",
+      "orm": "lor_kit_laje_orm.jpg"
+    },
+    "lor_kit_telha": {
+      "metros": [
+        2.24,
+        0.56
+      ],
+      "px": [
+        512,
+        128
+      ],
+      "origem": "desenhada por gerar_texturas_kit.py: uma fiada de sete placas de ardósia (0,32 m cada, a largura de uma placa do gerador de alvenaria), ponta de baixo irregular, limo e escorrido; a cor média é a do telhado verde da lor_loja_pasi (terceira saia da torre). v 0,04 a 0,93 = a placa; 0,94 a 0,99 = o topo dela",
+      "peca": "lor_loja_pasi.glb (só a cor média)",
+      "desenhada": true,
+      "cor": "lor_kit_telha_cor.jpg",
+      "normal": "lor_kit_telha_normal.png",
+      "orm": "lor_kit_telha_orm.jpg"
+    },
+    "lor_kit_madeira": {
+      "metros": [
+        2.0,
+        2.0
+      ],
+      "px": [
+        512,
+        512
+      ],
+      "origem": "CC0, Poly Haven, dark_wooden_planks (Research/CC0/polyhaven/dark_wooden_planks), reduzida de 1.024 para 512 px e com a cor acertada para a da madeira do caixote do galpão do ferreiro; o veio corre no u",
+      "peca": null,
+      "cc0": "Research/CC0/polyhaven/dark_wooden_planks",
+      "cor": "lor_kit_madeira_cor.jpg",
+      "normal": "lor_kit_madeira_normal.png",
+      "orm": "lor_kit_madeira_orm.jpg",
+      "veio": "u"
+    },
+    "lor_kit_ferro": {
+      "metros": [
+        0.8,
+        0.8
+      ],
+      "px": [
+        256,
+        256
+      ],
+      "origem": "CC0, ambientCG, Metal046B (Research/CC0/ambientcg/Metal046B), reduzida de 1.024 para 256 px e escurecida para o ferro do portão da loja da Pasi",
+      "peca": null,
+      "cc0": "Research/CC0/ambientcg/Metal046B",
+      "cor": "lor_kit_ferro_cor.jpg",
+      "normal": "lor_kit_ferro_normal.png",
+      "orm": "lor_kit_ferro_orm.jpg"
+    },
+    "lor_kit_folhagem": {
+      "metros": [
+        0.42,
+        1.4
+      ],
+      "px": [
+        256,
+        256
+      ],
+      "origem": "lor_loja_pasi: faixa de hera e musgo do pátio, ao pé da torre, vista de cima",
+      "peca": "lor_loja_pasi.glb",
+      "cor": "lor_kit_folhagem_cor.jpg",
+      "normal": "lor_kit_folhagem_normal.png",
+      "orm": "lor_kit_folhagem_orm.jpg"
+    }
+  }
+}

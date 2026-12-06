@@ -26,7 +26,11 @@ Thumbs.db
 # com seu próprio .git — não pertencem ao histórico deste projeto.
 /Research/OpenMU/
 /Research/Mu-LinuxMUClassicEvolution/
+# Quarentena do agente github-scout (decisão #165): repositórios de terceiros baixados só para leitura.
+/Research/GitHub/
+/Research/CC0/
 
 # Arquivos-fonte do Blender (grandes; ficam só na máquina por enquanto)
 *.blend
 *.blend1
+/Tools/Visualizador/saida/

@@ -23,7 +23,15 @@ func _physics_process(_d: float) -> bool:
 		["torre da loja (115.5,112.5)", 115.5, 112.5, false], ["muro leste (121.5,110.5)", 121.5, 110.5, false],
 		["rua a leste (123.5,113.0)", 123.5, 113.0, true], ["meio da ponte sul (134.0,97.0)", 134.0, 97.0, true],
 		["parapeito da ponte (131.5,97.0)", 131.5, 97.0, false], ["fosso ao lado da ponte (128.5,97.0)", 128.5, 97.0, false],
-		["dentro da fonte (141.0,128.0)", 141.0, 128.0, false], ["ao lado da fonte (144.5,128.0)", 144.5, 128.0, true]]
+		["dentro da fonte (141.0,128.0)", 141.0, 128.0, false], ["ao lado da fonte (144.5,128.0)", 144.5, 128.0, true],
+		# Lugares da decisão #165 (pedido do crítico): os móveis não têm colisão própria, vale a grade.
+		["patio do bar (124.5,126.5)", 124.5, 126.5, true], ["mesa do patio do bar (125.0,122.5)", 125.0, 122.5, false],
+		["balcao do bar (124.5,134.5)", 124.5, 134.5, false], ["passagem da porta do bar (128.5,134.5)", 128.5, 134.5, true],
+		["mureta do bar onde fica o Treinador (128.5,120.5)", 128.5, 120.5, false],
+		["patio do bau sul (148.5,112.5)", 148.5, 112.5, true], ["estrado do bau sul (152.0,113.5)", 152.0, 113.5, false],
+		["nicho do guardiao norte (148.0,145.5)", 148.0, 145.5, true], ["bancada do bau norte (143.0,141.5)", 143.0, 141.5, false],
+		["banca norte da praca (148.0,131.0)", 148.0, 131.0, false], ["rua entre as bancas (148.0,128.0)", 148.0, 128.0, true],
+		["carga da praca (136.0,122.5)", 136.0, 122.5, false]]
 	var trees: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Assets/Environment/Lorencia/arvores.json"))
 	for k in [0, 200, 500]:
 		var t: Array = trees["arvores"][k]

@@ -1,0 +1,34 @@
+{
+  "versao": 1,
+  "lugar": "casa_bau_sul",
+  "origem": "Casa do baú sul (volume E4 da grade). Rascunho do Game Director para a decisão #165. A casa fica a oeste e o pátio a leste; a muralha passa a sul (linhas 105 a 107) e a leste (colunas 154 a 156): desses dois lados o pátio não tem mureta. O guardião fica no pátio, no tile (146, 110), logo a leste da face da casa: o que está a sul e a leste dele tem no máximo 1,2 m.",
+  "ancora": [145, 112],
+  "alvenaria": [
+    {"id": "casa_corpo", "tipo": "parede", "tiles": [137, 108, 144, 111], "altura": 3.4, "contrafortes": false, "janelas": [{"lado": "leste", "pos": 108.7, "tipo": "grade"}]},
+    {"id": "casa_telhado", "tipo": "telhado", "tiles": [137, 108, 144, 111], "base": 3.4, "cumeeira": 4.8, "eixo": "x", "beiral": 0.15},
+    {"id": "casa_fundos", "tipo": "parede", "tiles": [137, 112, 143, 113], "altura": 3.0},
+    {"id": "casa_fundos_telhado", "tipo": "telhado", "tiles": [137, 112, 143, 113], "base": 3.0, "cumeeira": 3.3, "aguas": 1, "sobe": "sul", "beiral": 0.1},
+    {"id": "casa_ala", "tipo": "parede", "tiles": [137, 114, 140, 115], "altura": 2.6},
+    {"id": "casa_ala_telhado", "tipo": "telhado", "tiles": [137, 114, 140, 115], "base": 2.6, "cumeeira": 2.9, "aguas": 1, "sobe": "sul", "beiral": 0.1},
+    {"id": "pilar_da_porta", "tipo": "pilar", "tiles": [144, 112, 145, 112], "altura": 2.2},
+    {"id": "mureta_norte", "tipo": "mureta", "tiles": [146, 117, 153, 117], "altura": 1.2},
+    {"id": "pilar_do_portao", "tipo": "pilar", "tiles": [146, 116, 147, 116], "altura": 1.5},
+    {"id": "estrado_do_bau", "tipo": "pedestal", "tiles": [151, 113, 152, 113], "altura": 0.15},
+    {"id": "estrado_dos_caixotes", "tipo": "pedestal", "tiles": [150, 108, 153, 108], "altura": 0.15},
+    {"id": "piso_patio", "tipo": "piso", "tiles": [145, 108, 153, 116]}
+  ],
+  "objetos": [
+    {"nome": "bau_sul_porta", "kit": "porta", "tile": [144.958, 110.95], "giro": 90},
+    {"nome": "bau_sul_tocha", "kit": "tocha_parede", "tile": [144.958, 110.0], "giro": 90, "y": 1.9},
+    {"nome": "bau_sul_tocha_2", "kit": "tocha_parede", "tile": [144.958, 108.3], "giro": 90, "y": 1.9},
+    {"nome": "bau_sul_baus", "arranjo": "baus_empilhados", "tile": [151.85, 113.52], "giro": 90, "y": 0.15, "escala": 0.75},
+    {"nome": "bau_sul_caixotes", "arranjo": "caixotes_empilhados", "tile": [150.45, 108.5], "y": 0.15},
+    {"nome": "bau_sul_barril_1", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb", "tile": [151.95, 108.55], "giro": 40, "y": 0.15, "escala": 0.6},
+    {"nome": "bau_sul_bau_fechado", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb", "tile": [152.75, 108.5], "giro": -8, "y": 0.15, "escala": 0.7},
+    {"nome": "bau_sul_sacos", "arranjo": "sacos_empilhados", "tile": [153.45, 108.35], "y": 0.15, "escala": 0.85},
+    {"nome": "bau_sul_braseiro", "kit": "braseiro", "tile": [147.0, 116.5], "y": 1.5},
+    {"nome": "bau_sul_pote_1", "kit": "pote", "tile": [149.4, 117.55], "y": 1.2},
+    {"nome": "bau_sul_cesto", "kit": "cesto", "tile": [148.1, 117.5], "giro": 20, "y": 1.2},
+    {"nome": "bau_sul_pote_2", "kit": "pote", "tile": [148.75, 117.45], "giro": 110, "y": 1.2}
+  ]
+}

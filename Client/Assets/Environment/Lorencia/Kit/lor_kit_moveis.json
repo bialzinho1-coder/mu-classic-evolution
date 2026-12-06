@@ -1,0 +1,815 @@
+{
+ "versao": 1,
+ "arquivo": "res://Assets/Environment/Lorencia/Kit/lor_kit_moveis.glb",
+ "origem": "Gerado por Tools/Lorencia/gerar_moveis.ps1 (decisão #165). Não edite à mão: rode a ferramenta de novo.",
+ "convencao": "Um nó por móvel, filho direto da raiz, com a malha na origem. Coordenadas do Godot, em metros: base em y = 0, centro da base em (0, 0), frente para +Z (sul). Os de parede têm a parede no plano z = 0 e saem para +Z. pegada = [x, z]; caixa = cantos da malha; fogo = pontos [x, y, z] no espaço do móvel; tampo = altura em que se pousam objetos.",
+ "material": "lor_kit_movel_atlas",
+ "atlas": {
+  "lado": 1024,
+  "texturas": "cor (JPEG), normal (PNG, verde para cima), ORM (JPEG)",
+  "relevo": "calculado pela ferramenta a partir da altura de cada região; não é recorte das peças",
+  "recortes": {
+   "mad_carroca_1": "lor_carroca.glb, tábua de cima da lateral leste da caçamba",
+   "mad_carroca_2": "lor_carroca.glb, tábua do meio da lateral leste da caçamba",
+   "mad_carroca_3": "lor_carroca.glb, tábua de baixo da lateral leste da caçamba",
+   "mad_barril": "objetos/barril.glb, aduelas entre os dois aros, vistas do sul (giradas: o veio fica deitado)",
+   "topo_barril": "objetos/barril.glb, tampo visto de cima",
+   "aro_barril": "objetos/barril.glb, aro de ferro de cima",
+   "mad_caixote": "objetos/caixotes.glb, face sul do caixote (girada: o veio fica deitado)",
+   "mad_caixa_armas": "lor_galpao_ferreiro.glb, tábuas da caixa de espadas, face sul (giradas)",
+   "mad_toldo": "lor_galpao_ferreiro.glb, viga clara do pátio, vista de cima",
+   "estopa": "lor_galpao_ferreiro.glb, sacos amarelados encostados na parede sul",
+   "pedra": "lor_galpao_ferreiro.glb, parede de pedra, face sul",
+   "mad_balas": "lor_caixa_balas.glb, lateral sul da caixa",
+   "estanho": "lor_caixa_balas.glb, balas de ferro claro (só os pontos claros, como paleta)",
+   "brasa": "objetos/forja.glb, brasas da cuba vistas de cima",
+   "ferro_grade": "lor_loja_pasi.glb, poste de ferro da grade, face leste",
+   "pano_azul": "lor_loja_pasi.glb, faixa azul lisa do estandarte (sem o emblema)",
+   "verde": "lor_loja_pasi.glb, telha verde do telhado",
+   "pano_vermelho": "lor_loja_pasi.glb, flâmula rosada da banca",
+   "vermelho": "lor_loja_pasi.glb, frasco vermelho da banca",
+   "barro": "lor_loja_pasi.glb, cabo alaranjado do cajado da banca",
+   "bau_escuro": "lor_bau.glb, painel escuro das costas da tampa",
+   "ouro": "lor_bau.glb, ferragem dourada (só os pontos dourados, como paleta)"
+  }
+ },
+ "kit_para_piloto_json": {
+  "arquivo": "res://Assets/Environment/Lorencia/Kit/lor_kit_moveis.glb",
+  "modulos": {
+   "braseiro": {
+    "fogo": [
+     [
+      0.0,
+      0.96,
+      0.0
+     ]
+    ]
+   },
+   "tocha_parede": {
+    "fogo": [
+     [
+      0.0,
+      0.547,
+      0.237
+     ]
+    ]
+   },
+   "banca_varal": {
+    "sombra": false
+   }
+  }
+ },
+ "total_triangulos": 17276,
+ "moveis": {
+  "balde": {
+   "pegada": [
+    0.327,
+    0.309
+   ],
+   "altura": 0.451,
+   "triangulos": 250,
+   "caixa": {
+    "min": [
+     -0.164,
+     0,
+     -0.154
+    ],
+    "max": [
+     0.164,
+     0.451,
+     0.154
+    ]
+   },
+   "frente": "qualquer",
+   "encaixe": "balde de aduelas com alça de corda (extra); 0,30 m de boca",
+   "tipo": "chao"
+  },
+  "banca_mesa": {
+   "pegada": [
+    5.581,
+    1.753
+   ],
+   "altura": 0.859,
+   "triangulos": 2112,
+   "caixa": {
+    "min": [
+     -2.79,
+     0,
+     -0.876
+    ],
+    "max": [
+     2.791,
+     0.859,
+     0.877
+    ]
+   },
+   "frente": "+Z (comprida no eixo X)",
+   "tampo": 0.85,
+   "encaixe": "tampo vazio a 0,85 m, livre de 5,56 x 1,75 m, sobre três cavaletes",
+   "tipo": "chao"
+  },
+  "banca_poste": {
+   "pegada": [
+    0.72,
+    0.72
+   ],
+   "altura": 1.98,
+   "triangulos": 520,
+   "caixa": {
+    "min": [
+     -0.36,
+     0,
+     -0.36
+    ],
+    "max": [
+     0.36,
+     1.98,
+     0.36
+    ]
+   },
+   "frente": "+Z (a argola)",
+   "encaixe": "poste de 1,98 m com pé em cruz; a corda do banca_varal amarra nele a 1,80 m",
+   "tipo": "chao"
+  },
+  "banca_varal": {
+   "pegada": [
+    5.605,
+    0.112
+   ],
+   "altura": 0.716,
+   "triangulos": 260,
+   "caixa": {
+    "min": [
+     -2.802,
+     1.097,
+     -0.051
+    ],
+    "max": [
+     2.802,
+     1.813,
+     0.061
+    ]
+   },
+   "frente": "+Z",
+   "encaixe": "corda de 5,6 m com nove flâmulas; as pontas ficam a 1,80 m de altura em x = -2,8 e x = +2,8 (um banca_poste em cada ponta); o meio desce a 1,52 m e as flâmulas a 1,10 m",
+   "tipo": "pendurado"
+  },
+  "banco": {
+   "pegada": [
+    1.808,
+    0.497
+   ],
+   "altura": 0.508,
+   "triangulos": 384,
+   "caixa": {
+    "min": [
+     -0.899,
+     0,
+     -0.249
+    ],
+    "max": [
+     0.909,
+     0.508,
+     0.249
+    ]
+   },
+   "frente": "+Z (comprido no eixo X; encosta em muro pelo lado norte)",
+   "tampo": 0.5,
+   "encaixe": "assento a 0,50 m",
+   "tipo": "chao"
+  },
+  "banquinho": {
+   "pegada": [
+    0.433,
+    0.415
+   ],
+   "altura": 0.45,
+   "triangulos": 174,
+   "caixa": {
+    "min": [
+     -0.217,
+     0,
+     -0.176
+    ],
+    "max": [
+     0.217,
+     0.45,
+     0.239
+    ]
+   },
+   "frente": "qualquer",
+   "tampo": 0.45,
+   "encaixe": "banquinho de três pés (extra): assento a 0,45 m",
+   "tipo": "chao"
+  },
+  "barril_deitado": {
+   "pegada": [
+    0.965,
+    0.66
+   ],
+   "altura": 0.72,
+   "triangulos": 1054,
+   "caixa": {
+    "min": [
+     -0.45,
+     0,
+     -0.33
+    ],
+    "max": [
+     0.515,
+     0.72,
+     0.33
+    ]
+   },
+   "frente": "+Z (deitado, comprido no eixo X, a torneira no tampo leste)",
+   "encaixe": "barril de 0,90 m deitado sobre dois calços; 0,72 m de altura; não cabe na prateleira (lá vai o barrilete)",
+   "tipo": "chao"
+  },
+  "barrilete": {
+   "pegada": [
+    0.28,
+    0.415
+   ],
+   "altura": 0.309,
+   "triangulos": 722,
+   "caixa": {
+    "min": [
+     -0.14,
+     0,
+     -0.18
+    ],
+    "max": [
+     0.14,
+     0.309,
+     0.235
+    ]
+   },
+   "frente": "+Z (a torneira)",
+   "encaixe": "barrilete de 0,36 m deitado sobre calço, com torneira; 0,31 m de altura. Na prateleira vai girado 90 graus (cabe nos 0,33 m de fundo)",
+   "tipo": "tampo"
+  },
+  "bau_pequeno": {
+   "pegada": [
+    0.78,
+    0.469
+   ],
+   "altura": 0.492,
+   "triangulos": 981,
+   "caixa": {
+    "min": [
+     -0.39,
+     0,
+     -0.23
+    ],
+    "max": [
+     0.39,
+     0.492,
+     0.239
+    ]
+   },
+   "frente": "+Z (o fecho)",
+   "encaixe": "baú fechado, de tampa abaulada: não empilha nada em cima",
+   "tipo": "chao"
+  },
+  "braseiro": {
+   "pegada": [
+    0.638,
+    0.637
+   ],
+   "altura": 0.965,
+   "triangulos": 900,
+   "caixa": {
+    "min": [
+     -0.319,
+     0,
+     -0.345
+    ],
+    "max": [
+     0.319,
+     0.965,
+     0.292
+    ]
+   },
+   "frente": "qualquer",
+   "fogo": [
+    [
+     0.0,
+     0.96,
+     0.0
+    ]
+   ],
+   "encaixe": "bacia de 0,58 m de diâmetro com a borda a 0,90 m; o fogo nasce a 0,96 m, no centro",
+   "tipo": "chao"
+  },
+  "caixote": {
+   "pegada": [
+    0.709,
+    0.703
+   ],
+   "altura": 0.707,
+   "triangulos": 832,
+   "caixa": {
+    "min": [
+     -0.357,
+     0,
+     -0.351
+    ],
+    "max": [
+     0.352,
+     0.707,
+     0.351
+    ]
+   },
+   "frente": "qualquer",
+   "tampo": 0.7,
+   "encaixe": "caixote fechado de 0,70 m; aguenta um caixote_baixo em cima",
+   "tipo": "chao"
+  },
+  "caixote_baixo": {
+   "pegada": [
+    0.746,
+    0.741
+   ],
+   "altura": 0.407,
+   "triangulos": 704,
+   "caixa": {
+    "min": [
+     -0.37,
+     0,
+     -0.371
+    ],
+    "max": [
+     0.376,
+     0.407,
+     0.37
+    ]
+   },
+   "frente": "qualquer",
+   "tampo": 0.4,
+   "encaixe": "caixote baixo com a tampa meio fora do lugar",
+   "tipo": "chao"
+  },
+  "caneca": {
+   "pegada": [
+    0.2,
+    0.145
+   ],
+   "altura": 0.18,
+   "triangulos": 226,
+   "caixa": {
+    "min": [
+     -0.072,
+     0,
+     -0.072
+    ],
+    "max": [
+     0.128,
+     0.18,
+     0.072
+    ]
+   },
+   "frente": "+Z (alça para leste)",
+   "encaixe": "caneca de aduelas com dois aros e espuma; 0,18 m",
+   "tipo": "tampo"
+  },
+  "cerca": {
+   "pegada": [
+    0.96,
+    0.148
+   ],
+   "altura": 0.999,
+   "triangulos": 272,
+   "caixa": {
+    "min": [
+     -0.48,
+     0,
+     -0.078
+    ],
+    "max": [
+     0.48,
+     0.999,
+     0.07
+    ]
+   },
+   "frente": "+Z (as estacas na frente, as travessas atrás)",
+   "encaixe": "módulo de 0,96 m: repita de 0,96 em 0,96 m ao longo de X; as travessas emendam sem fresta; um cerca_poste em cada ponta da fileira",
+   "tipo": "chao"
+  },
+  "cerca_poste": {
+   "pegada": [
+    0.198,
+    0.198
+   ],
+   "altura": 1.15,
+   "triangulos": 58,
+   "caixa": {
+    "min": [
+     -0.099,
+     0,
+     -0.099
+    ],
+    "max": [
+     0.099,
+     1.15,
+     0.099
+    ]
+   },
+   "frente": "qualquer",
+   "encaixe": "poste de ponta de 0,17 m de lado; o centro dele fica a 0,565 m do centro do último módulo",
+   "tipo": "chao"
+  },
+  "cesto": {
+   "pegada": [
+    0.535,
+    0.415
+   ],
+   "altura": 0.28,
+   "triangulos": 512,
+   "caixa": {
+    "min": [
+     -0.267,
+     0,
+     -0.207
+    ],
+    "max": [
+     0.267,
+     0.28,
+     0.207
+    ]
+   },
+   "frente": "qualquer",
+   "encaixe": "cesto de palha com frutas; 0,51 m de asa a asa, 0,28 m de altura",
+   "tipo": "tampo"
+  },
+  "cesto_paes": {
+   "pegada": [
+    0.535,
+    0.415
+   ],
+   "altura": 0.31,
+   "triangulos": 464,
+   "caixa": {
+    "min": [
+     -0.267,
+     0,
+     -0.207
+    ],
+    "max": [
+     0.267,
+     0.31,
+     0.207
+    ]
+   },
+   "frente": "qualquer",
+   "encaixe": "o mesmo cesto com três pães (extra)",
+   "tipo": "tampo"
+  },
+  "estandarte_parede": {
+   "pegada": [
+    0.94,
+    0.133
+   ],
+   "altura": 1.808,
+   "triangulos": 600,
+   "caixa": {
+    "min": [
+     -0.47,
+     -1.77,
+     0
+    ],
+    "max": [
+     0.47,
+     0.038,
+     0.133
+    ]
+   },
+   "frente": "+Z (parede no plano z = 0; a origem no meio da vara, rente à parede)",
+   "encaixe": "a origem é o ponto de fixação: o pano pende 1,77 m para baixo dela; sai 0,13 m da parede",
+   "tipo": "parede"
+  },
+  "garrafa": {
+   "pegada": [
+    0.106,
+    0.106
+   ],
+   "altura": 0.33,
+   "triangulos": 146,
+   "caixa": {
+    "min": [
+     -0.053,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.053,
+     0.33,
+     0.053
+    ]
+   },
+   "frente": "qualquer",
+   "encaixe": "garrafa de vidro escuro com rolha; 0,33 m",
+   "tipo": "tampo"
+  },
+  "mesa": {
+   "pegada": [
+    0.99,
+    2.728
+   ],
+   "altura": 0.808,
+   "triangulos": 834,
+   "caixa": {
+    "min": [
+     -0.495,
+     0,
+     -1.367
+    ],
+    "max": [
+     0.495,
+     0.808,
+     1.36
+    ]
+   },
+   "frente": "+Z (a mesa é comprida no eixo Z)",
+   "tampo": 0.8,
+   "encaixe": "tampo a 0,80 m, livre de 0,98 x 2,70 m; um banco de cada lado, girado 90 graus, com o centro a 0,80 m do centro da mesa",
+   "tipo": "chao"
+  },
+  "pao": {
+   "pegada": [
+    0.34,
+    0.175
+   ],
+   "altura": 0.132,
+   "triangulos": 80,
+   "caixa": {
+    "min": [
+     -0.17,
+     0,
+     -0.087
+    ],
+    "max": [
+     0.17,
+     0.132,
+     0.087
+    ]
+   },
+   "frente": "qualquer (comprido no eixo X)",
+   "encaixe": "pão comprido de 0,34 m",
+   "tipo": "tampo"
+  },
+  "placa_caneca": {
+   "pegada": [
+    0.138,
+    0.96
+   ],
+   "altura": 0.779,
+   "triangulos": 840,
+   "caixa": {
+    "min": [
+     -0.069,
+     -0.629,
+     -0.0
+    ],
+    "max": [
+     0.069,
+     0.15,
+     0.96
+    ]
+   },
+   "frente": "+Z (o braço sai para +Z; a tábua fica de lado, virada para leste e oeste)",
+   "encaixe": "a origem é o ponto de fixação no pilar; o braço sai 0,95 m; a tábua de 0,60 x 0,50 m pende de 0,13 a 0,63 m abaixo do braço",
+   "tipo": "parede"
+  },
+  "porta": {
+   "pegada": [
+    1.152,
+    0.118
+   ],
+   "altura": 2.102,
+   "triangulos": 618,
+   "caixa": {
+    "min": [
+     -0.576,
+     -0.0,
+     0.002
+    ],
+    "max": [
+     0.577,
+     2.102,
+     0.12
+    ]
+   },
+   "frente": "+Z (parede no plano z = 0; a origem na base, no meio)",
+   "encaixe": "cola na face da parede; sai 0,12 m; a folha tem 0,85 x 1,94 m dentro da moldura de madeira",
+   "tipo": "parede"
+  },
+  "porta_forte": {
+   "pegada": [
+    1.612,
+    0.12
+   ],
+   "altura": 2.199,
+   "triangulos": 1487,
+   "caixa": {
+    "min": [
+     -0.803,
+     0,
+     0.002
+    ],
+    "max": [
+     0.809,
+     2.199,
+     0.122
+    ]
+   },
+   "frente": "+Z (parede no plano z = 0; a origem na base, no meio)",
+   "encaixe": "cola na face da parede; sai 0,12 m; chapa de ferro de 1,15 x 1,98 m dentro de moldura de pedra",
+   "tipo": "parede"
+  },
+  "pote": {
+   "pegada": [
+    0.403,
+    0.327
+   ],
+   "altura": 0.372,
+   "triangulos": 276,
+   "caixa": {
+    "min": [
+     -0.201,
+     0,
+     -0.164
+    ],
+    "max": [
+     0.201,
+     0.372,
+     0.164
+    ]
+   },
+   "frente": "qualquer",
+   "encaixe": "pote de barro de duas asas; 0,37 m",
+   "tipo": "tampo"
+  },
+  "prateleira": {
+   "pegada": [
+    2.7,
+    0.339
+   ],
+   "altura": 1.6,
+   "triangulos": 690,
+   "caixa": {
+    "min": [
+     -1.35,
+     0,
+     0.003
+    ],
+    "max": [
+     1.35,
+     1.6,
+     0.342
+    ]
+   },
+   "frente": "+Z (parede no plano z = 0; a origem fica no pé, rente à parede)",
+   "tabuas": [
+    {
+     "altura": 0.12,
+     "profundidade": 0.33,
+     "vao_livre": 0.47
+    },
+    {
+     "altura": 0.64,
+     "profundidade": 0.33,
+     "vao_livre": 0.47
+    },
+    {
+     "altura": 1.16,
+     "profundidade": 0.33,
+     "vao_livre": 0.33
+    }
+   ],
+   "encaixe": "três tábuas de 2,70 x 0,33 m; os montantes ficam em x = -1,30, 0 e +1,30 (0,065 m de espessura): não ponha objeto ali",
+   "tipo": "parede"
+  },
+  "prato": {
+   "pegada": [
+    0.272,
+    0.259
+   ],
+   "altura": 0.034,
+   "triangulos": 100,
+   "caixa": {
+    "min": [
+     -0.136,
+     0,
+     -0.129
+    ],
+    "max": [
+     0.136,
+     0.034,
+     0.129
+    ]
+   },
+   "frente": "qualquer",
+   "encaixe": "prato de estanho, 0,27 m de diâmetro",
+   "tipo": "tampo"
+  },
+  "rolo_pano": {
+   "pegada": [
+    0.9,
+    0.353
+   ],
+   "altura": 0.196,
+   "triangulos": 320,
+   "caixa": {
+    "min": [
+     -0.45,
+     -0.0,
+     -0.093
+    ],
+    "max": [
+     0.45,
+     0.196,
+     0.26
+    ]
+   },
+   "frente": "+Z (a ponta solta cai para a frente)",
+   "encaixe": "rolo de pano vermelho de 0,90 m, deitado",
+   "tipo": "tampo"
+  },
+  "rolo_pano_azul": {
+   "pegada": [
+    0.9,
+    0.353
+   ],
+   "altura": 0.196,
+   "triangulos": 320,
+   "caixa": {
+    "min": [
+     -0.45,
+     -0.0,
+     -0.093
+    ],
+    "max": [
+     0.45,
+     0.196,
+     0.26
+    ]
+   },
+   "frente": "+Z",
+   "encaixe": "o mesmo rolo, em azul (extra)",
+   "tipo": "tampo"
+  },
+  "saco": {
+   "pegada": [
+    0.78,
+    0.46
+   ],
+   "altura": 0.255,
+   "triangulos": 220,
+   "caixa": {
+    "min": [
+     -0.39,
+     0,
+     -0.23
+    ],
+    "max": [
+     0.39,
+     0.255,
+     0.23
+    ]
+   },
+   "frente": "qualquer (deitado, comprido no eixo X, a boca amarrada para leste)",
+   "encaixe": "um saco de grão deitado; para empilhar, suba 0,19 m por andar e gire um pouco cada um",
+   "tipo": "chao"
+  },
+  "tocha_parede": {
+   "pegada": [
+    0.132,
+    0.269
+   ],
+   "altura": 0.538,
+   "triangulos": 320,
+   "caixa": {
+    "min": [
+     -0.066,
+     0,
+     -0.0
+    ],
+    "max": [
+     0.066,
+     0.538,
+     0.269
+    ]
+   },
+   "frente": "+Z (parede no plano z = 0; a origem no pé do suporte)",
+   "fogo": [
+    [
+     0.0,
+     0.547,
+     0.237
+    ]
+   ],
+   "encaixe": "prega na parede; o pé do suporte fica na origem; sai 0,28 m da parede",
+   "tipo": "parede"
+  }
+ }
+}

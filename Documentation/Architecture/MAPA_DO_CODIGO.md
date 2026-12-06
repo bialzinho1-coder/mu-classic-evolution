@@ -56,6 +56,28 @@ Pontos que o nome dos projetos não deixa óbvios:
 | `Scripts/Effects/` | Efeitos visuais das habilidades |
 | `Scripts/World.cs`, `DarkKnightDemo.cs` | Cenas antigas de depuração e vitrine |
 | `Assets/Models`, `Environment`, `Maps`, `Icons`, `Textures` | Heróis e monstros, cenários de Lorencia, Noria e Devias, mapas, ícones |
+| `Tools/*.gd` | **Scripts de Godot que o jogo executa de verdade, não só de teste:** `lorencia_piloto.gd` é o montador da Lorencia nova e é chamado por `Game.Map.cs` (`NewLorenciaBuilder`, linhas 76 e 91: `GD.Load<GDScript>("res://Tools/lorencia_piloto.gd")`) quando a chave `--lorencia-nova` (ou `MU_LORENCIA_NOVA=1`) está ligada. Os outros são ferramentas de medida e foto: `sonda_colisao_lorencia.gd`, `medir_jogo_lorencia.gd`, `passeio_lorencia.gd`, `ver_peca.gd`, `preview_lorencia.gd`, `build_lorencia_bloqueio.gd` e `export_obstacles.gd` (esse grava a grade de paredes do servidor, decisão #109) e `exportar_lorencia_glb.gd` (monta a cidade com o mesmo carregador e exporta um `.glb` para o visualizador, decisão #166) |
+
+### Cenário de Lorencia, a cidade nova (decisões #139 a #165)
+
+Atrás da chave `--lorencia-nova` (`JOGAR_LORENCIA_NOVA.bat`); o servidor não conhece a chave e a grade dele ainda é a do cenário antigo (ver P-17 e P-18 em `PROJECT_STATUS.md`). O montador é `Client/Tools/lorencia_piloto.gd`, que lê `piloto.json`.
+
+| Onde | O que tem |
+|---|---|
+| `Client/Assets/Environment/Lorencia/piloto.json` | O que monta a cidade: `pecas` (as peças grandes com colisão própria), `muralha`, `arvores`, `arranjos`, `kit` e `lugares` |
+| `.../Lorencia/bloqueio.json` e `lorencia_bloqueio.scn` | A grade aprovada (volumes E1 a E5, O1 a O4...), da qual vem a colisão (DEC-156) |
+| `.../Lorencia/muralha.json`, `arvores.json` | O anel da muralha (#159) e as árvores (#152) |
+| `.../Lorencia/arranjos.json` | Arranjos de objetos soltos (baús empilhados, mesas, bancas, prateleira...): cada parte tem arquivo, posição e giro (#165) |
+| `.../Lorencia/lugares/<lugar>.json` | Um arquivo por lugar: `ferraria`, `bar`, `casa_bau_sul`, `casa_bau_norte`, `praca`. Alvenaria (retângulos de tiles) e objetos; não pode ter `sem_volumes` nem `sem_chao` (#165) |
+| `.../Lorencia/Props/` | Os `.glb` das peças e objetos: loja, fonte, ponte, árvores, galpão do ferreiro, carroça, cavalete, caixa de balas, baú fechado e aberto, moedas, espada, barril, caixotes e `lor_<lugar>_alvenaria.glb`; ao lado de cada peça, a colisão e os efeitos (`.colisao.json`, `.efeitos.json`) |
+| `.../Lorencia/Kit/` | `lor_kit_moveis.glb` + `.json` (31 móveis, um atlas) e `texturas/` com `kit.json` (os materiais `lor_kit_*` e a origem de cada um) |
+| `Tools/Lorencia/gerar_alvenaria.py` (`.ps1`) | Gera `Props/lor_<lugar>_alvenaria.glb` a partir de `lugares/<lugar>.json`, no Blender em segundo plano |
+| `Tools/Lorencia/gerar_moveis.py` (`.ps1`) | Gera o kit de móveis; os recortes de pintura ficam em `Tools/Lorencia/moveis_recortes/` |
+| `Tools/Lorencia/gerar_texturas_kit.py` | Gera `Kit/texturas/` a partir de recortes das peças pagas e das duas texturas CC0 de `Research/CC0/` |
+| `Tools/Lorencia/projetar_textura_glb.py` | Fotografa uma face de uma peça, de frente, para recortar textura de azulejo |
+| `Tools/Lorencia/conferir_objetos.py`, `envelhecer_bau_glb.py` | Mede a pegada de cada objeto pelo `.glb` contra `bloqueio.json` e a altura perto de NPC; envelhece a pintura do baú (#165) |
+| `Tools/Visualizador/` | `montar.py` (roda a exportação, reduz texturas com `reduzir_glb.py`, gera `cena.json` e copia a página), `pagina/index.html` (three.js 0.170.0, carregado da rede) e `saida/` (gerada, fora do controle de versão). Ferramenta de conferência, não parte do jogo (#166) |
+| `Tools/Lorencia/` (os demais) | Ajuste e conferência das peças (`ajustar_prop`, `conferir_prop`, `reduzir_prop`, `gerar_colisao`), partes soltas (`separar_partes_glb`, `mover_partes_glb`, `limpar_piso_glb`), muralha e plantas (`gerar_muralha`, `gerar_plantas`, `extrair_bloqueio`). Os comandos estão em `Workflows/PIPELINE_DE_ARTE.md` |
 
 ### Código compartilhado entre servidor e cliente
 
@@ -103,3 +125,4 @@ Os que mais concentram mudanças, e por isso têm sempre um dono só por tarefa:
 
 - `Research/OpenMU` e `Research/Mu-LinuxMUClassicEvolution`: repositórios de referência, nunca versionados.
 - Arquivos `.blend` em `Tools/Blender/`: só na máquina. Os scripts `.py` são versionados.
+- `Research/CC0/` e `Research/GitHub/`: quarentena de arte e de repositórios de terceiros, só leitura, fora do controle de versão (`.gitignore`, decisão #165). O que entra no jogo é registrado em `Documentation/TERCEIROS.md`.

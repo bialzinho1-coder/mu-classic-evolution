@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lorencia 3D</title>
+<!--
+  Visualizador 3D de Lorencia (MU Classic Evolution, decisão #166). Ferramenta de conferência: mostra a cidade que o
+  Godot montou (Client/Tools/exportar_lorencia_glb.gd) para girar, aproximar e apontar o que mudar. Não é o jogo.
+  Montado por Tools/Visualizador/montar.py. Biblioteca: three.js (MIT), carregada da rede.
+-->
+<style>
+  :root { --tinta: #e9e4d6; --fundo: #14171c; --painel: rgba(20, 23, 28, .86); --linha: rgba(233, 228, 214, .18); --ouro: #d9a441; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--tinta); overflow: hidden;
+    font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+  .barra { position: fixed; left: 0; right: 0; display: flex; gap: 6px; padding: 8px; overflow-x: auto; scrollbar-width: none;
+    background: var(--painel); backdrop-filter: blur(6px); z-index: 2; }
+  .barra::-webkit-scrollbar { display: none; }
+  #lugares { top: 0; border-bottom: 1px solid var(--linha); }
+  #opcoes { bottom: 0; border-top: 1px solid var(--linha); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--linha);
+    background: transparent; color: var(--tinta); font: inherit; white-space: nowrap; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ouro); border-color: var(--ouro); color: #1b1608; font-weight: 600; }
+  button:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+  #ficha { position: fixed; left: 8px; right: 8px; bottom: 66px; margin-bottom: env(safe-area-inset-bottom); z-index: 2;
+    max-width: 520px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linha); background: var(--painel);
+    backdrop-filter: blur(6px); display: none; }
+  #ficha b { color: var(--ouro); font-variant-numeric: tabular-nums; }
+  #ficha .linha { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; }
+  #ficha button { min-height: 34px; }
+  #texto { user-select: text; -webkit-user-select: text; }
+  #aviso { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 24px; z-index: 3; background: var(--fundo); }
+  #aviso div { max-width: 340px; }
+  #medida { width: 220px; height: 6px; margin: 14px auto 0; border-radius: 3px; background: var(--linha); overflow: hidden; }
+  #medida i { display: block; height: 100%; width: 0; background: var(--ouro); }
+  .rotulo { position: fixed; z-index: 1; transform: translate(-50%, -100%); padding: 2px 7px; border-radius: 9px;
+    background: rgba(20, 23, 28, .8); border: 1px solid var(--linha); font-size: 12px; pointer-events: none; white-space: nowrap; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<nav class="barra" id="lugares" aria-label="Ir para um lugar"></nav>
+<canvas id="tela" aria-label="Cidade de Lorencia em 3D"></canvas>
+<div id="rotulos"></div>
+<section id="ficha" aria-live="polite">
+  <div id="texto"></div>
+  <div class="linha"><span id="copiado"></span><span><button id="copiar">Copiar</button> <button id="fechar">Fechar</button></span></div>
+</section>
+<nav class="barra" id="opcoes" aria-label="Opções">
+  <button id="modo" aria-pressed="true">Câmera do jogo</button>
+  <button id="grade" aria-pressed="false">Grade bloqueada</button>
+  <button id="npcs" aria-pressed="true">NPCs</button>
+  <button id="fogo" aria-pressed="true">Fogo</button>
+  <button id="alta" aria-pressed="false">Textura alta</button>
+</nav>
+<div id="aviso"><div><div id="estado">Carregando Lorencia…</div><div id="medida"><i></i></div></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const TILE = 0.96, HALF = 122.88, HERO = 1.75;
+// A câmera do jogo (Game.cs, CameraOffset = 4,596 / 8,5 / 4,596, mirando 1 m acima do chão, abertura de 45 graus).
+const GAME = { polar: Math.atan2(Math.hypot(4.596, 4.596), 7.5), azimuth: Math.PI / 4, distance: Math.hypot(Math.hypot(4.596, 4.596), 7.5) };
+const tileToWorld = (tx, ty, y = 0) => new THREE.Vector3(tx * TILE - HALF, y, -(ty * TILE - HALF));
+const worldToTile = (p) => [(p.x + HALF) / TILE, (HALF - p.z) / TILE];
+const $ = (id) => document.getElementById(id);
+
+const canvas = $('tela');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x56697d);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.3, 600);
+scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x4d4636, 1.5));
+const sun = new THREE.DirectionalLight(0xfff0d6, 2.2);
+sun.position.set(-40, 80, 55);
+scene.add(sun);
+
+const controls = new OrbitControls(camera, canvas);
+controls.screenSpacePanning = false;
+controls.zoomToCursor = false;
+controls.minDistance = 2.5;
+controls.maxDistance = 140;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+let dirty = true;
+const redraw = () => { dirty = true; };
+controls.addEventListener('change', redraw);
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  redraw();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---- estado ------------------------------------------------------------------------------------------------------
+let gameMode = true, city = null, cityHigh = null, cityLow = null, data = null;
+const things = [];          // objetos nomeados (móveis, baús) para dizer qual está mais perto do toque
+const fires = new THREE.Group(), npcGroup = new THREE.Group(), gridGroup = new THREE.Group();
+const labels = [];
+gridGroup.visible = false;
+scene.add(fires, npcGroup, gridGroup);
+
+function setMode(game) {
+  gameMode = game;
+  $('modo').setAttribute('aria-pressed', String(game));
+  $('modo').textContent = game ? 'Câmera do jogo' : 'Câmera livre';
+  if (game) {
+    controls.minPolarAngle = controls.maxPolarAngle = GAME.polar;
+    controls.minAzimuthAngle = controls.maxAzimuthAngle = GAME.azimuth;
+    controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+    controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+    lookAt(controls.target.clone().setY(0), Math.min(Math.max(camera.position.distanceTo(controls.target), 5), 40));
+  } else {
+    controls.minPolarAngle = 0.05; controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
+    controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  }
+  controls.update();
+  redraw();
+}
+function lookAt(ground, distance = GAME.distance) {
+  const target = ground.clone().setY(1.0);
+  const offset = new THREE.Vector3().setFromSphericalCoords(distance,
+    gameMode ? GAME.polar : controls.getPolarAngle(), gameMode ? GAME.azimuth : controls.getAzimuthalAngle());
+  controls.target.copy(target);
+  camera.position.copy(target).add(offset);
+  controls.update();
+  redraw();
+}
+
+// ---- a cidade ----------------------------------------------------------------------------------------------------
+function loadCity(file, onProgress) {
+  // As imagens entram por <img> (endereço blob:), que a página pode sempre abrir; por isso a troca abaixo.
+  const keep = self.createImageBitmap;
+  try { self.createImageBitmap = undefined; } catch (e) { /* fica como está */ }
+  const loader = new GLTFLoader();
+  return new Promise((resolve, reject) => loader.load(file, (gltf) => {
+    try { self.createImageBitmap = keep; } catch (e) { /* idem */ }
+    resolve(gltf.scene);
+  }, onProgress, (err) => { try { self.createImageBitmap = keep; } catch (e) {} reject(err); }));
+}
+function prepare(root, first) {
+  const lights = [];
+  root.traverse((node) => {
+    if (node.isLight) lights.push(node);
+    if (node.name === 'ColisaoVisivel' || node.name === 'Colisao') node.visible = false;
+    if (node.isMesh) {
+      node.matrixAutoUpdate = false;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const m of mats) { if (m.map) m.map.anisotropy = 4; }
+    }
+  });
+  root.updateMatrixWorld(true);
+  for (const light of lights) {
+    if (first) {
+      const at = new THREE.Vector3(); light.getWorldPosition(at);
+      const flame = new THREE.Sprite(flameMaterial); flame.position.copy(at); flame.scale.setScalar(0.75);
+      fires.add(flame);
+    }
+    light.parent.remove(light);
+  }
+  if (first) {
+    const holder = root.getObjectByName('Objetos');
+    if (holder) for (const node of holder.children) {
+      if (node.name.startsWith('junto_')) continue;
+      const at = new THREE.Vector3(); node.getWorldPosition(at);
+      things.push({ name: node.name, at });
+    }
+  }
+}
+const flameMaterial = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 36, 2, 32, 32, 30);
+  r.addColorStop(0, 'rgba(255,244,200,1)'); r.addColorStop(0.35, 'rgba(255,170,60,.85)'); r.addColorStop(1, 'rgba(255,90,20,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false });
+})();
+
+function buildExtras() {
+  // NPCs: um boneco da altura do herói (1,75 m) com o nome, para ver o que fica na frente dele pela câmera do jogo.
+  const body = new THREE.CapsuleGeometry(0.28, HERO - 0.56, 4, 10);
+  const skin = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.6 });
+  for (const [name, tx, ty] of data.npcs) {
+    const npc = new THREE.Mesh(body, skin);
+    npc.position.copy(tileToWorld(tx + 0.5, ty + 0.5, HERO / 2));
+    npcGroup.add(npc);
+    const el = document.createElement('div'); el.className = 'rotulo'; el.textContent = name;
+    $('rotulos').appendChild(el);
+    labels.push({ el, at: tileToWorld(tx + 0.5, ty + 0.5, HERO + 0.25) });
+  }
+  // Grade bloqueada: os retângulos de bloqueio.json (a grade do original), pintados no chão por cima de tudo.
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const red = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.38, depthWrite: false, depthTest: false });
+  const inst = new THREE.InstancedMesh(box, red, data.bloqueado.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+  data.bloqueado.forEach((v, i) => {
+    const [, , x0, y0, x1, y1, h] = v;
+    const w = (x1 - x0 + 1) * TILE, d = (y1 - y0 + 1) * TILE, hh = 0.06;
+    const c = tileToWorld((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2, hh / 2);
+    m.compose(c, q, new THREE.Vector3(w - 0.02, hh, d - 0.02));
+    inst.setMatrixAt(i, m);
+  });
+  inst.renderOrder = 3;
+  gridGroup.add(inst);
+  const [wx0, wy0, wx1, wy1] = data.janela;
+  const pts = [];
+  for (let x = wx0; x <= wx1 + 1; x++) { pts.push(tileToWorld(x, wy0, 0.03), tileToWorld(x, wy1 + 1, 0.03)); }
+  for (let y = wy0; y <= wy1 + 1; y++) { pts.push(tileToWorld(wx0, y, 0.03), tileToWorld(wx1 + 1, y, 0.03)); }
+  gridGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22 })));
+  for (const [name, tx, ty] of data.lugares) {
+    const b = document.createElement('button'); b.textContent = name;
+    b.addEventListener('click', () => lookAt(tileToWorld(tx, ty), gameMode ? GAME.distance * 1.4 : 22));
+    $('lugares').appendChild(b);
+  }
+}
+
+// ---- toque: tile, altura e o objeto mais perto ---------------------------------------------------------------------
+const ray = new THREE.Raycaster(), marker = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xd9a441, side: THREE.DoubleSide, depthTest: false }));
+marker.rotation.x = -Math.PI / 2; marker.visible = false; marker.renderOrder = 5; scene.add(marker);
+let down = null;
+canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!down || !city) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), took = performance.now() - down.t;
+  down = null;
+  if (moved > 8 || took > 450) return;
+  ray.setFromCamera(new THREE.Vector2(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1), camera);
+  const hit = ray.intersectObject(city, true).find((h) => h.object.visible);
+  if (!hit) return;
+  const [tx, ty] = worldToTile(hit.point);
+  let near = null, best = 1.6;
+  for (const t of things) {
+    const d = Math.hypot(t.at.x - hit.point.x, t.at.z - hit.point.z);
+    if (d < best) { best = d; near = t; }
+  }
+  let piece = hit.object;
+  while (piece.parent && piece.parent !== city && piece.parent.parent !== city) piece = piece.parent;
+  const fmt = (n) => n.toFixed(1).replace('.', ',');
+  const lines = [`Tile <b>(${fmt(tx)} ; ${fmt(ty)})</b> · altura <b>${hit.point.y.toFixed(2).replace('.', ',')} m</b>`];
+  lines.push(near ? `Objeto mais perto: <b>${near.name}</b>` : `Peça: <b>${piece.name || hit.object.name}</b>`);
+  $('texto').innerHTML = lines.join('<br>');
+  $('texto').dataset.plain = `Lorencia, tile (${fmt(tx)} ; ${fmt(ty)}), altura ${hit.point.y.toFixed(2).replace('.', ',')} m` +
+    (near ? `, objeto ${near.name}` : `, peça ${piece.name || hit.object.name}`);
+  $('copiado').textContent = '';
+  $('ficha').style.display = 'block';
+  marker.position.copy(hit.point).setY(hit.point.y + 0.03); marker.visible = true;
+  redraw();
+});
+$('fechar').addEventListener('click', () => { $('ficha').style.display = 'none'; marker.visible = false; redraw(); });
+$('copiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('texto').dataset.plain); $('copiado').textContent = 'Copiado.'; }
+  catch (e) { $('copiado').textContent = 'Segure o texto acima para copiar.'; }
+});
+
+// ---- botões --------------------------------------------------------------------------------------------------------
+const toggle = (id, fn) => $(id).addEventListener('click', () => {
+  const on = $(id).getAttribute('aria-pressed') !== 'true';
+  $(id).setAttribute('aria-pressed', String(on)); fn(on); redraw();
+});
+$('modo').addEventListener('click', () => setMode(!gameMode));
+toggle('grade', (on) => { gridGroup.visible = on; });
+toggle('npcs', (on) => { npcGroup.visible = on; $('rotulos').style.display = on ? '' : 'none'; });
+toggle('fogo', (on) => { fires.visible = on; });
+toggle('alta', async (on) => {
+  if (on && !cityHigh) {
+    $('alta').textContent = 'Carregando…';
+    try { cityHigh = await loadCity(data.glb_alta || 'lorencia_alta.glb'); prepare(cityHigh, false); }
+    catch (e) { $('alta').textContent = 'Textura alta (não veio)'; $('alta').setAttribute('aria-pressed', 'false'); return; }
+    $('alta').textContent = 'Textura alta';
+  }
+  scene.remove(city); city = on ? cityHigh : cityLow; scene.add(city);
+});
+
+// ---- quadro --------------------------------------------------------------------------------------------------------
+const v = new THREE.Vector3();
+function frame() {
+  requestAnimationFrame(frame);
+  if (!dirty) return;
+  dirty = false;
+  renderer.render(scene, camera);
+  if (npcGroup.visible) for (const l of labels) {
+    v.copy(l.at).project(camera);
+    const show = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && camera.position.distanceTo(l.at) < 60;
+    l.el.style.display = show ? '' : 'none';
+    if (show) { l.el.style.left = ((v.x + 1) / 2 * window.innerWidth) + 'px'; l.el.style.top = ((1 - v.y) / 2 * window.innerHeight) + 'px'; }
+  }
+}
+
+async function start() {
+  try {
+    data = await (await fetch('cena.json')).json();
+    cityLow = await loadCity(data.glb || 'lorencia.glb', (p) => {
+      if (p.total) $('medida').firstElementChild.style.width = Math.round(p.loaded / p.total * 100) + '%';
+      $('estado').textContent = 'Carregando Lorencia… ' + (p.loaded / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    });
+    prepare(cityLow, true);
+    city = cityLow; scene.add(city);
+    buildExtras();
+    setMode(true);
+    lookAt(tileToWorld(141, 128), GAME.distance * 1.6);
+    $('aviso').style.display = 'none';
+    frame();
+  } catch (err) {
+    $('medida').style.display = 'none';
+    $('estado').textContent = 'Não consegui abrir a cidade: ' + (err && err.message ? err.message : err);
+  }
+}
+start();
+</script>
+</body>
+</html>

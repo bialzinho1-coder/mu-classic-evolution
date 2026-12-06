@@ -14,6 +14,8 @@
 | Backend & Multiplayer | `backend-multiplayer-engineer.md` | `Server/` e a camada de rede do cliente | Intermediário |
 | QA & Security | `qa-security-engineer.md` | Só `Server/tests/` | Mais capaz |
 | Documentation & Research | `documentation-research-specialist.md` | `Documentation/` e o `README.md` da raiz | Intermediário |
+| **Crítico do Projeto** (decisão #165) | `project-critic.md` | Só o relatório dele em `Documentation/Reports/`; não corrige o que confere | O da sessão |
+| **Batedor de Repositórios** (decisão #165) | `github-scout.md` | A quarentena `Research/GitHub/` (fora do controle de versão) e o parecer em `Documentation/Reports/`; não integra nem executa o que baixa | Econômico |
 
 **Por que o Game Director não é um arquivo de agente:** o usuário conversa com a sessão principal, e é ela que enxerga a conversa inteira e pede as aprovações. Um Director dentro de um subagente começaria sem esse contexto, e cada camada a mais de agentes multiplica o custo. Por isso os especialistas também não acionam outros agentes: pedem ao Director.
 
@@ -62,9 +64,26 @@ Quase toda funcionalidade passa por eles. Em cada tarefa, cada um tem um dono s�
 - `Server/src/MuClassicEvolution.Server.Network/LoginMessages.cs` (o `enum GameOpcode` com todos os opcodes)
 - `Documentation/DECISIONS.md`, `ROADMAP.md`, `PLANO_DE_CRIACAO.md`
 
+## Rodada em equipe sem revisão no meio (decisão #165)
+
+Em 2026-12-06 o Diretor mandou: "use todos os Argente e usem a criatividade e construa a parte que falta sem minha revisão seja criativo e crítico crie uma Argente só pra analisar crítico para a tarefa ele vai ser responsável pela conferência do projeto você arquiteta e os Argente pesquisa e fazem suas tarefas em equipe até chegar em um resultado bom no final eu vejo se aprovo o que melhorar e como seguir".
+
+Como a rodada anda:
+
+1. O Game Director arquiteta: reparte o trabalho, escreve os contratos entre os agentes (formatos de arquivo, nomes, quem é dono de quê) e junta os resultados.
+2. Os especialistas pesquisam e fazem, em paralelo dentro dos limites desta página (2 escrevendo, 3 lendo; um dono por arquivo).
+3. O **Crítico do Projeto** confere a entrega com fotos e medidas que ele mesmo tira. Defeito grave volta para a equipe; a rodada se repete até não haver defeito grave, no máximo três vezes. Se na terceira ainda houver, o Director para e leva ao Diretor o que não fechou.
+4. No fim, o Diretor recebe o resultado rodando, o veredito do crítico com as ressalvas e o que ficou por melhorar. **Só ele aprova.**
+
+O que a rodada sem revisão **não** libera (leitura do Game Director; o Diretor não disse o contrário): commit e push, ação difícil de desfazer, decisão de categoria A e qualquer gasto de crédito pago que não seja o descrito a seguir continuam esperando o "sim" dele. **Liberado pelas mensagens 2 e 3 do Diretor (leitura do Game Director, ainda não confirmada por ele):** crédito do Tripo para **objeto separado** (uma geração por vez, tentando antes o que já está pago, e dizendo no fim quantas foram) e arte de terceiros **CC0 ou domínio público** de fonte estabelecida, com a licença lida na página do arquivo, em quarentena em `Research/CC0/` e registrada em [`../TERCEIROS.md`](../TERCEIROS.md). CC-BY ou qualquer outra condição ainda pede o "sim"; arte extraída de jogo continua proibida; cenário inteiro, parede e piso não vão ao Tripo. "Todos os agentes" quer dizer todos os que têm trabalho real na tarefa; quem fica de fora é dito, com o motivo.
+
+### Visualizador em three.js (decisão #166)
+
+Não há agente novo. Quem monta o cenário (o agente 3D e o Game Director) roda `python Tools/Visualizador/montar.py` e manda o link ao Diretor; o `project-critic` e o QA usam a página para conferir lugar, grade e altura de objeto. Um agente próprio de three.js só se esse trabalho virar rotina. Detalhes e limites em [`PIPELINE_DE_ARTE.md`](PIPELINE_DE_ARTE.md).
+
 ## Quando parar e perguntar ao Diretor
 
-Quem decide o quê está em [`GOVERNANCA.md`](GOVERNANCA.md): decisão de categoria A espera a aprovação explícita do Diretor; gasto de créditos, commit e push e ação difícil de desfazer esperam o "sim" dele em qualquer categoria.
+Quem decide o quê está em [`GOVERNANCA.md`](GOVERNANCA.md): decisão de categoria A espera a aprovação explícita do Diretor; gasto de créditos (menos o que a rodada da decisão #165 liberou, descrito na seção acima), commit e push e ação difícil de desfazer esperam o "sim" dele em qualquer categoria.
 
 Vale também para a equipe: quando dois especialistas discordam e a escolha muda o jogo para o jogador, o Director não desempata sozinho — leva as duas posições ao Diretor.
 

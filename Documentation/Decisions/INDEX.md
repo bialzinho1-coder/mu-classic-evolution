@@ -173,3 +173,6 @@
 | 161 | Lorencia, anel da muralha: frestas fechadas nos encontros e as quatro pontes | ✅ Aprovado | 198 |  |
 | 162 | Lorencia, casa do mago (loja da Pasi): a cerca do portão e a mureta encostam na muralha | ✅ Aprovado | 199 |  |
 | 163 | Lorencia, etapa 3, lote (b): pedidos de arte das quatro construções | ✅ Aprovado | 200 |  |
+| 164 | Lorencia, etapa 3, lote (b): o cenário passa a ser montado com objetos separados, reaproveitando as peças já geradas; a ferraria e o pátio gerados… | ✅ Aprovado | 201 |  |
+| 165 | Lorencia, etapa 3, lote (b): rodada em equipe sem revisão no meio; regra "objeto unitário, depois compor"; alvenaria gerada da grade; kit de… | 🟡 Aguardando o Diretor | 202 |  |
+| 166 | Visualizador 3D em three.js: a cidade de Lorencia numa página, para conferir e apoiar a criação (não é o motor do jogo) | 🟡 Aguardando o Diretor | 203 |  |
