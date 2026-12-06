@@ -740,7 +740,7 @@ public partial class Game
         var from = _camera.ProjectRayOrigin(mouse);
         var to = from + _camera.ProjectRayNormal(mouse) * 300f;
         if (_newSceneryBody is not null) return FloorPoint(from, to); // decisão #157: na Lorencia nova o chão é o plano do chão
-        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(SkipNewScenery(PhysicsRayQueryParameters3D.Create(from, to)));
         return hit.Count == 0 ? null : hit["position"].AsVector3();
     }
 

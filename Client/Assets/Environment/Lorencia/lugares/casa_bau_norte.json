@@ -28,13 +28,13 @@
     {"nome": "bau_norte_tocha_o", "kit": "tocha_parede", "tile": [146.55, 145.042], "y": 1.9},
     {"nome": "bau_norte_tocha_l", "kit": "tocha_parede", "tile": [149.45, 145.042], "y": 1.9},
     {"nome": "bau_norte_estandarte", "kit": "estandarte_parede", "tile": [140.958, 142.0], "giro": 90, "y": 3.1},
-    {"nome": "bau_norte_bancada_baus", "arranjo": "baus_empilhados", "tile": [142.3, 141.8], "y": 0.8, "escala": 0.8},
+    {"nome": "bau_norte_bancada_caixotes", "arranjo": "caixotes_empilhados", "tile": [142.3, 141.8], "y": 0.8, "escala": 0.75},
     {"nome": "bau_norte_bancada_sacos", "arranjo": "sacos_empilhados", "tile": [143.75, 141.9], "giro": 90, "y": 0.8, "escala": 0.9},
     {"nome": "bau_norte_bancada_caixote", "kit": "caixote_baixo", "tile": [144.7, 142.1], "giro": -15, "y": 0.8},
     {"nome": "bau_norte_bancada_bau", "kit": "bau_pequeno", "tile": [145.35, 141.6], "giro": -20, "y": 0.8},
     {"nome": "bau_norte_bancada_pote", "kit": "pote", "tile": [141.4, 141.35], "y": 0.8},
     {"nome": "bau_norte_estrado_caixotes", "arranjo": "caixotes_empilhados", "tile": [150.5, 141.9], "y": 0.4, "escala": 0.85},
-    {"nome": "bau_norte_estrado_tesouro", "arranjo": "bau_aberto_com_tesouro", "tile": [152.2, 142.0], "giro": -12, "y": 0.4, "escala": 0.65},
+    {"nome": "bau_norte_estrado_sacos_2", "arranjo": "sacos_empilhados", "tile": [152.2, 141.95], "giro": -12, "y": 0.4, "escala": 0.8},
     {"nome": "bau_norte_estrado_barril", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb", "tile": [153.4, 141.5], "giro": 60, "y": 0.4, "escala": 0.48},
     {"nome": "bau_norte_estrado_sacos", "kit": "saco", "tile": [153.3, 142.45], "giro": 30, "y": 0.4}
   ]

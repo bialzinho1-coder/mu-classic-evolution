@@ -133,6 +133,81 @@
    }
   ]
  },
+ "baus_do_guardiao": {
+  "descricao": "Os baús do Guardião do Baú, como no MU: o baú aberto com o ouro e a espada ao lado dele, um fechado na frente com um menor em cima, outro fechado na frente do aberto e moedas caídas no chão. A origem é o pé do Guardião, que fica atrás; +Z é a frente do conjunto, +X a direita. Não entra em lugar nenhum: é ligado ao NPC em Assets/Models/Npcs/companheiros.json. 1,9 m de largura, 1,6 m de frente.",
+  "partes": [
+   {
+    "arranjo": "bau_aberto_com_tesouro",
+    "pos": [
+     0.75,
+     0,
+     0.35
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "escala": 0.9
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb",
+    "pos": [
+     -0.2,
+     0,
+     0.95
+    ],
+    "rot": [
+     0,
+     12,
+     0
+    ],
+    "escala": 0.9
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb",
+    "pos": [
+     -0.24,
+     0.738,
+     0.93
+    ],
+    "rot": [
+     0,
+     -16,
+     0
+    ],
+    "escala": 0.6
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb",
+    "pos": [
+     0.8,
+     0,
+     1.05
+    ],
+    "rot": [
+     0,
+     -20,
+     0
+    ],
+    "escala": 0.7
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_moedas.glb",
+    "pos": [
+     0.3,
+     0,
+     1.4
+    ],
+    "rot": [
+     0,
+     25,
+     0
+    ],
+    "escala": 0.5
+   }
+  ]
+ },
  "mesa_posta": {
   "descricao": "Mesa comprida (no eixo z) com um banco de cada lado e a mesa posta. 1,95 x 2,75 m.",
   "partes": [

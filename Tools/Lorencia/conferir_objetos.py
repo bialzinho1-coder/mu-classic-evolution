@@ -22,6 +22,8 @@ TILE, HALF, SLACK, LOW = 0.96, 122.88, 0.10, 1.2
 HIGH, HIGH_SLACK = 1.9, 0.25  # o que fica todo acima de 1,9 m (tocha, placa, estandarte) pode sair até 0,25 m da parede
 NPCS = [("Hanzo", 116, 141), ("Lumen", 123, 135), ("Pasi", 118, 113), ("Guardião sul", 146, 110), ("Guardião norte", 147, 145),
         ("Treinador", 128, 120), ("Marlon", 138, 131), ("Guarda do Caos", 150, 120)]
+# id do NPC no servidor (ShopCatalog) -> nome e posição em tiles (centro do NPC), só os de Lorencia que têm companheiro
+COMPANION_NPCS = {3: ("Guardião sul", 146.5, 110.5), 13: ("Guardião norte", 147.5, 145.5)}
 NEAR = 5.0  # tiles: até onde um objeto a sudeste pode tapar o NPC
 
 
@@ -140,7 +142,11 @@ def main():
         if "arranjo" in entry:
             for part in arrangements[entry["arranjo"]]["partes"]:
                 local = trs(part.get("pos", (0, 0, 0)), part.get("rot", (0, 0, 0)), float(part.get("escala", 1.0)))
-                yield (res(kit["arquivo"]), part["kit"], local) if "kit" in part else (res(part["arquivo"]), None, local)
+                if "arranjo" in part:  # um arranjo dentro do outro (o baú aberto com o tesouro no conjunto do Guardião)
+                    for path, node, inner in pieces(part):
+                        yield path, node, local @ inner
+                else:
+                    yield (res(kit["arquivo"]), part["kit"], local) if "kit" in part else (res(part["arquivo"]), None, local)
         elif "kit" in entry:
             yield res(kit["arquivo"]), entry["kit"], np.eye(4)
         else:
@@ -185,6 +191,40 @@ def main():
             if notes or show_all:
                 print("  %-30s topo %.2f m, sobra %.2f m%s" % (name, top, worst, "".join("\n      " + t for t in notes)))
     print("%d objeto(s); %d fora da grade; %d aviso(s) de altura perto de NPC" % (total, bad, warned))
+
+    # Companheiros de NPC (os baús do Guardião do Baú, decisão #167): fazem parte do NPC, como no MU, e por pedido do
+    # Diretor ficam no chão ao pé dele, em tile LIVRE (e barram o herói: o jogo cria a barreira). A conta é a contrária da dos objetos: o que
+    # se confere é que nenhuma peça entra em parede (tile bloqueado) e quais tiles livres ela cobre.
+    comp_path = os.path.join(ROOT, "Client", "Assets", "Models", "Npcs", "companheiros.json")
+    if os.path.exists(comp_path):
+        comp = json.load(open(comp_path, encoding="utf-8"))
+        comp_arr = json.load(open(res(comp["arranjos"]), encoding="utf-8"))
+        print("== companheiros de NPC (em tile livre por decisão do Diretor; confere só se entram em parede)")
+        for npc_id, (label, tx, ty) in COMPANION_NPCS.items():
+            entry = comp.get("npcs", {}).get(str(npc_id))
+            if entry is None:
+                continue
+            at = entry.get("pos", [0, 0, 0])
+            world = trs((tx * TILE - HALF + at[0], at[1], -(ty * TILE - HALF) + at[2]), (0, float(entry.get("giro", 0.0)), 0),
+                        float(entry.get("escala", 1.0)))
+            arrangements.update({k: v for k, v in comp_arr.items() if isinstance(v, dict)})
+            inside, top, covered = 0.0, 0.0, set()
+            for path, node, local in pieces({"arranjo": entry["arranjo"]}):
+                lo, hi = bounds(path, node)
+                full = world @ local
+                for pt in (full @ samples(lo, hi).T).T:
+                    px, py = (pt[0] + HALF) / TILE, (HALF - pt[2]) / TILE
+                    cx, cy = math.floor(px), math.floor(py)
+                    if (cx, cy) in blocked:
+                        inside = max(inside, min(px - cx, cx + 1 - px, py - cy, cy + 1 - py) * TILE)
+                    else:
+                        covered.add((cx, cy))
+                corners = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+                top = max(top, float((full @ corners.T).T[:, 1].max()))
+            note = "" if inside <= 0.02 else "  ENTRA NA PAREDE: %.2f m" % inside
+            if inside > 0.02:
+                bad += 1
+            print("  %-30s topo %.2f m, cobre os tiles livres %s%s" % (label, top, sorted(covered), note))
     sys.exit(1 if bad else 0)
 
 

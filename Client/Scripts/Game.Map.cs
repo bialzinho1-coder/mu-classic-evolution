@@ -104,7 +104,9 @@ public partial class Game
     /// </summary>
     private PhysicsRayQueryParameters3D SkipNewScenery(PhysicsRayQueryParameters3D query)
     {
-        if (_newSceneryBody is not null) query.Exclude = new Godot.Collections.Array<Rid> { _newSceneryBody.GetRid() };
+        var blind = _companionWalls.Duplicate(); // as barreiras dos baús do Guardião também não param o mouse (#167)
+        if (_newSceneryBody is not null) blind.Add(_newSceneryBody.GetRid());
+        if (blind.Count > 0) query.Exclude = blind;
         return query;
     }
 
@@ -273,17 +275,39 @@ public partial class Game
     private void BuildMap()
     {
         var path = MapImages.GetValueOrDefault(GameSession.MapId); // decisão #118: mapa sem foto (Lorencia nova, até a #119) fica liso
-        if (GameSession.MapId == 1 && NewLorencia) path = null; // decisão #157: a foto é do cenário atual; a da Lorencia nova é refeita na promoção
+        if (GameSession.MapId == 1 && NewLorencia) path = NewLorenciaMapImage; // decisão #157: a foto antiga é do cenário atual; a da nova é a planta de gerar_terreno.py
         // Decisão #103: as arenas dos eventos e o Vale de Loren têm cenário próprio — minimapa liso em vez da foto de Lorencia.
         var id = GameSession.MapId;
         var ownArena = id == CastleSiegeRules.MapId || BloodCastleRules.IsBloodCastle(id) || DevilSquareRules.IsDevilSquare(id) || ChaosCastleRules.IsChaosCastle(id);
-        var texture = !ownArena && path is not null && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+        var texture = ownArena || path is null ? null : LoadMapImage(path);
         _minimap = new Minimap(texture, MapMarkers) { HideWhen = () => _inventoryWindow.Visible };
         _hud.Overlay.AddChild(_minimap);
         _hud.Overlay.AddChild(_minimap.Caption);
         _worldMap = new WorldMapOverlay(texture, MapMarkers);
         _hud.Overlay.AddChild(_worldMap);
     }
+
+    private const string NewLorenciaMapImage = "res://Assets/Maps/lorencia_nova_map.png";
+
+    /// <summary>A foto de cima do mapa: a importada pelo editor ou, se o arquivo ainda não foi importado, lida direto do PNG.</summary>
+    private static Texture2D? LoadMapImage(string path)
+    {
+        if (ResourceLoader.Exists(path)) return GD.Load<Texture2D>(path);
+        if (!Godot.FileAccess.FileExists(path)) return null;
+        var image = Image.LoadFromFile(ProjectSettings.GlobalizePath(path));
+        return image is null || image.IsEmpty() ? null : ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>
+    /// Pedido do Diretor (#167): o mapa mostra para onde ir. As áreas de caça de Lorencia, do jeito que o servidor espalha
+    /// os monstros (MonsterCatalog.LorenciaAreas): um rótulo no meio de cada área, com os monstros dela e o nível.
+    /// </summary>
+    private static readonly List<MapMarker> LorenciaHuntAreas = MonsterCatalog.LorenciaAreas
+        .GroupBy(a => (a.X1, a.X2, a.Y1, a.Y2))
+        .Select(g => new MapMarker(
+            (g.Key.X1 + g.Key.X2 + 1) / 2f * MapCatalog.UnitsPerTile, (g.Key.Y1 + g.Key.Y2 + 1) / 2f * MapCatalog.UnitsPerTile, MarkerKind.Area,
+            string.Join("\n", g.Select(a => a.Name).Distinct().Select(n => $"{n} (nv {(MonsterStatsCatalog.ByName.TryGetValue(n, out var sheet) ? sheet.Level : 1)})"))))
+        .ToList();
 
     private void ToggleWorldMap() => _worldMap.Visible = !_worldMap.Visible;
 
@@ -302,6 +326,11 @@ public partial class Game
             var p = WorldToLogicalF(m.Position);
             list.Add(new MapMarker(p.X, p.Y, MarkerKind.Monster, m.Name));
         }
+        // As saídas do mapa e as áreas de caça: o minimapa aponta o rumo das saídas e o mapa grande (Tab) mostra tudo.
+        foreach (var gate in MapTravelRules.Gates.Where(g => g.FromMap == GameSession.MapId))
+            list.Add(new MapMarker((gate.MinX + gate.MaxX) / 2f, (gate.MinY + gate.MaxY) / 2f,
+                MapTravelRules.IsClosed(gate.ToMap) ? MarkerKind.GateClosed : MarkerKind.Gate, MapCatalog.Names.GetValueOrDefault(gate.ToMap, "?")));
+        if (GameSession.MapId == 1) list.AddRange(LorenciaHuntAreas);
         var partyNames = _lastParty.Select(p => p.Name).ToHashSet();
         foreach (var other in _others.Values)
         {

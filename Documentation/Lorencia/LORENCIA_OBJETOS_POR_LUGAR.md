@@ -145,6 +145,7 @@ Leitura (Interpretação):
 - O tile (140,112) é livre mas cercado de bloqueio por todos os lados: **artefato da grade**, ignorar.
 - **Pátio de 9 × 9 (x 145–153, y 108–116)**, aberto a oeste: entrada pelo vão entre a casa (norte dela, y 115–116) e a mureta (x 146 em diante, y 116–117). Norte do pátio (y 117) fechado por muro de 9 tiles (x 146–154); leste fechado pela muralha; sul (y 108) pela muralha.
 - **Bloco 2 × 1 em 151–152 × 113**: o "baú grande sobre estrado" do Lote 3b. **Acerta** (2 m por 1 m).
+- **Decisão #167 (pedido do Diretor, com fotos do MU):** o baú do Guardião não fica mais neste estrado nem na bancada da casa norte. O conjunto de baús fica no chão, ao pé do Guardião, e pertence ao NPC (`Client/Assets/Models/Npcs/companheiros.json`), nos dois Guardiões de Lorencia e no de Noria; o estrado e a bancada ficaram com sacos e caixotes. É exceção declarada à regra do objeto com altura em tile bloqueado: no MU o baú faz parte do Guardião. **O herói não atravessa o conjunto (decisão do Diretor em 2026-12-06: "Barrar o herói")**: o jogo cria uma barreira por peça e o caminho contorna; clicar num baú abre o Baú.
 - **Faixa 4 × 1 em 150–153 × 108**, colada à muralha sul: a "fila de caixotes e barris" do Lote 3b. **Acerta** (4 m por 1 m).
 
 | Objeto | Tamanho (m) | Alto ou baixo | Onde | Marca | Já temos |

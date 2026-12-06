@@ -26,7 +26,7 @@ func _initialize() -> void:
 			everything = true
 		elif String(args[i]).is_valid_float():
 			quality = float(args[i])
-	var scenery: Node3D = load("res://Tools/lorencia_piloto.gd").build(LAYOUT, false)
+	var scenery: Node3D = load("res://Tools/lorencia_piloto.gd").build(LAYOUT, false, true)  # chão liso: o .glb não leva shader
 	root.add_child(scenery)
 	var removed := 0
 	if not everything:

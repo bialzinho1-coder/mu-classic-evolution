@@ -1,0 +1,285 @@
+{
+ "versao": 1,
+ "lugar": "campo",
+ "origem": "Gerado por Tools/Lorencia/gerar_terreno.py (decisão #167). Não editar à mão. Cercas nas linhas retas de massa bloqueada do campo que não são fosso: a colisão é a da grade e isto é o desenho dela.",
+ "objetos": [
+  {
+   "kit": "cerca",
+   "tile": [104.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [105.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [106.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [107.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [108.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [109.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [110.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [111.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [112.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [113.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [114.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [115.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [116.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [117.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [118.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [119.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [120.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [121.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [122.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [123.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [124.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [104.12, 87.5]
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [124.88, 87.5]
+  },
+  {
+   "kit": "cerca",
+   "tile": [126.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [127.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca",
+   "tile": [128.5, 87.5],
+   "giro": 0
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [126.12, 87.5]
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [128.88, 87.5]
+  },
+  {
+   "kit": "cerca",
+   "tile": [96.5, 112.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [96.5, 113.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [96.5, 114.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [96.5, 115.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [96.5, 116.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [96.5, 117.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [96.5, 112.12]
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [96.5, 117.88]
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 113.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 114.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 115.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 116.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 117.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 118.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 119.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 120.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [174.5, 121.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [174.5, 113.12]
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [174.5, 121.88]
+  },
+  {
+   "kit": "cerca",
+   "tile": [131.5, 167.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [131.5, 168.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [131.5, 169.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [131.5, 167.12]
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [131.5, 169.88]
+  },
+  {
+   "kit": "cerca",
+   "tile": [136.5, 167.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [136.5, 168.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [136.5, 169.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca",
+   "tile": [136.5, 170.5],
+   "giro": 90
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [136.5, 167.12]
+  },
+  {
+   "kit": "cerca_poste",
+   "tile": [136.5, 170.88]
+  }
+ ]
+}

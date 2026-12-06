@@ -7,6 +7,8 @@ extends RefCounted
 const TILE := 0.96
 const HALF := 122.88
 const WATER_Y := -1.6
+const GRASS_TONE := 1.7   # a grama pintada sai mais escura que a cor aprovada (#121); isto traz de volta (crítico, #167)
+const TUFT_TONE := 1.45
 const MIN_WALL := 1.8
 const WALL := 1.8   # altura da colisão: a faixa que o gerador da grade de paredes do servidor testa
 const TREE_RANGE := 40.0  # além disto a árvore não é desenhada nem faz sombra: a câmera do jogo não chega a ver tão longe
@@ -19,7 +21,8 @@ const COLORS := {
 }
 
 ## show_collision: desenha a colisão em vermelho transparente (o nó "ColisaoVisivel" existe sempre; só muda se aparece).
-static func build(layout_path: String, show_collision := false) -> Node3D:
+## plain: o chão antigo, de cor lisa e água parada (para o exportador do visualizador, que não leva shader).
+static func build(layout_path: String, show_collision := false, plain := false) -> Node3D:
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BLOCKOUT))
 	var root := Node3D.new()
@@ -78,8 +81,14 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	for r in data["chao_cidade"]:
 		_mark(paved, r)
 
+	# O terreno gerado (decisão #167, Tools/Lorencia/gerar_terreno.py): chão texturizado, fosso em rampa, água, mato.
+	# Sem ele (ou com plain), fica o chão antigo de cor lisa, tile a tile.
+	# MU_LORENCIA_CHAO_LISO=1 no ambiente: o chão antigo, para comparar o custo do terreno na mesma máquina.
+	if OS.get_environment("MU_LORENCIA_CHAO_LISO") == "1":
+		plain = true
+	var terrain_path: String = "" if plain else String(layout.get("terreno", ""))
 	var win: Array = data["janela"]
-	for ty in range(int(win[1]), int(win[3]) + 1):
+	for ty in range(int(win[1]), (int(win[3]) + 1) if terrain_path == "" else int(win[1])):
 		for tx in range(int(win[0]), int(win[2]) + 1):
 			var cell := Vector2i(tx, ty)
 			if open.has(cell):
@@ -105,11 +114,14 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	var wx1 := (float(win[2]) + 1.0) * TILE - HALF
 	var wz1 := -(float(win[1]) * TILE - HALF)
 	var wz0 := -((float(win[3]) + 1.0) * TILE - HALF)
-	_quad(tools, "grama", Vector3(-HALF, 0, -HALF), Vector3(wx0, 0, -HALF), Vector3(wx0, 0, HALF), Vector3(-HALF, 0, HALF), Vector3.UP)
-	_quad(tools, "grama", Vector3(wx1, 0, -HALF), Vector3(HALF, 0, -HALF), Vector3(HALF, 0, HALF), Vector3(wx1, 0, HALF), Vector3.UP)
-	_quad(tools, "grama", Vector3(wx0, 0, -HALF), Vector3(wx1, 0, -HALF), Vector3(wx1, 0, wz0), Vector3(wx0, 0, wz0), Vector3.UP)
-	_quad(tools, "grama", Vector3(wx0, 0, wz1), Vector3(wx1, 0, wz1), Vector3(wx1, 0, HALF), Vector3(wx0, 0, HALF), Vector3.UP)
-	_quad(tools, "agua", Vector3(wx0, WATER_Y, wz0), Vector3(wx1, WATER_Y, wz0), Vector3(wx1, WATER_Y, wz1), Vector3(wx0, WATER_Y, wz1), Vector3.UP)
+	if terrain_path == "":
+		_quad(tools, "grama", Vector3(-HALF, 0, -HALF), Vector3(wx0, 0, -HALF), Vector3(wx0, 0, HALF), Vector3(-HALF, 0, HALF), Vector3.UP)
+		_quad(tools, "grama", Vector3(wx1, 0, -HALF), Vector3(HALF, 0, -HALF), Vector3(HALF, 0, HALF), Vector3(wx1, 0, HALF), Vector3.UP)
+		_quad(tools, "grama", Vector3(wx0, 0, -HALF), Vector3(wx1, 0, -HALF), Vector3(wx1, 0, wz0), Vector3(wx0, 0, wz0), Vector3.UP)
+		_quad(tools, "grama", Vector3(wx0, 0, wz1), Vector3(wx1, 0, wz1), Vector3(wx1, 0, HALF), Vector3(wx0, 0, HALF), Vector3.UP)
+		_quad(tools, "agua", Vector3(wx0, WATER_Y, wz0), Vector3(wx1, WATER_Y, wz0), Vector3(wx1, WATER_Y, wz1), Vector3(wx0, WATER_Y, wz1), Vector3.UP)
+	else:
+		_terrain(root, terrain_path)
 
 	# Volumes do bloqueio que ainda não têm modelo.
 	for v in data["volumes"]:
@@ -148,6 +160,8 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 		mat.albedo_color = COLORS[key]
 		mat.roughness = 0.2 if key == "agua" else 0.95
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if not plain and (key == "sapata" or key == "margem"):
+			_stone(mat, Color(0.62, 0.6, 0.56))
 		st.set_material(mat)
 		var node := MeshInstance3D.new()
 		node.name = "Blq" + key.capitalize()
@@ -220,17 +234,7 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 				if not arrangements.has(o["arranjo"]):
 					push_error("piloto: não existe o arranjo %s (%s)" % [o["arranjo"], o["nome"]])
 					continue
-				thing = Node3D.new()
-				for part in arrangements[o["arranjo"]]["partes"]:
-					var child := _thing(part, opened, kit, shared)
-					if child == null:
-						continue
-					var at: Array = part.get("pos", [0.0, 0.0, 0.0])
-					var turn: Array = part.get("rot", [0.0, 0.0, 0.0])
-					child.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
-					child.rotation_degrees = Vector3(float(turn[0]), float(turn[1]), float(turn[2]))
-					child.scale = Vector3.ONE * float(part.get("escala", 1.0))
-					thing.add_child(child)
+				thing = _arrangement(o["arranjo"], arrangements, opened, kit, shared)
 			else:
 				thing = _thing(o, opened, kit, shared)
 			if thing == null:
@@ -464,6 +468,29 @@ static func _thing(entry: Dictionary, opened: Dictionary, kit: Dictionary, share
 	else:
 		_effects(thing, file)
 	return thing
+
+## As partes de um arranjo, cada uma na posição e no giro dela. Uma parte pode ser outro arranjo ("arranjo"): o baú
+## aberto com o tesouro entra inteiro no conjunto do Guardião, sem repetir a lista de peças dele.
+static func _arrangement(arrangement: String, arrangements: Dictionary, opened: Dictionary, kit: Dictionary, shared: Dictionary, depth := 0) -> Node3D:
+	var group := Node3D.new()
+	if not arrangements.has(arrangement) or depth > 4:
+		push_error("piloto: não existe o arranjo %s (ou um arranjo chama a si mesmo)" % arrangement)
+		return group
+	for part in arrangements[arrangement]["partes"]:
+		var child: Node3D = null
+		if part.has("arranjo"):
+			child = _arrangement(part["arranjo"], arrangements, opened, kit, shared, depth + 1)
+		else:
+			child = _thing(part, opened, kit, shared)
+		if child == null:
+			continue
+		var at: Array = part.get("pos", [0.0, 0.0, 0.0])
+		var turn: Array = part.get("rot", [0.0, 0.0, 0.0])
+		child.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
+		child.rotation_degrees = Vector3(float(turn[0]), float(turn[1]), float(turn[2]))
+		child.scale = Vector3.ONE * float(part.get("escala", 1.0))
+		group.add_child(child)
+	return group
 
 ## Marca as malhas do próprio modelo (antes de entrarem fogo e efeitos) como as que podem ser juntadas por lugar.
 static func _joinable(node: Node) -> void:
@@ -739,6 +766,313 @@ static func _splash(at: Vector3) -> GPUParticles3D:
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.visibility_aabb = AABB(Vector3(-1, -0.3, -1), Vector3(2, 1.5, 2))
 	return p
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# O terreno (decisão #167). Os arquivos saem de Tools/Lorencia/gerar_terreno.py e gerar_texturas_chao.py.
+# Nada aqui tem colisão: a colisão continua sendo a da grade (DEC-156).
+
+const GROUND_SHADER := """
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+uniform sampler2D mascara : repeat_disable, filter_linear_mipmap;
+uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
+uniform sampler2D grama : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D grama_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D terra : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D terra_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D laje : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D laje_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D pedra : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D rocha : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D rocha_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float meio = 122.88;
+uniform float nivel_agua = -1.6;
+uniform float tom_grama = 1.0;
+varying vec3 wp;
+varying vec3 wn;
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	TANGENT = vec3(1.0, 0.0, 0.0);
+	BINORMAL = vec3(0.0, 0.0, -1.0);
+}
+void fragment() {
+	vec2 uv = wp.xz;
+	vec4 m = texture(mascara, vec2(wp.x + meio, meio - wp.z) / (2.0 * meio));
+	float n = texture(ruido, uv * 0.21).r;
+	float macro = mix(0.8, 1.16, m.b);
+	// grama: duas escalas da mesma pintura, para a repetição não aparecer de cima
+	vec3 cg = mix(texture(grama, uv * 0.43).rgb, texture(grama, uv * 0.097 + vec2(0.37, 0.11)).rgb, 0.42) * macro * tom_grama;
+	vec3 ng = texture(grama_n, uv * 0.43).rgb;
+	// terra: também em duas escalas (sozinha, repetia a cada 2,7 m)
+	vec3 ct = mix(texture(terra, uv * 0.37).rgb, texture(terra, uv * 0.083 + vec2(0.21, 0.4)).rgb, 0.4) * mix(0.86, 1.1, m.b);
+	vec3 nt = texture(terra_n, uv * 0.37).rgb;
+	float t = smoothstep(0.34, 0.66, m.g + (n - 0.45) * 0.55);
+	vec3 col = mix(cg, ct, t);
+	vec3 nor = mix(ng, nt, t);
+	float rough = 0.96;
+	// calçamento: a laje entra inteira e a grama fica nas juntas da borda (mistura pela altura da própria pedra)
+	vec3 cl = texture(laje, uv * 0.3).rgb;
+	float lum = dot(cl, vec3(0.33));
+	float p = smoothstep(0.42, 0.58, m.r + (lum - 0.3) * 0.9 * (1.0 - m.r));
+	cl *= mix(0.9, 1.12, m.b);
+	// manchas largas de tom e de umidade, para a laje (que repete a cada 3,3 m) não se ler como azulejo de cima
+	float largo = texture(ruido, uv * 0.043 + vec2(0.31, 0.17)).r;
+	float mancha = texture(ruido, uv.yx * 0.019 + vec2(0.63, 0.05)).r;
+	cl *= mix(0.84, 1.1, smoothstep(0.2, 0.8, largo));
+	cl = mix(cl, cl * vec3(0.82, 0.86, 0.8), smoothstep(0.5, 0.78, mancha) * 0.7);
+	// desgaste e musgo no pé das paredes e da muralha
+	cl = mix(cl, cl * vec3(0.66, 0.76, 0.56), m.a * 0.55 * smoothstep(0.25, 0.75, n + m.a * 0.4));
+	col = mix(col, cl, p);
+	nor = mix(nor, texture(laje_n, uv * 0.3).rgb, p);
+	rough = mix(rough, 0.88, p);
+	// a margem do fosso: terra que vira pedra onde é íngreme, molhada perto da água e escura debaixo dela
+	float desce = smoothstep(-0.03, -0.45, wp.y);
+	float ingreme = smoothstep(0.93, 0.74, wn.y);
+	// perto da muralha a margem é de alvenaria (a base dela); longe, rocha natural
+	float obra = smoothstep(0.3, 0.55, m.a);
+	// a rampa passa de 50 graus: a pedra é projetada pelos três lados (de cima ela esticava em riscos)
+	vec3 peso = pow(abs(wn), vec3(4.0));
+	peso /= (peso.x + peso.y + peso.z);
+	vec2 ruv = uv * 0.42;
+	vec3 natural = texture(rocha, wp.zy * 0.3).rgb * peso.x + texture(rocha, ruv * 0.7).rgb * peso.y + texture(rocha, wp.xy * 0.3).rgb * peso.z;
+	vec3 muro = texture(pedra, wp.zy * 0.42).rgb * peso.x + texture(pedra, ruv).rgb * peso.y + texture(pedra, wp.xy * 0.42).rgb * peso.z;
+	vec3 crua = mix(natural, muro * vec3(0.8, 0.8, 0.78), obra);
+	float vira = clamp(ingreme + (n - 0.5) * 0.5, 0.0, 1.0);
+	col = mix(col, mix(ct * 0.82, crua, vira), desce);
+	nor = mix(nor, mix(nt, texture(rocha_n, ruv * 0.7).rgb, vira * (1.0 - obra)), desce);
+	float molhado = smoothstep(nivel_agua + 0.45, nivel_agua + 0.05, wp.y);
+	col *= mix(1.0, 0.62, molhado);
+	rough = mix(rough, 0.45, molhado * 0.8);
+	float fundo = smoothstep(nivel_agua, nivel_agua - 0.9, wp.y);
+	col = mix(col, col * vec3(0.55, 0.72, 0.6), fundo);
+	ALBEDO = col;
+	NORMAL_MAP = nor;
+	NORMAL_MAP_DEPTH = mix(0.9, 0.25, desce * ingreme);
+	ROUGHNESS = rough;
+	SPECULAR = 0.25;
+}
+"""
+
+const MOAT_SHADER := """
+shader_type spatial;
+render_mode blend_mix, cull_back, depth_draw_never, specular_schlick_ggx;
+uniform sampler2D ondas : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform sampler2D espuma : repeat_enable, filter_linear_mipmap;
+uniform sampler2D profundidade : hint_depth_texture, repeat_disable, filter_nearest;
+uniform sampler2D tela : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform vec3 cor_raso : source_color = vec3(0.26, 0.5, 0.5);
+uniform vec3 cor_fundo : source_color = vec3(0.075, 0.22, 0.28);
+uniform vec3 cor_espuma : source_color = vec3(0.82, 0.87, 0.84);
+varying vec3 wp;
+float espessura(vec2 suv, float aqui, mat4 inv) {
+	float bruto = texture(profundidade, suv).r;
+	vec4 v = inv * vec4(suv * 2.0 - 1.0, bruto, 1.0);
+	return -v.z / v.w - aqui;
+}
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	TANGENT = vec3(1.0, 0.0, 0.0);
+	BINORMAL = vec3(0.0, 0.0, -1.0);
+}
+void fragment() {
+	vec2 uv = wp.xz;
+	vec3 a = texture(ondas, uv * 0.15 + TIME * vec2(0.013, 0.008)).rgb;
+	vec3 b = texture(ondas, uv * 0.29 - TIME * vec2(0.009, 0.014)).rgb;
+	vec3 nm = mix(a, b, 0.5);
+	float aqui = -VERTEX.z;
+	float esp = max(0.0, espessura(SCREEN_UV, aqui, INV_PROJECTION_MATRIX)) * 0.72;   // metros de água, mais ou menos
+	// o que está debaixo d'água aparece torto pelas ondas (só onde o ponto torto também está debaixo d'água)
+	vec2 torto = SCREEN_UV + (nm.rg * 2.0 - 1.0) * 0.016 * clamp(esp, 0.0, 1.0);
+	if (espessura(torto, aqui, INV_PROJECTION_MATRIX) < 0.0) {
+		torto = SCREEN_UV;
+	}
+	vec3 atras = textureLod(tela, torto, 0.0).rgb;
+	float fundo = 1.0 - exp(-esp * 1.05);
+	vec3 tinta = mix(cor_raso, cor_fundo, smoothstep(0.1, 0.95, fundo));
+	// espuma: renda parada na margem, marolas que chegam nela e manchas soltas que passam devagar
+	float renda = texture(espuma, uv * 0.5 + (nm.rg - 0.5) * 0.08 + TIME * vec2(0.018, 0.011)).r;
+	float beira = 1.0 - smoothstep(0.0, 0.42, esp);
+	float marola = smoothstep(0.72, 1.0, sin(esp * 11.0 - TIME * 1.25) * 0.5 + 0.5) * (1.0 - smoothstep(0.08, 0.95, esp));
+	float solta = smoothstep(0.55, 0.95, renda * texture(espuma, uv * 0.07 - TIME * vec2(0.006, 0.004)).r * 1.25) * 0.1;
+	float branco = clamp(smoothstep(0.55, 0.95, beira * 0.7 + renda * beira) * 0.8 + marola * renda * 0.55 + solta, 0.0, 1.0) * 0.8;
+	float cobre = max(clamp(fundo * 1.02, 0.0, 0.94), branco);
+	ALBEDO = mix(tinta, cor_espuma, branco) * cobre;
+	EMISSION = atras * mix(vec3(1.0), cor_raso * 1.7, 0.4) * (1.0 - cobre);
+	ALPHA = smoothstep(0.0, 0.05, esp);
+	NORMAL_MAP = nm;
+	NORMAL_MAP_DEPTH = 0.75;
+	ROUGHNESS = mix(0.2, 0.7, branco);
+	SPECULAR = 0.5;
+}
+"""
+
+const PLANT_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque, diffuse_burley, specular_disabled;
+uniform sampler2D recortes : source_color, repeat_disable, filter_linear_mipmap;
+uniform float vento = 1.0;
+uniform float some_de = 27.0;
+uniform float some_em = 35.0;
+uniform float brilho = 1.0;
+varying float tom;
+varying float alto;
+void vertex() {
+	vec3 pe = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	// longe da câmera a planta encolhe para dentro do chão, em vez de sumir de uma vez
+	VERTEX *= 1.0 - smoothstep(some_de, some_em, distance(pe, CAMERA_POSITION_WORLD));
+	alto = 1.0 - UV.y;
+	float w = sin(TIME * 1.7 + pe.x * 0.9 + pe.z * 0.7 + INSTANCE_CUSTOM.z) * 0.03 + sin(TIME * 0.55 + pe.x * 0.21 + pe.z * 0.13) * 0.045;
+	VERTEX.x += w * alto * alto * vento;
+	UV = (UV + vec2(mod(INSTANCE_CUSTOM.x, 2.0), floor(INSTANCE_CUSTOM.x / 2.0))) * 0.5;
+	tom = INSTANCE_CUSTOM.y;
+}
+void fragment() {
+	vec4 c = texture(recortes, UV);
+	ALBEDO = c.rgb * tom * mix(0.5, 0.9, alto) * brilho;
+	ALPHA = c.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.42;
+	NORMAL = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;   // iluminada como o chão, dos dois lados
+	ROUGHNESS = 1.0;
+}
+"""
+
+## Textura lida do arquivo na hora (com mipmaps), sem depender da importação do editor.
+static func _texture(path: String) -> ImageTexture:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null:
+		push_error("piloto: não abriu a textura %s" % path)
+		return null
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+## Pedra do kit projetada pelos três lados (para o que não tem UV: margem, sapatas, pedras do campo).
+static func _stone(mat: StandardMaterial3D, tint: Color) -> void:
+	var dir := "res://Assets/Environment/Lorencia/Kit/texturas/"
+	mat.albedo_color = tint
+	mat.albedo_texture = _texture(dir + "lor_kit_pedra_cor.jpg")
+	mat.normal_enabled = true
+	mat.normal_texture = _texture(dir + "lor_kit_pedra_normal.png")
+	mat.uv1_triplanar = true
+	mat.uv1_world_triplanar = true
+	mat.uv1_scale = Vector3.ONE * 0.42
+	mat.roughness = 0.95
+
+static func _shader_material(code: String, params: Dictionary) -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = code
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	for key in params:
+		mat.set_shader_parameter(key, params[key])
+	return mat
+
+static func _terrain(root: Node3D, meta_path: String) -> void:
+	var dir := meta_path.get_base_dir() + "/"
+	var kit := "res://Assets/Environment/Lorencia/Kit/texturas/"
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(dir + "lor_terreno.glb"), state) != OK:
+		push_error("piloto: não abriu o terreno em %s" % dir)
+		return
+	var source: Node = doc.generate_scene(state)
+	var foam := _texture(dir + "lor_agua_espuma.png")
+
+	# o chão e o fosso
+	var ground: MeshInstance3D = source.find_child("terreno", true, false)
+	var ground_mesh: Mesh = ground.mesh
+	ground_mesh.surface_set_material(0, _shader_material(GROUND_SHADER, {
+		"mascara": _texture(dir + "lor_terreno_mascara.png"), "ruido": foam,
+		"grama": _texture(dir + "lor_chao_grama_cor.jpg"), "grama_n": _texture(dir + "lor_chao_grama_normal.png"),
+		"terra": _texture(dir + "lor_chao_terra_cor.jpg"), "terra_n": _texture(dir + "lor_chao_terra_normal.png"),
+		"laje": _texture(kit + "lor_kit_laje_cor.jpg"), "laje_n": _texture(kit + "lor_kit_laje_normal.png"),
+		"pedra": _texture(kit + "lor_kit_pedra_cor.jpg"), "nivel_agua": WATER_Y, "tom_grama": GRASS_TONE,
+		"rocha": _texture(dir + "lor_chao_rocha_cor.jpg"), "rocha_n": _texture(dir + "lor_chao_rocha_normal.png"),
+	}))
+	var floor_node := MeshInstance3D.new()
+	floor_node.name = "Terreno"
+	floor_node.mesh = ground_mesh
+	floor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(floor_node)
+
+	# a água do fosso: um plano só, na região da planta
+	var r: Array = meta["regiao_tiles"]
+	var a := _corner(float(r[0]), float(r[3]))
+	var b := _corner(float(r[2]), float(r[1]))
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(b.x - a.x, b.z - a.z)
+	plane.material = _shader_material(MOAT_SHADER, {"ondas": _texture(dir + "lor_agua_ondas.png"), "espuma": foam})
+	var water := MeshInstance3D.new()
+	water.name = "AguaDoFosso"
+	water.mesh = plane
+	water.position = Vector3((a.x + b.x) / 2.0, WATER_Y, (a.z + b.z) / 2.0)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(water)
+
+	# mato, folhas caídas e pedras: um lote (MultiMesh) por quadrado do mapa, que some quando a câmera está longe
+	var raw := FileAccess.get_file_as_bytes(dir + "lor_terreno_mato.bin").to_float32_array()
+	var per: int = int(meta["floats_por_copia"])
+	var half_chunk: float = float(meta["lado_do_lote_m"]) * 0.7072
+	var plants := Node3D.new()
+	plants.name = "Mato"
+	root.add_child(plants)
+	var rock_mat := StandardMaterial3D.new()
+	_stone(rock_mat, Color(0.9, 0.9, 0.88))
+	rock_mat.albedo_texture = _texture(dir + "lor_chao_rocha_cor.jpg")
+	rock_mat.normal_texture = _texture(dir + "lor_chao_rocha_normal.png")
+	rock_mat.uv1_scale = Vector3.ONE * 0.55
+	var rock_mesh: Mesh = (source.find_child("rocha", true, false) as MeshInstance3D).mesh
+	rock_mesh.surface_set_material(0, rock_mat)
+	var kinds := {
+		"tufos": [_card(0.7, 0.4, false, _shader_material(PLANT_SHADER, {"recortes": _texture(dir + "lor_mato_tufos.png"), "brilho": TUFT_TONE})), 35.0, false],
+		"folhas": [_card(0.5, 0.5, true, _shader_material(PLANT_SHADER, {"recortes": _texture(dir + "lor_mato_folhas.png"), "vento": 0.0})), 35.0, false],
+		"boiando": [_card(0.6, 0.6, true, _shader_material(PLANT_SHADER, {"recortes": _texture(dir + "lor_agua_plantas.png"), "vento": 0.0, "some_de": 40.0, "some_em": 48.0})), 48.0, false],
+		"rochas": [rock_mesh, 60.0, true],
+	}
+	for kind in kinds:
+		for lot in meta["lotes"].get(kind, []):
+			var count := int(lot["n"])
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_custom_data = true
+			mm.mesh = kinds[kind][0]
+			mm.instance_count = count
+			mm.buffer = raw.slice(int(lot["inicio"]), int(lot["inicio"]) + count * per)
+			var node := MultiMeshInstance3D.new()
+			node.name = "%s_%d_%d" % [kind, int(lot["centro"][0]), int(lot["centro"][1])]
+			node.multimesh = mm
+			node.position = Vector3(float(lot["centro"][0]), 0, float(lot["centro"][1]))
+			node.visibility_range_end = float(kinds[kind][1]) + half_chunk
+			if not bool(kinds[kind][2]):
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			plants.add_child(node)
+	source.free()
+
+## Recorte de planta: dois planos em pé cruzados (tufo) ou um plano deitado no chão (folhas caídas).
+static func _card(width: float, height: float, flat: bool, mat: Material) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var h := width / 2.0
+	var quads := []
+	if flat:
+		quads.append([Vector3(-h, 0, h), Vector3(h, 0, h), Vector3(h, 0, -h), Vector3(-h, 0, -h)])
+	else:
+		for k in 3:
+			var turn := k * TAU / 3.0
+			var side := Vector3(cos(turn), 0, sin(turn)) * h
+			var out := Vector3(-sin(turn), 0, cos(turn))
+			var top := Vector3(0, height, 0) + out * height * 0.55
+			quads.append([-side - out * 0.06, side - out * 0.06, side + top, -side + top])
+	for q in quads:
+		var uvs := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(uvs[i])
+			st.add_vertex(q[i])
+	st.set_material(mat)
+	return st.commit()
 
 
 ## Luz de tocha: a força tremula sozinha.

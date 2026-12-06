@@ -21,7 +21,7 @@
     {"nome": "bau_sul_porta", "kit": "porta", "tile": [144.958, 110.95], "giro": 90},
     {"nome": "bau_sul_tocha", "kit": "tocha_parede", "tile": [144.958, 110.0], "giro": 90, "y": 1.9},
     {"nome": "bau_sul_tocha_2", "kit": "tocha_parede", "tile": [144.958, 108.3], "giro": 90, "y": 1.9},
-    {"nome": "bau_sul_baus", "arranjo": "baus_empilhados", "tile": [151.85, 113.52], "giro": 90, "y": 0.15, "escala": 0.75},
+    {"nome": "bau_sul_estrado_sacos", "arranjo": "sacos_empilhados", "tile": [151.85, 113.5], "giro": 90, "y": 0.15, "escala": 0.9},
     {"nome": "bau_sul_caixotes", "arranjo": "caixotes_empilhados", "tile": [150.45, 108.5], "y": 0.15},
     {"nome": "bau_sul_barril_1", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb", "tile": [151.95, 108.55], "giro": 40, "y": 0.15, "escala": 0.6},
     {"nome": "bau_sul_bau_fechado", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb", "tile": [152.75, 108.5], "giro": -8, "y": 0.15, "escala": 0.7},

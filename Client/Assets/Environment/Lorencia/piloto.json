@@ -15,6 +15,7 @@
   "muralha"
  ],
  "muralha": "res://Assets/Environment/Lorencia/muralha.json",
+ "terreno": "res://Assets/Environment/Lorencia/Terreno/lor_terreno.json",
  "arvores": "res://Assets/Environment/Lorencia/arvores.json",
  "pecas": [
   {
@@ -80,7 +81,8 @@
   "res://Assets/Environment/Lorencia/lugares/bar.json",
   "res://Assets/Environment/Lorencia/lugares/casa_bau_sul.json",
   "res://Assets/Environment/Lorencia/lugares/casa_bau_norte.json",
-  "res://Assets/Environment/Lorencia/lugares/praca.json"
+  "res://Assets/Environment/Lorencia/lugares/praca.json",
+  "res://Assets/Environment/Lorencia/lugares/campo.json"
  ],
  "kit": {
   "arquivo": "res://Assets/Environment/Lorencia/Kit/lor_kit_moveis.glb",

@@ -1,0 +1,82 @@
+== modo folhas (Lorencia, jogo em pausa: medidas dos clipes dentro do jogo) ==
+mapa=1 camera-heroi=(4.596191, 8.500001, 4.596194) fov=45.0 monstros=330
+lugar das fotos: (66.77247, 0.0, -80.78909) (casa da aranha 45); lógico (1580.437, 1697.242)
+Spider (id 45, nv 2): clipes=[Attack 1.000 s, Death 1.300 s, Idle 2.000 s, Walk 0.667 s]; ossos=70; escala do esqueleto=1.600; malhas=1; material=StandardMaterial3D; andar do clipe=1.250 m/s; golpe aos 0.333 s; voo=0.00 m; rótulo a 1.80 m
+Budge Dragon (id 90, nv 4): clipes=[Attack 1.000 s, Death 1.300 s, Idle 2.000 s, Walk 0.800 s]; ossos=21; escala do esqueleto=1.000; malhas=1; material=StandardMaterial3D; andar do clipe=0.000 m/s; golpe aos 0.367 s; voo=1.10 m; rótulo a 2.90 m
+Golden Budge Dragon (id 8000, nv 15): clipes=[Attack 1.000 s, Death 1.300 s, Idle 2.000 s, Walk 0.800 s]; ossos=21; escala do esqueleto=1.200; malhas=1; material=ShaderMaterial(monster_gold.gdshader); andar do clipe=0.000 m/s; golpe aos 0.367 s; voo=1.20 m; rótulo a 3.36 m
+Golden Dragon (id 8020, nv 80): clipes=[Attack 1.000 s, Death 1.300 s, Idle 2.000 s, Walk 0.800 s]; ossos=21; escala do esqueleto=2.000; malhas=1; material=ShaderMaterial(monster_gold.gdshader); andar do clipe=0.000 m/s; golpe aos 0.367 s; voo=1.50 m; rótulo a 5.10 m
+Red Dragon (id 8030, nv 60): clipes=[Attack 1.000 s, Death 1.300 s, Idle 2.000 s, Walk 0.800 s]; ossos=21; escala do esqueleto=2.200; malhas=1; material=StandardMaterial3D; andar do clipe=0.000 m/s; golpe aos 0.367 s; voo=1.60 m; rótulo a 5.56 m
+  Spider: PlayAttack devolve 0.333 s (instante em que o golpe acerta; online o dano sai nessa hora)
+  Budge Dragon: PlayAttack devolve 0.367 s (instante em que o golpe acerta; online o dano sai nessa hora)
+  Golden Budge Dragon: PlayAttack devolve 0.367 s (instante em que o golpe acerta; online o dano sai nessa hora)
+medidas da Aranha dentro do jogo
+  Idle, quadro 0 (três quadros de jogo depois): pé mais longe do lugar gravado no Blender: 0.0000 m; pé E1 em (0.494385, 0.0075, -0.217529) (Blender: (0.494385, 0.0075, -0.217529)); clipe=Idle pos=0.000 tocando=true
+  Walk, quadro 0 (três quadros de jogo depois): pé mais longe do lugar gravado no Blender: 0.1532 m; pé E1 em (0.640218, 0.0075, -0.217529) (Blender: (0.494385, 0.0075, -0.217529)); clipe=Walk pos=0.000 tocando=true
+  Attack, quadro 0 (três quadros de jogo depois): pé mais longe do lugar gravado no Blender: 0.0000 m; pé E1 em (0.494385, 0.0075, -0.217529) (Blender: (0.494385, 0.0075, -0.217529)); clipe=Attack pos=0.000 tocando=true
+  Death, quadro 0 (três quadros de jogo depois): pé mais longe do lugar gravado no Blender: 0.0215 m; pé E1 em (0.505593, 0.02543, -0.22084) (Blender: (0.494385, 0.0075, -0.217529)); clipe=Death pos=0.000 tocando=true
+Aranha, clipe Walk dentro do jogo: 0.6667 s, velocidade do passo 1.2500 m/s (o jogo toca a 0.86x passeando a 1,08 m/s e a 2.40x perseguindo a 3,0 m/s)
+  perna E1: pé no chão em 58% do ciclo; sobe 0.129 m no passo; desliza no apoio 0.0050 m; ponto mais baixo a 0.0119 m do chão
+  perna E2: pé no chão em 59% do ciclo; sobe 0.130 m no passo; desliza no apoio 0.0063 m; ponto mais baixo a 0.0120 m do chão
+  perna E3: pé no chão em 61% do ciclo; sobe 0.130 m no passo; desliza no apoio 0.0051 m; ponto mais baixo a 0.0119 m do chão
+  perna E4: pé no chão em 59% do ciclo; sobe 0.130 m no passo; desliza no apoio 0.0117 m; ponto mais baixo a 0.0119 m do chão
+  perna D1: pé no chão em 59% do ciclo; sobe 0.129 m no passo; desliza no apoio 0.0081 m; ponto mais baixo a 0.0119 m do chão
+  perna D2: pé no chão em 59% do ciclo; sobe 0.130 m no passo; desliza no apoio 0.0061 m; ponto mais baixo a 0.0120 m do chão
+  perna D3: pé no chão em 61% do ciclo; sobe 0.130 m no passo; desliza no apoio 0.0095 m; ponto mais baixo a 0.0119 m do chão
+  perna D4: pé no chão em 59% do ciclo; sobe 0.130 m no passo; desliza no apoio 0.0063 m; ponto mais baixo a 0.0119 m do chão
+  pior deslize de pé apoiado no clipe Walk (dentro do jogo): 0.0117 m
+  Idle: 2.0000 s; último quadro contra o primeiro, pior osso: 0.00001 m (unidades do esqueleto)
+  Walk: 0.6667 s; último quadro contra o primeiro, pior osso: 0.00007 m (unidades do esqueleto)
+  Attack: 1.0000 s; último quadro contra o primeiro, pior osso: 0.00001 m (unidades do esqueleto)
+  Death: 1.3000 s; último quadro contra o primeiro, pior osso: 0.53118 m (unidades do esqueleto)
+medidas do Budge Dragon dentro do jogo
+  Idle: 2.0000 s; último quadro contra o primeiro, pior osso: 0.00008 m (unidades do esqueleto)
+  Walk: 0.8000 s; último quadro contra o primeiro, pior osso: 0.00010 m (unidades do esqueleto)
+  Attack: 1.0000 s; último quadro contra o primeiro, pior osso: 0.00007 m (unidades do esqueleto)
+  Death: 1.3000 s; último quadro contra o primeiro, pior osso: 1.07440 m (unidades do esqueleto)
+  depois do Death inteiro, de volta ao Idle: pé mais longe do lugar de parado 0.0000 m (0 = as pernas desencolheram)
+  conferência na hora da foto (frente, Idle): pé mais longe do lugar de parado 0.0000 m
+  conferência na hora da foto (frente, Walk): pé mais longe do lugar de parado 0.2451 m
+  conferência na hora da foto (frente, Attack): pé mais longe do lugar de parado 0.0000 m
+  conferência na hora da foto (frente, Death): pé mais longe do lugar de parado 0.0344 m
+  conferência na hora da foto (perfil, Idle): pé mais longe do lugar de parado 0.0000 m
+  conferência na hora da foto (perfil, Walk): pé mais longe do lugar de parado 0.2451 m
+  conferência na hora da foto (perfil, Attack): pé mais longe do lugar de parado 0.0000 m
+  conferência na hora da foto (perfil, Death): pé mais longe do lugar de parado 0.0344 m
+
+== modo noria ==
+mapa=2 camera-heroi=(4.596194, 8.5, 4.596194) fov=45.0 monstros=57
+lugar das fotos: (-20.26354, 0.0, -21.1251) (casa de Goblin, id 0)
+Goblin (id 0, nv 3): clipes=[Attack 6.625 s, Death 3.042 s, Idle 15.375 s, Walk 2.375 s]; ossos=65; escala do esqueleto=1.587; malhas=1; material=StandardMaterial3D; andar do clipe=0.763 m/s; golpe aos 0.000 s; voo=0.00 m; rótulo a 2.20 m
+Golden Goblin (id 8000, nv 20): clipes=[Attack 6.625 s, Death 3.042 s, Idle 15.375 s, Walk 2.375 s]; ossos=65; escala do esqueleto=1.983; malhas=1; material=ShaderMaterial(monster_gold.gdshader); andar do clipe=0.953 m/s; golpe aos 0.000 s; voo=0.00 m; rótulo a 2.75 m
+
+== modo devias ==
+mapa=3 camera-heroi=(4.596194, 8.5, 4.596194) fov=45.0 monstros=64
+lugar das fotos: (-11.5041, 0.0, 40.98061) (casa de Worm, id 0)
+Golden Soldier (id 8000, nv 46): clipes=[Attack 6.625 s, Idle 15.375 s, Walk 2.375 s]; ossos=65; escala do esqueleto=2.129; malhas=1; material=ShaderMaterial(monster_gold.gdshader); andar do clipe=1.072 m/s; golpe aos 0.000 s; voo=0.00 m; rótulo a 2.91 m
+Golden Titan (id 8040, nv 53): clipes=[Attack 6.625 s, Death 3.042 s, Idle 15.375 s, Walk 2.375 s]; ossos=65; escala do esqueleto=3.452; malhas=1; material=ShaderMaterial(monster_gold.gdshader); andar do clipe=2.260 m/s; golpe aos 0.000 s; voo=0.00 m; rótulo a 4.14 m
+
+== modo vivo (o jogo rodando): aranha ==
+quadros: 1320 pernas medidas: 8
+passeando (o monstro anda sozinho): 412 quadros andando; corpo a 1.006 m/s em media (max 1.084); clipe a 0.80x em media = passo de 1.006 m/s
+   andando reto: 64 apoios; deslize medio 0.0008 m; pior 0.0046 m (perna E4, quadro 363, virou 0.3 graus)
+   virando (o corpo gira com o pe no chao): 16 apoios; deslize medio 0.0636 m; pior 0.1288 m (perna E1, quadro 347, virou 7.1 graus)
+perseguindo o heroi: 64 quadros andando; corpo a 2.798 m/s em media (max 2.992); clipe a 2.24x em media = passo de 2.799 m/s
+   andando reto: 23 apoios; deslize medio 0.0052 m; pior 0.0165 m (perna D2, quadro 872, virou 0.9 graus)
+   virando (o corpo gira com o pe no chao): 8 apoios; deslize medio 0.0618 m; pior 0.1074 m (perna E1, quadro 854, virou 6.0 graus)
+golpe 1: quadro 918; clipe toca 0.98 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+golpe 2: quadro 1027 1.82 s depois do anterior; clipe toca 0.98 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+golpe 3: quadro 1136 1.82 s depois do anterior; clipe toca 0.90 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+morte: quadro 1190; altura do corpo 0.00 m -> chao em - s; comeca a sumir aos 1.30 s; some de vez aos 1.88 s
+== dragao ==
+quadros: 438 pernas medidas: 0
+golpe 1: quadro 12; clipe toca 0.98 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+golpe 2: quadro 133 2.02 s depois do anterior; clipe toca 0.98 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+golpe 3: quadro 254 2.02 s depois do anterior; clipe toca 0.90 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+morte: quadro 308; altura do corpo 0.99 m -> chao em 0.58 s; comeca a sumir aos 1.30 s; some de vez aos 1.88 s
+== dourado ==
+quadros: 418 pernas medidas: 0
+andando: 24 quadros voando; corpo a 2.966 m/s em media (max 2.987); clipe a 1.00x (sem pes no chao, o ritmo da asa nao depende da velocidade)
+golpe 1: quadro 40; clipe toca 0.98 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+golpe 2: quadro 137 1.62 s depois do anterior; clipe toca 0.98 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+golpe 3: quadro 234 1.62 s depois do anterior; clipe toca 0.90 s a 1.00x; o corpo sai do lugar 0.000 m durante o golpe
+morte: quadro 288; altura do corpo 1.10 m -> chao em 0.58 s; comeca a sumir aos 1.30 s; some de vez aos 1.88 s

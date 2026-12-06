@@ -138,6 +138,9 @@ public partial class Game : Node3D
         LoadScenery(navRegion, GameSession.MapId);
         _newSceneryBody = GameSession.MapId == 1 && NewLorencia ? navRegion.GetNodeOrNull<StaticBody3D>("Lorencia/Colisao") : null;
 
+        // Os objetos colados nos NPCs (os baús do Guardião) barram o herói: entram antes da malha, para o caminho contornar.
+        SpawnNpcCompanions(navRegion, GameSession.MapId);
+
         // Malha de navegação gerada das colisões do cenário (muralhas, casas, troncos, cercas) —
         // é o que faz o clique-pra-andar contornar obstáculos e passar pelos portões.
         navRegion.BakeNavigationMesh(false);
@@ -1445,7 +1448,8 @@ public partial class Game : Node3D
     /// estado vem do servidor (posição, HP, vivo) e o boneco desliza até lá; offline o mesmo estado
     /// é movido pelo <see cref="MonsterBrain"/> local. Desde a decisão #67 (Era 4c) usa o modelo
     /// 3D animado do tipo (Assets/Models/Monsters/*.glb: Idle/Walk/Attack/Death — o que faltar é
-    /// feito por código: bote no ataque, tombar na morte — o Budge Dragon tem os dois animados desde a #125); sem o arquivo, volta à cápsula.
+    /// feito por código: bote no ataque, tombar na morte — o Budge Dragon tem os dois animados desde a #125 e a Spider
+    /// desde a rodada 167); sem o arquivo, volta à cápsula. Os dourados da invasão são variações de ouro do monstro comum.
     /// </summary>
     private sealed class Monster
     {
@@ -1472,19 +1476,39 @@ public partial class Game : Node3D
         };
 
         // Decisão #120: variações do mesmo modelo (como no original, o Elite Bull Fighter é o Bull Fighter
-        // com outra cor e um pouco maior).
-        private static readonly Dictionary<string, (string Base, Color Tint, float Scale)> Variants = new()
+        // com outra cor e um pouco maior). Gold = pintado de ouro pelo shader monster_gold (a Tint não é usada).
+        private static readonly Dictionary<string, (string Base, Color Tint, float Scale, bool Gold)> Variants = new()
         {
-            ["Elite Bull Fighter"] = ("Bull Fighter", new Color(0.62f, 0.42f, 0.40f), 1.12f),
+            ["Elite Bull Fighter"] = ("Bull Fighter", new Color(0.62f, 0.42f, 0.40f), 1.12f, false),
+            // Invasão dourada (decisão #115; rodada 167): no original o dourado é o corpo do monstro comum, de ouro e
+            // um pouco maior. Estes dois têm o corpo certo.
+            ["Golden Budge Dragon"] = ("Budge Dragon", Colors.White, 1.2f, true),
+            ["Golden Goblin"] = ("Goblin", Colors.White, 1.25f, true),
+            // PROVISÓRIOS: o corpo próprio destes ainda não existe (Soldier, Titan e os dragões grandes). Usam o
+            // corpo mais parecido que há, pra não aparecerem como cápsula. Trocar quando os modelos forem feitos.
+            ["Golden Soldier"] = ("Guarda da Cidade", Colors.White, 1.12f, true),
+            ["Golden Titan"] = ("Giant", Colors.White, 1.15f, true),
+            ["Golden Dragon"] = ("Budge Dragon", Colors.White, 2.0f, true),
+            ["Red Dragon"] = ("Budge Dragon", new Color(1.0f, 0.50f, 0.45f), 2.2f, false),
         };
 
         // Decisão #120: quem voa fica no ar a essa altura (m), balançando; ao morrer, cai no chão.
-        private static readonly Dictionary<string, float> Flyers = new() { ["Budge Dragon"] = 1.1f };
+        private static readonly Dictionary<string, float> Flyers = new()
+        {
+            ["Budge Dragon"] = 1.1f, ["Golden Budge Dragon"] = 1.2f,
+            ["Golden Dragon"] = 1.5f, ["Red Dragon"] = 1.6f, // provisórios (corpo do Budge Dragon ampliado)
+        };
+
+        // Instante (s) em que o golpe acerta dentro do clipe "Attack" curto de cada arquivo: o número do dano sai
+        // nessa hora. Os valores vêm dos scripts que gravam os clipes (Tools/Blender/monstros/aranha.py e
+        // dragaozinho.py, STRIKE_FRAME / 30). Quem não está aqui acerta no começo do clipe, como antes.
+        private static readonly Dictionary<string, double> ShortStrikes = new() { ["spider"] = 10 / 30.0, ["budge_dragon"] = 11 / 30.0 };
 
         private readonly StaticBody3D _root;
         private readonly Node3D _visual;
         private readonly Node3D _body; // o modelo dentro do _visual (escala da variação, altura do voo)
         private readonly float _flyHeight;
+        private readonly double _strikeAt; // instante do golpe no clipe de ataque curto (0 = no começo)
         private double _flyTime;
         private readonly AnimationPlayer? _anim;
         private readonly Label3D _label;
@@ -1505,6 +1529,7 @@ public partial class Game : Node3D
         private float _walkClipSpeed; // m/s do clipe de andar em velocidade normal (0 = não se sabe; toca normal)
         private const float HoldWhileAttacking = 1.5f; // atacando, não sai do lugar se o alvo estiver a menos disso
         private const float SpawnFadeSeconds = 0.5f, DeathFadeSeconds = 0.6f;
+        private const float FlyerFallSeconds = 0.6f; // igual a IMPACT_FRAME / 30 de Tools/Blender/monstros/dragaozinho.py
         private Tween? _procedural;
         private bool _wasHolding;
 
@@ -1538,10 +1563,16 @@ public partial class Game : Node3D
                 _ => new Color(0.18f, 0.16f, 0.20f),
             };
 
-            var variant = Variants.TryGetValue(template.Name, out var v) ? v : ((string Base, Color Tint, float Scale)?)null;
+            var variant = Variants.TryGetValue(template.Name, out var v) ? v : ((string Base, Color Tint, float Scale, bool Gold)?)null;
             (string File, float LabelHeight, float Radius, float Height) look = Looks.TryGetValue(variant?.Base ?? template.Name, out var l) ? l : ("", 2.6f, 0.7f, 1.8f);
-            if (variant is { } vr) look = (look.File, look.LabelHeight * vr.Scale, look.Radius * vr.Scale, look.Height * vr.Scale);
             _flyHeight = Flyers.GetValueOrDefault(template.Name);
+            if (variant is { } vr)
+            {
+                // O rótulo do voador conta a altura do voo, que não cresce com o corpo: só a parte do corpo é ampliada.
+                var baseFly = Flyers.GetValueOrDefault(vr.Base);
+                look = (look.File, (look.LabelHeight - baseFly) * vr.Scale + (baseFly > 0 ? _flyHeight : 0), look.Radius * vr.Scale, look.Height * vr.Scale);
+            }
+            _strikeAt = ShortStrikes.GetValueOrDefault(look.File);
             // Decisão #132: o monstro fica numa camada só dele — o clique acha, mas o corpo do herói não bate nele.
             // Antes era um obstáculo sólido: ao renascer ou andar pra cima do herói, empurrava ele parado.
             _root = new StaticBody3D { Name = owner is null ? $"Monster_{template.SpawnId}" : $"Summon_{owner}", CollisionLayer = ClickLayer, CollisionMask = 0 };
@@ -1553,18 +1584,23 @@ public partial class Game : Node3D
                 Position = new Vector3(0, Math.Max(look.Height, look.Radius * 2.1f) / 2, 0),
             });
 
-            var path = $"res://Assets/Models/Monsters/{look.File}.glb";
-            if (look.File != "" && ResourceLoader.Exists(path))
+            // Rodada 167: o modelo vem pelo carregador único (um .glb regravado vale mesmo antes de o editor importar).
+            if (look.File != "" && LoadModelScene($"res://Assets/Models/Monsters/{look.File}.glb") is { } model)
             {
-                _body = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+                _body = model;
                 _anim = _body.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
                 if (variant is { } tinted)
                 {
                     _body.Scale = Vector3.One * tinted.Scale;
-                    Tint(_body, tinted.Tint);
+                    if (tinted.Gold) Gild(_body);
+                    else Tint(_body, tinted.Tint);
                 }
                 if (_anim is not null)
                 {
+                    // Rodada 167: o Godot tira de cada clipe a faixa do osso que fica parado no repouso. Na aranha as
+                    // pontas das pernas só mexem no "Death" (encolhem): sem isto, ela renascia e andava com as pontas
+                    // ainda encolhidas, porque o "Idle" não tem faixa pra desfazer. Assim, osso sem faixa volta ao repouso.
+                    _anim.Deterministic = true;
                     foreach (var loop in new[] { "Idle", "Walk" })
                         if (_anim.HasAnimation(loop)) _anim.GetAnimation(loop).LoopMode = Animation.LoopModeEnum.Linear;
                     if (_anim.HasAnimation("Walk")) _walkClipSpeed = WalkInPlace(_anim.GetAnimation("Walk"));
@@ -1644,6 +1680,34 @@ public partial class Game : Node3D
                         mesh.SetSurfaceOverrideMaterial(i, m);
                     }
             foreach (var child in node.GetChildren()) Tint(child, tint);
+        }
+
+        // Um material de ouro por textura de origem: os dourados iguais dividem o mesmo.
+        private static readonly Dictionary<ulong, ShaderMaterial> GoldMaterials = new();
+        private static Shader? _goldShader;
+
+        /// <summary>
+        /// Rodada 167: troca os materiais do modelo pelo de ouro (Shaders/monster_gold.gdshader). A textura do monstro
+        /// comum continua valendo, mas só pelo claro-escuro: uma tinta por cima (Tint) multiplicaria a cor e daria
+        /// amarelo sujo no dragão vermelho e verde-oliva no goblin.
+        /// </summary>
+        private static void Gild(Node node)
+        {
+            if (node is MeshInstance3D mesh && mesh.Mesh is not null)
+                for (var i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+                {
+                    var texture = (mesh.GetActiveMaterial(i) as BaseMaterial3D)?.AlbedoTexture;
+                    var key = texture?.GetInstanceId() ?? 0;
+                    if (!GoldMaterials.TryGetValue(key, out var gold) || !GodotObject.IsInstanceValid(gold))
+                    {
+                        _goldShader ??= GD.Load<Shader>("res://Shaders/monster_gold.gdshader");
+                        gold = new ShaderMaterial { Shader = _goldShader };
+                        if (texture is not null) gold.SetShaderParameter("albedo_tex", texture);
+                        GoldMaterials[key] = gold;
+                    }
+                    mesh.SetSurfaceOverrideMaterial(i, gold);
+                }
+            foreach (var child in node.GetChildren()) Gild(child);
         }
 
         /// <summary>Invocação (decisão #86): posição, HP e se anda.</summary>
@@ -1744,7 +1808,7 @@ public partial class Game : Node3D
                 _anim.Play("Attack", customBlend: 0.1);
                 _anim.Seek(strike ? StrikeFrom : 0, true);
                 _busy = strike ? (StrikeTo - StrikeFrom) / StrikeSpeed : length;
-                return strike ? (StrikeAt - StrikeFrom) / StrikeSpeed : 0;
+                return strike ? (StrikeAt - StrikeFrom) / StrikeSpeed : Math.Min(_strikeAt, length); // rodada 167: clipe curto com o golpe marcado
             }
             _busy = 0.4;
             _procedural?.Kill();
@@ -1759,7 +1823,7 @@ public partial class Game : Node3D
             if (_anim is null) return;
             var chosen = _anim.HasAnimation(name) ? name : _anim.HasAnimation("Walk") ? "Walk" : null;
             if (chosen is null) return;
-            // Sem "Idle" (quadrúpede/aranha só têm o andar da Tripo): parado = andar bem devagar.
+            // Sem "Idle" (o quadrúpede só tem o andar da Tripo): parado = andar bem devagar.
             // Decisão #132: o andar acompanha a velocidade real (passeando devagar, perseguindo depressa).
             _anim.SpeedScale = name == "Idle" ? (chosen == "Walk" ? 0.15f : 1f) : speed > 0 && _walkClipSpeed > 0 ? Mathf.Clamp(speed / _walkClipSpeed, 0.5f, 2.4f) : 1f;
             if (_anim.CurrentAnimation != chosen || !_anim.IsPlaying()) _anim.Play(chosen, customBlend: blend);
@@ -1773,11 +1837,12 @@ public partial class Game : Node3D
                 _anim.SpeedScale = 1;
                 _anim.Play("Death", customBlend: 0.1);
                 _busy = _hideIn = _anim.GetAnimation("Death").Length + 0.6;
-                // Decisão #125: o voador tomba no ar (animação) e despenca até o chão enquanto isso.
+                // Decisão #125: o voador tomba no ar (animação) e despenca até o chão enquanto isso. Rodada 167: o clipe
+                // novo do Budge Dragon bate no chão aos 0,6 s e a pose caída encosta em y = 0 do modelo (antes parava a 0,25 m).
                 if (_flyHeight > 0)
                 {
                     _procedural = _visual.CreateTween();
-                    _procedural.TweenProperty(_body, "position", new Vector3(0, 0.25f, 0), 0.6).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+                    _procedural.TweenProperty(_body, "position", Vector3.Zero, FlyerFallSeconds).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
                 }
                 return;
             }

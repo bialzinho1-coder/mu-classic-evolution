@@ -12,6 +12,12 @@ public enum MarkerKind
     Player,
     Monster,
     Npc,
+    /// <summary>Saída do mapa (portão para outro mapa); Name = o destino.</summary>
+    Gate,
+    /// <summary>Saída para um mapa que ainda não abriu.</summary>
+    GateClosed,
+    /// <summary>Área de caça: só o nome dos monstros, no mapa grande (uma linha por monstro).</summary>
+    Area,
 }
 
 /// <summary>Um ponto no mapa (decisão #75). X/Y em unidades lógicas; Facing = pra onde o herói olha no plano lógico ((sen, cos) em (x, y)).</summary>
@@ -29,6 +35,7 @@ public sealed partial class Minimap : Control
 
     private readonly Texture2D? _texture;
     private readonly Label _caption;
+    private readonly Font _font = ThemeDB.FallbackFont;
 
     /// <summary>
     /// Decisão #117: como os eixos lógicos (x, y) aparecem na tela (direita, baixo) — com a câmera diagonal o minimapa e o
@@ -95,8 +102,13 @@ public sealed partial class Minimap : Control
 
         foreach (var m in markers)
         {
-            if (m.Kind == MarkerKind.Hero) continue;
+            if (m.Kind is MarkerKind.Hero or MarkerKind.Area) continue;
             var p = ToScreen(m.X, m.Y);
+            if (m.Kind is MarkerKind.Gate or MarkerKind.GateClosed)
+            {
+                DrawGateOnMinimap(p, center, m);
+                continue;
+            }
             if (p.X < -4 || p.Y < -4 || p.X > SizePx + 4 || p.Y > SizePx + 4) continue;
             DrawMarker(this, p, m, 1f);
         }
@@ -104,8 +116,44 @@ public sealed partial class Minimap : Control
         DrawRect(new Rect2(Vector2.Zero, size), UiStyle.Gold, filled: false, width: 2);
     }
 
+    /// <summary>
+    /// A saída do mapa no minimapa: dentro da vista é um losango com o nome; fora dela vira uma seta na borda apontando
+    /// o rumo, com o nome do destino, para o jogador saber para que lado andar (pedido do Diretor, #167).
+    /// </summary>
+    private void DrawGateOnMinimap(Vector2 p, Vector2 center, MapMarker m)
+    {
+        const float inset = 12;
+        var color = ColorOf(m.Kind);
+        var label = m.Kind == MarkerKind.GateClosed ? $"{m.Name} (fechado)" : m.Name;
+        var width = _font.GetStringSize(label, HorizontalAlignment.Left, -1, 10).X;
+        var inside = p.X >= inset && p.Y >= inset && p.X <= SizePx - inset && p.Y <= SizePx - inset;
+        Vector2 text;
+        if (inside)
+        {
+            DrawMarker(this, p, m, 1f);
+            text = p + new Vector2(-width / 2, 16);
+        }
+        else
+        {
+            var d = p - center;
+            var reach = SizePx / 2 - inset;
+            var at = center + d * (reach / Mathf.Max(Mathf.Abs(d.X), Mathf.Abs(d.Y)));
+            var dir = d.Normalized();
+            var side = new Vector2(-dir.Y, dir.X);
+            DrawColoredPolygon([at + dir * 9, at - dir * 4 + side * 6.5f, at - dir * 4 - side * 6.5f], new Color(0, 0, 0, 0.85f));
+            DrawColoredPolygon([at + dir * 7, at - dir * 2.5f + side * 4.5f, at - dir * 2.5f - side * 4.5f], color);
+            text = at - dir * 16 + new Vector2(-width / 2, 4);
+        }
+        text = new Vector2(Mathf.Clamp(text.X, 3, SizePx - width - 3), Mathf.Clamp(text.Y, 11, SizePx - 4));
+        DrawStringOutline(_font, text, label, HorizontalAlignment.Left, -1, 10, 4, new Color(0, 0, 0, 0.9f));
+        DrawString(_font, text, label, HorizontalAlignment.Left, -1, 10, color);
+    }
+
     internal static Color ColorOf(MarkerKind kind) => kind switch
     {
+        MarkerKind.Gate => new Color(0.45f, 0.75f, 1f),
+        MarkerKind.GateClosed => new Color(0.85f, 0.5f, 0.42f),
+        MarkerKind.Area => new Color(1f, 0.62f, 0.55f),
         MarkerKind.Party => new Color(0.35f, 0.7f, 1f),
         MarkerKind.Player => new Color(0.95f, 0.95f, 0.9f),
         MarkerKind.Monster => new Color(0.95f, 0.25f, 0.2f),
@@ -115,6 +163,13 @@ public sealed partial class Minimap : Control
 
     internal static void DrawMarker(CanvasItem canvas, Vector2 p, MapMarker m, float zoom)
     {
+        if (m.Kind is MarkerKind.Gate or MarkerKind.GateClosed) // losango, para não confundir com NPC ou monstro
+        {
+            var (o, i) = (6.5f * zoom, 5f * zoom);
+            canvas.DrawColoredPolygon([p + new Vector2(0, -o), p + new Vector2(o, 0), p + new Vector2(0, o), p + new Vector2(-o, 0)], new Color(0, 0, 0, 0.85f));
+            canvas.DrawColoredPolygon([p + new Vector2(0, -i), p + new Vector2(i, 0), p + new Vector2(0, i), p + new Vector2(-i, 0)], ColorOf(m.Kind));
+            return;
+        }
         var radius = (m.Kind is MarkerKind.Party or MarkerKind.Player ? 3.5f : 3f) * zoom;
         canvas.DrawCircle(p, radius + 1.2f, new Color(0, 0, 0, 0.8f));
         canvas.DrawCircle(p, radius, ColorOf(m.Kind));
@@ -188,18 +243,35 @@ public sealed partial class WorldMapOverlay : Control
 
         var markers = _markers();
         var labels = new List<Rect2>();
-        foreach (var m in markers)
+        // Primeiro todos os pontos (monstros por baixo, saídas por cima); depois os nomes, que ficam por cima dos pontos.
+        foreach (var m in markers.OrderBy(m => m.Kind == MarkerKind.Monster ? 0 : m.Kind is MarkerKind.Gate or MarkerKind.GateClosed ? 2 : 1))
+            if (m.Kind is not (MarkerKind.Hero or MarkerKind.Area)) Minimap.DrawMarker(this, ToScreen(m.X, m.Y), m, m.Kind == MarkerKind.Monster ? 1f : 1.3f);
+        // Os nomes das saídas e das áreas de caça ficam no lugar; os dos NPCs é que se ajeitam em volta.
+        foreach (var m in markers.OrderBy(m => m.Kind is MarkerKind.Gate or MarkerKind.GateClosed ? 0 : m.Kind == MarkerKind.Area ? 1 : 2))
         {
-            if (m.Kind == MarkerKind.Hero) continue;
+            if (m.Kind is MarkerKind.Hero or MarkerKind.Monster or MarkerKind.Player || m.Name == "") continue;
             var p = ToScreen(m.X, m.Y);
-            Minimap.DrawMarker(this, p, m, 1.3f);
-            if (m.Kind is not (MarkerKind.Npc or MarkerKind.Party) || m.Name == "") continue;
-            // Nomes perto um do outro (os NPCs da praça) vão descendo pra não se sobrepor.
-            var width = _font.GetStringSize(m.Name, HorizontalAlignment.Left, -1, 11).X;
-            var rect = new Rect2(p + new Vector2(-width / 2, 8), new Vector2(width, 12));
-            for (var tries = 0; tries < 6 && labels.Exists(r => r.Intersects(rect)); tries++) rect.Position += new Vector2(0, 12);
-            labels.Add(rect);
-            DrawString(_font, rect.Position + new Vector2(0, 10), m.Name, HorizontalAlignment.Left, -1, 11, Minimap.ColorOf(m.Kind));
+            var big = m.Kind is MarkerKind.Gate or MarkerKind.GateClosed or MarkerKind.Area;
+            var fontSize = big ? 13 : 11;
+            var text = m.Kind switch
+            {
+                MarkerKind.Gate => $"Saída: {m.Name}",
+                MarkerKind.GateClosed => $"{m.Name} (fechado)",
+                _ => m.Name,
+            };
+            var top = m.Kind == MarkerKind.Area ? -8f : 9f;
+            foreach (var line in text.Split('\n'))
+            {
+                // Nomes perto um do outro (os NPCs da praça) vão descendo pra não se sobrepor.
+                var width = _font.GetStringSize(line, HorizontalAlignment.Left, -1, fontSize).X;
+                var rect = new Rect2(p + new Vector2(-width / 2, top), new Vector2(width, fontSize + 1));
+                rect.Position = new Vector2(Mathf.Clamp(rect.Position.X, origin.X, origin.X + mapPx - width), rect.Position.Y);
+                for (var tries = 0; tries < 8 && labels.Exists(r => r.Intersects(rect)); tries++) rect.Position += new Vector2(0, fontSize + 1);
+                labels.Add(rect);
+                if (big) DrawStringOutline(_font, rect.Position + new Vector2(0, fontSize - 1), line, HorizontalAlignment.Left, -1, fontSize, 5, new Color(0, 0, 0, 0.9f));
+                DrawString(_font, rect.Position + new Vector2(0, fontSize - 1), line, HorizontalAlignment.Left, -1, fontSize, Minimap.ColorOf(m.Kind));
+                top += fontSize + 1;
+            }
         }
         var hero = markers.Find(m => m.Kind == MarkerKind.Hero);
         Minimap.DrawHero(this, ToScreen(hero.X, hero.Y), Minimap.ScreenDir(hero.Facing), 1.5f);

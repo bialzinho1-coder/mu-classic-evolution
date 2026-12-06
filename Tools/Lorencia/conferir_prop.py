@@ -49,6 +49,7 @@ KIND = {
     "lor_carroca": "objeto",
     "lor_cavalete": "objeto",
     "lor_caixa_balas": "objeto",
+    "lor_bigorna": "objeto",           # rodada #167: a bigorna em que o Hanzo bate (Tools/Lorencia/gerar_bigorna.py)
 }
 PER_PIECE = {"lor_ponte_modulo": 2}    # quantas vezes o arquivo entra em uma peça
 # Teto próprio de uma peça, com o motivo (decisão em que foi registrado). Aparece no relatório como exceção.
