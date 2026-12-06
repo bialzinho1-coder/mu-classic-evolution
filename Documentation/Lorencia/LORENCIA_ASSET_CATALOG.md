@@ -13,7 +13,7 @@
 
 ## 2. Conjunto piloto (quatro assets)
 
-> **Atualização de 2026-12-05 (decisão #144).** As imagens de conceito que você enviou mudaram a aparência descrita abaixo, e **a imagem manda na aparência** (decisão #143). O que mudou: **P1** é uma torre de pedra com telhado verde e pátio cercado de grade de ferro, não a casa de reboco creme; **P2** é uma bacia quadrada com estátua alada; **P3** virou a ponte inteira (`lor_ponte`, com arco, parapeitos e tochas), que substitui o trecho de parapeito `lor_parapeito_4` e o piso `lor_ponte_4` (C1); **P4** tem três imagens (folha larga, pinheiro, árvore seca), ainda não geradas. As medidas de planta e as regras da câmera abaixo continuam valendo. Situação de cada peça: [`conceitos/LEIA-ME.md`](conceitos/LEIA-ME.md).
+> **Atualização de 2026-12-05 (decisão #144).** As imagens de conceito que você enviou mudaram a aparência descrita abaixo, e **a imagem manda na aparência** (decisão #143). O que mudou: **P1** é uma torre de pedra com telhado verde e pátio cercado de grade de ferro, não a casa de reboco creme; **P2** é uma bacia quadrada com estátua alada; **P3** virou a ponte inteira (`lor_ponte`, com arco, parapeitos e tochas), que substitui o trecho de parapeito `lor_parapeito_4` e o piso `lor_ponte_4` (C1) e, desde a decisão #161, está nas quatro entradas, passando por baixo do arco do portão; **P4** tem três imagens (folha larga, pinheiro, árvore seca), ainda não geradas. As medidas de planta e as regras da câmera abaixo continuam valendo. Situação de cada peça: [`conceitos/LEIA-ME.md`](conceitos/LEIA-ME.md).
 
 ### P1 — Casa: Loja da Pasi
 

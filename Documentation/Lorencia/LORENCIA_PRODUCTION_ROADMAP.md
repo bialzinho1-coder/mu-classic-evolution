@@ -113,7 +113,15 @@ O anel da cidade deixou de ser bloco cinza: 16 trechos de muralha, 4 cantos com 
 
 ![O anel visto de cima](conceitos/dentro_do_jogo/10_anel_da_muralha_de_cima.jpg)
 
-Pontos para você olhar ao andar: o portão está com 70% da altura da imagem; o topo das torres aparece na parte de baixo da tela quando a câmera passa por cima; o herói continua sumindo encostado na muralha sul e na leste pelo lado de dentro; as pontes oeste e leste ainda são blocos cinza.
+Pontos para você olhar ao andar: o portão está com 70% da altura da imagem; o topo das torres aparece na parte de baixo da tela quando a câmera passa por cima; o herói continua sumindo encostado na muralha sul e na leste pelo lado de dentro; as pontes oeste e leste ainda eram blocos cinza (resolvido no #161, abaixo).
+
+### Etapa 3, lote (a), acerto: frestas fechadas e as quatro pontes (2026-12-05, decisão #161)
+
+Você andou pela cidade e mostrou as aberturas nos encontros das peças. Agora cada trecho de muralha entra na torre do portão e no canto, um trecho entra no outro, e as quatro entradas têm ponte, que passa por baixo do arco do portão. Cada torre ganhou uma base de pedra que desce até o fosso. Dentro do jogo (modo offline) o herói atravessou andando as quatro pontes. A colisão é a mesma de antes, a da grade. Para ver: feche o jogo e dê dois cliques em `JOGAR_LORENCIA_NOVA.bat`.
+
+![O portão sul com a ponte por baixo do arco](conceitos/dentro_do_jogo/12_portao_sul_ponte_por_baixo_do_arco.jpg)
+
+Limites: os módulos de ponte foram esticados de 9% a 15% no comprimento; a base das torres e a margem do fosso (a faixa cinza entre a muralha e a água) são cor lisa, sem textura.
 
 ## 2. Etapas e travas
 

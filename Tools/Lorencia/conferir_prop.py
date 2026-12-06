@@ -154,12 +154,16 @@ def main():
         for t in json.load(open(trees_path, encoding="utf-8"))["tipos"]:
             if "colisao_raio" in t:
                 tree_types.add(t["nome"])
-    # As peças do anel da muralha não têm arquivo de colisão: a colisão delas é a dos volumes de muralha do bloqueio.
+    # As peças do anel (muralha, cantos, portões e pontes) não têm arquivo de colisão: a colisão é a dos volumes do bloqueio.
     ring = os.path.join(folder, "..", "muralha.json")
-    if os.path.exists(ring):
-        for f in json.load(open(ring, encoding="utf-8"))["arquivos"]:
-            tree_types.add(os.path.splitext(os.path.basename(f))[0])
     sunk = {}
+    if os.path.exists(ring):
+        doc = json.load(open(ring, encoding="utf-8"))
+        for f in doc["arquivos"]:
+            tree_types.add(os.path.splitext(os.path.basename(f))[0])
+        for piece in doc["pecas"]:                      # a ponte entra afundada: o piso dela fica na altura zero
+            if piece.get("y", 0) < 0:
+                sunk[os.path.splitext(os.path.basename(doc["arquivos"][piece["arquivo"]]))[0]] = -piece["y"]
     layout = os.path.join(folder, "..", "piloto.json")
     if os.path.exists(layout):
         for piece in json.load(open(layout, encoding="utf-8"))["pecas"]:

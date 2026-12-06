@@ -14,7 +14,7 @@ const BLOCKOUT := "res://Assets/Environment/Lorencia/bloqueio.json"
 const COLORS := {
 	"grama": Color("4D6B33"), "calcamento": Color("5C574F"), "muralha": Color("787369"), "construcao": Color("CCBDA1"),
 	"telhado": Color("A14029"), "peca": Color("6E4729"), "fonte": Color("8A857B"), "agua": Color("264F6B"),
-	"parapeito": Color("6B665D"), "margem": Color("5A554C"),
+	"parapeito": Color("6B665D"), "margem": Color("5A554C"), "sapata": Color("56524A"),
 }
 
 ## show_collision: desenha a colisão em vermelho transparente (o nó "ColisaoVisivel" existe sempre; só muda se aparece).
@@ -31,6 +31,9 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	var ring := {}
 	if layout.has("muralha"):
 		ring = JSON.parse_string(FileAccess.get_file_as_string(layout["muralha"]))
+	# Onde o piso é o de uma ponte do anel (decisão #161): o chão não é desenhado e os volumes de dentro também não,
+	# mas a colisão deles continua valendo (a colisão segue a grade).
+	var ring_holes: Array = ring.get("sem_chao", [])
 
 	# Onde não há chão: o fosso (a faixa em volta da cidade) e os retângulos que as peças ocupam.
 	var open := {}
@@ -38,6 +41,8 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 		if v["tipo"] == "entorno":
 			_mark(open, v["tiles"])
 	for r in holes:
+		_mark(open, r)
+	for r in ring_holes:
 		_mark(open, r)
 	var paved := {}
 	for r in data["chao_cidade"]:
@@ -79,7 +84,7 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	# Volumes do bloqueio que ainda não têm modelo.
 	for v in data["volumes"]:
 		var kind: String = v["tipo"]
-		if kind == "entorno" or skip_ids.has(v["id"]) or no_draw.has(kind) or _inside_any(holes, v["tiles"]):
+		if kind == "entorno" or skip_ids.has(v["id"]) or no_draw.has(kind) or _inside_any(holes, v["tiles"]) or _inside_any(ring_holes, v["tiles"]):
 			continue
 		var a := _corner(v["tiles"][0], v["tiles"][3] + 1)
 		var b := _corner(v["tiles"][2] + 1, v["tiles"][1])
@@ -88,11 +93,24 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 		if kind == "construcao":
 			_box(tools, "telhado", Vector3(a.x - 0.2, h, a.z - 0.2), Vector3(b.x + 0.2, h + 0.35, b.z + 0.2))
 
-	# Sapatas: o pé de uma peça que avança sobre o fosso desce até a água, para não ficar no ar.
+	# Sapatas: a base de pedra de cada torre de portão, do fundo do fosso até o chão, para a torre não ficar no ar.
+	# Cada uma é o contorno do pé da torre (pontos em tiles), um pouco encolhido: fica escondida debaixo dele.
 	for s in ring.get("sapatas", []):
-		var sa := _corner(s[0], s[3])
-		var sb := _corner(s[2], s[1])
-		_box(tools, "margem", Vector3(sa.x, WATER_Y - 0.3, sa.z), Vector3(sb.x, -0.02, sb.z))
+		var top: Array[Vector3] = []
+		var mid := Vector3.ZERO
+		for p in s:
+			var c := _corner(p[0], p[1])
+			top.append(Vector3(c.x, -0.04, c.z))
+			mid += top[-1] / float(s.size())
+		var down := Vector3(0, WATER_Y - 0.3 + 0.04, 0)
+		for i in top.size():
+			var a := top[i]
+			var b := top[(i + 1) % top.size()]
+			var n := (b - a).cross(Vector3.UP).normalized()
+			if n.dot(a - mid) < 0.0:
+				n = -n
+			_quad(tools, "sapata", a, b, b + down, a + down, n)
+			_quad(tools, "sapata", mid, a, b, b, Vector3.UP)
 
 	for key in tools:
 		var st: SurfaceTool = tools[key]
@@ -147,8 +165,8 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 				_solid(body, red, Vector3(prop.position.x + float(c[0]), base, prop.position.z + float(c[1])),
 					Vector3(prop.position.x + float(c[2]), base + float(col.get("altura", WALL)), prop.position.z + float(c[3])))
 
-	# O anel da muralha (Tools/Lorencia/gerar_muralha.py): trechos, cantos e portões. Cada arquivo é aberto uma vez e
-	# repetido; a colisão é a dos volumes de muralha do bloqueio, que continuam valendo (a colisão segue a grade).
+	# O anel da muralha (Tools/Lorencia/gerar_muralha.py): trechos, cantos, portões e pontes. Cada arquivo é aberto
+	# uma vez e repetido; a colisão é a dos volumes do bloqueio, que continuam valendo (a colisão segue a grade).
 	if not ring.is_empty():
 		var wall := Node3D.new()
 		wall.name = "Muralha"
