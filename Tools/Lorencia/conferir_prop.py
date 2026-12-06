@@ -20,6 +20,7 @@ BUDGET = {
     "fonte": (4000, 8000, 1024),
     "grande": (8000, 15000, 2048),
     "arvore": (1500, 3000, 1024),
+    "muralha": (1500, 4000, 1024),     # trecho e canto: repetem-se pelo anel (16 trechos, 4 cantos)
 }
 KIND = {
     "lor_loja_pasi": "casa",
@@ -28,6 +29,9 @@ KIND = {
     "lor_arvore_a": "arvore",
     "lor_arvore_b": "arvore",
     "lor_arvore_seca": "arvore",
+    "lor_muralha_4": "muralha",
+    "lor_muralha_canto": "muralha",
+    "lor_portao": "grande",
 }
 PER_PIECE = {"lor_ponte_modulo": 2}    # quantas vezes o arquivo entra em uma peça
 # Teto próprio de uma peça, com o motivo (decisão em que foi registrado). Aparece no relatório como exceção.
@@ -150,6 +154,11 @@ def main():
         for t in json.load(open(trees_path, encoding="utf-8"))["tipos"]:
             if "colisao_raio" in t:
                 tree_types.add(t["nome"])
+    # As peças do anel da muralha não têm arquivo de colisão: a colisão delas é a dos volumes de muralha do bloqueio.
+    ring = os.path.join(folder, "..", "muralha.json")
+    if os.path.exists(ring):
+        for f in json.load(open(ring, encoding="utf-8"))["arquivos"]:
+            tree_types.add(os.path.splitext(os.path.basename(f))[0])
     sunk = {}
     layout = os.path.join(folder, "..", "piloto.json")
     if os.path.exists(layout):

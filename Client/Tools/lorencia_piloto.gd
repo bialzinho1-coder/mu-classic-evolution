@@ -26,6 +26,11 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	var tools := {}
 	var skip_ids: Array = layout.get("sem_volumes", [])
 	var holes: Array = layout.get("sem_chao", [])  # retângulos de tiles em que a própria peça traz o piso (a ponte)
+	# Tipos de volume que já têm modelo por cima mas continuam valendo como colisão (a muralha: decisão #159).
+	var no_draw: Array = layout.get("sem_desenho_tipos", [])
+	var ring := {}
+	if layout.has("muralha"):
+		ring = JSON.parse_string(FileAccess.get_file_as_string(layout["muralha"]))
 
 	# Onde não há chão: o fosso (a faixa em volta da cidade) e os retângulos que as peças ocupam.
 	var open := {}
@@ -74,7 +79,7 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 	# Volumes do bloqueio que ainda não têm modelo.
 	for v in data["volumes"]:
 		var kind: String = v["tipo"]
-		if kind == "entorno" or skip_ids.has(v["id"]) or _inside_any(holes, v["tiles"]):
+		if kind == "entorno" or skip_ids.has(v["id"]) or no_draw.has(kind) or _inside_any(holes, v["tiles"]):
 			continue
 		var a := _corner(v["tiles"][0], v["tiles"][3] + 1)
 		var b := _corner(v["tiles"][2] + 1, v["tiles"][1])
@@ -82,6 +87,12 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 		_box(tools, "fonte" if kind == "fonte" else kind, Vector3(a.x, 0, a.z), Vector3(b.x, h, b.z))
 		if kind == "construcao":
 			_box(tools, "telhado", Vector3(a.x - 0.2, h, a.z - 0.2), Vector3(b.x + 0.2, h + 0.35, b.z + 0.2))
+
+	# Sapatas: o pé de uma peça que avança sobre o fosso desce até a água, para não ficar no ar.
+	for s in ring.get("sapatas", []):
+		var sa := _corner(s[0], s[3])
+		var sb := _corner(s[2], s[1])
+		_box(tools, "margem", Vector3(sa.x, WATER_Y - 0.3, sa.z), Vector3(sb.x, -0.02, sb.z))
 
 	for key in tools:
 		var st: SurfaceTool = tools[key]
@@ -135,6 +146,33 @@ static func build(layout_path: String, show_collision := false) -> Node3D:
 			for c in col.get("caixas", []):
 				_solid(body, red, Vector3(prop.position.x + float(c[0]), base, prop.position.z + float(c[1])),
 					Vector3(prop.position.x + float(c[2]), base + float(col.get("altura", WALL)), prop.position.z + float(c[3])))
+
+	# O anel da muralha (Tools/Lorencia/gerar_muralha.py): trechos, cantos e portões. Cada arquivo é aberto uma vez e
+	# repetido; a colisão é a dos volumes de muralha do bloqueio, que continuam valendo (a colisão segue a grade).
+	if not ring.is_empty():
+		var wall := Node3D.new()
+		wall.name = "Muralha"
+		root.add_child(wall)
+		var originals := {}
+		for p in ring["pecas"]:
+			var file: String = ring["arquivos"][int(p["arquivo"])]
+			if not originals.has(file):
+				var wdoc := GLTFDocument.new()
+				var wstate := GLTFState.new()
+				if wdoc.append_from_file(ProjectSettings.globalize_path(file), wstate) != OK:
+					push_error("piloto: não abriu %s" % file)
+					continue
+				originals[file] = wdoc.generate_scene(wstate)
+			var piece: Node3D = (originals[file] as Node3D).duplicate()
+			piece.name = p["nome"]
+			piece.position = Vector3(float(p["tile"][0]) * TILE - HALF, float(p.get("y", 0.0)), -(float(p["tile"][1]) * TILE - HALF))
+			piece.rotation_degrees = Vector3(0, float(p.get("giro", 0.0)), 0)
+			var sc: Array = p.get("escala", [1.0, 1.0, 1.0])
+			piece.scale = Vector3(float(sc[0]), float(sc[1]), float(sc[2]))
+			wall.add_child(piece)
+			_effects(piece, file)
+		for file in originals:
+			(originals[file] as Node3D).free()
 
 	# As árvores do mapa (Tools/Lorencia/extrair_arvores.py): um modelo por tipo, repetido em cada lugar.
 	# Um nó por árvore, para a câmera descartar as que estão fora da tela.

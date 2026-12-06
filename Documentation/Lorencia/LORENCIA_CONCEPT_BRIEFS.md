@@ -88,6 +88,8 @@ Para cada imagem aprovada o Game Director gera o modelo no Tripo (estimativa de 
 
 > Escrito em 2026-12-05, depois do piloto. **Nada foi gerado e nenhum crédito foi gasto.** As medidas vêm da grade da planta aprovada (`Client/Assets/Environment/Lorencia/bloqueio.json`), porque a colisão segue sempre a grade (DEC-156): peça que nasce fora da medida da grade fica com parede invisível ou atravessável, como aconteceu no pátio da loja.
 
+> **Depois (decisão #159, 2026-12-05):** o Diretor mandou as imagens e os modelos foram gerados. Entraram o trecho reto de pedra e hera, o canto e o **portão inteiro com arco** (não a torre sozinha do pedido M3). O trecho reto saiu com 7,68 m (8 tiles) e o anel usa 16, não 35 a 40. O que vale agora está em `conceitos/LEIA-ME.md` e na decisão #159; o texto abaixo fica como registro do pedido.
+
 ### O que a planta exige
 
 | Peça | Pasta | Medida na grade | Quantas | Observação |

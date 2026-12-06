@@ -204,4 +204,5 @@ def main():
             img.save(os.path.join(out_dir, name + "_colisao.png"))
 
 
-main()
+if __name__ == "__main__":
+    main()

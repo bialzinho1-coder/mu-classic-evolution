@@ -1,0 +1,15 @@
+{
+ "fogo": [
+  [
+   -3.33,
+   3.95,
+   -0.6
+  ],
+  [
+   3.47,
+   4.2,
+   -0.45
+  ]
+ ],
+ "origem": "Os dois braseiros do portão vieram do gerador sem chama (tirar_fogo_glb.py não achou nenhuma). Os pontos foram medidos na malha: o topo da cesta de ferro de cada torre, na face dos estandartes (decisão #159)."
+}

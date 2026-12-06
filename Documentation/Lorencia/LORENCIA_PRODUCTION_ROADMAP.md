@@ -107,6 +107,14 @@ Os pedidos de arte do trecho reto, do canto e da torre do portão estão escrito
 
 Ponto para você olhar: com 4,8 m, a muralha esconde o herói que anda encostado nela pelo lado de dentro, no sul e no leste ([foto](conceitos/dentro_do_jogo/07_heroi_some_atras_da_muralha_sul.jpg)).
 
+### Etapa 3, lote (a): o anel da muralha em arte nova (2026-12-05, decisão #159)
+
+O anel da cidade deixou de ser bloco cinza: 16 trechos de muralha, 4 cantos com braseiro e 4 portões com arco e fogo aceso, a partir das imagens que você mandou. Dentro do jogo (modo offline, chave de cenário ligada) o herói atravessa andando o portão sul e o leste, e o anel custa de 1 a 3 quadros por segundo. A colisão é a mesma de antes, a da grade. Para ver: dois cliques em `JOGAR_LORENCIA_NOVA.bat`.
+
+![O anel visto de cima](conceitos/dentro_do_jogo/10_anel_da_muralha_de_cima.jpg)
+
+Pontos para você olhar ao andar: o portão está com 70% da altura da imagem; o topo das torres aparece na parte de baixo da tela quando a câmera passa por cima; o herói continua sumindo encostado na muralha sul e na leste pelo lado de dentro; as pontes oeste e leste ainda são blocos cinza.
+
 ## 2. Etapas e travas
 
 Cada etapa só começa com a trava da anterior liberada **por você**.

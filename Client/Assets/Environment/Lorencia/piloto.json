@@ -1,8 +1,10 @@
 {
   "versao": 1,
-  "origem": "Cena de teste do piloto de Lorencia (decisão #143). Posições em tiles contínuos: inteiro = canto do tile. Cada ponte são dois módulos em fila (escolha do Diretor, decisão #148): o corpo do módulo mede 7,77 m e fica 0,07 m ao norte do centro da peça, por isso o y quebrado; o segundo módulo fica 5 mm mais baixo para os pisos não brigarem onde se sobrepõem. A loja fica 0,3 tile ao norte do centro dos volumes dela (o portão do modelo cai mais perto da abertura da grade; mais que isso a cerca dos fundos invade a rua) e desce 0,37 m: o pátio dela é uma plataforma, e o herói anda na altura zero (decisão #155). Fogo e água: <peça>.efeitos.json ao lado do GLB. Colisão: <peça>.colisao.json (Tools/Lorencia/gerar_colisao.py) e, nas árvores, colisao_raio em arvores.json. Lida por Tools/lorencia_piloto.gd.",
+  "origem": "Cena de teste do piloto de Lorencia (decisão #143). Posições em tiles contínuos: inteiro = canto do tile. Cada ponte são dois módulos em fila (escolha do Diretor, decisão #148): o corpo do módulo mede 7,77 m e fica 0,07 m ao norte do centro da peça, por isso o y quebrado; o segundo módulo fica 5 mm mais baixo para os pisos não brigarem onde se sobrepõem. A loja fica 0,3 tile ao norte do centro dos volumes dela (o portão do modelo cai mais perto da abertura da grade; mais que isso a cerca dos fundos invade a rua) e desce 0,37 m: o pátio dela é uma plataforma, e o herói anda na altura zero (decisão #155). Fogo e água: <peça>.efeitos.json ao lado do GLB. Colisão: <peça>.colisao.json (Tools/Lorencia/gerar_colisao.py) e, nas árvores, colisao_raio em arvores.json. A muralha (decisão #159): os volumes de muralha do bloqueio não são desenhados (sem_desenho_tipos) mas continuam valendo como colisão; no lugar deles entram os trechos, cantos e portões de muralha.json (Tools/Lorencia/gerar_muralha.py). Lida por Tools/lorencia_piloto.gd.",
   "sem_volumes": ["E3", "F1"],
   "sem_chao": [[131, 89, 136, 104], [131, 151, 136, 166]],
+  "sem_desenho_tipos": ["muralha"],
+  "muralha": "res://Assets/Environment/Lorencia/muralha.json",
   "arvores": "res://Assets/Environment/Lorencia/arvores.json",
   "pecas": [
     {"nome": "lor_loja_pasi", "arquivo": "res://Assets/Environment/Lorencia/Props/lor_loja_pasi.glb", "tile": [117.5, 112.3], "giro": 0, "y": -0.37},

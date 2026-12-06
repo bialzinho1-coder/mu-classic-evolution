@@ -13,7 +13,20 @@ Aqui ficam as imagens de conceito **aprovadas pelo Diretor**, uma pasta por peç
 
 **Dentro do jogo (decisão #157):** a pasta `dentro_do_jogo/` tem as fotos tiradas pela cena do jogo de verdade, com o HUD e os NPCs, com a chave de cenário ligada: `01_praca_e_fonte`, `02_loja_da_pasi`, `03_ponte_sul`, `04_pinheiros_do_campo`, `05_cerco_norte` e `06_entrou_no_patio_andando`; a `00_cenario_atual_mesma_praca` é a mesma praça no cenário atual, para comparar. Para ver andando: dois cliques em `JOGAR_LORENCIA_NOVA.bat`, na raiz do projeto.
 
-**Lote da muralha (decisão #158), esperando a sua imagem:** os pedidos estão em `../LORENCIA_CONCEPT_BRIEFS.md`, seção "Lote 3a". A imagem aprovada de cada peça entra como `conceito_01.png` em `lor_muralha_4/` (trecho reto), `lor_muralha_canto/` (canto) e `lor_portao/` (torre do portão); as pastas são criadas quando a primeira imagem chegar. Em `dentro_do_jogo/`, as fotos `07_heroi_some_atras_da_muralha_sul`, `08_portao_sul_em_blocos` e `09_heroi_some_atras_da_muralha_leste` mostram a muralha em volumes simples com a altura de 4,8 m: o herói some atrás dela.
+**Lote da muralha (decisões #158 e #159):** os pedidos estão em `../LORENCIA_CONCEPT_BRIEFS.md`, seção "Lote 3a". O Diretor mandou seis imagens em 2026-12-05 e pediu para a equipe gerar e escolher o que encaixa melhor. Foram gerados cinco modelos; entraram três.
+
+| Pasta | Arquivo | O que é |
+|---|---|---|
+| `lor_muralha_4/` | `conceito_01.png` | **Usada.** Trecho reto na mesma pedra das outras peças, com hera |
+| `lor_muralha_4/` | `nao_usada_bandeira_e_tocha.png` | Gerada e não usada: a pedra saiu em outro acabamento e a bandeira se repetiria 16 vezes |
+| `lor_muralha_4/` | `modelo_quatro_vistas.jpg`, `no_jogo_01_por_dentro_da_muralha_sul.jpg` | O modelo sozinho e dentro do jogo |
+| `lor_muralha_canto/` | `conceito_01.png` | **Usada.** Canto quadrado com braseiro no topo |
+| `lor_muralha_canto/` | `modelo_quatro_vistas.jpg`, `no_jogo_01_canto_sudoeste.jpg` | O modelo sozinho e dentro do jogo, ao lado da loja da Pasi |
+| `lor_portao/` | `conceito_01.png` e `conceito_01_frente.png` | **Usada.** Portão inteiro, duas torres ligadas por um arco com ameias (duas vistas; o modelo saiu da vista de três quartos) |
+| `lor_portao/` | `nao_usada_torre_sozinha.png` | Gerada e não usada: o modelo saiu quadrado, não com 1 × 4 tiles |
+| `lor_portao/` | `modelo_quatro_vistas.jpg`, `no_jogo_01` a `no_jogo_05` | O modelo sozinho; chegando pela ponte sul, o herói no vão, os portões oeste e leste por dentro, e o herói depois de atravessar andando |
+
+Em `dentro_do_jogo/`: `07`, `08` e `09` são a muralha ainda em volumes simples (#158); `10_anel_da_muralha_de_cima` é o anel inteiro em arte nova, visto de cima (#159). O portão entra no jogo com 70% da altura da imagem (cerca de 6 m), para a câmera não entrar no topo da torre.
 
 Regras:
 

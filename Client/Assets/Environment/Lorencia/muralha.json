@@ -1,0 +1,32 @@
+{
+ "versao": 1,
+ "origem": "Anel da muralha de Lorencia (decisão #159): onde cada trecho, canto e portão fica. Posição em tiles contínuos, giro em graus, escala [comprimento, altura, espessura] no espaço da peça. Sapatas: retângulos [x0, y0, x1, y1] em tiles onde o pé de um portão avança sobre o fosso. Gerado por Tools/Lorencia/gerar_muralha.py; não editar à mão.",
+ "arquivos": ["res://Assets/Environment/Lorencia/Props/lor_muralha_4.glb", "res://Assets/Environment/Lorencia/Props/lor_muralha_canto.glb", "res://Assets/Environment/Lorencia/Props/lor_portao.glb"],
+ "pecas": [
+  {"nome": "lor_portao_sul", "arquivo": 2, "tile": [133.939, 104.776], "giro": 180, "escala": [0.9697, 0.6788, 0.9697]},
+  {"nome": "lor_portao_norte", "arquivo": 2, "tile": [133.939, 149.891], "giro": 180, "escala": [0.9697, 0.6788, 0.9697]},
+  {"nome": "lor_portao_oeste", "arquivo": 2, "tile": [112.109, 127.939], "giro": 270, "escala": [0.9697, 0.6788, 0.9697]},
+  {"nome": "lor_portao_leste", "arquivo": 2, "tile": [156.167, 127.939], "giro": 270, "escala": [0.9697, 0.6788, 0.9697]},
+  {"nome": "lor_canto_so", "arquivo": 1, "tile": [112.5, 106.5], "giro": 0, "escala": [1, 1, 1]},
+  {"nome": "lor_canto_se", "arquivo": 1, "tile": [155.5, 106.5], "giro": 0, "escala": [1, 1, 1]},
+  {"nome": "lor_canto_no", "arquivo": 1, "tile": [112.5, 149.5], "giro": 0, "escala": [1, 1, 1]},
+  {"nome": "lor_canto_ne", "arquivo": 1, "tile": [155.5, 149.5], "giro": 0, "escala": [1, 1, 1]},
+  {"nome": "lor_muralha_sul_oeste_1", "arquivo": 0, "tile": [117.592, 106.5], "giro": 0, "escala": [0.9856, 1, 1.5]},
+  {"nome": "lor_muralha_sul_oeste_2", "arquivo": 0, "tile": [125.477, 106.0], "giro": 0, "escala": [0.9856, 1, 1.0]},
+  {"nome": "lor_muralha_sul_leste_1", "arquivo": 0, "tile": [142.432, 106.5], "giro": 0, "escala": [0.9932, 1, 1.5]},
+  {"nome": "lor_muralha_sul_leste_2", "arquivo": 0, "tile": [150.377, 106.5], "giro": 0, "escala": [0.9932, 1, 1.5]},
+  {"nome": "lor_muralha_norte_oeste_1", "arquivo": 0, "tile": [117.592, 150.0], "giro": 180, "escala": [0.9856, 1, 1.0]},
+  {"nome": "lor_muralha_norte_oeste_2", "arquivo": 0, "tile": [125.477, 150.0], "giro": 180, "escala": [0.9856, 1, 1.0]},
+  {"nome": "lor_muralha_norte_leste_1", "arquivo": 0, "tile": [142.432, 150.0], "giro": 180, "escala": [0.9932, 1, 1.0]},
+  {"nome": "lor_muralha_norte_leste_2", "arquivo": 0, "tile": [150.377, 150.0], "giro": 180, "escala": [0.9932, 1, 1.0]},
+  {"nome": "lor_muralha_oeste_sul_1", "arquivo": 0, "tile": [112.0, 111.592], "giro": 270, "escala": [0.9856, 1, 1.0]},
+  {"nome": "lor_muralha_oeste_sul_2", "arquivo": 0, "tile": [112.0, 119.477], "giro": 270, "escala": [0.9856, 1, 1.0]},
+  {"nome": "lor_muralha_oeste_norte_1", "arquivo": 0, "tile": [112.0, 136.432], "giro": 270, "escala": [0.9932, 1, 1.0]},
+  {"nome": "lor_muralha_oeste_norte_2", "arquivo": 0, "tile": [112.0, 144.377], "giro": 270, "escala": [0.9932, 1, 1.0]},
+  {"nome": "lor_muralha_leste_sul_1", "arquivo": 0, "tile": [155.5, 111.592], "giro": 90, "escala": [0.9856, 1, 1.5]},
+  {"nome": "lor_muralha_leste_sul_2", "arquivo": 0, "tile": [155.5, 119.477], "giro": 90, "escala": [0.9856, 1, 1.5]},
+  {"nome": "lor_muralha_leste_norte_1", "arquivo": 0, "tile": [155.5, 136.432], "giro": 90, "escala": [0.9932, 1, 1.5]},
+  {"nome": "lor_muralha_leste_norte_2", "arquivo": 0, "tile": [155.5, 144.377], "giro": 90, "escala": [0.9932, 1, 1.5]}
+ ],
+ "sapatas": [[136.0, 103.685, 138.909, 107.079], [128.97, 103.685, 132.0, 107.2], [136.0, 148.8, 138.909, 152.194], [128.97, 148.8, 132.0, 152.315], [109.806, 130.0, 113.2, 132.909], [109.685, 122.97, 113.2, 126.0], [153.864, 130.0, 157.258, 132.909], [153.742, 122.97, 157.258, 126.0]]
+}
