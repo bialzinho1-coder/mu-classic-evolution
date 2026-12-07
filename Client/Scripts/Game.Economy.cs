@@ -570,16 +570,18 @@ public partial class Game
         /// roda sem parar, para onde o modelo olha e quanto ele sai do centro do tile (só o desenho e o corpo de
         /// clique; a posição lógica não muda), o ponto da batida, os instantes das batidas dentro do ciclo e a malha
         /// que só aparece no trabalho. Os números vêm de Tools/Blender/hanzo_forja.py (STRIKE, HIT_FRAMES) e da
-        /// posição da bigorna em lugares/ferraria.json; mudar um sem o outro tira o martelo de cima da peça.
+        /// posição da bigorna, que é o objeto do NPC em Assets/Models/Npcs/companheiros.json (decisão #176); mudar um
+        /// sem o outro tira o martelo de cima da peça.
         /// Quem trabalha não se vira para o herói nem cumprimenta: no MU o ferreiro continua batendo.
         /// </summary>
         private sealed record WorkLook(string Animation, float YawDegrees, Vector3 Offset, Vector3 Strike, float[] Hits, string OnlyAtWork);
 
         private static readonly Dictionary<int, WorkLook> Works = new()
         {
-            // Hanzo: olha 14 graus a oeste do norte, 0,43 m a oeste e 0,11 m ao norte do centro do tile; a mesa da
-            // bigorna (lor_bigorna, tile 115,92; 142,125) fica 0,51 m à frente dele e o martelo bate 0,43 m à frente.
-            [1] = new WorkLook("Work", 194f, new Vector3(-0.4334f, 0f, -0.1051f), new Vector3(0f, 0.964f, 0.43f),
+            // Hanzo (decisão #176, pedido do Diretor: de frente, como o ferreiro do MU, e não de costas para a câmera):
+            // olha para leste, 14 graus para o norte, 0,27 m a oeste e 0,06 m ao sul do centro do tile; a bigorna é o
+            // objeto dele (companheiros.json, NPC 1), 0,51 m à frente, e o martelo bate 0,43 m à frente.
+            [1] = new WorkLook("Work", 104f, new Vector3(-0.27f, 0f, 0.06f), new Vector3(0f, 0.964f, 0.43f),
                                new[] { 0.25f, 1.00f, 1.75f }, "Lamina"),
         };
 

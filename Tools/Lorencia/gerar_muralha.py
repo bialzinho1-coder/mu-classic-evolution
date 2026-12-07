@@ -40,6 +40,9 @@ WALL = "res://Assets/Environment/Lorencia/Props/lor_muralha_4.glb"
 CORNER = "res://Assets/Environment/Lorencia/Props/lor_muralha_canto.glb"
 GATE = "res://Assets/Environment/Lorencia/Props/lor_portao.glb"
 BRIDGE = "res://Assets/Environment/Lorencia/Props/lor_ponte_modulo.glb"
+# Os dois braseiros do parapeito oeste de cada módulo (decisão #177: tochas dos dois lados da ponte). Peça à parte, no
+# mesmo espaço do módulo, tirada do próprio módulo por Tools/Lorencia/braseiros_da_ponte.py; o módulo não muda.
+BRIDGE_BOWLS = "res://Assets/Environment/Lorencia/Props/lor_ponte_braseiros_oeste.glb"
 SEGMENTS = 2          # trechos entre um canto e um portão
 MARGIN = 0.25         # quanto o trecho passa da face mais recuada da torre ou do canto (m)
 JOINT = 0.2           # quanto um trecho entra no vizinho (m)
@@ -333,6 +336,7 @@ def main():
             pieces.append({"nome": "lor_ponte_%s_%d" % (name, k + 1), "arquivo": 3,
                            "tile": [round(tile[0], 3), round(tile[1], 3)], "giro": deg, "y": round(y, 3),
                            "escala": [1, 1, round(s, 4)]})
+            pieces.append(dict(pieces[-1], nome=pieces[-1]["nome"] + "_braseiros", arquivo=4))
         return s
 
     # a face de dentro das torres, sem passar de PASSAGE tiles da borda do anel
@@ -372,7 +376,7 @@ def main():
                 'convexo de pontos [x, y] em tiles. sem_chao: retângulos de tiles em que o piso é o da ponte (o chão não é desenhado e os volumes '
                 'de dentro também não; a colisão continua a da grade). '
                 'Gerado por Tools/Lorencia/gerar_muralha.py; não editar à mão.",\n')
-        f.write(' "arquivos": %s,\n "pecas": [\n' % json.dumps([WALL, CORNER, GATE, BRIDGE]))
+        f.write(' "arquivos": %s,\n "pecas": [\n' % json.dumps([WALL, CORNER, GATE, BRIDGE, BRIDGE_BOWLS]))
         f.write(",\n".join("  " + json.dumps(p, ensure_ascii=False) for p in pieces))
         f.write('\n ],\n "sapatas": %s,\n "sem_chao": %s\n}\n' % (json.dumps(footings), json.dumps(holes)))
     n = [sum(1 for p in pieces if p["arquivo"] == i) for i in range(4)]

@@ -76,6 +76,7 @@ Atrás da chave `--lorencia-nova` (`JOGAR_LORENCIA_NOVA.bat`); o servidor não c
 | `Tools/Lorencia/gerar_moveis.py` (`.ps1`) | Gera o kit de móveis; os recortes de pintura ficam em `Tools/Lorencia/moveis_recortes/` |
 | `Tools/Lorencia/gerar_texturas_kit.py` | Gera `Kit/texturas/` a partir de recortes das peças pagas e das duas texturas CC0 de `Research/CC0/` |
 | `Tools/Lorencia/projetar_textura_glb.py` | Fotografa uma face de uma peça, de frente, para recortar textura de azulejo |
+| `Tools/Lorencia/braseiros_da_ponte.py` | Tira do módulo da ponte os dois braseiros do parapeito e monta a peça `Props/lor_ponte_braseiros_oeste.glb` para o outro lado (#177); o `gerar_muralha.py` a põe junto de cada módulo |
 | `Tools/Lorencia/conferir_objetos.py`, `envelhecer_bau_glb.py` | Mede a pegada de cada objeto pelo `.glb` contra `bloqueio.json` e a altura perto de NPC; envelhece a pintura do baú (#165) |
 | `Tools/Visualizador/` | `montar.py` (roda a exportação, reduz texturas com `reduzir_glb.py`, gera `cena.json` e copia a página), `pagina/index.html` (three.js 0.170.0, carregado da rede) e `saida/` (gerada, fora do controle de versão). Ferramenta de conferência, não parte do jogo (#166) |
 | `Tools/Lorencia/` (os demais) | Ajuste e conferência das peças (`ajustar_prop`, `conferir_prop`, `reduzir_prop`, `gerar_colisao`), partes soltas (`separar_partes_glb`, `mover_partes_glb`, `limpar_piso_glb`), muralha e plantas (`gerar_muralha`, `gerar_plantas`, `extrair_bloqueio`). Os comandos estão em `Workflows/PIPELINE_DE_ARTE.md` |

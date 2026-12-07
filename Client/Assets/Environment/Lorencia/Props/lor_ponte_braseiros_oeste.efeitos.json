@@ -1,0 +1,7 @@
+{
+ "fogo": [
+  [-3.885, 2.752, 2.536],
+  [-3.887, 3.02, -2.701]
+ ],
+ "origem": "Os dois braseiros do parapeito oeste do módulo da ponte (decisão #177), no espaço do módulo: os pontos de lor_ponte_modulo.efeitos.json virados meia volta e encostados no parapeito oeste por Tools/Lorencia/braseiros_da_ponte.py (relato.json)."
+}

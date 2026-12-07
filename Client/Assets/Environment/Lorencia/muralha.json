@@ -1,7 +1,7 @@
 {
  "versao": 2,
  "origem": "Anel da muralha de Lorencia e as quatro pontes (decisões #159 e #161): onde cada trecho, canto, portão e módulo de ponte fica. Posição em tiles contínuos, giro em graus, y em metros, escala [x, altura, z] no espaço da peça. Sapatas: a base de pedra de cada torre de portão, do fundo do fosso até o chão, como contorno convexo de pontos [x, y] em tiles. sem_chao: retângulos de tiles em que o piso é o da ponte (o chão não é desenhado e os volumes de dentro também não; a colisão continua a da grade). Gerado por Tools/Lorencia/gerar_muralha.py; não editar à mão.",
- "arquivos": ["res://Assets/Environment/Lorencia/Props/lor_muralha_4.glb", "res://Assets/Environment/Lorencia/Props/lor_muralha_canto.glb", "res://Assets/Environment/Lorencia/Props/lor_portao.glb", "res://Assets/Environment/Lorencia/Props/lor_ponte_modulo.glb"],
+ "arquivos": ["res://Assets/Environment/Lorencia/Props/lor_muralha_4.glb", "res://Assets/Environment/Lorencia/Props/lor_muralha_canto.glb", "res://Assets/Environment/Lorencia/Props/lor_portao.glb", "res://Assets/Environment/Lorencia/Props/lor_ponte_modulo.glb", "res://Assets/Environment/Lorencia/Props/lor_ponte_braseiros_oeste.glb"],
  "pecas": [
   {"nome": "lor_portao_sul", "arquivo": 2, "tile": [133.939, 104.776], "giro": 180, "escala": [0.9697, 0.6788, 0.9697]},
   {"nome": "lor_portao_norte", "arquivo": 2, "tile": [133.939, 149.891], "giro": 180, "escala": [0.9697, 0.6788, 0.9697]},
@@ -28,13 +28,21 @@
   {"nome": "lor_muralha_leste_norte_1", "arquivo": 0, "tile": [155.633, 136.118], "giro": 90, "escala": [1.0475, 1, 1.7723]},
   {"nome": "lor_muralha_leste_norte_2", "arquivo": 0, "tile": [155.633, 144.394], "giro": 90, "escala": [1.0735, 1, 1.7723]},
   {"nome": "lor_ponte_sul_1", "arquivo": 3, "tile": [134.417, 93.56], "giro": 0, "y": -2.56, "escala": [1, 1, 1.1475]},
+  {"nome": "lor_ponte_sul_1_braseiros", "arquivo": 4, "tile": [134.417, 93.56], "giro": 0, "y": -2.56, "escala": [1, 1, 1.1475]},
   {"nome": "lor_ponte_sul_2", "arquivo": 3, "tile": [134.417, 102.473], "giro": 0, "y": -2.565, "escala": [1, 1, 1.1475]},
+  {"nome": "lor_ponte_sul_2_braseiros", "arquivo": 4, "tile": [134.417, 102.473], "giro": 0, "y": -2.565, "escala": [1, 1, 1.1475]},
   {"nome": "lor_ponte_norte_1", "arquivo": 3, "tile": [134.417, 153.36], "giro": 0, "y": -2.565, "escala": [1, 1, 1.1475]},
+  {"nome": "lor_ponte_norte_1_braseiros", "arquivo": 4, "tile": [134.417, 153.36], "giro": 0, "y": -2.565, "escala": [1, 1, 1.1475]},
   {"nome": "lor_ponte_norte_2", "arquivo": 3, "tile": [134.417, 162.273], "giro": 0, "y": -2.56, "escala": [1, 1, 1.1475]},
+  {"nome": "lor_ponte_norte_2_braseiros", "arquivo": 4, "tile": [134.417, 162.273], "giro": 0, "y": -2.56, "escala": [1, 1, 1.1475]},
   {"nome": "lor_ponte_oeste_1", "arquivo": 3, "tile": [100.473, 128.417], "giro": 90, "y": -2.56, "escala": [1, 1, 1.0857]},
+  {"nome": "lor_ponte_oeste_1_braseiros", "arquivo": 4, "tile": [100.473, 128.417], "giro": 90, "y": -2.56, "escala": [1, 1, 1.0857]},
   {"nome": "lor_ponte_oeste_2", "arquivo": 3, "tile": [108.885, 128.417], "giro": 90, "y": -2.565, "escala": [1, 1, 1.0857]},
+  {"nome": "lor_ponte_oeste_2_braseiros", "arquivo": 4, "tile": [108.885, 128.417], "giro": 90, "y": -2.565, "escala": [1, 1, 1.0857]},
   {"nome": "lor_ponte_leste_1", "arquivo": 3, "tile": [159.527, 128.417], "giro": 90, "y": -2.565, "escala": [1, 1, 1.1475]},
-  {"nome": "lor_ponte_leste_2", "arquivo": 3, "tile": [168.44, 128.417], "giro": 90, "y": -2.56, "escala": [1, 1, 1.1475]}
+  {"nome": "lor_ponte_leste_1_braseiros", "arquivo": 4, "tile": [159.527, 128.417], "giro": 90, "y": -2.565, "escala": [1, 1, 1.1475]},
+  {"nome": "lor_ponte_leste_2", "arquivo": 3, "tile": [168.44, 128.417], "giro": 90, "y": -2.56, "escala": [1, 1, 1.1475]},
+  {"nome": "lor_ponte_leste_2_braseiros", "arquivo": 4, "tile": [168.44, 128.417], "giro": 90, "y": -2.56, "escala": [1, 1, 1.1475]}
  ],
  "sapatas": [[[138.754, 104.571], [138.694, 104.503], [136.203, 103.905], [136.109, 103.968], [136.094, 106.582], [136.148, 106.645], [136.761, 106.74], [138.069, 106.865], [138.704, 106.898], [138.754, 106.843]], [[131.862, 106.871], [131.771, 104.621], [131.708, 104.544], [129.256, 103.897], [129.161, 103.964], [129.117, 105.057], [129.148, 106.93], [129.207, 106.992], [130.061, 107.033], [131.811, 106.933]], [[138.754, 149.686], [138.694, 149.618], [136.203, 149.02], [136.109, 149.084], [136.094, 151.698], [136.148, 151.76], [136.761, 151.855], [138.069, 151.98], [138.704, 152.013], [138.754, 151.959]], [[131.862, 151.986], [131.771, 149.737], [131.708, 149.66], [129.256, 149.012], [129.161, 149.079], [129.117, 150.172], [129.148, 152.045], [129.207, 152.107], [130.061, 152.148], [131.811, 152.049]], [[112.314, 132.754], [112.382, 132.694], [112.98, 130.203], [112.916, 130.109], [110.302, 130.094], [110.24, 130.148], [110.145, 130.761], [110.02, 132.069], [109.987, 132.704], [110.041, 132.754]], [[110.014, 125.862], [112.263, 125.771], [112.34, 125.708], [112.988, 123.256], [112.921, 123.161], [111.828, 123.117], [109.955, 123.148], [109.893, 123.207], [109.852, 124.061], [109.951, 125.811]], [[156.371, 132.754], [156.439, 132.694], [157.038, 130.203], [156.974, 130.109], [154.36, 130.094], [154.297, 130.148], [154.202, 130.761], [154.077, 132.069], [154.045, 132.704], [154.099, 132.754]], [[154.072, 125.862], [156.321, 125.771], [156.398, 125.708], [157.046, 123.256], [156.978, 123.161], [155.885, 123.117], [154.013, 123.148], [153.95, 123.207], [153.909, 124.061], [154.009, 125.811]]],
  "sem_chao": [[131, 89, 136, 104], [132, 105, 135, 106], [131, 151, 136, 166], [132, 149, 135, 150], [96, 125, 110, 130], [111, 126, 112, 129], [157, 125, 172, 130], [155, 126, 156, 129]]

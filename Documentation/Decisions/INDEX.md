@@ -185,3 +185,5 @@
 | 173 | Opções de gráfico dentro do jogo (Baixo, Médio, Alto, Ultra) e monstro fora da tela sem animar | ✅ Aprovado | 210 |  |
 | 174 | Água do fosso mais viva e vento leve nas árvores da Lorencia nova | ✅ Aprovado | 211 |  |
 | 175 | Escudos do cavaleiro: 12 desenhos do Diretor viram modelo e aparecem no braço do herói, por enquanto só em teste | ✅ Aprovado | 212 |  |
+| 176 | Ferreiro de frente para a câmera, com a bigorna como objeto dele | ✅ Aprovado | 213 |  |
+| 177 | Braseiros de fogo dos dois lados das quatro pontes de Lorencia | ✅ Aprovado | 214 |  |

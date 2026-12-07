@@ -1,6 +1,16 @@
 {
  "versao": 1,
  "origem": "Arranjos de objetos de Lorencia (decisão #165). Regra do Diretor: o objeto é criado sozinho (um baú, as moedas, a espada) e o arranjo é montado na cena, para as peças servirem em outros lugares. Cada parte tem pos [x, y, z] em metros e rot [x, y, z] em graus, no espaço do arranjo (x leste, y para cima, z sul; frente em +z). O lugar chama o arranjo com {\"arranjo\": nome, \"tile\", \"giro\", \"escala\"}.",
+ "bigorna_do_ferreiro": {
+  "descricao": "A bigorna de trabalho do ferreiro, sozinha. É o objeto do Hanzo (companheiros.json, decisão #176): fica colada nele, ele bate nela e o herói não a atravessa.",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bigorna.glb",
+    "pos": [0, 0, 0],
+    "rot": [0, 0, 0]
+   }
+  ]
+ },
  "baus_empilhados": {
   "descricao": "Baú fechado embaixo, baú aberto em cima meio girado, moedas dentro e a espada fincada nelas. 1,05 x 1,2 m de pegada, 1,95 m de altura na escala 1.",
   "partes": [

@@ -3,6 +3,16 @@
  "origem": "O objeto que dá sentido a um NPC fica colado nele (pedido do Diretor em 2026-12-06: os baús do Guardião do Baú como no MU, em todos os baús do jogo). No MU o conjunto de baús faz parte do próprio Guardião: aqui ele é um arranjo de objetos soltos, montado ao pé do NPC por Tools/npc_companheiros.gd. Não gira com o NPC. O herói não atravessa o conjunto (decisão do Diretor: Barrar o herói): o jogo cria uma barreira e uma caixa de clique por peça com altura. A chave é o id do NPC no servidor (ShopCatalog); pos é o deslocamento em metros a partir do pé do NPC (+X leste, +Z sul) e giro é em graus (0 = a frente do conjunto para o sul, 45 = para a câmera do jogo).",
  "arranjos": "res://Assets/Environment/Lorencia/arranjos.json",
  "npcs": {
+  "1": {
+   "nota": "Hanzo, o ferreiro (decisão #176): a bigorna em que ele bate fica a leste dele, e ele de frente para ela, como no MU. Os números casam com o WorkLook do Hanzo em Game.Economy.cs (para onde ele olha e quanto sai do centro do tile): mudar um sem o outro tira o martelo de cima da peça.",
+   "arranjo": "bigorna_do_ferreiro",
+   "pos": [
+    0.225,
+    0,
+    -0.063
+   ],
+   "giro": -90
+  },
   "3": {
    "nota": "Lorencia, baú sul: pátio aberto, conjunto virado para a câmera.",
    "arranjo": "baus_do_guardiao",
