@@ -1,0 +1,121 @@
+arma: no Weapon_Sword.002 preso a RightHand; comprimento 90.2 cm, empunhadura 11.3 cm de comprimento e 1.71 cm de raio (medidas do jogo)
+descanso: punho (mao x antebraco) E 5.7 D 7.7 graus
+== Idle        6.000 s, 181 quadros
+   (min med max)   joelho E  164.5  168.2  172.6 | D  163.7  166.8  170.4   dobra p/ frente (cm, min) E 2.7 D 3.5
+                   cotovelo E  154.6  157.0  159.8 | D  165.4  168.6  172.0
+                   braco fora E   17.1   19.4   21.5 | D   17.5   19.4   21.4   p/ frente E   -9.6   -7.0   -5.0 | D   -9.6   -7.0   -4.6
+                   punho E    2.0    5.1    8.0 | D   15.5   18.7   22.3
+                   tronco    1.3    1.5    1.7   olhar   -3.7   -2.2   -1.2   quadril (cm)  102.2  102.4  102.6   pes afastados (cm)   42.2   42.2   42.2
+                   sola (cm) E -0.0..0.0 D -0.0..0.0   pe no chao: E 181 q, anda 0.0 cm | D 181 q, anda 0.0 cm
+                   lamina  -62.0  -58.8  -55.7 (graus, baixo -)   lamina x antebraco   25.7   29.3   32.5   ponta a   25.3   27.3   31.0 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  349.3  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== Walk        0.833 s, 26 quadros
+   (min med max)   joelho E  126.8  151.9  173.7 | D  125.9  150.4  173.7   dobra p/ frente (cm, min) E 1.9 D 1.9
+                   cotovelo E  146.1  154.9  162.9 | D  148.0  160.2  172.0
+                   braco fora E   12.9   18.0   22.6 | D   17.1   19.6   22.6   p/ frente E  -27.4   -4.8   19.5 | D  -24.4   -7.5    8.1
+                   punho E    5.7    5.7    5.7 | D   11.1   19.7   24.0
+                   tronco    4.4    5.1    5.8   olhar   -3.0   -2.0   -1.0   quadril (cm)   96.2   98.2  100.3   pes afastados (cm)   14.5   56.8   78.3
+                   sola (cm) E -0.0..4.8 D 0.1..4.9   pe no chao: E 18 q, anda 89.4 cm | D 17 q, anda 88.2 cm
+                   pe de apoio vai para tras a E 2.20 D 2.20 m/s (faixa E 2.19..2.20, D 2.20..2.20); o jogo conta com 2.20 m/s -> desliza -0% / 0%
+                   lamina  -66.1  -54.7  -41.2 (graus, baixo -)   lamina x antebraco   24.0   28.3   36.9   ponta a   19.0   28.0   39.0 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  348.5  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== Run         0.700 s, 22 quadros
+   (min med max)   joelho E   59.7  121.2  173.7 | D   59.8  119.1  173.7   dobra p/ frente (cm, min) E 1.6 D 1.6
+                   cotovelo E   83.9   96.3  107.6 | D  139.8  148.7  158.5
+                   braco fora E   10.9   20.0   29.5 | D   16.4   22.8   28.6   p/ frente E  -61.0  -26.6   10.6 | D  -52.3  -27.3   -4.3
+                   punho E    5.7    5.7    5.7 | D    6.4   18.1   24.0
+                   tronco   20.3   20.9   21.6   olhar    1.8    2.9    4.2   quadril (cm)   90.3   93.7   97.1   pes afastados (cm)   11.4   63.4  101.4
+                   sola (cm) E 0.2..32.8 D 0.2..33.0   pe no chao: E 9 q, anda 82.4 cm | D 7 q, anda 73.1 cm
+                   pe de apoio vai para tras a E 4.50 D 4.50 m/s (faixa E 4.50..4.50, D 4.50..4.50); o jogo conta com 4.50 m/s -> desliza -0% / 0%
+                   lamina  -70.4  -58.2  -41.7 (graus, baixo -)   lamina x antebraco   24.0   29.9   41.6   ponta a   13.2   22.3   32.9 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  351.8  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== Attack      0.800 s, 25 quadros
+   (min med max)   joelho E  138.6  155.8  168.5 | D  152.4  157.3  167.3   dobra p/ frente (cm, min) E 4.2 D 4.7
+                   cotovelo E  124.7  147.5  158.4 | D   89.5  133.2  168.6
+                   braco fora E   -2.8   10.0   21.5 | D  -42.3    4.1   76.5   p/ frente E  -43.0  -18.6   33.1 | D   -8.6   30.0   74.4
+                   punho E    5.7    5.7    5.7 | D    0.6   15.2   24.0
+                   tronco   -1.7    6.8   12.1   olhar   -5.0   -3.7   -3.0   quadril (cm)  100.7  101.6  102.5   pes afastados (cm)   42.2   45.4   48.4
+                   sola (cm) E -0.0..2.8 D -0.0..0.5   pe no chao: E 19 q, anda 11.9 cm | D 25 q, anda 4.8 cm
+                   lamina  -58.9   -7.0   39.0 (graus, baixo -)   lamina x antebraco   24.0   33.3   52.7   ponta a   26.4  117.7  210.0 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  349.2  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== Attack2     0.800 s, 25 quadros
+   (min med max)   joelho E  140.3  151.6  168.5 | D  144.9  153.8  167.3   dobra p/ frente (cm, min) E 4.2 D 4.7
+                   cotovelo E  124.7  147.5  158.4 | D   92.8  149.9  172.0
+                   braco fora E    2.8   12.4   21.6 | D  -19.0   19.0  111.9   p/ frente E  -51.6  -22.4   36.9 | D   -7.7   37.2  144.8
+                   punho E    5.7    5.7    5.7 | D    9.2   18.7   24.0
+                   tronco   -5.5    9.6   18.8   olhar   -7.5   -4.9   -2.0   quadril (cm)   99.5  101.0  102.5   pes afastados (cm)   42.2   45.5   48.5
+                   sola (cm) E -0.0..2.8 D -0.0..0.5   pe no chao: E 19 q, anda 11.9 cm | D 25 q, anda 4.8 cm
+                   lamina  -58.9  -15.8   67.6 (graus, baixo -)   lamina x antebraco   24.0   29.3   38.8   ponta a   26.4   94.3  250.6 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  348.8  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== SkillDown   0.867 s, 27 quadros
+   (min med max)   joelho E  109.0  136.8  173.7 | D  103.6  133.6  173.7   dobra p/ frente (cm, min) E 2.3 D 2.3
+                   cotovelo E  114.3  144.9  158.4 | D  100.3  146.7  168.6
+                   braco fora E   18.8   25.9   32.7 | D   12.9   39.8  161.3   p/ frente E  -58.9  -20.7   51.2 | D   -7.7   27.4  154.9
+                   punho E    5.7    5.7    5.7 | D    2.8   17.3   24.0
+                   tronco   -8.9   10.6   24.3   olhar  -12.5   -6.1    1.9   quadril (cm)   86.9   97.0  113.7   pes afastados (cm)   42.2   44.5   46.4
+                   sola (cm) E -0.0..5.6 D -0.0..6.3   pe no chao: E 21 q, anda 8.4 cm | D 21 q, anda 6.7 cm
+                   lamina  -58.9  -16.6   75.1 (graus, baixo -)   lamina x antebraco   24.0   30.7   45.2   ponta a   23.5   87.0  264.8 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  348.5  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== SkillUp     1.000 s, 31 quadros
+   (min med max)   joelho E  126.6  155.2  168.5 | D  125.0  154.8  167.3   dobra p/ frente (cm, min) E 4.2 D 4.7
+                   cotovelo E  124.6  146.4  158.4 | D  112.6  145.7  168.6
+                   braco fora E   17.1   19.7   23.2 | D -173.2  -67.5   21.8   p/ frente E  -17.4   -6.8   14.3 | D  -49.6   58.3  155.9
+                   punho E    5.7    5.7    5.7 | D   11.8   20.7   24.0
+                   tronco   -6.9    1.1   13.5   olhar   -3.0    1.3    6.8   quadril (cm)   93.7  101.5  106.4   pes afastados (cm)   42.2   42.2   42.2
+                   sola (cm) E -0.0..0.5 D -0.0..0.5   pe no chao: E 31 q, anda 11.5 cm | D 31 q, anda 11.5 cm
+                   lamina  -84.1    8.8   85.9 (graus, baixo -)   lamina x antebraco   24.0   27.3   36.2   ponta a   16.3  151.3  273.7 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  349.7  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== SkillSpin   0.933 s, 29 quadros
+   (min med max)   joelho E  129.3  139.7  168.5 | D  123.7  133.4  167.3   dobra p/ frente (cm, min) E 4.2 D 4.7
+                   cotovelo E  124.6  142.6  158.4 | D  125.6  150.0  168.6
+                   braco fora E    7.4   21.5   30.4 | D  -35.0   57.3   96.0   p/ frente E  -35.8  -11.6   29.4 | D -173.7  -10.8  172.2
+                   punho E    5.7    5.7    5.7 | D   15.2   20.5   24.0
+                   tronco    1.5    4.7    7.6   olhar   -4.0   -3.2   -3.0   quadril (cm)   98.8  100.4  102.5   pes afastados (cm)   40.5   41.6   42.5
+                   sola (cm) E -0.0..0.5 D -0.0..4.1   pe no chao: E 29 q, anda 63.3 cm | D 15 q, anda 13.9 cm
+                   lamina  -58.9   -8.4   14.2 (graus, baixo -)   lamina x antebraco   24.0   27.5   32.8   ponta a   26.4  115.8  148.2 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  348.6  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== SkillSlash  0.800 s, 25 quadros
+   (min med max)   joelho E  151.5  156.9  168.5 | D  137.9  154.0  167.3   dobra p/ frente (cm, min) E 4.2 D 4.7
+                   cotovelo E  123.4  138.7  158.4 | D   88.3  149.3  169.6
+                   braco fora E    7.5   14.1   24.1 | D  -67.3   40.9   80.7   p/ frente E  -30.2    3.7   23.8 | D  -48.2    6.3   79.5
+                   punho E    5.7    5.7    5.7 | D    0.0   10.4   24.0
+                   tronco    1.5    6.1    9.7   olhar   -6.0   -4.1   -3.0   quadril (cm)  100.6  101.5  102.5   pes afastados (cm)   42.2   46.1   49.6
+                   sola (cm) E -0.0..0.5 D -0.0..2.9   pe no chao: E 25 q, anda 5.3 cm | D 16 q, anda 7.7 cm
+                   lamina  -58.9    3.1   43.0 (graus, baixo -)   lamina x antebraco   24.0   38.5   53.6   ponta a   26.4  135.1  196.8 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  349.6  350.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== SkillThrust 0.800 s, 25 quadros
+   (min med max)   joelho E  113.4  129.8  168.5 | D  104.5  128.1  167.3   dobra p/ frente (cm, min) E 4.2 D 4.7
+                   cotovelo E  124.1  146.4  158.4 | D   85.9  143.4  168.6
+                   braco fora E   10.8   16.7   22.4 | D    7.3   30.1   45.9   p/ frente E  -49.7  -20.7   29.7 | D  -37.4   22.0   66.8
+                   punho E    5.7    5.7    5.7 | D    0.0   18.2   23.7
+                   tronco    1.5    8.6   14.7   olhar   -6.0   -4.5   -3.0   quadril (cm)   87.9   94.8  102.5   pes afastados (cm)   42.2   47.2   51.5
+                   sola (cm) E -0.0..4.1 D -0.0..0.5   pe no chao: E 15 q, anda 11.1 cm | D 25 q, anda 16.0 cm
+                   lamina  -58.9   -9.6    9.1 (graus, baixo -)   lamina x antebraco   24.3   29.8   48.0   ponta a   26.4   92.1  123.2 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  350.0  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== Buff        0.933 s, 29 quadros
+   (min med max)   joelho E  148.3  168.0  173.7 | D  147.8  167.3  173.7   dobra p/ frente (cm, min) E 2.3 D 2.3
+                   cotovelo E  133.4  140.2  158.4 | D  118.5  153.2  168.6
+                   braco fora E   18.8   26.1   30.1 | D   19.6   99.5  161.7   p/ frente E   -7.9   -3.1    1.2 | D   -8.5   80.9  141.7
+                   punho E    5.7    5.7    5.7 | D    3.7   13.7   21.8
+                   tronco   -5.6   -1.6    5.5   olhar   -5.9    4.8   12.0   quadril (cm)   99.7  102.6  104.0   pes afastados (cm)   42.1   42.2   42.2
+                   sola (cm) E -0.0..0.6 D -0.0..0.5   pe no chao: E 29 q, anda 2.6 cm | D 29 q, anda 2.6 cm
+                   lamina  -58.9   38.5   85.6 (graus, baixo -)   lamina x antebraco   26.2   34.3   44.3   ponta a   26.4  193.3  279.9 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  348.6  360.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== Hit         0.733 s, 23 quadros
+   (min med max)   joelho E  143.5  155.6  168.5 | D  140.0  153.7  167.3   dobra p/ frente (cm, min) E 4.2 D 4.7
+                   cotovelo E  137.4  150.5  158.4 | D  155.4  163.7  168.6
+                   braco fora E   18.1   22.7   29.3 | D   19.6   21.2   24.0   p/ frente E  -13.3    3.7   26.5 | D  -11.1   -0.4   15.5
+                   punho E    5.7    5.7    5.7 | D   17.7   18.2   18.7
+                   tronco   -8.8   -1.0    4.5   olhar   -9.0   -2.6    5.9   quadril (cm)   98.4  100.7  102.5   pes afastados (cm)   42.2   42.2   42.2
+                   sola (cm) E -0.0..0.0 D -0.0..0.0   pe no chao: E 23 q, anda 0.0 cm | D 23 q, anda 0.0 cm
+                   lamina  -63.3  -45.2  -20.7 (graus, baixo -)   lamina x antebraco   29.3   29.8   30.3   ponta a   23.4   38.9   63.8 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  350.0  350.0  350.0 graus da volta   mao dentro do cabo ate 0.83 cm
+== Death       2.333 s, 71 quadros
+   (min med max)   joelho E   44.1  120.1  168.5 | D   49.0  132.5  167.3   dobra p/ frente (cm, min) E -0.9 D -1.7
+                   cotovelo E  143.2  150.4  158.4 | D  151.1  154.5  168.6
+                   braco fora E   18.8   65.7   83.6 | D   19.6   65.0   85.5   p/ frente E   -7.9   49.1   73.7 | D   -7.7   51.5   78.8
+                   punho E    5.7    5.7    5.7 | D    6.0   10.4   24.0
+                   tronco  -85.6  -58.0    1.5   olhar   -3.0   54.5   86.0   quadril (cm)   12.0   38.1  102.5   pes afastados (cm)   42.2   43.7   47.6
+                   sola (cm) E -1.1..1.1 D -0.7..1.3   pe no chao: E 54 q, anda 29.5 cm | D 57 q, anda 34.4 cm
+                   lamina  -58.9    4.1   39.2 (graus, baixo -)   lamina x antebraco   24.0   37.6   42.0   ponta a   20.0   52.4  118.3 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  349.6  360.0 graus da volta   mao dentro do cabo ate 0.83 cm

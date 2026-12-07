@@ -44,7 +44,7 @@ public partial class DarkKnightDemo : Node3D
         _pivot = new Node3D { Name = "Pivot" };
         AddChild(_pivot);
         // Mesmo ajuste do jogo: o modelo vem com 1 m olhando pro +X; vira 1,8 m olhando pro +Z.
-        var model = GD.Load<PackedScene>("res://Assets/Models/hero_knight.glb").Instantiate<Node3D>();
+        var model = Game.LoadModelScene("res://Assets/Models/hero_knight.glb") ?? new Node3D(); // .glb regravado vale mais que a importação
         model.RotationDegrees = new Vector3(0, -90, 0);
         model.Scale = Vector3.One * 1.8f;
         _pivot.AddChild(model);

@@ -177,3 +177,4 @@
 | 165 | Lorencia, etapa 3, lote (b): rodada em equipe sem revisão no meio; regra "objeto unitário, depois compor"; alvenaria gerada da grade; kit de… | 🟡 Aguardando o Diretor | 202 |  |
 | 166 | Visualizador 3D em three.js: a cidade de Lorencia numa página, para conferir e apoiar a criação (não é o motor do jogo) | 🟡 Aguardando o Diretor | 203 |  |
 | 167 | Lorencia: chão pintado, fosso em rampa, água nova e mato no campo; baús no pé do Guardião do Baú como no MU; os NPCs que faltavam; o ferreiro forjando | 🟡 Aguardando o Diretor | 204 |  |
+| 168 | Dark Knight: animações refeitas como base de movimento de todas as classes; bote do dragão dourado recuado; ritmo do passo pela velocidade real | ✅ Aprovado | 205 |  |

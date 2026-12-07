@@ -148,6 +148,7 @@ public partial class Game : Node3D
         // O modelo da Tripo vem com 1 m de altura e olhando pro +X; aqui vira 1,8 m olhando pro +Z
         // (rotação 0 = frente pra +Z, a convenção usada por FaceTowards).
         var hero = SwapHeroModel();
+        (_walkClipSpeed, _runClipSpeed) = ClipSpeedsOf(HeroModelFor(GameSession.ActiveCharacterClass));
         hero.RotationDegrees = new Vector3(0, -90, 0);
         hero.Scale = Vector3.One * 1.8f;
         _anim = _model.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
@@ -738,8 +739,15 @@ public partial class Game : Node3D
         if (moving)
         {
             var move = MoveAnimation;
-            if (_anim?.CurrentAnimation != move) Play(move);
-            else if (_anim is not null) _anim.SpeedScale = Mathf.Clamp(CurrentWalkSpeed / (move == "Run" ? RunAnimationSpeed : WalkAnimationSpeed), 0.6f, 2.2f);
+            if (_anim?.CurrentAnimation != move) { _groundSpeed = CurrentWalkSpeed; Play(move); }
+            // O ritmo do passo segue o chão que o corpo andou de verdade, não a velocidade pedida: encostado numa
+            // quina ou fazendo a curva o corpo anda menos, e com o clipe na velocidade cheia o pé patinava.
+            else if (_anim is not null)
+            {
+                var real = Flat(_player.GlobalPosition).DistanceTo(before) / Mathf.Max((float)delta, 0.0001f);
+                _groundSpeed = Mathf.Lerp(_groundSpeed, real, 1f - Mathf.Exp(-12f * (float)delta));
+                _anim.SpeedScale = Mathf.Clamp(_groundSpeed / (move == "Run" ? _runClipSpeed : _walkClipSpeed), 0.3f, 2.2f);
+            }
         }
         else if ((string?)_anim?.CurrentAnimation is "Walk" or "Run") Play("Idle");
 
@@ -1259,6 +1267,8 @@ public partial class Game : Node3D
     // Decisões #123/#124/#126: no tamanho do herói, a corrida do Mixamo cobre ~3,5 m/s e o andar ~1,75 m/s (clipes a
     // 30 quadros/s); o ritmo acompanha a velocidade de verdade (cidade, campo, cavalo, lentidão) pra os pés não escorregarem.
     private const float RunAnimationSpeed = AnimationRules.RunClipSpeed, WalkAnimationSpeed = AnimationRules.WalkClipSpeed;
+    // Quanto chão os clipes do modelo do herói cobrem por segundo (ver ClipSpeedsOf) e quanto o corpo andou de verdade.
+    private float _runClipSpeed = RunAnimationSpeed, _walkClipSpeed = WalkAnimationSpeed, _groundSpeed;
 
     // Decisão #126: o golpe toca no ritmo do intervalo de ataque e o dano aparece quando a arma acerta.
     private float _actionSpeed = 1f;
@@ -1313,8 +1323,8 @@ public partial class Game : Node3D
         var action = AnimationRules.IsAction(name);
         _anim.SpeedScale = name switch
         {
-            "Run" => Mathf.Clamp(CurrentWalkSpeed / RunAnimationSpeed, 0.6f, 2.2f),
-            "Walk" => Mathf.Clamp(CurrentWalkSpeed / WalkAnimationSpeed, 0.6f, 2.2f),
+            "Run" => Mathf.Clamp(CurrentWalkSpeed / _runClipSpeed, 0.6f, 2.2f),
+            "Walk" => Mathf.Clamp(CurrentWalkSpeed / _walkClipSpeed, 0.6f, 2.2f),
             _ => action ? _actionSpeed : 1f,
         };
         _anim.Play(name, customBlend: action ? 0.12 : 0.22); // decisão #130: trocas um pouco mais longas, sem tranco
@@ -1504,11 +1514,17 @@ public partial class Game : Node3D
         // dragaozinho.py, STRIKE_FRAME / 30). Quem não está aqui acerta no começo do clipe, como antes.
         private static readonly Dictionary<string, double> ShortStrikes = new() { ["spider"] = 10 / 30.0, ["budge_dragon"] = 11 / 30.0 };
 
+        // Até onde a cabeça chega (m) no bote do clipe "Attack", no tamanho comum. A variação ampliada leva o bote
+        // junto e a distância de ataque não cresce: o dourado atravessava o herói. O corpo recua a diferença durante
+        // o golpe, e a mordida pousa onde pousa a do monstro comum.
+        private static readonly Dictionary<string, float> BiteReach = new() { ["spider"] = 0.7f, ["budge_dragon"] = 1.18f };
+
         private readonly StaticBody3D _root;
         private readonly Node3D _visual;
         private readonly Node3D _body; // o modelo dentro do _visual (escala da variação, altura do voo)
         private readonly float _flyHeight;
         private readonly double _strikeAt; // instante do golpe no clipe de ataque curto (0 = no começo)
+        private readonly float _biteRecoil; // quanto o corpo ampliado recua no bote (0 = tamanho comum)
         private double _flyTime;
         private readonly AnimationPlayer? _anim;
         private readonly Label3D _label;
@@ -1573,6 +1589,7 @@ public partial class Game : Node3D
                 look = (look.File, (look.LabelHeight - baseFly) * vr.Scale + (baseFly > 0 ? _flyHeight : 0), look.Radius * vr.Scale, look.Height * vr.Scale);
             }
             _strikeAt = ShortStrikes.GetValueOrDefault(look.File);
+            _biteRecoil = BiteReach.GetValueOrDefault(look.File) * Math.Max((variant?.Scale ?? 1f) - 1f, 0f);
             // Decisão #132: o monstro fica numa camada só dele — o clique acha, mas o corpo do herói não bate nele.
             // Antes era um obstáculo sólido: ao renascer ou andar pra cima do herói, empurrava ele parado.
             _root = new StaticBody3D { Name = owner is null ? $"Monster_{template.SpawnId}" : $"Summon_{owner}", CollisionLayer = ClickLayer, CollisionMask = 0 };
@@ -1808,6 +1825,15 @@ public partial class Game : Node3D
                 _anim.Play("Attack", customBlend: 0.1);
                 _anim.Seek(strike ? StrikeFrom : 0, true);
                 _busy = strike ? (StrikeTo - StrikeFrom) / StrikeSpeed : length;
+                if (!strike && _biteRecoil > 0.01f)
+                {
+                    var lands = Math.Clamp(_strikeAt, 0.1, length * 0.6);
+                    _procedural?.Kill();
+                    _procedural = _visual.CreateTween();
+                    _procedural.TweenProperty(_visual, "position", new Vector3(0, 0, -_biteRecoil), lands * 0.7).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                    _procedural.TweenInterval(lands * 0.3 + length * 0.2);
+                    _procedural.TweenProperty(_visual, "position", Vector3.Zero, Math.Max(length * 0.8 - lands, 0.1)).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                }
                 return strike ? (StrikeAt - StrikeFrom) / StrikeSpeed : Math.Min(_strikeAt, length); // rodada 167: clipe curto com o golpe marcado
             }
             _busy = 0.4;

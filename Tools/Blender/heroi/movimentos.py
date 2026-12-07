@@ -1,0 +1,709 @@
+# -*- coding: utf-8 -*-
+"""Os movimentos dos herois, escritos pose a pose (rodada 168). Nada aqui vem de captura de movimento nem de arquivo
+do jogo original: sao poses-chave nossas, resolvidas por cinematica inversa (rig.py) para o esqueleto que receber.
+
+Conjunto BASE (igual para todas as classes): Idle, Walk, Run, Hit, Death.
+Golpes do Dark Knight: Attack, Attack2, SkillDown, SkillThrust, SkillUp, SkillSpin, SkillSlash, Buff.
+
+Referencia de jeito de corpo: o MU classico (videos do Diretor, so para olhar): em pe, ereto e simples; arma apontando
+para o chao; golpe que sobe atras do ombro, corta e SEGURA a pose final; corrida inclinada.
+BRACO DE GENTE (pedido do Diretor em 06/12): em pe o braco fica solto perto do corpo (abertura pequena, so o que a
+armadura pede), cotovelo para tras e um pouco dobrado para a frente; andando e correndo ele balanca para a frente e
+para tras junto ao corpo, em oposicao a perna; a mao da arma balanca menos, pelo mesmo caminho. Nada de braco aberto,
+atras das costas, ombro rodado ou cotovelo travado. Os bracos soltos sao descritos por ANGULOS (arm()), nao por posicao
+de mao, para os limites ficarem a vista; bracos.py confere todo quadro de todo clipe depois de gravado.
+Nos golpes o braco da arma tambem e escrito pelo que o braco faz (armR ou arm()), e a lamina pedida e sempre uma que
+a mao alcanca: ela sai do punho pelo lado do polegar, entre 24 e 72 graus do antebraco, nunca em linha reta com ele.
+Cada subida de golpe passa por uma pose de passagem (_lift) e cada volta por outra (_ret), para o antebraco torcer
+num sentido so e a manopla da armadura nao raspar no saiote.
+As duracoes e os nomes dos clipes sao contrato com o cliente (AnimationRules, Game.cs): nao mudar sem conferir la.
+  - o dano aparece a 32% do golpe (ImpactFraction): a lamina passa pelo alvo nesse instante;
+  - andar pode cortar o golpe depois de 55% (ActionCutPoint): ate ali o corpo ainda esta "no golpe";
+  - para o hero_knight.glb o jogo toca Walk a (velocidade real/2,2) e Run a (velocidade real/4,5) (Game.Players.cs,
+    ClipSpeedsOf: 2,2 e 4,5 m/s sao as velocidades do servidor, MovementRules.TownWalkSpeed/RunSpeed): o pe de apoio
+    anda para tras exatamente a 2,2 m/s e 4,5 m/s (no tamanho do jogo, 1,8 m), entao o clipe toca a 1,0x e nao desliza.
+    Os outros herois ainda contam com 1,75/3,5 no cliente: antes de gravar esta base neles, o cliente tem de passar a
+    usar 2,2/4,5 para eles tambem.
+  - cadencia: Walk 0,833 s (144 passos/min), Run 0,70 s (171 passos/min, com voo): passada longa, nao passo rapido.
+"""
+import copy
+import math
+
+import numpy as np
+
+from rig import ypr, rot, swing, unit, blade_reach
+
+FPS = 30
+SCALE = 1.8                       # altura do heroi no jogo (o modelo tem 1 m)
+WALK_CLIP_SPEED, RUN_CLIP_SPEED = 2.2, 4.5       # MovementRules.TownWalkSpeed / RunSpeed (m/s, tamanho do jogo): Game.Players.cs, ClipSpeedsOf
+
+
+# ---------------------------------------------------------------------------------------------- bracos por angulo
+ARM_SPLIT = (0.53, 0.47)          # braco e antebraco, em fracao do comprimento do braco inteiro (media dos herois)
+
+
+def _arm_dirs(sw, out, flex, rotn):
+    """Braco (u), antebraco (f) e eixo do cotovelo (h) no espaco do peito, convencao do braco direito (z = para fora)."""
+    o, w = math.radians(out), math.radians(sw)
+    u = np.array([math.sin(w) * math.cos(o), -math.cos(w) * math.cos(o), math.sin(o)])
+    n = swing(np.array([0.0, -1.0, 0.0]), u) @ np.array([0.0, 0.0, 1.0])       # eixo do cotovelo de um braco solto
+    r = math.radians(-rotn)
+    h = n * math.cos(r) + np.cross(u, n) * math.sin(r)
+    fl = math.radians(flex)
+    f = u * math.cos(fl) + np.cross(h, u) * math.sin(fl)
+    return u, f, h
+
+
+def arm(sw, out, flex, rotn=12.0, **extra):
+    """Braco descrito como braco de gente, no espaco do peito (graus):
+      sw    balanco: + para a frente, - para tras das costas          out   abertura lateral (0 = colado no tronco)
+      flex  flexao do cotovelo (0 = esticado; sempre para a frente)    rotn  rotacao do ombro (0 = cotovelo para tras;
+                                                                             + = para dentro, cotovelo vai para fora)
+    Devolve {"pos", "pole"} para a cinematica inversa (mais o que vier em extra: fist, shrug, back_max...)."""
+    u, f, _ = _arm_dirs(sw, out, flex, rotn)
+    hand = ARM_SPLIT[0] * u + ARM_SPLIT[1] * f
+    el = ARM_SPLIT[0] * u
+    pole = el - hand * float(np.dot(el, hand) / np.dot(hand, hand))
+    # auto = 0: o cotovelo fica exatamente onde os angulos mandam (a cinematica inversa nao o gira para ajeitar a arma)
+    out_ = {"pos": [float(x) for x in hand], "pole": [float(x) for x in unit(pole)], "auto": 0.0,
+            "uf": [float(x) for x in u] + [float(x) for x in f]}
+    out_.update(extra)
+    return out_
+
+
+# ---- braco da arma nos golpes. A lamina sai do punho pelo lado do polegar, a GRIP_BETA graus do rumo da mao
+# (pegada.py): com o punho (ate 24 graus) e o antebraco (ate 85 graus de torcao) dentro do que gente faz, ela so
+# aponta para um lado do antebraco, entre 24 e 72 graus dele. Por isso o braco da arma e escrito pelo que o braco faz:
+#   armR=(u, f)  para onde aponta o braco (ombro->cotovelo) e o antebraco (cotovelo->punho), no espaco do peito
+#                (frente, cima, direita); o cotovelo dobra de u para f
+#   blade / blade_w  para onde se QUER a lamina (peito / personagem). finalize() troca pela direcao mais perto que a
+#                mao alcanca e guarda quanto cedeu (python movimentos.py mostra a tabela).
+GRIP_BETA = 48.0
+YIELDS = {}        # {clipe: [(tempo, graus cedidos, torcao do antebraco, dobra do punho, flexao do cotovelo)]}
+
+
+def arm_uf(u, f, **extra):
+    """Mao e cotovelo a partir das direcoes do braco e do antebraco (peito, convencao do braco direito)."""
+    u, f = unit(np.asarray(u, float)), unit(np.asarray(f, float))
+    hand = ARM_SPLIT[0] * u + ARM_SPLIT[1] * f
+    el = ARM_SPLIT[0] * u
+    pole = el - hand * float(np.dot(el, hand) / np.dot(hand, hand))
+    out_ = {"pos": [float(x) for x in hand], "pole": [float(x) for x in unit(pole)], "auto": 0.0,
+            "uf": [float(x) for x in u] + [float(x) for x in f]}
+    out_.update(extra)
+    return out_
+
+
+def finalize(P, log=None, t=0.0):
+    """A lamina pedida vira a lamina que a mao alcanca nessa pose (so nas poses com braco escrito por armR/arm)."""
+    H = P["handR"]
+    if "uf" not in H or "blade" not in P:
+        return P
+    u, f = unit(np.array(H["uf"][:3])), unit(np.array(H["uf"][3:]))
+    used, err, bend, psi = blade_reach(f, unit(np.cross(u, f)), unit(np.asarray(P["blade"], float)), 1.0, GRIP_BETA)
+    P = copy.deepcopy(P)
+    P["blade"] = [float(x) for x in used]
+    P.pop("blade_w", None)
+    if log is not None:
+        log.append((t, err, psi, bend, math.degrees(math.acos(min(max(float(np.dot(u, f)), -1.0), 1.0)))))
+    return P
+
+
+def blade_down(fwd, out=0.06):
+    """Lamina apontada para o chao, fwd graus a frente da vertical do peito (0 = reta para baixo), um pouco para fora."""
+    b = math.radians(fwd)
+    return [math.sin(b), -math.cos(b), out]
+
+
+# Em pe (balanco, abertura, flexao, rotacao). A abertura e a menor que deixa a manopla e o antebraco livres do saiote
+# da armadura do degrau 1 (conferido por bracos.py, "folga").
+ARM_L = (-5.0, 18.5, 20.0, 10.0)
+ARM_R = (-7.0, 19.5, 14.0, 6.0)
+BLADE_REST = 33.0
+
+
+# ---------------------------------------------------------------------------------------------- pose de base
+def stand():
+    """Em pe, parado: a pose de onde todo clipe sai e para onde volta."""
+    return {
+        "facing": 0.0,
+        "hip": [0.0, -0.006, 0.0], "hip_rot": [0.0, 1.0, 0.0],
+        "spine": [0.0, 1.0, 0.0],
+        "head": [0.0, -3.0, 0.0], "head_chest": 0.0,
+        "footL": {"pos": [0.0, 0.0, 0.0], "yaw": 0.0, "lift": 0.0, "strike": 0.0, "pitch": 0.0, "knee_out": 4.0, "toe_flat": 1.0},
+        "footR": {"pos": [0.0, 0.0, 0.0], "yaw": 0.0, "lift": 0.0, "strike": 0.0, "pitch": 0.0, "knee_out": 4.0, "toe_flat": 1.0},
+        # bracos soltos perto do corpo: cotovelo para tras, um pouco dobrado para a frente
+        "handL": arm(*ARM_L, fist=0.25, shrug=0.0),
+        "handR": arm(*ARM_R, shrug=0.0),
+        "blade": blade_down(BLADE_REST),         # arma para o chao, a frente do pe, ao lado da perna
+    }
+
+
+# ---------------------------------------------------------------------------------------------- mistura de poses
+def _slerp(a, b, t):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    la, lb = np.linalg.norm(a), np.linalg.norm(b)
+    if la < 1e-9 or lb < 1e-9:
+        return a + (b - a) * t
+    ua, ub = a / la, b / lb
+    d = float(np.clip(np.dot(ua, ub), -1, 1))
+    om = math.acos(d)
+    if om < 1e-4:
+        u = ua + (ub - ua) * t
+    elif om > math.pi - 1e-3:               # opostos: passa por baixo/por fora de forma previsivel
+        mid = np.cross(ua, [0.0, 0.0, 1.0])
+        if np.linalg.norm(mid) < 1e-6:
+            mid = np.cross(ua, [1.0, 0.0, 0.0])
+        mid = mid / np.linalg.norm(mid)
+        return _slerp(a, mid * 0.5 * (la + lb), min(t * 2, 1.0)) if t < 0.5 else _slerp(mid * 0.5 * (la + lb), b, t * 2 - 1)
+    else:
+        u = (math.sin((1 - t) * om) * ua + math.sin(t * om) * ub) / math.sin(om)
+    return u * (la + (lb - la) * t)
+
+
+SPHERICAL = {("handL", "pos"), ("handR", "pos"), ("handL", "pole"), ("handR", "pole"), ("blade",)}
+
+
+def mix(A, B, t, path=()):
+    """Pose entre A e B (t de 0 a 1). Maos, cotovelos e lamina giram em arco; o resto vai em linha."""
+    if isinstance(A, dict):
+        out = {}
+        for k in A:
+            out[k] = mix(A[k], B[k], t, path + (k,)) if k in B else copy.deepcopy(A[k])
+        for k in B:
+            if k not in A:
+                out[k] = copy.deepcopy(B[k])
+        return out
+    if isinstance(A, (list, tuple, np.ndarray)):
+        if path in SPHERICAL:
+            return list(_slerp(A, B, t))
+        return [a + (b - a) * t for a, b in zip(A, B)]
+    if isinstance(A, str) or isinstance(B, str):
+        return A if t < 0.5 else B
+    return A + (B - A) * t
+
+
+def _chest(P):
+    return ypr(P["hip_rot"]) @ ypr(P["spine"])
+
+
+def edit(base, **changes):
+    """Copia da pose com campos trocados: edit(p, hip=[..], handR={'pos': [...]}) (dicionarios sao fundidos).
+    A lamina e as maos podem ser dadas no espaco do PERSONAGEM (frente, cima, direita dele), que e mais facil de
+    imaginar num golpe: blade_w=[...] e handR={'pos_w': [...]}. Elas sao convertidas para o espaco do peito com o
+    quadril e a coluna da propria pose, e a intencao fica guardada: se a coluna mudar num edit seguinte, a mira se mantem."""
+    P = copy.deepcopy(base)
+    changes = dict(changes)
+    for side, hand in (("armR", "handR"), ("armL", "handL")):      # braco dado por direcoes (braco, antebraco)
+        if side in changes:
+            u, f = changes.pop(side)
+            keep = {k: v for k, v in P[hand].items() if k not in ("pos", "pos_w", "pole", "auto", "uf")}
+            keep.update(changes.pop(hand, {}))
+            P[hand] = arm_uf(u, f, **keep)
+    for k, v in changes.items():
+        if isinstance(v, dict) and isinstance(P.get(k), dict):
+            if "pos" in v:
+                P[k].pop("pos_w", None)
+            P[k].update(copy.deepcopy(v))
+            if ("pos" in v or "pos_w" in v) and "uf" not in v:
+                P[k].pop("uf", None)
+                if k == "handR" and "auto" not in v:
+                    P[k]["auto"] = 1.0      # mao da arma posta a mao: o cotovelo pode se ajeitar a lamina
+        else:
+            if k == "blade":
+                P.pop("blade_w", None)
+            P[k] = copy.deepcopy(v)
+    C = _chest(P).T
+    if "blade_w" in P:
+        P["blade"] = [float(x) for x in C @ np.asarray(P["blade_w"], float)]
+    for hand, sg in (("handL", -1.0), ("handR", 1.0)):
+        if "pos_w" in P[hand]:
+            c = C @ np.asarray(P[hand]["pos_w"], float)
+            P[hand]["pos"] = [float(c[0]), float(c[1]), float(c[2] * sg)]
+    return P
+
+
+def ease(t, kind="s"):
+    t = min(max(t, 0.0), 1.0)
+    if kind == "lin":
+        return t
+    if kind == "in":                 # comeca devagar
+        return t * t
+    if kind == "out":                # chega devagar
+        return 1 - (1 - t) * (1 - t)
+    if kind == "in3":
+        return t ** 3
+    if kind == "out3":
+        return 1 - (1 - t) ** 3
+    return t * t * (3 - 2 * t)       # "s": sai e chega devagar
+
+
+CHANNELS = {"body": ("facing", "hip", "hip_rot", "footL", "footR"), "spine": ("spine",), "head": ("head", "head_chest"),
+            "armR": ("handR", "blade"), "armL": ("handL",)}
+
+
+def keyed(keys, t, lag=None):
+    """keys: [(tempo, pose, tipo de chegada)], em ordem. lag: {canal: atraso em segundos} (acao sobreposta: o tronco
+    puxa, o braco e a cabeca chegam um pouco depois)."""
+    def at(tt):
+        if tt <= keys[0][0]:
+            return keys[0][1]
+        for (t0, p0, _), (t1, p1, kind) in zip(keys[:-1], keys[1:]):
+            if tt <= t1:
+                return mix(p0, p1, ease((tt - t0) / max(t1 - t0, 1e-9), kind))
+        return keys[-1][1]
+    if not lag:
+        return at(t)
+    base = at(t)
+    out = copy.deepcopy(base)
+    end = keys[-1][0]
+    for ch, dt in lag.items():
+        # o atraso some no comeco e no fim do clipe, para a primeira e a ultima pose serem exatas
+        w = min(1.0, t / 0.12, (end - t) / 0.12) if end > 0.24 else 0.0
+        late = at(max(keys[0][0], t - dt * max(w, 0.0)))
+        for f in CHANNELS[ch]:
+            if f in late:
+                out[f] = copy.deepcopy(late[f])
+    return out
+
+
+def frames(length):
+    n = int(round(length * FPS))
+    return [k / FPS for k in range(n + 1)]
+
+
+# ---------------------------------------------------------------------------------------------- parado
+def _hold(x, k=2.2):
+    """Seno que demora nos extremos (olha, fica, volta): tanh(k sen) normalizado."""
+    return math.tanh(k * x) / math.tanh(k)
+
+
+WR = 7.0
+
+
+def idle(t, length=6.0):
+    """A pose em pe (stand) com vida por cima, grande o bastante para se ver da camera do jogo (cerca de 0,64 px/cm):
+    respira (3 vezes em 6 s: os ombros sobem ~1,5 cm, o peito abre), troca o peso de um pe para o outro (o quadril
+    vai ~3,5 cm para cada lado e a bacia tomba para o lado da perna solta; os pes nao saem do lugar e o joelho nao
+    dobra mais que no descanso), olha para um lado e para o outro uma vez por ciclo, a ponta da espada balanca e a mao
+    livre abre e fecha um pouco. Tudo em senos de periodo inteiro: emenda sem tranco."""
+    P = stand()
+    w = 2 * math.pi * t / length
+    br = math.sin(3 * w)                      # respiracao: 3 ciclos em 6 s
+    br2 = math.sin(3 * w - 0.9)               # os ombros e os bracos chegam um pouco depois
+    inh = 0.5 + 0.5 * br2                     # 0 = expirado, 1 = cheio
+    sw = _hold(math.sin(w), 1.6)              # peso de uma perna para a outra (- = na perna esquerda), demora em cada lado
+    sw2 = _hold(math.sin(w - 0.7), 1.6)       # o tronco e os bracos acompanham depois
+    look = _hold(math.sin(w + 2.2), 2.4)      # olha para um lado e para o outro, uma vez por ciclo
+    wob = math.sin(2 * w + 1.1)               # a espada balanca no punho (2 vezes por ciclo)
+    P["hip"] = [0.004 * sw2, -0.004 - 0.0015 * abs(sw) - 0.002 * (1 - br), 0.038 * sw]
+    P["hip_rot"] = [-2.0 * sw2, 1.0 + 0.5 * br, -2.0 * sw]                 # a bacia cai do lado da perna solta
+    P["spine"] = [2.0 * sw2 + 1.2 * look, 1.0 - 1.4 * br, 1.6 * sw2]     # o peito volta a ficar de nivel
+    P["head"] = [10.0 * look, -3.0 + 0.8 * br2 + 1.0 * abs(look), -1.5 * sw2 + 1.5 * look]
+    l, r = ARM_L, ARM_R                       # os bracos seguem a respiracao e o peso (balancam um nada)
+    up = 1.0 + 6.0 * inh                      # a clavicula sobe ate 7 graus: o ombro sobe ~1,6 cm
+    P["handL"] = arm(l[0] + 0.8 * br2 + 1.5 * sw2 + 2.5 * max(0.0, -sw), l[1] + 0.5 * inh + 0.9 * max(0.0, -sw), l[2] + 1.5 * br2 + 3.0 * (0.5 + 0.5 * wob), l[3],
+                     fist=0.22 + 0.25 * (0.5 + 0.5 * math.sin(2 * w + 2.4)), shrug=0.0, clav_up=up,
+                     wrist=(0.0, WR * (0.5 + 0.5 * math.sin(2 * w + 2.0)), 3.0 * math.sin(w)))
+    P["handR"] = arm(r[0] + 0.6 * br2 - 1.5 * sw2 + 2.0 * max(0.0, sw), r[1] - 0.4 * inh + 0.3 * max(0.0, sw), r[2] + 1.2 * br2 + 2.0 * wob, r[3], shrug=0.0, clav_up=up)
+    P["blade"] = blade_down(BLADE_REST + 1.0 * sw2 + 2.6 * wob, 0.06 + 0.035 * math.sin(2 * w + 2.6))
+    return P
+
+
+# ---------------------------------------------------------------------------------------------- andar e correr
+def _hermite(x0, x1, m0, m1, u):
+    u2, u3 = u * u, u * u * u
+    return (2 * u3 - 3 * u2 + 1) * x0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * x1 + (u3 - u2) * m1
+
+
+def _smooth(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def _foot_cycle(q, S, beta, x_off, g):
+    """Um pe ao longo do ciclo (q de 0 a 1, 0 = toca o chao). S: passada (2 passos), em comprimentos de perna.
+    No apoio o pe vai para tras em linha e velocidade constante: e isso que impede o deslize."""
+    x_land, x_leave = x_off + beta * S / 2, x_off - beta * S / 2
+    F = {"yaw": g.get("yaw", 0.0), "knee_out": g.get("knee_out", 3.0), "pitch": 0.0, "toe_flat": 1.0}
+    if q < beta:
+        s = q / beta
+        F["pos"] = [x_land - s * beta * S, 0.0, g.get("z", 0.0)]
+        F["strike"] = g["strike"] * (1 - _smooth(s / g["strike_end"]))
+        F["lift"] = g["lift"] * _smooth((s - g["lift_start"]) / (1 - g["lift_start"])) ** g.get("lift_pow", 1.0)
+    else:
+        u = (q - beta) / (1 - beta)
+        m = -S * (1 - beta)                                  # mesma velocidade do chao ao sair e ao chegar
+        x = _hermite(x_leave, x_land, m, m, u)
+        up = math.sin(math.pi * min(u / g["peak"], 1.0) / 2) if u < g["peak"] else math.cos(math.pi * (u - g["peak"]) / (1 - g["peak"]) / 2)
+        y = g["clear"] * up ** 1.5 if u < g["peak"] else g["clear"] * up ** 2
+        F["pos"] = [x, y, g.get("z", 0.0) + g.get("swing_z", 0.0) * math.sin(math.pi * u)]
+        F["lift"] = g["lift"] * (1 + g.get("kick", 0.0) * math.sin(math.pi * min(u / 0.5, 1.0))) * (1 - _smooth(u / g["lift_end"]))
+        F["strike"] = g["strike"] * _smooth((u - g["strike_from"]) / (1 - g["strike_from"]))
+        F["toe_flat"] = 1 - _smooth(u / 0.15)
+    return F
+
+
+# Pes por baixo do quadril: z puxa cada tornozelo para dentro (em comprimentos de perna) a partir do descanso, que
+# no Dark Knight tem os tornozelos a 42 cm um do outro (pernas em A). z = -0,170 deixa 12 a 15 cm entre as linhas dos
+# tornozelos andando; -0,190, 8 a 12 cm correndo (gente anda com uns 10 cm entre as linhas dos pes).
+# Passada longa em vez de passo rapido: Walk 25 quadros (0,833 s = 144 passos/min), Run 21 quadros (0,70 s = 171
+# passos/min, com voo: cada pe fica no chao 30% do ciclo).
+WALK = dict(length=25 / FPS, beta=0.57, x_off=-0.070,
+            foot=dict(strike=18.0, strike_end=0.16, lift=56.0, lift_start=0.50, lift_pow=1.3, lift_end=0.62, clear=0.055, peak=0.42,
+                      strike_from=0.62, yaw=2.0, knee_out=1.0, z=-0.170, swing_z=0.012))
+RUN = dict(length=21 / FPS, beta=0.30, x_off=-0.24,
+           foot=dict(strike=6.0, strike_end=0.18, lift=62.0, lift_start=0.40, lift_pow=1.2, lift_end=0.70, kick=0.45, clear=0.40, peak=0.40,
+                     strike_from=0.75, yaw=1.0, knee_out=1.0, z=-0.190, swing_z=0.015))
+
+
+# (meio, amplitude) do balanco e da flexao. Braco livre de ~17 atras a ~21 na frente; a mao da arma balanca bem mais
+# que antes (de ~13 atras a ~9 na frente), pelo mesmo caminho junto ao corpo, e a lamina continua para o chao.
+WALK_ARMS = dict(sw=(3.0, 19.0), out=(18.5, 3.4), flex=(24.0, 9.0), rot=10.0,
+                 sw_r=(-3.0, 11.0), out_r=(20.2, 1.7), flex_r=(21.0, 12.0), rot_r=6.0, blade=(38.0, 9.0))
+# correndo: cotovelo bem dobrado, braco livre de 28 graus atras a 34 na frente; a mao da arma mais baixa e balancando
+RUN_ARMS = dict(sw=(3.0, 31.0), out=(20.5, 5.4), flex=(84.0, 12.0), rot=8.0,
+                sw_r=(-2.0, 17.0), out_r=(22.6, 2.4), flex_r=(32.0, 9.0), rot_r=8.0, blade=(54.0, 10.0))
+
+
+def _stride(cfg, clip_speed, leg_len):
+    return clip_speed / SCALE * cfg["length"] / leg_len
+
+
+def _leg_phase(cfg, S=1.0):
+    """Fase (radianos) do primeiro harmonico do vai-e-vem do pe esquerdo (x = A cos(w - fase)). O braco oposto vai junto
+    com ela: assim o braco fica em fase com a perna oposta (na corrida ele estava 0,13 s atrasado)."""
+    n = 120
+    xs = [_foot_cycle(k / n, S, cfg["beta"], cfg["x_off"], cfg["foot"])["pos"][0] for k in range(n)]
+    c = sum(x * math.cos(2 * math.pi * k / n) for k, x in enumerate(xs))
+    s = sum(x * math.sin(2 * math.pi * k / n) for k, x in enumerate(xs))
+    return math.atan2(s, c)
+
+
+ARM_LAG = 0.025          # o braco chega ao extremo um nada depois da perna (s): braco solto, nao boneco
+
+
+def _gait_arms(P, w, T, ph, g, fist, shrug, back_max):
+    """Bracos em oposicao a perna: o esquerdo vai para tras quando o pe esquerdo vai para a frente."""
+    a = math.cos(w - ph - 2 * math.pi * ARM_LAG / T)
+    mid = 1.0 - a * a                              # a mao passando ao lado do quadril: abre um nada para a manopla nao raspar
+    P["handL"] = arm(g["sw"][0] - g["sw"][1] * a, g["out"][0] + g["out"][1] * mid, g["flex"][0] - g["flex"][1] * a, g["rot"], fist=fist, shrug=shrug, back_max=back_max)
+    P["handR"] = arm(g["sw_r"][0] + g["sw_r"][1] * a, g["out_r"][0] + g["out_r"][1] * mid, g["flex_r"][0] + g["flex_r"][1] * a, g["rot_r"], shrug=shrug * 0.5, back_max=back_max)
+    P["blade"] = blade_down(g["blade"][0] + g["blade"][1] * a)
+    return a
+
+
+def walk(t, leg_len=0.47):
+    cfg = WALK
+    T = cfg["length"]
+    p = (t / T) % 1.0
+    S = _stride(cfg, WALK_CLIP_SPEED, leg_len)
+    w = 2 * math.pi * p
+    ph = _leg_phase(cfg, S)
+    P = stand()
+    P["footL"] = _foot_cycle(p, S, cfg["beta"], cfg["x_off"], cfg["foot"])
+    P["footR"] = _foot_cycle((p + 0.5) % 1.0, S, cfg["beta"], cfg["x_off"], cfg["foot"])
+    c2 = math.cos(2 * w - 0.35)                    # dois altos e baixos por ciclo: baixo logo depois do pe tocar
+    lg = math.cos(w - ph)                          # + = pe esquerdo na frente
+    # O quadril passa por cima do pe de apoio (de lado) e a bacia gira com a perna (+-8 graus: o lado da perna que vai
+    # a frente vem junto); os ombros giram ao contrario (+-8 graus no mundo), entao o peito gira +-16 sobre a bacia.
+    # O peito tomba contra a bacia (um ombro sobe quando o outro desce) e a cabeca balanca atrasada: nada de bloco.
+    P["hip"] = [0.006 * math.cos(2 * w + 0.6), -0.056 - 0.024 * c2, -0.014 * math.sin(w - 0.25)]
+    P["hip_rot"] = [-8.0 * lg, 4.0 + 0.8 * c2, 3.0 * math.sin(w - 0.2)]
+    P["spine"] = [16.0 * math.cos(w - ph - 0.15), 2.0 - 0.8 * math.cos(2 * w - 0.9), -3.5 * math.sin(w - 0.35)]
+    P["head"] = [-1.5 * math.cos(w - ph - 0.4), -2.0 + 1.0 * math.cos(2 * w - 1.6), 1.2 * math.sin(w - 0.6)]
+    _gait_arms(P, w, T, ph, WALK_ARMS, 0.3, 0.0, 20.0)
+    return P
+
+
+def run(t, leg_len=0.47):
+    cfg = RUN
+    T = cfg["length"]
+    p = (t / T) % 1.0
+    S = _stride(cfg, RUN_CLIP_SPEED, leg_len)
+    w = 2 * math.pi * p
+    ph = _leg_phase(cfg, S)
+    P = stand()
+    P["footL"] = _foot_cycle(p, S, cfg["beta"], cfg["x_off"], cfg["foot"])
+    P["footR"] = _foot_cycle((p + 0.5) % 1.0, S, cfg["beta"], cfg["x_off"], cfg["foot"])
+    mid = cfg["beta"] / 2                          # meio do apoio: o ponto mais baixo
+    c2 = math.cos(2 * (w - 2 * math.pi * mid))
+    lg = math.cos(w - ph)
+    # Corrida do MU: tronco bem inclinado para a frente (quadril->pescoco ~20 graus), queixo erguido (o rosto aparece
+    # da camera alta), bacia +-12 graus com a perna e ombros +-12 ao contrario.
+    P["hip"] = [0.0, -0.110 - 0.040 * c2, -0.016 * math.sin(w - 0.6)]
+    P["hip_rot"] = [-12.0 * lg, 14.0 + 1.5 * c2, 2.5 * math.sin(w - 0.5)]
+    P["spine"] = [24.0 * math.cos(w - ph - 0.15), 13.0 - 1.5 * math.cos(2 * (w - 2 * math.pi * mid) - 0.6), -4.5 * math.sin(w - 0.6)]
+    P["head"] = [-2.0 * math.cos(w - ph - 0.4), 3.0 + 1.2 * math.cos(2 * (w - 2 * math.pi * mid) - 1.2), 1.2 * math.sin(w - 0.7)]
+    _gait_arms(P, w, T, ph, RUN_ARMS, 0.7, 0.04, 34.0)
+    return P
+
+
+# ---------------------------------------------------------------------------------------------- golpes e reacoes
+def P_(**changes):
+    """A pose em pe com os campos trocados."""
+    return edit(stand(), **changes)
+
+
+def clip_keys(keys, lag=None, name=None):
+    """Clipe por poses-chave. Antes de tudo, a lamina de cada chave vira a que a mao alcanca (finalize)."""
+    log = YIELDS.setdefault(name, []) if name else None
+    out = [(t, finalize(P, log, t), kind) for t, P, kind in keys]
+    return lambda t: keyed(out, t, lag)
+
+
+LAG = {"armL": 0.04, "head": 0.03}
+
+# Os golpes sao escritos pelo que o BRACO faz (armR = rumo do braco e do antebraco no peito, ou arm(balanco, abertura,
+# flexao, rotacao)); a lamina pedida e sempre uma que a mao alcanca com o punho e o antebraco de gente (finalize confere).
+# Braco esquerdo: guarda a frente quando o peito vira para a direita, contrapeso atras quando vira para a esquerda.
+def _l(sw, out, flex, rotn, fist=0.6):
+    return arm(sw, out, flex, rotn, fist=fist, shrug=0.0)
+
+
+def _ret(P, w=0.6, sw=4.0, flex=24.0, home=None):
+    """Passagem da pose final de um golpe para a pose em pe (w de 0 a 1): o braco da arma volta por fora, sem
+    raspar a manopla no saiote da armadura."""
+    return edit(mix(P, home or stand(), w), handR=arm(sw, 24.0, flex, 6.0, shrug=0.0), blade=blade_down(sw + flex + 26.0))
+
+
+_L_GUARD, _L_MID, _L_SIDE, _L_BACK = _l(28.0, 20.0, 55.0, 6.0), _l(12.0, 22.0, 44.0, 4.0), _l(-4.0, 22.0, 34.0, 6.0), _l(-18.0, 22.0, 29.0, 8.0)
+
+# Passo do golpe (todos os cortes de pe): o pe esquerdo (o da frente) sobe na preparacao, avanca MEIO PASSO no corte
+# (STEP comprimentos de perna, ~25 cm no jogo) e pousa com o calcanhar quando a lamina passa; o quadril vai para cima
+# dele (o peso vai para a frente) e a perna de tras fica quase reta, com o calcanhar um pouco no ar. Na volta o pe
+# sobe e volta para o lugar. Antes, a base ficava larga e simetrica, os pes pregados, e de perfil o corpo lia-se
+# inclinado para tras com o joelho de tras a 131 graus.
+STEP = 0.30
+_F_UP = {"pos": [0.02, 0.030, 0.0], "lift": 6.0, "pitch": 4.0, "toe_flat": 0.0}           # pe esquerdo subindo (preparacao)
+_F_GO = {"pos": [0.16, 0.045, 0.01], "lift": 0.0, "pitch": 2.0, "toe_flat": 0.0}           # no ar, indo para a frente
+_F_LAND = {"pos": [STEP, 0.0, 0.015], "lift": 0.0, "pitch": 0.0, "strike": 14.0, "toe_flat": 1.0}   # calcanhar toca
+_F_DOWN = {"pos": [STEP, 0.0, 0.015], "lift": 0.0, "pitch": 0.0, "strike": 0.0, "toe_flat": 1.0}    # pe plano: o peso chegou
+_F_BACK = {"pos": [0.12, 0.040, 0.008], "lift": 0.0, "pitch": 5.0, "strike": 0.0, "toe_flat": 0.0}  # volta pelo ar
+
+
+def _over(a, b, k=1.14):
+    """Passagem: um pouco alem de b, no rumo que vinha de a (o corpo passa da pose e volta para ela)."""
+    return mix(a, b, k)
+
+
+# ---- Attack: corte horizontal da direita para a esquerda. Sobe a arma atras do ombro (0,17 s), corta com o braco
+# estendido na altura do ombro (a lamina passa pela frente aos 32% = 0,256 s, quando o pe da frente pousa), passa da
+# pose (0,30 s), acomoda nela (0,37 s) e SEGURA ate 0,57 s, assentando o peso devagar (nao congela).
+_a_wind = P_(hip=[-0.030, -0.018, 0.025], hip_rot=[-10.0, 0.0, 0.0], spine=[-30.0, -3.0, 3.0], head=[3.0, -3.0, 0.0],
+             armR=((0.60, -0.24, 0.77), (0.00, 0.96, 0.28)), blade=[-0.64, 0.58, 0.50], handL=_L_GUARD, footL=_F_UP)
+_a_mid = P_(hip=[0.040, -0.026, 0.012], hip_rot=[-4.0, 4.0, 0.0], spine=[-12.0, 3.0, 1.5], head=[3.0, -3.0, 0.0],
+            armR=((0.59, -0.04, 0.81), (0.53, 0.35, 0.77)), blade=[0.09, 0.36, 0.93], handL=_L_MID, footL=_F_GO)
+_a_hit = P_(hip=[0.095, -0.026, 0.0], hip_rot=[4.0, 6.0, 0.0], spine=[10.0, 6.0, 0.0], head=[4.0, -3.5, 0.0],
+            armR=((0.80, -0.11, 0.59), (0.86, 0.16, 0.49)), blade=[0.98, 0.17, 0.09], handL=_L_SIDE,
+            footL=_F_LAND, footR={"lift": 5.0, "yaw": -4.0})
+_a_end = P_(hip=[0.130, -0.018, -0.020], hip_rot=[16.0, 8.0, 0.0], spine=[38.0, 9.0, -2.0], head=[8.0, -4.5, 0.0],
+            armR=((0.92, -0.37, 0.07), (0.80, 0.35, -0.49)), blade=[0.49, 0.07, -0.87], handL=_L_BACK,
+            footL=_F_DOWN, footR={"lift": 9.0, "yaw": -12.0})
+_a_pass = edit(_over(_a_hit, _a_end), footL=_F_DOWN, footR={"lift": 11.0, "yaw": -13.0})
+_a_set = edit(_a_end, hip=[0.136, -0.027, -0.022], spine=[40.0, 10.0, -2.5], head=[7.0, -5.0, 0.5],
+              armR=((0.93, -0.36, 0.04), (0.80, 0.33, -0.50)), blade=[0.44, 0.05, -0.90])
+_a_rel = edit(_a_end, hip=[0.126, -0.021, -0.020], spine=[37.0, 8.5, -2.0], head=[6.0, -4.0, 0.0])
+_a_back = edit(_ret(_a_rel), footL=_F_BACK, footR={"lift": 4.0, "yaw": -4.0})
+# a subida passa por uma pose em que o antebraco ja virou a palma para cima (sem isso ele torcia para um lado e voltava)
+_a_lift = edit(mix(stand(), _a_wind, 0.45), handR=arm(26.0, 30.0, 70.0, -20.0, shrug=0.0), blade=[0.20, 0.60, 0.77])
+ATTACK = [(0.0, stand(), "s"), (0.085, _a_lift, "in"), (0.17, _a_wind, "out"), (0.215, _a_mid, "in"), (0.256, _a_hit, "lin"),
+          (0.30, _a_pass, "out"), (0.37, _a_end, "s"), (0.46, _a_set, "s"), (0.57, _a_rel, "s"), (0.70, _a_back, "in"), (0.80, stand(), "out")]
+
+# ---- Attack2: corte em diagonal, de cima do ombro direito ate o lado esquerdo do quadril. Mesmo passo do Attack;
+# o corte termina baixo, mas com os joelhos de gente em pe (o peso desce pela inclinacao do tronco, nao agachando).
+_b_wind = P_(hip=[-0.025, -0.012, 0.020], hip_rot=[-8.0, -2.0, 0.0], spine=[-22.0, -7.0, 2.0], head=[2.0, -2.0, 0.0],
+             armR=((0.62, 0.30, 0.72), (-0.27, 0.96, 0.02)), blade=[-0.71, 0.66, 0.24], handL=_L_GUARD, footL=_F_UP)
+_b_mid = P_(hip=[0.040, -0.020, 0.010], hip_rot=[-3.0, 3.0, 0.0], spine=[-8.0, 2.0, 1.0], head=[2.0, -3.0, 0.0],
+            armR=((0.69, 0.34, 0.64), (0.37, 0.93, -0.08)), blade=[-0.01, 1.00, 0.08], handL=_L_MID, footL=_F_GO)
+_b_hit = P_(hip=[0.095, -0.030, 0.0], hip_rot=[3.0, 8.0, 0.0], spine=[8.0, 10.0, 0.0], head=[3.0, -5.0, 0.0],
+            armR=((0.98, -0.17, -0.07), (0.88, 0.42, 0.21)), blade=[0.78, 0.62, -0.14], handL=_L_SIDE,
+            footL=_F_LAND, footR={"lift": 5.0, "yaw": -4.0})
+_b_end = P_(hip=[0.130, -0.034, -0.020], hip_rot=[10.0, 11.0, 0.0], spine=[26.0, 16.0, -3.0], head=[6.0, -7.0, 0.0],
+            handR=arm(60.0, 2.0, 16.0, 0.0, shrug=0.0), blade=[0.90, -0.10, -0.42], handL=_L_BACK,
+            footL=_F_DOWN, footR={"lift": 9.0, "yaw": -8.0})
+_b_pass = edit(_over(_b_hit, _b_end), footL=_F_DOWN, footR={"lift": 11.0, "yaw": -9.0})
+_b_set = edit(_b_end, hip=[0.136, -0.042, -0.022], spine=[28.0, 17.5, -3.0], head=[5.0, -7.5, 0.5],
+              handR=arm(57.0, 2.0, 17.0, 0.0, shrug=0.0), blade=[0.88, -0.16, -0.44])
+_b_rel = edit(_b_end, hip=[0.126, -0.036, -0.020], spine=[26.5, 15.5, -3.0], head=[5.0, -6.5, 0.0])
+_b_back = edit(_ret(_b_rel), footL=_F_BACK, footR={"lift": 4.0, "yaw": -3.0})
+_b_lift = edit(mix(stand(), _b_wind, 0.45), handR=arm(60.0, 30.0, 90.0, -30.0, shrug=0.0), blade=[-0.20, 0.85, 0.50])
+ATTACK2 = [(0.0, stand(), "s"), (0.085, _b_lift, "in"), (0.17, _b_wind, "out"), (0.215, _b_mid, "in"), (0.256, _b_hit, "lin"),
+           (0.30, _b_pass, "out"), (0.37, _b_end, "s"), (0.46, _b_set, "s"), (0.57, _b_rel, "s"), (0.70, _b_back, "in"), (0.80, stand(), "out")]
+
+# ---- SkillSlash: corte largo de reves (da esquerda para a direita): o contrario do Attack. Aqui quem avanca meio
+# passo e o pe DIREITO (o corte vai para a direita); o esquerdo fica atras com o calcanhar um pouco no ar.
+_s_wind = P_(hip=[-0.025, -0.022, -0.020], hip_rot=[10.0, 1.0, 0.0], spine=[30.0, 3.0, -2.0], head=[-3.0, -3.0, 0.0],
+             handR=arm(84.0, 6.0, 92.0, 50.0, shrug=0.0), blade=[-0.45, 0.35, -0.82], handL=_L_BACK, footR=_F_UP)
+_s_mid = P_(hip=[0.040, -0.024, -0.008], hip_rot=[4.0, 3.5, 0.0], spine=[12.0, 5.0, -1.0], head=[-2.0, -3.0, 0.0],
+            armR=((0.89, -0.36, 0.28), (0.59, 0.51, -0.62)), blade=[0.31, 0.14, -0.94], handL=_L_SIDE, footR=_F_GO)
+_s_hit = P_(hip=[0.095, -0.026, 0.0], hip_rot=[-3.0, 6.0, 0.0], spine=[-8.0, 6.0, 0.0], head=[-3.0, -3.5, 0.0],
+            armR=((0.88, -0.19, 0.44), (0.95, 0.30, 0.12)), blade=[0.96, 0.10, -0.25], handL=_L_MID,
+            footR=_F_LAND, footL={"lift": 5.0, "yaw": -4.0})
+_s_end = P_(hip=[0.130, -0.020, 0.020], hip_rot=[-12.0, 7.0, 0.0], spine=[-30.0, 6.0, 2.0], head=[-8.0, -5.0, 0.0],
+            armR=((0.51, -0.15, 0.85), (0.50, 0.15, 0.86)), blade=[-0.30, 0.19, 0.94], handL=_L_GUARD,
+            footR=_F_DOWN, footL={"lift": 10.0, "yaw": -10.0})
+_s_pass = edit(_over(_s_hit, _s_end), footR=_F_DOWN, footL={"lift": 12.0, "yaw": -11.0})
+_s_set = edit(_s_end, hip=[0.136, -0.028, 0.022], spine=[-33.0, 6.5, 2.5], head=[-7.0, -6.0, -0.5],
+              armR=((0.48, -0.15, 0.86), (0.46, 0.15, 0.88)), blade=[-0.35, 0.19, 0.92])
+_s_rel = edit(_s_end, hip=[0.126, -0.022, 0.020], spine=[-31.0, 5.5, 2.0])
+_s_back = edit(mix(_s_rel, stand(), 0.6), footR=_F_BACK, footL={"lift": 4.0, "yaw": -3.0})
+_s_lift = edit(mix(stand(), _s_wind, 0.45), handR=arm(34.0, 20.0, 72.0, 14.0, shrug=0.0), blade=[0.30, 0.80, -0.52])
+SKILL_SLASH = [(0.0, stand(), "s"), (0.075, _s_lift, "in"), (0.17, _s_wind, "out"), (0.215, _s_mid, "in"), (0.256, _s_hit, "lin"),
+               (0.30, _s_pass, "out"), (0.37, _s_end, "s"), (0.46, _s_set, "s"), (0.57, _s_rel, "s"), (0.70, _s_back, "s"), (0.80, stand(), "s")]
+
+# ---- SkillDown: salto curto e golpe de cima para baixo (a lamina desce pela frente aos 32% = 0,277 s). O braco sobe
+# e desce pelo plano do polegar: cotovelo para baixo, sem torcer o antebraco.
+_d_dip = P_(hip=[0.0, -0.070, 0.0], hip_rot=[0.0, 4.0, 0.0], spine=[-6.0, 5.0, 0.0],
+            handR=arm(55.0, 16.0, 80.0, 0.0, shrug=0.0), blade=[0.10, 0.99, 0.05], handL=_l(8.0, 22.0, 42.0, 4.0))
+_d_up = P_(hip=[0.02, 0.130, 0.0], hip_rot=[0.0, -3.0, 0.0], spine=[-6.0, -12.0, 0.0], head=[0.0, 2.0, 0.0],
+           handR=arm(140.0, 14.0, 62.0, 0.0, shrug=0.5), blade=[-0.72, 0.69, 0.05], handL=_l(40.0, 22.0, 66.0, 10.0),
+           footL={"pos": [-0.04, 0.10, 0.0], "pitch": 28.0, "toe_flat": 0.0}, footR={"pos": [0.03, 0.13, 0.0], "pitch": 22.0, "toe_flat": 0.0})
+_d_hit = P_(hip=[0.04, -0.090, 0.0], hip_rot=[2.0, 8.0, 0.0], spine=[6.0, 12.0, 0.0], head=[0.0, -6.0, 0.0],
+            handR=arm(84.0, 6.0, 22.0, 0.0, shrug=0.2), blade_w=[0.93, 0.36, -0.03], handL=_l(-10.0, 22.0, 35.0, 10.0),
+            footL={"pos": [0.10, 0.0, 0.02]}, footR={"pos": [-0.06, 0.0, 0.02], "lift": 10.0})
+_d_end = P_(hip=[0.06, -0.170, 0.0], hip_rot=[3.0, 12.0, 0.0], spine=[8.0, 22.0, 0.0], head=[0.0, -12.0, 0.0],
+            handR=arm(38.0, 16.0, 24.0, 4.0, shrug=0.0), blade_w=[0.80, -0.60, -0.05], handL=_l(-20.0, 24.0, 30.0, 10.0),
+            footL={"pos": [0.10, 0.0, 0.02]}, footR={"pos": [-0.06, 0.0, 0.02], "lift": 16.0})
+_d_set = edit(_d_end, hip=[0.06, -0.190, 0.0], spine=[8.0, 24.0, 0.0])
+_d_rel = edit(_d_end, hip=[0.06, -0.165, 0.0], spine=[8.0, 21.0, 0.0])
+_d_back = P_(hip=[0.02, -0.040, 0.0], hip_rot=[1.0, 4.0, 0.0], spine=[3.0, 6.0, 0.0],
+             handR=arm(6.0, 23.5, 30.0, 6.0, shrug=0.0), blade=blade_down(64.0), handL=_l(-6.0, 22.0, 26.0, 8.0, 0.25),
+             footL={"pos": [0.05, 0.045, 0.01], "pitch": 8.0, "toe_flat": 0.0}, footR={"pos": [-0.06, 0.0, 0.02]})
+_d_back2 = P_(hip=[0.0, -0.020, 0.0], handR=arm(-2.0, 22.5, 20.0, 6.0, shrug=0.0), blade=blade_down(44.0), footR={"pos": [-0.03, 0.040, 0.01], "pitch": 8.0, "toe_flat": 0.0})
+SKILL_DOWN = [(0.0, stand(), "s"), (0.10, _d_dip, "s"), (0.215, _d_up, "out"), (0.277, _d_hit, "in"), (0.315, _over(_d_hit, _d_end, 1.12), "out"), (0.37, _d_end, "s"),
+              (0.43, _d_set, "out"), (0.58, _d_rel, "s"), (0.72, _d_back, "s"), (0.80, _d_back2, "s"), (26 / FPS, stand(), "s")]
+
+# ---- SkillThrust: estocada com passo a frente (a ponta chega aos 32% = 0,256 s). Cotovelo recolhido junto do corpo,
+# depois o braco estica para a frente na altura do ombro, com a lamina no prolongamento do golpe.
+_t_wind = P_(hip=[-0.070, -0.035, 0.010], hip_rot=[-12.0, 1.0, 0.0], spine=[-26.0, 2.0, 2.0], head=[4.0, -3.0, 0.0],
+             handR=arm(-30.0, 22.0, 95.0, 0.0, shrug=0.0), blade_w=[0.99, 0.08, 0.05], handL=_l(32.0, 20.0, 56.0, 6.0, 0.3),
+             footL={"pos": [0.04, 0.050, 0.0], "pitch": 6.0, "toe_flat": 0.0})
+_t_step = P_(hip=[0.090, -0.090, 0.0], hip_rot=[-2.0, 5.0, 0.0], spine=[-4.0, 8.0, 0.0], head=[3.0, -4.0, 0.0],
+             handR=arm(-4.0, 22.0, 76.0, 0.0, shrug=0.0), blade_w=[1.0, 0.06, 0.02], handL=_l(10.0, 22.0, 44.0, 4.0, 0.5),
+             footL={"pos": [0.36, 0.030, 0.0], "strike": 10.0}, footR={"lift": 14.0})
+_t_hit = P_(hip=[0.230, -0.155, 0.0], hip_rot=[8.0, 8.0, 0.0], spine=[22.0, 12.0, 0.0], head=[2.0, -6.0, 0.0],
+            armR=((0.71, -0.10, 0.69), (0.90, 0.07, 0.43)), blade_w=[1.0, 0.14, -0.05], handL=_l(-22.0, 23.0, 28.0, 8.0),
+            footL={"pos": [0.46, 0.0, 0.0]}, footR={"lift": 32.0})
+_t_set = edit(_t_hit, hip=[0.245, -0.170, 0.0], spine=[24.0, 13.0, 0.0], armR=((0.73, -0.09, 0.68), (0.90, 0.06, 0.43)))
+_t_rel = edit(_t_hit, hip=[0.230, -0.160, 0.0], spine=[22.0, 12.0, 0.0])
+_t_back = P_(hip=[0.060, -0.060, 0.0], hip_rot=[2.0, 4.0, 0.0], spine=[6.0, 5.0, 0.0],
+             handR=arm(8.0, 23.5, 40.0, 6.0, shrug=0.0), blade=blade_down(76.0), handL=_l(-6.0, 22.0, 26.0, 8.0, 0.25),
+             footL={"pos": [0.24, 0.055, 0.0], "pitch": 4.0, "toe_flat": 0.0}, footR={"lift": 8.0})
+SKILL_THRUST = [(0.0, stand(), "s"), (0.15, _t_wind, "out"), (0.205, _t_step, "lin"), (0.256, _t_hit, "lin"), (0.295, _over(_t_hit, _t_set, 1.6), "out"), (0.36, _t_set, "s"),
+                (0.56, _t_rel, "s"), (0.68, _t_back, "s"), (0.80, stand(), "out")]
+
+# ---- SkillUp: corte de baixo para cima (a lamina passa pela frente aos 32% = 0,32 s) e termina com a arma no alto.
+_u_wind = P_(hip=[-0.030, -0.110, 0.015], hip_rot=[-8.0, 8.0, 0.0], spine=[-20.0, 12.0, 3.0], head=[3.0, -2.0, 0.0],
+             armR=((-0.45, -0.84, 0.31), (0.04, -0.90, 0.43)), blade=[0.35, -0.93, 0.10], handL=_L_GUARD)
+_u_mid = P_(hip=[0.0, -0.085, 0.008], hip_rot=[-3.0, 7.0, 0.0], spine=[-8.0, 9.0, 1.0], head=[2.0, -3.0, 0.0],
+            armR=((0.33, -0.87, 0.37), (0.68, -0.63, 0.38)), blade=[0.84, -0.54, -0.04], handL=_L_MID)
+_u_hit = P_(hip=[0.030, -0.035, 0.0], hip_rot=[2.0, 3.0, 0.0], spine=[6.0, 2.0, 0.0], head=[2.0, -2.0, 0.0],
+            armR=((0.85, -0.53, -0.07), (0.88, 0.27, 0.40)), blade=[0.80, 0.60, 0.0], handL=_L_SIDE)
+_u_end = P_(hip=[0.040, 0.030, 0.0], hip_rot=[6.0, -2.0, 0.0], spine=[14.0, -8.0, 0.0], head=[2.0, 6.0, 0.0],
+            armR=((0.69, 0.72, 0.00), (0.20, 0.92, 0.34)), blade=[-0.07, 1.00, 0.03], handL=_L_BACK,
+            footL={"lift": 22.0}, footR={"lift": 22.0})
+_u_set = edit(_u_end, hip=[0.040, 0.040, 0.0], spine=[15.0, -9.0, 0.0],
+              armR=((0.66, 0.75, 0.00), (0.17, 0.93, 0.33)), blade=[-0.12, 0.99, 0.03])
+_u_rel = edit(_u_end, hip=[0.035, 0.0, 0.0], spine=[13.0, -6.0, 0.0], footL={"lift": 4.0}, footR={"lift": 4.0})
+_u_down = P_(hip=[0.015, -0.012, 0.0], hip_rot=[2.0, 2.0, 0.0], spine=[5.0, 2.0, 0.0], head=[1.0, -2.0, 0.0],
+             handR=arm(24.0, 21.0, 70.0, 6.0, shrug=0.0), blade=[0.80, 0.40, -0.40])
+SKILL_UP = [(0.0, stand(), "s"), (0.21, _u_wind, "out"), (0.27, _u_mid, "in"), (0.32, _u_hit, "lin"), (0.37, _over(_u_hit, _u_end, 1.1), "out"), (0.44, _u_end, "s"),
+            (0.50, _u_set, "out"), (0.68, _u_rel, "s"), (0.84, _u_down, "in"), (1.0, stand(), "out")]
+
+# ---- SkillSpin: giro completo sobre a ponta do pe esquerdo com o braco aberto para o lado e a lamina um pouco a
+# frente do braco, no rumo do giro (a lamina passa pela frente perto dos 32% = 0,30 s). O pe esquerdo nao sai do
+# lugar: o corpo todo gira em torno dele.
+_r_wind = P_(hip=[0.0, -0.045, -0.020], hip_rot=[-8.0, 2.0, 0.0], spine=[-28.0, 3.0, 2.0], head=[6.0, -3.0, 0.0],
+             armR=((-0.30, -0.06, 0.95), (0.10, -0.21, 0.97)), blade=[0.31, 0.19, 0.93], handL=_L_GUARD,
+             footL={"lift": 10.0}, footR={"lift": 24.0}, pivot="toeL", facing=0.0)
+_r_go = P_(hip=[0.0, -0.030, -0.060], hip_rot=[0.0, 3.0, -3.0], spine=[-6.0, 4.0, -2.0], head=[0.0, -3.0, 0.0],
+           armR=((-0.07, 0.01, 1.00), (0.33, -0.27, 0.90)), blade=[0.63, 0.04, 0.78], handL=_l(-6.0, 34.0, 40.0, 8.0),
+           footL={"lift": 24.0}, footR={"pos": [-0.10, 0.11, -0.04], "pitch": 25.0, "toe_flat": 0.0},
+           pivot="toeL", facing=0.0)
+_r_done = edit(_r_go, facing=360.0, spine=[6.0, 4.0, -2.0])
+_r_land = P_(hip=[0.020, -0.050, -0.010], hip_rot=[10.0, 5.0, 0.0], spine=[30.0, 6.0, -2.0], head=[6.0, -4.0, 0.0],
+             armR=((0.92, -0.37, 0.07), (0.80, 0.35, -0.49)), blade=[0.49, 0.07, -0.87], handL=_L_BACK,
+             footL={"lift": 0.0}, footR={"lift": 14.0}, pivot="toeL", facing=360.0)
+_r_rel = edit(_r_land, hip=[0.020, -0.045, -0.010], spine=[28.0, 5.5, -2.0])
+_r_home = edit(stand(), pivot="toeL", facing=360.0)
+# o giro arranca (0,20 a 0,25 s, acelerando ate ~1200 graus/s), corre (a lamina passa pela frente aos 0,30 s) e freia
+# (0,47 a 0,60 s) antes de assentar: antes ele girava a velocidade constante, de um quadro para o outro.
+_r_k1 = edit(mix(_r_go, _r_done, 30.0 / 360.0), facing=30.0)
+_r_k2 = edit(mix(_r_go, _r_done, 300.0 / 360.0), facing=300.0)
+SKILL_SPIN = [(0.0, edit(stand(), pivot="toeL"), "s"), (0.14, _r_wind, "out"), (0.20, _r_go, "in"), (0.25, _r_k1, "in"), (0.47, _r_k2, "lin"),
+              (0.60, _r_done, "out"), (0.69, _r_land, "s"), (0.76, _r_rel, "s"), (0.85, _ret(_r_rel, sw=8.0, flex=28.0, home=_r_home), "in"), (28 / FPS, _r_home, "out")]
+
+# ---- Buff: ergue a arma para o alto pela frente (cotovelo para baixo, sem torcer o antebraco), peito aberto, e segura.
+_f_dip = P_(hip=[0.0, -0.040, 0.0], hip_rot=[0.0, 3.0, 0.0], spine=[0.0, 5.0, 0.0], head=[0.0, -6.0, 0.0],
+            handR=arm(0.0, 20.0, 30.0, 6.0, shrug=0.0), blade=blade_down(58.0), handL=_l(2.0, 22.0, 36.0, 6.0, 0.8))
+_f_up = P_(hip=[0.0, 0.004, 0.0], hip_rot=[0.0, -1.0, 0.0], spine=[0.0, -7.0, 0.0], head=[0.0, 12.0, 0.0],
+           handR=arm(125.0, 15.0, 26.0, 0.0, shrug=0.4), blade=[-0.06, 1.0, 0.04], handL=_l(-8.0, 30.0, 46.0, 6.0, 1.0))
+_f_top = edit(_f_up, hip=[0.0, 0.012, 0.0], spine=[0.0, -9.0, 0.0], handR=arm(131.0, 15.0, 20.0, 0.0, shrug=0.5),
+              footL={"lift": 6.0}, footR={"lift": 6.0})
+_f_rel = edit(_f_up, hip=[0.0, 0.002, 0.0], spine=[0.0, -6.0, 0.0], head=[0.0, 9.0, 0.0])
+_f_down = P_(hip=[0.0, -0.010, 0.0], spine=[0.0, 1.0, 0.0], head=[0.0, 0.0, 0.0],
+             handR=arm(40.0, 18.0, 62.0, 6.0, shrug=0.0), blade_w=[0.60, 0.74, 0.10], handL=_l(-2.0, 20.0, 32.0, 10.0))
+BUFF = [(0.0, stand(), "s"), (0.12, _f_dip, "out"), (0.30, _f_up, "out"), (0.40, _f_top, "out"), (0.64, _f_rel, "s"), (0.80, _f_down, "in"),
+        (28 / FPS, stand(), "out")]
+
+# ---- Hit: leva o golpe, o peito vai para tras, os joelhos cedem um pouco, os bracos abrem um pouco e volta.
+# Serve para qualquer classe.
+_h_1 = P_(hip=[-0.045, -0.040, 0.010], hip_rot=[-3.0, -3.0, 1.0], spine=[-8.0, -11.0, 3.0], head=[-3.0, -9.0, -2.0],
+          handR=arm(4.0, 24.0, 22.0, 6.0, shrug=0.3), blade=blade_down(54.0, 0.10), handL=_l(8.0, 24.0, 36.0, 10.0, 0.5))
+_h_2 = P_(hip=[-0.070, -0.055, 0.015], hip_rot=[-4.0, -2.0, 1.5], spine=[-10.0, -8.0, 3.0], head=[-4.0, 6.0, -3.0],
+          handR=arm(6.0, 26.0, 26.0, 6.0, shrug=0.3), blade=blade_down(60.0, 0.12), handL=_l(12.0, 26.0, 42.0, 10.0, 0.5))
+_h_3 = P_(hip=[0.008, -0.018, 0.0], hip_rot=[1.0, 2.5, 0.0], spine=[3.0, 4.0, -0.5], head=[1.0, -5.0, 0.0])
+HIT = [(0.0, stand(), "s"), (0.10, _h_1, "out"), (0.22, _h_2, "s"), (0.47, _h_3, "s"), (22 / FPS, stand(), "s")]
+
+# Deitado, a perna aponta para a frente: o joelho tem de dobrar para CIMA (em pe, o mesmo alvo da "para a frente").
+# ---- Death: o golpe joga o peito para tras, os joelhos cedem, senta e deita de costas, com os bracos abertos no
+# chao. Serve para qualquer classe.
+_x_1 = P_(hip=[-0.060, -0.030, 0.0], hip_rot=[0.0, -4.0, 0.0], spine=[-5.0, -16.0, 3.0], head=[0.0, 16.0, 0.0],
+          handR=arm(-10.0, 30.0, 30.0, 0.0, shrug=0.4), blade=blade_down(40.0, 0.30), handL=_l(-8.0, 30.0, 36.0, 4.0, 0.2))
+_x_2 = P_(hip=[-0.200, -0.260, 0.010], hip_rot=[0.0, -18.0, 0.0], spine=[0.0, -14.0, 3.0], head=[0.0, 22.0, 0.0],
+          handR=arm(-6.0, 52.0, 30.0, 0.0, shrug=0.4), blade=[0.30, 0.10, 0.95], handL=_l(-4.0, 52.0, 34.0, 4.0, 0.1),
+          footL={"strike": 10.0, "knee": [0.6, 1.0, 0.12]}, footR={"strike": 8.0, "knee": [0.6, 1.0, 0.12]})
+_x_3 = P_(hip=[-0.520, -1.045, 0.0], hip_rot=[0.0, -38.0, 0.0], spine=[0.0, -14.0, 0.0], head=[0.0, 30.0, 0.0],
+          handR=arm(26.0, 68.0, 30.0, 0.0, shrug=0.3), blade=[0.40, 0.45, 0.80], handL=_l(24.0, 68.0, 32.0, 4.0, 0.1),
+          footL={"pos": [0.08, 0.0, 0.03], "strike": 38.0, "knee": [0.6, 1.0, 0.12]}, footR={"pos": [0.12, 0.0, 0.03], "strike": 34.0, "knee": [0.6, 1.0, 0.12]})
+_x_4 = P_(hip=[-0.640, -1.070, 0.0], hip_rot=[0.0, -82.0, 0.0], spine=[0.0, -6.0, 2.0], head=[0.0, 78.0, 0.0],
+          armR=((-0.20, -0.49, 0.85), (0.19, -0.33, 0.93)), blade=[0.04, 0.34, 0.94],
+          armL=((-0.20, -0.49, 0.85), (0.19, -0.33, 0.93)), handL={"fist": 0.15},
+          footL={"pos": [0.55, 0.0, 0.05], "strike": 62.0, "yaw": 14.0, "knee": [0.6, 1.0, 0.12]}, footR={"pos": [0.58, 0.0, 0.06], "strike": 58.0, "yaw": 18.0, "knee": [0.6, 1.0, 0.12]})
+_x_5 = edit(_x_4, hip=[-0.640, -1.050, 0.0], hip_rot=[0.0, -79.0, 0.0], spine=[0.0, -4.0, 2.0], head=[0.0, 68.0, 3.0],
+            armR=((-0.16, -0.49, 0.86), (0.25, -0.31, 0.92)))
+_x_6 = edit(_x_4, hip=[-0.640, -1.075, 0.0], hip_rot=[0.0, -83.0, 0.0], spine=[0.0, -5.0, 2.0], head=[-8.0, 86.0, 4.0],
+            footL={"pos": [0.59, 0.0, 0.07], "strike": 64.0, "yaw": 22.0}, footR={"pos": [0.61, 0.0, 0.08], "strike": 60.0, "yaw": 26.0})
+# Cai como gente cai: os joelhos cedem e o corpo vai para tras de uma vez (os bracos abrem para os lados, nao vao
+# para a frente), sem parar agachado antes de deitar.
+DEATH = [(0.0, stand(), "s"), (0.18, _x_1, "out"), (0.50, _x_2, "in"), (0.86, _x_3, "in"), (1.22, _x_4, "lin"), (1.36, _x_5, "out"),
+         (1.58, _x_6, "s"), (70 / FPS, _x_6, "lin")]
+
+
+CLIPS = {
+    "Idle": dict(length=6.0, pose=idle, loop=True),
+    "Walk": dict(length=WALK["length"], pose=walk, loop=True, gait=True),
+    "Run": dict(length=RUN["length"], pose=run, loop=True, gait=True),
+    "Hit": dict(length=22 / FPS, pose=clip_keys(HIT, {"head": 0.03}, "Hit")),
+    "Death": dict(length=70 / FPS, pose=clip_keys(DEATH, None, "Death")),
+    "Attack": dict(length=0.8, pose=clip_keys(ATTACK, LAG, "Attack")),
+    "Attack2": dict(length=0.8, pose=clip_keys(ATTACK2, LAG, "Attack2")),
+    "SkillDown": dict(length=26 / FPS, pose=clip_keys(SKILL_DOWN, LAG, "SkillDown")),
+    "SkillThrust": dict(length=0.8, pose=clip_keys(SKILL_THRUST, LAG, "SkillThrust")),
+    "SkillUp": dict(length=1.0, pose=clip_keys(SKILL_UP, LAG, "SkillUp")),
+    "SkillSpin": dict(length=28 / FPS, pose=clip_keys(SKILL_SPIN, None, "SkillSpin")),
+    "SkillSlash": dict(length=0.8, pose=clip_keys(SKILL_SLASH, LAG, "SkillSlash")),
+    "Buff": dict(length=28 / FPS, pose=clip_keys(BUFF, {"head": 0.04}, "Buff")),
+}
+
+
+if __name__ == "__main__":
+    # quanto a lamina cedeu em cada pose-chave dos golpes:  python movimentos.py [clipe ...]
+    import sys
+    for name, rows in YIELDS.items():
+        if len(sys.argv) > 1 and name not in sys.argv[1:]:
+            continue
+        print(name)
+        for t, err, psi, bend, flex in rows:
+            print("   %.3f s  lamina cede %5.1f   antebraco %6.1f   punho %4.1f   cotovelo %5.1f" % (t, err, psi, bend, flex))

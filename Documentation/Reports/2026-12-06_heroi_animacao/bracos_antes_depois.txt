@@ -1,0 +1,186 @@
+Bracos: pior quadro de cada medida, ANTES x DEPOIS (graus em relacao ao tronco; cm no tamanho do jogo)
+q = numero do quadro (30 por segundo). FORA = passou do limite.
+
+== Idle        antes 9.93 s | depois 6.00 s      fora do limite (quadros x medidas): antes 1201, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       0 a 20       |   48.2 (q162) FORA   20.0 (q143) FORA |   32.6 (q216) FORA   19.7 (q 53)     
+   para tras das costas (graus)   -25 a 15     |   15.4 (q148) FORA    7.4 (q  0)      |    8.4 (q149)         6.4 (q 97)     
+   flexao do cotovelo, menor      5 a 150      |   23.9 (q 40)        20.2 (q 53)      |   24.0 (q 92)         8.0 (q 52)     
+   flexao do cotovelo, maior      5 a 150      |   27.6 (q147)        25.4 (q 88)      |   29.9 (q175)        14.6 (q 89)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q244) FORA   -0.0 (q 89)      |  -19.5 (q 90) FORA   -0.0 (q 92)     
+   rotacao do ombro, para fora    -35 a 45     |    5.2 (q282)         9.9 (q127)      |   19.4 (q151)         6.2 (q 90)     
+   rotacao do ombro, para dentro  -35 a 45     |   26.5 (q108)         9.9 (q 12)      |   39.5 (q247)         6.3 (q 60)     
+   torcao do antebraco, supina    -90 a 90     |    5.7 (q243)         2.6 (q130)      |  -20.9 (q176)        12.0 (q 77)     
+   torcao do antebraco, prona     -90 a 90     |   15.9 (q282)         5.7 (q 79)      |  -13.7 (q144)        23.0 (q133)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         2.0 (q 12)      |    0.0 (q  0)         1.4 (q 57)     
+
+== Walk        antes 1.03 s | depois 0.83 s      fora do limite (quadros x medidas): antes 131, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       0 a 22       |   42.3 (q 24) FORA   22.0 (q  8) FORA |   32.8 (q  9) FORA   21.8 (q  8)     
+   para tras das costas (graus)   -35 a 20     |   12.3 (q 11)        16.1 (q  2)      |   11.6 (q 26)        12.6 (q 14)     
+   flexao do cotovelo, menor      5 a 150      |   13.3 (q  7)        17.1 (q  2)      |   17.8 (q 22)         8.0 (q 12)     
+   flexao do cotovelo, maior      5 a 150      |   30.1 (q 25)        33.9 (q 14)      |   28.2 (q 12)        32.0 (q  2)     
+   cotovelo dobra de lado         -12 a 12     |   25.6 (q 31) FORA   -0.0 (q 10)      |  -25.5 (q  3) FORA   -0.0 (q 13)     
+   rotacao do ombro, para fora    -35 a 45     |    0.6 (q  9)         9.8 (q 22)      |    3.7 (q 26)         6.1 (q 14)     
+   rotacao do ombro, para dentro  -35 a 45     |   11.0 (q 29)         9.9 (q 14)      |   10.6 (q  9)         6.3 (q 17)     
+   torcao do antebraco, supina    -90 a 90     |   33.2 (q 23)         3.4 (q  0)      |    4.1 (q  9)        15.0 (q 14)     
+   torcao do antebraco, prona     -90 a 90     |   44.8 (q  8)         3.4 (q  6)      |    8.5 (q 29)        41.0 (q  2)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.5 (q 29)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         2.0 (q 14) FORA |    2.8 (q 29) FORA    2.0 (q 21)     
+
+== Run         antes 0.70 s | depois 0.70 s      fora do limite (quadros x medidas): antes 64, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       0 a 28       |   40.4 (q  6) FORA   26.0 (q  4)      |   47.8 (q 16) FORA   24.9 (q  4)     
+   para tras das costas (graus)   -60 a 35     |   -5.4 (q  5)        26.7 (q 20)      |    2.7 (q 17)        16.8 (q  9)     
+   flexao do cotovelo, menor      5 a 150      |   37.1 (q  6)        72.4 (q 20)      |    9.4 (q 12)        21.5 (q  9)     
+   flexao do cotovelo, maior      5 a 150      |   58.6 (q 18)        96.1 (q  9)      |   14.6 (q  6)        40.2 (q 20)     
+   cotovelo dobra de lado         -12 a 12     |    8.1 (q 21)        -0.0 (q  6)      |  -17.3 (q  4) FORA   -0.0 (q 13)     
+   rotacao do ombro, para fora    -35 a 50     |   -0.3 (q  2)         7.8 (q  9)      |   -1.4 (q 17)         8.1 (q 20)     
+   rotacao do ombro, para dentro  -35 a 50     |    8.9 (q 12)         7.9 (q 20)      |   10.1 (q  6)         8.1 (q  9)     
+   torcao do antebraco, supina    -90 a 90     |    9.6 (q 16)         3.4 (q 13)      |   -7.7 (q  4)         5.0 (q 10)     
+   torcao do antebraco, prona     -90 a 90     |   26.2 (q  5)         3.4 (q 20)      |   -4.3 (q 19)        15.0 (q 19)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         1.8 (q  6)      |    0.0 (q  0)         2.0 (q 18)     
+
+== Attack      antes 0.80 s | depois 0.80 s      fora do limite (quadros x medidas): antes 35, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   55.6 (q  3)        22.3 (q  8)      |   77.0 (q  6)        51.5 (q  6)     
+   para tras das costas (graus)   -200 a 40    |   39.0 (q  8)        18.8 (q 10)      |   17.6 (q  5)         5.5 (q  1)     
+   flexao do cotovelo, menor      5 a 150      |   23.5 (q  3)        21.6 (q  0)      |   15.0 (q  8)        11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |   73.9 (q 17)        55.3 (q  6)      |   80.0 (q  6)        90.5 (q  5)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q  0) FORA   -0.0 (q 12)      |  -19.5 (q  0) FORA   -0.0 (q  6)     
+   rotacao do ombro, para fora    -70 a 80     |   16.2 (q  2)         4.5 (q  8)      |  -75.4 (q  6) FORA  -62.0 (q  5)     
+   rotacao do ombro, para dentro  -70 a 80     |   53.4 (q  7)         9.9 (q  0)      |   95.8 (q 17) FORA   45.4 (q  9)     
+   torcao do antebraco, supina    -90 a 90     |  -17.4 (q 17)         3.4 (q 22)      | -123.6 (q  9) FORA  -85.0 (q  6)     
+   torcao do antebraco, prona     -90 a 90     |   10.9 (q  0)         3.4 (q 11)      |  -16.0 (q  2)        75.0 (q 17)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    1.3 (q 16)         1.4 (q  2)      |    0.0 (q  0)         1.7 (q 20)     
+
+== Attack2     antes 0.80 s | depois 0.80 s      fora do limite (quadros x medidas): antes 15, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   75.1 (q  9)        22.3 (q  8)      |   76.3 (q 10)        46.2 (q  5)     
+   para tras das costas (graus)   -200 a 40    |   34.2 (q  7)        18.8 (q 10)      |   15.8 (q 18)         5.4 (q  0)     
+   flexao do cotovelo, menor      5 a 150      |   25.4 (q  0)        21.6 (q  0)      |   18.0 (q 10)         8.0 (q  9)     
+   flexao do cotovelo, maior      5 a 150      |   85.3 (q  5)        55.3 (q  6)      |   70.0 (q  6)        87.2 (q  3)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q  0) FORA   -0.0 (q 12)      |  -19.5 (q  0) FORA   -0.0 (q  4)     
+   rotacao do ombro, para fora    -70 a 80     |   12.4 (q 17)         4.5 (q  8)      |   10.4 (q 17)       -62.0 (q  5)     
+   rotacao do ombro, para dentro  -70 a 80     |   50.5 (q  7)         9.9 (q  0)      |  107.4 (q  6) FORA    6.3 (q 22)     
+   torcao do antebraco, supina    -90 a 90     |  -76.7 (q  7)         3.4 (q 22)      |  -40.2 (q  8)       -80.0 (q  2)     
+   torcao do antebraco, prona     -90 a 90     |   10.9 (q  0)         3.4 (q 11)      |   42.5 (q  6)        76.0 (q 14)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         1.5 (q  2)      |    0.0 (q  0)         1.8 (q  9)     
+
+== SkillSlash  antes 0.80 s | depois 0.80 s      fora do limite (quadros x medidas): antes 57, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   66.6 (q  4)        22.3 (q  8)      |   79.7 (q  5)        64.7 (q  9)     
+   para tras das costas (graus)   -200 a 40    |   62.2 (q 12) FORA   17.3 (q  6)      |   21.9 (q  7)         5.4 (q  0)     
+   flexao do cotovelo, menor      5 a 150      |    2.2 (q 13) FORA   21.6 (q  0)      |   10.9 (q  9)        10.4 (q  9)     
+   flexao do cotovelo, maior      5 a 150      |   42.6 (q 20)        56.6 (q 10)      |   66.4 (q 19)        91.7 (q  5)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q  0) FORA   -0.0 (q 12)      |   57.4 (q 14) FORA   -0.0 (q 16)     
+   rotacao do ombro, para fora    -70 a 80     |  -59.5 (q 13)         4.2 (q  9)      |  -99.5 (q  7) FORA  -64.3 (q 14)     
+   rotacao do ombro, para dentro  -70 a 80     |   16.2 (q  0)         9.9 (q  0)      |  133.8 (q 15) FORA   50.1 (q  5)     
+   torcao do antebraco, supina    -90 a 90     |  -75.9 (q  9)         3.4 (q  6)      | -132.0 (q  6) FORA  -85.0 (q 20)     
+   torcao do antebraco, prona     -90 a 90     |   10.9 (q  0)         3.4 (q 19)      |   19.5 (q 14)        80.0 (q  7)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         1.6 (q 23)      |    3.7 (q 18) FORA    1.2 (q  0)     
+
+== SkillDown   antes 0.87 s | depois 0.87 s      fora do limite (quadros x medidas): antes 51, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   62.7 (q  5)        25.1 (q  9)      |   69.9 (q  9)        23.5 (q  1)     
+   para tras das costas (graus)   -200 a 40    |   24.3 (q 15)        19.8 (q 11)      |   32.6 (q  8)         5.4 (q  0)     
+   flexao do cotovelo, menor      5 a 150      |   10.4 (q 17)        21.6 (q  0)      |   15.9 (q 10)        11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |   47.1 (q  9)        65.7 (q  7)      |   80.2 (q  5)        79.7 (q  3)     
+   cotovelo dobra de lado         -12 a 12     |   23.9 (q 16) FORA   -0.0 (q  9)      |   23.5 (q 12) FORA   -0.0 (q  2)     
+   rotacao do ombro, para fora    -70 a 80     |  -26.1 (q  7)         4.0 (q  4)      | -109.4 (q  8) FORA    0.0 (q  3)     
+   rotacao do ombro, para dentro  -70 a 80     |   16.2 (q  0)        11.3 (q  9)      |   77.3 (q 17)         8.9 (q  8)     
+   torcao do antebraco, supina    -90 a 90     |  -41.6 (q 20)         3.4 (q  2)      | -135.4 (q 12) FORA  -65.0 (q  6)     
+   torcao do antebraco, prona     -90 a 90     |   27.1 (q 16)         3.4 (q  3)      |    4.5 (q 19)        17.0 (q  0)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         2.0 (q  1)      |    4.0 (q 18) FORA    2.0 (q 10) FORA
+
+== SkillThrust antes 0.80 s | depois 0.80 s      fora do limite (quadros x medidas): antes 22, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   74.6 (q  7)        23.6 (q  8)      |   77.1 (q  6)        43.7 (q  7)     
+   para tras das costas (graus)   -200 a 40    |   49.1 (q  6) FORA   20.9 (q 10)      |   40.9 (q  8) FORA   27.4 (q  4)     
+   flexao do cotovelo, menor      5 a 150      |   19.9 (q 12)        21.6 (q  0)      |   20.4 (q 20)        11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |  118.7 (q  7)        55.9 (q  5)      |   98.0 (q  7)        94.1 (q  4)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q  0) FORA   -0.0 (q 22)      |  -19.5 (q  0) FORA   -0.0 (q  7)     
+   rotacao do ombro, para fora    -70 a 80     |  -33.3 (q  6)         4.3 (q  7)      |  -84.3 (q  8) FORA   -0.0 (q  5)     
+   rotacao do ombro, para dentro  -70 a 80     |   48.3 (q  9)         9.9 (q  0)      |   41.2 (q  3)        23.4 (q  9)     
+   torcao do antebraco, supina    -90 a 90     |  -80.1 (q 11)         3.4 (q 22)      |  -45.0 (q 16)       -79.0 (q  9)     
+   torcao do antebraco, prona     -90 a 90     |   21.1 (q  5)         3.4 (q  4)      |   62.7 (q  6)        40.0 (q  2)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         1.6 (q 22)      |    1.6 (q 13)         1.2 (q  0)     
+
+== SkillUp     antes 1.00 s | depois 1.00 s      fora do limite (quadros x medidas): antes 43, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   66.6 (q  6)        22.4 (q 10)      |   76.5 (q 10)        22.1 (q 26)     
+   para tras das costas (graus)   -200 a 40    |   58.7 (q  8) FORA   18.3 (q 13)      |   61.3 (q  8) FORA   26.1 (q  6)     
+   flexao do cotovelo, menor      5 a 150      |   25.3 (q  2)        21.6 (q  0)      |    3.0 (q 16) FORA   11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |   67.6 (q 11)        55.4 (q  7)      |  104.8 (q 21)        67.4 (q 25)     
+   cotovelo dobra de lado         -12 a 12     |   25.0 (q  5) FORA   -0.0 (q 11)      |  -42.5 (q 20) FORA   -0.0 (q  0)     
+   rotacao do ombro, para fora    -70 a 80     |  -57.9 (q  8)         4.4 (q  9)      |  -33.4 (q  8)       -37.3 (q 10)     
+   rotacao do ombro, para dentro  -70 a 80     |   16.2 (q  0)         9.9 (q  0)      |   80.5 (q 13) FORA    6.2 (q 27)     
+   torcao do antebraco, supina    -90 a 90     |  -74.0 (q 16)         3.4 (q 24)      |  -78.2 (q  7)        17.0 (q  0)     
+   torcao do antebraco, prona     -90 a 90     |   10.9 (q  0)         3.4 (q 20)      |   44.5 (q 15)        81.0 (q 10)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         1.2 (q  1)      |    0.5 (q 18)         1.4 (q  9)     
+
+== SkillSpin   antes 0.93 s | depois 0.93 s      fora do limite (quadros x medidas): antes 36, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   55.0 (q 15)        34.1 (q 16)      |   63.2 (q 10)        86.4 (q 10)     
+   para tras das costas (graus)   -200 a 40    |   43.5 (q 11) FORA   17.4 (q 21)      |   27.0 (q 14)        16.9 (q  4)     
+   flexao do cotovelo, menor      5 a 150      |    2.4 (q 10) FORA   21.6 (q  0)      |    1.6 (q 11) FORA   11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |   69.8 (q  6)        55.4 (q  4)      |   72.0 (q  6)        54.4 (q 22)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q  0) FORA   -0.0 (q 23)      |  -19.5 (q  0) FORA   -0.0 (q  4)     
+   rotacao do ombro, para fora    -70 a 80     |  -28.3 (q 11)         5.5 (q  5)      |  -18.9 (q 14)         4.1 (q  1)     
+   rotacao do ombro, para dentro  -70 a 80     |   41.6 (q  5)         9.9 (q  0)      |  101.9 (q  8) FORA   37.9 (q 21)     
+   torcao do antebraco, supina    -90 a 90     |  -79.2 (q 12)         3.4 (q 24)      |  -72.3 (q 13)       -78.0 (q  5)     
+   torcao do antebraco, prona     -90 a 90     |   10.9 (q  0)         3.4 (q 22)      |   29.1 (q  9)        75.0 (q 22)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         0.9 (q  0)      |    2.7 (q 16) FORA    1.2 (q  0)     
+
+== Buff        antes 0.93 s | depois 0.93 s      fora do limite (quadros x medidas): antes 25, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   68.5 (q  7)        30.0 (q 11)      |   52.8 (q  8)        33.3 (q  5)     
+   para tras das costas (graus)   -200 a 40    |    8.5 (q 10)         7.6 (q 12)      |   26.4 (q 11)         5.4 (q  0)     
+   flexao do cotovelo, menor      5 a 150      |   24.3 (q 16)        21.6 (q  0)      |    8.7 (q 11)        11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |  116.2 (q  7)        46.6 (q 15)      |   67.8 (q  7)        61.5 (q 24)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q  0) FORA   -0.0 (q  2)      |  -19.5 (q  0) FORA   -0.0 (q 25)     
+   rotacao do ombro, para fora    -70 a 80     |  -65.0 (q 10)         5.8 (q  6)      |  -47.3 (q 18)         0.2 (q  8)     
+   rotacao do ombro, para dentro  -70 a 80     |   16.2 (q  0)         9.9 (q 25)      |   29.9 (q  6)        10.9 (q  5)     
+   torcao do antebraco, supina    -90 a 90     |  -31.6 (q  6)         3.4 (q  6)      |  -48.0 (q 13)       -39.0 (q 22)     
+   torcao do antebraco, prona     -90 a 90     |   10.9 (q  0)         3.4 (q 24)      |  -10.8 (q 22)        17.0 (q  0)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    0.0 (q  0)         1.8 (q 24)      |    0.7 (q 19)         1.5 (q  3)     
+
+== Hit         antes 0.73 s | depois 0.73 s      fora do limite (quadros x medidas): antes 51, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       0 a 40       |   57.4 (q 12) FORA   26.1 (q  7)      |   56.7 (q 15) FORA   25.9 (q  7)     
+   para tras das costas (graus)   -60 a 25     |   15.0 (q  7)         5.6 (q 20)      |   35.3 (q  8) FORA    5.4 (q 18)     
+   flexao do cotovelo, menor      5 a 150      |   25.4 (q  0)        21.6 (q  0)      |   25.9 (q  0)        11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |   86.3 (q  9)        42.6 (q  7)      |  107.3 (q 11)        24.6 (q  7)     
+   cotovelo dobra de lado         -12 a 12     |   20.3 (q  0) FORA   -0.0 (q  1)      |   20.5 (q  9) FORA   -0.0 (q  6)     
+   rotacao do ombro, para fora    -70 a 80     |  -19.6 (q  9)         9.8 (q  6)      |  -30.1 (q  6)         6.1 (q  6)     
+   rotacao do ombro, para dentro  -70 a 80     |   18.5 (q 18)        10.5 (q 10)      |   27.1 (q  0)         6.4 (q 10)     
+   torcao do antebraco, supina    -90 a 90     |  -54.0 (q 12)         3.4 (q  8)      |  -47.1 (q 13)         5.0 (q  6)     
+   torcao do antebraco, prona     -90 a 90     |   10.9 (q  0)         3.4 (q  6)      |   12.7 (q  7)        17.0 (q  0)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    1.7 (q  8)         1.6 (q 12)      |    0.0 (q  0)         1.8 (q  1)     
+
+== Death       antes 2.33 s | depois 2.33 s      fora do limite (quadros x medidas): antes 43, depois 0
+   medida                         limite       | ESQUERDO antes     ESQUERDO depois    | DIREITO antes      DIREITO depois    
+   abertura lateral (graus)       sem limite   |   54.1 (q 55)        68.2 (q 26)      |   87.4 (q 53)        67.8 (q 26)     
+   para tras das costas (graus)   -200 a 40    |   38.0 (q 15)        12.2 (q 39)      |   12.7 (q 58)        10.9 (q 70)     
+   flexao do cotovelo, menor      5 a 150      |    5.6 (q 61)        21.6 (q  0)      |    1.4 (q 56) FORA   11.4 (q  0)     
+   flexao do cotovelo, maior      5 a 150      |   57.0 (q 22)        36.8 (q  6)      |   64.0 (q 28)        28.9 (q 19)     
+   cotovelo dobra de lado         -12 a 12     |   22.3 (q  4) FORA   -0.0 (q  3)      |  -19.5 (q  0) FORA   -0.0 (q 17)     
+   rotacao do ombro, para fora    -70 a 80     |  -43.9 (q 16)       -32.3 (q 48)      |  -49.5 (q 19)       -31.5 (q 49)     
+   rotacao do ombro, para dentro  -70 a 80     |   59.7 (q 66)         9.9 (q  0)      |   58.1 (q 43)         6.2 (q  0)     
+   torcao do antebraco, supina    -90 a 90     |  -29.9 (q 21)         3.4 (q  7)      |  -91.2 (q 56) FORA  -85.0 (q 22)     
+   torcao do antebraco, prona     -90 a 90     |   16.8 (q 55)         3.4 (q  8)      |   44.4 (q 16)        18.0 (q  1)     
+   entra no corpo (cm)            0 a 2        |    0.0 (q  0)         0.0 (q  0)      |    0.0 (q  0)         0.0 (q  0)     
+   entra na armadura (cm)         0 a 2        |    2.2 (q 17) FORA    0.9 (q  0)      |    0.0 (q  0)         1.6 (q  1)     
+
+TOTAL de medidas fora do limite (quadros x medidas x bracos): antes 1774, depois 0

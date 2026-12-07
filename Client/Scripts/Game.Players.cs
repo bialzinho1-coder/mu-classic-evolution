@@ -61,16 +61,29 @@ public partial class Game
         return ResourceLoader.Exists(path) ? path : HeroScene;
     }
 
-    /// <summary>Troca o modelo do herói da cena (o do cavaleiro) pelo da classe do personagem.</summary>
+    /// <summary>
+    /// Quanto chão o andar e a corrida do modelo cobrem por segundo. O conjunto base de movimento (o do Dark Knight,
+    /// que o Diretor mandou valer para todas as classes) é feito na velocidade do jogo, então toca sem acelerar;
+    /// os modelos que ainda não receberam o conjunto base seguem com os clipes antigos (decisão #126).
+    /// </summary>
+    private static (float Walk, float Run) ClipSpeedsOf(string modelPath) => modelPath == HeroScene
+        ? (MovementRules.TownWalkSpeed, MovementRules.RunSpeed)
+        : (WalkAnimationSpeed, RunAnimationSpeed);
+
+    /// <summary>
+    /// Troca o modelo do herói da cena (o do cavaleiro) pelo da classe do personagem. O modelo abre por
+    /// <see cref="LoadModelScene"/>: se o .glb foi regravado depois da última importação do editor (animações novas),
+    /// vale o arquivo. Isso inclui o próprio cavaleiro, que na cena vem preso à importação antiga.
+    /// </summary>
     private Node3D SwapHeroModel()
     {
         var old = GetNode<Node3D>("Player/Model/Hero");
         var path = HeroModelFor(GameSession.ActiveCharacterClass);
-        if (path == HeroScene) return old;
+        if (path == HeroScene && !ImportedSceneIsStale(path)) return old;
+        if (LoadModelScene(path) is not { } hero) return old;
         var parent = old.GetParent();
         parent.RemoveChild(old);
         old.QueueFree();
-        var hero = GD.Load<PackedScene>(path).Instantiate<Node3D>();
         hero.Name = "Hero";
         parent.AddChild(hero);
         return hero;
@@ -108,6 +121,7 @@ public partial class Game
         private readonly Sprite3D _emblem; // decisão #97: emblema da guilda em cima do nome
         private Vector3 _target;
         private float _speed = 4.5f;
+        private readonly (float Walk, float Run) _clipSpeeds;
         private bool _dead;
         private bool _placed;
 
@@ -121,7 +135,8 @@ public partial class Game
         {
             _root = new Node3D { Name = $"Player_{view.Name}" };
             // Mesmo ajuste do herói local: o modelo vem com 1 m olhando pro +X; vira 1,8 m olhando pro +Z.
-            var model = GD.Load<PackedScene>(HeroModelFor(view.ClassId)).Instantiate<Node3D>();
+            var model = LoadModelScene(HeroModelFor(view.ClassId)) ?? new Node3D(); // .glb regravado vale mais que a importação
+            _clipSpeeds = ClipSpeedsOf(HeroModelFor(view.ClassId));
             model.Name = "Visual";
             model.RotationDegrees = new Vector3(0, -90, 0);
             model.Scale = Vector3.One * 1.8f;
@@ -221,8 +236,8 @@ public partial class Game
             // Decisão #124: o mesmo ritmo do herói (corrida 4,5 m/s, andar na cidade 2,2 m/s) pra os pés não escorregarem.
             _anim.SpeedScale = name switch
             {
-                "Run" => MovementRules.RunSpeed / RunAnimationSpeed,
-                "Walk" => MovementRules.TownWalkSpeed / WalkAnimationSpeed,
+                "Run" => MovementRules.RunSpeed / _clipSpeeds.Run,
+                "Walk" => MovementRules.TownWalkSpeed / _clipSpeeds.Walk,
                 _ => 1f,
             };
         }
