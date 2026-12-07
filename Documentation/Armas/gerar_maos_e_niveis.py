@@ -84,6 +84,7 @@ A("")
 A("## Como ler")
 A("")
 A("- **Mãos (aprovado):** como no original. Arma de duas mãos não deixa usar escudo.")
+A('- **Golpe (aprovado em 2026-12-07, #172; ainda não está no código):** a habilidade que a arma dá a quem a equipa. A arma só dá o golpe se vier com a opção Skill (#107). Conferido arma por arma contra o OpenMU.')
 A("- **Força / Agilidade:** os pontos que a arma +0 comum exige. Traço = não exige.")
 A("- **Nível:** o nível que a arma exige. Traço = não exige nível.")
 A("- **Mais cedo:** o nível em que um cavaleiro alcança a exigência se puser todos os pontos só nela (ele começa com %d de Força e %d de Agilidade e ganha %d pontos por nível, igual ao original). É o piso; na prática vem depois, porque o jogador também põe pontos em Vitalidade e Energia." % (FOR_BASE, AGI_BASE, PONTOS))
@@ -107,11 +108,11 @@ def tr(v):
 for fam, lst in FAM:
     A("## " + fam)
     A("")
-    A("| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |")
-    A("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    A("| Código | Nome proposto | Original | Mãos | Golpe | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |")
+    A("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for w in sorted(lst, key=lambda w: (w[3], w[0])):
         o = O[w[0]]
-        A("| %s | %s | %s | %s | %s | %s | %s | %d | %d-%d | %s | %s | %s | %s |" % (w[0], w[12], w[1], "**duas**" if w[5] == 2 else "uma", tr(o["fo"]), tr(o["ag"]), ("**%d**" % o["nv"]) if o["nv"] else "-", o["cedo"], o["dmin"], o["dmax"], "; ".join(o["loja"]) or "-", o["monstro"], ", ".join(IMG.get(w[0], [])) or "falta", atual.get(w[0], "-")))
+        A("| %s | %s | %s | %s | %s | %s | %s | %s | %d | %d-%d | %s | %s | %s | %s |" % (w[0], w[12], w[1], "**duas**" if w[5] == 2 else "uma", "sem golpe" if w[6] == "-" else w[6], tr(o["fo"]), tr(o["ag"]), ("**%d**" % o["nv"]) if o["nv"] else "-", o["cedo"], o["dmin"], o["dmax"], "; ".join(o["loja"]) or "-", o["monstro"], ", ".join(IMG.get(w[0], [])) or "falta", atual.get(w[0], "-")))
     A("")
 A("## Todas, da que se alcança mais cedo à mais tarde")
 A("")
@@ -138,6 +139,20 @@ for c, v in sorted((c, v) for c, v in IMG.items() if len(v) > 1):
 A("")
 A("Em cada caso fica um só, ou o segundo vira outra arma (o que aumenta a contagem acima de 51).")
 A("")
+A('## Golpe de cada arma (como no original)')
+A('')
+GOLPES = ['Golpe Descendente', 'Estocada', 'Golpe Ascendente', 'Ciclone', 'Corte', '-']
+A('| Golpe | Quantas | Armas |')
+A('|---|---|---|')
+for g in GOLPES:
+    ws = [w for f, w in todas if w[6] == g]
+    A('| %s | %d | %s |' % ('Sem golpe' if g == '-' else g, len(ws), ', '.join('%s (%s)' % (w[12], w[0]) for w in ws)))
+assert sum(1 for f, w in todas if w[6] in GOLPES) == len(todas)
+A('')
+A('No original o golpe acompanha o tipo e o peso da arma: machados, maças e a Espada Solar dão o Golpe Descendente; as espadas leves dão Estocada ou Golpe Ascendente; as espadas e hastes mais fortes dão o Ciclone; as quatro mais pesadas (Espada Gigante, Espada de Cristal, Quebra-Trevas e o Machado do Dragão do Caos) dão o Corte. As doze sem golpe são as armas de começo e cinco hastes simples.')
+A('')
+A('**O que muda nas armas de hoje:** o Machado do Dragão do Caos passa do Golpe Descendente para o Corte. O Empalar continua no jogo, valendo com qualquer haste na mão, ao lado do golpe próprio da arma (#172). As três lanças de hoje dão o Empalar (#107); no original a Lança Leve dá o Ciclone, e a Lança e a Lança do Dragão não dão golpe nenhum, e o Empalar é um golpe à parte do cavaleiro, do nível 28 (OpenMU; de memória, no original ele pede lança e montaria, e isso não foi conferido). As outras cinco armas de hoje já estão com o golpe do original.')
+A('')
 A("## O que falta desenhar")
 A("")
 A(", ".join("%s (%s)" % (w[0], w[12]) for f, w in todas if w[0] not in IMG) + ".")
