@@ -1,0 +1,57 @@
+{
+  "1_jogo_inteiro": {
+    "quadros_por_segundo": 42.7,
+    "ms_por_quadro": 23.42,
+    "chamadas_de_desenho": 376.0,
+    "objetos_desenhados": 669.0,
+    "triangulos": 1454198.0,
+    "nos_na_cena": 6490.0,
+    "logica_ms": 39.84,
+    "fisica_ms": 0.41,
+    "navegacao_ms": 0.01
+  },
+  "2_sem_hud": {
+    "quadros_por_segundo": 45.9,
+    "ms_por_quadro": 21.76,
+    "chamadas_de_desenho": 259.0,
+    "objetos_desenhados": 301.0,
+    "triangulos": 1473135.0,
+    "nos_na_cena": 6490.0,
+    "logica_ms": 34.82,
+    "fisica_ms": 0.42,
+    "navegacao_ms": 0.01
+  },
+  "3_sem_logica_do_game": {
+    "quadros_por_segundo": 55.3,
+    "ms_por_quadro": 18.08,
+    "chamadas_de_desenho": 377.0,
+    "objetos_desenhados": 670.0,
+    "triangulos": 1481225.0,
+    "nos_na_cena": 6490.0,
+    "logica_ms": 25.7,
+    "fisica_ms": 0.2,
+    "navegacao_ms": 0.01
+  },
+  "4_so_desenho": {
+    "quadros_por_segundo": 111.3,
+    "ms_por_quadro": 8.98,
+    "chamadas_de_desenho": 377.0,
+    "objetos_desenhados": 670.0,
+    "triangulos": 1481225.0,
+    "nos_na_cena": 6490.0,
+    "logica_ms": 15.34,
+    "fisica_ms": 0.26,
+    "navegacao_ms": 0.16
+  },
+  "5_so_desenho_sem_hud": {
+    "quadros_por_segundo": 111.7,
+    "ms_por_quadro": 8.95,
+    "chamadas_de_desenho": 259.0,
+    "objetos_desenhados": 301.0,
+    "triangulos": 1473135.0,
+    "nos_na_cena": 6490.0,
+    "logica_ms": 9.75,
+    "fisica_ms": 0.13,
+    "navegacao_ms": 0.01
+  }
+}

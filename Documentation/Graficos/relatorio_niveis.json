@@ -1,0 +1,162 @@
+{
+ "placa_de_video": "NVIDIA GeForce GTX 1650 Ti",
+ "tipo_da_placa": 2,
+ "renderizador": "forward_plus",
+ "tela": [
+  1600,
+  900
+ ],
+ "arquivo_de_opcoes": "C:/tmp/graficos/graficos_teste.cfg",
+ "na_entrada": {
+  "escala_da_imagem": 1.0,
+  "modo_de_ampliacao": 0,
+  "msaa": 2,
+  "suavizacao_de_tela": 0,
+  "limiar_de_detalhe": 1.0,
+  "ssao": true,
+  "luz_rebatida": false,
+  "brilho": false,
+  "sombra_divisoes": 2,
+  "sombra_distancia_m": 60.0,
+  "sincronia_vertical": 1,
+  "limite_de_quadros": 0,
+  "modo_da_janela": 0
+ },
+ "botao_opcoes_achado": true,
+ "janela_abriu": true,
+ "sincronia_desligada": true,
+ "contador_ligado": true,
+ "contador_visivel": true,
+ "niveis": {
+  "Baixo": {
+   "botao_achado": true,
+   "em_vigor": {
+    "escala_da_imagem": 0.67,
+    "modo_de_ampliacao": 1,
+    "msaa": 0,
+    "suavizacao_de_tela": 0,
+    "limiar_de_detalhe": 4.0,
+    "ssao": false,
+    "luz_rebatida": false,
+    "brilho": false,
+    "sombra_divisoes": 0,
+    "sombra_distancia_m": 30.0,
+    "sincronia_vertical": 0,
+    "limite_de_quadros": 0,
+    "modo_da_janela": 0
+   },
+   "medida": {
+    "quadros_por_segundo": 76.7,
+    "cpu_ms_por_quadro": 2.08,
+    "placa_ms_por_quadro": 2.87
+   }
+  },
+  "Médio": {
+   "botao_achado": true,
+   "em_vigor": {
+    "escala_da_imagem": 0.85,
+    "modo_de_ampliacao": 1,
+    "msaa": 0,
+    "suavizacao_de_tela": 1,
+    "limiar_de_detalhe": 2.0,
+    "ssao": false,
+    "luz_rebatida": false,
+    "brilho": false,
+    "sombra_divisoes": 1,
+    "sombra_distancia_m": 45.0,
+    "sincronia_vertical": 0,
+    "limite_de_quadros": 0,
+    "modo_da_janela": 0
+   },
+   "medida": {
+    "quadros_por_segundo": 81.3,
+    "cpu_ms_por_quadro": 1.98,
+    "placa_ms_por_quadro": 4.21
+   }
+  },
+  "Alto": {
+   "botao_achado": true,
+   "em_vigor": {
+    "escala_da_imagem": 1.0,
+    "modo_de_ampliacao": 0,
+    "msaa": 2,
+    "suavizacao_de_tela": 0,
+    "limiar_de_detalhe": 1.0,
+    "ssao": true,
+    "luz_rebatida": false,
+    "brilho": false,
+    "sombra_divisoes": 2,
+    "sombra_distancia_m": 60.0,
+    "sincronia_vertical": 0,
+    "limite_de_quadros": 0,
+    "modo_da_janela": 0
+   },
+   "medida": {
+    "quadros_por_segundo": 81.4,
+    "cpu_ms_por_quadro": 2.56,
+    "placa_ms_por_quadro": 8.34
+   }
+  },
+  "Ultra": {
+   "botao_achado": true,
+   "em_vigor": {
+    "escala_da_imagem": 1.0,
+    "modo_de_ampliacao": 0,
+    "msaa": 3,
+    "suavizacao_de_tela": 0,
+    "limiar_de_detalhe": 1.0,
+    "ssao": true,
+    "luz_rebatida": true,
+    "brilho": true,
+    "sombra_divisoes": 2,
+    "sombra_distancia_m": 90.0,
+    "sincronia_vertical": 0,
+    "limite_de_quadros": 0,
+    "modo_da_janela": 0
+   },
+   "medida": {
+    "quadros_por_segundo": 54.8,
+    "cpu_ms_por_quadro": 2.81,
+    "placa_ms_por_quadro": 16.93
+   }
+  }
+ },
+ "limite_30_achado": true,
+ "com_limite_30": {
+  "em_vigor": {
+   "escala_da_imagem": 1.0,
+   "modo_de_ampliacao": 0,
+   "msaa": 2,
+   "suavizacao_de_tela": 0,
+   "limiar_de_detalhe": 1.0,
+   "ssao": true,
+   "luz_rebatida": false,
+   "brilho": false,
+   "sombra_divisoes": 2,
+   "sombra_distancia_m": 60.0,
+   "sincronia_vertical": 0,
+   "limite_de_quadros": 30,
+   "modo_da_janela": 0
+  },
+  "medida": {
+   "quadros_por_segundo": 30.1,
+   "cpu_ms_por_quadro": 2.35,
+   "placa_ms_por_quadro": 7.98
+  }
+ },
+ "no_fim": {
+  "escala_da_imagem": 0.67,
+  "modo_de_ampliacao": 1,
+  "msaa": 0,
+  "suavizacao_de_tela": 0,
+  "limiar_de_detalhe": 4.0,
+  "ssao": false,
+  "luz_rebatida": false,
+  "brilho": false,
+  "sombra_divisoes": 0,
+  "sombra_distancia_m": 30.0,
+  "sincronia_vertical": 1,
+  "limite_de_quadros": 0,
+  "modo_da_janela": 0
+ }
+}

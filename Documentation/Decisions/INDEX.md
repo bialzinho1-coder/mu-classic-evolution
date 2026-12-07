@@ -182,3 +182,4 @@
 | 170 | Armas do cavaleiro: cada arma exige pontos de Força e de Agilidade como no original, e nível só em três | APROVADA (alternativa C) | 207 | [`DEC-170_armas_do_cavaleiro_nivel_de_uso.md`](DEC-170_armas_do_cavaleiro_nivel_de_uso.md) |
 | 171 | Armas do cavaleiro: aparecem como no original, com cinco ajustes | APROVADA (alternativa A, com os cinco ajustes do especialista) | 208 | [`DEC-171_armas_do_cavaleiro_onde_aparecem.md`](DEC-171_armas_do_cavaleiro_onde_aparecem.md) |
 | 172 | Armas do cavaleiro: cada arma dá o golpe do original, e doze não dão nenhum | APROVADA (alternativa A) | 209 | [`DEC-172_armas_do_cavaleiro_golpe_de_cada_arma.md`](DEC-172_armas_do_cavaleiro_golpe_de_cada_arma.md) |
+| 173 | Opções de gráfico dentro do jogo (Baixo, Médio, Alto, Ultra) e monstro fora da tela sem animar | ✅ Aprovado | 210 |  |

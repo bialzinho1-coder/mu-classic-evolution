@@ -85,6 +85,15 @@ public partial class AjudanteHeroi : Node
 
     public bool Attacking(Node game) => Get(game, "_attackTarget") is not null;
 
+    /// <summary>Mata um monstro na hora (como o último golpe): cai, some e renasce depois de <paramref name="respawn"/> segundos.</summary>
+    public void Slay(Node game, int id, double respawn)
+    {
+        var all = Monsters(game);
+        if (!all.Contains(id)) return;
+        var s = State(all[id]!);
+        (s.Hp, s.Alive, s.RespawnIn, s.Target) = (0, false, respawn, null);
+    }
+
     public void HealHero(Node game)
     {
         var stats = Get(game, "_stats")!;

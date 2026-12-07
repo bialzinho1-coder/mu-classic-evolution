@@ -130,6 +130,7 @@ public partial class Game : Node3D
         _model = GetNode<Node3D>("Player/Model");
         _camera = GetNode<Camera3D>("Camera3D");
         _agent = GetNode<NavigationAgent3D>("Player/NavigationAgent3D");
+        GraphicsSettings.Apply(this); // qualidade escolhida nas Opções: ambiente e sol desta cena
 
         // Cenário do mapa (decisão #76): Lorencia vem na cena; os outros mapas trocam o cenário
         // antes de gerar a malha de navegação. Offline começa em Lorencia.
@@ -528,6 +529,7 @@ public partial class Game : Node3D
                 case Key.P: ToggleMyStore(); return; // decisão #96
                 case Key.G: ToggleGuildWindow(); return; // decisão #97
                 case Key.F: ToggleSocial(); return; // decisão #99
+                case Key.O: _optionsWindow.Toggle(); return;
                 case Key.R: CycleRavenMode(); return; // decisão #82
                 case >= Key.Key1 and <= Key.Key9: UseSkillSlot((int)(key.Keycode - Key.Key1)); return;
                 case Key.Key0: UseSkillSlot(9); return;
@@ -548,6 +550,7 @@ public partial class Game : Node3D
                     _vaultWindow.Close();
                     _chaosWindow.Close();
                     _worldMap.Visible = false;
+                    if (_optionsWindow.Visible) _optionsWindow.Toggle();
                     if (_characterWindow.Visible) _characterWindow.Toggle();
                     if (_inventoryWindow.Visible) _inventoryWindow.Toggle();
                     return;
@@ -1377,6 +1380,7 @@ public partial class Game : Node3D
         _inventoryWindow.Notice += text => _hud.Log(text, UiStyle.TextDim);
         _hud.AddWindow(_inventoryWindow);
         BuildEconomy();
+        BuildOptions();
         RefreshStatsUi();
     }
 
@@ -1641,6 +1645,23 @@ public partial class Game : Node3D
             _label = new Label3D { Position = new Vector3(0, look.LabelHeight, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 38, OutlineSize = 9 };
             _root.AddChild(_label);
 
+            // Desempenho: monstro fora da tela não anima. O mapa tem mais de 300 esqueletos tocando ao mesmo tempo, e era
+            // isso (não o desenho) que segurava os quadros por segundo. Posição, vida e os relógios do monstro seguem
+            // valendo no Tick; só o esqueleto espera ele voltar a aparecer.
+            if (_anim is { } anim)
+            {
+                var reach = Math.Max(look.Radius, 1f) + 3.5f; // folga: a sombra e o golpe passam do corpo
+                var seen = new VisibleOnScreenNotifier3D
+                {
+                    Name = "OnScreen",
+                    Aabb = new Aabb(-reach, -0.5f, -reach, 2 * reach, Math.Max(look.Height, 2f) + _flyHeight + 2.5f, 2 * reach),
+                };
+                anim.ProcessMode = ProcessModeEnum.Disabled;
+                seen.ScreenEntered += () => anim.ProcessMode = ProcessModeEnum.Inherit;
+                seen.ScreenExited += () => anim.ProcessMode = ProcessModeEnum.Disabled;
+                _root.AddChild(seen);
+            }
+
             game.AddChild(_root);
             _root.GlobalPosition = LogicalToWorld(template.HomeX, template.HomeY) with { Y = 0 };
             _followTarget = _root.GlobalPosition;
@@ -1650,6 +1671,16 @@ public partial class Game : Node3D
             if (_walkClipSpeed > 0 && _body.FindChildren("*", "Skeleton3D", true, false).FirstOrDefault() is Skeleton3D skeleton)
                 _walkClipSpeed *= skeleton.GlobalBasis.Scale.X;
             UpdateLabel();
+            // O esqueleto nasce desligado (fora da tela): já fica na pose de parado, para o monstro não aparecer um
+            // quadro na pose de repouso do arquivo quando a câmera chega de salto (entrada no mapa, invocação).
+            PlayLoop("Idle", blend: 0);
+            SnapPose();
+        }
+
+        /// <summary>Põe na hora a pose do clipe que está tocando, mesmo com o esqueleto desligado (monstro fora da tela).</summary>
+        private void SnapPose()
+        {
+            if (_anim is not null && _anim.CurrentAnimation != "") _anim.Seek(_anim.CurrentAnimationPosition, true);
         }
 
         /// <summary>
@@ -1894,6 +1925,7 @@ public partial class Game : Node3D
             // "levantava" em 0,2 s, misturando a queda com o parado.
             _anim?.Stop();
             PlayLoop("Idle", blend: 0);
+            SnapPose(); // em pé já neste quadro, com o esqueleto ligado ou não
             SetFade(1f);
             _procedural = _visual.CreateTween();
             _procedural.TweenMethod(Callable.From<float>(SetFade), 1f, 0f, SpawnFadeSeconds);

@@ -45,6 +45,7 @@ public partial class Login : Control
 
     public override void _Ready()
     {
+        GraphicsSettings.Apply(this); // opções salvas (tela cheia, sincronia, qualidade) já na tela de entrada
         var box = StartUi.Frame(this, "MU Classic Evolution", "");
         _subtitle = box.GetNode<Label>("Subtitle");
 

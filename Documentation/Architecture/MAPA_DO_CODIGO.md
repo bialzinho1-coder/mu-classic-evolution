@@ -52,6 +52,7 @@ Pontos que o nome dos projetos não deixa óbvios:
 | `Scripts/Network/ClientSecureChannel.cs` | Handshake e cifra do lado do cliente |
 | `Scripts/Network/LocalServer.cs` | Liga e desliga o servidor desta máquina (decisão #134) |
 | `Scripts/Ui/` | HUD, janelas e o estilo comum (`UiStyle`, `StartUi`, `GameWindow`) |
+| `Scripts/GraphicsSettings.cs`, `Game.Options.cs`, `Ui/OptionsWindow.cs`, `Ui/FpsLabel.cs` | Opções de gráfico (#173): os quatro níveis, o arquivo `user://graficos.cfg`, a janela (tecla O) e o contador de quadros |
 | `Scripts/Items/` | Inventário no cliente e a aparência dos itens |
 | `Scripts/Effects/` | Efeitos visuais das habilidades |
 | `Scripts/World.cs`, `DarkKnightDemo.cs` | Cenas antigas de depuração e vitrine |
@@ -106,6 +107,7 @@ Consequências:
 | Guildas e guerra | `Guild`, `GuildEmblemRules` | `GuildService`, `GuildWorldService`, `GuildWarService` | `GuildMessages`, `GuildWorldMessages` | `Game.Guild.cs`, `Ui/GuildWindows` |
 | Eventos | `BloodCastleRules`, `DevilSquareRules`, `ChaosCastleRules`, `CastleSiegeRules`, `Castle` | `EventService`, `BloodCastleService`, `DevilSquareService`, `ChaosCastleService`, `CastleSiegeService` | `EventMessages`, `BloodCastleMessages`, `CastleSiegeMessages` | `Game.<Evento>.cs` e a janela de cada um em `Ui/` |
 | Animação (ritmo) | `AnimationRules` | — | — | `Game.cs` |
+| Opções de gráfico | — | — | — | `GraphicsSettings.cs`, `Game.Options.cs`, `Ui/OptionsWindow`, `Ui/FpsLabel`; conferência em `Tools/Graficos/` |
 
 ## Caminho de uma mensagem
 

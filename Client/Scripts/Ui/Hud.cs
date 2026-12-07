@@ -26,6 +26,7 @@ public sealed class Hud
     private readonly ProgressBar _sdBar;
     private readonly ProgressBar _xpBar;
     private readonly Button _helmetButton;
+    private readonly FpsLabel _fps;
     private readonly VBoxContainer _log;
     private readonly List<(Label Label, double Age)> _messages = new();
     private readonly Panel _targetPanel;
@@ -91,6 +92,7 @@ public sealed class Hud
     public event Action? CharacterPressed;
     public event Action? InventoryPressed;
     public event Action? HelmetPressed;
+    public event Action? OptionsPressed;
 
     public CanvasLayer Layer => _layer;
     public string HpText => _hpOrb.ValueText;
@@ -232,6 +234,19 @@ public sealed class Hud
         _xpBar = UiStyle.Bar(UiStyle.Xp, 10);
         _xpBar.Position = new Vector2(left, 69); _xpBar.Size = new Vector2(inner, 12);
         frame.AddChild(_xpBar);
+
+        // --- opções (canto de baixo, à direita): qualidade dos gráficos, tela e quadros por segundo ---
+        var options = UiStyle.Button("Opções", 13);
+        options.Name = "OptionsButton";
+        options.TooltipText = "Opções de gráfico (O)";
+        options.AnchorLeft = options.AnchorRight = options.AnchorTop = options.AnchorBottom = 1f;
+        options.OffsetLeft = -106; options.OffsetRight = -14; options.OffsetTop = -42; options.OffsetBottom = -10;
+        options.Pressed += () => OptionsPressed?.Invoke();
+        root.AddChild(options);
+        _fps = new FpsLabel { Visible = false };
+        _fps.AnchorLeft = _fps.AnchorRight = _fps.AnchorTop = _fps.AnchorBottom = 1f;
+        _fps.OffsetLeft = -214; _fps.OffsetRight = -14; _fps.OffsetTop = -66; _fps.OffsetBottom = -46;
+        root.AddChild(_fps);
 
         // --- mensagens (acima da barra, à esquerda) ---------------------------------------
         _log = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End, Name = "MessageLog" };
@@ -401,6 +416,9 @@ public sealed class Hud
     public void AddWindow(GameWindow window) => _windows.AddChild(window.Root);
 
     public void SetHeader(string text) => _header.Text = text;
+
+    /// <summary>Liga ou desliga o contador de quadros por segundo (opção da janela de Opções).</summary>
+    public void SetFpsVisible(bool visible) => _fps.Visible = visible;
 
     public void UpdateStats(PlayerStats s)
     {
