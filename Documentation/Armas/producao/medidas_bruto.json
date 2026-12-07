@@ -1,0 +1,266 @@
+{
+ "lote2_01": {
+  "faces": 19258,
+  "ilhas": 49,
+  "ilhas_pequenas": 9,
+  "largura": 0.233,
+  "espessura": 0.072,
+  "espessura_p98": 0.059
+ },
+ "lote2_02": {
+  "faces": 19326,
+  "ilhas": 541,
+  "ilhas_pequenas": 511,
+  "largura": 0.422,
+  "espessura": 0.082,
+  "espessura_p98": 0.068
+ },
+ "lote2_03": {
+  "faces": 19804,
+  "ilhas": 63,
+  "ilhas_pequenas": 10,
+  "largura": 0.43,
+  "espessura": 0.106,
+  "espessura_p98": 0.067
+ },
+ "lote2_04": {
+  "faces": 19732,
+  "ilhas": 77,
+  "ilhas_pequenas": 30,
+  "largura": 0.492,
+  "espessura": 0.102,
+  "espessura_p98": 0.062
+ },
+ "lote2_05": {
+  "faces": 18560,
+  "ilhas": 204,
+  "ilhas_pequenas": 135,
+  "largura": 0.351,
+  "espessura": 0.065,
+  "espessura_p98": 0.035
+ },
+ "lote2_06": {
+  "faces": 19472,
+  "ilhas": 46,
+  "ilhas_pequenas": 2,
+  "largura": 0.363,
+  "espessura": 0.068,
+  "espessura_p98": 0.043
+ },
+ "lote2_07": {
+  "faces": 19718,
+  "ilhas": 86,
+  "ilhas_pequenas": 35,
+  "largura": 0.348,
+  "espessura": 0.075,
+  "espessura_p98": 0.046
+ },
+ "lote2_08": {
+  "faces": 19948,
+  "ilhas": 60,
+  "ilhas_pequenas": 11,
+  "largura": 0.295,
+  "espessura": 0.091,
+  "espessura_p98": 0.055
+ },
+ "lote2_09": {
+  "faces": 19884,
+  "ilhas": 131,
+  "ilhas_pequenas": 64,
+  "largura": 0.224,
+  "espessura": 0.089,
+  "espessura_p98": 0.063
+ },
+ "lote2_11": {
+  "faces": 19972,
+  "ilhas": 55,
+  "ilhas_pequenas": 14,
+  "largura": 0.281,
+  "espessura": 0.078,
+  "espessura_p98": 0.039
+ },
+ "lote2_12": {
+  "faces": 19218,
+  "ilhas": 212,
+  "ilhas_pequenas": 156,
+  "largura": 0.385,
+  "espessura": 0.063,
+  "espessura_p98": 0.033
+ },
+ "lote2_13": {
+  "faces": 19516,
+  "ilhas": 109,
+  "ilhas_pequenas": 46,
+  "largura": 0.315,
+  "espessura": 0.055,
+  "espessura_p98": 0.03
+ },
+ "lote2_14": {
+  "faces": 19904,
+  "ilhas": 99,
+  "ilhas_pequenas": 41,
+  "largura": 0.492,
+  "espessura": 0.093,
+  "espessura_p98": 0.052
+ },
+ "lote2_15": {
+  "faces": 19478,
+  "ilhas": 151,
+  "ilhas_pequenas": 100,
+  "largura": 0.084,
+  "espessura": 0.085,
+  "espessura_p98": 0.047
+ },
+ "lote2_17": {
+  "faces": 19332,
+  "ilhas": 52,
+  "ilhas_pequenas": 11,
+  "largura": 0.54,
+  "espessura": 0.119,
+  "espessura_p98": 0.06
+ },
+ "lote2_18": {
+  "faces": 19494,
+  "ilhas": 102,
+  "ilhas_pequenas": 33,
+  "largura": 0.246,
+  "espessura": 0.104,
+  "espessura_p98": 0.063
+ },
+ "lote2_19": {
+  "faces": 19909,
+  "ilhas": 87,
+  "ilhas_pequenas": 38,
+  "largura": 0.445,
+  "espessura": 0.083,
+  "espessura_p98": 0.048
+ },
+ "lote2_20": {
+  "faces": 19422,
+  "ilhas": 65,
+  "ilhas_pequenas": 26,
+  "largura": 0.276,
+  "espessura": 0.276,
+  "espessura_p98": 0.189
+ },
+ "lote3_01": {
+  "faces": 19696,
+  "ilhas": 89,
+  "ilhas_pequenas": 37,
+  "largura": 0.378,
+  "espessura": 0.09,
+  "espessura_p98": 0.06
+ },
+ "lote3_02": {
+  "faces": 19434,
+  "ilhas": 63,
+  "ilhas_pequenas": 11,
+  "largura": 0.26,
+  "espessura": 0.073,
+  "espessura_p98": 0.044
+ },
+ "lote3_03": {
+  "faces": 19900,
+  "ilhas": 64,
+  "ilhas_pequenas": 15,
+  "largura": 0.275,
+  "espessura": 0.08,
+  "espessura_p98": 0.048
+ },
+ "lote3_04": {
+  "faces": 19946,
+  "ilhas": 68,
+  "ilhas_pequenas": 21,
+  "largura": 0.55,
+  "espessura": 0.113,
+  "espessura_p98": 0.067
+ },
+ "lote3_05": {
+  "faces": 18960,
+  "ilhas": 146,
+  "ilhas_pequenas": 83,
+  "largura": 0.34,
+  "espessura": 0.079,
+  "espessura_p98": 0.05
+ },
+ "lote3_06": {
+  "faces": 19958,
+  "ilhas": 82,
+  "ilhas_pequenas": 21,
+  "largura": 0.332,
+  "espessura": 0.094,
+  "espessura_p98": 0.06
+ },
+ "lote3_07": {
+  "faces": 19745,
+  "ilhas": 125,
+  "ilhas_pequenas": 58,
+  "largura": 0.393,
+  "espessura": 0.11,
+  "espessura_p98": 0.066
+ },
+ "lote3_08": {
+  "faces": 19654,
+  "ilhas": 71,
+  "ilhas_pequenas": 24,
+  "largura": 0.327,
+  "espessura": 0.08,
+  "espessura_p98": 0.051
+ },
+ "lote3_09": {
+  "faces": 19922,
+  "ilhas": 93,
+  "ilhas_pequenas": 34,
+  "largura": 0.233,
+  "espessura": 0.064,
+  "espessura_p98": 0.034
+ },
+ "lote3_10": {
+  "faces": 19925,
+  "ilhas": 95,
+  "ilhas_pequenas": 40,
+  "largura": 0.437,
+  "espessura": 0.092,
+  "espessura_p98": 0.053
+ },
+ "lote3_11": {
+  "faces": 19360,
+  "ilhas": 72,
+  "ilhas_pequenas": 20,
+  "largura": 0.296,
+  "espessura": 0.091,
+  "espessura_p98": 0.055
+ },
+ "lote3_12": {
+  "faces": 19952,
+  "ilhas": 51,
+  "ilhas_pequenas": 12,
+  "largura": 0.277,
+  "espessura": 0.069,
+  "espessura_p98": 0.047
+ },
+ "lote3_13": {
+  "faces": 19360,
+  "ilhas": 89,
+  "ilhas_pequenas": 33,
+  "largura": 0.722,
+  "espessura": 0.093,
+  "espessura_p98": 0.064
+ },
+ "lote3_14": {
+  "faces": 19656,
+  "ilhas": 72,
+  "ilhas_pequenas": 18,
+  "largura": 0.592,
+  "espessura": 0.242,
+  "espessura_p98": 0.211
+ },
+ "lote3_15": {
+  "faces": 19512,
+  "ilhas": 69,
+  "ilhas_pequenas": 15,
+  "largura": 0.306,
+  "espessura": 0.091,
+  "espessura_p98": 0.061
+ }
+}

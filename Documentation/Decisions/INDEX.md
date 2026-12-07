@@ -180,3 +180,4 @@
 | 168 | Dark Knight: animações refeitas como base de movimento de todas as classes; bote do dragão dourado recuado; ritmo do passo pela velocidade real | ✅ Aprovado | 205 |  |
 | 169 | Armas do Dark Knight: pedidos de arte para o ChatGPT, na mesma quantidade do MU original (42) | ✅ Aprovado | 206 |  |
 | 170 | Armas do cavaleiro: cada arma exige pontos de Força e de Agilidade como no original, e nível só em três | APROVADA (alternativa C) | 207 | [`DEC-170_armas_do_cavaleiro_nivel_de_uso.md`](DEC-170_armas_do_cavaleiro_nivel_de_uso.md) |
+| 171 | Armas do cavaleiro: aparecem como no original, com cinco ajustes | APROVADA (alternativa A, com os cinco ajustes do especialista) | 208 | [`DEC-171_armas_do_cavaleiro_onde_aparecem.md`](DEC-171_armas_do_cavaleiro_onde_aparecem.md) |

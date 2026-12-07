@@ -31,6 +31,24 @@ for fam, w in todas:
     cedo = max(1 + int(math.ceil(pts / float(PONTOS))), r["lvl"], 1)
     O[w[0]] = dict(fo=fo, ag=ag, nv=r["lvl"], cedo=cedo, dmin=r["dmin"], dmax=r["dmax"], cai=r["drops"] == "true", drop=r["drop"])
 
+# ---- onde aparece no original (OpenMU: MerchantStores.cs e DefaultDropGenerator.cs) ----
+LOJAS = json.load(io.open(os.path.join(AQUI, "original_lojas_openmu.json"), encoding="utf-8"))
+LOJAS.setdefault("Mace", [["HanzoTheBlacksmith", 2]])   # o arquivo diz "Mace" no comentário, mas o número aponta para a Estrela da Manhã
+NOME_LOJA = {"HanzoTheBlacksmith": "Hanzo (Lorencia)", "ZiennaStore": "Zienna (Devias)", "AlexStore": "Alex (Lorencia, versão posterior)",
+             "RheaStore": "Rhea (Elbeland, versão posterior)", "BoloStore": "Bolo (Karutan, versão posterior)"}
+SEM_QUEDA = {"M09": "máquina do Caos", "X01": "arma do Arcanjo, do Castelo de Sangue (de memória)", "X09": "origem não pesquisada"}
+MAIOR_MONSTRO = 52     # Rainha do Gelo, em Devias: o monstro mais forte do nosso jogo hoje (MonsterCatalog.cs)
+for fam, w in todas:
+    chave = w[1].lower().replace(" ", "")
+    r = OM[APELIDO.get(chave, chave)]
+    lj = []
+    for nome, mais in LOJAS.get(r["name"], []):
+        t = NOME_LOJA[nome]
+        if t not in lj:
+            lj.append(t)
+    O[w[0]]["loja"] = lj
+    O[w[0]]["monstro"] = ("monstro de nível %d a %d" % (r["drop"], r["drop"] + 11)) if O[w[0]]["cai"] else ("não cai: " + SEM_QUEDA[w[0]])
+
 # ---- imagens já feitas pelo Diretor ----
 IMG = {}
 def poe(cod, lote, n, duvida=False):
@@ -70,6 +88,7 @@ A("- **Força / Agilidade:** os pontos que a arma +0 comum exige. Traço = não 
 A("- **Nível:** o nível que a arma exige. Traço = não exige nível.")
 A("- **Mais cedo:** o nível em que um cavaleiro alcança a exigência se puser todos os pontos só nela (ele começa com %d de Força e %d de Agilidade e ganha %d pontos por nível, igual ao original). É o piso; na prática vem depois, porque o jogador também põe pontos em Vitalidade e Energia." % (FOR_BASE, AGI_BASE, PONTOS))
 A("- **Dano no original:** só para comparar a força entre as armas. Os números de dano do nosso jogo são outra escala e ainda não foram decididos.")
+A("- **Loja no original / Cai de:** onde a arma aparece no original. O monstro solta armas do nível dele até 11 níveis abaixo; a arma vem com +1 a cada 3 níveis que o monstro tem a mais. Traço na loja = nenhuma loja vende. **Aprovado para o nosso jogo em 2026-12-07 (#171), com cinco ajustes: nível de item próprio, +N na arma que cai (até +3), preço pela conta do original, as três lanças do Hanzo mantidas e valor próprio para a Máquina do Caos. Ainda não está no código.**")
 A("- **Imagem:** `L2 nº 6` = lote 2, imagem 6 da folha numerada; `L3` = lote 3. `?` = encaixe sugerido por mim; troque à vontade.")
 A("- **Hoje no jogo:** a arma do catálogo atual que corresponde, com o que ela exige hoje.")
 A("")
@@ -88,11 +107,11 @@ def tr(v):
 for fam, lst in FAM:
     A("## " + fam)
     A("")
-    A("| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Imagem | Hoje no jogo |")
-    A("|---|---|---|---|---|---|---|---|---|---|---|")
+    A("| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |")
+    A("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for w in sorted(lst, key=lambda w: (w[3], w[0])):
         o = O[w[0]]
-        A("| %s | %s | %s | %s | %s | %s | %s | %d | %d-%d | %s | %s |" % (w[0], w[12], w[1], "**duas**" if w[5] == 2 else "uma", tr(o["fo"]), tr(o["ag"]), ("**%d**" % o["nv"]) if o["nv"] else "-", o["cedo"], o["dmin"], o["dmax"], ", ".join(IMG.get(w[0], [])) or "falta", atual.get(w[0], "-")))
+        A("| %s | %s | %s | %s | %s | %s | %s | %d | %d-%d | %s | %s | %s | %s |" % (w[0], w[12], w[1], "**duas**" if w[5] == 2 else "uma", tr(o["fo"]), tr(o["ag"]), ("**%d**" % o["nv"]) if o["nv"] else "-", o["cedo"], o["dmin"], o["dmax"], "; ".join(o["loja"]) or "-", o["monstro"], ", ".join(IMG.get(w[0], [])) or "falta", atual.get(w[0], "-")))
     A("")
 A("## Todas, da que se alcança mais cedo à mais tarde")
 A("")
@@ -101,6 +120,16 @@ A("|---|---|---|---|---|---|---|---|")
 for fam, w in ordem:
     o = O[w[0]]
     A("| %d | %s | %s | %s | %s | %s | %s | %s |" % (o["cedo"], w[0], w[12], fam.split(" ")[0], "duas" if w[5] == 2 else "uma", tr(o["fo"]), tr(o["ag"]), tr(o["nv"])))
+A("")
+na_loja = [w for f, w in todas if O[w[0]]["loja"]]
+era = [w for w in na_loja if any("posterior" not in t for t in O[w[0]]["loja"])]
+cai_hoje = [w for f, w in todas if O[w[0]]["cai"] and O[w[0]]["drop"] <= MAIOR_MONSTRO]
+A("## Onde cada arma aparece no original")
+A("")
+A("- **Lojas:** %d das 51 são vendidas em loja. %d delas desde a primeira versão do jogo: o Hanzo, em Lorencia, vende %d (as mais fracas, até a Lâmina Larga) e a Zienna, em Devias, vende %d (até a Espada Gigante e a Espada Solar). As outras %d entraram em lojas de versões posteriores (as lanças do Alex e duas de cidades que o nosso jogo não tem)." % (len(na_loja), len(era), sum(1 for w in era if "Hanzo (Lorencia)" in O[w[0]]["loja"]), sum(1 for w in era if "Zienna (Devias)" in O[w[0]]["loja"]), len(na_loja) - len(era)))
+A("- **Só de monstro, evento ou máquina:** as outras %d, entre elas todas as mais fortes." % (51 - len(na_loja)))
+A("- **Monstros:** cada monstro solta armas do nível dele até 11 abaixo. Pela conta do especialista, 30 das 48 que caem têm hoje um monstro de campo que as solte (o mais forte é a Rainha do Gelo, nível %d, e não há monstro de campo do nível 37 ao 41); contando os eventos e as invasões, 43. As outras esperam os mapas que ainda não existem." % MAIOR_MONSTRO)
+A("- **Correção:** eu tinha dito que, no original, a arma forte só vem de monstro forte. Não é bem assim: a loja de Devias vende até a Espada Gigante. O que segura a arma de loja é o preço em Zen e os pontos; só as do topo vêm apenas de monstro, evento ou máquina.")
 A("")
 A("## Dois desenhos para a mesma arma")
 A("")
@@ -119,7 +148,7 @@ A("## O que muda no jogo se for assim")
 A("")
 A("1. **As nove armas de hoje mudam de exigência.** Hoje cada uma exige um nível e uma Força da curva das decisões #41 e #52. Como no original: 901 (Espada do Assassino) passa de nível 20 e FOR 24 para FOR %d e AGI %d, sem nível; 902 (Gládio) de nível 120 e FOR 187 para FOR %d; 903 (Lâmina Larga) de nível 220 e FOR 422 para FOR %d e AGI %d; 904 (Espada Gigante) de nível 380 e FOR 912 para FOR %d; Lança do Dragão de nível 300 e FOR 620 para FOR %d e AGI %d; Machado do Dragão do Caos de nível 70 e FOR 110 para FOR %d e AGI %d." % (O["E04"]["fo"], O["E04"]["ag"], O["E06"]["fo"], O["E10"]["fo"], O["E10"]["ag"], O["E14"]["fo"], O["H02"]["fo"], O["H02"]["ag"], O["M09"]["fo"], O["M09"]["ag"]))
 A("2. **O jogo hoje só sabe exigir um atributo por item.** Para Força e Agilidade juntas é preciso mudar o catálogo, a regra de equipar, a mensagem de rede e a tela do item (servidor e cliente).")
-A("3. **Onde cada arma aparece passa a ser o que segura a progressão.** Se o Hanzo vender todas, um cavaleiro de nível 150 compra a melhor espada. Como no original, a arma forte tem de vir só de monstro forte (ou de evento). Isto é a decisão seguinte.")
+A("3. **Onde cada arma aparece e quanto custa passam a ser o que segura a progressão** (#171, aprovada em 2026-12-07; ainda não está no código). Hoje o jogo usa o nível exigido para escolher o que o monstro solta e para calcular o preço; sem nível exigido, qualquer monstro soltaria qualquer arma do cavaleiro e todas custariam 203 Zen. Por isso cada arma precisa ter o seu nível de item, como no original.")
 A("4. **Só o cavaleiro muda.** As outras sete classes clássicas continuam nos quatro degraus da #52 até decisão própria.")
 A("5. **Dano:** não está decidido aqui. A coluna \"Dano no original\" é só referência.")
 A("")

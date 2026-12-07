@@ -23,6 +23,7 @@ Fonte: `Research/OpenMU` (código aberto, licença MIT), arquivos `VersionSeason
 - **Nível:** o nível que a arma exige. Traço = não exige nível.
 - **Mais cedo:** o nível em que um cavaleiro alcança a exigência se puser todos os pontos só nela (ele começa com 28 de Força e 20 de Agilidade e ganha 5 pontos por nível, igual ao original). É o piso; na prática vem depois, porque o jogador também põe pontos em Vitalidade e Energia.
 - **Dano no original:** só para comparar a força entre as armas. Os números de dano do nosso jogo são outra escala e ainda não foram decididos.
+- **Loja no original / Cai de:** onde a arma aparece no original. O monstro solta armas do nível dele até 11 níveis abaixo; a arma vem com +1 a cada 3 níveis que o monstro tem a mais. Traço na loja = nenhuma loja vende. **Aprovado para o nosso jogo em 2026-12-07 (#171), com cinco ajustes: nível de item próprio, +N na arma que cai (até +3), preço pela conta do original, as três lanças do Hanzo mantidas e valor próprio para a Máquina do Caos. Ainda não está no código.**
 - **Imagem:** `L2 nº 6` = lote 2, imagem 6 da folha numerada; `L3` = lote 3. `?` = encaixe sugerido por mim; troque à vontade.
 - **Hoje no jogo:** a arma do catálogo atual que corresponde, com o que ela exige hoje.
 
@@ -35,79 +36,79 @@ Fonte: `Research/OpenMU` (código aberto, licença MIT), arquivos `VersionSeason
 
 ## Espadas
 
-| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Imagem | Hoje no jogo |
-|---|---|---|---|---|---|---|---|---|---|---|
-| E01 | Espada Curta | Short Sword | uma | 25 | - | - | 1 | 3-7 | falta | 1 Espada Curta (nível 1) |
-| E02 | Punhal de Ferro | Kris | uma | 27 | 27 | - | 3 | 6-11 | falta | - |
-| E03 | Florete de Duelo | Rapier | uma | 33 | 30 | - | 4 | 9-15 | L3 nº 8? | - |
-| E04 | Espada do Assassino | Sword of Assassin | uma | 41 | 34 | - | 7 | 12-18 | falta | 901 (nível 20, FOR 24) |
-| E05 | Catana Temperada | Katana | uma | 58 | 39 | - | 11 | 16-26 | falta | - |
-| E06 | Gládio | Gladius | uma | 86 | - | - | 13 | 20-30 | L3 nº 2? | 902 (nível 120, FOR 187) |
-| E07 | Cutelo de Guerra | Falchion | uma | 106 | - | - | 17 | 24-34 | falta | - |
-| E08 | Espada da Serpente | Serpent Sword | uma | 137 | - | - | 23 | 30-40 | L3 nº 6? | - |
-| E09 | Espada da Salamandra | Sword of Salamander | **duas** | 118 | - | - | 19 | 32-46 | L3 nº 10? | - |
-| E10 | Lâmina Larga | Blade | uma | 106 | 74 | - | 28 | 36-47 | L2 nº 1 | 903 (nível 220, FOR 422) |
-| E11 | Sabre Pálido | Light Saber | **duas** | 116 | 92 | - | 33 | 47-61 | falta | - |
-| E12 | Espada Lendária | Legendary Sword | **duas** | 178 | - | - | 31 | 56-72 | L3 nº 11? | - |
-| E13 | Lâmina Dupla | Double Blade | uma | 120 | 120 | - | 40 | 48-56 | falta | - |
-| E14 | Espada Gigante | Giant Sword | **duas** | 238 | - | - | 43 | 60-85 | L3 nº 12? | 904 (nível 380, FOR 912) |
-| E15 | Espada Solar | Heliacal Sword | **duas** | 255 | - | - | 47 | 73-98 | L3 nº 7? | - |
-| E16 | Espada do Relâmpago | Lightning Sword | uma | 179 | 108 | - | 49 | 59-67 | L3 nº 3? | - |
-| E17 | Espada de Cristal | Crystal Sword | **duas** | 300 | 171 | - | 86 | 89-120 | L3 nº 15? | - |
-| E18 | Espada da Destruição | Sword of Destruction | uma | 413 | 167 | - | 108 | 82-90 | L2 nº 18 | - |
+| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E01 | Espada Curta | Short Sword | uma | 25 | - | - | 1 | 3-7 | Hanzo (Lorencia); Rhea (Elbeland, versão posterior) | monstro de nível 3 a 14 | falta | 1 Espada Curta (nível 1) |
+| E02 | Punhal de Ferro | Kris | uma | 27 | 27 | - | 3 | 6-11 | Hanzo (Lorencia); Rhea (Elbeland, versão posterior) | monstro de nível 6 a 17 | falta | - |
+| E03 | Florete de Duelo | Rapier | uma | 33 | 30 | - | 4 | 9-15 | Hanzo (Lorencia); Rhea (Elbeland, versão posterior) | monstro de nível 9 a 20 | L3 nº 8? | - |
+| E04 | Espada do Assassino | Sword of Assassin | uma | 41 | 34 | - | 7 | 12-18 | Hanzo (Lorencia) | monstro de nível 12 a 23 | falta | 901 (nível 20, FOR 24) |
+| E05 | Catana Temperada | Katana | uma | 58 | 39 | - | 11 | 16-26 | - | monstro de nível 16 a 27 | falta | - |
+| E06 | Gládio | Gladius | uma | 86 | - | - | 13 | 20-30 | Hanzo (Lorencia) | monstro de nível 20 a 31 | L3 nº 2? | 902 (nível 120, FOR 187) |
+| E07 | Cutelo de Guerra | Falchion | uma | 106 | - | - | 17 | 24-34 | Hanzo (Lorencia) | monstro de nível 24 a 35 | falta | - |
+| E08 | Espada da Serpente | Serpent Sword | uma | 137 | - | - | 23 | 30-40 | Hanzo (Lorencia) | monstro de nível 30 a 41 | L3 nº 6? | - |
+| E09 | Espada da Salamandra | Sword of Salamander | **duas** | 118 | - | - | 19 | 32-46 | Zienna (Devias) | monstro de nível 32 a 43 | L3 nº 10? | - |
+| E10 | Lâmina Larga | Blade | uma | 106 | 74 | - | 28 | 36-47 | Hanzo (Lorencia) | monstro de nível 36 a 47 | L2 nº 1 | 903 (nível 220, FOR 422) |
+| E11 | Sabre Pálido | Light Saber | **duas** | 116 | 92 | - | 33 | 47-61 | Alex (Lorencia, versão posterior) | monstro de nível 40 a 51 | falta | - |
+| E12 | Espada Lendária | Legendary Sword | **duas** | 178 | - | - | 31 | 56-72 | Zienna (Devias) | monstro de nível 44 a 55 | L3 nº 11? | - |
+| E13 | Lâmina Dupla | Double Blade | uma | 120 | 120 | - | 40 | 48-56 | Zienna (Devias) | monstro de nível 48 a 59 | falta | - |
+| E14 | Espada Gigante | Giant Sword | **duas** | 238 | - | - | 43 | 60-85 | Zienna (Devias) | monstro de nível 52 a 63 | L3 nº 12? | 904 (nível 380, FOR 912) |
+| E15 | Espada Solar | Heliacal Sword | **duas** | 255 | - | - | 47 | 73-98 | Zienna (Devias) | monstro de nível 56 a 67 | L3 nº 7? | - |
+| E16 | Espada do Relâmpago | Lightning Sword | uma | 179 | 108 | - | 49 | 59-67 | Zienna (Devias) | monstro de nível 59 a 70 | L3 nº 3? | - |
+| E17 | Espada de Cristal | Crystal Sword | **duas** | 300 | 171 | - | 86 | 89-120 | - | monstro de nível 72 a 83 | L3 nº 15? | - |
+| E18 | Espada da Destruição | Sword of Destruction | uma | 413 | 167 | - | 108 | 82-90 | Bolo (Karutan, versão posterior) | monstro de nível 82 a 93 | L2 nº 18 | - |
 
 ## Machados
 
-| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Imagem | Hoje no jogo |
-|---|---|---|---|---|---|---|---|---|---|---|
-| M01 | Machadinha | Small Axe | uma | 21 | - | - | 1 | 1-6 | falta | - |
-| M02 | Machado de Mão | Hand Axe | uma | 28 | - | - | 1 | 4-9 | falta | - |
-| M03 | Machado de Duas Lâminas | Double Axe | uma | 57 | - | - | 7 | 14-24 | falta | - |
-| M04 | Tomahawk | Tomahawk | uma | 74 | - | - | 11 | 18-28 | L2 nº 2? | - |
-| M05 | Machado de Batalha | Battle Axe | **duas** | 128 | - | - | 21 | 36-44 | L2 nº 4? | - |
-| M06 | Machado Nobre | Nikkea Axe | **duas** | 152 | - | - | 26 | 38-50 | L3 nº 4? | - |
-| M07 | Machado do Abismo | Larkan Axe | **duas** | 213 | - | - | 38 | 54-67 | L2 nº 3 | - |
-| M08 | Machado Crescente | Crescent Axe | **duas** | 182 | 84 | - | 45 | 69-89 | L2 nº 17? | - |
-| M09 | Machado do Dragão do Caos | Chaos Dragon Axe | **duas** | 335 | 132 | - | 85 | 102-130 | L2 nº 14 | 45 (nível 70, FOR 110) |
+| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| M01 | Machadinha | Small Axe | uma | 21 | - | - | 1 | 1-6 | Rhea (Elbeland, versão posterior) | monstro de nível 1 a 12 | falta | - |
+| M02 | Machado de Mão | Hand Axe | uma | 28 | - | - | 1 | 4-9 | Hanzo (Lorencia); Rhea (Elbeland, versão posterior) | monstro de nível 4 a 15 | falta | - |
+| M03 | Machado de Duas Lâminas | Double Axe | uma | 57 | - | - | 7 | 14-24 | Hanzo (Lorencia) | monstro de nível 14 a 25 | falta | - |
+| M04 | Tomahawk | Tomahawk | uma | 74 | - | - | 11 | 18-28 | Hanzo (Lorencia) | monstro de nível 18 a 29 | L2 nº 2? | - |
+| M05 | Machado de Batalha | Battle Axe | **duas** | 128 | - | - | 21 | 36-44 | - | monstro de nível 30 a 41 | L2 nº 4? | - |
+| M06 | Machado Nobre | Nikkea Axe | **duas** | 152 | - | - | 26 | 38-50 | - | monstro de nível 34 a 45 | L3 nº 4? | - |
+| M07 | Machado do Abismo | Larkan Axe | **duas** | 213 | - | - | 38 | 54-67 | - | monstro de nível 46 a 57 | L2 nº 3 | - |
+| M08 | Machado Crescente | Crescent Axe | **duas** | 182 | 84 | - | 45 | 69-89 | - | monstro de nível 54 a 65 | L2 nº 17? | - |
+| M09 | Machado do Dragão do Caos | Chaos Dragon Axe | **duas** | 335 | 132 | - | 85 | 102-130 | - | não cai: máquina do Caos | L2 nº 14 | 45 (nível 70, FOR 110) |
 
 ## Maças e martelos
 
-| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Imagem | Hoje no jogo |
-|---|---|---|---|---|---|---|---|---|---|---|
-| C01 | Maça de Ferro | Mace | uma | 41 | - | - | 4 | 7-13 | falta | - |
-| C02 | Estrela da Manhã | Morning Star | uma | 59 | - | - | 8 | 13-22 | L2 nº 20 | - |
-| C03 | Mangual | Flail | uma | 72 | 53 | - | 17 | 22-32 | falta | - |
-| C04 | Grande Martelo | Great Hammer | **duas** | 191 | - | - | 34 | 45-56 | L3 nº 14? | - |
-| C05 | Estrela de Cristal | Crystal Morning Star | **duas** | 277 | - | - | 51 | 78-107 | falta | - |
+| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C01 | Maça de Ferro | Mace | uma | 41 | - | - | 4 | 7-13 | Hanzo (Lorencia) | monstro de nível 7 a 18 | falta | - |
+| C02 | Estrela da Manhã | Morning Star | uma | 59 | - | - | 8 | 13-22 | Hanzo (Lorencia) | monstro de nível 13 a 24 | L2 nº 20 | - |
+| C03 | Mangual | Flail | uma | 72 | 53 | - | 17 | 22-32 | - | monstro de nível 22 a 33 | falta | - |
+| C04 | Grande Martelo | Great Hammer | **duas** | 191 | - | - | 34 | 45-56 | Alex (Lorencia, versão posterior) | monstro de nível 38 a 49 | L3 nº 14? | - |
+| C05 | Estrela de Cristal | Crystal Morning Star | **duas** | 277 | - | - | 51 | 78-107 | - | monstro de nível 66 a 77 | falta | - |
 
 ## Lanças e armas de haste
 
-| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Imagem | Hoje no jogo |
-|---|---|---|---|---|---|---|---|---|---|---|
-| H01 | Acha Dupla | Double Poleaxe | **duas** | 47 | 39 | - | 9 | 19-31 | falta | - |
-| H02 | Lança do Dragão | Dragon Lance | **duas** | 51 | 42 | - | 10 | 21-33 | falta | 27 (nível 300, FOR 620) |
-| H03 | Alabarda | Halberd | **duas** | 59 | 48 | - | 13 | 25-35 | falta | - |
-| H04 | Lança | Spear | **duas** | 68 | 54 | - | 16 | 30-41 | falta | 26 (nível 150, FOR 300) |
-| H05 | Tridente Gigante | Giant Trident | **duas** | 98 | 46 | - | 21 | 35-43 | falta | - |
-| H06 | Bardiche | Berdysh | **duas** | 108 | 75 | - | 28 | 42-54 | falta | - |
-| H07 | Lança Leve | Light Spear | **duas** | 95 | 108 | - | 32 | 50-63 | L2 nº 15 | 25 (nível 50, FOR 150) |
-| H08 | Lança da Serpente | Serpent Spear | **duas** | 144 | 61 | - | 33 | 58-80 | L3 nº 9? | - |
-| H09 | Grande Foice | Great Scythe | **duas** | 165 | 101 | - | 45 | 71-92 | L2 nº 16, L3 nº 13? | - |
-| H10 | Podão Infernal | Bill of Balrog | **duas** | 171 | 114 | - | 49 | 76-102 | L2 nº 13 | - |
+| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| H01 | Acha Dupla | Double Poleaxe | **duas** | 47 | 39 | - | 9 | 19-31 | Alex (Lorencia, versão posterior) | monstro de nível 13 a 24 | falta | - |
+| H02 | Lança do Dragão | Dragon Lance | **duas** | 51 | 42 | - | 10 | 21-33 | - | monstro de nível 15 a 26 | falta | 27 (nível 300, FOR 620) |
+| H03 | Alabarda | Halberd | **duas** | 59 | 48 | - | 13 | 25-35 | - | monstro de nível 19 a 30 | falta | - |
+| H04 | Lança | Spear | **duas** | 68 | 54 | - | 16 | 30-41 | Alex (Lorencia, versão posterior) | monstro de nível 23 a 34 | falta | 26 (nível 150, FOR 300) |
+| H05 | Tridente Gigante | Giant Trident | **duas** | 98 | 46 | - | 21 | 35-43 | Alex (Lorencia, versão posterior) | monstro de nível 29 a 40 | falta | - |
+| H06 | Bardiche | Berdysh | **duas** | 108 | 75 | - | 28 | 42-54 | Alex (Lorencia, versão posterior) | monstro de nível 37 a 48 | falta | - |
+| H07 | Lança Leve | Light Spear | **duas** | 95 | 108 | - | 32 | 50-63 | Alex (Lorencia, versão posterior) | monstro de nível 42 a 53 | L2 nº 15 | 25 (nível 50, FOR 150) |
+| H08 | Lança da Serpente | Serpent Spear | **duas** | 144 | 61 | - | 33 | 58-80 | Alex (Lorencia, versão posterior) | monstro de nível 46 a 57 | L3 nº 9? | - |
+| H09 | Grande Foice | Great Scythe | **duas** | 165 | 101 | - | 45 | 71-92 | Zienna (Devias) | monstro de nível 54 a 65 | L2 nº 16, L3 nº 13? | - |
+| H10 | Podão Infernal | Bill of Balrog | **duas** | 171 | 114 | - | 49 | 76-102 | Zienna (Devias) | monstro de nível 63 a 74 | L2 nº 13 | - |
 
 ## Posteriores (Parte 5)
 
-| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Imagem | Hoje no jogo |
-|---|---|---|---|---|---|---|---|---|---|---|
-| X01 | Espada Divina do Arcanjo | Divine Sword of Archangel | uma | 381 | 149 | - | 98 | 220-230 | L2 nº 5?, L2 nº 19 | - |
-| X02 | Lança Dracônica | Dragon Spear | **duas** | 489 | 185 | - | 127 | 112-140 | L2 nº 9 | - |
-| X03 | Quebra-Trevas | Dark Breaker | **duas** | 581 | 176 | - | 143 | 128-153 | L2 nº 10, L3 nº 1? | - |
-| X04 | Alvorada | Daybreak | **duas** | 682 | 123 | - | 153 | 182-218 | L2 nº 12? | - |
-| X05 | Quebra-Espadas | Sword Breaker | uma | 231 | 722 | **380** | 380 | 91-99 | L2 nº 7 | - |
-| X06 | Flamberga | Flamberge | uma | 813 | 237 | **380** | 380 | 115-126 | L2 nº 6 | - |
-| X07 | Lâmina do Cavaleiro | Knight Blade | uma | 507 | 179 | - | 129 | 107-115 | L3 nº 5? | - |
-| X08 | Lâmina de Osso | Bone Blade | uma | 461 | 174 | **380** | 380 | 122-135 | L2 nº 8 | - |
-| X09 | Haste Real Ancestral | Beuroba | **duas** | 690 | 130 | - | 156 | 190-226 | L2 nº 11 | - |
+| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Loja no original | Cai de | Imagem | Hoje no jogo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| X01 | Espada Divina do Arcanjo | Divine Sword of Archangel | uma | 381 | 149 | - | 98 | 220-230 | - | não cai: arma do Arcanjo, do Castelo de Sangue (de memória) | L2 nº 5?, L2 nº 19 | - |
+| X02 | Lança Dracônica | Dragon Spear | **duas** | 489 | 185 | - | 127 | 112-140 | - | monstro de nível 92 a 103 | L2 nº 9 | - |
+| X03 | Quebra-Trevas | Dark Breaker | **duas** | 581 | 176 | - | 143 | 128-153 | - | monstro de nível 104 a 115 | L2 nº 10, L3 nº 1? | - |
+| X04 | Alvorada | Daybreak | **duas** | 682 | 123 | - | 153 | 182-218 | - | monstro de nível 115 a 126 | L2 nº 12? | - |
+| X05 | Quebra-Espadas | Sword Breaker | uma | 231 | 722 | **380** | 380 | 91-99 | - | monstro de nível 133 a 144 | L2 nº 7 | - |
+| X06 | Flamberga | Flamberge | uma | 813 | 237 | **380** | 380 | 115-126 | - | monstro de nível 137 a 148 | L2 nº 6 | - |
+| X07 | Lâmina do Cavaleiro | Knight Blade | uma | 507 | 179 | - | 129 | 107-115 | - | monstro de nível 140 a 151 | L3 nº 5? | - |
+| X08 | Lâmina de Osso | Bone Blade | uma | 461 | 174 | **380** | 380 | 122-135 | - | monstro de nível 147 a 158 | L2 nº 8 | - |
+| X09 | Haste Real Ancestral | Beuroba | **duas** | 690 | 130 | - | 156 | 190-226 | - | não cai: origem não pesquisada | L2 nº 11 | - |
 
 ## Todas, da que se alcança mais cedo à mais tarde
 
@@ -165,6 +166,13 @@ Fonte: `Research/OpenMU` (código aberto, licença MIT), arquivos `VersionSeason
 | 380 | X06 | Flamberga | Posteriores | uma | 813 | 237 | 380 |
 | 380 | X08 | Lâmina de Osso | Posteriores | uma | 461 | 174 | 380 |
 
+## Onde cada arma aparece no original
+
+- **Lojas:** 31 das 51 são vendidas em loja. 21 delas desde a primeira versão do jogo: o Hanzo, em Lorencia, vende 13 (as mais fracas, até a Lâmina Larga) e a Zienna, em Devias, vende 8 (até a Espada Gigante e a Espada Solar). As outras 10 entraram em lojas de versões posteriores (as lanças do Alex e duas de cidades que o nosso jogo não tem).
+- **Só de monstro, evento ou máquina:** as outras 20, entre elas todas as mais fortes.
+- **Monstros:** cada monstro solta armas do nível dele até 11 abaixo. Pela conta do especialista, 30 das 48 que caem têm hoje um monstro de campo que as solte (o mais forte é a Rainha do Gelo, nível 52, e não há monstro de campo do nível 37 ao 41); contando os eventos e as invasões, 43. As outras esperam os mapas que ainda não existem.
+- **Correção:** eu tinha dito que, no original, a arma forte só vem de monstro forte. Não é bem assim: a loja de Devias vende até a Espada Gigante. O que segura a arma de loja é o preço em Zen e os pontos; só as do topo vêm apenas de monstro, evento ou máquina.
+
 ## Dois desenhos para a mesma arma
 
 - **H09**: L2 nº 16 e L3 nº 13?.
@@ -183,7 +191,7 @@ Do lote 1 ainda dá para refazer em tamanho grande, com `prompts/refazer_lote1.t
 
 1. **As nove armas de hoje mudam de exigência.** Hoje cada uma exige um nível e uma Força da curva das decisões #41 e #52. Como no original: 901 (Espada do Assassino) passa de nível 20 e FOR 24 para FOR 41 e AGI 34, sem nível; 902 (Gládio) de nível 120 e FOR 187 para FOR 86; 903 (Lâmina Larga) de nível 220 e FOR 422 para FOR 106 e AGI 74; 904 (Espada Gigante) de nível 380 e FOR 912 para FOR 238; Lança do Dragão de nível 300 e FOR 620 para FOR 51 e AGI 42; Machado do Dragão do Caos de nível 70 e FOR 110 para FOR 335 e AGI 132.
 2. **O jogo hoje só sabe exigir um atributo por item.** Para Força e Agilidade juntas é preciso mudar o catálogo, a regra de equipar, a mensagem de rede e a tela do item (servidor e cliente).
-3. **Onde cada arma aparece passa a ser o que segura a progressão.** Se o Hanzo vender todas, um cavaleiro de nível 150 compra a melhor espada. Como no original, a arma forte tem de vir só de monstro forte (ou de evento). Isto é a decisão seguinte.
+3. **Onde cada arma aparece e quanto custa passam a ser o que segura a progressão** (#171, aprovada em 2026-12-07; ainda não está no código). Hoje o jogo usa o nível exigido para escolher o que o monstro solta e para calcular o preço; sem nível exigido, qualquer monstro soltaria qualquer arma do cavaleiro e todas custariam 203 Zen. Por isso cada arma precisa ter o seu nível de item, como no original.
 4. **Só o cavaleiro muda.** As outras sete classes clássicas continuam nos quatro degraus da #52 até decisão própria.
 5. **Dano:** não está decidido aqui. A coluna "Dano no original" é só referência.
 
