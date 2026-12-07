@@ -107,7 +107,8 @@ Consequências:
 | Guildas e guerra | `Guild`, `GuildEmblemRules` | `GuildService`, `GuildWorldService`, `GuildWarService` | `GuildMessages`, `GuildWorldMessages` | `Game.Guild.cs`, `Ui/GuildWindows` |
 | Eventos | `BloodCastleRules`, `DevilSquareRules`, `ChaosCastleRules`, `CastleSiegeRules`, `Castle` | `EventService`, `BloodCastleService`, `DevilSquareService`, `ChaosCastleService`, `CastleSiegeService` | `EventMessages`, `BloodCastleMessages`, `CastleSiegeMessages` | `Game.<Evento>.cs` e a janela de cada um em `Ui/` |
 | Animação (ritmo) | `AnimationRules` | — | — | `Game.cs` |
-| Opções de gráfico | — | — | — | `GraphicsSettings.cs`, `Game.Options.cs`, `Ui/OptionsWindow`, `Ui/FpsLabel`; conferência em `Tools/Graficos/` |
+| Opções de gráfico | — | — | — | `GraphicsSettings.cs`, `Game.Options.cs`, `Ui/OptionsWindow`, `Ui/FpsLabel`; conferência em `Tools/Graficos/` (`medir_quadro.gd` e `conferir_graficos.gd` para os níveis; `medir_cenario.gd` mede o custo do cenário da Lorencia nova em pontos escolhidos, #174) |
+| Escudos do cavaleiro (arte, #175) | — | — | — | Ainda fora do cliente. `Documentation/Escudos/`: desenhos do Diretor em `conceitos/`, e em `producao/` os brutos do Tripo, `preparar_escudos.py` com `tabela_preparo.json`, os prontos em `prontas/`, as folhas (`fotos_escudos.py`, `folha_escudos.py`, `folha_jogo.py`) e o teste que pendura o escudo no herói dentro do jogo (`jogo_escudos.gd`) |
 
 ## Caminho de uma mensagem
 

@@ -1,0 +1,158 @@
+{
+ "escudo_01": {
+  "triangulos": 18374,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.105,
+   0.712,
+   1.0
+  ],
+  "largura_sobre_altura": 0.713,
+  "espessura_sobre_altura": 0.105,
+  "materiais": 1
+ },
+ "escudo_02": {
+  "triangulos": 18968,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.578,
+   1.0,
+   1.001
+  ],
+  "largura_sobre_altura": 0.999,
+  "espessura_sobre_altura": 0.578,
+  "materiais": 1
+ },
+ "escudo_03": {
+  "triangulos": 19839,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 2,
+  "tamanho_no_arquivo_xyz": [
+   0.156,
+   0.698,
+   0.999
+  ],
+  "largura_sobre_altura": 0.699,
+  "espessura_sobre_altura": 0.156,
+  "materiais": 1
+ },
+ "escudo_04": {
+  "triangulos": 19848,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.637,
+   1.0,
+   1.0
+  ],
+  "largura_sobre_altura": 1.0,
+  "espessura_sobre_altura": 0.637,
+  "materiais": 1
+ },
+ "escudo_05": {
+  "triangulos": 19300,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.294,
+   0.791,
+   0.999
+  ],
+  "largura_sobre_altura": 0.792,
+  "espessura_sobre_altura": 0.294,
+  "materiais": 1
+ },
+ "escudo_06": {
+  "triangulos": 18927,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 3,
+  "tamanho_no_arquivo_xyz": [
+   0.177,
+   0.754,
+   1.0
+  ],
+  "largura_sobre_altura": 0.753,
+  "espessura_sobre_altura": 0.177,
+  "materiais": 1
+ },
+ "escudo_07": {
+  "triangulos": 19806,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.229,
+   0.786,
+   1.0
+  ],
+  "largura_sobre_altura": 0.786,
+  "espessura_sobre_altura": 0.229,
+  "materiais": 1
+ },
+ "escudo_08": {
+  "triangulos": 19811,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 2,
+  "tamanho_no_arquivo_xyz": [
+   0.165,
+   0.643,
+   0.999
+  ],
+  "largura_sobre_altura": 0.644,
+  "espessura_sobre_altura": 0.165,
+  "materiais": 1
+ },
+ "escudo_09": {
+  "triangulos": 19888,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.211,
+   0.786,
+   1.001
+  ],
+  "largura_sobre_altura": 0.785,
+  "espessura_sobre_altura": 0.211,
+  "materiais": 1
+ },
+ "escudo_10": {
+  "triangulos": 19484,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.409,
+   0.776,
+   1.0
+  ],
+  "largura_sobre_altura": 0.776,
+  "espessura_sobre_altura": 0.409,
+  "materiais": 1
+ },
+ "escudo_11": {
+  "triangulos": 19900,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.233,
+   0.753,
+   1.0
+  ],
+  "largura_sobre_altura": 0.753,
+  "espessura_sobre_altura": 0.233,
+  "materiais": 1
+ },
+ "escudo_12": {
+  "triangulos": 19666,
+  "pedacos_soldado": 1,
+  "arestas_abertas_soldado": 0,
+  "tamanho_no_arquivo_xyz": [
+   0.19,
+   0.722,
+   0.999
+  ],
+  "largura_sobre_altura": 0.723,
+  "espessura_sobre_altura": 0.19,
+  "materiais": 1
+ }
+}

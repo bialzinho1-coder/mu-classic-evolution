@@ -289,7 +289,11 @@ static func build(layout_path: String, show_collision := false, plain := false) 
 		var sink := []   # quanto a base do tipo entra no chão (m): raiz que nasce de dentro da terra, não pousada nela
 		var trunk := []  # raio do cilindro de colisão do tronco (m); a copa não tem colisão
 		for t in trees["tipos"]:
-			models.append(_meshes(t["arquivo"]))
+			var tree_meshes := _meshes(t["arquivo"])
+			if not plain:
+				for m in tree_meshes:
+					_sway(m[0])
+			models.append(tree_meshes)
 			sink.append(float(t.get("afundar", 0.0)))
 			trunk.append(float(t.get("colisao_raio", 0.0)))
 		var grove := Node3D.new()
@@ -303,6 +307,8 @@ static func build(layout_path: String, show_collision := false, plain := false) 
 				node.mesh = m[0]
 				node.transform = place * m[1]
 				node.visibility_range_end = TREE_RANGE
+				if not plain:
+					node.extra_cull_margin = 0.4  # o vento leva a copa até uns 25 cm para fora da caixa da malha
 				grove.add_child(node)
 			var r: float = trunk[int(a[0])] * float(a[4])
 			if r > 0.0:
@@ -865,6 +871,7 @@ uniform sampler2D tela : hint_screen_texture, repeat_disable, filter_linear_mipm
 uniform vec3 cor_raso : source_color = vec3(0.26, 0.5, 0.5);
 uniform vec3 cor_fundo : source_color = vec3(0.075, 0.22, 0.28);
 uniform vec3 cor_espuma : source_color = vec3(0.82, 0.87, 0.84);
+uniform vec3 cor_brilho : source_color = vec3(0.3, 0.42, 0.4);
 varying vec3 wp;
 float espessura(vec2 suv, float aqui, mat4 inv) {
 	float bruto = texture(profundidade, suv).r;
@@ -878,9 +885,16 @@ void vertex() {
 }
 void fragment() {
 	vec2 uv = wp.xz;
-	vec3 a = texture(ondas, uv * 0.15 + TIME * vec2(0.013, 0.008)).rgb;
-	vec3 b = texture(ondas, uv * 0.29 - TIME * vec2(0.009, 0.014)).rgb;
+	// duas camadas de onda que se cruzam, cada uma para um lado (decisão #174: mais ligeiras, para a água não parecer parada)
+	vec3 a = texture(ondas, uv * 0.15 + TIME * vec2(0.036, 0.022)).rgb;
+	vec3 b = texture(ondas, uv * 0.29 - TIME * vec2(0.027, 0.043)).rgb;
 	vec3 nm = mix(a, b, 0.5);
+	// a face da onda virada para o sol clareia e a outra escurece: é o que faz a ondulação aparecer vista de cima
+	float onda = dot(a.rg + b.rg - 1.0, vec2(0.62, 0.78));
+	// rede de luz na superfície: a mesma trama da espuma, duas vezes, uma contra a outra, torta pelas ondas
+	vec2 puxa = (nm.rg - 0.5) * 0.14;
+	float rede = min(texture(espuma, uv * 0.21 + puxa + TIME * vec2(0.021, 0.013)).r, texture(espuma, uv * 0.33 - puxa - TIME * vec2(0.017, 0.026)).r);
+	float luz = smoothstep(0.38, 0.85, rede) * 0.45 + smoothstep(0.16, 0.4, onda) * 0.4;
 	float aqui = -VERTEX.z;
 	float esp = max(0.0, espessura(SCREEN_UV, aqui, INV_PROJECTION_MATRIX)) * 0.72;   // metros de água, mais ou menos
 	// o que está debaixo d'água aparece torto pelas ondas (só onde o ponto torto também está debaixo d'água)
@@ -890,9 +904,9 @@ void fragment() {
 	}
 	vec3 atras = textureLod(tela, torto, 0.0).rgb;
 	float fundo = 1.0 - exp(-esp * 1.05);
-	vec3 tinta = mix(cor_raso, cor_fundo, smoothstep(0.1, 0.95, fundo));
+	vec3 tinta = mix(cor_raso, cor_fundo, smoothstep(0.1, 0.95, fundo)) * (1.0 + onda * 0.8) + cor_brilho * luz * smoothstep(0.05, 0.5, esp);
 	// espuma: renda parada na margem, marolas que chegam nela e manchas soltas que passam devagar
-	float renda = texture(espuma, uv * 0.5 + (nm.rg - 0.5) * 0.08 + TIME * vec2(0.018, 0.011)).r;
+	float renda = texture(espuma, uv * 0.5 + (nm.rg - 0.5) * 0.08 + TIME * vec2(0.03, 0.018)).r;
 	float beira = 1.0 - smoothstep(0.0, 0.42, esp);
 	float marola = smoothstep(0.72, 1.0, sin(esp * 11.0 - TIME * 1.25) * 0.5 + 0.5) * (1.0 - smoothstep(0.08, 0.95, esp));
 	float solta = smoothstep(0.55, 0.95, renda * texture(espuma, uv * 0.07 - TIME * vec2(0.006, 0.004)).r * 1.25) * 0.1;
@@ -937,6 +951,111 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+
+## Vento nas árvores (decisão #174): o tronco verga de leve a partir do chão e as folhas tremem um pouco, tudo na
+## placa de vídeo (conta feita por vértice, no desenho e na sombra), sem esqueleto nem código por quadro.
+## A altura é a do mundo (o chão das árvores é 0) e o passo de cada árvore sai do lugar dela, para não balançarem juntas.
+## O material do modelo é refeito aqui com as mesmas texturas e os mesmos valores (o motor não entrega o código do
+## material padrão para acrescentar o vento nele); o que este código não sabe refazer fica como está, sem vento.
+const SWAY_SHADER := """
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, %s;
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform sampler2D texture_albedo : source_color, %s;
+uniform sampler2D texture_normal : hint_roughness_normal, %s;
+uniform sampler2D texture_roughness : hint_default_white, %s;
+uniform sampler2D texture_metallic : hint_default_white, %s;
+uniform vec4 canal_rugosidade = vec4(0.0, 1.0, 0.0, 0.0);
+uniform vec4 canal_metal = vec4(0.0, 0.0, 1.0, 0.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float corte = 0.5;
+uniform float vento_forca = 1.0;
+uniform float vento_folha = 0.0;
+void vertex() {
+%s	vec3 pe = MODEL_MATRIX[3].xyz;
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float alto = clamp(w.y / 8.0, 0.0, 1.3);
+	float passo = pe.x * 0.37 + pe.z * 0.29;
+	float verga = sin(TIME * 1.15 + passo) * 0.085 + sin(TIME * 0.43 + passo * 0.6) * 0.06;
+	vec3 d = vec3(0.8, 0.0, 0.6) * verga * alto * alto;
+	float treme = sin(TIME * 2.9 + w.x * 1.7 + w.z * 1.3 + w.y * 0.9);
+	d += vec3(treme * 0.6, sin(TIME * 2.3 + w.x * 1.1 - w.z * 1.9) * 0.5, treme * -0.5) * 0.035 * vento_folha * alto;
+	// o deslocamento é no mundo; volta para o espaço do modelo (giro e escala igual nos três eixos)
+	VERTEX += (vec4(d * vento_forca, 0.0) * MODEL_MATRIX).xyz / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
+}
+void fragment() {
+	vec4 cor = texture(texture_albedo, UV);
+%s	ALBEDO = albedo.rgb * cor.rgb;
+	METALLIC = dot(texture(texture_metallic, UV), canal_metal) * metallic;
+	ROUGHNESS = dot(texture(texture_roughness, UV), canal_rugosidade) * roughness;
+	SPECULAR = specular;
+%s}
+"""
+const SWAY_SRGB := "	if (!OUTPUT_IS_SRGB) {\n		COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), COLOR.rgb * (1.0 / 12.92), lessThan(COLOR.rgb, vec3(0.04045)));\n	}\n"
+const SWAY_CHANNELS := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0), Vector4(0, 0, 0, 1), Vector4(0.333333, 0.333333, 0.333333, 0)]
+static var _sway_shaders := {}
+
+## Troca cada material da malha por um igual, com vento.
+static func _sway(mesh: Mesh) -> void:
+	for s in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(s) as BaseMaterial3D
+		if mat == null:
+			continue
+		var cut := mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		var unknown := ((mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and not cut) or mat.emission_enabled
+			or mat.ao_enabled or mat.rim_enabled or mat.clearcoat_enabled or mat.anisotropy_enabled or mat.heightmap_enabled
+			or mat.subsurf_scatter_enabled or mat.backlight_enabled or mat.refraction_enabled or mat.detail_enabled
+			or mat.uv1_triplanar or mat.uv1_scale != Vector3.ONE or mat.uv1_offset != Vector3.ZERO
+			or mat.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED or mat.blend_mode != BaseMaterial3D.BLEND_MODE_MIX
+			or mat.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL or mat.albedo_texture == null
+			or mat.grow or mat.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED
+			or mat.alpha_antialiasing_mode != BaseMaterial3D.ALPHA_ANTIALIASING_OFF)
+		if unknown:
+			push_warning("piloto: árvore sem vento no material %s (tem algo que o material com vento não refaz)" % mat.resource_name)
+			continue
+		var modes := "%s, %s, %s" % [["cull_back", "cull_front", "cull_disabled"][mat.cull_mode],
+			["diffuse_burley", "diffuse_lambert", "diffuse_lambert_wrap", "diffuse_toon"][mat.diffuse_mode],
+			["specular_schlick_ggx", "specular_toon", "specular_disabled"][mat.specular_mode]]
+		var sampler := "%s, %s" % [["filter_nearest", "filter_linear", "filter_nearest_mipmap", "filter_linear_mipmap",
+			"filter_nearest_mipmap_anisotropic", "filter_linear_mipmap_anisotropic"][mat.texture_filter],
+			"repeat_enable" if mat.texture_repeat else "repeat_disable"]
+		var tail := ""
+		if mat.normal_enabled and mat.normal_texture != null:
+			tail += "	NORMAL_MAP = texture(texture_normal, UV).rgb;\n	NORMAL_MAP_DEPTH = normal_scale;\n"
+		if cut:
+			tail += "	ALPHA *= albedo.a * cor.a;\n	ALPHA_SCISSOR_THRESHOLD = corte;\n"
+		var code := SWAY_SHADER % [modes, sampler, sampler, sampler, sampler,
+			SWAY_SRGB if mat.vertex_color_use_as_albedo and mat.vertex_color_is_srgb else "",
+			"	cor *= COLOR;\n" if mat.vertex_color_use_as_albedo else "", tail]
+		if not _sway_shaders.has(code):
+			var shader := Shader.new()
+			shader.code = code
+			_sway_shaders[code] = shader
+		var windy := ShaderMaterial.new()
+		windy.shader = _sway_shaders[code]
+		windy.resource_name = mat.resource_name
+		windy.render_priority = mat.render_priority
+		windy.set_shader_parameter("albedo", mat.albedo_color)
+		windy.set_shader_parameter("texture_albedo", mat.albedo_texture)
+		windy.set_shader_parameter("texture_normal", mat.normal_texture)
+		windy.set_shader_parameter("texture_roughness", mat.roughness_texture)
+		windy.set_shader_parameter("texture_metallic", mat.metallic_texture)
+		windy.set_shader_parameter("canal_rugosidade", SWAY_CHANNELS[mat.roughness_texture_channel])
+		windy.set_shader_parameter("canal_metal", SWAY_CHANNELS[mat.metallic_texture_channel])
+		windy.set_shader_parameter("roughness", mat.roughness)
+		windy.set_shader_parameter("metallic", mat.metallic)
+		windy.set_shader_parameter("specular", mat.metallic_specular)
+		windy.set_shader_parameter("normal_scale", mat.normal_scale)
+		windy.set_shader_parameter("corte", mat.alpha_scissor_threshold)
+		# folha é o que vem recortado (cartão com transparência): só ela treme; tronco e galho só vergam
+		windy.set_shader_parameter("vento_folha", 1.0 if cut else 0.0)
+		if OS.get_environment("MU_VENTO_CONFERIR") == "1":
+			print("VENTO %s: recorte=%s cor_vertice=%s srgb=%s relevo=%s filtro=%d repete=%s %s" % [mat.resource_name, cut,
+				mat.vertex_color_use_as_albedo, mat.vertex_color_is_srgb, mat.normal_enabled, mat.texture_filter, mat.texture_repeat, modes])
+		mesh.surface_set_material(s, windy)
 
 ## Textura lida do arquivo na hora (com mipmaps), sem depender da importação do editor.
 static func _texture(path: String) -> ImageTexture:

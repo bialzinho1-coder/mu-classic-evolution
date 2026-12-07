@@ -1,0 +1,850 @@
+{
+ "escudo_01": {
+  "nome": "brasão de madeira com cruz",
+  "grupo": "brasão simples",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.78,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 18374,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 3998,
+  "bruto_soldado": {
+   "triangulos": 18374,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.105,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9173,
+    "largura_cm": 55.6,
+    "altura_cm": 78.0,
+    "prof_cm": 8.2,
+    "centro_uv_cm": [
+     -0.2,
+     4.6
+    ],
+    "celulas_visiveis_frente": 4966,
+    "celulas_visiveis_verso": 4966
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.042,
+   "campo_frente_p10": 0.05,
+   "borda_frente_p50": 0.068,
+   "borda_verso_p50": 0.038,
+   "frente_max": 0.105
+  },
+  "borda_bruto_sobre_medida": 0.026,
+  "fator_espessura_corpo": 1.0,
+  "fator_espessura_relevo": 1.0,
+  "modo_espessura": "nenhum",
+  "limite_espessura_sobre_altura": 0.12,
+  "borda_antes_de_reduzir_sobre_medida": 0.026,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 3.4,
+  "verso_atras_da_origem_cm": 2.9,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.779,
+  "largura_m": 0.556,
+  "espessura_m": 0.081,
+  "espessura_sobre_altura": 0.104,
+  "frente_a_frente_da_origem_m": 0.052,
+  "verso_atras_da_origem_m": 0.029,
+  "borda_m": 0.02,
+  "borda_sobre_medida": 0.026,
+  "contorno_frente_iou": 0.9978,
+  "contorno_so_no_bruto_px": 111,
+  "contorno_so_no_pronto_px": 23,
+  "contorno_px_por_cm": 3.9,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "repetição da frente desbotada (tábuas e cruz em tom apagado), sem alça",
+  "defeitos_vistos_nas_fotos": "nenhum visto na frente; o verso não é verso de escudo de verdade"
+ },
+ "escudo_02": {
+  "nome": "redondo de tachas com cúpula",
+  "grupo": "redondo",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.62,
+  "medida": "diametro",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 18968,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2134,
+  "bruto_soldado": {
+   "triangulos": 18968,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.578,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9486,
+    "largura_cm": 62.0,
+    "altura_cm": 62.0,
+    "prof_cm": 35.8,
+    "centro_uv_cm": [
+     0.1,
+     -0.0
+    ],
+    "celulas_visiveis_frente": 5024,
+    "celulas_visiveis_verso": 5024
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.041,
+   "campo_frente_p10": 0.411,
+   "borda_frente_p50": 0.414,
+   "borda_verso_p50": 0.079,
+   "frente_max": 0.578
+  },
+  "borda_bruto_sobre_medida": 0.287,
+  "nivel_S_sobre_medida": 0.401,
+  "fator_espessura_corpo": 0.197,
+  "fator_espessura_relevo": 0.5,
+  "modo_espessura": "dois_niveis",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.057,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 9.4,
+  "verso_atras_da_origem_cm": 0.7,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.621,
+  "largura_m": 0.62,
+  "espessura_m": 0.104,
+  "espessura_sobre_altura": 0.168,
+  "frente_a_frente_da_origem_m": 0.097,
+  "verso_atras_da_origem_m": 0.008,
+  "borda_m": 0.045,
+  "borda_sobre_medida": 0.073,
+  "contorno_frente_iou": 0.9983,
+  "contorno_so_no_bruto_px": 44,
+  "contorno_so_no_pronto_px": 80,
+  "contorno_px_por_cm": 4.85,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "prato cinza com uma concavidade atrás da cúpula e dobras radiais na malha (lixo); tachas repetidas no aro",
+  "defeitos_vistos_nas_fotos": "frente fiel; a lateral do aro ficou marrom liso (era a parede do tambor, agora comprimida)"
+ },
+ "escudo_03": {
+  "nome": "brasão escuro com estrela",
+  "grupo": "brasão simples",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.78,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19839,
+   "arestas_abertas": 2,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2225,
+  "bruto_soldado": {
+   "triangulos": 19839,
+   "arestas_abertas": 2,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.156,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9900,
+    "largura_cm": 54.5,
+    "altura_cm": 78.0,
+    "prof_cm": 12.1,
+    "centro_uv_cm": [
+     -0.1,
+     3.8
+    ],
+    "celulas_visiveis_frente": 5089,
+    "celulas_visiveis_verso": 5089
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.047,
+   "campo_frente_p10": 0.07,
+   "borda_frente_p50": 0.097,
+   "borda_verso_p50": 0.071,
+   "frente_max": 0.156
+  },
+  "borda_bruto_sobre_medida": 0.019,
+  "fator_espessura_corpo": 1.0,
+  "fator_espessura_relevo": 1.0,
+  "modo_espessura": "nenhum",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.019,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 1.8,
+  "verso_atras_da_origem_cm": 4.8,
+  "pronto": {
+   "triangulos": 3439,
+   "arestas_abertas": 2,
+   "pedacos": 1
+  },
+  "altura_m": 0.781,
+  "largura_m": 0.545,
+  "espessura_m": 0.122,
+  "espessura_sobre_altura": 0.156,
+  "frente_a_frente_da_origem_m": 0.073,
+  "verso_atras_da_origem_m": 0.049,
+  "borda_m": 0.016,
+  "borda_sobre_medida": 0.02,
+  "contorno_frente_iou": 0.9973,
+  "contorno_so_no_bruto_px": 42,
+  "contorno_so_no_pronto_px": 112,
+  "contorno_px_por_cm": 3.9,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "placa escura com duas alças de tira e lascas facetadas perto da borda (lixo); uma alça em arco sai 4,9 cm para trás",
+  "defeitos_vistos_nas_fotos": "campo com rachaduras facetadas, iguais no bruto (vêm do Tripo)"
+ },
+ "escudo_04": {
+  "nome": "redondo do leão",
+  "grupo": "redondo",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.62,
+  "medida": "diametro",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19848,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2303,
+  "bruto_soldado": {
+   "triangulos": 19848,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.637,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9922,
+    "largura_cm": 62.0,
+    "altura_cm": 62.0,
+    "prof_cm": 39.5,
+    "centro_uv_cm": [
+     -0.0,
+     -0.2
+    ],
+    "celulas_visiveis_frente": 6180,
+    "celulas_visiveis_verso": 6180
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.094,
+   "campo_frente_p10": 0.431,
+   "borda_frente_p50": 0.38,
+   "borda_verso_p50": 0.092,
+   "frente_max": 0.637
+  },
+  "borda_bruto_sobre_medida": 0.26,
+  "nivel_S_sobre_medida": 0.37,
+  "fator_espessura_corpo": 0.235,
+  "fator_espessura_relevo": 0.5,
+  "modo_espessura": "dois_niveis",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.061,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 0.0,
+  "verso_atras_da_origem_cm": 1.3,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.62,
+  "largura_m": 0.62,
+  "espessura_m": 0.136,
+  "espessura_sobre_altura": 0.22,
+  "frente_a_frente_da_origem_m": 0.123,
+  "verso_atras_da_origem_m": 0.013,
+  "borda_m": 0.044,
+  "borda_sobre_medida": 0.07,
+  "contorno_frente_iou": 0.9976,
+  "contorno_so_no_bruto_px": 88,
+  "contorno_so_no_pronto_px": 83,
+  "contorno_px_por_cm": 4.85,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "liso marrom com duas barras em cruz e tachas (inventado, limpo)",
+  "defeitos_vistos_nas_fotos": "frente fiel; cabeça do leão continua relevo (12,3 cm à frente da origem no total)"
+ },
+ "escudo_05": {
+  "nome": "dragão vermelho",
+  "grupo": "ornamentado",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.85,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19300,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2324,
+  "bruto_soldado": {
+   "triangulos": 19300,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.294,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9650,
+    "largura_cm": 67.3,
+    "altura_cm": 85.0,
+    "prof_cm": 25.0,
+    "centro_uv_cm": [
+     -0.1,
+     4.9
+    ],
+    "celulas_visiveis_frente": 5671,
+    "celulas_visiveis_verso": 5670
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.122,
+   "campo_frente_p10": 0.11,
+   "borda_frente_p50": 0.124,
+   "borda_verso_p50": 0.083,
+   "frente_max": 0.294
+  },
+  "borda_bruto_sobre_medida": 0.016,
+  "fator_espessura_corpo": 0.613,
+  "fator_espessura_relevo": 0.613,
+  "modo_espessura": "uniforme",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.01,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 4.7,
+  "verso_atras_da_origem_cm": 3.7,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.85,
+  "largura_m": 0.673,
+  "espessura_m": 0.154,
+  "espessura_sobre_altura": 0.181,
+  "frente_a_frente_da_origem_m": 0.116,
+  "verso_atras_da_origem_m": 0.037,
+  "borda_m": 0.007,
+  "borda_sobre_medida": 0.009,
+  "contorno_frente_iou": 0.9968,
+  "contorno_so_no_bruto_px": 41,
+  "contorno_so_no_pronto_px": 127,
+  "contorno_px_por_cm": 3.6,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "liso escuro com uma alça vertical em arco (3,7 cm para trás)",
+  "defeitos_vistos_nas_fotos": "nenhum visto"
+ },
+ "escudo_06": {
+  "nome": "asas de prata com cruz",
+  "grupo": "ornamentado",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.85,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 18927,
+   "arestas_abertas": 3,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2311,
+  "bruto_soldado": {
+   "triangulos": 18927,
+   "arestas_abertas": 3,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.177,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9464,
+    "largura_cm": 64.0,
+    "altura_cm": 85.0,
+    "prof_cm": 15.0,
+    "centro_uv_cm": [
+     -0.3,
+     6.6
+    ],
+    "celulas_visiveis_frente": 5125,
+    "celulas_visiveis_verso": 5126
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.042,
+   "campo_frente_p10": 0.078,
+   "borda_frente_p50": 0.106,
+   "borda_verso_p50": 0.09,
+   "frente_max": 0.177
+  },
+  "borda_bruto_sobre_medida": 0.008,
+  "fator_espessura_corpo": 1.0,
+  "fator_espessura_relevo": 1.0,
+  "modo_espessura": "nenhum",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.008,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 7.4,
+  "verso_atras_da_origem_cm": 5.1,
+  "pronto": {
+   "triangulos": 3439,
+   "arestas_abertas": 3,
+   "pedacos": 1
+  },
+  "altura_m": 0.851,
+  "largura_m": 0.64,
+  "espessura_m": 0.15,
+  "espessura_sobre_altura": 0.177,
+  "frente_a_frente_da_origem_m": 0.1,
+  "verso_atras_da_origem_m": 0.05,
+  "borda_m": 0.014,
+  "borda_sobre_medida": 0.016,
+  "contorno_frente_iou": 0.9938,
+  "contorno_so_no_bruto_px": 147,
+  "contorno_so_no_pronto_px": 140,
+  "contorno_px_por_cm": 3.6,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "liso com as asas aparecendo por trás e uma tira laranja fina no meio (lixo pequeno)",
+  "defeitos_vistos_nas_fotos": "nenhum visto"
+ },
+ "escudo_07": {
+  "nome": "brasão dourado com estrela de oito pontas",
+  "grupo": "brasão simples",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.78,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19806,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2089,
+  "bruto_soldado": {
+   "triangulos": 19806,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.229,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9897,
+    "largura_cm": 61.3,
+    "altura_cm": 78.0,
+    "prof_cm": 17.9,
+    "centro_uv_cm": [
+     -0.0,
+     5.7
+    ],
+    "celulas_visiveis_frente": 5190,
+    "celulas_visiveis_verso": 5188
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.015,
+   "campo_frente_p10": 0.174,
+   "borda_frente_p50": 0.142,
+   "borda_verso_p50": 0.107,
+   "frente_max": 0.229
+  },
+  "borda_bruto_sobre_medida": 0.023,
+  "fator_espessura_corpo": 0.786,
+  "fator_espessura_relevo": 0.786,
+  "modo_espessura": "uniforme",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.018,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 10.6,
+  "verso_atras_da_origem_cm": 2.0,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.781,
+  "largura_m": 0.614,
+  "espessura_m": 0.141,
+  "espessura_sobre_altura": 0.18,
+  "frente_a_frente_da_origem_m": 0.121,
+  "verso_atras_da_origem_m": 0.02,
+  "borda_m": 0.017,
+  "borda_sobre_medida": 0.022,
+  "contorno_frente_iou": 0.9974,
+  "contorno_so_no_bruto_px": 73,
+  "contorno_so_no_pronto_px": 66,
+  "contorno_px_por_cm": 3.9,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "liso com duas alças em arco (2 cm para trás)",
+  "defeitos_vistos_nas_fotos": "nenhum visto"
+ },
+ "escudo_08": {
+  "nome": "comprido azul com filigrana dourada",
+  "grupo": "comprido",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.95,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19811,
+   "arestas_abertas": 2,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2195,
+  "bruto_soldado": {
+   "triangulos": 19811,
+   "arestas_abertas": 2,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.165,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9898,
+    "largura_cm": 61.2,
+    "altura_cm": 95.0,
+    "prof_cm": 15.7,
+    "centro_uv_cm": [
+     -0.3,
+     5.2
+    ],
+    "celulas_visiveis_frente": 5712,
+    "celulas_visiveis_verso": 5712
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.072,
+   "campo_frente_p10": 0.101,
+   "borda_frente_p50": 0.105,
+   "borda_verso_p50": 0.079,
+   "frente_max": 0.165
+  },
+  "borda_bruto_sobre_medida": 0.012,
+  "fator_espessura_corpo": 1.0,
+  "fator_espessura_relevo": 1.0,
+  "modo_espessura": "nenhum",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.012,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 7.4,
+  "verso_atras_da_origem_cm": 5.5,
+  "pronto": {
+   "triangulos": 3439,
+   "arestas_abertas": 2,
+   "pedacos": 1
+  },
+  "altura_m": 0.95,
+  "largura_m": 0.611,
+  "espessura_m": 0.156,
+  "espessura_sobre_altura": 0.165,
+  "frente_a_frente_da_origem_m": 0.102,
+  "verso_atras_da_origem_m": 0.055,
+  "borda_m": 0.029,
+  "borda_sobre_medida": 0.03,
+  "contorno_frente_iou": 0.9989,
+  "contorno_so_no_bruto_px": 32,
+  "contorno_so_no_pronto_px": 42,
+  "contorno_px_por_cm": 3.23,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "liso escuro com duas alças em arco (5,5 cm para trás) e um vinco torto no meio (lixo)",
+  "defeitos_vistos_nas_fotos": "o corpo é uma laje de 15,6 cm de espessura vista de lado (dentro do limite de 18% da altura, mas grossa em metros)"
+ },
+ "escudo_09": {
+  "nome": "roxo com pedra violeta",
+  "grupo": "ornamentado",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.85,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19888,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2270,
+  "bruto_soldado": {
+   "triangulos": 19888,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.211,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9922,
+    "largura_cm": 66.7,
+    "altura_cm": 85.0,
+    "prof_cm": 18.0,
+    "centro_uv_cm": [
+     0.1,
+     3.5
+    ],
+    "celulas_visiveis_frente": 5253,
+    "celulas_visiveis_verso": 5252
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.101,
+   "campo_frente_p10": 0.105,
+   "borda_frente_p50": 0.129,
+   "borda_verso_p50": 0.098,
+   "frente_max": 0.211
+  },
+  "borda_bruto_sobre_medida": 0.03,
+  "fator_espessura_corpo": 0.852,
+  "fator_espessura_relevo": 0.852,
+  "modo_espessura": "uniforme",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.026,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 2.7,
+  "verso_atras_da_origem_cm": 4.9,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.848,
+  "largura_m": 0.668,
+  "espessura_m": 0.153,
+  "espessura_sobre_altura": 0.18,
+  "frente_a_frente_da_origem_m": 0.104,
+  "verso_atras_da_origem_m": 0.048,
+  "borda_m": 0.025,
+  "borda_sobre_medida": 0.029,
+  "contorno_frente_iou": 0.9935,
+  "contorno_so_no_bruto_px": 104,
+  "contorno_so_no_pronto_px": 232,
+  "contorno_px_por_cm": 3.6,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "repetição da frente desbotada (roxo e enfeites) com uma alça em arco (4,8 cm para trás)",
+  "defeitos_vistos_nas_fotos": "nenhum visto"
+ },
+ "escudo_10": {
+  "nome": "caveira",
+  "grupo": "ornamentado",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.85,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19484,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2073,
+  "bruto_soldado": {
+   "triangulos": 19484,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.409,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9744,
+    "largura_cm": 65.9,
+    "altura_cm": 85.0,
+    "prof_cm": 34.8,
+    "centro_uv_cm": [
+     0.0,
+     4.0
+    ],
+    "celulas_visiveis_frente": 5271,
+    "celulas_visiveis_verso": 5271
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.105,
+   "campo_frente_p10": 0.24,
+   "borda_frente_p50": 0.212,
+   "borda_verso_p50": 0.165,
+   "frente_max": 0.409
+  },
+  "borda_bruto_sobre_medida": 0.044,
+  "nivel_S_sobre_medida": 0.202,
+  "fator_espessura_corpo": 0.277,
+  "fator_espessura_relevo": 0.6,
+  "modo_espessura": "dois_niveis",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.014,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 0.6,
+  "verso_atras_da_origem_cm": 0.8,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.848,
+  "largura_m": 0.659,
+  "espessura_m": 0.153,
+  "espessura_sobre_altura": 0.18,
+  "frente_a_frente_da_origem_m": 0.145,
+  "verso_atras_da_origem_m": 0.008,
+  "borda_m": 0.007,
+  "borda_sobre_medida": 0.008,
+  "contorno_frente_iou": 0.9945,
+  "contorno_so_no_bruto_px": 93,
+  "contorno_so_no_pronto_px": 163,
+  "contorno_px_por_cm": 3.6,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "casco marrom abaulado com uma quilha no meio (inventado); comprimido, ficou 2,2 cm atrás da borda e 0,8 cm atrás da origem",
+  "defeitos_vistos_nas_fotos": "nenhum visto; caveira inteira e em relevo"
+ },
+ "escudo_11": {
+  "nome": "asas brancas com pedra azul",
+  "grupo": "ornamentado",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.85,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19900,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 3154,
+  "bruto_soldado": {
+   "triangulos": 19900,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.233,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9924,
+    "largura_cm": 64.0,
+    "altura_cm": 85.0,
+    "prof_cm": 19.8,
+    "centro_uv_cm": [
+     -0.0,
+     4.3
+    ],
+    "celulas_visiveis_frente": 4853,
+    "celulas_visiveis_verso": 4854
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.091,
+   "campo_frente_p10": 0.115,
+   "borda_frente_p50": 0.124,
+   "borda_verso_p50": 0.1,
+   "frente_max": 0.233
+  },
+  "borda_bruto_sobre_medida": 0.02,
+  "fator_espessura_corpo": 0.773,
+  "fator_espessura_relevo": 0.773,
+  "modo_espessura": "uniforme",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.015,
+  "verso_no_centro_exato_a_frente_da_origem_cm": -0.1,
+  "verso_atras_da_origem_cm": 2.9,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.848,
+  "largura_m": 0.64,
+  "espessura_m": 0.153,
+  "espessura_sobre_altura": 0.18,
+  "frente_a_frente_da_origem_m": 0.124,
+  "verso_atras_da_origem_m": 0.029,
+  "borda_m": 0.01,
+  "borda_sobre_medida": 0.011,
+  "contorno_frente_iou": 0.9816,
+  "contorno_so_no_bruto_px": 448,
+  "contorno_so_no_pronto_px": 363,
+  "contorno_px_por_cm": 3.6,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "cópia da frente (dupla face, a pedra azul sai dos dois lados)",
+  "defeitos_vistos_nas_fotos": "pontas das penas um pouco mais moles que no bruto (contorno 0,982, a diferença é só uma franja de 1 px no contorno)"
+ },
+ "escudo_12": {
+  "nome": "chamas vermelhas com pedra",
+  "grupo": "ornamentado",
+  "frente_no_bruto": "+X",
+  "tamanho_alvo_m": 0.85,
+  "medida": "altura",
+  "materiais": 1,
+  "bruto_como_veio": {
+   "triangulos": 19666,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "vertices_soldados": 2888,
+  "bruto_soldado": {
+   "triangulos": 19666,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "espessura_bruto_sobre_medida": 0.19,
+  "pedacos_bruto_soldado_lista": [
+   {
+    "vertices": 9831,
+    "largura_cm": 61.4,
+    "altura_cm": 85.0,
+    "prof_cm": 16.2,
+    "centro_uv_cm": [
+     -0.0,
+     1.9
+    ],
+    "celulas_visiveis_frente": 5054,
+    "celulas_visiveis_verso": 5054
+   }
+  ],
+  "pedacos_escondidos_frente_e_verso": 0,
+  "niveis_bruto_sobre_medida": {
+   "verso_miolo": 0.031,
+   "campo_frente_p10": 0.118,
+   "borda_frente_p50": 0.116,
+   "borda_verso_p50": 0.075,
+   "frente_max": 0.19
+  },
+  "borda_bruto_sobre_medida": 0.036,
+  "fator_espessura_corpo": 0.947,
+  "fator_espessura_relevo": 0.947,
+  "modo_espessura": "uniforme",
+  "limite_espessura_sobre_altura": 0.18,
+  "borda_antes_de_reduzir_sobre_medida": 0.034,
+  "verso_no_centro_exato_a_frente_da_origem_cm": 1.0,
+  "verso_atras_da_origem_cm": 1.4,
+  "pronto": {
+   "triangulos": 3440,
+   "arestas_abertas": 0,
+   "pedacos": 1
+  },
+  "altura_m": 0.852,
+  "largura_m": 0.615,
+  "espessura_m": 0.154,
+  "espessura_sobre_altura": 0.181,
+  "frente_a_frente_da_origem_m": 0.139,
+  "verso_atras_da_origem_m": 0.015,
+  "borda_m": 0.019,
+  "borda_sobre_medida": 0.022,
+  "contorno_frente_iou": 0.9928,
+  "contorno_so_no_bruto_px": 150,
+  "contorno_so_no_pronto_px": 197,
+  "contorno_px_por_cm": 3.6,
+  "materiais_pronto": 1,
+  "verso_visto_nas_fotos": "cópia da frente (dupla face)",
+  "defeitos_vistos_nas_fotos": "nenhum visto"
+ },
+ "_conferencia": {
+  "frente": "comparação de fotos de textura chapada dos dois lados do eixo fino com o desenho (correlação de cinza); ver como_conferiu_a_frente em tabela_preparo.json",
+  "contorno": "interseção/união das silhuetas de frente (grade 320x320) do bruto soldado e do pronto no mesmo quadro; em todos, depois de tirar 1 px de borda, a diferença some (0 px; 1 px no 09): é franja de borda da redução, nada sumiu",
+  "verso_e_defeitos": "olhado foto a foto em C:/tmp/escudos/fotos_prontas (frente, três quartos, costas, lado) e frente bruta x pronta lado a lado; texto escrito à mão, não sai do script"
+ }
+}

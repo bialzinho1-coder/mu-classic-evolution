@@ -1,0 +1,219 @@
+{
+ "antes_alto": {
+  "escala_da_imagem": 1.0,
+  "msaa": 2,
+  "tela": [
+   1600,
+   900
+  ],
+  "norte": {
+   "quadros_por_segundo": 79.0,
+   "cpu_ms_por_quadro": 2.58,
+   "placa_ms_por_quadro": 8.13,
+   "chamadas_de_desenho": 245.0,
+   "triangulos": 986331.0
+  },
+  "leste": {
+   "quadros_por_segundo": 56.4,
+   "cpu_ms_por_quadro": 2.57,
+   "placa_ms_por_quadro": 15.83,
+   "chamadas_de_desenho": 340.0,
+   "triangulos": 1735189.0
+  },
+  "bosque": {
+   "quadros_por_segundo": 36.8,
+   "cpu_ms_por_quadro": 2.44,
+   "placa_ms_por_quadro": 26.29,
+   "chamadas_de_desenho": 252.0,
+   "triangulos": 1065024.0
+  },
+  "pinheiros": {
+   "quadros_por_segundo": 74.7,
+   "cpu_ms_por_quadro": 2.82,
+   "placa_ms_por_quadro": 8.2,
+   "chamadas_de_desenho": 380.0,
+   "triangulos": 1455118.0
+  }
+ },
+ "antes_baixo": {
+  "escala_da_imagem": 0.67,
+  "msaa": 0,
+  "tela": [
+   1600,
+   900
+  ],
+  "norte": {
+   "quadros_por_segundo": 80.7,
+   "cpu_ms_por_quadro": 1.95,
+   "placa_ms_por_quadro": 2.92,
+   "chamadas_de_desenho": 170.0,
+   "triangulos": 326352.0
+  },
+  "leste": {
+   "quadros_por_segundo": 79.3,
+   "cpu_ms_por_quadro": 1.96,
+   "placa_ms_por_quadro": 4.01,
+   "chamadas_de_desenho": 189.0,
+   "triangulos": 436261.0
+  },
+  "bosque": {
+   "quadros_por_segundo": 79.4,
+   "cpu_ms_por_quadro": 2.18,
+   "placa_ms_por_quadro": 6.65,
+   "chamadas_de_desenho": 175.0,
+   "triangulos": 411584.0
+  },
+  "pinheiros": {
+   "quadros_por_segundo": 79.3,
+   "cpu_ms_por_quadro": 2.01,
+   "placa_ms_por_quadro": 2.91,
+   "chamadas_de_desenho": 227.0,
+   "triangulos": 614588.0
+  }
+ },
+ "depois_alto": {
+  "escala_da_imagem": 1.0,
+  "msaa": 2,
+  "tela": [
+   1600,
+   900
+  ],
+  "norte": {
+   "quadros_por_segundo": 80.5,
+   "cpu_ms_por_quadro": 2.54,
+   "placa_ms_por_quadro": 8.02,
+   "chamadas_de_desenho": 245.0,
+   "triangulos": 974841.0
+  },
+  "leste": {
+   "quadros_por_segundo": 57.6,
+   "cpu_ms_por_quadro": 2.33,
+   "placa_ms_por_quadro": 16.28,
+   "chamadas_de_desenho": 342.0,
+   "triangulos": 1689872.0
+  },
+  "bosque": {
+   "quadros_por_segundo": 38.6,
+   "cpu_ms_por_quadro": 2.34,
+   "placa_ms_por_quadro": 25.15,
+   "chamadas_de_desenho": 258.0,
+   "triangulos": 1127374.0
+  },
+  "pinheiros": {
+   "quadros_por_segundo": 74.8,
+   "cpu_ms_por_quadro": 2.87,
+   "placa_ms_por_quadro": 8.13,
+   "chamadas_de_desenho": 381.0,
+   "triangulos": 1489492.0
+  }
+ },
+ "depois_baixo": {
+  "escala_da_imagem": 0.67,
+  "msaa": 0,
+  "tela": [
+   1600,
+   900
+  ],
+  "norte": {
+   "quadros_por_segundo": 81.4,
+   "cpu_ms_por_quadro": 1.88,
+   "placa_ms_por_quadro": 2.95,
+   "chamadas_de_desenho": 161.0,
+   "triangulos": 337287.0
+  },
+  "leste": {
+   "quadros_por_segundo": 73.2,
+   "cpu_ms_por_quadro": 2.13,
+   "placa_ms_por_quadro": 4.2,
+   "chamadas_de_desenho": 191.0,
+   "triangulos": 436205.0
+  },
+  "bosque": {
+   "quadros_por_segundo": 75.6,
+   "cpu_ms_por_quadro": 2.28,
+   "placa_ms_por_quadro": 6.62,
+   "chamadas_de_desenho": 178.0,
+   "triangulos": 424039.0
+  },
+  "pinheiros": {
+   "quadros_por_segundo": 77.6,
+   "cpu_ms_por_quadro": 2.03,
+   "placa_ms_por_quadro": 3.04,
+   "chamadas_de_desenho": 227.0,
+   "triangulos": 614588.0
+  }
+ },
+ "depois2_alto": {
+  "escala_da_imagem": 1.0,
+  "msaa": 2,
+  "tela": [
+   1600,
+   900
+  ],
+  "norte": {
+   "quadros_por_segundo": 79.2,
+   "cpu_ms_por_quadro": 2.62,
+   "placa_ms_por_quadro": 8.11,
+   "chamadas_de_desenho": 246.0,
+   "triangulos": 998658.0
+  },
+  "leste": {
+   "quadros_por_segundo": 57.9,
+   "cpu_ms_por_quadro": 2.46,
+   "placa_ms_por_quadro": 16.14,
+   "chamadas_de_desenho": 339.0,
+   "triangulos": 1679871.0
+  },
+  "bosque": {
+   "quadros_por_segundo": 36.2,
+   "cpu_ms_por_quadro": 2.73,
+   "placa_ms_por_quadro": 26.44,
+   "chamadas_de_desenho": 254.0,
+   "triangulos": 1089678.0
+  },
+  "pinheiros": {
+   "quadros_por_segundo": 67.2,
+   "cpu_ms_por_quadro": 2.94,
+   "placa_ms_por_quadro": 8.12,
+   "chamadas_de_desenho": 382.0,
+   "triangulos": 1495326.0
+  }
+ },
+ "depois2_baixo": {
+  "escala_da_imagem": 0.67,
+  "msaa": 0,
+  "tela": [
+   1600,
+   900
+  ],
+  "norte": {
+   "quadros_por_segundo": 66.4,
+   "cpu_ms_por_quadro": 2.39,
+   "placa_ms_por_quadro": 2.95,
+   "chamadas_de_desenho": 160.0,
+   "triangulos": 324960.0
+  },
+  "leste": {
+   "quadros_por_segundo": 34.2,
+   "cpu_ms_por_quadro": 4.41,
+   "placa_ms_por_quadro": 4.38,
+   "chamadas_de_desenho": 185.0,
+   "triangulos": 436005.0
+  },
+  "bosque": {
+   "quadros_por_segundo": 67.8,
+   "cpu_ms_por_quadro": 2.33,
+   "placa_ms_por_quadro": 6.56,
+   "chamadas_de_desenho": 181.0,
+   "triangulos": 436314.0
+  },
+  "pinheiros": {
+   "quadros_por_segundo": 62.4,
+   "cpu_ms_por_quadro": 2.58,
+   "placa_ms_por_quadro": 3.3,
+   "chamadas_de_desenho": 227.0,
+   "triangulos": 614588.0
+  }
+ },
+ "_nota": "Lorencia nova, offline, 1600x900, GTX 1650 Ti, com o jogo do Diretor aberto ao mesmo tempo. antes = montador do commit 6ad6b56; depois e depois2 = duas medidas da versao com a agua mais viva e o vento nas arvores. A medida depois2_baixo rodou junto com a montagem dos videos e do Blender (CPU ocupada): os quadros por segundo dela nao valem; os ms de placa valem."
+}

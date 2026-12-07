@@ -1,0 +1,14 @@
+ossos: antebraço 16, mão 17, braços 15 e 42, cabeça 39
+herói: cabeça a 1.60 m do chão; antebraço com 0.218 m; escala do esqueleto 1.800; escala que o suporte ficou no osso 0.556
+escudo_01: largura 0.556, altura 0.779, fundo 0.081 m; verso em z = -0.029
+escudo_02: largura 0.620, altura 0.621, fundo 0.104 m; verso em z = -0.008
+escudo_03: largura 0.545, altura 0.781, fundo 0.122 m; verso em z = -0.049
+escudo_04: largura 0.620, altura 0.620, fundo 0.136 m; verso em z = -0.013
+escudo_05: largura 0.673, altura 0.850, fundo 0.154 m; verso em z = -0.037
+escudo_06: largura 0.640, altura 0.851, fundo 0.150 m; verso em z = -0.050
+escudo_07: largura 0.614, altura 0.781, fundo 0.141 m; verso em z = -0.020
+escudo_08: largura 0.611, altura 0.950, fundo 0.156 m; verso em z = -0.055
+escudo_09: largura 0.668, altura 0.848, fundo 0.153 m; verso em z = -0.048
+escudo_10: largura 0.659, altura 0.848, fundo 0.153 m; verso em z = -0.008
+escudo_11: largura 0.640, altura 0.848, fundo 0.153 m; verso em z = -0.029
+escudo_12: largura 0.615, altura 0.852, fundo 0.154 m; verso em z = -0.015

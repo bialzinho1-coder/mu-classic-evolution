@@ -183,3 +183,5 @@
 | 171 | Armas do cavaleiro: aparecem como no original, com cinco ajustes | APROVADA (alternativa A, com os cinco ajustes do especialista) | 208 | [`DEC-171_armas_do_cavaleiro_onde_aparecem.md`](DEC-171_armas_do_cavaleiro_onde_aparecem.md) |
 | 172 | Armas do cavaleiro: cada arma dá o golpe do original, e doze não dão nenhum | APROVADA (alternativa A) | 209 | [`DEC-172_armas_do_cavaleiro_golpe_de_cada_arma.md`](DEC-172_armas_do_cavaleiro_golpe_de_cada_arma.md) |
 | 173 | Opções de gráfico dentro do jogo (Baixo, Médio, Alto, Ultra) e monstro fora da tela sem animar | ✅ Aprovado | 210 |  |
+| 174 | Água do fosso mais viva e vento leve nas árvores da Lorencia nova | ✅ Aprovado | 211 |  |
+| 175 | Escudos do cavaleiro: 12 desenhos do Diretor viram modelo e aparecem no braço do herói, por enquanto só em teste | ✅ Aprovado | 212 |  |
