@@ -137,4 +137,27 @@ public partial class AjudanteHeroi : Node
     public double ClipLength(Node game, string clip) => (Get(game, "_anim") as AnimationPlayer)?.GetAnimation(clip).Length ?? 0;
 
     public void Zoom(Node game, float zoom) => F("_zoomTarget").SetValue(game, zoom);
+
+    private Mesh? _originalSword;
+
+    /// <summary>
+    /// Teste de conceito de arma (#169): troca a malha da espada do herói por um .glb solto do disco, no mesmo lugar
+    /// da mão. O .glb tem que estar no quadro da espada atual (comprimento em Y, pomo em -Y, meio do punho em y = -0,40).
+    /// Caminho vazio devolve a espada original.
+    /// </summary>
+    public bool SwapSword(Node game, string path)
+    {
+        if (Get(game, "_sword") is not MeshInstance3D sword) return false;
+        _originalSword ??= sword.Mesh;
+        foreach (var child in sword.GetChildren())
+            if (child.Name.ToString().StartsWith("ArmaTeste")) { sword.RemoveChild(child); child.QueueFree(); }
+        if (path == "") { sword.Mesh = _originalSword; return true; }
+        var doc = new GltfDocument();
+        var state = new GltfState();
+        if (doc.AppendFromFile(path, state) != Error.Ok || doc.GenerateScene(state) is not Node3D scene) return false;
+        scene.Name = "ArmaTeste";
+        sword.Mesh = null;
+        sword.AddChild(scene);
+        return true;
+    }
 }

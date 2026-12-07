@@ -1,0 +1,59 @@
+Você vai criar ilustrações de itens de equipamento para o catálogo de um videogame de RPG de fantasia medieval sombria. São adereços fictícios de um herói de armadura, pintados como arte de jogo; nenhum é um objeto real. Todos pertencem ao mesmo herói e precisam parecer saídos da mesma forja. Cada ilustração vai virar um modelo 3D do jogo e aparecer na mão do personagem, visto de cima e de longe, pequeno na tela.
+
+COMO VAMOS TRABALHAR
+- Esta é a parte 2 de 4 de uma coleção. Gere uma imagem por vez, na ordem da lista abaixo, começando pela peça 1.
+- Antes de cada imagem, escreva só uma linha: "Peça N de 9: (rótulo)".
+- Depois de cada imagem, pare e espere. Só gere a próxima quando eu escrever "próxima". Se eu pedir um ajuste, refaça a mesma peça com o ajuste e pare de novo.
+- Nunca ponha duas peças na mesma imagem. Todas as regras abaixo valem para todas as imagens, inclusive as refeitas.
+
+ESTILO
+- Ilustração de item de jogo, em pintura digital feita à mão, estilizada, de fantasia medieval sombria, como as pranchas de itens de um livro de RPG. Dá para ver a pincelada. O item tem volume, peso e marcas de uso, mas é claramente uma pintura de fantasia: não é fotografia, não é render realista e não parece um objeto do mundo real. Também não é desenho infantil nem anime.
+- Metais foscos e gastos, com riscos de uso e bordas polidas pelo uso: ferro escuro, aço acinzentado, bronze escurecido, prata escura e ouro velho. Couro escuro bem apertado. Madeira escura.
+- Formas grandes e claras, silhueta forte, que se reconhece de longe numa tela pequena. Nada de filigrana fina, arabesco miúdo, pedrinhas pequenas, letras ou runas pequenas. Gravação, quando houver, rasa, larga e simples.
+- Sem brilho mágico, sem aura, sem fogo, sem raio, sem fumaça, sem partículas, sem lâmina luminosa. A peça aparece apagada, só com a cor do material: os efeitos são feitos depois.
+
+ACABAMENTO (cada peça diz o seu nível, de 1 a 5; quanto maior, mais nobre e mais elaborada)
+- 1: ferro cru cinzento, couro marrom simples, nenhum enfeite. Peça barata.
+- 2: aço mais limpo, um anel ou friso de latão, couro escuro.
+- 3: aço bem polido, detalhes de bronze escurecido, uma gravação rasa e simples.
+- 4: aço escuro de qualidade, detalhes em ouro velho, formas mais elaboradas e imponentes.
+- 5: obra-prima: material raro, ouro velho, desenho rico em formas grandes. Ainda sem brilho.
+
+ENQUADRAMENTO
+- Uma única peça, inteira, da ponta ao fim do cabo, sem cortar nada, ocupando quase toda a diagonal da imagem: ponta no canto de cima à direita, cabo no canto de baixo à esquerda, com uma pequena margem livre em volta.
+- Vista de lado, de frente para a face larga da lâmina (ou da cabeça do machado, da maça ou da ponta da lança), com um giro leve, de uns 15 graus, só para aparecer a espessura do metal. Sem perspectiva: nenhuma parte parece maior por estar mais perto e a ponta não encolhe, como uma prancha de desenho técnico pintada.
+- Fundo liso cinza-claro, uniforme. Sem chão, sem suporte, sem parede, sem bainha, sem mão, sem personagem, sem texto, sem moldura, sem marca-d'água, sem sombra projetada.
+- Luz neutra e uniforme, de cima e da frente. Reflexo suave de metal, sem ponto estourado.
+- Imagem quadrada, em alta resolução.
+
+FORMA (a peça vai ficar na mão fechada de um personagem de 1,80 m)
+- Cabo reto e limpo, envolto em couro liso e apertado ou em metal liso. Nada pendurado: sem fita solta, corrente, borla, cordão ou penduricalho, a não ser que a descrição da peça peça.
+- Peça de uma mão: cabo de um punho e meio (uns 15 cm). Peça de duas mãos: cabo de dois punhos e meio ou mais (uns 28 cm ou mais). Peça de haste: o trecho onde as mãos seguram é marcado com couro.
+- Guarda (a peça entre a lâmina e o cabo) e pomo (a peça no fim do cabo) bem definidos e maciços.
+- Lâmina igual dos dois lados, a não ser que a descrição diga outra coisa.
+- Lâminas e cabeças com espessura de verdade, não de papel.
+- Respeite o tamanho da descrição: ele diz o comprimento total da peça perto de um personagem de 1,80 m.
+
+Não copie o visual de nenhum jogo, marca ou artista existente.
+
+AS PEÇAS DESTA PARTE (machados, 9 no total, da mais simples à mais nobre)
+
+1. Machadinha (uma mão, cerca de 0,55 m no total, acabamento 1). Machadinha simples: cabeça pequena de ferro com uma lâmina reta, presa num cabo reto de madeira. Couro só no fim do cabo. Nenhum enfeite.
+
+2. Machado de mão (uma mão, cerca de 0,65 m no total, acabamento 1). Machado de uma mão: cabeça de ferro um pouco maior que a da machadinha, com o fio curvo em leque que desce abaixo do olho do cabo, e um pequeno martelo do lado oposto. Cabo de madeira com dois anéis de ferro e couro no fim.
+
+3. Machado de duas lâminas (uma mão, cerca de 0,75 m no total, acabamento 2). Machado de uma mão com duas lâminas iguais e simétricas, em leque, uma de cada lado do cabo, e uma ponta curta no topo. Aço acinzentado. Cabo de madeira escura com couro e um anel de latão.
+
+4. Machado leve de lâmina estreita (uma mão, cerca de 0,7 m no total, acabamento 2). Machado leve: lâmina estreita e comprida, levemente curva, com um espigão pontudo do lado oposto. Cabo fino e reto de madeira clara, com couro no fim. Sem penas e sem nada pendurado.
+
+5. Machado grande (duas mãos, cerca de 1,2 m no total, acabamento 3). Machado grande de duas mãos, com duas lâminas largas em meia-lua, uma de cada lado, e uma ponta de lança curta no topo. Cabo longo de madeira escura reforçado com tiras de ferro e couro onde as mãos seguram.
+
+6. Machado de lâmina única com ganchos (duas mãos, cerca de 1,2 m no total, acabamento 3). Machado de duas mãos com uma lâmina única e larga: o fio é um arco amplo e as costas da lâmina são recortadas em dois ganchos curvos. Cabeça de aço com uma placa de bronze escurecido no meio. Do outro lado do cabo, um contrapeso curto e quadrado. Cabo de metal escuro com couro.
+
+7. Machado pesado escuro (duas mãos, cerca de 1,25 m no total, acabamento 4). Machado de duas mãos com uma lâmina única enorme e escura, quase retangular, com o fio levemente curvo e os cantos em bico. Do outro lado, uma contralâmina pequena em bico. Uma gravação rasa e larga no centro da lâmina. Cabo de aço escuro com anéis de ouro velho e couro.
+
+8. Machado de lua crescente (duas mãos, cerca de 1,3 m no total, acabamento 4). Machado de duas mãos com uma lâmina em forma de lua crescente enorme: as duas pontas da lua se curvam de volta até quase encostar no cabo. Aço claro com a borda de dentro em ouro velho. Cabo longo de aço escuro com couro.
+
+9. Machado do dragão (duas mãos, cerca de 1,35 m no total, acabamento 5). Machado de duas mãos, o mais nobre dos machados. Metal quase preto com reflexo vermelho-escuro, fio mais claro. A lâmina tem o contorno de uma asa de dragão: fio liso e curvo, costas recortadas em três pontas largas. Escamas grandes em relevo na cabeça e um chifre curvo no topo, no lugar da ponta. Cabo de metal escuro com couro. O vermelho é só a cor do metal: nada brilha.
+
+Comece agora pela peça 1.

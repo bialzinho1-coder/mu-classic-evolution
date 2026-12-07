@@ -1,0 +1,23 @@
+REFAZER UMA PEÇA DO LOTE 1 SEM MUDAR O DESENHO
+Como usar: anexe no ChatGPT a imagem de UMA espada sua e cole o texto entre as linhas tracejadas.
+Uma espada por vez. Não anexe imagem de jogo, só as que você mesmo criou.
+
+------------------------------------------------------------
+Esta imagem é um item fictício que eu criei para um videogame de RPG de fantasia. Refaça esta mesma peça, sozinha, em uma imagem nova e maior, mantendo o desenho: mesma forma e proporção da lâmina, mesma guarda, mesmo cabo, mesmo pomo, mesmas pedras e as mesmas cores. Não invente partes novas e não troque o estilo.
+
+O que melhorar:
+- Imagem quadrada, em alta resolução, com a peça inteira ocupando quase toda a diagonal: ponta no canto de cima à direita, pomo no canto de baixo à esquerda, com uma pequena margem em volta.
+- Mais nitidez e acabamento: metal com riscos de uso, bordas bem definidas, couro do cabo bem marcado, espessura visível na lâmina e na guarda.
+- Vista de lado, com um giro leve de uns 15 graus, sem perspectiva.
+- Fundo liso cinza-claro, sem sombra projetada, sem texto, sem moldura.
+- Sem brilho, aura, chama, raio ou fumaça: a peça aparece apagada. Onde havia luz, mantenha só a cor do material, fosca (cristal azul continua azul, metal vermelho continua vermelho).
+- Pontas e espinhos pequenos da guarda ficam mais grossos e em menor número, para se ler de longe.
+
+Ilustração pintada à mão, estilizada, de item de jogo; não é fotografia nem objeto real. Uma imagem, e pare.
+------------------------------------------------------------
+
+SE ELE MUDAR DEMAIS, escreva na mesma conversa:
+Ficou diferente. Volte ao desenho da imagem que mandei: mesma lâmina, mesma guarda e mesmo pomo. Mude só o tamanho, a nitidez e o fundo.
+
+SE QUISER DIFERENCIAR DUAS ESPADAS QUE FICARAM COM A MESMA GUARDA (1, 4, 6, 9 e 10), acrescente uma linha ao pedido, por exemplo:
+Mude só a guarda: braços mais longos e curvados para a ponta. O resto fica igual.

@@ -1,0 +1,25 @@
+{
+ "arquivo": "C:/tmp/armas_teste/vermelha_10.glb",
+ "malhas": 1,
+ "faces": 19925,
+ "vertices": 12065,
+ "dim": [
+  0.1084,
+  0.6769,
+  0.9995
+ ],
+ "ilhas": 95,
+ "ilhas_pequenas": 40,
+ "texturas": [
+  [
+   "Color_01a250ed-6dfa-7a00-adfb-bf2df342d028",
+   2048,
+   2048
+  ]
+ ],
+ "materiais": [
+  "tripo_material_01a250ed-6dfa-7a00-adfb-bf2df342d028"
+ ],
+ "espessura_sobre_comprimento": 0.1084,
+ "largura_sobre_comprimento": 0.6772
+}

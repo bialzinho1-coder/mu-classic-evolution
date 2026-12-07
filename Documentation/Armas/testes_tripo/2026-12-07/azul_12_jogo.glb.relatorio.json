@@ -1,0 +1,26 @@
+{
+ "faces_antes": 19952,
+ "ilhas": 51,
+ "ilhas_tiradas": 12,
+ "guarda_comeca_em": 0.24,
+ "punho_de_a": [
+  0.06,
+  0.22
+ ],
+ "espessura_lamina_cm_antes": 3.66,
+ "fator_espessura": 0.655,
+ "faces_depois": 4000,
+ "caixa_local_x_fino_y_largura_z_comprimento": [
+  [
+   -0.033,
+   -0.151,
+   -0.555
+  ],
+  [
+   0.035,
+   0.155,
+   0.55
+  ]
+ ],
+ "comprimento_m": 1.05
+}

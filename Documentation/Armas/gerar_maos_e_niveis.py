@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""Gera Documentation/Armas/ARMAS_BK_MAOS_E_NIVEIS.md: mãos e exigência de uso das armas do cavaleiro, como no original.
+Lê a lista de armas de gerar_pedidos.py (a mesma dos pedidos de imagem) e os números do original de
+original_armas_openmu.json (tirado de Research/OpenMU, VersionSeasonSix/Items/Weapons.cs: grupos 0 a 3)."""
+import io, os, json, math
+AQUI = os.path.dirname(os.path.abspath(__file__))
+fonte = io.open(os.path.join(AQUI, "gerar_pedidos.py"), encoding="utf-8").read()
+dados = {}
+exec(fonte[fonte.index("ESPADAS = ["):fonte.index("MAOS = {")], dados)
+FAM = [("Espadas", dados["ESPADAS"]), ("Machados", dados["MACHADOS"]), ("Maças e martelos", dados["MACAS"]),
+       ("Lanças e armas de haste", dados["HASTES"]), ("Posteriores (Parte 5)", dados["EXTRAS"])]
+todas = [(fam, w) for fam, lst in FAM for w in lst]
+assert len(todas) == 51
+
+# ---- o original (OpenMU) ----
+OM = {r["name"].lower(): r for r in json.load(io.open(os.path.join(AQUI, "original_armas_openmu.json"), encoding="utf-8"))}
+APELIDO = {"katana": "katache", "lightningsword": "lightingsword"}
+FOR_BASE, AGI_BASE, PONTOS = 28, 20, 5      # cavaleiro: ClassBaseStats.cs do projeto (igual ao original)
+def exige(base, drop):
+    """Exigência real de uma arma +0 comum: 20 + base x nível de queda x 3 / 100 (OpenMU, BuiltInItemStatProfiles.cs)."""
+    return 0 if base == 0 else 20 + base * drop * 3 // 100
+O = {}
+for fam, w in todas:
+    chave = w[1].lower().replace(" ", "")
+    r = OM[APELIDO.get(chave, chave)]
+    assert r["drop"] == w[3], (w[0], r["drop"], w[3])
+    assert (2 if r["w"] == 2 else 1) == w[5], (w[0], r["w"], w[5])
+    assert "Knights" in r["cls"] or r["cls"] == "All", (w[0], r["cls"])
+    fo, ag = exige(r["st"], r["drop"]), exige(r["ag"], r["drop"])
+    pts = max(0, fo - FOR_BASE) + max(0, ag - AGI_BASE)
+    cedo = max(1 + int(math.ceil(pts / float(PONTOS))), r["lvl"], 1)
+    O[w[0]] = dict(fo=fo, ag=ag, nv=r["lvl"], cedo=cedo, dmin=r["dmin"], dmax=r["dmax"], cai=r["drops"] == "true", drop=r["drop"])
+
+# ---- imagens já feitas pelo Diretor ----
+IMG = {}
+def poe(cod, lote, n, duvida=False):
+    IMG.setdefault(cod, []).append("L%d nº %d%s" % (lote, n, "?" if duvida else ""))
+for n, c in enumerate(["E10", "M04?", "M07", "M05?", "X01?", "X06", "X05", "X08", "X02", "X03", "X09", "X04?", "H10", "M09", "H07", "H09", "M08?", "E18", "X01", "C02"], 1):
+    poe(c.rstrip("?"), 2, n, c.endswith("?"))
+for n, c in {1: "X03", 2: "E06", 3: "E16", 4: "M06", 5: "X07", 6: "E08", 7: "E15", 8: "E03", 9: "H08", 10: "E09", 11: "E12", 12: "E14", 13: "H09", 14: "C04", 15: "E17"}.items():
+    poe(c, 3, n, True)
+atual = {"E01": "1 Espada Curta (nível 1)", "E04": "901 (nível 20, FOR 24)", "E06": "902 (nível 120, FOR 187)", "E10": "903 (nível 220, FOR 422)", "E14": "904 (nível 380, FOR 912)",
+         "H07": "25 (nível 50, FOR 150)", "H04": "26 (nível 150, FOR 300)", "H02": "27 (nível 300, FOR 620)", "M09": "45 (nível 70, FOR 110)"}
+ordem = sorted(todas, key=lambda fw: (O[fw[1][0]]["cedo"], fw[1][3], fw[1][0]))
+
+out = []
+A = out.append
+A("# Armas do cavaleiro: mãos e exigência de uso")
+A("")
+A("**Estado: MÃOS APROVADAS pelo Diretor em 2026-12-07 (\"Sim como o original\"). EXIGÊNCIA DE USO APROVADA no mesmo dia, como no original (\"Sim confirmado\", decisão #170).** Nada aqui está no jogo ainda: falta o código e faltam as decisões de onde cada arma aparece, de 42 ou 51 armas e do dano.")
+A("")
+A("## O que a pesquisa mostrou")
+A("")
+A("Você lembrou certo. No original:")
+A("")
+A("- **A arma exige pontos**, de Força e, em muitas, também de Agilidade. Não exige nível.")
+A("- **Só três armas desta lista exigem nível**, e é o nível 380: a Quebra-Espadas, a Flamberga e a Lâmina de Osso. Elas exigem o nível e os pontos.")
+A("- **A conta dos pontos** é: 20 + (número da arma × nível do monstro que a solta × 3 ÷ 100). O \"número da arma\" é o que as tabelas de item mostram (Espada Gigante: 140). A exigência de verdade sai da conta (Espada Gigante: 238 de Força).")
+A("- **Arma melhorada exige mais:** cada +1 conta como 3 níveis de queda a mais; a excelente, 25 a mais; cada nível da opção de dano adicional, 4 de Força a mais.")
+A("- **O que segura a arma forte no original não é o nível nem os pontos:** um cavaleiro que põe os pontos só no que a arma pede alcança %d das 51 até o nível 51, e todas as que não pedem nível até o 156. O que segura é onde ela cai: só monstros de nível alto soltam as armas fortes." % sum(1 for c in O if O[c]["cedo"] <= 51))
+A("")
+A("Fonte: `Research/OpenMU` (código aberto, licença MIT), arquivos `VersionSeasonSix/Items/Weapons.cs` (os números de cada arma), `Initialization/Items/BuiltInItemStatProfiles.cs` e `GameLogic/ItemExtensions.cs` (a conta). As 51 armas foram conferidas uma a uma contra essa tabela (nível de queda, mãos e classe). Procurei uma segunda fonte na internet para a conta e **não achei**; ela está confirmada só pelo OpenMU.")
+A("")
+A("**Correção:** na versão anterior deste arquivo a coluna \"Exige no original\" mostrava o número da tabela (por exemplo \"FOR 140\"), não a exigência de verdade. Agora mostra a exigência de verdade.")
+A("")
+A("## Como ler")
+A("")
+A("- **Mãos (aprovado):** como no original. Arma de duas mãos não deixa usar escudo.")
+A("- **Força / Agilidade:** os pontos que a arma +0 comum exige. Traço = não exige.")
+A("- **Nível:** o nível que a arma exige. Traço = não exige nível.")
+A("- **Mais cedo:** o nível em que um cavaleiro alcança a exigência se puser todos os pontos só nela (ele começa com %d de Força e %d de Agilidade e ganha %d pontos por nível, igual ao original). É o piso; na prática vem depois, porque o jogador também põe pontos em Vitalidade e Energia." % (FOR_BASE, AGI_BASE, PONTOS))
+A("- **Dano no original:** só para comparar a força entre as armas. Os números de dano do nosso jogo são outra escala e ainda não foram decididos.")
+A("- **Imagem:** `L2 nº 6` = lote 2, imagem 6 da folha numerada; `L3` = lote 3. `?` = encaixe sugerido por mim; troque à vontade.")
+A("- **Hoje no jogo:** a arma do catálogo atual que corresponde, com o que ela exige hoje.")
+A("")
+tot1 = sum(1 for f, w in todas if w[5] == 1); tot2 = 51 - tot1
+feitas = sum(1 for f, w in todas if w[0] in IMG)
+so_for = sum(1 for f, w in todas if O[w[0]]["ag"] == 0)
+A("## Resumo")
+A("")
+A("- 51 armas: **%d de uma mão, %d de duas mãos**." % (tot1, tot2))
+A("- **%d exigem só Força; %d exigem Força e Agilidade.** 3 exigem também o nível 380." % (so_for, 51 - so_for))
+A("- %d não caem de monstro no original (vêm de evento ou da máquina do Caos): %s." % (sum(1 for f, w in todas if not O[w[0]]["cai"]), ", ".join(w[12] for f, w in todas if not O[w[0]]["cai"])))
+A("- Com imagem ou encaixe sugerido: **%d**. Sem imagem: **%d**." % (feitas, 51 - feitas))
+A("")
+def tr(v):
+    return str(v) if v else "-"
+for fam, lst in FAM:
+    A("## " + fam)
+    A("")
+    A("| Código | Nome proposto | Original | Mãos | Força | Agilidade | Nível | Mais cedo | Dano no original | Imagem | Hoje no jogo |")
+    A("|---|---|---|---|---|---|---|---|---|---|---|")
+    for w in sorted(lst, key=lambda w: (w[3], w[0])):
+        o = O[w[0]]
+        A("| %s | %s | %s | %s | %s | %s | %s | %d | %d-%d | %s | %s |" % (w[0], w[12], w[1], "**duas**" if w[5] == 2 else "uma", tr(o["fo"]), tr(o["ag"]), ("**%d**" % o["nv"]) if o["nv"] else "-", o["cedo"], o["dmin"], o["dmax"], ", ".join(IMG.get(w[0], [])) or "falta", atual.get(w[0], "-")))
+    A("")
+A("## Todas, da que se alcança mais cedo à mais tarde")
+A("")
+A("| Mais cedo | Código | Nome proposto | Família | Mãos | Força | Agilidade | Nível |")
+A("|---|---|---|---|---|---|---|---|")
+for fam, w in ordem:
+    o = O[w[0]]
+    A("| %d | %s | %s | %s | %s | %s | %s | %s |" % (o["cedo"], w[0], w[12], fam.split(" ")[0], "duas" if w[5] == 2 else "uma", tr(o["fo"]), tr(o["ag"]), tr(o["nv"])))
+A("")
+A("## Dois desenhos para a mesma arma")
+A("")
+for c, v in sorted((c, v) for c, v in IMG.items() if len(v) > 1):
+    A("- **%s**: %s." % (c, " e ".join(v)))
+A("")
+A("Em cada caso fica um só, ou o segundo vira outra arma (o que aumenta a contagem acima de 51).")
+A("")
+A("## O que falta desenhar")
+A("")
+A(", ".join("%s (%s)" % (w[0], w[12]) for f, w in todas if w[0] not in IMG) + ".")
+A("")
+A("Do lote 1 ainda dá para refazer em tamanho grande, com `prompts/refazer_lote1.txt`: a nº 1 (serve de E01, Espada Curta), a nº 5 (E05, espada curva) e a nº 7 (E07, cutelo).")
+A("")
+A("## O que muda no jogo se for assim")
+A("")
+A("1. **As nove armas de hoje mudam de exigência.** Hoje cada uma exige um nível e uma Força da curva das decisões #41 e #52. Como no original: 901 (Espada do Assassino) passa de nível 20 e FOR 24 para FOR %d e AGI %d, sem nível; 902 (Gládio) de nível 120 e FOR 187 para FOR %d; 903 (Lâmina Larga) de nível 220 e FOR 422 para FOR %d e AGI %d; 904 (Espada Gigante) de nível 380 e FOR 912 para FOR %d; Lança do Dragão de nível 300 e FOR 620 para FOR %d e AGI %d; Machado do Dragão do Caos de nível 70 e FOR 110 para FOR %d e AGI %d." % (O["E04"]["fo"], O["E04"]["ag"], O["E06"]["fo"], O["E10"]["fo"], O["E10"]["ag"], O["E14"]["fo"], O["H02"]["fo"], O["H02"]["ag"], O["M09"]["fo"], O["M09"]["ag"]))
+A("2. **O jogo hoje só sabe exigir um atributo por item.** Para Força e Agilidade juntas é preciso mudar o catálogo, a regra de equipar, a mensagem de rede e a tela do item (servidor e cliente).")
+A("3. **Onde cada arma aparece passa a ser o que segura a progressão.** Se o Hanzo vender todas, um cavaleiro de nível 150 compra a melhor espada. Como no original, a arma forte tem de vir só de monstro forte (ou de evento). Isto é a decisão seguinte.")
+A("4. **Só o cavaleiro muda.** As outras sete classes clássicas continuam nos quatro degraus da #52 até decisão própria.")
+A("5. **Dano:** não está decidido aqui. A coluna \"Dano no original\" é só referência.")
+A("")
+A("**Não conferido:** a conta contra o jogo original rodando (só contra o código do OpenMU); as animações do herói são de uma mão, sem pegada de duas mãos nem pose de lança.")
+io.open(os.path.join(AQUI, "ARMAS_BK_MAOS_E_NIVEIS.md"), "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
+print("ok", tot1, tot2, so_for, [(c, O[c]) for c in ("E01", "E14", "M09", "X04", "X05", "X06")])

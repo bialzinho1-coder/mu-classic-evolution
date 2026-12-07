@@ -1,0 +1,25 @@
+{
+ "arquivo": "C:/tmp/armas_teste/azul_12.glb",
+ "malhas": 1,
+ "faces": 19952,
+ "vertices": 11533,
+ "dim": [
+  0.4273,
+  0.5676,
+  0.9995
+ ],
+ "ilhas": 51,
+ "ilhas_pequenas": 11,
+ "texturas": [
+  [
+   "Color_01a250ed-6720-787f-a9ab-dd1f8ae6eaae",
+   2048,
+   2048
+  ]
+ ],
+ "materiais": [
+  "tripo_material_01a250ed-6720-787f-a9ab-dd1f8ae6eaae"
+ ],
+ "espessura_sobre_comprimento": 0.4275,
+ "largura_sobre_comprimento": 0.5679
+}

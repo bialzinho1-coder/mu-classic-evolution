@@ -178,3 +178,5 @@
 | 166 | Visualizador 3D em three.js: a cidade de Lorencia numa página, para conferir e apoiar a criação (não é o motor do jogo) | 🟡 Aguardando o Diretor | 203 |  |
 | 167 | Lorencia: chão pintado, fosso em rampa, água nova e mato no campo; baús no pé do Guardião do Baú como no MU; os NPCs que faltavam; o ferreiro forjando | 🟡 Aguardando o Diretor | 204 |  |
 | 168 | Dark Knight: animações refeitas como base de movimento de todas as classes; bote do dragão dourado recuado; ritmo do passo pela velocidade real | ✅ Aprovado | 205 |  |
+| 169 | Armas do Dark Knight: pedidos de arte para o ChatGPT, na mesma quantidade do MU original (42) | ✅ Aprovado | 206 |  |
+| 170 | Armas do cavaleiro: cada arma exige pontos de Força e de Agilidade como no original, e nível só em três | APROVADA (alternativa C) | 207 | [`DEC-170_armas_do_cavaleiro_nivel_de_uso.md`](DEC-170_armas_do_cavaleiro_nivel_de_uso.md) |

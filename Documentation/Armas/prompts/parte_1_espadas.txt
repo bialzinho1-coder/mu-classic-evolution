@@ -1,0 +1,77 @@
+Você vai criar ilustrações de itens de equipamento para o catálogo de um videogame de RPG de fantasia medieval sombria. São adereços fictícios de um herói de armadura, pintados como arte de jogo; nenhum é um objeto real. Todos pertencem ao mesmo herói e precisam parecer saídos da mesma forja. Cada ilustração vai virar um modelo 3D do jogo e aparecer na mão do personagem, visto de cima e de longe, pequeno na tela.
+
+COMO VAMOS TRABALHAR
+- Esta é a parte 1 de 4 de uma coleção. Gere uma imagem por vez, na ordem da lista abaixo, começando pela peça 1.
+- Antes de cada imagem, escreva só uma linha: "Peça N de 18: (rótulo)".
+- Depois de cada imagem, pare e espere. Só gere a próxima quando eu escrever "próxima". Se eu pedir um ajuste, refaça a mesma peça com o ajuste e pare de novo.
+- Nunca ponha duas peças na mesma imagem. Todas as regras abaixo valem para todas as imagens, inclusive as refeitas.
+
+ESTILO
+- Ilustração de item de jogo, em pintura digital feita à mão, estilizada, de fantasia medieval sombria, como as pranchas de itens de um livro de RPG. Dá para ver a pincelada. O item tem volume, peso e marcas de uso, mas é claramente uma pintura de fantasia: não é fotografia, não é render realista e não parece um objeto do mundo real. Também não é desenho infantil nem anime.
+- Metais foscos e gastos, com riscos de uso e bordas polidas pelo uso: ferro escuro, aço acinzentado, bronze escurecido, prata escura e ouro velho. Couro escuro bem apertado. Madeira escura.
+- Formas grandes e claras, silhueta forte, que se reconhece de longe numa tela pequena. Nada de filigrana fina, arabesco miúdo, pedrinhas pequenas, letras ou runas pequenas. Gravação, quando houver, rasa, larga e simples.
+- Sem brilho mágico, sem aura, sem fogo, sem raio, sem fumaça, sem partículas, sem lâmina luminosa. A peça aparece apagada, só com a cor do material: os efeitos são feitos depois.
+
+ACABAMENTO (cada peça diz o seu nível, de 1 a 5; quanto maior, mais nobre e mais elaborada)
+- 1: ferro cru cinzento, couro marrom simples, nenhum enfeite. Peça barata.
+- 2: aço mais limpo, um anel ou friso de latão, couro escuro.
+- 3: aço bem polido, detalhes de bronze escurecido, uma gravação rasa e simples.
+- 4: aço escuro de qualidade, detalhes em ouro velho, formas mais elaboradas e imponentes.
+- 5: obra-prima: material raro, ouro velho, desenho rico em formas grandes. Ainda sem brilho.
+
+ENQUADRAMENTO
+- Uma única peça, inteira, da ponta ao fim do cabo, sem cortar nada, ocupando quase toda a diagonal da imagem: ponta no canto de cima à direita, cabo no canto de baixo à esquerda, com uma pequena margem livre em volta.
+- Vista de lado, de frente para a face larga da lâmina (ou da cabeça do machado, da maça ou da ponta da lança), com um giro leve, de uns 15 graus, só para aparecer a espessura do metal. Sem perspectiva: nenhuma parte parece maior por estar mais perto e a ponta não encolhe, como uma prancha de desenho técnico pintada.
+- Fundo liso cinza-claro, uniforme. Sem chão, sem suporte, sem parede, sem bainha, sem mão, sem personagem, sem texto, sem moldura, sem marca-d'água, sem sombra projetada.
+- Luz neutra e uniforme, de cima e da frente. Reflexo suave de metal, sem ponto estourado.
+- Imagem quadrada, em alta resolução.
+
+FORMA (a peça vai ficar na mão fechada de um personagem de 1,80 m)
+- Cabo reto e limpo, envolto em couro liso e apertado ou em metal liso. Nada pendurado: sem fita solta, corrente, borla, cordão ou penduricalho, a não ser que a descrição da peça peça.
+- Peça de uma mão: cabo de um punho e meio (uns 15 cm). Peça de duas mãos: cabo de dois punhos e meio ou mais (uns 28 cm ou mais). Peça de haste: o trecho onde as mãos seguram é marcado com couro.
+- Guarda (a peça entre a lâmina e o cabo) e pomo (a peça no fim do cabo) bem definidos e maciços.
+- Lâmina igual dos dois lados, a não ser que a descrição diga outra coisa.
+- Lâminas e cabeças com espessura de verdade, não de papel.
+- Respeite o tamanho da descrição: ele diz o comprimento total da peça perto de um personagem de 1,80 m.
+
+Não copie o visual de nenhum jogo, marca ou artista existente.
+
+AS PEÇAS DESTA PARTE (espadas, 18 no total, da mais simples à mais nobre)
+
+1. Espada curta simples (uma mão, cerca de 0,75 m no total, acabamento 1). Lâmina reta de dois gumes, curta e de largura média, com ponta triangular simples e um sulco raso no meio. Guarda reta e curta: uma barra de ferro de pontas arredondadas. Cabo de couro marrom. Pomo redondo e liso. Peça de recruta, honesta, sem nenhum enfeite.
+
+2. Punhal (uma mão, cerca de 0,45 m no total, acabamento 1). Punhal curto: lâmina reta de dois gumes, larga na base e afinando até uma ponta aguda, com nervura central bem marcada. Guarda pequena e reta, pouco mais larga que a lâmina. Cabo curto de couro marrom. Pomo pequeno em bola. Tem de parecer claramente menor que uma espada: pouco mais que um antebraço.
+
+3. Florete (uma mão, cerca de 1,0 m no total, acabamento 1). Florete: lâmina muito estreita e longa, quase uma vareta de aço de seção em losango, feita para estocar, com ponta muito fina. Proteção da mão de duelista com formas grossas e simples: uma pequena concha de ferro sobre o cabo e um único aro grosso curvo que vai da guarda até o pomo. Guarda em cruz com braços retos e finos. Pomo em forma de pera.
+
+4. Espada estreita escura (uma mão, cerca de 0,9 m no total, acabamento 2). Lâmina estreita e afilada de dois gumes, mais longa que a da espada curta, que vai afinando devagar até uma ponta muito aguda. Aço escurecido, quase grafite, com os dois fios mais claros. Guarda pequena e curva, com as duas pontas viradas para a lâmina. Cabo de couro preto. Pomo em forma de gota. Visual de peça ágil e furtiva.
+
+5. Espada curva oriental (uma mão, cerca de 1,0 m no total, acabamento 2). Lâmina de um só gume, com curvatura suave e contínua e ponta inclinada; ao longo do fio, uma faixa clara de têmpera com contorno ondulado largo. Guarda redonda em disco pequeno e grosso, sem recortes finos. Cabo longo e reto, envolto em faixa escura cruzada e bem apertada, formando losangos, sem nenhuma ponta solta. Tampa de metal simples no fim do cabo.
+
+6. Gládio (uma mão, cerca de 0,75 m no total, acabamento 2). Gládio: lâmina curta e larga, de dois gumes paralelos por quase todo o comprimento, que fecha de repente numa ponta triangular curta. Aço claro. Guarda oval, grossa e arredondada, de bronze escurecido. Cabo de madeira escura com sulcos largos para os dedos. Pomo em bola grande de bronze. Mais larga e robusta que a espada curta, com o metal cor de bronze.
+
+7. Cutelo (uma mão, cerca de 0,9 m no total, acabamento 2). Lâmina de um só gume, com as costas retas e grossas; a lâmina se alarga perto da ponta e o fio faz uma curva até encontrar as costas, como um cutelo longo. Aço acinzentado com uma faixa mais escura ao longo das costas. Guarda reta de ferro com as pontas viradas para baixo. Cabo de couro marrom-escuro. Pomo em disco.
+
+8. Espada da serpente (uma mão, cerca de 0,95 m no total, acabamento 3). Lâmina reta de dois gumes que ondula em três curvas largas e suaves, como o corpo de uma cobra. Aço com reflexo verde-escuro. Guarda em forma de serpente estilizada, de formas grossas, com a cabeça da cobra no centro, de onde sai a lâmina. Cabo de couro verde-escuro. Pomo em forma de cauda enrolada, compacta e fechada.
+
+9. Espada de duas mãos cor de brasa (duas mãos, cerca de 1,3 m no total, acabamento 3). Espada de duas mãos. Lâmina larga e reta de dois gumes; perto da guarda, os gumes têm três recortes largos em forma de labareda, e depois seguem retos até a ponta. Metal vermelho-alaranjado escuro, cor de brasa apagada, sem nenhum brilho. Guarda com dois braços grossos curvados para cima como chamas. Cabo longo de couro vermelho-escuro. Pomo em gota facetada.
+
+10. Lâmina larga de um gume (uma mão, cerca de 1,05 m no total, acabamento 3). Lâmina larga de um só gume, de costas retas e grossas, que se alarga em direção à ponta; a ponta é cortada em ângulo reto e forma um bico agudo do lado do fio. Perto da guarda, um palmo da lâmina sem fio. Aço claro no fio e uma faixa escura nas costas. Guarda robusta de aço com as pontas curvadas para a frente e uma placa pontuda que desce sobre a base da lâmina. Cabo de couro preto com anéis de bronze. Pomo facetado.
+
+11. Sabre claro de duas mãos (duas mãos, cerca de 1,4 m no total, acabamento 3). Sabre de duas mãos: lâmina longa, estreita e levemente curva, de um só gume, em aço muito claro, quase prateado, com um sulco estreito perto das costas. Guarda em cruz com braços retos e curtos de prata escura. Cabo longo de couro cinza-claro com dois anéis de prata. Pomo em disco. É claro só pela cor do metal: nada brilha.
+
+12. Espada larga de cavaleiro (duas mãos, cerca de 1,35 m no total, acabamento 4). Espada de duas mãos de cavaleiro heroico: lâmina reta, larga, de dois gumes, com um sulco largo no meio. Guarda em cruz larga de ouro velho, com as pontas em flor-de-lis grossa e simples. Cabo de couro azul-escuro com anéis de ouro velho. Pomo em roda de ouro velho com um disco liso no centro.
+
+13. Lâmina dupla (uma mão, cerca de 1,0 m no total, acabamento 4). A lâmina se divide em duas lâminas finas e paralelas, separadas por um vão estreito ao longo de quase todo o comprimento, que se juntam numa ponta só. Aço claro. Guarda reta e larga, em barra de aço escuro com pontas quadradas. Cabo de couro escuro. Pomo em losango de ouro velho.
+
+14. Espada gigante (duas mãos, cerca de 1,55 m no total, acabamento 4). Espada enorme de duas mãos: lâmina reta, muito larga e longa, de dois gumes, com sulco central largo e um trecho sem fio perto da guarda. Aço escuro azulado com os fios claros. Guarda larga e maciça, reta, de aço escuro com um centro em losango de ouro velho. Cabo bem longo de couro preto, com um anel no meio. Pomo grande e pesado, em losango facetado. Imponente e sóbria.
+
+15. Espada do sol (duas mãos, cerca de 1,4 m no total, acabamento 4). Espada de duas mãos com tema de sol. Lâmina larga e reta de aço claro, com uma faixa de ouro velho ao longo do meio. A guarda é um grande disco de ouro velho, como um sol, com raios curtos e grossos em volta; a lâmina sai do disco. Cabo de couro vermelho-escuro. Pomo em pequeno disco solar.
+
+16. Espada do relâmpago (uma mão, cerca de 1,0 m no total, acabamento 4). Lâmina de dois gumes com o contorno em zigue-zague largo, três quebras grandes de cada lado, como um raio desenhado. Aço prateado-azulado. Guarda com braços angulosos, também em forma de raio. Cabo de couro azul-escuro. Pomo em ponta. Nenhum brilho: o raio está só na forma.
+
+17. Espada de cristal (duas mãos, cerca de 1,5 m no total, acabamento 5). Espada de duas mãos com a lâmina de cristal azul-pálido leitoso, quase opaco, cortada em facetas grandes e planas, como uma pedra lapidada comprida. Nenhuma luz interna. Guarda e cabo de prata escura; a guarda segura a base do cristal com garras grossas. Cabo longo de couro azul-escuro. Pomo com um cristal grande facetado preso em prata.
+
+18. Espada da destruição (uma mão, cerca de 1,15 m no total, acabamento 5). Espada longa de uma mão, a mais imponente: lâmina de aço negro de dois gumes, com os fios vermelho-escuros, e três espinhos grossos curvados para trás saindo dos lados perto da base. Guarda com dois chifres curvos para a frente. Cabo de couro vermelho-escuro. Pomo em garra fechada, compacta. Cor escura, sem brilho.
+
+Comece agora pela peça 1.

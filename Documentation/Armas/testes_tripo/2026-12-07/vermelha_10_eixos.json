@@ -1,0 +1,63 @@
+{
+ "arquivo": "C:/tmp/armas_teste/vermelha_10.glb",
+ "comprimento": 1.0,
+ "largura_total": 0.4366,
+ "espessura_total": 0.0924,
+ "inclinacao_do_eixo_longo_no_arquivo": [
+  -0.001,
+  -0.532,
+  -0.847
+ ],
+ "fatias": {
+  "0-10%": {
+   "largura": 0.1414,
+   "espessura": 0.0337,
+   "n": 225
+  },
+  "10-20%": {
+   "largura": 0.2157,
+   "espessura": 0.0707,
+   "n": 1230
+  },
+  "20-30%": {
+   "largura": 0.2205,
+   "espessura": 0.0569,
+   "n": 1232
+  },
+  "30-40%": {
+   "largura": 0.2048,
+   "espessura": 0.0403,
+   "n": 1229
+  },
+  "40-50%": {
+   "largura": 0.2983,
+   "espessura": 0.0503,
+   "n": 1113
+  },
+  "50-60%": {
+   "largura": 0.4059,
+   "espessura": 0.0871,
+   "n": 2277
+  },
+  "60-70%": {
+   "largura": 0.4364,
+   "espessura": 0.0924,
+   "n": 2449
+  },
+  "70-80%": {
+   "largura": 0.3557,
+   "espessura": 0.0647,
+   "n": 1125
+  },
+  "80-90%": {
+   "largura": 0.0647,
+   "espessura": 0.0599,
+   "n": 702
+  },
+  "90-100%": {
+   "largura": 0.0994,
+   "espessura": 0.071,
+   "n": 483
+  }
+ }
+}

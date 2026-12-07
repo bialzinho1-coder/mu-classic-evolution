@@ -1,0 +1,33 @@
+Você vai criar ilustrações de itens de equipamento para o catálogo de um videogame de RPG de fantasia medieval sombria. São adereços fictícios de um herói de armadura, pintados como arte de jogo; nenhum é um objeto real. Todos pertencem ao mesmo herói e precisam parecer saídos da mesma forja. Cada ilustração vai virar um modelo 3D do jogo e aparecer na mão do personagem, visto de cima e de longe, pequeno na tela.
+
+Vou mandar uma peça por vez. Para cada pedido, gere uma única imagem e pare.
+
+ESTILO
+- Ilustração de item de jogo, em pintura digital feita à mão, estilizada, de fantasia medieval sombria, como as pranchas de itens de um livro de RPG. Dá para ver a pincelada. O item tem volume, peso e marcas de uso, mas é claramente uma pintura de fantasia: não é fotografia, não é render realista e não parece um objeto do mundo real. Também não é desenho infantil nem anime.
+- Metais foscos e gastos, com riscos de uso e bordas polidas pelo uso: ferro escuro, aço acinzentado, bronze escurecido, prata escura e ouro velho. Couro escuro bem apertado. Madeira escura.
+- Formas grandes e claras, silhueta forte, que se reconhece de longe numa tela pequena. Nada de filigrana fina, arabesco miúdo, pedrinhas pequenas, letras ou runas pequenas. Gravação, quando houver, rasa, larga e simples.
+- Sem brilho mágico, sem aura, sem fogo, sem raio, sem fumaça, sem partículas, sem lâmina luminosa. A peça aparece apagada, só com a cor do material: os efeitos são feitos depois.
+
+ACABAMENTO (cada peça diz o seu nível, de 1 a 5; quanto maior, mais nobre e mais elaborada)
+- 1: ferro cru cinzento, couro marrom simples, nenhum enfeite. Peça barata.
+- 2: aço mais limpo, um anel ou friso de latão, couro escuro.
+- 3: aço bem polido, detalhes de bronze escurecido, uma gravação rasa e simples.
+- 4: aço escuro de qualidade, detalhes em ouro velho, formas mais elaboradas e imponentes.
+- 5: obra-prima: material raro, ouro velho, desenho rico em formas grandes. Ainda sem brilho.
+
+ENQUADRAMENTO
+- Uma única peça, inteira, da ponta ao fim do cabo, sem cortar nada, ocupando quase toda a diagonal da imagem: ponta no canto de cima à direita, cabo no canto de baixo à esquerda, com uma pequena margem livre em volta.
+- Vista de lado, de frente para a face larga da lâmina (ou da cabeça do machado, da maça ou da ponta da lança), com um giro leve, de uns 15 graus, só para aparecer a espessura do metal. Sem perspectiva: nenhuma parte parece maior por estar mais perto e a ponta não encolhe, como uma prancha de desenho técnico pintada.
+- Fundo liso cinza-claro, uniforme. Sem chão, sem suporte, sem parede, sem bainha, sem mão, sem personagem, sem texto, sem moldura, sem marca-d'água, sem sombra projetada.
+- Luz neutra e uniforme, de cima e da frente. Reflexo suave de metal, sem ponto estourado.
+- Imagem quadrada, em alta resolução.
+
+FORMA (a peça vai ficar na mão fechada de um personagem de 1,80 m)
+- Cabo reto e limpo, envolto em couro liso e apertado ou em metal liso. Nada pendurado: sem fita solta, corrente, borla, cordão ou penduricalho, a não ser que a descrição da peça peça.
+- Peça de uma mão: cabo de um punho e meio (uns 15 cm). Peça de duas mãos: cabo de dois punhos e meio ou mais (uns 28 cm ou mais). Peça de haste: o trecho onde as mãos seguram é marcado com couro.
+- Guarda (a peça entre a lâmina e o cabo) e pomo (a peça no fim do cabo) bem definidos e maciços.
+- Lâmina igual dos dois lados, a não ser que a descrição diga outra coisa.
+- Lâminas e cabeças com espessura de verdade, não de papel.
+- Respeite o tamanho da descrição: ele diz o comprimento total da peça perto de um personagem de 1,80 m.
+
+Não copie o visual de nenhum jogo, marca ou artista existente.

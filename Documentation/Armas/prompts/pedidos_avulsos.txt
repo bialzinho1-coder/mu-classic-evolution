@@ -1,0 +1,410 @@
+PEDIDOS AVULSOS: um por peça. Copie só o texto entre as linhas tracejadas e cole no ChatGPT.
+Melhor resultado: cole antes, uma vez, o texto de bloco_de_estilo.txt na mesma conversa.
+
+============================================================
+E01  Espada Curta
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada curta simples (uma mão, cerca de 0,75 m no total, acabamento 1). Lâmina reta de dois gumes, curta e de largura média, com ponta triangular simples e um sulco raso no meio. Guarda reta e curta: uma barra de ferro de pontas arredondadas. Cabo de couro marrom. Pomo redondo e liso. Peça de recruta, honesta, sem nenhum enfeite.
+------------------------------------------------------------
+
+============================================================
+E02  Punhal de Ferro
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Punhal (uma mão, cerca de 0,45 m no total, acabamento 1). Punhal curto: lâmina reta de dois gumes, larga na base e afinando até uma ponta aguda, com nervura central bem marcada. Guarda pequena e reta, pouco mais larga que a lâmina. Cabo curto de couro marrom. Pomo pequeno em bola. Tem de parecer claramente menor que uma espada: pouco mais que um antebraço.
+------------------------------------------------------------
+
+============================================================
+E03  Florete de Duelo
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Florete (uma mão, cerca de 1,0 m no total, acabamento 1). Florete: lâmina muito estreita e longa, quase uma vareta de aço de seção em losango, feita para estocar, com ponta muito fina. Proteção da mão de duelista com formas grossas e simples: uma pequena concha de ferro sobre o cabo e um único aro grosso curvo que vai da guarda até o pomo. Guarda em cruz com braços retos e finos. Pomo em forma de pera.
+------------------------------------------------------------
+
+============================================================
+E04  Espada do Assassino
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada estreita escura (uma mão, cerca de 0,9 m no total, acabamento 2). Lâmina estreita e afilada de dois gumes, mais longa que a da espada curta, que vai afinando devagar até uma ponta muito aguda. Aço escurecido, quase grafite, com os dois fios mais claros. Guarda pequena e curva, com as duas pontas viradas para a lâmina. Cabo de couro preto. Pomo em forma de gota. Visual de peça ágil e furtiva.
+------------------------------------------------------------
+
+============================================================
+E05  Catana Temperada
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada curva oriental (uma mão, cerca de 1,0 m no total, acabamento 2). Lâmina de um só gume, com curvatura suave e contínua e ponta inclinada; ao longo do fio, uma faixa clara de têmpera com contorno ondulado largo. Guarda redonda em disco pequeno e grosso, sem recortes finos. Cabo longo e reto, envolto em faixa escura cruzada e bem apertada, formando losangos, sem nenhuma ponta solta. Tampa de metal simples no fim do cabo.
+------------------------------------------------------------
+
+============================================================
+E06  Gládio
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Gládio (uma mão, cerca de 0,75 m no total, acabamento 2). Gládio: lâmina curta e larga, de dois gumes paralelos por quase todo o comprimento, que fecha de repente numa ponta triangular curta. Aço claro. Guarda oval, grossa e arredondada, de bronze escurecido. Cabo de madeira escura com sulcos largos para os dedos. Pomo em bola grande de bronze. Mais larga e robusta que a espada curta, com o metal cor de bronze.
+------------------------------------------------------------
+
+============================================================
+E07  Cutelo de Guerra
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Cutelo (uma mão, cerca de 0,9 m no total, acabamento 2). Lâmina de um só gume, com as costas retas e grossas; a lâmina se alarga perto da ponta e o fio faz uma curva até encontrar as costas, como um cutelo longo. Aço acinzentado com uma faixa mais escura ao longo das costas. Guarda reta de ferro com as pontas viradas para baixo. Cabo de couro marrom-escuro. Pomo em disco.
+------------------------------------------------------------
+
+============================================================
+E08  Espada da Serpente
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada da serpente (uma mão, cerca de 0,95 m no total, acabamento 3). Lâmina reta de dois gumes que ondula em três curvas largas e suaves, como o corpo de uma cobra. Aço com reflexo verde-escuro. Guarda em forma de serpente estilizada, de formas grossas, com a cabeça da cobra no centro, de onde sai a lâmina. Cabo de couro verde-escuro. Pomo em forma de cauda enrolada, compacta e fechada.
+------------------------------------------------------------
+
+============================================================
+E09  Espada da Salamandra
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada de duas mãos cor de brasa (duas mãos, cerca de 1,3 m no total, acabamento 3). Espada de duas mãos. Lâmina larga e reta de dois gumes; perto da guarda, os gumes têm três recortes largos em forma de labareda, e depois seguem retos até a ponta. Metal vermelho-alaranjado escuro, cor de brasa apagada, sem nenhum brilho. Guarda com dois braços grossos curvados para cima como chamas. Cabo longo de couro vermelho-escuro. Pomo em gota facetada.
+------------------------------------------------------------
+
+============================================================
+E10  Lâmina Larga
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lâmina larga de um gume (uma mão, cerca de 1,05 m no total, acabamento 3). Lâmina larga de um só gume, de costas retas e grossas, que se alarga em direção à ponta; a ponta é cortada em ângulo reto e forma um bico agudo do lado do fio. Perto da guarda, um palmo da lâmina sem fio. Aço claro no fio e uma faixa escura nas costas. Guarda robusta de aço com as pontas curvadas para a frente e uma placa pontuda que desce sobre a base da lâmina. Cabo de couro preto com anéis de bronze. Pomo facetado.
+------------------------------------------------------------
+
+============================================================
+E11  Sabre Pálido
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Sabre claro de duas mãos (duas mãos, cerca de 1,4 m no total, acabamento 3). Sabre de duas mãos: lâmina longa, estreita e levemente curva, de um só gume, em aço muito claro, quase prateado, com um sulco estreito perto das costas. Guarda em cruz com braços retos e curtos de prata escura. Cabo longo de couro cinza-claro com dois anéis de prata. Pomo em disco. É claro só pela cor do metal: nada brilha.
+------------------------------------------------------------
+
+============================================================
+E12  Espada Lendária
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada larga de cavaleiro (duas mãos, cerca de 1,35 m no total, acabamento 4). Espada de duas mãos de cavaleiro heroico: lâmina reta, larga, de dois gumes, com um sulco largo no meio. Guarda em cruz larga de ouro velho, com as pontas em flor-de-lis grossa e simples. Cabo de couro azul-escuro com anéis de ouro velho. Pomo em roda de ouro velho com um disco liso no centro.
+------------------------------------------------------------
+
+============================================================
+E13  Lâmina Dupla
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lâmina dupla (uma mão, cerca de 1,0 m no total, acabamento 4). A lâmina se divide em duas lâminas finas e paralelas, separadas por um vão estreito ao longo de quase todo o comprimento, que se juntam numa ponta só. Aço claro. Guarda reta e larga, em barra de aço escuro com pontas quadradas. Cabo de couro escuro. Pomo em losango de ouro velho.
+------------------------------------------------------------
+
+============================================================
+E14  Espada Gigante
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada gigante (duas mãos, cerca de 1,55 m no total, acabamento 4). Espada enorme de duas mãos: lâmina reta, muito larga e longa, de dois gumes, com sulco central largo e um trecho sem fio perto da guarda. Aço escuro azulado com os fios claros. Guarda larga e maciça, reta, de aço escuro com um centro em losango de ouro velho. Cabo bem longo de couro preto, com um anel no meio. Pomo grande e pesado, em losango facetado. Imponente e sóbria.
+------------------------------------------------------------
+
+============================================================
+E15  Espada Solar
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada do sol (duas mãos, cerca de 1,4 m no total, acabamento 4). Espada de duas mãos com tema de sol. Lâmina larga e reta de aço claro, com uma faixa de ouro velho ao longo do meio. A guarda é um grande disco de ouro velho, como um sol, com raios curtos e grossos em volta; a lâmina sai do disco. Cabo de couro vermelho-escuro. Pomo em pequeno disco solar.
+------------------------------------------------------------
+
+============================================================
+E16  Espada do Relâmpago
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada do relâmpago (uma mão, cerca de 1,0 m no total, acabamento 4). Lâmina de dois gumes com o contorno em zigue-zague largo, três quebras grandes de cada lado, como um raio desenhado. Aço prateado-azulado. Guarda com braços angulosos, também em forma de raio. Cabo de couro azul-escuro. Pomo em ponta. Nenhum brilho: o raio está só na forma.
+------------------------------------------------------------
+
+============================================================
+E17  Espada de Cristal
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada de cristal (duas mãos, cerca de 1,5 m no total, acabamento 5). Espada de duas mãos com a lâmina de cristal azul-pálido leitoso, quase opaco, cortada em facetas grandes e planas, como uma pedra lapidada comprida. Nenhuma luz interna. Guarda e cabo de prata escura; a guarda segura a base do cristal com garras grossas. Cabo longo de couro azul-escuro. Pomo com um cristal grande facetado preso em prata.
+------------------------------------------------------------
+
+============================================================
+E18  Espada da Destruição
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada da destruição (uma mão, cerca de 1,15 m no total, acabamento 5). Espada longa de uma mão, a mais imponente: lâmina de aço negro de dois gumes, com os fios vermelho-escuros, e três espinhos grossos curvados para trás saindo dos lados perto da base. Guarda com dois chifres curvos para a frente. Cabo de couro vermelho-escuro. Pomo em garra fechada, compacta. Cor escura, sem brilho.
+------------------------------------------------------------
+
+============================================================
+M01  Machadinha
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machadinha (uma mão, cerca de 0,55 m no total, acabamento 1). Machadinha simples: cabeça pequena de ferro com uma lâmina reta, presa num cabo reto de madeira. Couro só no fim do cabo. Nenhum enfeite.
+------------------------------------------------------------
+
+============================================================
+M02  Machado de Mão
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado de mão (uma mão, cerca de 0,65 m no total, acabamento 1). Machado de uma mão: cabeça de ferro um pouco maior que a da machadinha, com o fio curvo em leque que desce abaixo do olho do cabo, e um pequeno martelo do lado oposto. Cabo de madeira com dois anéis de ferro e couro no fim.
+------------------------------------------------------------
+
+============================================================
+M03  Machado de Duas Lâminas
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado de duas lâminas (uma mão, cerca de 0,75 m no total, acabamento 2). Machado de uma mão com duas lâminas iguais e simétricas, em leque, uma de cada lado do cabo, e uma ponta curta no topo. Aço acinzentado. Cabo de madeira escura com couro e um anel de latão.
+------------------------------------------------------------
+
+============================================================
+M04  Tomahawk
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado leve de lâmina estreita (uma mão, cerca de 0,7 m no total, acabamento 2). Machado leve: lâmina estreita e comprida, levemente curva, com um espigão pontudo do lado oposto. Cabo fino e reto de madeira clara, com couro no fim. Sem penas e sem nada pendurado.
+------------------------------------------------------------
+
+============================================================
+M05  Machado de Batalha
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado grande (duas mãos, cerca de 1,2 m no total, acabamento 3). Machado grande de duas mãos, com duas lâminas largas em meia-lua, uma de cada lado, e uma ponta de lança curta no topo. Cabo longo de madeira escura reforçado com tiras de ferro e couro onde as mãos seguram.
+------------------------------------------------------------
+
+============================================================
+M06  Machado Nobre
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado de lâmina única com ganchos (duas mãos, cerca de 1,2 m no total, acabamento 3). Machado de duas mãos com uma lâmina única e larga: o fio é um arco amplo e as costas da lâmina são recortadas em dois ganchos curvos. Cabeça de aço com uma placa de bronze escurecido no meio. Do outro lado do cabo, um contrapeso curto e quadrado. Cabo de metal escuro com couro.
+------------------------------------------------------------
+
+============================================================
+M07  Machado do Abismo
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado pesado escuro (duas mãos, cerca de 1,25 m no total, acabamento 4). Machado de duas mãos com uma lâmina única enorme e escura, quase retangular, com o fio levemente curvo e os cantos em bico. Do outro lado, uma contralâmina pequena em bico. Uma gravação rasa e larga no centro da lâmina. Cabo de aço escuro com anéis de ouro velho e couro.
+------------------------------------------------------------
+
+============================================================
+M08  Machado Crescente
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado de lua crescente (duas mãos, cerca de 1,3 m no total, acabamento 4). Machado de duas mãos com uma lâmina em forma de lua crescente enorme: as duas pontas da lua se curvam de volta até quase encostar no cabo. Aço claro com a borda de dentro em ouro velho. Cabo longo de aço escuro com couro.
+------------------------------------------------------------
+
+============================================================
+M09  Machado do Dragão do Caos
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado do dragão (duas mãos, cerca de 1,35 m no total, acabamento 5). Machado de duas mãos, o mais nobre dos machados. Metal quase preto com reflexo vermelho-escuro, fio mais claro. A lâmina tem o contorno de uma asa de dragão: fio liso e curvo, costas recortadas em três pontas largas. Escamas grandes em relevo na cabeça e um chifre curvo no topo, no lugar da ponta. Cabo de metal escuro com couro. O vermelho é só a cor do metal: nada brilha.
+------------------------------------------------------------
+
+============================================================
+C01  Maça de Ferro
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Maça de aletas (uma mão, cerca de 0,7 m no total, acabamento 1). Maça simples: cabeça de ferro com seis aletas retas em volta, como as de uma estrela, presa num cabo de ferro reto com couro marrom. Pomo pequeno em bola.
+------------------------------------------------------------
+
+============================================================
+C02  Estrela da Manhã
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Maça de bola com pontas (uma mão, cerca de 0,75 m no total, acabamento 2). Bola de ferro com pontas cônicas grossas em volta, presa direto no topo de um cabo reto (sem corrente). Cabo de madeira escura com anéis de latão e couro.
+------------------------------------------------------------
+
+============================================================
+C03  Mangual
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Mangual (uma mão, cerca de 0,85 m no total, acabamento 2). Mangual: cabo curto e reto de madeira com couro; na ponta, uma argola de ferro e uma corrente curta de três elos grossos que pende reta para baixo, terminando numa bola de ferro com pontas grossas. Elos grandes e simples, nada fino.
+------------------------------------------------------------
+
+============================================================
+C04  Grande Martelo
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Martelo grande (duas mãos, cerca de 1,2 m no total, acabamento 3). Martelo de duas mãos: cabeça grande e retangular de ferro escuro, com uma face plana e a outra com um bico curto; cantos reforçados com placas de bronze escurecido. Cabo longo de metal com couro onde as mãos seguram.
+------------------------------------------------------------
+
+============================================================
+C05  Estrela de Cristal
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Maça de cristal (duas mãos, cerca de 1,2 m no total, acabamento 5). Maça de duas mãos: cabeça grande de cristal azul-pálido leitoso, quase opaco, com pontas de cristal grandes e facetadas em volta, presa por garras grossas de prata escura. Nenhuma luz interna. Cabo longo de prata escura com couro azul-escuro.
+------------------------------------------------------------
+
+============================================================
+H01  Acha Dupla
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Peça de haste com duas lâminas (duas mãos, cerca de 2,0 m no total, acabamento 1). Peça de haste: haste longa de madeira com anéis de ferro; no topo, duas lâminas de machado pequenas e iguais, uma de cada lado, e uma ponta curta e reta acima delas. Ferro simples.
+------------------------------------------------------------
+
+============================================================
+H02  Lança do Dragão
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lança de cavaleiro (duas mãos, cerca de 2,2 m no total, acabamento 2). Lança de cavaleiro: ponta de ferro longa e afinada em cone, com duas pequenas aletas em forma de barbatana na base. Logo acima de onde as mãos seguram, um disco de ferro em funil protege a mão. Haste reta de madeira escura com couro no trecho da empunhadura.
+------------------------------------------------------------
+
+============================================================
+H03  Alabarda
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Alabarda (duas mãos, cerca de 2,2 m no total, acabamento 2). Alabarda: no topo de uma haste longa, uma ponta de lança reta; abaixo dela, de um lado uma lâmina de machado larga, do outro um gancho curvo pontudo. Aço acinzentado, haste de madeira escura com anéis de latão.
+------------------------------------------------------------
+
+============================================================
+H04  Lança
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lança (duas mãos, cerca de 2,0 m no total, acabamento 2). Lança simples e robusta: ponta de aço em losango, com nervura central forte, presa por uma gola de ferro; haste de madeira escura com três anéis de ferro e couro onde as mãos seguram; ponteira de ferro no pé.
+------------------------------------------------------------
+
+============================================================
+H05  Tridente Gigante
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Tridente grande (duas mãos, cerca de 2,2 m no total, acabamento 3). Tridente grande: três dentes retos e grossos, o do meio mais longo, cada um com uma farpa na ponta, saindo de uma base larga de bronze escurecido. Haste de metal escuro com couro.
+------------------------------------------------------------
+
+============================================================
+H06  Bardiche
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Machado de haste em meia-lua longa (duas mãos, cerca de 2,1 m no total, acabamento 3). Peça de haste com uma lâmina de machado muito comprida e estreita em meia-lua, presa à haste em dois pontos, com a ponta de cima em ponta de lança e passando do topo da haste. Aço acinzentado, haste de madeira escura com anéis de bronze.
+------------------------------------------------------------
+
+============================================================
+H07  Lança Leve
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lança clara e elegante (duas mãos, cerca de 2,2 m no total, acabamento 3). Lança elegante e leve: ponta longa e fina de aço muito claro, em forma de folha, com nervura; gola de prata escura com duas pequenas aletas. Haste fina de madeira clara, quase branca, com anéis de prata escura e couro cinza onde as mãos seguram.
+------------------------------------------------------------
+
+============================================================
+H08  Lança da Serpente
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lança da serpente (duas mãos, cerca de 2,3 m no total, acabamento 4). Lança com a ponta longa e ondulada em três curvas largas, como uma cobra, em aço com reflexo verde-escuro. A gola é uma cabeça de cobra de formas grossas, com a ponta saindo da boca. Haste de metal escuro com escamas gravadas rasas e anéis de ouro velho.
+------------------------------------------------------------
+
+============================================================
+H09  Grande Foice
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Foice grande (duas mãos, cerca de 2,1 m no total, acabamento 4). Foice: lâmina longa e curva, presa no topo da haste quase em ângulo reto, com o fio do lado de dentro da curva. Aço escuro, borda mais clara, junção de ouro velho. Haste reta de metal escuro com couro onde as mãos seguram.
+------------------------------------------------------------
+
+============================================================
+H10  Podão Infernal
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Peça de haste demoníaca (duas mãos, cerca de 2,3 m no total, acabamento 5). Peça de haste de aspecto sombrio: no topo, uma lâmina larga com um gancho grande curvado para a frente, uma ponta reta acima e dois chifres curvos para trás na base. Metal negro com reflexo vermelho-escuro e detalhes de ouro velho. Haste de metal escuro com couro.
+------------------------------------------------------------
+
+============================================================
+X01  Espada Divina do Arcanjo
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada sagrada alada (uma mão, cerca de 1,15 m no total, acabamento 5). Espada de uma mão, branca e dourada: lâmina reta de aço muito claro com um sulco de ouro velho. A guarda são duas asas abertas de penas grandes e simples, de ouro velho. Cabo de couro branco-acinzentado. Pomo em gota de ouro velho. Sagrada, sem brilho.
+------------------------------------------------------------
+
+============================================================
+X02  Lança Dracônica
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lança do dragão nobre (duas mãos, cerca de 2,4 m no total, acabamento 5). Lança nobre: ponta larga de aço com duas aletas laterais em forma de asas abertas. Abaixo da ponta, uma gola grande de ouro velho esculpida como cabeça de dragão rugindo, de formas grandes (focinho, olhos fundos, dois chifres para trás), com a ponta saindo da boca. Haste de metal escuro com anéis de ouro velho.
+------------------------------------------------------------
+
+============================================================
+X03  Quebra-Trevas
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada negra de dentes (duas mãos, cerca de 1,6 m no total, acabamento 5). Espada enorme de duas mãos em aço negro: lâmina larga com o gume recortado em dentes grandes perto da base e liso no resto, ponta larga. Guarda com chifres grossos. Detalhes vermelho-escuros. Cabo longo de couro preto. Pomo pesado em ponta.
+------------------------------------------------------------
+
+============================================================
+X04  Alvorada
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada da alvorada (duas mãos, cerca de 1,55 m no total, acabamento 5). Espada de duas mãos: lâmina larga de aço claro que passa para ouro velho perto da guarda. A guarda é um meio-disco de ouro velho com raios curtos e grossos virados para a ponta, como um sol nascendo. Cabo de couro vermelho-escuro. Pomo em losango.
+------------------------------------------------------------
+
+============================================================
+X05  Quebra-Espadas
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada de pente (uma mão, cerca de 1,1 m no total, acabamento 5). Espada de uma mão com um só gume liso; as costas da lâmina são recortadas em dentes de pente profundos e retos. Aço escuro com o fio claro. Guarda em barra larga. Cabo de couro preto com anéis de prata. Pomo em disco.
+------------------------------------------------------------
+
+============================================================
+X06  Flamberga
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada de gume ondulado (uma mão, cerca de 1,15 m no total, acabamento 5). Espada longa de uma mão com os dois gumes ondulados do começo ao fim em sete ondas regulares, médias, como uma chama. Aço claro. Guarda em cruz com braços longos e retos e um anel grosso de cada lado. Cabo de couro preto. Pomo em pera.
+------------------------------------------------------------
+
+============================================================
+X07  Lâmina do Cavaleiro
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Espada de cavaleiro nobre (uma mão, cerca de 1,1 m no total, acabamento 5). Espada nobre de cavaleiro, de uma mão: lâmina reta e larga de aço prateado, com sulco central. Guarda em cruz com as pontas em ponta de flecha, de prata e azul-escuro esmaltado. Cabo de couro azul-escuro. Pomo com uma placa de brasão lisa.
+------------------------------------------------------------
+
+============================================================
+X08  Lâmina de Osso
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Lâmina de osso (uma mão, cerca de 1,1 m no total, acabamento 5). Lâmina feita de osso cor de marfim, talhado, com saliências de vértebra ao longo das costas e um fio de aço escuro embutido no gume. A guarda são duas costelas curvas. Cabo de couro preto. Pomo em forma de nó de osso.
+------------------------------------------------------------
+
+============================================================
+X09  Haste Real Ancestral
+------------------------------------------------------------
+Item fictício para um videogame de RPG de fantasia, em ilustração pintada à mão e estilizada (não é fotografia nem objeto real). Gere só esta peça, com todas as regras de estilo, acabamento, enquadramento e forma. Uma imagem, e pare.
+
+Peça de haste régia (duas mãos, cerca de 2,4 m no total, acabamento 5). Peça de haste de duas mãos, a mais imponente: lâmina larga em forma de folha com duas lâminas menores em meia-lua na base, voltadas para os lados. Aço escuro e ouro velho em formas grandes. Haste de metal escuro com anéis de ouro velho.
+------------------------------------------------------------

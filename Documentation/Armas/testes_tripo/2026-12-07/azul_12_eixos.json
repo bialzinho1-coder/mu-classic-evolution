@@ -1,0 +1,63 @@
+{
+ "arquivo": "C:/tmp/armas_teste/azul_12.glb",
+ "comprimento": 1.0,
+ "largura_total": 0.277,
+ "espessura_total": 0.0695,
+ "inclinacao_do_eixo_longo_no_arquivo": [
+  -0.341,
+  0.46,
+  0.82
+ ],
+ "fatias": {
+  "0-10%": {
+   "largura": 0.0681,
+   "espessura": 0.0587,
+   "n": 698
+  },
+  "10-20%": {
+   "largura": 0.0398,
+   "espessura": 0.0381,
+   "n": 1127
+  },
+  "20-30%": {
+   "largura": 0.2576,
+   "espessura": 0.0626,
+   "n": 2192
+  },
+  "30-40%": {
+   "largura": 0.2672,
+   "espessura": 0.066,
+   "n": 2696
+  },
+  "40-50%": {
+   "largura": 0.1331,
+   "espessura": 0.0388,
+   "n": 1130
+  },
+  "50-60%": {
+   "largura": 0.0901,
+   "espessura": 0.0372,
+   "n": 858
+  },
+  "60-70%": {
+   "largura": 0.0824,
+   "espessura": 0.0359,
+   "n": 799
+  },
+  "70-80%": {
+   "largura": 0.0999,
+   "espessura": 0.0351,
+   "n": 906
+  },
+  "80-90%": {
+   "largura": 0.1043,
+   "espessura": 0.0333,
+   "n": 919
+  },
+  "90-100%": {
+   "largura": 0.0542,
+   "espessura": 0.0214,
+   "n": 208
+  }
+ }
+}
