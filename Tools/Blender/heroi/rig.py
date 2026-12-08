@@ -251,7 +251,12 @@ class Rig:
         self.arm_len = 0.5 * sum(self.arm[s]["l1"] + self.arm[s]["l2"] for s in self.arm)
         self.grip = None                    # preenchido por set_grip
         self.curl = {}                      # {osso: giro no espaco do descanso da mao}
+        self.gripL = None                   # mao esquerda armada (set_grip_left): so vale nas poses com "bladeL"
+        self.curl_sets = {}                 # {"1h"|"2h": {osso: giro}}: dedos fechados por tipo de pegada (mao com "grip")
+        self.two_hand = None                # pegada de duas maos (set_two_hand)
+        self.two_hand_miss = 0.0
         self.warn = []
+        self.warn_left = []
 
     def rest(self, name):
         return self.p0[self.ix[name]]
@@ -262,6 +267,21 @@ class Rig:
         curls: {nome do osso: giro (3x3, no mundo do descanso) em relacao a mao}."""
         self.grip = dict(b0=unit(blade0), beta=angle(blade0, self.arm["Right"]["fh"]))
         self.curl = dict(curls)
+
+    def set_grip_left(self, blade0, curls):
+        """Arma na mao esquerda (o espelho da pegada direita, pegada.fit(side="Left")). Os clipes antigos nao a usam:
+        so as poses com "bladeL" apontam a arma da esquerda e so as maos com "grip" fecham os dedos nela."""
+        self.gripL = dict(b0=unit(blade0), beta=angle(blade0, self.arm["Left"]["fh"]))
+        self.curl_sets.setdefault("1h", {}).update(curls)
+
+    def set_two_hand(self, right, left, gap):
+        """Pegada de duas maos no mesmo cabo. right/left: pegada.fit() de cada mao para o raio do cabo do espadao;
+        gap: distancia (modelo) entre o meio da mao direita e o da esquerda, ao longo do cabo (a esquerda fica do lado
+        do pomo). A mao esquerda nao e resolvida por alvo proprio: ela vai para onde o cabo da arma da direita esta."""
+        self.two_hand = dict(cR=right["center"].copy(), bR=unit(right["blade0"]), eR=unit(right["edge0"]),
+                             cL=left["center"].copy(), bL=unit(left["blade0"]), eL=unit(left["edge0"]), gap=float(gap))
+        self.curl_sets.setdefault("2h", {}).update(right["curls"])
+        self.curl_sets["2h"].update(left["curls"])
 
     # ------------------------------------------------------------------ pose -> giros
     def solve(self, P):
@@ -344,10 +364,14 @@ class Rig:
             D[ix[s + "ToeBase"]] = Dtoe
         # bracos
         A = self.arm_len
+        deferred = None
         for s in ("Left", "Right"):
             ar = self.arm[s]
             sg = ar["sign"]
             Hn = P["hand" + s[0]]
+            if s == "Left" and Hn.get("two_hand") and self.two_hand is not None:
+                deferred = Hn                   # mao esquerda no cabo do espadao: depois da direita
+                continue
             v = np.array([Hn["pos"][0], Hn["pos"][1], Hn["pos"][2] * sg])
             pl = np.array([Hn["pole"][0], Hn["pole"][1], Hn["pole"][2] * sg])
             place(s + "Shoulder", "Spine2")
@@ -367,6 +391,9 @@ class Rig:
             if s == "Right" and self.grip is not None and "blade" in P:
                 b = np.asarray(P["blade"], float)
                 blade = chest @ unit(np.array([b[0], b[1], b[2] * sg]))
+            elif s == "Left" and self.gripL is not None and "bladeL" in P:
+                b = np.asarray(P["bladeL"], float)            # mesma convencao: (frente, cima, para fora)
+                blade = chest @ unit(np.array([b[0], b[1], b[2] * sg]))
             el, wr = two_bone(sh, target, ar["l1"], ar["l2"], pole, max_ext=reach(ar["l1"], ar["l2"], ELBOW_MIN) / (ar["l1"] + ar["l2"]),
                               min_dist=reach(ar["l1"], ar["l2"], ELBOW_MAX))
             el = self._elbow(sh, wr, el, ar, sg, chest, blade, Hn)
@@ -377,8 +404,9 @@ class Rig:
             if blade is not None:
                 Dh, blade, gave, _ = self._hand(f, h, blade, ar, sg, Hn.get("wrist_limit", WRIST_LIMIT), keep=True)
                 if gave > 0.5:
-                    self.warn.append(gave)
-                self.last_blade = blade
+                    (self.warn if s == "Right" else self.warn_left).append(gave)
+                if s == "Right":
+                    self.last_blade = blade
             else:
                 Dh = Dfo @ ypr(Hn.get("wrist", (0.0, 0.0, 0.0)))
             # parte do giro do punho em torno do antebraco vai para o proprio antebraco (nao torce a pele so no punho)
@@ -386,18 +414,9 @@ class Rig:
             Dfo = Dfo @ rot(ar["f0"], tw * Hn.get("fore_twist", 0.5))
             D[ix[s + "Arm"]], D[ix[s + "ForeArm"]], D[ix[s + "Hand"]] = Da, Dfo, Dh
             pos[ix[s + "ForeArm"]], pos[ix[s + "Hand"]] = el, wr
-            fist = Hn.get("fist", 0.0)
-            for bi in self.sk.order:
-                name = self.names[bi]
-                if name.startswith(s + "Hand") and name != s + "Hand":
-                    c = self.curl.get(name)
-                    if s == "Right" and c is not None:
-                        D[ix[name]] = Dh @ c
-                    elif fist > 1e-4 and name[-1] in "123" and "Thumb" not in name:
-                        par = self.names[self.sk.parent[ix[name]]]
-                        base = D[ix[par]] if par != s + "Hand" else Dh
-                        axis = Dh @ (ar["ah"] if s == "Right" else -ar["ah"])
-                        D[ix[name]] = rot(axis, fist * (35 if name[-1] == "1" else 30)) @ base
+            self._fingers(s, Hn, Dh, ar, D)
+        if deferred is not None:
+            self._two_hand_left(deferred, D, pos, chest, place)
         # ossos que so acompanham o pai
         for i in self.sk.order:
             if D[i] is None:
@@ -409,13 +428,86 @@ class Rig:
             hip_pos += c - heading @ c
         return np.array(D), hip_pos
 
+    def _fingers(self, s, Hn, Dh, ar, D):
+        """Dedos de uma mao: fechados no cabo (pegada medida) ou o punho solto (fist). Mao direita sem "grip" usa a
+        pegada da arma do arquivo; mao com "grip": "1h"/"2h" usa a pegada daquele tipo (se houver para aquela mao)."""
+        ix = self.ix
+        fist = Hn.get("fist", 0.0)
+        gs = Hn.get("grip")
+        sets = self.curl_sets.get(gs, {}) if gs else {}
+        for bi in self.sk.order:
+            name = self.names[bi]
+            if name.startswith(s + "Hand") and name != s + "Hand":
+                c = sets.get(name) if name in sets else (self.curl.get(name) if s == "Right" else None)
+                if c is not None:
+                    D[ix[name]] = Dh @ c
+                elif fist > 1e-4 and name[-1] in "123" and "Thumb" not in name:
+                    par = self.names[self.sk.parent[ix[name]]]
+                    base = D[ix[par]] if par != s + "Hand" else Dh
+                    axis = Dh @ (ar["ah"] if s == "Right" else -ar["ah"])
+                    D[ix[name]] = rot(axis, fist * (35 if name[-1] == "1" else 30)) @ base
+
+    def _two_hand_left(self, Hn, D, pos, chest, place):
+        """Mao esquerda no cabo do espadao, abaixo da direita (do lado do pomo), com os nos dos dedos no mesmo rumo
+        dos da direita e a palma do outro lado do cabo (como se segura um espadao). O braco vai ate la pela
+        cinematica inversa; o cotovelo segue o rumo pedido em pole, dentro dos limites do ombro. Se o braco nao
+        alcanca, a distancia que faltou fica em self.two_hand_miss (modelo)."""
+        ix, p0, th = self.ix, self.p0, self.two_hand
+        s, ar = "Left", self.arm["Left"]
+        sg = ar["sign"]
+        Dr, wrR = D[ix["RightHand"]], pos[ix["RightHand"]]
+        bW, eW = Dr @ th["bR"], Dr @ th["eR"]
+        cR = wrR + Dr @ (th["cR"] - p0[ix["RightHand"]])
+        cL = cR - bW * (th["gap"] + Hn.get("slide", 0.0))
+        place(s + "Shoulder", "Spine2")
+        clav = chest @ ar["clav0"]
+        want = unit(cL - pos[ix[s + "Shoulder"]])
+        D[ix[s + "Shoulder"]] = swing(clav, toward(clav, want, Hn.get("shrug", 0.12) * angle(clav, want))) @ chest
+        place(s + "Arm", s + "Shoulder")
+        sh = pos[ix[s + "Arm"]]
+        pl = chest @ unit(np.array([Hn["pole"][0], Hn["pole"][1], Hn["pole"][2] * sg]))
+        lim = dict(max_ext=reach(ar["l1"], ar["l2"], ELBOW_MIN) / (ar["l1"] + ar["l2"]), min_dist=reach(ar["l1"], ar["l2"], ELBOW_MAX))
+        # Giro da mao esquerda em volta do cabo: a mao fecha no cabo do lado que deixa o punho mais reto (a esquerda
+        # vem do outro lado do corpo: os nos dos dedos nao apontam para o mesmo lado que os da direita). Quadros
+        # seguidos puxam para o mesmo giro.
+        prev = getattr(self, "prev_roll", None)
+        best = None
+        for phi in np.arange(0.0, 360.0, 6.0):
+            Dh_ = align(th["bL"], th["eL"], bW, rot(bW, phi) @ eW)
+            wt_ = cL - Dh_ @ (th["cL"] - p0[ix["LeftHand"]])
+            el_, wr_ = two_bone(sh, wt_, ar["l1"], ar["l2"], pl, **lim)
+            bend = angle(wr_ - el_, Dh_ @ ar["fh"])
+            c = bend + 40.0 * float(np.linalg.norm(wr_ - wt_)) * 180.0 / 10.0
+            # antebraco de gente: a torcao (lado do polegar, como em bracos.py) passa de 80 graus so se nao houver jeito
+            _, _, pron_ = self.arm_angles(unit(el_ - sh), unit(wr_ - el_), sg, chest, Dh_ @ ar["ah"])
+            c += 4.0 * max(0.0, abs(pron_) - 80.0)
+            if prev is not None:
+                c += 0.15 * abs((phi - prev + 180.0) % 360.0 - 180.0)
+            if best is None or c < best[0]:
+                best = (c, phi, Dh_, wt_)
+        _, phi, Dh, wt = best
+        self.prev_roll = phi
+        el, wr = two_bone(sh, wt, ar["l1"], ar["l2"], pl, **lim)
+        el = self._elbow(sh, wr, el, ar, sg, chest, None, dict(Hn, auto=0.0))
+        self.two_hand_miss = float(np.linalg.norm(wr - wt))
+        a, f = unit(el - sh), unit(wr - el)
+        h = unit(np.cross(a, f))
+        Da = align(ar["a0"], ar["h0"], a, h)
+        Dfo = align(ar["f0"], ar["h0"], f, h)
+        tw = twist_about(Dfo.T @ Dh, ar["f0"])
+        Dfo = Dfo @ rot(ar["f0"], tw * Hn.get("fore_twist", 0.5))
+        D[ix[s + "Arm"]], D[ix[s + "ForeArm"]], D[ix[s + "Hand"]] = Da, Dfo, Dh
+        pos[ix[s + "ForeArm"]], pos[ix[s + "Hand"]] = el, wr
+        self._fingers(s, Hn, Dh, ar, D)
+
     def _hand(self, f, h, blade, ar, sg, limit, keep=False):
         """Giro da mao da arma. A lamina sai do punho pelo lado do polegar, a beta graus do rumo da mao; entao ela so
         pode apontar para onde o punho (ate limit graus de dobra) e o antebraco (PRON_RANGE de torcao, contada do
         polegar neutro = perpendicular ao eixo do cotovelo) deixam. Acha, dentro disso, a direcao mais perto da pedida:
         quem cede e a lamina, nunca a articulacao. keep=True (a pose que vale, nao as tentativas do cotovelo) guarda a
         torcao para o quadro seguinte. Devolve (giro da mao, lamina usada, graus cedidos, dobra do punho)."""
-        beta = self.grip["beta"]
+        grip = self.grip if sg > 0 else self.gripL
+        beta = grip["beta"]
         pron = PRON_RANGE
         prev = getattr(self, "prev_psi", {}).get(sg) if keep else None
         if prev is not None:                    # dentro de um clipe, o antebraco torce no maximo ROLL_RATE por quadro
@@ -424,7 +516,7 @@ class Rig:
         if keep and hasattr(self, "prev_psi"):
             self.prev_psi[sg] = psi
         fwd_t = rot(np.cross(used, f), beta) @ used
-        return align(self.grip["b0"], ar["fh"], used, fwd_t), used, err, bend
+        return align(grip["b0"], ar["fh"], used, fwd_t), used, err, bend
 
     def arm_angles(self, a, f, sg, chest, thumb=None):
         """Medidas de braco de gente (graus, em relacao ao peito): para tras das costas, rotacao do ombro e, com o
@@ -442,6 +534,8 @@ class Rig:
         """Chamar antes do primeiro quadro de um clipe: esquece onde os cotovelos estavam no quadro anterior."""
         self.prev_phi = {}
         self.prev_psi = {}
+        self.prev_roll = None
+        self.warn_left = []
 
     def _elbow(self, sh, wr, el0, ar, sg, chest, blade, Hn):
         """Escolhe o cotovelo em volta da linha ombro-mao, a partir do rumo pedido (el0): o mais perto dele que

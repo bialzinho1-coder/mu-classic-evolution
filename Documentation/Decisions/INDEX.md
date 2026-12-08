@@ -187,3 +187,5 @@
 | 175 | Escudos do cavaleiro: 12 desenhos do Diretor viram modelo e aparecem no braço do herói, por enquanto só em teste | ✅ Aprovado | 212 |  |
 | 176 | Ferreiro de frente para a câmera, com a bigorna como objeto dele | ✅ Aprovado | 213 |  |
 | 177 | Braseiros de fogo dos dois lados das quatro pontes de Lorencia | ✅ Aprovado | 214 |  |
+| 178 | Andar do herói: fim da travada na parede, saída do parado sem arrastar o pé e virada de uma vez no clique | ✅ Aprovado | 215 |  |
+| 179 | Dark Knight: posturas e golpes por tipo de arma (duas espadas e espadão de duas mãos), em cima dos vídeos do Diretor; só os clipes, o jogo ainda… | ✅ Aprovado | 216 |  |

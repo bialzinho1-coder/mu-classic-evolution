@@ -1,0 +1,317 @@
+Bracos de C:/MUClassicEvolution/Client/Assets/Models/hero_knight.glb (medidas em relacao ao tronco, graus)
+   regras sem excecao (conjuntos por arma usam os limites do clipe base: IdleX=Idle, WalkX=Walk, RunX=Run)
+   descanso do modelo, braco esquerdo: fora 19.0  tras -0.0  sobe 19.0  cotovelo 11.5  lado 1.4  giro 0.0  antebraco 3.4  mao_tras -4.3  folga_corpo 8.9  entra_corpo 0.0  folga_armadura 1.3  entra_armadura 1.3
+   descanso do modelo, braco direito: fora 20.6  tras 0.0  sobe 20.6  cotovelo 9.4  lado -6.3  giro -0.0  antebraco 6.9  mao_tras -3.5  folga_corpo 7.8  entra_corpo 0.0  lamina_corpo 10.8  lamina_entra_corpo 0.0  folga_armadura 0.5  entra_armadura 1.4  lamina_armadura 14.7  lamina_entra_armadura 0.0
+== IdleDual    6.000 s, 181 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              19.2 (q 144) a    19.6 (q 53)   limite 0 a 20   ok
+      para tras das costas           4.7 (q 82) a     8.5 (q 172)   limite -25 a 15   ok
+      elevacao                      19.8 (q 83) a    21.5 (q 173)
+      flexao do cotovelo            15.4 (q 118) a    20.8 (q 82)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 60) a    -0.0 (q 86)   limite -12 a 12   ok
+      rotacao do ombro               5.8 (q 118) a     5.8 (q 82)   limite -35 a 45   ok
+      torcao do antebraco          -37.0 (q 28) a   -23.0 (q 164)   limite -90 a 90   ok
+      mao atras das costas (cm)     -4.0 (q 82) a     0.6 (q 120)
+      sem armadura: folga (cm)       7.8 (q 16) a    10.2 (q 49)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.3 (q 104) a     1.3 (q 155)
+      armadura 1: entra (cm)         0.7 (q 40) a     2.3 (q 93)   limite 0 a 2   FORA em 12 quadros (22, 30-31, 77-79, 88-93), passa ate 0.3; pior q 93 = 2.3
+   braco direito (arma)
+      abertura lateral              19.0 (q 144) a    19.4 (q 113)   limite 0 a 20   ok
+      para tras das costas           2.6 (q 144) a     6.3 (q 56)   limite -25 a 15   ok
+      elevacao                      19.2 (q 144) a    20.4 (q 55)
+      flexao do cotovelo             9.9 (q 53) a    16.9 (q 89)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  4) a    -0.0 (q 24)   limite -12 a 12   ok
+      rotacao do ombro               6.1 (q 89) a     6.2 (q 53)   limite -35 a 45   ok
+      torcao do antebraco          -33.0 (q 155) a   -21.0 (q 111)   limite -90 a 90   ok
+      mao atras das costas (cm)     -2.9 (q 13) a     1.3 (q 53)
+      sem armadura: folga (cm)       6.4 (q 85) a     9.2 (q 50)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    43.5 (q 141)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q 75) a     0.9 (q 146)
+      armadura 1: entra (cm)         0.9 (q 125) a     1.8 (q 74)   limite 0 a 2   ok
+      armadura 1: lamina (cm)       10.5 (q 106) a    47.4 (q 159)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== WalkDual    0.833 s, 26 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              20.1 (q  2) a    21.8 (q  8)   limite 0 a 22   ok
+      para tras das costas          -6.8 (q 14) a    14.2 (q  2)   limite -35 a 20   ok
+      elevacao                      21.3 (q 12) a    25.0 (q  2)
+      flexao do cotovelo            16.2 (q  2) a    31.0 (q 14)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  6) a    -0.0 (q 15)   limite -12 a 12   ok
+      rotacao do ombro               5.8 (q  2) a     5.9 (q 14)   limite -35 a 45   ok
+      torcao do antebraco          -60.0 (q 14) a   -24.0 (q  2)   limite -90 a 90   ok
+      mao atras das costas (cm)    -16.1 (q 14) a     5.2 (q  2)
+      sem armadura: folga (cm)       6.9 (q 10) a    11.8 (q  2)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.3 (q  5) a     1.4 (q  9)
+      armadura 1: entra (cm)         0.6 (q  1) a     2.5 (q 12)   limite 0 a 2   FORA em 6 quadros (5-6, 9-10, 12, 16), passa ate 0.5; pior q 12 = 2.5
+   braco direito (arma)
+      abertura lateral              19.9 (q 14) a    21.6 (q  8)   limite 0 a 22   ok
+      para tras das costas          -8.0 (q  2) a    11.9 (q 14)   limite -35 a 20   ok
+      elevacao                      21.4 (q 23) a    23.5 (q 14)
+      flexao do cotovelo            11.4 (q 14) a    28.9 (q  2)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  2) a    -0.0 (q  4)   limite -12 a 12   ok
+      rotacao do ombro               6.1 (q  2) a     6.2 (q 14)   limite -35 a 45   ok
+      torcao do antebraco          -55.0 (q  2) a   -22.0 (q 15)   limite -90 a 90   ok
+      mao atras das costas (cm)    -16.1 (q  2) a     5.2 (q 14)
+      sem armadura: folga (cm)       5.2 (q 22) a    12.0 (q 13)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.3 (q  2) a     0.9 (q 13)
+      armadura 1: entra (cm)         0.7 (q  8) a     2.8 (q 23)   limite 0 a 2   FORA em 13 quadros (0-4, 18-25), passa ate 0.8; pior q 23 = 2.8
+      armadura 1: lamina (cm)       10.8 (q  0) a    10.8 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== RunDual     0.700 s, 22 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral               4.5 (q 20) a     5.5 (q  4)   limite 0 a 28   ok
+      para tras das costas          26.5 (q  9) a    34.6 (q 20)   limite -60 a 35   ok
+      elevacao                      27.0 (q  9) a    35.0 (q 20)
+      flexao do cotovelo            19.7 (q 20) a    27.2 (q  9)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 14) a    -0.0 (q 10)   limite -12 a 12   ok
+      rotacao do ombro             -34.2 (q 20) a   -34.1 (q  9)   limite -35 a 50   ok
+      torcao do antebraco           79.0 (q 20) a    85.0 (q 15)   limite -90 a 90   ok
+      mao atras das costas (cm)     11.8 (q  9) a    20.1 (q 20)
+      sem armadura: folga (cm)      10.0 (q  9) a    11.9 (q 19)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q  9) a     2.4 (q 19)
+      armadura 1: entra (cm)         0.0 (q  0) a     1.8 (q 10)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral               5.4 (q 20) a     6.4 (q  4)   limite 0 a 28   ok
+      para tras das costas          25.4 (q 20) a    33.1 (q  9)   limite -60 a 35   ok
+      elevacao                      26.0 (q 20) a    33.7 (q  9)
+      flexao do cotovelo            16.1 (q  9) a    24.7 (q 20)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  8) a    -0.0 (q 14)   limite -12 a 12   ok
+      rotacao do ombro             -33.9 (q 20) a   -33.8 (q  9)   limite -35 a 50   ok
+      torcao do antebraco           74.0 (q  9) a    85.0 (q 17)   limite -90 a 90   ok
+      mao atras das costas (cm)     11.8 (q 20) a    20.1 (q  9)
+      sem armadura: folga (cm)      10.1 (q 19) a    12.4 (q  9)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    25.0 (q 16)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q 18) a     1.6 (q  9)
+      armadura 1: entra (cm)         0.0 (q  7) a     3.0 (q 19)   limite 0 a 2   FORA em 7 quadros (0-3, 19-21), passa ate 1.0; pior q 19 = 3.0
+      armadura 1: lamina (cm)       10.8 (q  1) a    16.5 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== AttackDual  0.800 s, 25 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              12.0 (q 10) a    32.6 (q  3)
+      para tras das costas         -75.1 (q  9) a     6.7 (q  0)   limite -200 a 40   ok
+      elevacao                      20.4 (q 23) a   120.3 (q  7)
+      flexao do cotovelo            17.9 (q  0) a    93.2 (q  4)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 14) a     0.0 (q  6)   limite -12 a 12   ok
+      rotacao do ombro             -24.9 (q  7) a     5.8 (q  0)   limite -70 a 80   ok
+      torcao do antebraco          -85.0 (q  3) a    60.0 (q 18)   limite -90 a 90   ok
+      mao atras das costas (cm)    -44.2 (q  9) a    -1.4 (q  0)
+      sem armadura: folga (cm)       7.0 (q  1) a    20.5 (q  5)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.8 (q 24) a    22.8 (q  7)
+      armadura 1: entra (cm)         0.0 (q  2) a     1.4 (q  0)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral              11.8 (q  8) a    32.6 (q  2)
+      para tras das costas         -78.2 (q  8) a     4.6 (q  0)   limite -200 a 40   ok
+      elevacao                      20.0 (q 24) a   121.5 (q  6)
+      flexao do cotovelo            12.6 (q  8) a    88.9 (q  3)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  8) a    -0.0 (q  9)   limite -12 a 12   ok
+      rotacao do ombro             -23.6 (q  5) a     6.4 (q 22)   limite -70 a 80   ok
+      torcao do antebraco          -85.0 (q  2) a    27.0 (q 17)   limite -90 a 90   ok
+      mao atras das costas (cm)    -43.9 (q  8) a    -1.4 (q  0)
+      sem armadura: folga (cm)       5.2 (q 22) a    20.8 (q  4)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q 22) a    18.0 (q  4)
+      armadura 1: entra (cm)         0.0 (q  2) a     1.8 (q 20)   limite 0 a 2   ok
+      armadura 1: lamina (cm)       10.8 (q  0) a    10.8 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== AttackDual2 0.800 s, 25 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              18.2 (q 10) a    31.7 (q  8)
+      para tras das costas         -64.8 (q 10) a    28.4 (q  5)   limite -200 a 40   ok
+      elevacao                      20.7 (q 21) a    73.3 (q 10)
+      flexao do cotovelo            14.2 (q 10) a    94.0 (q  5)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 15) a     0.0 (q  4)   limite -12 a 12   ok
+      rotacao do ombro              -0.2 (q  6) a    59.2 (q 10)   limite -70 a 80   ok
+      torcao do antebraco          -81.0 (q  3) a   -28.0 (q 17)   limite -90 a 90   ok
+      mao atras das costas (cm)    -42.6 (q 10) a    -1.4 (q 24)
+      sem armadura: folga (cm)       4.8 (q  1) a    16.8 (q 10)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q 22) a     7.3 (q 18)
+      armadura 1: entra (cm)         0.0 (q  2) a     1.6 (q 21)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral              16.5 (q  9) a    29.8 (q  7)
+      para tras das costas         -72.0 (q  9) a    27.4 (q  4)   limite -200 a 40   ok
+      elevacao                      20.0 (q  0) a    83.0 (q  9)
+      flexao do cotovelo            12.7 (q  9) a    94.1 (q  4)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 18) a    -0.0 (q  1)   limite -12 a 12   ok
+      rotacao do ombro              -0.0 (q  5) a    34.2 (q  9)   limite -70 a 80   ok
+      torcao do antebraco          -50.0 (q  9) a    32.0 (q  4)   limite -90 a 90   ok
+      mao atras das costas (cm)    -44.0 (q  9) a    -1.4 (q  0)
+      sem armadura: folga (cm)       7.2 (q 22) a    15.6 (q 18)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    27.8 (q 22)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q  6) a     9.0 (q 16)
+      armadura 1: entra (cm)         0.0 (q  7) a     1.7 (q 21)   limite 0 a 2   ok
+      armadura 1: lamina (cm)       10.8 (q  0) a    32.7 (q 21)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== Idle2H      6.000 s, 181 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              -4.7 (q 144) a    -1.8 (q 175)   limite 0 a 20   FORA em 181 quadros (0-180), passa ate 4.7; pior q 144 = -4.7
+      para tras das costas         -29.0 (q 144) a   -26.3 (q 175)   limite -25 a 15   FORA em 181 quadros (0-180), passa ate 4.0; pior q 144 = -29.0
+      elevacao                      26.3 (q 175) a    29.5 (q 144)
+      flexao do cotovelo            72.1 (q 53) a    82.4 (q 88)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 13) a    -0.0 (q 53)   limite -12 a 12   ok
+      rotacao do ombro              47.4 (q 91) a    48.3 (q 53)   limite -35 a 45   FORA em 181 quadros (0-180), passa ate 3.3; pior q 53 = 48.3
+      torcao do antebraco          -14.0 (q 51) a   -10.2 (q  5)   limite -90 a 90   ok
+      mao atras das costas (cm)    -26.2 (q 143) a   -25.0 (q  3)
+      sem armadura: folga (cm)       0.5 (q 166) a     1.3 (q 74)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q 71) a     0.5 (q 124)
+      armadura 1: entra (cm)         4.7 (q 63) a     5.4 (q 44)   limite 0 a 2   FORA em 181 quadros (0-180), passa ate 3.4; pior q 44 = 5.4
+   braco direito (arma)
+      abertura lateral              17.4 (q 53) a    17.4 (q 92)   limite 0 a 20   ok
+      para tras das costas         -15.8 (q 144) a   -13.5 (q 174)   limite -25 a 15   ok
+      elevacao                      22.3 (q 174) a    23.9 (q 144)
+      flexao do cotovelo           109.3 (q 52) a   111.6 (q 92)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 92) a    -0.0 (q 19)   limite -12 a 12   ok
+      rotacao do ombro              10.0 (q 87) a    10.9 (q 53)   limite -35 a 45   ok
+      torcao do antebraco          -39.0 (q 21) a   -34.0 (q 45)   limite -90 a 90   ok
+      mao atras das costas (cm)    -23.6 (q 143) a   -23.0 (q 177)
+      sem armadura: folga (cm)       6.3 (q 54) a     7.9 (q 143)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q 110) a     0.8 (q 17)
+      armadura 1: entra (cm)         1.4 (q 138) a     2.8 (q 114)   limite 0 a 2   FORA em 128 quadros (0-77, 82-90, 99-121, 163-180), passa ate 0.8; pior q 114 = 2.8
+      armadura 1: lamina (cm)       10.8 (q  0) a    10.8 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== Walk2H      0.833 s, 26 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              -4.4 (q 20) a    -1.1 (q  2)   limite 0 a 22   FORA em 26 quadros (0-25), passa ate 4.4; pior q 20 = -4.4
+      para tras das costas         -29.1 (q 20) a   -25.0 (q 14)   limite -35 a 20   ok
+      elevacao                      25.0 (q 14) a    29.5 (q 20)
+      flexao do cotovelo            68.3 (q 20) a    82.4 (q 14)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  8) a    -0.0 (q 19)   limite -12 a 12   ok
+      rotacao do ombro              46.3 (q  3) a    48.4 (q 14)   limite -35 a 45   FORA em 26 quadros (0-25), passa ate 3.4; pior q 14 = 48.4
+      torcao do antebraco          -14.8 (q  1) a   -10.1 (q  6)   limite -90 a 90   ok
+      mao atras das costas (cm)    -27.1 (q 20) a   -24.2 (q 14)
+      sem armadura: folga (cm)       0.5 (q 13) a     1.3 (q 20)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q  4) a     0.6 (q 17)
+      armadura 1: entra (cm)         4.7 (q 16) a     5.3 (q 10)   limite 0 a 2   FORA em 26 quadros (0-25), passa ate 3.3; pior q 10 = 5.3
+   braco direito (arma)
+      abertura lateral              17.4 (q 20) a    17.4 (q  1)   limite 0 a 22   ok
+      para tras das costas         -14.6 (q 20) a   -14.6 (q  1)   limite -35 a 20   ok
+      elevacao                      23.1 (q  1) a    23.1 (q 20)
+      flexao do cotovelo           107.7 (q 20) a   113.3 (q  1)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  1) a    -0.0 (q 20)   limite -12 a 12   ok
+      rotacao do ombro               9.8 (q  1) a    11.1 (q 20)   limite -35 a 45   ok
+      torcao do antebraco          -40.0 (q  2) a   -33.0 (q 21)   limite -90 a 90   ok
+      mao atras das costas (cm)    -23.8 (q 20) a   -22.7 (q  1)
+      sem armadura: folga (cm)       5.5 (q 22) a     7.3 (q  9)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.2 (q 11) a     0.5 (q 22)
+      armadura 1: entra (cm)         2.4 (q  9) a     3.5 (q 21)   limite 0 a 2   FORA em 26 quadros (0-25), passa ate 1.5; pior q 21 = 3.5
+      armadura 1: lamina (cm)       10.8 (q  0) a    10.8 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== Run2H       0.700 s, 22 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              -5.4 (q 17) a    -2.2 (q  1)   limite 0 a 28   FORA em 22 quadros (0-21), passa ate 5.4; pior q 17 = -5.4
+      para tras das costas         -31.6 (q 17) a   -26.9 (q  1)   limite -60 a 35   ok
+      elevacao                      27.0 (q  1) a    32.2 (q 17)
+      flexao do cotovelo            82.0 (q 17) a    98.3 (q  1)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 19) a    -0.0 (q  6)   limite -12 a 12   ok
+      rotacao do ombro              45.6 (q  5) a    47.4 (q 12)   limite -35 a 50   ok
+      torcao do antebraco            0.8 (q 14) a     8.3 (q  4)   limite -90 a 90   ok
+      mao atras das costas (cm)    -26.4 (q 17) a   -22.2 (q  1)
+      sem armadura: folga (cm)       0.2 (q 12) a     1.2 (q 16)
+      sem armadura: entra (cm)       0.0 (q  3) a     0.5 (q 11)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q 13) a     0.4 (q  4)
+      armadura 1: entra (cm)         4.9 (q  6) a     5.4 (q  2)   limite 0 a 2   FORA em 22 quadros (0-21), passa ate 3.4; pior q 2 = 5.4
+   braco direito (arma)
+      abertura lateral              17.4 (q 17) a    17.5 (q  1)   limite 0 a 28   ok
+      para tras das costas         -14.6 (q 17) a   -14.6 (q  1)   limite -60 a 35   ok
+      elevacao                      23.1 (q 17) a    23.1 (q  1)
+      flexao do cotovelo           123.7 (q 17) a   131.2 (q  1)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  9) a    -0.0 (q 11)   limite -12 a 12   ok
+      rotacao do ombro               6.1 (q  1) a     7.5 (q 17)   limite -35 a 50   ok
+      torcao do antebraco          -34.0 (q  1) a   -25.0 (q 16)   limite -90 a 90   ok
+      mao atras das costas (cm)    -20.1 (q 17) a   -18.0 (q  1)
+      sem armadura: folga (cm)       4.8 (q 19) a     6.1 (q  6)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q  4) a     0.6 (q  9)
+      armadura 1: entra (cm)         2.6 (q  5) a     3.9 (q 18)   limite 0 a 2   FORA em 22 quadros (0-21), passa ate 1.9; pior q 18 = 3.9
+      armadura 1: lamina (cm)       10.8 (q  2) a    17.1 (q  1)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== Attack2H    1.000 s, 31 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral             -14.5 (q 10) a    31.5 (q  8)
+      para tras das costas         -63.4 (q  4) a   -26.4 (q 30)   limite -200 a 40   ok
+      elevacao                      26.4 (q 30) a   129.6 (q  7)
+      flexao do cotovelo            25.7 (q 10) a    82.7 (q  2)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 10) a    -0.0 (q 15)   limite -12 a 12   ok
+      rotacao do ombro             -29.9 (q  6) a    48.7 (q 10)   limite -70 a 80   ok
+      torcao do antebraco          -79.9 (q 11) a     3.6 (q  9)   limite -90 a 90   ok
+      mao atras das costas (cm)    -35.4 (q  3) a   -14.8 (q  7)
+      sem armadura: folga (cm)       0.1 (q 20) a    24.2 (q  6)
+      sem armadura: entra (cm)       0.0 (q  0) a     1.6 (q 11)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q 21) a    15.8 (q  7)
+      armadura 1: entra (cm)         0.0 (q  4) a     5.4 (q 28)   limite 0 a 2   FORA em 25 quadros (0-3, 10-30), passa ate 3.4; pior q 28 = 5.4
+   braco direito (arma)
+      abertura lateral             -74.9 (q  4) a    18.2 (q 30)
+      para tras das costas         -60.2 (q 11) a    11.9 (q  6)   limite -200 a 40   ok
+      elevacao                      23.1 (q  0) a   112.8 (q  8)
+      flexao do cotovelo            13.8 (q 11) a   110.5 (q 30)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 22) a    -0.0 (q  5)   limite -12 a 12   ok
+      rotacao do ombro               5.3 (q  3) a    68.4 (q  7)   limite -70 a 80   ok
+      torcao do antebraco          -54.0 (q 22) a    85.0 (q  6)   limite -90 a 90   ok
+      mao atras das costas (cm)    -41.0 (q 16) a    -6.1 (q  7)
+      sem armadura: folga (cm)       2.8 (q  3) a    13.6 (q  8)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q  0) a    11.8 (q  7)
+      armadura 1: entra (cm)         0.0 (q  5) a     5.1 (q  3)   limite 0 a 2   FORA em 25 quadros (0-3, 10-30), passa ate 3.1; pior q 3 = 5.1
+      armadura 1: lamina (cm)       10.8 (q  0) a    10.8 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+== Attack2H2   1.000 s, 31 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral             -15.6 (q 23) a    10.0 (q 10)
+      para tras das costas         -47.8 (q  3) a   -19.9 (q 11)   limite -200 a 40   ok
+      elevacao                      21.5 (q 11) a    50.1 (q  3)
+      flexao do cotovelo            36.2 (q 23) a    77.6 (q  0)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  6) a     0.0 (q 21)   limite -12 a 12   ok
+      rotacao do ombro              23.7 (q 10) a    48.3 (q 23)   limite -70 a 80   ok
+      torcao do antebraco          -84.4 (q 11) a    74.6 (q  5)   limite -90 a 90   ok
+      mao atras das costas (cm)    -36.2 (q  3) a   -25.5 (q  0)
+      sem armadura: folga (cm)       0.1 (q 15) a     4.7 (q 10)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.9 (q 18)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q 11) a     0.8 (q  8)
+      armadura 1: entra (cm)         3.5 (q 10) a     5.4 (q  5)   limite 0 a 2   FORA em 31 quadros (0-30), passa ate 3.4; pior q 5 = 5.4
+   braco direito (arma)
+      abertura lateral             -31.9 (q 22) a    17.4 (q  0)
+      para tras das costas         -54.9 (q 11) a   -14.5 (q 30)   limite -200 a 40   ok
+      elevacao                      22.4 (q 30) a    66.6 (q 11)
+      flexao do cotovelo             9.1 (q 11) a   110.5 (q 30)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 28) a    -0.0 (q 22)   limite -12 a 12   ok
+      rotacao do ombro             -43.9 (q  5) a    18.1 (q 25)   limite -70 a 80   ok
+      torcao do antebraco          -72.0 (q  8) a    85.0 (q 22)   limite -90 a 90   ok
+      mao atras das costas (cm)    -39.2 (q 16) a   -23.3 (q 30)
+      sem armadura: folga (cm)       0.2 (q 22) a    10.3 (q 25)
+      sem armadura: entra (cm)       0.0 (q  0) a     1.7 (q  7)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.1 (q  0) a     0.6 (q  7)
+      armadura 1: entra (cm)         0.0 (q 25) a     5.4 (q  5)   limite 0 a 2   FORA em 30 quadros (0-24, 26-30), passa ate 3.4; pior q 5 = 5.4
+      armadura 1: lamina (cm)       10.8 (q  0) a    10.8 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+
+TOTAL de medidas fora do limite (soma de quadros x medida x braco): 1171
+Limites: *: cotovelo 5..150, lado -12..12, tras -200..40, giro -70..80, antebraco -90..90; Idle: fora 0..20, tras -25..15, giro -35..45; Walk: fora 0..22, tras -35..20, giro -35..45; Run: fora 0..28, tras -60..35, giro -35..50; Hit: fora 0..40, tras -60..25

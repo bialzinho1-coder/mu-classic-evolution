@@ -45,7 +45,7 @@ Pontos que o nome dos projetos não deixa óbvios:
 | Onde | O que tem |
 |---|---|
 | `Scripts/Login.cs`, `CharacterSelect.cs`, `CharacterCreate.cs` | Telas de antes do jogo (decisão #134) |
-| `Scripts/Game.cs` | A cena do jogo: câmera, herói, clique para andar e atacar, laço principal |
+| `Scripts/Game.cs` | A cena do jogo: câmera, herói, clique para andar e atacar, laço principal; o herói traça e segue o próprio caminho pela malha de navegação, ponto a ponto (#178) |
 | `Scripts/Game.<Tema>.cs` | Um arquivo parcial por sistema: `Armor`, `Skills`, `Economy`, `Store`, `Trade`, `Chat`, `Party`, `Social`, `Guild`, `Pvp`, `Players`, `Map`, `Travel`, `Summons`, `DarkLord`, `BloodCastle`, `DevilSquare`, `ChaosCastle`, `CastleSiege` |
 | `Scripts/GameSession.cs` | O que passa de uma cena para outra (conexão, personagem ativo, mapa) |
 | `Scripts/Network/ServerConnection.cs` | Um método por mensagem do protocolo |
@@ -79,6 +79,7 @@ Atrás da chave `--lorencia-nova` (`JOGAR_LORENCIA_NOVA.bat`); o servidor não c
 | `Tools/Lorencia/braseiros_da_ponte.py` | Tira do módulo da ponte os dois braseiros do parapeito e monta a peça `Props/lor_ponte_braseiros_oeste.glb` para o outro lado (#177); o `gerar_muralha.py` a põe junto de cada módulo |
 | `Tools/Lorencia/conferir_objetos.py`, `envelhecer_bau_glb.py` | Mede a pegada de cada objeto pelo `.glb` contra `bloqueio.json` e a altura perto de NPC; envelhece a pintura do baú (#165) |
 | `Tools/Visualizador/` | `montar.py` (roda a exportação, reduz texturas com `reduzir_glb.py`, gera `cena.json` e copia a página), `pagina/index.html` (three.js 0.170.0, carregado da rede) e `saida/` (gerada, fora do controle de versão). Ferramenta de conferência, não parte do jogo (#166) |
+| `Tools/Blender/heroi/` | As animações do Dark Knight, em Python puro (sem Blender): `movimentos.py` (poses-chave e a tabela dos clipes, incluindo os de duas espadas e de espadão, #179), `rig.py` (cinemática inversa), `gerar.py` (grava os clipes no `hero_knight.glb` e as pegadas em `hero_knight.pegadas.json`), `pegada.py`, `bracos.py` (limites das juntas), `medir.py`, `medir_armas.py`, `iguais.py` (prova que os clipes antigos não mudaram) e os testes dentro do jogo `fotos_heroi.gd`, `jogo_heroi.gd`, `armas_jogo.gd` com o ajudante `AjudanteHeroi.cs` (copiado para a cópia de teste, não faz parte do cliente); `comparar_videos.py` monta a folha de comparação com os vídeos de referência, que fica fora do git |
 | `Tools/Lorencia/` (os demais) | Ajuste e conferência das peças (`ajustar_prop`, `conferir_prop`, `reduzir_prop`, `gerar_colisao`), partes soltas (`separar_partes_glb`, `mover_partes_glb`, `limpar_piso_glb`), muralha e plantas (`gerar_muralha`, `gerar_plantas`, `extrair_bloqueio`). Os comandos estão em `Workflows/PIPELINE_DE_ARTE.md` |
 
 ### Código compartilhado entre servidor e cliente

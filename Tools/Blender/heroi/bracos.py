@@ -56,9 +56,25 @@ ORDER = ("fora", "tras", "sobe", "cotovelo", "lado", "giro", "antebraco", "mao_t
 GAPS = ("folga_corpo", "entra_corpo", "lamina_corpo", "lamina_entra_corpo", "folga_armadura", "entra_armadura", "lamina_armadura", "lamina_entra_armadura")
 
 
+# Conjuntos por tipo de arma (2026-12-07): IdleDual/Idle2H, WalkDual/Walk2H, RunDual/Run2H usam os limites do clipe
+# base (Idle, Walk, Run). Excecoes NAO entram em silencio: cada uma fica em EXCECOES, com o motivo, e o relatorio
+# imprime as que foram usadas. So vale o que esta escrito aqui; o resto segue a regra do clipe base.
+SET_SUFFIXES = ("Dual", "2H")
+EXCECOES = {}
+
+
+def base_clip(clip):
+    for suf in SET_SUFFIXES:
+        if clip.endswith(suf) and clip[: -len(suf)] in ("Idle", "Walk", "Run"):
+            return clip[: -len(suf)]
+    return clip
+
+
 def limits_for(clip):
     lim = dict(LIMITS["*"])
-    lim.update(LIMITS.get(clip, {}))
+    lim.update(LIMITS.get(base_clip(clip), {}))
+    for side_key, (lo_hi, _why) in EXCECOES.get(clip, {}).items():
+        lim[side_key] = lo_hi
     return lim
 
 
@@ -315,6 +331,7 @@ def main():
         lines.append(t)
 
     log("Bracos de %s (medidas em relacao ao tronco, graus)" % args[0])
+    log("   regras sem excecao (conjuntos por arma usam os limites do clipe base: IdleX=Idle, WalkX=Walk, RunX=Run)")
     gap = "--sem-folga" not in opts
     rest = arms.frame(arms.sk.bind_world, gap)
     for s, side in (("Left", "esquerdo"), ("Right", "direito")):

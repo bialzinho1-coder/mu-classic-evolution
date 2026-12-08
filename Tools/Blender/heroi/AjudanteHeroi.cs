@@ -147,6 +147,113 @@ public partial class AjudanteHeroi : Node
 
     public void Zoom(Node game, float zoom) => F("_zoomTarget").SetValue(game, zoom);
 
+    // ------------------------------------------------------------------ armas por tipo (2026-12-07)
+
+    private static Transform3D Matrix(float[] m) =>                       // 4x4 em linhas (pegadas.json, "matriz")
+        new(new Basis(new Vector3(m[0], m[4], m[8]), new Vector3(m[1], m[5], m[9]), new Vector3(m[2], m[6], m[10])), new Vector3(m[3], m[7], m[11]));
+
+    /// <summary>O esqueleto que move a espada do herói (sobe da espada até ele; o modelo pode ter mais de um esqueleto).</summary>
+    private static Skeleton3D? Skeleton(Node game)
+    {
+        for (var n = Get(game, "_sword") as Node; n is not null; n = n.GetParent())
+            if (n is Skeleton3D s) return s;
+        return ((Node)Get(game, "_model")!).FindChild("Skeleton3D", true, false) as Skeleton3D;
+    }
+
+    private Node3D? _leftHolder;
+    private Transform3D? _originalSwordXform;
+
+    /// <summary>
+    /// Prende uma arma pronta (.glb no quadro da espada do herói) ao osso da mão esquerda, com a matriz local de
+    /// pegadas.json (uma_mao_esquerda). Fica fora do .glb do herói: o jogo é que prende, em tempo de execução.
+    /// Caminho vazio tira a arma da esquerda.
+    /// </summary>
+    public bool HoldLeft(Node game, string path, float[] matrix)
+    {
+        _leftHolder?.GetParent()?.QueueFree();
+        _leftHolder = null;
+        if (path == "") return true;
+        var skel = Skeleton(game);
+        if (skel is null) return false;
+        var bone = -1;
+        for (var i = 0; i < skel.GetBoneCount(); i++)
+            if (skel.GetBoneName(i).EndsWith("LeftHand")) { bone = i; break; }
+        if (bone < 0) return false;
+        var doc = new GltfDocument();
+        var state = new GltfState();
+        if (doc.AppendFromFile(path, state) != Error.Ok || doc.GenerateScene(state) is not Node3D scene) return false;
+        var att = new BoneAttachment3D { Name = "ArmaEsquerdaTeste" };
+        skel.AddChild(att);
+        att.BoneName = skel.GetBoneName(bone);
+        _leftHolder = new Node3D { Name = "Weapon_EsquerdaTeste", Transform = Matrix(matrix) };
+        att.AddChild(_leftHolder);
+        _leftHolder.AddChild(scene);
+        return true;
+    }
+
+    /// <summary>Troca o encaixe do nó da espada na mão direita (pegadas.json; vazio = volta ao do arquivo).</summary>
+    public bool SetSwordGrip(Node game, float[] matrix)
+    {
+        if (Get(game, "_sword") is not Node3D sword) return false;
+        _originalSwordXform ??= sword.Transform;
+        sword.Transform = matrix.Length == 16 ? Matrix(matrix) : _originalSwordXform.Value;
+        return true;
+    }
+
+    private readonly System.Collections.Generic.Dictionary<string, Animation> _baseClips = new();
+
+    /// <summary>
+    /// Toca um conjunto de clipes por tipo de arma no lugar dos clipes de sempre, sem mudar o código do jogo:
+    /// Idle/Walk/Run/Attack/Attack2 passam a ser Idle{s}/Walk{s}/Run{s}/Attack{s}/Attack{s}2 (s = "Dual" ou "2H").
+    /// Vazio volta aos clipes do arquivo.
+    /// </summary>
+    public bool UseClipSet(Node game, string suffix)
+    {
+        if (Get(game, "_anim") is not AnimationPlayer anim) return false;
+        var lib = anim.GetAnimationLibrary("");
+        foreach (var name in new[] { "Idle", "Walk", "Run", "Attack", "Attack2" })
+        {
+            if (!_baseClips.ContainsKey(name)) _baseClips[name] = lib.GetAnimation(name);
+            var from = suffix == "" ? null : name == "Attack2" ? $"Attack{suffix}2" : $"{name}{suffix}";
+            if (from is not null && !lib.HasAnimation(from)) return false;
+            var clip = from is null ? _baseClips[name] : (Animation)lib.GetAnimation(from).Duplicate();
+            clip.LoopMode = name is "Idle" or "Walk" or "Run" ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+            lib.RemoveAnimation(name);
+            lib.AddAnimation(name, clip);
+        }
+        anim.Play("Idle");
+        return true;
+    }
+
+    private readonly System.Collections.Generic.Dictionary<string, Animation> _fileClips = new();
+
+    /// <summary>
+    /// Alternativas para o Diretor ver (2026-12-07, rodada 4): troca o clipe "clip" do herói pelo clipe de mesmo nome
+    /// de outro .glb do disco (gerado pelo mesmo esqueleto), sem tocar no .glb do jogo. Chamar antes de UseClipSet.
+    /// Caminho vazio devolve o clipe do arquivo do jogo.
+    /// </summary>
+    public bool ReplaceClip(Node game, string path, string clip)
+    {
+        if (Get(game, "_anim") is not AnimationPlayer anim) return false;
+        var lib = anim.GetAnimationLibrary("");
+        if (!lib.HasAnimation(clip)) return false;
+        if (!_fileClips.ContainsKey(clip)) _fileClips[clip] = lib.GetAnimation(clip);
+        Animation? from = _fileClips[clip];
+        if (path != "")
+        {
+            var doc = new GltfDocument();
+            var state = new GltfState();
+            if (doc.AppendFromFile(path, state) != Error.Ok || doc.GenerateScene(state) is not Node3D scene) return false;
+            var other = scene.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+            from = other is not null && other.HasAnimation(clip) ? (Animation)other.GetAnimation(clip).Duplicate() : null;
+            scene.Free();
+            if (from is null) return false;
+        }
+        lib.RemoveAnimation(clip);
+        lib.AddAnimation(clip, from);
+        return true;
+    }
+
     private Mesh? _originalSword;
 
     /// <summary>

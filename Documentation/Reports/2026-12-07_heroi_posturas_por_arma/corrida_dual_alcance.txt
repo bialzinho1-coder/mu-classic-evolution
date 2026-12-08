@@ -1,0 +1,27 @@
+RunDual: alcance da lamina com a pegada de uma mao (uma_mao_direita), punho ate 24 graus, torcao do antebraco +-90, t = 0.17
+== as 12 melhores de todas (nota = graus da lamina fora de "para tras" + 2x o que passa de 30 graus abaixo da horizontal)
+nota  33.6 | sw  -35 out  16 flex  30 giro   45 pede [-1.0, -0.2, -0.25] | rumo   34 incl  -26 | cotovelo  151 | mao:  16.2 cm acima do quadril,   5.7 alem do ombro, -23.3 a frente
+nota  34.2 | sw  -35 out  16 flex  30 giro   45 pede [-1.0, -0.35, 0.0] | rumo   27 incl  -34 | cotovelo  151 | mao:  16.2 cm acima do quadril,   5.7 alem do ombro, -23.3 a frente
+nota  34.2 | sw  -35 out  16 flex  30 giro   45 pede [-1.0, -0.2, 0.25] | rumo   27 incl  -34 | cotovelo  151 | mao:  16.2 cm acima do quadril,   5.7 alem do ombro, -23.3 a frente
+nota  36.6 | sw  -35 out  10 flex  30 giro   45 pede [-1.0, -0.35, 0.0] | rumo   34 incl  -32 | cotovelo  151 | mao:  15.9 cm acima do quadril,   0.9 alem do ombro, -23.5 a frente
+nota  36.6 | sw  -35 out  10 flex  30 giro   45 pede [-1.0, -0.2, 0.25] | rumo   34 incl  -32 | cotovelo  151 | mao:  15.9 cm acima do quadril,   0.9 alem do ombro, -23.5 a frente
+nota  37.0 | sw  -35 out  10 flex  30 giro   45 pede [-1.0, -0.2, -0.25] | rumo   37 incl  -27 | cotovelo  151 | mao:  15.9 cm acima do quadril,   0.9 alem do ombro, -23.5 a frente
+nota  40.0 | sw  -25 out  16 flex  30 giro   45 pede [-1.0, -0.2, -0.25] | rumo   40 incl  -25 | cotovelo  151 | mao:  10.8 cm acima do quadril,   6.0 alem do ombro, -18.1 a frente
+nota  40.1 | sw  -35 out   4 flex  30 giro   45 pede [-1.0, -0.35, 0.0] | rumo   40 incl  -29 | cotovelo  151 | mao:  15.9 cm acima do quadril,  -3.9 alem do ombro, -23.3 a frente
+nota  40.1 | sw  -35 out   4 flex  30 giro   45 pede [-1.0, -0.2, 0.25] | rumo   40 incl  -29 | cotovelo  151 | mao:  15.9 cm acima do quadril,  -3.9 alem do ombro, -23.3 a frente
+nota  40.8 | sw  -35 out   4 flex  30 giro   45 pede [-1.0, -0.2, -0.25] | rumo   41 incl  -28 | cotovelo  151 | mao:  15.9 cm acima do quadril,  -3.9 alem do ombro, -23.3 a frente
+nota  43.8 | sw  -25 out  10 flex  30 giro   45 pede [-1.0, -0.2, -0.25] | rumo   44 incl  -26 | cotovelo  151 | mao:  10.5 cm acima do quadril,   1.3 alem do ombro, -18.3 a frente
+nota  45.3 | sw  -15 out  16 flex  30 giro   45 pede [-1.0, -0.2, -0.25] | rumo   45 incl  -23 | cotovelo  151 | mao:   6.4 cm acima do quadril,   6.3 alem do ombro, -12.2 a frente
+== as 12 melhores com o cotovelo dobrado 60-90 graus (cotovelo medido 90-120)
+nota  58.1 | sw    5 out  16 flex  60 giro   45 pede [-1.0, -0.35, 0.0] | rumo   58 incl  -11 | cotovelo  121 | mao:   4.0 cm acima do quadril,  -0.7 alem do ombro,   9.1 a frente
+nota  58.1 | sw    5 out  16 flex  60 giro   45 pede [-1.0, -0.2, 0.25] | rumo   58 incl  -11 | cotovelo  121 | mao:   4.0 cm acima do quadril,  -0.7 alem do ombro,   9.1 a frente
+nota  58.1 | sw    5 out  16 flex  60 giro   45 pede [-1.0, -0.2, -0.25] | rumo   58 incl  -11 | cotovelo  121 | mao:   4.0 cm acima do quadril,  -0.7 alem do ombro,   9.1 a frente
+nota  58.7 | sw   -5 out  16 flex  60 giro   45 pede [-1.0, -0.35, 0.0] | rumo   59 incl   -6 | cotovelo  121 | mao:   4.8 cm acima do quadril,  -0.6 alem do ombro,   2.6 a frente
+nota  58.7 | sw   -5 out  16 flex  60 giro   45 pede [-1.0, -0.2, 0.25] | rumo   59 incl   -6 | cotovelo  121 | mao:   4.8 cm acima do quadril,  -0.6 alem do ombro,   2.6 a frente
+nota  58.7 | sw   -5 out  16 flex  60 giro   45 pede [-1.0, -0.2, -0.25] | rumo   59 incl   -6 | cotovelo  121 | mao:   4.8 cm acima do quadril,  -0.6 alem do ombro,   2.6 a frente
+nota  59.9 | sw  -15 out  16 flex  60 giro   45 pede [-1.0, -0.2, 0.25] | rumo   60 incl   -1 | cotovelo  121 | mao:   6.7 cm acima do quadril,  -0.7 alem do ombro,  -3.6 a frente
+nota  59.9 | sw  -15 out  16 flex  60 giro   45 pede [-1.0, -0.2, -0.25] | rumo   60 incl   -1 | cotovelo  121 | mao:   6.7 cm acima do quadril,  -0.7 alem do ombro,  -3.6 a frente
+nota  60.9 | sw    5 out  16 flex  75 giro   45 pede [-1.0, -0.35, 0.0] | rumo   61 incl   -7 | cotovelo  105 | mao:   7.5 cm acima do quadril,  -3.7 alem do ombro,  12.3 a frente
+nota  60.9 | sw    5 out  16 flex  75 giro   45 pede [-1.0, -0.2, 0.25] | rumo   61 incl   -7 | cotovelo  105 | mao:   7.5 cm acima do quadril,  -3.7 alem do ombro,  12.3 a frente
+nota  60.9 | sw    5 out  16 flex  75 giro   45 pede [-1.0, -0.2, -0.25] | rumo   61 incl   -7 | cotovelo  105 | mao:   7.5 cm acima do quadril,  -3.7 alem do ombro,  12.3 a frente
+nota  61.0 | sw    5 out  10 flex  60 giro   45 pede [-1.0, -0.35, 0.0] | rumo   61 incl   -6 | cotovelo  121 | mao:   4.3 cm acima do quadril,  -4.5 alem do ombro,   9.5 a frente

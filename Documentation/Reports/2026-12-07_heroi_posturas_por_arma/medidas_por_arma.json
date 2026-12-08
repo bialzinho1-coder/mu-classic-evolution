@@ -1,0 +1,1945 @@
+{
+ "heroi": "C:/MUClassicEvolution/Client/Assets/Models/hero_knight.glb",
+ "pegadas": "C:/MUClassicEvolution/Client/Assets/Models/hero_knight.pegadas.json",
+ "escala": "jogo (modelo x1,8), cm e graus",
+ "conjuntos": {
+  "Dual": {
+   "arma": {
+    "arma": "lote3_06",
+    "comprimento_cm": 94.9979557286616,
+    "cabo_y": [
+     -0.44011605262756337,
+     -0.3301160526275633
+    ],
+    "cabo_cm": 10.44998846239148,
+    "cabo_raio_cm": 2.0468857411281602,
+    "guarda_y": -0.31511605262756326
+   },
+   "clipes": {
+    "IdleDual": {
+     "duracao_s": 6.0,
+     "quadros": 181,
+     "joelho_E": [
+      164.53,
+      168.2,
+      172.63
+     ],
+     "cotovelo_E": [
+      159.23,
+      162.06,
+      164.58
+     ],
+     "ombro_abertura_E": [
+      17.49,
+      19.63,
+      21.76
+     ],
+     "ombro_frente_E": [
+      -11.62,
+      -9.13,
+      -6.45
+     ],
+     "punho_E": [
+      23.21,
+      23.95,
+      24.0
+     ],
+     "cabo_palma_cm_E": [
+      4.99,
+      4.99,
+      4.99
+     ],
+     "palma_y_no_cabo_E": [
+      -0.4,
+      -0.4,
+      -0.4
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.52,
+      1.52,
+      1.52
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      163.71,
+      166.82,
+      170.45
+     ],
+     "cotovelo_D": [
+      163.12,
+      166.24,
+      170.1
+     ],
+     "ombro_abertura_D": [
+      17.5,
+      19.36,
+      21.22
+     ],
+     "ombro_frente_D": [
+      -9.16,
+      -6.89,
+      -4.32
+     ],
+     "punho_D": [
+      22.01,
+      23.74,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.05,
+      5.05,
+      5.05
+     ],
+     "palma_y_no_cabo_D": [
+      -0.41,
+      -0.41,
+      -0.41
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.44,
+      1.44,
+      1.44
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      -54.65,
+      -50.99,
+      -47.02
+     ],
+     "lamina_rumo_graus_arma_D": [
+      33.34,
+      37.72,
+      42.52
+     ],
+     "ponta_altura_cm_arma_D": [
+      29.41,
+      33.37,
+      38.24
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      11.21,
+      12.82,
+      14.17
+     ],
+     "lamina_graus_arma_E": [
+      -51.76,
+      -49.44,
+      -44.7
+     ],
+     "lamina_rumo_graus_arma_E": [
+      -42.98,
+      -36.99,
+      -32.46
+     ],
+     "ponta_altura_cm_arma_E": [
+      32.65,
+      35.36,
+      40.88
+     ],
+     "lamina_ao_corpo_cm_arma_E": [
+      12.36,
+      13.76,
+      14.65
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      30.76,
+      31.56,
+      32.53
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      12.7,
+      14.24,
+      15.49
+     ],
+     "mao_altura_cm_D": [
+      102.65,
+      104.25,
+      105.95
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      30.6,
+      31.56,
+      32.36
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      12.72,
+      14.23,
+      15.86
+     ],
+     "mao_altura_cm_E": [
+      103.18,
+      104.24,
+      105.66
+     ],
+     "quadril_altura_cm": [
+      102.2,
+      102.41,
+      102.58
+     ],
+     "tronco": [
+      1.29,
+      1.52,
+      1.74
+     ],
+     "olhar": [
+      -3.75,
+      -2.19,
+      -1.21
+     ],
+     "parado_t0": {
+      "lamina_D": -48.8730299755971,
+      "lamina_rumo_D": 38.789435721201045,
+      "lamina_E": -51.04553922800247,
+      "lamina_rumo_E": -34.76414050429771
+     }
+    },
+    "WalkDual": {
+     "duracao_s": 0.8333333134651184,
+     "quadros": 26,
+     "joelho_E": [
+      126.82,
+      151.86,
+      173.72
+     ],
+     "cotovelo_E": [
+      148.97,
+      156.76,
+      163.81
+     ],
+     "ombro_abertura_E": [
+      16.89,
+      19.54,
+      22.59
+     ],
+     "ombro_frente_E": [
+      -26.05,
+      -10.38,
+      6.78
+     ],
+     "punho_E": [
+      22.69,
+      23.83,
+      24.0
+     ],
+     "cabo_palma_cm_E": [
+      4.99,
+      4.99,
+      4.99
+     ],
+     "palma_y_no_cabo_E": [
+      -0.4,
+      -0.4,
+      -0.4
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.52,
+      1.52,
+      1.52
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      125.87,
+      150.43,
+      173.72
+     ],
+     "cotovelo_D": [
+      151.14,
+      159.38,
+      168.59
+     ],
+     "ombro_abertura_D": [
+      16.91,
+      19.36,
+      22.36
+     ],
+     "ombro_frente_D": [
+      -23.57,
+      -7.49,
+      8.07
+     ],
+     "punho_D": [
+      20.45,
+      23.42,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.05,
+      5.05,
+      5.05
+     ],
+     "palma_y_no_cabo_D": [
+      -0.41,
+      -0.41,
+      -0.41
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.44,
+      1.44,
+      1.44
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      -56.74,
+      -45.26,
+      -32.57
+     ],
+     "lamina_rumo_graus_arma_D": [
+      16.12,
+      36.35,
+      65.28
+     ],
+     "ponta_altura_cm_arma_D": [
+      24.72,
+      35.94,
+      48.7
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      13.49,
+      17.83,
+      20.44
+     ],
+     "lamina_graus_arma_E": [
+      -56.72,
+      -45.42,
+      -32.37
+     ],
+     "lamina_rumo_graus_arma_E": [
+      -65.38,
+      -38.42,
+      -17.96
+     ],
+     "ponta_altura_cm_arma_E": [
+      25.32,
+      36.57,
+      50.08
+     ],
+     "lamina_ao_corpo_cm_arma_E": [
+      14.34,
+      18.54,
+      21.36
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      27.8,
+      30.69,
+      34.07
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      10.3,
+      13.89,
+      16.33
+     ],
+     "mao_altura_cm_D": [
+      98.8,
+      100.69,
+      102.62
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      27.84,
+      30.83,
+      34.09
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      10.24,
+      14.06,
+      16.35
+     ],
+     "mao_altura_cm_E": [
+      98.84,
+      100.72,
+      102.65
+     ],
+     "quadril_altura_cm": [
+      96.25,
+      98.2,
+      100.3
+     ],
+     "tronco": [
+      4.36,
+      5.09,
+      5.76
+     ],
+     "olhar": [
+      -3.0,
+      -2.0,
+      -1.0
+     ],
+     "pe_no_chao": {
+      "apoio_quadros_Left": 18,
+      "desliza_Left": 89.36768343500592,
+      "vel_apoio_Left": 2.199193996093382,
+      "vel_apoio_min_max_Left": [
+       2.190325640683525,
+       2.200000869098881
+      ],
+      "sola_min_Left": -0.03365650794868942,
+      "sola_max_Left": 4.794693185872716,
+      "passo_x_Left": 90.02604645838926,
+      "apoio_quadros_Right": 17,
+      "desliza_Right": 88.17614586371691,
+      "vel_apoio_Right": 2.2000008540717855,
+      "vel_apoio_min_max_Right": [
+       2.199995351864651,
+       2.2000081029050658
+      ],
+      "sola_min_Right": 0.05641876347189184,
+      "sola_max_Right": 4.946335435728568,
+      "passo_x_Right": 89.96548737651892
+     },
+     "velocidade_do_jogo_m_s": 2.2,
+     "desliza_pct": [
+      -0.0,
+      0.0
+     ]
+    },
+    "RunDual": {
+     "duracao_s": 0.699999988079071,
+     "quadros": 22,
+     "joelho_E": [
+      59.71,
+      121.19,
+      173.72
+     ],
+     "cotovelo_E": [
+      152.81,
+      156.72,
+      160.26
+     ],
+     "ombro_abertura_E": [
+      -24.1,
+      4.48,
+      27.47
+     ],
+     "ombro_frente_E": [
+      -62.14,
+      -57.32,
+      -51.1
+     ],
+     "punho_E": [
+      24.0,
+      24.0,
+      24.0
+     ],
+     "cabo_palma_cm_E": [
+      4.99,
+      4.99,
+      4.99
+     ],
+     "palma_y_no_cabo_E": [
+      -0.4,
+      -0.4,
+      -0.4
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.52,
+      1.52,
+      1.52
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      59.82,
+      119.08,
+      173.72
+     ],
+     "cotovelo_D": [
+      155.31,
+      159.39,
+      163.92
+     ],
+     "ombro_abertura_D": [
+      -20.8,
+      8.08,
+      27.31
+     ],
+     "ombro_frente_D": [
+      -60.98,
+      -55.58,
+      -49.65
+     ],
+     "punho_D": [
+      24.0,
+      24.0,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.05,
+      5.05,
+      5.05
+     ],
+     "palma_y_no_cabo_D": [
+      -0.41,
+      -0.41,
+      -0.41
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.44,
+      1.44,
+      1.44
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      -70.87,
+      -65.47,
+      -59.88
+     ],
+     "lamina_rumo_graus_arma_D": [
+      -179.86,
+      -141.46,
+      179.88
+     ],
+     "ponta_altura_cm_arma_D": [
+      24.9,
+      33.18,
+      46.93
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      13.77,
+      23.13,
+      34.63
+     ],
+     "lamina_graus_arma_E": [
+      -71.83,
+      -65.85,
+      -60.36
+     ],
+     "lamina_rumo_graus_arma_E": [
+      -179.49,
+      125.01,
+      179.94
+     ],
+     "ponta_altura_cm_arma_E": [
+      24.99,
+      33.99,
+      47.01
+     ],
+     "lamina_ao_corpo_cm_arma_E": [
+      15.17,
+      23.96,
+      34.29
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      19.29,
+      25.1,
+      28.92
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      3.95,
+      8.38,
+      11.35
+     ],
+     "mao_altura_cm_D": [
+      101.55,
+      106.91,
+      116.31
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      19.29,
+      24.68,
+      28.94
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      3.96,
+      8.07,
+      11.32
+     ],
+     "mao_altura_cm_E": [
+      101.62,
+      107.4,
+      116.4
+     ],
+     "quadril_altura_cm": [
+      90.33,
+      93.75,
+      97.08
+     ],
+     "lamina_abre_do_rumo_para_tras_graus_arma_D": [
+      0.02,
+      6.28,
+      13.44
+     ],
+     "lamina_abre_do_rumo_para_tras_graus_arma_E": [
+      1.0,
+      5.82,
+      13.23
+     ],
+     "tronco": [
+      20.28,
+      20.94,
+      21.59
+     ],
+     "olhar": [
+      1.8,
+      2.95,
+      4.19
+     ],
+     "pe_no_chao": {
+      "apoio_quadros_Left": 9,
+      "desliza_Left": 82.35155957103859,
+      "vel_apoio_Left": 4.49927539890414,
+      "vel_apoio_min_max_Left": [
+       4.49710048756335,
+       4.500001584558304
+      ],
+      "sola_min_Left": 0.21833045311450294,
+      "sola_max_Left": 32.8210438955654,
+      "passo_x_Left": 100.3985515357922,
+      "apoio_quadros_Right": 7,
+      "desliza_Right": 73.09033422689927,
+      "vel_apoio_Right": 4.5000032347122385,
+      "vel_apoio_min_max_Right": [
+       4.5000008050814895,
+       4.500007291370248
+      ],
+      "sola_min_Right": 0.1835221101769271,
+      "sola_max_Right": 33.032209582562544,
+      "passo_x_Right": 99.24001625304626
+     },
+     "velocidade_do_jogo_m_s": 4.5,
+     "desliza_pct": [
+      -0.0,
+      0.0
+     ]
+    },
+    "AttackDual": {
+     "duracao_s": 0.800000011920929,
+     "quadros": 25,
+     "joelho_E": [
+      146.95,
+      156.34,
+      168.55
+     ],
+     "cotovelo_E": [
+      86.78,
+      148.25,
+      162.08
+     ],
+     "ombro_abertura_E": [
+      13.96,
+      34.27,
+      137.93
+     ],
+     "ombro_frente_E": [
+      -9.1,
+      30.51,
+      124.66
+     ],
+     "punho_E": [
+      2.37,
+      21.27,
+      24.0
+     ],
+     "cabo_palma_cm_E": [
+      4.99,
+      4.99,
+      4.99
+     ],
+     "palma_y_no_cabo_E": [
+      -0.4,
+      -0.4,
+      -0.4
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.52,
+      1.52,
+      1.52
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      146.47,
+      155.66,
+      167.26
+     ],
+     "cotovelo_D": [
+      91.05,
+      151.09,
+      167.4
+     ],
+     "ombro_abertura_D": [
+      14.93,
+      38.98,
+      145.04
+     ],
+     "ombro_frente_D": [
+      -6.92,
+      39.28,
+      131.7
+     ],
+     "punho_D": [
+      0.05,
+      20.57,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.05,
+      5.05,
+      5.05
+     ],
+     "palma_y_no_cabo_D": [
+      -0.41,
+      -0.41,
+      -0.41
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.44,
+      1.44,
+      1.44
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      -50.21,
+      -8.89,
+      69.54
+     ],
+     "lamina_rumo_graus_arma_D": [
+      -4.56,
+      34.1,
+      142.29
+     ],
+     "ponta_altura_cm_arma_D": [
+      33.26,
+      101.91,
+      250.38
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      12.18,
+      29.82,
+      35.87
+     ],
+     "lamina_graus_arma_E": [
+      -49.5,
+      -17.14,
+      71.01
+     ],
+     "lamina_rumo_graus_arma_E": [
+      -140.49,
+      -26.18,
+      9.68
+     ],
+     "ponta_altura_cm_arma_E": [
+      34.58,
+      88.33,
+      249.72
+     ],
+     "lamina_ao_corpo_cm_arma_E": [
+      13.29,
+      30.55,
+      36.02
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      22.75,
+      27.6,
+      33.11
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      5.83,
+      10.9,
+      16.36
+     ],
+     "mao_altura_cm_D": [
+      100.95,
+      119.83,
+      191.68
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      24.07,
+      28.58,
+      33.81
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      6.75,
+      11.81,
+      17.12
+     ],
+     "mao_altura_cm_E": [
+      94.65,
+      115.97,
+      188.91
+     ],
+     "quadril_altura_cm": [
+      99.21,
+      100.87,
+      102.5
+     ],
+     "tronco": [
+      -4.35,
+      20.15,
+      42.01
+     ],
+     "olhar": [
+      -17.43,
+      -8.65,
+      1.88
+     ],
+     "cruza_alvo": {
+      "t_s": 0.26584274098647726,
+      "fracao": 0.33230342128138973,
+      "como": "lamina passa pela horizontal descendo",
+      "impacto_do_jogo": 0.32
+     },
+     "segura_0_42_a_0_68": {
+      "lamina_D_varia_graus": 2.11,
+      "ponta_D_anda_cm": 5.81,
+      "lamina_graus_arma_D": [
+       -17.9,
+       -16.81,
+       -15.79
+      ],
+      "lamina_rumo_graus_arma_D": [
+       -4.19,
+       -3.39,
+       -2.91
+      ],
+      "ponta_altura_cm_arma_D": [
+       67.22,
+       69.99,
+       72.46
+      ],
+      "ponta_frente_cm_arma_D": [
+       135.62,
+       136.98,
+       138.09
+      ],
+      "lamina_graus_arma_E": [
+       -39.59,
+       -38.15,
+       -34.3
+      ],
+      "lamina_rumo_graus_arma_E": [
+       0.89,
+       7.5,
+       9.15
+      ],
+      "ponta_altura_cm_arma_E": [
+       35.82,
+       38.09,
+       41.17
+      ],
+      "ponta_frente_cm_arma_E": [
+       105.83,
+       107.68,
+       110.74
+      ],
+      "angulo_entre_as_laminas_graus": [
+       17.76,
+       23.45,
+       24.78
+      ]
+     }
+    },
+    "AttackDual2": {
+     "duracao_s": 0.800000011920929,
+     "quadros": 25,
+     "joelho_E": [
+      129.6,
+      145.61,
+      168.55
+     ],
+     "cotovelo_E": [
+      86.02,
+      144.63,
+      165.8
+     ],
+     "ombro_abertura_E": [
+      19.67,
+      29.73,
+      35.68
+     ],
+     "ombro_frente_E": [
+      -35.77,
+      13.29,
+      53.04
+     ],
+     "punho_E": [
+      3.49,
+      20.53,
+      24.0
+     ],
+     "cabo_palma_cm_E": [
+      4.99,
+      4.99,
+      4.99
+     ],
+     "palma_y_no_cabo_E": [
+      -0.4,
+      -0.4,
+      -0.4
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.52,
+      1.52,
+      1.52
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      135.31,
+      149.41,
+      167.26
+     ],
+     "cotovelo_D": [
+      85.87,
+      144.61,
+      167.29
+     ],
+     "ombro_abertura_D": [
+      10.14,
+      22.86,
+      32.28
+     ],
+     "ombro_frente_D": [
+      -36.98,
+      20.0,
+      61.9
+     ],
+     "punho_D": [
+      1.68,
+      20.06,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.05,
+      5.05,
+      5.05
+     ],
+     "palma_y_no_cabo_D": [
+      -0.41,
+      -0.41,
+      -0.41
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.44,
+      1.44,
+      1.44
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      -50.21,
+      -9.61,
+      6.8
+     ],
+     "lamina_rumo_graus_arma_D": [
+      -10.84,
+      4.71,
+      37.01
+     ],
+     "ponta_altura_cm_arma_D": [
+      33.26,
+      95.26,
+      127.23
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      12.17,
+      25.56,
+      35.75
+     ],
+     "lamina_graus_arma_E": [
+      -51.65,
+      -21.36,
+      0.3
+     ],
+     "lamina_rumo_graus_arma_E": [
+      -41.64,
+      -12.75,
+      6.5
+     ],
+     "ponta_altura_cm_arma_E": [
+      30.56,
+      76.77,
+      112.11
+     ],
+     "lamina_ao_corpo_cm_arma_E": [
+      13.27,
+      26.25,
+      35.83
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      20.1,
+      25.82,
+      31.4
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      3.74,
+      9.61,
+      14.49
+     ],
+     "mao_altura_cm_D": [
+      103.49,
+      115.61,
+      125.66
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      20.18,
+      29.46,
+      34.12
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      5.94,
+      12.87,
+      17.44
+     ],
+     "mao_altura_cm_E": [
+      101.29,
+      112.04,
+      119.47
+     ],
+     "quadril_altura_cm": [
+      98.82,
+      100.27,
+      102.5
+     ],
+     "tronco": [
+      1.51,
+      8.72,
+      14.99
+     ],
+     "olhar": [
+      -6.0,
+      -4.46,
+      -3.0
+     ],
+     "cruza_alvo": {
+      "t_s": 0.3,
+      "fracao": 0.3749999944120646,
+      "como": "ponta mais para a frente: 142 cm",
+      "impacto_do_jogo": 0.32
+     },
+     "segura_0_42_a_0_68": {
+      "lamina_D_varia_graus": 1.13,
+      "ponta_D_anda_cm": 3.53,
+      "lamina_graus_arma_D": [
+       5.67,
+       6.12,
+       6.8
+      ],
+      "lamina_rumo_graus_arma_D": [
+       0.09,
+       0.26,
+       0.41
+      ],
+      "ponta_altura_cm_arma_D": [
+       124.45,
+       125.65,
+       127.23
+      ],
+      "ponta_frente_cm_arma_D": [
+       140.19,
+       140.84,
+       141.46
+      ],
+      "lamina_graus_arma_E": [
+       -15.22,
+       -14.61,
+       -13.82
+      ],
+      "lamina_rumo_graus_arma_E": [
+       5.37,
+       5.81,
+       6.43
+      ],
+      "ponta_altura_cm_arma_E": [
+       87.12,
+       88.41,
+       89.98
+      ],
+      "ponta_frente_cm_arma_E": [
+       125.87,
+       126.13,
+       126.46
+      ],
+      "angulo_entre_as_laminas_graus": [
+       21.27,
+       21.46,
+       21.59
+      ]
+     }
+    }
+   }
+  },
+  "2H": {
+   "arma": {
+    "arma": "lote3_12",
+    "comprimento_cm": 155.03707964370173,
+    "cabo_y": [
+     -0.488550350666046,
+     -0.2585503506660458
+    ],
+    "cabo_cm": 21.849975875909458,
+    "cabo_raio_cm": 2.9976855193239333,
+    "guarda_y": -0.16355035066604573
+   },
+   "clipes": {
+    "Idle2H": {
+     "duracao_s": 6.0,
+     "quadros": 181,
+     "joelho_E": [
+      164.53,
+      168.2,
+      172.63
+     ],
+     "cotovelo_E": [
+      97.63,
+      102.25,
+      107.87
+     ],
+     "ombro_abertura_E": [
+      -5.37,
+      -3.61,
+      -0.38
+     ],
+     "ombro_frente_E": [
+      23.52,
+      25.66,
+      27.76
+     ],
+     "punho_E": [
+      2.37,
+      5.99,
+      12.12
+     ],
+     "cabo_palma_cm_E": [
+      6.14,
+      6.14,
+      6.14
+     ],
+     "palma_y_no_cabo_E": [
+      -0.48,
+      -0.48,
+      -0.48
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.74,
+      1.74,
+      1.74
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      163.71,
+      166.82,
+      170.45
+     ],
+     "cotovelo_D": [
+      68.42,
+      69.48,
+      70.69
+     ],
+     "ombro_abertura_D": [
+      15.88,
+      17.9,
+      19.91
+     ],
+     "ombro_frente_D": [
+      11.14,
+      13.32,
+      15.58
+     ],
+     "punho_D": [
+      11.88,
+      13.22,
+      14.53
+     ],
+     "cabo_palma_cm_D": [
+      5.25,
+      5.25,
+      5.25
+     ],
+     "palma_y_no_cabo_D": [
+      -0.36,
+      -0.36,
+      -0.36
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.16,
+      1.16,
+      1.16
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      73.26,
+      77.44,
+      79.56
+     ],
+     "lamina_rumo_graus_arma_D": [
+      54.06,
+      64.06,
+      69.29
+     ],
+     "ponta_altura_cm_arma_D": [
+      261.72,
+      265.19,
+      267.9
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      19.65,
+      20.48,
+      20.97
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      17.0,
+      18.07,
+      19.13
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      0.2,
+      0.75,
+      1.34
+     ],
+     "mao_altura_cm_D": [
+      132.79,
+      134.69,
+      136.95
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      0.0,
+      0.59,
+      1.26
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      -17.98,
+      -16.28,
+      -14.52
+     ],
+     "mao_altura_cm_E": [
+      125.04,
+      127.58,
+      129.83
+     ],
+     "quadril_altura_cm": [
+      102.2,
+      102.41,
+      102.58
+     ],
+     "tronco": [
+      1.29,
+      1.52,
+      1.74
+     ],
+     "olhar": [
+      -3.75,
+      -2.19,
+      -1.21
+     ],
+     "parado_t0": {
+      "lamina_D": 77.24236636223871,
+      "lamina_rumo_D": 65.81416834775338
+     }
+    },
+    "Walk2H": {
+     "duracao_s": 0.8333333134651184,
+     "quadros": 26,
+     "joelho_E": [
+      126.82,
+      151.86,
+      173.72
+     ],
+     "cotovelo_E": [
+      97.62,
+      103.09,
+      111.73
+     ],
+     "ombro_abertura_E": [
+      -9.18,
+      -2.26,
+      6.28
+     ],
+     "ombro_frente_E": [
+      17.72,
+      20.57,
+      23.19
+     ],
+     "punho_E": [
+      2.44,
+      7.91,
+      15.7
+     ],
+     "cabo_palma_cm_E": [
+      6.14,
+      6.14,
+      6.14
+     ],
+     "palma_y_no_cabo_E": [
+      -0.48,
+      -0.48,
+      -0.48
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.74,
+      1.74,
+      1.75
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      125.87,
+      150.43,
+      173.72
+     ],
+     "cotovelo_D": [
+      66.69,
+      69.39,
+      72.28
+     ],
+     "ombro_abertura_D": [
+      12.87,
+      17.16,
+      21.11
+     ],
+     "ombro_frente_D": [
+      3.73,
+      9.18,
+      13.96
+     ],
+     "punho_D": [
+      8.51,
+      13.1,
+      18.55
+     ],
+     "cabo_palma_cm_D": [
+      5.25,
+      5.25,
+      5.25
+     ],
+     "palma_y_no_cabo_D": [
+      -0.36,
+      -0.36,
+      -0.36
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.16,
+      1.16,
+      1.16
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      72.18,
+      75.26,
+      78.75
+     ],
+     "lamina_rumo_graus_arma_D": [
+      34.49,
+      49.94,
+      60.55
+     ],
+     "ponta_altura_cm_arma_D": [
+      254.13,
+      257.19,
+      260.22
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      20.71,
+      21.31,
+      21.95
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      14.9,
+      17.44,
+      20.09
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      -2.65,
+      0.64,
+      4.13
+     ],
+     "mao_altura_cm_D": [
+      126.48,
+      128.24,
+      129.62
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      0.24,
+      2.07,
+      3.59
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      -17.77,
+      -14.7,
+      -12.14
+     ],
+     "mao_altura_cm_E": [
+      119.76,
+      121.03,
+      123.23
+     ],
+     "quadril_altura_cm": [
+      96.25,
+      98.2,
+      100.3
+     ],
+     "tronco": [
+      4.36,
+      5.09,
+      5.76
+     ],
+     "olhar": [
+      -3.0,
+      -2.0,
+      -1.0
+     ],
+     "pe_no_chao": {
+      "apoio_quadros_Left": 18,
+      "desliza_Left": 89.36768343500592,
+      "vel_apoio_Left": 2.199193996093382,
+      "vel_apoio_min_max_Left": [
+       2.190325640683525,
+       2.200000869098881
+      ],
+      "sola_min_Left": -0.03365650794868942,
+      "sola_max_Left": 4.794693185872716,
+      "passo_x_Left": 90.02604645838926,
+      "apoio_quadros_Right": 17,
+      "desliza_Right": 88.17614586371691,
+      "vel_apoio_Right": 2.2000008540717855,
+      "vel_apoio_min_max_Right": [
+       2.199995351864651,
+       2.2000081029050658
+      ],
+      "sola_min_Right": 0.05641876347189184,
+      "sola_max_Right": 4.946335435728568,
+      "passo_x_Right": 89.96548737651892
+     },
+     "velocidade_do_jogo_m_s": 2.2,
+     "desliza_pct": [
+      -0.0,
+      0.0
+     ]
+    },
+    "Run2H": {
+     "duracao_s": 0.699999988079071,
+     "quadros": 22,
+     "joelho_E": [
+      59.71,
+      121.19,
+      173.72
+     ],
+     "cotovelo_E": [
+      81.66,
+      88.81,
+      97.99
+     ],
+     "ombro_abertura_E": [
+      -10.83,
+      -3.11,
+      3.7
+     ],
+     "ombro_frente_E": [
+      -2.61,
+      0.84,
+      5.2
+     ],
+     "punho_E": [
+      0.43,
+      7.57,
+      17.5
+     ],
+     "cabo_palma_cm_E": [
+      6.14,
+      6.14,
+      6.14
+     ],
+     "palma_y_no_cabo_E": [
+      -0.48,
+      -0.48,
+      -0.48
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.72,
+      1.73,
+      1.74
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      59.82,
+      119.08,
+      173.72
+     ],
+     "cotovelo_D": [
+      48.78,
+      52.42,
+      56.3
+     ],
+     "ombro_abertura_D": [
+      14.18,
+      17.11,
+      19.93
+     ],
+     "ombro_frente_D": [
+      -20.37,
+      -12.3,
+      -6.28
+     ],
+     "punho_D": [
+      11.92,
+      18.1,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.25,
+      5.25,
+      5.25
+     ],
+     "palma_y_no_cabo_D": [
+      -0.36,
+      -0.36,
+      -0.36
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.16,
+      1.16,
+      1.16
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      69.95,
+      76.48,
+      82.19
+     ],
+     "lamina_rumo_graus_arma_D": [
+      42.03,
+      57.35,
+      78.18
+     ],
+     "ponta_altura_cm_arma_D": [
+      245.69,
+      251.11,
+      258.52
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      11.89,
+      12.71,
+      13.7
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      14.2,
+      17.29,
+      20.27
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      -3.41,
+      0.58,
+      4.91
+     ],
+     "mao_altura_cm_D": [
+      117.73,
+      121.53,
+      127.0
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      0.08,
+      2.66,
+      4.26
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      -16.83,
+      -13.95,
+      -11.08
+     ],
+     "mao_altura_cm_E": [
+      110.1,
+      114.38,
+      118.08
+     ],
+     "quadril_altura_cm": [
+      90.33,
+      93.75,
+      97.08
+     ],
+     "tronco": [
+      20.28,
+      20.94,
+      21.59
+     ],
+     "olhar": [
+      1.8,
+      2.95,
+      4.19
+     ],
+     "pe_no_chao": {
+      "apoio_quadros_Left": 9,
+      "desliza_Left": 82.35155957103859,
+      "vel_apoio_Left": 4.49927539890414,
+      "vel_apoio_min_max_Left": [
+       4.49710048756335,
+       4.500001584558304
+      ],
+      "sola_min_Left": 0.21833045311450294,
+      "sola_max_Left": 32.8210438955654,
+      "passo_x_Left": 100.3985515357922,
+      "apoio_quadros_Right": 7,
+      "desliza_Right": 73.09033422689927,
+      "vel_apoio_Right": 4.5000032347122385,
+      "vel_apoio_min_max_Right": [
+       4.5000008050814895,
+       4.500007291370248
+      ],
+      "sola_min_Right": 0.1835221101769271,
+      "sola_max_Right": 33.032209582562544,
+      "passo_x_Right": 99.24001625304626
+     },
+     "velocidade_do_jogo_m_s": 4.5,
+     "desliza_pct": [
+      -0.0,
+      0.0
+     ]
+    },
+    "Attack2H": {
+     "duracao_s": 1.0,
+     "quadros": 31,
+     "joelho_E": [
+      146.07,
+      155.4,
+      168.55
+     ],
+     "cotovelo_E": [
+      97.27,
+      121.93,
+      154.28
+     ],
+     "ombro_abertura_E": [
+      -14.56,
+      17.38,
+      147.95
+     ],
+     "ombro_frente_E": [
+      -12.66,
+      26.59,
+      144.67
+     ],
+     "punho_E": [
+      0.51,
+      15.29,
+      40.16
+     ],
+     "cabo_palma_cm_E": [
+      6.0,
+      6.11,
+      6.14
+     ],
+     "palma_y_no_cabo_E": [
+      -0.48,
+      -0.48,
+      -0.48
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.5,
+      1.68,
+      1.77
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      145.44,
+      154.62,
+      167.26
+     ],
+     "cotovelo_D": [
+      69.48,
+      119.11,
+      166.19
+     ],
+     "ombro_abertura_D": [
+      -111.18,
+      -18.59,
+      18.67
+     ],
+     "ombro_frente_D": [
+      -175.78,
+      0.24,
+      122.79
+     ],
+     "punho_D": [
+      2.48,
+      18.13,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.25,
+      5.25,
+      5.25
+     ],
+     "palma_y_no_cabo_D": [
+      -0.36,
+      -0.36,
+      -0.36
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.16,
+      1.16,
+      1.16
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      -41.24,
+      20.88,
+      77.19
+     ],
+     "lamina_rumo_graus_arma_D": [
+      -25.65,
+      37.12,
+      153.5
+     ],
+     "ponta_altura_cm_arma_D": [
+      1.33,
+      157.4,
+      291.1
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      20.39,
+      31.73,
+      44.09
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      5.49,
+      11.8,
+      17.63
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      -9.16,
+      -3.86,
+      0.76
+     ],
+     "mao_altura_cm_D": [
+      93.79,
+      125.48,
+      189.08
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      0.28,
+      6.75,
+      24.69
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      -16.59,
+      -10.18,
+      7.51
+     ],
+     "mao_altura_cm_E": [
+      97.11,
+      122.58,
+      183.89
+     ],
+     "quadril_altura_cm": [
+      98.96,
+      100.59,
+      102.5
+     ],
+     "tronco": [
+      -5.84,
+      15.43,
+      35.17
+     ],
+     "olhar": [
+      -18.33,
+      -7.99,
+      5.0
+     ],
+     "cruza_alvo": {
+      "t_s": 0.3319199646856379,
+      "fracao": 0.3319199646856379,
+      "como": "lamina passa pela horizontal descendo",
+      "impacto_do_jogo": 0.32
+     },
+     "segura_0_42_a_0_68": {
+      "lamina_D_varia_graus": 0.73,
+      "ponta_D_anda_cm": 2.33,
+      "lamina_graus_arma_D": [
+       -39.0,
+       -38.39,
+       -38.27
+      ],
+      "lamina_rumo_graus_arma_D": [
+       -9.2,
+       -8.65,
+       -8.31
+      ],
+      "ponta_altura_cm_arma_D": [
+       5.85,
+       7.0,
+       7.53
+      ],
+      "ponta_frente_cm_arma_D": [
+       135.33,
+       136.73,
+       137.31
+      ]
+     }
+    },
+    "Attack2H2": {
+     "duracao_s": 1.0,
+     "quadros": 31,
+     "joelho_E": [
+      138.94,
+      150.85,
+      168.55
+     ],
+     "cotovelo_E": [
+      102.44,
+      117.24,
+      143.77
+     ],
+     "ombro_abertura_E": [
+      -27.14,
+      -2.77,
+      12.59
+     ],
+     "ombro_frente_E": [
+      -4.2,
+      16.62,
+      37.68
+     ],
+     "punho_E": [
+      1.34,
+      22.72,
+      60.31
+     ],
+     "cabo_palma_cm_E": [
+      5.91,
+      6.07,
+      6.14
+     ],
+     "palma_y_no_cabo_E": [
+      -0.48,
+      -0.48,
+      -0.48
+     ],
+     "pele_dentro_do_cabo_cm_E": [
+      1.43,
+      1.62,
+      1.78
+     ],
+     "quadros_com_palma_fora_do_cabo_E": 0,
+     "joelho_D": [
+      138.0,
+      150.88,
+      167.26
+     ],
+     "cotovelo_D": [
+      69.48,
+      129.58,
+      170.85
+     ],
+     "ombro_abertura_D": [
+      -45.47,
+      -18.33,
+      17.89
+     ],
+     "ombro_frente_D": [
+      13.16,
+      27.05,
+      40.5
+     ],
+     "punho_D": [
+      1.8,
+      17.9,
+      24.0
+     ],
+     "cabo_palma_cm_D": [
+      5.25,
+      5.25,
+      5.25
+     ],
+     "palma_y_no_cabo_D": [
+      -0.36,
+      -0.36,
+      -0.36
+     ],
+     "pele_dentro_do_cabo_cm_D": [
+      1.16,
+      1.16,
+      1.16
+     ],
+     "quadros_com_palma_fora_do_cabo_D": 0,
+     "lamina_graus_arma_D": [
+      -14.9,
+      19.09,
+      77.32
+     ],
+     "lamina_rumo_graus_arma_D": [
+      -49.11,
+      9.71,
+      95.87
+     ],
+     "ponta_altura_cm_arma_D": [
+      72.02,
+      148.78,
+      264.46
+     ],
+     "lamina_ao_corpo_cm_arma_D": [
+      20.46,
+      36.89,
+      44.05
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_D": [
+      2.75,
+      16.65,
+      24.93
+     ],
+     "mao_alem_da_linha_do_ombro_cm_D": [
+      -13.3,
+      1.93,
+      10.14
+     ],
+     "mao_altura_cm_D": [
+      108.59,
+      120.35,
+      135.92
+     ],
+     "mao_ao_centro_do_quadril_lateral_cm_E": [
+      0.23,
+      10.37,
+      23.09
+     ],
+     "mao_alem_da_linha_do_ombro_cm_E": [
+      -16.65,
+      -5.63,
+      6.04
+     ],
+     "mao_altura_cm_E": [
+      109.75,
+      117.09,
+      128.36
+     ],
+     "quadril_altura_cm": [
+      97.39,
+      99.92,
+      102.5
+     ],
+     "tronco": [
+      1.51,
+      9.51,
+      14.86
+     ],
+     "olhar": [
+      -9.0,
+      -6.41,
+      -2.12
+     ],
+     "cruza_alvo": {
+      "t_s": 0.3203972554259248,
+      "fracao": 0.3203972554259248,
+      "como": "lamina passa pela frente do corpo, da direita para a esquerda",
+      "impacto_do_jogo": 0.32
+     },
+     "segura_0_42_a_0_68": {
+      "lamina_D_varia_graus": 0.11,
+      "ponta_D_anda_cm": 3.77,
+      "lamina_graus_arma_D": [
+       -8.72,
+       -8.68,
+       -8.61
+      ],
+      "lamina_rumo_graus_arma_D": [
+       -49.11,
+       -48.3,
+       -48.01
+      ],
+      "ponta_altura_cm_arma_D": [
+       85.27,
+       85.59,
+       85.93
+      ],
+      "ponta_frente_cm_arma_D": [
+       121.82,
+       123.65,
+       124.45
+      ]
+     }
+    }
+   }
+  }
+ }
+}

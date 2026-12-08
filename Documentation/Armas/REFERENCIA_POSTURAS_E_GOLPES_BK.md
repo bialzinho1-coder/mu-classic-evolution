@@ -15,6 +15,25 @@ Fontes usadas:
 - Guia oficial da Webzen, página do Dark Knight: https://muonline.webzen.com/en/gameinfo/guide/detail/5 (descrições de habilidade em uma frase cada).
 - Decisões do projeto: #124 (anda na cidade, corre fora), #107, #126, #168, #172.
 
+## 0. O que os vídeos de 2026-12-07 confirmaram e corrigiram
+
+Em 2026-12-07 o Diretor mandou 35 vídeos gravados do MU (cavaleiro de nível alto, em Devias) para servir de referência das animações. Ficam fora do git, em `Research/VideosMU/2026-12-07/`, com o catálogo (`CATALOGO.md`) e o plano (`PLANO_ANIMACOES.md`) ao lado. São só para olhar: nada é extraído nem gerado a partir deles. **Onde esta seção contradiz as hipóteses das seções 1, 2 e 4, vale esta seção.**
+
+| Assunto | O que os vídeos mostram | Efeito sobre as hipóteses abaixo |
+|---|---|---|
+| Espada de duas mãos, parado, andando e correndo | as duas mãos juntas no cabo à altura do peito, do lado direito da frente do corpo; lâmina em pé, ponta acima da cabeça; continua assim andando e correndo | **Corrige** a hipótese da seção 1 (lâmina para baixo e para trás, em diagonal, mão esquerda solta). **Aprovado pelo Diretor em 2026-12-07** ("Sim pode seguir nesse jeito pode seguir as referências"), apesar da regra antiga de arma apontada para o chão, que continua valendo para uma mão, escudo e duas armas |
+| Duas armas, parado | em pé, ereto, uma espada em cada mão, pontas para o chão e abertas para fora | Confirma |
+| Duas armas, correndo | tronco inclinado, as duas espadas arrastadas para trás, quase horizontais na altura do quadril | **Corrige** a hipótese (as duas baixas, balançando com os braços) |
+| Duas armas, ataque normal | golpe 1: as duas sobem atrás do ombro, descem, e a pose final é segurada com o tronco dobrado, braço direito e espada estendidos para a frente e para baixo; golpe 2: estocada para a frente com a espada horizontal, joelho da frente dobrado, segurada | **Corrige** a hipótese da seção 2 (um golpe com a direita, o seguinte com a esquerda) |
+| Duas mãos, ataque | varrida baixa e horizontal com giro de tronco; sobe; segura no alto em diagonal sobre a cabeça; desce e segura a espada no chão; volta para a lâmina em pé | Confirma em linhas gerais os dois golpes da seção 2 |
+| Zona segura | as duas espadas vão para as costas (cabos acima dos ombros, lâminas até a panturrilha) e o espadão vai em diagonal nas costas; a troca das costas para a mão acontece de um quadro para o outro, sem animação de sacar e sem parar o passo | Confirma a arma guardada; acrescenta que a troca é instantânea |
+| Espada e escudo, parado | não deu para confirmar onde o escudo descansa (levantado na frente durante a luta; depois, um volume escuro atrás do ombro) | Continua hipótese |
+| Haste (lança, foice), espada de uma mão sem escudo, andar no campo com arma na mão | não aparecem | Continuam hipótese |
+
+Ressalva de tempo: no MU o golpe acelera com a velocidade de ataque, e o personagem dos vídeos é de nível alto. Os segundos medidos lá (0,53 s nas duplas, 0,93 s no espadão) valem para ele; o que se aproveita é a proporção entre preparar, segurar e voltar.
+
+Habilidades vistas: sete efeitos diferentes, sem nome na tela. Palpite a confirmar com o Diretor: giro com rastro azul = Golpe Giratório; rachaduras de fogo no chão = Golpe Furioso. Colunas de luz, lâminas saindo do chão, gelo com "Slow" e lâminas voando parecem ser habilidades que este jogo não tem.
+
 ## 1. Posturas por tipo de arma (parado, andar, correr)
 
 O que dá a base de regra (Confirmado):

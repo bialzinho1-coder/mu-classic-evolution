@@ -13,14 +13,19 @@ extends SceneTree
 ##   vel = velocidade do clipe (a mesma conta do jogo); chao = m/s com que o chao corre para tras (o heroi fica no centro).
 ## Cada quadro sai como <saida>/<nome>_<nnn>.png (1600x900, as vistas lado a lado); os videos e folhas sao montados
 ## depois por montar_provas.py.
+## Armas por tipo (2026-12-07): "arma_direita": .glb de arma pronta (quadro da espada do heroi) no lugar da malha da
+## espada; "arma_direita_matriz": matriz local 4x4 (linhas) que troca o encaixe do no Weapon_* (espadao: pegadas.json,
+## duas_maos_direita); "arma_esquerda" + "arma_esquerda_matriz": arma presa ao osso LeftHand (pegadas.json,
+## uma_mao_esquerda). Vistas novas: mao_esq, mao_esq2 (a mao esquerda de perto).
 
-const LOOPS := ["Idle", "Walk", "Run"]
+const LOOPS := ["Idle", "Walk", "Run", "IdleDual", "WalkDual", "RunDual", "Idle2H", "Walk2H", "Run2H"]
 
 var req := {}
 var hero: Node3D
 var anim: AnimationPlayer
 var skel: Skeleton3D
 var hand_bone := -1
+var hand_bone_l := -1
 var floor_mat: ShaderMaterial
 var cams := {}
 var views: Array = []
@@ -110,6 +115,9 @@ func _load_hero() -> bool:
 	hand_bone = skel.find_bone("mixamorig_RightHand")
 	if hand_bone < 0:
 		hand_bone = skel.find_bone("mixamorig:RightHand")
+	hand_bone_l = skel.find_bone("mixamorig_LeftHand")
+	if hand_bone_l < 0:
+		hand_bone_l = skel.find_bone("mixamorig:LeftHand")
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for n in anim.get_animation_list():
 		anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR if n in LOOPS else Animation.LOOP_NONE
@@ -126,8 +134,48 @@ func _load_hero() -> bool:
 			n.visible = (armor and tier == "1") if has_body else (tier == ("1" if armor else "0"))
 		elif nm.begins_with("Weapon_"):
 			n.visible = req.get("arma", true)
+	_weapons()
 	print("clipes: ", anim.get_animation_list(), " mao=", hand_bone)
 	return true
+
+func _xform(m: Array) -> Transform3D:
+	return Transform3D(Basis(Vector3(m[0][0], m[1][0], m[2][0]), Vector3(m[0][1], m[1][1], m[2][1]), Vector3(m[0][2], m[1][2], m[2][2])), Vector3(m[0][3], m[1][3], m[2][3]))
+
+func _load_weapon(path: String) -> Node3D:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(path, state) != OK:
+		print("ERRO: nao li a arma ", path)
+		return null
+	return doc.generate_scene(state) as Node3D
+
+func _weapons() -> void:
+	var sword: Node3D = null
+	for n in hero.find_children("Weapon_*", "", true, false):
+		sword = n as Node3D
+		break
+	if sword == null:
+		return
+	print("espada do arquivo: ", sword.name, " pai ", sword.get_parent().get_class(), " encaixe ", sword.transform)
+	if req.has("arma_direita_matriz"):
+		sword.transform = _xform(req["arma_direita_matriz"])
+	if req.has("arma_direita"):
+		var w := _load_weapon(req["arma_direita"])
+		if w != null and sword is MeshInstance3D:
+			(sword as MeshInstance3D).mesh = null
+			sword.add_child(w)
+	if req.has("arma_esquerda"):
+		var att := BoneAttachment3D.new()
+		skel.add_child(att)
+		att.bone_name = skel.get_bone_name(hand_bone_l)
+		var holder := Node3D.new()
+		holder.name = "Weapon_Esquerda"
+		holder.transform = _xform(req["arma_esquerda_matriz"])
+		att.add_child(holder)
+		var wl := _load_weapon(req["arma_esquerda"])
+		if wl != null:
+			holder.add_child(wl)
+		holder.visible = req.get("arma", true)
 
 func _build_views() -> void:
 	var n := views.size()
@@ -204,6 +252,12 @@ func _place_cameras() -> void:
 				cam.fov = 45
 				cam.global_position = target + (flat2 * cos(pitch) + Vector3.UP * sin(pitch)) * (9.925 * 0.3)
 				cam.look_at(target)
+			"mao_esq", "mao_esq2":
+				var hl := skel.global_transform * skel.get_bone_global_pose(hand_bone_l).origin
+				cam.fov = float(req.get("fov_mao", 22))
+				var offl := Vector3(0.75, 0.25, 0.95) if v == "mao_esq" else Vector3(0.95, 0.1, -0.55)
+				cam.global_position = hl + offl
+				cam.look_at(hl + Vector3(0, -0.05, 0))
 			"mao", "mao2", "mao3", "mao4":
 				var h := skel.global_transform * skel.get_bone_global_pose(hand_bone).origin
 				cam.fov = float(req.get("fov_mao", 22))

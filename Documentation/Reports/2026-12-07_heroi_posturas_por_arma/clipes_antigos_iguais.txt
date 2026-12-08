@@ -1,0 +1,23 @@
+clipes antigos (mesmo nome nos dois arquivos):
+  Attack        66 canais, maior diferenca 0
+  Attack2       66 canais, maior diferenca 0
+  Buff          66 canais, maior diferenca 0
+  Death         66 canais, maior diferenca 0
+  Hit           66 canais, maior diferenca 0
+  Idle          66 canais, maior diferenca 0
+  Run           66 canais, maior diferenca 0
+  SkillDown     66 canais, maior diferenca 0
+  SkillSlash    66 canais, maior diferenca 0
+  SkillSpin     66 canais, maior diferenca 0
+  SkillThrust   66 canais, maior diferenca 0
+  SkillUp       66 canais, maior diferenca 0
+  Walk          66 canais, maior diferenca 0
+clipes novos: Attack2H, Attack2H2, AttackDual, AttackDual2, Idle2H, IdleDual, Run2H, RunDual, Walk2H, WalkDual
+corpo (pernas, quadril, coluna, cabeca) dos conjuntos contra o clipe base:
+  IdleDual x Idle  maior diferenca 0
+  Idle2H   x Idle  maior diferenca 0
+  WalkDual x Walk  maior diferenca 0
+  Walk2H   x Walk  maior diferenca 0
+  RunDual  x Run   maior diferenca 0
+  Run2H    x Run   maior diferenca 0
+VEREDITO clipes antigos: iguais

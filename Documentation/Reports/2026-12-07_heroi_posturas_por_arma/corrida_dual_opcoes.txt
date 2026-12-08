@@ -1,0 +1,234 @@
+RunDual - alternativas da rodada 4 (so para o Diretor escolher; o clipe entregue nao mudou)
+Gerar: MU_RUNDUAL_VARIANTE=M|B python gerar.py <original> <saida> --clipes=RunDual (movimentos.RUN_DUAL_VARIANTES)
+Armas de prova lote3_06 nas duas maos, medidas do jogo (x1,8)
+
+== ATUAL (hero_knight.glb entregue)
+   cotovelo (graus, 180 = esticado)                                         152.8 ..   163.9 (media 158.1)
+   lamina (graus; baixo -)                                                  -71.8 ..   -59.9 (media -65.7)
+   lamina abre de 'para tras' (graus; 0 = reta para tras, 180 = reta para a frente)     0.0 ..    13.4 (media 6.0)
+   mao a frente do centro do quadril (cm; - = atras)                        -29.3 ..   -14.1 (media -21.3)
+   mao acima do quadril (cm)                                                  7.7 ..    19.4 (media 13.4)
+   lamina a perna, menor (cm)                                                13.9 ..    34.6 (media 23.5)
+   lamina ao tronco, menor (cm)                                              29.8 ..    36.0 (media 32.4)
+   punho (graus)                                                             24.0 ..    24.0 (media 24.0)
+   mao alem da linha do ombro (cm)                                            4.0 ..    11.3 (media 8.2)
+   pior lamina-perna: 13.9 cm em D t 0.633
+== M
+   cotovelo (graus, 180 = esticado)                                         145.1 ..   155.3 (media 150.0)
+   lamina (graus; baixo -)                                                  -10.1 ..    -4.7 (media -7.4)
+   lamina abre de 'para tras' (graus; 0 = reta para tras, 180 = reta para a frente)    33.7 ..    51.7 (media 42.4)
+   mao a frente do centro do quadril (cm; - = atras)                        -19.9 ..    -3.0 (media -10.7)
+   mao acima do quadril (cm)                                                  1.5 ..    12.2 (media 6.6)
+   lamina a perna, menor (cm)                                                 7.0 ..    25.8 (media 17.0)
+   lamina ao tronco, menor (cm)                                              19.2 ..    26.5 (media 22.1)
+   punho (graus)                                                             24.0 ..    24.0 (media 24.0)
+   mao alem da linha do ombro (cm)                                            9.6 ..    14.8 (media 12.1)
+   pior lamina-perna: 7.0 cm em D t 0.633
+== B
+   cotovelo (graus, 180 = esticado)                                          93.8 ..   110.4 (media 102.0)
+   lamina (graus; baixo -)                                                  -37.7 ..    -8.7 (media -23.9)
+   lamina abre de 'para tras' (graus; 0 = reta para tras, 180 = reta para a frente)   131.6 ..   179.4 (media 157.6)
+   mao a frente do centro do quadril (cm; - = atras)                          2.2 ..    30.0 (media 17.5)
+   mao acima do quadril (cm)                                                  8.7 ..    11.3 (media 10.1)
+   lamina a perna, menor (cm)                                                13.8 ..    34.5 (media 23.6)
+   lamina ao tronco, menor (cm)                                              20.0 ..    29.0 (media 25.5)
+   punho (graus)                                                             24.0 ..    24.0 (media 24.0)
+   mao alem da linha do ombro (cm)                                            0.7 ..    15.1 (media 8.9)
+   pior lamina-perna: 13.8 cm em D t 0.333
+
+######## bracos.py --clipes=RunDual : Atual
+Bracos de C:/MUClassicEvolution/Client/Assets/Models/hero_knight.glb (medidas em relacao ao tronco, graus)
+   regras sem excecao (conjuntos por arma usam os limites do clipe base: IdleX=Idle, WalkX=Walk, RunX=Run)
+   descanso do modelo, braco esquerdo: fora 19.0  tras -0.0  sobe 19.0  cotovelo 11.5  lado 1.4  giro 0.0  antebraco 3.4  mao_tras -4.3  folga_corpo 8.9  entra_corpo 0.0  folga_armadura 1.3  entra_armadura 1.3
+   descanso do modelo, braco direito: fora 20.6  tras 0.0  sobe 20.6  cotovelo 9.4  lado -6.3  giro -0.0  antebraco 6.9  mao_tras -3.5  folga_corpo 7.8  entra_corpo 0.0  lamina_corpo 10.8  lamina_entra_corpo 0.0  folga_armadura 0.5  entra_armadura 1.4  lamina_armadura 14.7  lamina_entra_armadura 0.0
+== RunDual     0.700 s, 22 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral               4.5 (q 20) a     5.5 (q  4)   limite 0 a 28   ok
+      para tras das costas          26.5 (q  9) a    34.6 (q 20)   limite -60 a 35   ok
+      elevacao                      27.0 (q  9) a    35.0 (q 20)
+      flexao do cotovelo            19.7 (q 20) a    27.2 (q  9)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 14) a    -0.0 (q 10)   limite -12 a 12   ok
+      rotacao do ombro             -34.2 (q 20) a   -34.1 (q  9)   limite -35 a 50   ok
+      torcao do antebraco           79.0 (q 20) a    85.0 (q 15)   limite -90 a 90   ok
+      mao atras das costas (cm)     11.8 (q  9) a    20.1 (q 20)
+      sem armadura: folga (cm)      10.0 (q  9) a    11.9 (q 19)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q  9) a     2.4 (q 19)
+      armadura 1: entra (cm)         0.0 (q  0) a     1.8 (q 10)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral               5.4 (q 20) a     6.4 (q  4)   limite 0 a 28   ok
+      para tras das costas          25.4 (q 20) a    33.1 (q  9)   limite -60 a 35   ok
+      elevacao                      26.0 (q 20) a    33.7 (q  9)
+      flexao do cotovelo            16.1 (q  9) a    24.7 (q 20)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  8) a    -0.0 (q 14)   limite -12 a 12   ok
+      rotacao do ombro             -33.9 (q 20) a   -33.8 (q  9)   limite -35 a 50   ok
+      torcao do antebraco           74.0 (q  9) a    85.0 (q 17)   limite -90 a 90   ok
+      mao atras das costas (cm)     11.8 (q 20) a    20.1 (q  9)
+      sem armadura: folga (cm)      10.1 (q 19) a    12.4 (q  9)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    25.0 (q 16)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q 18) a     1.6 (q  9)
+      armadura 1: entra (cm)         0.0 (q  7) a     3.0 (q 19)   limite 0 a 2   FORA em 7 quadros (0-3, 19-21), passa ate 1.0; pior q 19 = 3.0
+      armadura 1: lamina (cm)       10.8 (q  1) a    16.5 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+
+TOTAL de medidas fora do limite (soma de quadros x medida x braco): 7
+Limites: *: cotovelo 5..150, lado -12..12, tras -200..40, giro -70..80, antebraco -90..90; Idle: fora 0..20, tras -25..15, giro -35..45; Walk: fora 0..22, tras -35..20, giro -35..45; Run: fora 0..28, tras -60..35, giro -35..50; Hit: fora 0..40, tras -60..25
+
+######## bracos.py --clipes=RunDual : M
+Bracos de C:/tmp/heroi_armas/runM.glb (medidas em relacao ao tronco, graus)
+   regras sem excecao (conjuntos por arma usam os limites do clipe base: IdleX=Idle, WalkX=Walk, RunX=Run)
+   descanso do modelo, braco esquerdo: fora 19.0  tras -0.0  sobe 19.0  cotovelo 11.5  lado 1.4  giro 0.0  antebraco 3.4  mao_tras -4.3  folga_corpo 8.9  entra_corpo 0.0  folga_armadura 1.3  entra_armadura 1.3
+   descanso do modelo, braco direito: fora 20.6  tras 0.0  sobe 20.6  cotovelo 9.4  lado -6.3  giro -0.0  antebraco 6.9  mao_tras -3.5  folga_corpo 7.8  entra_corpo 0.0  lamina_corpo 10.8  lamina_entra_corpo 0.0  folga_armadura 0.5  entra_armadura 1.4  lamina_armadura 14.7  lamina_entra_armadura 0.0
+== RunDual     0.700 s, 22 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              26.5 (q  9) a    27.5 (q  4)   limite 0 a 28   ok
+      para tras das costas          10.3 (q  9) a    17.5 (q 20)   limite -60 a 35   ok
+      elevacao                      28.7 (q  9) a    32.6 (q 20)
+      flexao do cotovelo            27.2 (q 20) a    34.9 (q  9)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 13) a    -0.0 (q  9)   limite -12 a 12   ok
+      rotacao do ombro              44.9 (q  9) a    45.0 (q 20)   limite -35 a 50   ok
+      torcao do antebraco           85.0 (q 19) a    85.0 (q 10)   limite -90 a 90   ok
+      mao atras das costas (cm)     -0.8 (q  9) a     6.8 (q 20)
+      sem armadura: folga (cm)       6.2 (q  8) a    14.1 (q 20)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         1.3 (q  8) a     3.6 (q 19)
+      armadura 1: entra (cm)         0.0 (q  2) a     1.2 (q 13)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral              25.6 (q  9) a    26.7 (q  4)   limite 0 a 28   ok
+      para tras das costas           9.6 (q 20) a    16.6 (q  9)   limite -60 a 35   ok
+      elevacao                      27.7 (q 20) a    31.2 (q  9)
+      flexao do cotovelo            24.7 (q  9) a    33.0 (q 20)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 19) a    -0.0 (q  3)   limite -12 a 12   ok
+      rotacao do ombro              45.0 (q  9) a    45.0 (q 17)   limite -35 a 50   ok
+      torcao do antebraco           85.0 (q 18) a    85.0 (q 15)   limite -90 a 90   ok
+      mao atras das costas (cm)     -0.8 (q 20) a     6.8 (q  9)
+      sem armadura: folga (cm)       4.0 (q 19) a    13.0 (q  9)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)      7.4 (q 19) a    15.4 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.4 (q  1) a     2.4 (q  6)
+      armadura 1: entra (cm)         0.0 (q  3) a     1.2 (q 20)   limite 0 a 2   ok
+      armadura 1: lamina (cm)        0.5 (q 19) a    30.2 (q  6)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+
+TOTAL de medidas fora do limite (soma de quadros x medida x braco): 0
+Limites: *: cotovelo 5..150, lado -12..12, tras -200..40, giro -70..80, antebraco -90..90; Idle: fora 0..20, tras -25..15, giro -35..45; Walk: fora 0..22, tras -35..20, giro -35..45; Run: fora 0..28, tras -60..35, giro -35..50; Hit: fora 0..40, tras -60..25
+
+######## bracos.py --clipes=RunDual : B
+Bracos de C:/tmp/heroi_armas/runB.glb (medidas em relacao ao tronco, graus)
+   regras sem excecao (conjuntos por arma usam os limites do clipe base: IdleX=Idle, WalkX=Walk, RunX=Run)
+   descanso do modelo, braco esquerdo: fora 19.0  tras -0.0  sobe 19.0  cotovelo 11.5  lado 1.4  giro 0.0  antebraco 3.4  mao_tras -4.3  folga_corpo 8.9  entra_corpo 0.0  folga_armadura 1.3  entra_armadura 1.3
+   descanso do modelo, braco direito: fora 20.6  tras 0.0  sobe 20.6  cotovelo 9.4  lado -6.3  giro -0.0  antebraco 6.9  mao_tras -3.5  folga_corpo 7.8  entra_corpo 0.0  lamina_corpo 10.8  lamina_entra_corpo 0.0  folga_armadura 0.5  entra_armadura 1.4  lamina_armadura 14.7  lamina_entra_armadura 0.0
+== RunDual     0.700 s, 22 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              25.1 (q 20) a    27.1 (q  4)   limite 0 a 28   ok
+      para tras das costas         -13.5 (q  9) a    11.5 (q 20)   limite -60 a 35   ok
+      elevacao                      27.1 (q 15) a    29.1 (q  9)
+      flexao do cotovelo            70.4 (q 20) a    86.2 (q  9)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  1) a     0.0 (q 18)   limite -12 a 12   ok
+      rotacao do ombro               7.8 (q  9) a     7.8 (q 20)   limite -35 a 50   ok
+      torcao do antebraco          -85.0 (q 14) a   -85.0 (q  0)   limite -90 a 90   ok
+      mao atras das costas (cm)    -26.9 (q  9) a   -13.5 (q 20)
+      sem armadura: folga (cm)       7.4 (q  0) a    11.0 (q 15)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.3 (q  9) a     2.2 (q 15)
+      armadura 1: entra (cm)         0.0 (q  3) a     0.9 (q 15)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral              25.0 (q  9) a    27.0 (q  4)   limite 0 a 28   ok
+      para tras das costas         -14.6 (q 20) a    10.6 (q  9)   limite -60 a 35   ok
+      elevacao                      26.9 (q 13) a    29.4 (q 20)
+      flexao do cotovelo            69.6 (q  9) a    85.6 (q 20)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  7) a    -0.0 (q  2)   limite -12 a 12   ok
+      rotacao do ombro               8.0 (q 20) a     8.0 (q  5)   limite -35 a 50   ok
+      torcao do antebraco          -85.0 (q 11) a   -85.0 (q  8)   limite -90 a 90   ok
+      mao atras das costas (cm)    -26.9 (q 20) a   -13.5 (q  9)
+      sem armadura: folga (cm)       5.9 (q 11) a    10.1 (q  4)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    33.0 (q  4)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.2 (q 20) a     1.3 (q  8)
+      armadura 1: entra (cm)         0.0 (q  3) a     1.5 (q 20)   limite 0 a 2   ok
+      armadura 1: lamina (cm)       10.8 (q  0) a    35.5 (q  4)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+
+TOTAL de medidas fora do limite (soma de quadros x medida x braco): 0
+Limites: *: cotovelo 5..150, lado -12..12, tras -200..40, giro -70..80, antebraco -90..90; Idle: fora 0..20, tras -25..15, giro -35..45; Walk: fora 0..22, tras -35..20, giro -35..45; Run: fora 0..28, tras -60..35, giro -35..50; Hit: fora 0..40, tras -60..25
+
+######## Rodada 5: variante C (MU_RUNDUAL_VARIANTE=C), laminas para a frente e para cima; [D] = mao direita, [E] = esquerda
+== C
+   cotovelo (180 = esticado) [D]                                 65.2 ..    71.2 (media 68.1)
+   cotovelo (180 = esticado) [E]                                101.7 ..   107.7 (media 104.8)
+   lamina a cabeca, armadura 1 (cm) [D]                          19.5 ..    25.6 (media 22.4)
+   lamina a cabeca, armadura 1 (cm) [E]                          39.0 ..    42.3 (media 40.3)
+   lamina a cabeca, sem armadura (cm) [D]                        23.7 ..    32.5 (media 28.0)
+   lamina a cabeca, sem armadura (cm) [E]                        46.3 ..    49.9 (media 47.8)
+   lamina a corpo_todo, armadura 1 (cm) [D]                      19.5 ..    22.7 (media 21.4)
+   lamina a corpo_todo, armadura 1 (cm) [E]                      24.6 ..    25.2 (media 25.0)
+   lamina a corpo_todo, sem armadura (cm) [D]                    23.7 ..    27.3 (media 26.0)
+   lamina a corpo_todo, sem armadura (cm) [E]                    31.1 ..    31.8 (media 31.4)
+   lamina a ombro, armadura 1 (cm) [D]                           20.0 ..    22.7 (media 21.5)
+   lamina a ombro, armadura 1 (cm) [E]                           24.6 ..    25.2 (media 25.0)
+   lamina a ombro, sem armadura (cm) [D]                         25.1 ..    27.4 (media 26.3)
+   lamina a ombro, sem armadura (cm) [E]                         31.1 ..    31.8 (media 31.4)
+   lamina a outro_braco, armadura 1 (cm) [D]                     29.5 ..    34.3 (media 31.8)
+   lamina a outro_braco, armadura 1 (cm) [E]                     45.2 ..    47.7 (media 46.4)
+   lamina a outro_braco, sem armadura (cm) [D]                   32.5 ..    37.6 (media 34.9)
+   lamina a outro_braco, sem armadura (cm) [E]                   48.0 ..    49.2 (media 48.5)
+   lamina: inclinacao (graus; + = para cima, 90 = em pe) [D]     51.1 ..    57.8 (media 55.1)
+   lamina: inclinacao (graus; + = para cima, 90 = em pe) [E]     41.9 ..    46.5 (media 44.0)
+   lamina: para a frente da vertical (graus, no rumo) [D]        31.4 ..    36.9 (media 34.0)
+   lamina: para a frente da vertical (graus, no rumo) [E]        43.2 ..    47.6 (media 45.8)
+   lamina: para fora da vertical (graus) [D]                      2.4 ..    16.8 (media 9.1)
+   lamina: para fora da vertical (graus) [E]                      0.1 ..    12.3 (media 5.5)
+   mao a frente do quadril (cm) [D]                              29.0 ..    37.4 (media 34.0)
+   mao a frente do quadril (cm) [E]                              14.6 ..    30.5 (media 23.2)
+   mao acima do quadril (cm) [D]                                 32.3 ..    34.3 (media 33.0)
+   mao acima do quadril (cm) [E]                                 10.4 ..    15.1 (media 12.6)
+   mao alem da linha do ombro (cm) [D]                            0.4 ..    11.8 (media 5.8)
+   mao alem da linha do ombro (cm) [E]                            8.4 ..    21.0 (media 15.4)
+   ponta acima do topo da cabeca (cm) [D]                        42.2 ..    46.7 (media 44.7)
+   ponta acima do topo da cabeca (cm) [E]                         6.0 ..    13.3 (media 9.5)
+   punho (graus) [D]                                             24.0 ..    24.0 (media 24.0)
+   punho (graus) [E]                                             15.5 ..    24.0 (media 21.3)
+
+######## bracos.py --clipes=RunDual : C
+Bracos de C:/tmp/heroi_armas/runC.glb (medidas em relacao ao tronco, graus)
+   regras sem excecao (conjuntos por arma usam os limites do clipe base: IdleX=Idle, WalkX=Walk, RunX=Run)
+   descanso do modelo, braco esquerdo: fora 19.0  tras -0.0  sobe 19.0  cotovelo 11.5  lado 1.4  giro 0.0  antebraco 3.4  mao_tras -4.3  folga_corpo 8.9  entra_corpo 0.0  folga_armadura 1.3  entra_armadura 1.3
+   descanso do modelo, braco direito: fora 20.6  tras 0.0  sobe 20.6  cotovelo 9.4  lado -6.3  giro -0.0  antebraco 6.9  mao_tras -3.5  folga_corpo 7.8  entra_corpo 0.0  lamina_corpo 10.8  lamina_entra_corpo 0.0  folga_armadura 0.5  entra_armadura 1.4  lamina_armadura 14.7  lamina_entra_armadura 0.0
+== RunDual     0.700 s, 22 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              21.8 (q  9) a    22.8 (q  4)   limite 0 a 28   ok
+      para tras das costas         -13.1 (q  9) a    -7.6 (q 20)   limite -60 a 35   ok
+      elevacao                      23.2 (q 20) a    25.8 (q  8)
+      flexao do cotovelo            72.3 (q 20) a    78.3 (q  9)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 11) a    -0.0 (q  2)   limite -12 a 12   ok
+      rotacao do ombro             -15.1 (q  4) a   -15.1 (q  9)   limite -35 a 50   ok
+      torcao do antebraco          -17.0 (q 14) a   -15.0 (q  8)   limite -90 a 90   ok
+      mao atras das costas (cm)    -26.1 (q  9) a   -23.7 (q 20)
+      sem armadura: folga (cm)       8.5 (q  8) a    10.8 (q 15)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.2 (q  5) a     1.9 (q 16)
+      armadura 1: entra (cm)         0.0 (q  1) a     2.0 (q  8)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral              18.0 (q  9) a    19.0 (q  4)   limite 0 a 28   ok
+      para tras das costas         -42.4 (q 20) a   -36.9 (q  9)   limite -60 a 35   ok
+      elevacao                      42.5 (q  9) a    47.8 (q 20)
+      flexao do cotovelo           108.8 (q  9) a   114.8 (q 20)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 16) a    -0.0 (q  4)   limite -12 a 12   ok
+      rotacao do ombro             -10.0 (q 20) a   -10.0 (q  5)   limite -35 a 50   ok
+      torcao do antebraco          -71.0 (q 20) a   -31.0 (q 10)   limite -90 a 90   ok
+      mao atras das costas (cm)    -25.7 (q  9) a   -23.6 (q 20)
+      sem armadura: folga (cm)       9.3 (q 20) a    10.6 (q  7)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  0) a    10.8 (q  0)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.3 (q  0) a     1.7 (q  6)
+      armadura 1: entra (cm)         0.0 (q  1) a     0.8 (q 17)   limite 0 a 2   ok
+      armadura 1: lamina (cm)       10.8 (q  0) a    10.8 (q  0)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+
+TOTAL de medidas fora do limite (soma de quadros x medida x braco): 0
+Limites: *: cotovelo 5..150, lado -12..12, tras -200..40, giro -70..80, antebraco -90..90; Idle: fora 0..20, tras -25..15, giro -35..45; Walk: fora 0..22, tras -35..20, giro -35..45; Run: fora 0..28, tras -60..35, giro -35..50; Hit: fora 0..40, tras -60..25

@@ -1,0 +1,204 @@
+{
+ "_leia": "Encaixe de arma por tipo de pegada no hero_knight.glb (gerar.py). 'matriz' = transformacao local (4x4, linhas; a mesma coisa em translation/rotation(x,y,z,w)/scale) de um no de arma preso ao osso 'osso', no espaco do proprio osso (o mesmo espaco do no Weapon_* do arquivo, que e filho do osso da mao direita). O no recebe a malha da arma no quadro das armas prontas (comprimento em Y, pomo em -Y, meio da mao em y = -0,40). uma_mao_direita = o no Weapon_* do arquivo; uma_mao_esquerda = o espelho dela na mao esquerda (clipes Dual); duas_maos_direita = o espadao na mao direita, deslocado ao longo do cabo para a mao direita ficar do lado da guarda e a esquerda caber abaixo dela (clipes 2H; a mao esquerda NAO segura um no: os clipes 2H levam a mao esquerda ate o cabo da arma da direita); duas_maos_esquerda = a pegada propria da mao esquerda no cabo do espadao (nao e o espelho da direita: o cabo cruza a palma a 25 graus em vez de 42), do lado do pomo; e a pegada que os clipes 2H usam para a mao esquerda e serve para prender o espadao a mao esquerda se um dia for preciso.",
+ "uma_mao_direita": {
+  "osso": "RightHand",
+  "matriz": [
+   [
+    -0.1898549708806691,
+    0.40304982350379587,
+    -0.28293924718071956,
+    0.15037152928487602
+   ],
+   [
+    0.018762910405673766,
+    0.308939027276418,
+    0.4274966865718521,
+    0.17506273555735086
+   ],
+   [
+    0.49208923058857673,
+    0.14372272772184197,
+    -0.1254620941501953,
+    0.0682920112403777
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "translation": [
+   0.15037152928487602,
+   0.17506273555735086,
+   0.0682920112403777
+  ],
+  "rotation": [
+   0.27047795842178946,
+   0.7387155165180503,
+   0.36628164246508577,
+   -0.49696963494415825
+  ],
+  "scale": [
+   0.5277771950702763,
+   0.5277771950702763,
+   0.5277771950702763
+  ],
+  "cabo_raio_cm": 1.7092261692126163
+ },
+ "uma_mao_esquerda": {
+  "osso": "LeftHand",
+  "matriz": [
+   [
+    -0.028410677537206677,
+    0.42006817537862123,
+    -0.31825204992699424,
+    0.16050046891464703
+   ],
+   [
+    -0.02640273691815142,
+    0.3171794508552528,
+    0.42100935548379176,
+    0.17407608650156287
+   ],
+   [
+    0.5263502863682952,
+    0.03858415819181796,
+    0.003940355411154285,
+    0.0009122021180699158
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "translation": [
+   0.16050046891464703,
+   0.17407608650156287,
+   0.0009122021180699158
+  ],
+  "rotation": [
+   -0.2905731308751771,
+   -0.6417431354933426,
+   -0.3392361480086307,
+   0.6234194731838563
+  ],
+  "scale": [
+   0.5277773158017296,
+   0.5277773158017296,
+   0.5277773158017296
+  ],
+  "cabo_raio_cm": 1.7092261692126163
+ },
+ "duas_maos_direita": {
+  "osso": "RightHand",
+  "matriz": [
+   [
+    -0.1898549708806691,
+    0.40304982350379587,
+    -0.28293924718071956,
+    0.12786673581003832
+   ],
+   [
+    0.018762910405673766,
+    0.308939027276418,
+    0.4274966865718521,
+    0.1585817369076517
+   ],
+   [
+    0.49208923058857673,
+    0.14372272772184197,
+    -0.1254620941501953,
+    0.0666036133654323
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "translation": [
+   0.12786673581003832,
+   0.1585817369076517,
+   0.0666036133654323
+  ],
+  "rotation": [
+   0.27047795842178946,
+   0.7387155165180503,
+   0.36628164246508577,
+   -0.49696963494415825
+  ],
+  "scale": [
+   0.5277771950702763,
+   0.5277771950702763,
+   0.5277771950702763
+  ],
+  "cabo_raio_cm": 2.8
+ },
+ "duas_maos_esquerda": {
+  "osso": "LeftHand",
+  "matriz": [
+   [
+    -0.028569728363146776,
+    0.4947508277726253,
+    -0.18153290304057637,
+    0.2347556393148652
+   ],
+   [
+    -0.026517583140655485,
+    0.1802196192258568,
+    0.4953448219139393,
+    0.13463535519923014
+   ],
+   [
+    0.5263359036898326,
+    0.03593494839353817,
+    0.015102436726727387,
+    -0.007273683558427779
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "translation": [
+   0.2347556393148652,
+   0.13463535519923014,
+   -0.007273683558427779
+  ],
+  "rotation": [
+   -0.3794019781001871,
+   -0.5845908871112017,
+   -0.430487626890016,
+   0.5735747874643775
+  ],
+  "scale": [
+   0.5277773158324999,
+   0.5277773158324999,
+   0.5277773158324999
+  ],
+  "cabo_raio_cm": 2.8
+ },
+ "duas_maos": {
+  "mao_cobre_cm": 12.970830613793897,
+  "mao_esquerda_cobre_cm": 12.65321235283473,
+  "mao_direita_do_meio_ate_cm": [
+   -6.262138162104835,
+   6.708692451689062
+  ],
+  "entre_meios_das_maos_cm": 13.412021483314312,
+  "cabo_minimo_cm": 26.224042966628627,
+  "mao_direita_y": -0.32941033146135196,
+  "mao_esquerda_y": -0.47058966853864814,
+  "nota": "y = no quadro das armas prontas (1 unidade = 0.950 m do jogo)"
+ },
+ "nos_do_arquivo": {
+  "RightHand": "mixamorig:RightHand",
+  "LeftHand": "mixamorig:LeftHand"
+ }
+}

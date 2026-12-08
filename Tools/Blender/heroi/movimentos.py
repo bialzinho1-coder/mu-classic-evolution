@@ -161,7 +161,7 @@ def _slerp(a, b, t):
     return u * (la + (lb - la) * t)
 
 
-SPHERICAL = {("handL", "pos"), ("handR", "pos"), ("handL", "pole"), ("handR", "pole"), ("blade",)}
+SPHERICAL = {("handL", "pos"), ("handR", "pos"), ("handL", "pole"), ("handR", "pole"), ("blade",), ("bladeL",)}
 
 
 def mix(A, B, t, path=()):
@@ -212,10 +212,15 @@ def edit(base, **changes):
         else:
             if k == "blade":
                 P.pop("blade_w", None)
+            if k == "bladeL":
+                P.pop("bladeL_w", None)
             P[k] = copy.deepcopy(v)
     C = _chest(P).T
     if "blade_w" in P:
         P["blade"] = [float(x) for x in C @ np.asarray(P["blade_w"], float)]
+    if "bladeL_w" in P:                  # lamina esquerda no espaco do personagem (o peito guarda a esquerda espelhada)
+        c = C @ np.asarray(P["bladeL_w"], float)
+        P["bladeL"] = [float(c[0]), float(c[1]), float(-c[2])]
     for hand, sg in (("handL", -1.0), ("handR", 1.0)):
         if "pos_w" in P[hand]:
             c = C @ np.asarray(P[hand]["pos_w"], float)
@@ -239,7 +244,7 @@ def ease(t, kind="s"):
 
 
 CHANNELS = {"body": ("facing", "hip", "hip_rot", "footL", "footR"), "spine": ("spine",), "head": ("head", "head_chest"),
-            "armR": ("handR", "blade"), "armL": ("handL",)}
+            "armR": ("handR", "blade"), "armL": ("handL", "bladeL")}
 
 
 def keyed(keys, t, lag=None):
@@ -681,6 +686,292 @@ DEATH = [(0.0, stand(), "s"), (0.18, _x_1, "out"), (0.50, _x_2, "in"), (0.86, _x
          (1.58, _x_6, "s"), (70 / FPS, _x_6, "lin")]
 
 
+# ================================================================================================ por tipo de arma
+# Rodada de 2026-12-07 (videos do Diretor da mesma data, so para olhar): conjuntos de clipes por tipo de arma.
+#   Dual = uma espada em cada mao;  2H = espadao de duas maos (lamina em pe, aprovado pelo Diretor em 2026-12-07).
+# Pernas, quadril, coluna e cabeca de IdleX/WalkX/RunX sao EXATAMENTE os de Idle/Walk/Run (o Dark Knight e a base de
+# movimento de todas as classes): as funcoes abaixo chamam idle/walk/run e trocam so bracos, maos e armas.
+# Mao esquerda armada: "bladeL" (mesma convencao de "blade": frente, cima, para fora) e handL com grip="1h" (dedos
+# fechados no cabo). Espadao: handR e handL com grip="2h"; handL com two_hand=True vai para o cabo da arma da direita
+# (rig._two_hand_left), abaixo da mao direita: nao tem alvo proprio, so o rumo do cotovelo (pole).
+
+def _blade_out(fwd, out, down=1.0):
+    """Lamina para o chao, fwd graus a frente da vertical e out graus para fora (espaco do peito)."""
+    f, o = math.radians(fwd), math.radians(out)
+    return [float(x) for x in unit(np.array([math.sin(f), -math.cos(f) * math.cos(o) * down, math.cos(f) * math.sin(o)]))]
+
+
+# ---------------------------------------------------------------------------------------------- duas espadas
+# Em pe: os dois bracos como o braco da arma do parado base (perto do corpo, cotovelo um pouco dobrado), as duas
+# laminas para o chao, a frente do pe e abertas para fora (video: pontas para o chao, abertas).
+DUAL_ARM = (-6.0, 19.5, 16.0, 6.0)
+DUAL_BLADE = (30.0, 26.0)            # graus a frente da vertical, graus para fora
+
+
+def _dual_hands(P, swR, outR, flexR, swL, outL, flexL, rot=6.0, bladeR=DUAL_BLADE, bladeL=DUAL_BLADE, **extra):
+    P["handR"] = arm(swR, outR, flexR, rot, shrug=0.0, **extra)
+    P["handL"] = arm(swL, outL, flexL, rot, shrug=0.0, grip="1h", **extra)
+    P["blade"] = _blade_out(*bladeR)
+    P["bladeL"] = _blade_out(*bladeL)
+    return P
+
+
+def stand_dual():
+    return _dual_hands(stand(), *DUAL_ARM[:3], *DUAL_ARM[:3], rot=DUAL_ARM[3])
+
+
+def idle_dual(t, length=6.0):
+    """idle() com as duas maos armadas: respiracao e troca de peso iguais (vem de idle); os bracos seguem a respiracao
+    e o peso como o braco da arma do parado base, cada um do seu lado; as pontas balancam um pouco."""
+    P = idle(t, length)
+    w = 2 * math.pi * t / length
+    br2 = math.sin(3 * w - 0.9)
+    inh = 0.5 + 0.5 * br2
+    sw2 = _hold(math.sin(w - 0.7), 1.6)
+    wob = math.sin(2 * w + 1.1)
+    wob2 = math.sin(2 * w + 2.3)
+    up = 1.0 + 6.0 * inh
+    a = DUAL_ARM
+    P["handR"] = arm(a[0] + 0.6 * br2 - 1.5 * sw2, a[1] - 0.4 * inh, a[2] + 1.2 * br2 + 2.0 * wob, a[3], shrug=0.0, clav_up=up)
+    P["handL"] = arm(a[0] + 0.6 * br2 + 1.5 * sw2, a[1] - 0.4 * inh, a[2] + 1.2 * br2 + 2.0 * wob2, a[3], shrug=0.0, clav_up=up, grip="1h")
+    P["blade"] = _blade_out(DUAL_BLADE[0] + 1.0 * sw2 + 2.6 * wob, DUAL_BLADE[1] + 2.0 * math.sin(2 * w + 2.6))
+    P["bladeL"] = _blade_out(DUAL_BLADE[0] - 1.0 * sw2 + 2.6 * wob2, DUAL_BLADE[1] + 2.0 * math.sin(2 * w + 0.4))
+    return P
+
+
+# andando: os dois bracos balancam como o braco da arma do andar base (cada um em oposicao a sua perna)
+WALK_DUAL = dict(sw=(-3.0, 11.0), out=(20.0, 1.7), flex=(22.0, 8.0), rot=6.0, blade=(34.0, 8.0), blade_out=26.0)
+# Correndo (2a rodada): cotovelos junto do tronco (abertura 5 graus, cotovelo dobrado ~20), maos na altura do quadril e
+# laminas para baixo e para tras, no rumo da corrida (vistas de cima, a 13-14 graus do rumo para tras). O que segura a
+# lamina no rumo e o ombro rodado para dentro (-34; a regra do Run para em -35) com o antebraco virado (pronacao): menos
+# rotacao abre a lamina para fora, e fechar o braco (abertura menor) tambem a abre. Com a regra de gente nao da para ter
+# as duas coisas no limite: a mao a 10 cm da linha do ombro deixa a lamina a 16 graus; a 11 cm, a 14 graus.
+RUN_DUAL = dict(sw=(-30.0, 4.0), out=(5.0, 1.0), flex=(22.0, 4.0), rot=-34.0, vec=(-0.15, -0.99, 0.0), swing=5.0)
+# Alternativas so para o Diretor escolher vendo (rodada 4): valem apenas com MU_RUNDUAL_VARIANTE=M ou B no ambiente,
+# gravando noutro arquivo. Sem a variavel o clipe entregue e o de cima, igual byte a byte.
+#   M = meio-termo: braco esticado menos para tras (mao ~12 cm atras), lamina a ~45 graus de "para tras".
+#   B = braco dobrado como gente correndo (cotovelo ~100 graus, perto do corpo), laminas para a frente e para baixo,
+#       abertas para fora para nao cruzar as pernas.
+#   C = espadas para a frente e para cima (rodada 5, videos 233829/233838 do Diretor; 233838 mostra a corrida de lado):
+#       cotovelos dobrados, maos a frente do corpo (direita alta, perto do peito; esquerda mais baixa, na cintura), as
+#       duas laminas para a frente e para cima, ~50-55 (direita) e ~45 graus (esquerda) acima da horizontal, quase
+#       paralelas, balanco curto. "left" da ao braco esquerdo valores proprios (so esta variante usa). O vetor da
+#       lamina e no espaco do peito, que na corrida vai inclinado ~29 graus para a frente.
+RUN_DUAL_VARIANTES = {
+    "M": dict(sw=(-15.0, 4.0), out=(26.0, 1.0), flex=(30.0, 4.0), rot=45.0, vec=(-1.0, -0.2, -0.25), swing=5.0),
+    "B": dict(sw=(2.0, 14.0), out=(25.0, 2.0), flex=(78.0, 8.0), rot=8.0, blade=(48.0, 6.0), blade_out=30.0),
+    "C": dict(sw=(42.0, 3.0), out=(18.0, 1.0), flex=(112.0, 3.0), rot=-10.0, vec=(0.20, 0.98, 0.05), swing=3.0,
+              left=dict(sw=(12.0, 3.0), out=(22.0, 1.0), flex=(75.0, 3.0), rot=-15.0, vec=(0.28, 0.96, 0.05), swing=3.0)),
+}
+_v = __import__("os").environ.get("MU_RUNDUAL_VARIANTE", "")
+if _v in RUN_DUAL_VARIANTES:
+    RUN_DUAL = RUN_DUAL_VARIANTES[_v]
+
+
+def _gait_dual(P, w, T, ph, g):
+    a = math.cos(w - ph - 2 * math.pi * ARM_LAG / T)
+    mid = 1.0 - a * a
+    gl = dict(g, **g.get("left", {}))   # braco esquerdo com valores proprios (so a variante C usa; sem "left" e o mesmo)
+    P["handR"] = arm(g["sw"][0] + g["sw"][1] * a, g["out"][0] + g["out"][1] * mid, g["flex"][0] + g["flex"][1] * a, g["rot"], shrug=0.0, back_max=40.0)
+    P["handL"] = arm(gl["sw"][0] - gl["sw"][1] * a, gl["out"][0] + gl["out"][1] * mid, gl["flex"][0] - gl["flex"][1] * a, gl["rot"], shrug=0.0, back_max=40.0, grip="1h")
+    if "vec" in g:                       # lamina dada por direcao (corrida): balanca em volta do eixo lateral
+        v = np.array(g["vec"], float)
+        vl = np.array(gl["vec"], float)
+        P["blade"] = [float(x) for x in rot([0, 0, 1], -g["swing"] * a) @ v]
+        P["bladeL"] = [float(x) for x in rot([0, 0, 1], gl["swing"] * a) @ vl]
+    else:
+        P["blade"] = _blade_out(g["blade"][0] + g["blade"][1] * a, g["blade_out"])
+        P["bladeL"] = _blade_out(g["blade"][0] - g["blade"][1] * a, g["blade_out"])
+    return P
+
+
+def walk_dual(t, leg_len=0.47):
+    P = walk(t, leg_len)
+    T = WALK["length"]
+    return _gait_dual(P, 2 * math.pi * ((t / T) % 1.0), T, _leg_phase(WALK, _stride(WALK, WALK_CLIP_SPEED, leg_len)), WALK_DUAL)
+
+
+def run_dual(t, leg_len=0.47):
+    P = run(t, leg_len)
+    T = RUN["length"]
+    return _gait_dual(P, 2 * math.pi * ((t / T) % 1.0), T, _leg_phase(RUN, _stride(RUN, RUN_CLIP_SPEED, leg_len)), RUN_DUAL)
+
+
+def PD_(**changes):
+    """A pose em pe das duas espadas com os campos trocados."""
+    return edit(stand_dual(), **changes)
+
+
+def _lg(sw, out, flex, rotn, **extra):
+    extra.setdefault("shrug", 0.0)
+    return arm(sw, out, flex, rotn, grip="1h", **extra)
+
+
+# ---- AttackDual: as duas espadas sobem para tras e ficam erguidas sobre os ombros, descem juntas pela frente (a
+# lamina direita passa pelo alvo aos 32% = 0,256 s) e o golpe SEGURA com o tronco dobrado para a frente,
+# os dois bracos e as duas espadas estendidos para a frente e para baixo, na direcao do monstro. Pes no chao.
+_da_lift = PD_(hip=[-0.010, -0.010, 0.0], spine=[0.0, -2.0, 0.0], head=[0.0, -1.0, 0.0],
+               handR=arm(60.0, 24.0, 95.0, -10.0, shrug=0.2), blade=[0.30, 0.90, 0.30],
+               handL=_lg(60.0, 24.0, 95.0, -10.0, shrug=0.2), bladeL=[0.30, 0.90, 0.30])
+_da_wind = PD_(hip=[-0.030, -0.012, 0.0], hip_rot=[0.0, -1.0, 0.0], spine=[0.0, -7.0, 0.0], head=[0.0, 2.0, 0.0],
+               handR=arm(125.0, 26.0, 60.0, -25.0, shrug=0.5), blade=[-0.61, 0.61, 0.51],
+               handL=_lg(125.0, 26.0, 60.0, -25.0, shrug=0.5), bladeL=[-0.61, 0.61, 0.51])
+_da_mid = PD_(hip=[0.0, -0.025, 0.0], hip_rot=[0.0, 4.0, 0.0], spine=[0.0, 6.0, 0.0], head=[0.0, -2.0, 0.0],
+              handR=arm(125.0, 14.0, 40.0, -5.0, shrug=0.4), blade=[0.20, 0.95, 0.20],
+              handL=_lg(120.0, 18.0, 45.0, -5.0, shrug=0.4), bladeL=[0.10, 0.95, 0.30])
+_da_hit = PD_(hip=[0.020, -0.030, 0.0], hip_rot=[0.0, 10.0, 0.0], spine=[0.0, 16.0, 0.0], head=[0.0, -4.0, 0.0],
+              handR=arm(88.0, 10.0, 14.0, 0.0, shrug=0.3), blade=[0.95, 0.10, 0.10],
+              handL=_lg(84.0, 12.0, 16.0, 0.0, shrug=0.3), bladeL=[0.95, 0.10, 0.10])
+_da_end = PD_(hip=[0.020, -0.040, 0.0], hip_rot=[0.0, 24.0, 0.0], spine=[2.0, 30.0, 0.0], head=[0.0, -16.0, 0.0],
+              handR=arm(92.0, 14.0, 16.0, -10.0, shrug=0.2), blade_w=[0.90, -0.42, 0.05],
+              handL=_lg(76.0, 12.0, 16.0, -10.0, shrug=0.2), bladeL_w=[0.71, -0.70, -0.05])
+_da_pass = _over(_da_hit, _da_end, 1.12)
+_da_set = edit(_da_end, hip=[0.022, -0.045, 0.0], spine=[2.0, 31.5, 0.0], head=[0.0, -16.5, 0.0],
+               handR=arm(90.0, 14.0, 17.0, -10.0, shrug=0.2), blade_w=[0.89, -0.45, 0.05],
+               handL=_lg(74.0, 12.0, 17.0, -10.0, shrug=0.2), bladeL_w=[0.69, -0.72, -0.05])
+_da_rel = edit(_da_end, hip=[0.018, -0.038, 0.0], spine=[2.0, 29.0, 0.0])
+_da_back = edit(mix(_da_rel, stand_dual(), 0.6), handR=arm(18.0, 22.0, 30.0, 6.0, shrug=0.0), blade=_blade_out(40.0, 24.0))
+ATTACK_DUAL = [(0.0, stand_dual(), "s"), (0.09, _da_lift, "in"), (0.19, _da_wind, "out"), (0.225, _da_mid, "in"), (0.256, _da_hit, "lin"),
+               (0.30, _da_pass, "out"), (0.37, _da_end, "s"), (0.46, _da_set, "s"), (0.57, _da_rel, "s"), (0.70, _da_back, "s"), (0.80, stand_dual(), "out")]
+
+# ---- AttackDual2: estocada com a espada direita na horizontal e meio passo a frente (o joelho da frente dobra); a
+# ponta chega ao alvo aos 32% = 0,256 s e a pose SEGURA. As duas espadas estocam juntas, paralelas e para a frente
+# (ombros quase de frente: o tronco gira so 6 graus, senao o braco esquerdo fica para tras).
+_dt_wind = PD_(hip=[-0.060, -0.030, 0.010], hip_rot=[-14.0, 1.0, 0.0], spine=[-22.0, 2.0, 2.0], head=[6.0, -3.0, 0.0],
+               handR=arm(-30.0, 22.0, 95.0, 0.0, shrug=0.0), blade_w=[0.99, 0.08, 0.05],
+               handL=_lg(-30.0, 22.0, 95.0, 0.0), bladeL_w=[0.99, 0.08, -0.05],
+               footL={"pos": [0.04, 0.050, 0.0], "pitch": 6.0, "toe_flat": 0.0})
+_dt_step = PD_(hip=[0.060, -0.050, 0.0], hip_rot=[-4.0, 5.0, 0.0], spine=[-6.0, 8.0, 0.0], head=[3.0, -4.0, 0.0],
+               handR=arm(-4.0, 22.0, 76.0, 0.0, shrug=0.0), blade_w=[1.0, 0.06, 0.02],
+               handL=_lg(-4.0, 22.0, 76.0, 0.0), bladeL_w=[1.0, 0.06, -0.02],
+               footL={"pos": [0.30, 0.030, 0.0], "strike": 10.0}, footR={"lift": 12.0})
+_dt_hit = PD_(hip=[0.090, -0.035, 0.0], hip_rot=[2.0, 8.0, 0.0], spine=[4.0, 12.0, 0.0], head=[1.0, -6.0, 0.0],
+              armR=((0.93, -0.15, 0.33), (0.99, 0.05, 0.10)), blade_w=[1.0, 0.10, -0.03],
+              armL=((0.90, -0.30, 0.31), (0.96, -0.22, 0.10)), bladeL_w=[0.94, -0.26, 0.05],
+              footL={"pos": [0.18, 0.0, 0.0]}, footR={"lift": 4.0})
+_dt_set = edit(_dt_hit, hip=[0.096, -0.038, 0.0], spine=[5.0, 13.0, 0.0], armR=((0.94, -0.14, 0.31), (0.99, 0.04, 0.10)),
+               armL=((0.91, -0.29, 0.30), (0.96, -0.23, 0.10)))
+_dt_rel = edit(_dt_hit, hip=[0.090, -0.036, 0.0], spine=[4.0, 12.0, 0.0])
+_dt_back = PD_(hip=[0.050, -0.050, 0.0], hip_rot=[2.0, 4.0, 0.0], spine=[6.0, 5.0, 0.0],
+               handR=arm(8.0, 23.5, 40.0, 6.0, shrug=0.0), blade=_blade_out(60.0, 20.0),
+               footL={"pos": [0.20, 0.050, 0.0], "pitch": 4.0, "toe_flat": 0.0}, footR={"lift": 6.0})
+ATTACK_DUAL2 = [(0.0, stand_dual(), "s"), (0.15, _dt_wind, "out"), (0.205, _dt_step, "lin"), (0.256, _dt_hit, "lin"), (0.295, _over(_dt_hit, _dt_set, 1.6), "out"),
+                (0.36, _dt_set, "s"), (0.56, _dt_rel, "s"), (0.68, _dt_back, "s"), (0.80, stand_dual(), "out")]
+
+
+# ---------------------------------------------------------------------------------------------- espadao (2 maos)
+# Em pe: as duas maos juntas no cabo a altura do peito, do lado direito da frente do corpo, lamina em pe com a ponta
+# acima da cabeca (video do Diretor; aprovado em 2026-12-07). A mao direita fica do lado da guarda; a esquerda abaixo.
+# O braco direito e escrito por armR (rumo do braco e do antebraco no peito); o esquerdo so diz para onde o cotovelo vai.
+TWO_U = (0.25, -0.92, 0.30)          # braco direito: para baixo, um pouco a frente e para fora
+TWO_F = (0.80, 0.50, -0.30)          # antebraco: para a frente, para cima e um pouco para dentro
+TWO_BLADE = [0.06, 1.0, 0.20]        # lamina em pe (peito), um pouco para fora: a ponta passa ao lado da cabeca
+TWO_POLE_L = [0.10, -1.0, 0.35]      # cotovelo esquerdo para baixo e para fora
+
+
+def _two(P, u=TWO_U, f=TWO_F, blade=TWO_BLADE, poleL=TWO_POLE_L, **extra):
+    P = edit(P, armR=(u, f), handR={"grip": "2h", "shrug": extra.pop("shrug", 0.0)})
+    P["blade"] = [float(x) for x in blade]
+    P.pop("blade_w", None)
+    P["handL"] = {"two_hand": True, "grip": "2h", "pole": list(poleL), "pos": [0.3, -0.5, 0.0], "shrug": 0.0}
+    P.update(extra)
+    return P
+
+
+def stand_2h():
+    return _two(stand())
+
+
+def idle_2h(t, length=6.0):
+    """idle() com o espadao em pe: as maos sobem e descem um nada com a respiracao e a ponta balanca devagar."""
+    P = idle(t, length)
+    w = 2 * math.pi * t / length
+    br2 = math.sin(3 * w - 0.9)
+    wob = math.sin(2 * w + 1.1)
+    u = rot([0, 0, 1], 1.2 * br2) @ np.array(TWO_U)
+    f = rot([0, 0, 1], 1.5 * br2 + 1.0 * wob) @ np.array(TWO_F)
+    b = rot([1, 0, 0], 2.0 * wob) @ np.array(TWO_BLADE)
+    return _two(P, u, f, b)
+
+
+# andando e correndo: o espadao fica em pe nas maos (video), so balanca um pouco com o passo (o peito ja gira com a bacia)
+def walk_2h(t, leg_len=0.47):
+    P = walk(t, leg_len)
+    T = WALK["length"]
+    w = 2 * math.pi * ((t / T) % 1.0)
+    c2 = math.cos(2 * w - 0.6)
+    f = rot([0, 0, 1], 3.0 * c2) @ np.array(TWO_F)
+    b = rot([1, 0, 0], 2.5 * math.sin(w)) @ rot([0, 0, 1], -2.0 * c2) @ np.array(TWO_BLADE)
+    return _two(P, TWO_U, f, b)
+
+
+RUN_2H_BACK = 24.0                  # graus que a lamina inclina para tras no peito: com o tronco a ~21 graus, fica em pe no mundo
+RUN_2H_FORE = 18.0                  # o antebraco sobe junto, para o punho nao ficar no limite
+
+
+def run_2h(t, leg_len=0.47):
+    P = run(t, leg_len)
+    T = RUN["length"]
+    w = 2 * math.pi * ((t / T) % 1.0)
+    c2 = math.cos(2 * w - 0.6)
+    # correndo o tronco inclina ~20 graus: a lamina inclina um pouco para tras no peito para ficar quase em pe no mundo
+    f = rot([0, 0, 1], RUN_2H_FORE + 4.0 * c2) @ np.array(TWO_F)
+    b = rot([1, 0, 0], 3.0 * math.sin(w)) @ rot([0, 0, 1], RUN_2H_BACK - 3.0 * c2) @ np.array(TWO_BLADE)
+    return _two(P, TWO_U, f, b)
+
+
+# Nos golpes do espadao a mao direita e posta pelo lugar (cm do jogo a partir do ombro direito, espaco do personagem:
+# frente, cima, direita) e o cotovelo se ajeita a lamina pedida; a esquerda vai junto no cabo.
+ARM_CM = 45.4                        # braco (ombro ao punho) do Dark Knight no jogo
+
+
+def _two_w(P, hand, blade_w, poleL=TWO_POLE_L, shrug=0.0):
+    P = edit(P, handR={"pos_w": [h / ARM_CM for h in hand], "grip": "2h", "shrug": shrug}, blade_w=[float(x) for x in blade_w])
+    P["handL"] = {"two_hand": True, "grip": "2h", "pole": list(poleL), "pos": [0.3, -0.5, 0.0], "shrug": 0.0}
+    return P
+
+
+# ---- Attack2H: de cima ate o chao. Sobe o espadao para o alto em diagonal sobre a cabeca, segura um instante, desce
+# pela frente com o corpo abaixando (a lamina passa pelo alvo aos 32% = 0,32 s), SEGURA com a ponta no chao e volta
+# para a lamina em pe. Pes no chao: o corpo abaixa dobrando os joelhos e inclinando o tronco.
+_2a_lift = _two_w(P_(hip=[-0.010, -0.010, 0.0], spine=[-4.0, -3.0, 0.0], head=[0.0, 2.0, 0.0]),
+                  (30.0, 0.0, -10.0), (0.05, 0.97, 0.22), shrug=0.3)
+_2a_top = _two_w(P_(hip=[-0.030, -0.006, 0.0], hip_rot=[0.0, -2.0, 0.0], spine=[-6.0, -7.0, 0.0], head=[0.0, 5.0, 0.0]),
+                 (4.0, 28.0, -24.0), (-0.65, 0.60, 0.30), shrug=0.5)
+_2a_hold = edit(_2a_top, hip=[-0.034, -0.010, 0.0], spine=[-6.0, -8.0, 0.0])
+_2a_hit = _two_w(P_(hip=[0.020, -0.050, 0.0], hip_rot=[0.0, 10.0, 0.0], spine=[0.0, 14.0, 0.0], head=[0.0, -6.0, 0.0]),
+                 (26.0, -20.0, -12.0), (0.95, 0.20, 0.20), shrug=0.3)
+_2a_end = _two_w(P_(hip=[0.050, -0.045, 0.0], hip_rot=[0.0, 20.0, 0.0], spine=[0.0, 28.0, 0.0], head=[0.0, -18.0, 0.0]),
+                 (14.0, -42.0, -6.0), (0.68, -0.72, -0.15), shrug=0.1)
+_2a_pass = _over(_2a_hit, _2a_end, 1.03)
+_2a_set = edit(_2a_end, hip=[0.052, -0.048, 0.0], spine=[0.0, 29.5, 0.0])
+_2a_rel = edit(_2a_end, hip=[0.048, -0.043, 0.0], spine=[0.0, 27.0, 0.0])
+_2a_back = _two_w(P_(hip=[0.015, -0.040, 0.0], hip_rot=[0.0, 6.0, 0.0], spine=[0.0, 6.0, 0.0], head=[0.0, -5.0, 0.0]),
+                  (32.0, -14.0, -4.0), (0.55, 0.83, 0.05))
+ATTACK_2H = [(0.0, stand_2h(), "s"), (0.11, _2a_lift, "in"), (0.21, _2a_top, "out"), (0.255, _2a_hold, "s"), (0.32, _2a_hit, "in"),
+             (0.36, _2a_pass, "out"), (0.42, _2a_end, "s"), (0.55, _2a_set, "s"), (0.68, _2a_rel, "s"), (0.84, _2a_back, "s"), (1.0, stand_2h(), "out")]
+
+# ---- Attack2H2: varrida baixa e horizontal da direita para a esquerda, com giro do tronco: o espadao desce para o
+# lado direito, passa pela frente na altura do quadril (aos 32% = 0,32 s) e SEGURA do lado esquerdo; volta em pe.
+_2b_wind = _two_w(P_(hip=[-0.010, -0.050, 0.010], hip_rot=[-12.0, 4.0, 0.0], spine=[-28.0, 8.0, 2.0], head=[12.0, -6.0, 0.0]),
+                  (28.0, -34.0, 10.0), (-0.55, 0.0, 0.83))
+_2b_pre = _two_w(P_(hip=[-0.004, -0.020, 0.004], hip_rot=[-5.0, 2.0, 0.0], spine=[-11.0, 3.0, 1.0], head=[5.0, -2.0, 0.0]),
+                 (32.0, -20.0, 8.0), (-0.20, 0.60, 0.77))      # as maos saem PARA A FRENTE antes de descer (antebraco fora da barriga)
+_2b_mid = _two_w(P_(hip=[0.010, -0.070, 0.0], hip_rot=[-6.0, 6.0, 0.0], spine=[-12.0, 10.0, 1.0], head=[6.0, -8.0, 0.0]),
+                 (26.0, -30.0, 8.0), (0.60, -0.15, 0.78))
+_2b_hit = _two_w(P_(hip=[0.030, -0.050, 0.0], hip_rot=[2.0, 8.0, 0.0], spine=[4.0, 12.0, 0.0], head=[0.0, -9.0, 0.0]),
+                 (28.0, -28.0, -12.0), (0.97, -0.15, -0.15))
+_2b_end = _two_w(P_(hip=[0.040, -0.045, -0.010], hip_rot=[8.0, 9.0, 0.0], spine=[22.0, 12.0, -2.0], head=[-8.0, -9.0, 0.0]),
+                 (18.0, -28.0, -30.0), (0.55, -0.15, -0.82))
+_2b_pass = _over(_2b_hit, _2b_end, 1.10)
+_2b_set = edit(_2b_end, hip=[0.042, -0.048, -0.012], spine=[23.5, 12.5, -2.0])
+_2b_rel = edit(_2b_end, hip=[0.038, -0.043, -0.010], spine=[21.0, 11.5, -2.0])
+_2b_back = _two_w(P_(hip=[0.015, -0.030, 0.0], hip_rot=[4.0, 4.0, 0.0], spine=[10.0, 5.0, 0.0], head=[-3.0, -4.0, 0.0]),
+                  (30.0, -8.0, -10.0), (0.45, 0.80, 0.0))
+ATTACK_2H2 = [(0.0, stand_2h(), "s"), (0.08, _2b_pre, "in"), (0.18, _2b_wind, "out"), (0.255, _2b_mid, "in"), (0.32, _2b_hit, "lin"), (0.36, _2b_pass, "out"),
+              (0.42, _2b_end, "s"), (0.55, _2b_set, "s"), (0.68, _2b_rel, "s"), (0.84, _2b_back, "s"), (1.0, stand_2h(), "out")]
+
+
 CLIPS = {
     "Idle": dict(length=6.0, pose=idle, loop=True),
     "Walk": dict(length=WALK["length"], pose=walk, loop=True, gait=True),
@@ -695,7 +986,20 @@ CLIPS = {
     "SkillSpin": dict(length=28 / FPS, pose=clip_keys(SKILL_SPIN, None, "SkillSpin")),
     "SkillSlash": dict(length=0.8, pose=clip_keys(SKILL_SLASH, LAG, "SkillSlash")),
     "Buff": dict(length=28 / FPS, pose=clip_keys(BUFF, {"head": 0.04}, "Buff")),
+    # por tipo de arma (nomes sao contrato com o cliente)
+    "IdleDual": dict(length=6.0, pose=idle_dual, loop=True),
+    "WalkDual": dict(length=WALK["length"], pose=walk_dual, loop=True, gait=True),
+    "RunDual": dict(length=RUN["length"], pose=run_dual, loop=True, gait=True),
+    "AttackDual": dict(length=0.8, pose=clip_keys(ATTACK_DUAL, LAG, "AttackDual")),
+    "AttackDual2": dict(length=0.8, pose=clip_keys(ATTACK_DUAL2, LAG, "AttackDual2")),
+    "Idle2H": dict(length=6.0, pose=idle_2h, loop=True),
+    "Walk2H": dict(length=WALK["length"], pose=walk_2h, loop=True, gait=True),
+    "Run2H": dict(length=RUN["length"], pose=run_2h, loop=True, gait=True),
+    "Attack2H": dict(length=1.0, pose=clip_keys(ATTACK_2H, {"head": 0.03}, "Attack2H")),
+    "Attack2H2": dict(length=1.0, pose=clip_keys(ATTACK_2H2, {"head": 0.03}, "Attack2H2")),
 }
+WEAPON_SETS = {"Dual": ("IdleDual", "WalkDual", "RunDual", "AttackDual", "AttackDual2"),
+               "2H": ("Idle2H", "Walk2H", "Run2H", "Attack2H", "Attack2H2")}
 
 
 if __name__ == "__main__":

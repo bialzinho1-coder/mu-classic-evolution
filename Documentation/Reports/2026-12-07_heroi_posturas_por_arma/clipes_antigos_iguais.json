@@ -1,0 +1,199 @@
+{
+ "antes": "C:/tmp/heroi_armas/hero_knight_ANTES.glb",
+ "depois": "C:/MUClassicEvolution/Client/Assets/Models/hero_knight.glb",
+ "clipes_antigos": {
+  "Attack": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "Attack2": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "Buff": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "Death": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "Hit": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "Idle": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "Run": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "SkillDown": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "SkillSlash": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "SkillSpin": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "SkillThrust": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "SkillUp": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  },
+  "Walk": {
+   "canais": 66,
+   "maior_diferenca": 0.0
+  }
+ },
+ "corpo_dos_conjuntos": {
+  "IdleDual": {
+   "base": "Idle",
+   "maior_diferenca": 0.0,
+   "por_canal": {
+    "Head.rotation": 0.0,
+    "Hips.rotation": 0.0,
+    "Hips.translation": 0.0,
+    "LeftFoot.rotation": 0.0,
+    "LeftLeg.rotation": 0.0,
+    "LeftToeBase.rotation": 0.0,
+    "LeftUpLeg.rotation": 0.0,
+    "Neck.rotation": 0.0,
+    "RightFoot.rotation": 0.0,
+    "RightLeg.rotation": 0.0,
+    "RightToeBase.rotation": 0.0,
+    "RightUpLeg.rotation": 0.0,
+    "Spine.rotation": 0.0,
+    "Spine1.rotation": 0.0,
+    "Spine2.rotation": 0.0
+   }
+  },
+  "Idle2H": {
+   "base": "Idle",
+   "maior_diferenca": 0.0,
+   "por_canal": {
+    "Head.rotation": 0.0,
+    "Hips.rotation": 0.0,
+    "Hips.translation": 0.0,
+    "LeftFoot.rotation": 0.0,
+    "LeftLeg.rotation": 0.0,
+    "LeftToeBase.rotation": 0.0,
+    "LeftUpLeg.rotation": 0.0,
+    "Neck.rotation": 0.0,
+    "RightFoot.rotation": 0.0,
+    "RightLeg.rotation": 0.0,
+    "RightToeBase.rotation": 0.0,
+    "RightUpLeg.rotation": 0.0,
+    "Spine.rotation": 0.0,
+    "Spine1.rotation": 0.0,
+    "Spine2.rotation": 0.0
+   }
+  },
+  "WalkDual": {
+   "base": "Walk",
+   "maior_diferenca": 0.0,
+   "por_canal": {
+    "Head.rotation": 0.0,
+    "Hips.rotation": 0.0,
+    "Hips.translation": 0.0,
+    "LeftFoot.rotation": 0.0,
+    "LeftLeg.rotation": 0.0,
+    "LeftToeBase.rotation": 0.0,
+    "LeftUpLeg.rotation": 0.0,
+    "Neck.rotation": 0.0,
+    "RightFoot.rotation": 0.0,
+    "RightLeg.rotation": 0.0,
+    "RightToeBase.rotation": 0.0,
+    "RightUpLeg.rotation": 0.0,
+    "Spine.rotation": 0.0,
+    "Spine1.rotation": 0.0,
+    "Spine2.rotation": 0.0
+   }
+  },
+  "Walk2H": {
+   "base": "Walk",
+   "maior_diferenca": 0.0,
+   "por_canal": {
+    "Head.rotation": 0.0,
+    "Hips.rotation": 0.0,
+    "Hips.translation": 0.0,
+    "LeftFoot.rotation": 0.0,
+    "LeftLeg.rotation": 0.0,
+    "LeftToeBase.rotation": 0.0,
+    "LeftUpLeg.rotation": 0.0,
+    "Neck.rotation": 0.0,
+    "RightFoot.rotation": 0.0,
+    "RightLeg.rotation": 0.0,
+    "RightToeBase.rotation": 0.0,
+    "RightUpLeg.rotation": 0.0,
+    "Spine.rotation": 0.0,
+    "Spine1.rotation": 0.0,
+    "Spine2.rotation": 0.0
+   }
+  },
+  "RunDual": {
+   "base": "Run",
+   "maior_diferenca": 0.0,
+   "por_canal": {
+    "Head.rotation": 0.0,
+    "Hips.rotation": 0.0,
+    "Hips.translation": 0.0,
+    "LeftFoot.rotation": 0.0,
+    "LeftLeg.rotation": 0.0,
+    "LeftToeBase.rotation": 0.0,
+    "LeftUpLeg.rotation": 0.0,
+    "Neck.rotation": 0.0,
+    "RightFoot.rotation": 0.0,
+    "RightLeg.rotation": 0.0,
+    "RightToeBase.rotation": 0.0,
+    "RightUpLeg.rotation": 0.0,
+    "Spine.rotation": 0.0,
+    "Spine1.rotation": 0.0,
+    "Spine2.rotation": 0.0
+   }
+  },
+  "Run2H": {
+   "base": "Run",
+   "maior_diferenca": 0.0,
+   "por_canal": {
+    "Head.rotation": 0.0,
+    "Hips.rotation": 0.0,
+    "Hips.translation": 0.0,
+    "LeftFoot.rotation": 0.0,
+    "LeftLeg.rotation": 0.0,
+    "LeftToeBase.rotation": 0.0,
+    "LeftUpLeg.rotation": 0.0,
+    "Neck.rotation": 0.0,
+    "RightFoot.rotation": 0.0,
+    "RightLeg.rotation": 0.0,
+    "RightToeBase.rotation": 0.0,
+    "RightUpLeg.rotation": 0.0,
+    "Spine.rotation": 0.0,
+    "Spine1.rotation": 0.0,
+    "Spine2.rotation": 0.0
+   }
+  }
+ },
+ "clipes_novos": [
+  "Attack2H",
+  "Attack2H2",
+  "AttackDual",
+  "AttackDual2",
+  "Idle2H",
+  "IdleDual",
+  "Run2H",
+  "RunDual",
+  "Walk2H",
+  "WalkDual"
+ ],
+ "veredito": "iguais"
+}
