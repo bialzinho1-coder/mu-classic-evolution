@@ -161,7 +161,7 @@ func use_set(s: Dictionary) -> bool:
 		helper.HoldLeft(game, "", PackedFloat32Array())
 	# rodada 4: "clipe_de" {"RunDual": glb} troca um clipe pelo de outro arquivo (alternativas para o Diretor ver)
 	var swaps: Dictionary = s.get("clipe_de", {})
-	for c in ["RunDual"]:
+	for c in ["Walk", "Run", "WalkDual", "RunDual"]:
 		ok = ok and helper.ReplaceClip(game, String(swaps.get(c, "")), c)
 	ok = ok and helper.UseClipSet(game, String(s["sufixo"]))
 	say("== conjunto %s: arma direita %s (%s), esquerda %s; clipes %s -> %s" % [set_name, s["direita"], s["direita_pegada"], s.get("esquerda", ""), s["sufixo"], "ok" if ok else "ERRO"])
@@ -239,19 +239,47 @@ func _run() -> void:
 		if not use_set(s):
 			_end(1)
 			return
-		# ---- parado e andando na cidade
-		place_hero(home)
-		await wait(60)
-		await shot("parado")
-		await film("parado", 120)
-		await hands("parado")
-		helper.WalkTo(game, home + side * 9.0)
-		await wait(24)
-		await film("andando", 120)
-		helper.Stop(game)
-		await wait(40)
+		# ---- andando de costas na cidade (o jogo anda na cidade e corre no campo)
+		var tk: Array = s.get("tomadas", [])
+		if tk.has("andando_costas"):
+			place_hero(home + toward_camera() * 4.0)
+			await wait(30)
+			helper.WalkTo(game, home - toward_camera() * 9.0)
+			await wait(20)
+			await film("andando_costas", 90)
+			helper.Stop(game)
+			await wait(30)
+		if tk.has("andando_lado"):
+			place_hero(home - side * 6.0)
+			await wait(30)
+			helper.WalkTo(game, home + side * 9.0)
+			await wait(20)
+			await film("andando_lado", 90)
+			helper.Stop(game)
+			await wait(30)
+		# ---- parado e andando na cidade (fora nas tomadas so da corrida)
+		if not s.get("so_corrida", false):
+			place_hero(home)
+			await wait(60)
+			await shot("parado")
+			await film("parado", 120)
+			await hands("parado")
+			helper.WalkTo(game, home + side * 9.0)
+			await wait(24)
+			await film("andando", 120)
+			helper.Stop(game)
+			await wait(40)
 		# ---- correndo no campo (de lado e de frente para a camera)
 		var lane := toward_camera() * 7.0
+		var base_spot := spot
+		if s.has("lugar"):                   # deslocamento do trecho (m: [para o lado da tela, para a camera])
+			spot = spot + side * float(s["lugar"][0]) + toward_camera() * float(s["lugar"][1])
+		var takes: Array = s.get("tomadas", ["lado", "frente", "costas"])
+		if not takes.has("lado"):
+			if takes.has("costas") or takes.has("costas_diag") or takes.has("frente"):
+				await _run_only(s, takes, spot, side)
+			spot = base_spot
+			continue
 		place_hero(spot + lane - side * 9.0)
 		await wait(60)
 		helper.WalkTo(game, spot + lane + side * 9.0)
@@ -267,14 +295,8 @@ func _run() -> void:
 		helper.Stop(game)
 		await wait(40)
 		if s.get("so_corrida", false):        # rodada 4: alternativas da corrida, so as tomadas correndo
-			# rodada 5: de costas (correndo para o fundo da tela), como o video 233829 do Diretor
-			place_hero(spot + toward_camera() * 5.0)
-			await wait(30)
-			helper.WalkTo(game, spot - toward_camera() * 8.0)
-			await wait(20)
-			await film("correndo_costas", 90)
-			helper.Stop(game)
-			await wait(40)
+			await _run_only(s, takes, spot, side, true)
+			spot = base_spot
 			continue
 		# ---- batendo no monstro (o jogo alterna Attack e Attack2), de longe e de perto
 		place_hero(spot)
@@ -306,6 +328,32 @@ func _run() -> void:
 	helper.SetSwordGrip(game, PackedFloat32Array())
 	helper.SwapSword(game, "")
 	_end(0)
+
+## tomadas de costas da corrida: reta para o fundo da tela e na diagonal (22 graus para a esquerda da tela)
+func _run_only(s: Dictionary, takes: Array, spot: Vector3, side: Vector3, skip_front := false) -> void:
+	if takes.has("frente") and not skip_front:
+		place_hero(spot - toward_camera() * 8.0)
+		await wait(30)
+		helper.WalkTo(game, spot + toward_camera() * 5.0)
+		await wait(20)
+		await film("correndo_frente", 90)
+		helper.Stop(game)
+		await wait(40)
+	var dirs := {}
+	if takes.has("costas"):
+		dirs["correndo_costas"] = -toward_camera()
+	if takes.has("costas_diag"):
+		var a := deg_to_rad(22.0)
+		dirs["correndo_costas_diag"] = (-toward_camera() * cos(a) - side * sin(a)).normalized()
+	for take in dirs:
+		var d: Vector3 = dirs[take]
+		place_hero(spot - d * 5.0)
+		await wait(30)
+		helper.WalkTo(game, spot + d * 9.0)
+		await wait(20)
+		await film(take, 90)
+		helper.Stop(game)
+		await wait(40)
 
 func _end(code: int) -> void:
 	if csv != null:

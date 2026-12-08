@@ -27,6 +27,7 @@ Fases 1 a 3 do fluxo (Planejamento, Análise técnica, Proposta). Nada de códig
 | Como é no MU original, quais números | `mu-game-designer` |
 | Onde mora, contrato de rede, impacto no banco | `software-architect` |
 | Precisa de modelo, animação ou peça nova | `character-3d-specialist` (só para estimar) |
+| Precisa de efeito visual novo (habilidade, golpe, item) | `vfx-specialist` (só para estimar) |
 
 As duas primeiras consultas são independentes e podem rodar ao mesmo tempo. Dê a cada um o pedido completo e o que você já achou.
 

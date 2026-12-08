@@ -11,6 +11,7 @@
 | Software Architect | `software-architect.md` | Nada: analisa e propõe | Mais capaz |
 | MU Online Game Designer | `mu-game-designer.md` | Documentos de design | Intermediário |
 | 3D Character & Animation | `character-3d-specialist.md` | `Tools/Blender`, `Client/Assets`, código de visual do cliente | O da sessão |
+| **Efeitos Visuais** (decisão #183) | `vfx-specialist.md` | `Client/Scripts/Effects`, `Client/Shaders`, `Client/Assets/Effects`, `Tools/Efeitos`; em `Game.Skills.cs` só os pontos de chamada indicados | O da sessão |
 | Backend & Multiplayer | `backend-multiplayer-engineer.md` | `Server/` e a camada de rede do cliente | Intermediário |
 | QA & Security | `qa-security-engineer.md` | Só `Server/tests/` | Mais capaz |
 | Documentation & Research | `documentation-research-specialist.md` | `Documentation/` e o `README.md` da raiz | Intermediário |

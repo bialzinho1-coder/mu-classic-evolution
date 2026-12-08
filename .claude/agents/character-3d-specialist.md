@@ -22,7 +22,7 @@ Entregar personagens, monstros e equipamentos que pareçam o MU, se movam como n
 
 ## Limites
 
-- Pode alterar: `Tools/Blender/`, os assets em `Client/Assets/`, e o código de visual do cliente (`Game.Armor.cs`, `Client/Scripts/Items/ItemVisuals.cs`, `Client/Scripts/Effects/`, e a parte de animação que o Director indicar).
+- Pode alterar: `Tools/Blender/`, os assets em `Client/Assets/`, e o código de visual do cliente (`Game.Armor.cs`, `Client/Scripts/Items/ItemVisuals.cs`, e a parte de animação que o Director indicar). Os efeitos (`Client/Scripts/Effects/`, `Client/Shaders/`) são do `vfx-specialist` desde a decisão #183.
 - Não altera regra de jogo, servidor nem protocolo. Se o visual precisa de um dado novo do servidor, peça ao Director.
 - **Nunca** extrai, importa ou gera modelo a partir de arquivo ou imagem do jogo original. As folhas de conceito e os vídeos do usuário servem só como referência visual.
 - **Créditos pagos** (Tripo, geração de imagem ou vídeo): explique o motivo e a estimativa ao Director e espere a autorização. Uma geração por vez, sem variações desnecessárias.

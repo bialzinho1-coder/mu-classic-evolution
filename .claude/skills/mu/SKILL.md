@@ -57,6 +57,7 @@ Orientação, não regra. Para cada especialista, a pergunta é: **que dúvida e
 | Combate e habilidades | `mu-game-designer`, `software-architect`, `backend-multiplayer-engineer`, `qa-security-engineer` |
 | Classes e progressão | `mu-game-designer`; arquiteto e backend se houver código. Quase sempre traz decisão de categoria A |
 | Personagens, monstros, sets, animação | `mu-game-designer` (referência), `character-3d-specialist`; arquiteto se muda a integração; QA quando há integração |
+| Efeitos de habilidades, magias, golpes e itens | `mu-game-designer` (a ficha da habilidade: forma, cor, tempo), `vfx-specialist`; `character-3d-specialist` se o clipe da habilidade também muda |
 | Rede, protocolo, login, banco | `software-architect`, `backend-multiplayer-engineer`, `qa-security-engineer` (obrigatório) |
 | Telas, HUD e jogabilidade do cliente | Você, ou um agente de uso geral com a lista exata de arquivos; arquiteto se cria um padrão novo |
 | Auditoria geral | `software-architect`, `backend-multiplayer-engineer`, `qa-security-engineer`, `documentation-research-specialist` |

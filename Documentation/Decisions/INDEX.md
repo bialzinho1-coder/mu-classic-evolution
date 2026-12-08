@@ -191,3 +191,6 @@
 | 179 | Dark Knight: posturas e golpes por tipo de arma (duas espadas e espadão de duas mãos), em cima dos vídeos do Diretor; só os clipes, o jogo ainda… | ✅ Aprovado | 216 |  |
 | 180 | Pesquisa por conta própria quando a tarefa emperra, e os primeiros itens do batedor na quarentena | ✅ Aprovado | 217 |  |
 | 181 | Animações da Quaternius baixadas só para estudo, fora do git | ✅ Aprovado | 218 |  |
+| 183 | Especialista de efeitos visuais na equipe | ✅ Aprovado | 219 |  |
+| 184 | Corrida com duas espadas: opção C, espadas iguais, movimento leve e ombros na marcha | ✅ Aprovado | 220 |  |
+| 182 | Começar andando e embalar na corrida, fora da cidade | AGUARDANDO APROVAÇÃO | 228 | [`DEC-182_comecar_andando_e_embalar_na_corrida.md`](DEC-182_comecar_andando_e_embalar_na_corrida.md) |

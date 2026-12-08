@@ -386,14 +386,40 @@ def _leg_phase(cfg, S=1.0):
 
 
 ARM_LAG = 0.025          # o braco chega ao extremo um nada depois da perna (s): braco solto, nao boneco
+# Ombros na marcha: cada ombro sobe e desce no ritmo da passada, alternado (um sobe enquanto o outro desce), um quarto
+# de ciclo ANTES do balanco do braco (o ombro rola: sobe, o braco vem atras). O movimento e dividido entre a clavicula
+# (clav_up, graus; 1 grau sobe o ombro ~0,2 cm) e um tombo lateral do peito (graus, a parte alta do tronco inclina para
+# o lado do ombro que desce; a cabeca fica no rumo). (meio da clavicula, amplitude da clavicula, tombo do peito).
+# Correr: +-9 graus de clavicula (~3,6 cm) e +-4 de peito (~2,5 cm) = ~6 cm de sobe e desce por ombro; andar ~3 cm.
+# O tombo do peito vale tambem para o espadao (as duas maos no cabo, a clavicula nao alterna).
+CLAV_LEAD = 0.25         # fracao do ciclo que o ombro vai a frente do braco
+WALK_CLAV = (2.5, 5.5, 1.5)
+RUN_CLAV = (4.5, 10.0, 3.0)
 
 
-def _gait_arms(P, w, T, ph, g, fist, shrug, back_max):
+def _clav_phase(w, T, ph):
+    return math.cos(w - ph - 2 * math.pi * ARM_LAG / T + 2 * math.pi * CLAV_LEAD)
+
+
+def _clav(w, T, ph, cfg):
+    """clav_up (graus) da clavicula direita e da esquerda neste instante da marcha."""
+    if not cfg[1]:
+        return cfg[0], cfg[0]
+    s = _clav_phase(w, T, ph)
+    return cfg[0] + cfg[1] * s, cfg[0] - cfg[1] * s
+
+
+def _gait_arms(P, w, T, ph, g, fist, shrug, back_max, clav=(0.0, 0.0, 0.0)):
     """Bracos em oposicao a perna: o esquerdo vai para tras quando o pe esquerdo vai para a frente."""
     a = math.cos(w - ph - 2 * math.pi * ARM_LAG / T)
     mid = 1.0 - a * a                              # a mao passando ao lado do quadril: abre um nada para a manopla nao raspar
-    P["handL"] = arm(g["sw"][0] - g["sw"][1] * a, g["out"][0] + g["out"][1] * mid, g["flex"][0] - g["flex"][1] * a, g["rot"], fist=fist, shrug=shrug, back_max=back_max)
-    P["handR"] = arm(g["sw_r"][0] + g["sw_r"][1] * a, g["out_r"][0] + g["out_r"][1] * mid, g["flex_r"][0] + g["flex_r"][1] * a, g["rot_r"], shrug=shrug * 0.5, back_max=back_max)
+    cR, cL = _clav(w, T, ph, clav)
+    if len(clav) > 2 and clav[2]:                  # o peito tomba: sobe o ombro direito quando a clavicula direita sobe
+        sp = list(P["spine"])
+        sp[2] -= clav[2] * _clav_phase(w, T, ph)
+        P["spine"] = sp
+    P["handL"] = arm(g["sw"][0] - g["sw"][1] * a, g["out"][0] + g["out"][1] * mid, g["flex"][0] - g["flex"][1] * a, g["rot"], fist=fist, shrug=shrug, back_max=back_max, clav_up=cL)
+    P["handR"] = arm(g["sw_r"][0] + g["sw_r"][1] * a, g["out_r"][0] + g["out_r"][1] * mid, g["flex_r"][0] + g["flex_r"][1] * a, g["rot_r"], shrug=shrug * 0.5, back_max=back_max, clav_up=cR)
     P["blade"] = blade_down(g["blade"][0] + g["blade"][1] * a)
     return a
 
@@ -417,7 +443,7 @@ def walk(t, leg_len=0.47):
     P["hip_rot"] = [-8.0 * lg, 4.0 + 0.8 * c2, 3.0 * math.sin(w - 0.2)]
     P["spine"] = [16.0 * math.cos(w - ph - 0.15), 2.0 - 0.8 * math.cos(2 * w - 0.9), -3.5 * math.sin(w - 0.35)]
     P["head"] = [-1.5 * math.cos(w - ph - 0.4), -2.0 + 1.0 * math.cos(2 * w - 1.6), 1.2 * math.sin(w - 0.6)]
-    _gait_arms(P, w, T, ph, WALK_ARMS, 0.3, 0.0, 20.0)
+    _gait_arms(P, w, T, ph, WALK_ARMS, 0.3, 0.0, 20.0, WALK_CLAV)
     return P
 
 
@@ -440,7 +466,7 @@ def run(t, leg_len=0.47):
     P["hip_rot"] = [-12.0 * lg, 14.0 + 1.5 * c2, 2.5 * math.sin(w - 0.5)]
     P["spine"] = [24.0 * math.cos(w - ph - 0.15), 13.0 - 1.5 * math.cos(2 * (w - 2 * math.pi * mid) - 0.6), -4.5 * math.sin(w - 0.6)]
     P["head"] = [-2.0 * math.cos(w - ph - 0.4), 3.0 + 1.2 * math.cos(2 * (w - 2 * math.pi * mid) - 1.2), 1.2 * math.sin(w - 0.7)]
-    _gait_arms(P, w, T, ph, RUN_ARMS, 0.7, 0.04, 34.0)
+    _gait_arms(P, w, T, ph, RUN_ARMS, 0.7, 0.04, 34.0, RUN_CLAV)
     return P
 
 
@@ -741,60 +767,83 @@ def idle_dual(t, length=6.0):
 
 # andando: os dois bracos balancam como o braco da arma do andar base (cada um em oposicao a sua perna)
 WALK_DUAL = dict(sw=(-3.0, 11.0), out=(20.0, 1.7), flex=(22.0, 8.0), rot=6.0, blade=(34.0, 8.0), blade_out=26.0)
-# Correndo (2a rodada): cotovelos junto do tronco (abertura 5 graus, cotovelo dobrado ~20), maos na altura do quadril e
-# laminas para baixo e para tras, no rumo da corrida (vistas de cima, a 13-14 graus do rumo para tras). O que segura a
-# lamina no rumo e o ombro rodado para dentro (-34; a regra do Run para em -35) com o antebraco virado (pronacao): menos
-# rotacao abre a lamina para fora, e fechar o braco (abertura menor) tambem a abre. Com a regra de gente nao da para ter
-# as duas coisas no limite: a mao a 10 cm da linha do ombro deixa a lamina a 16 graus; a 11 cm, a 14 graus.
-RUN_DUAL = dict(sw=(-30.0, 4.0), out=(5.0, 1.0), flex=(22.0, 4.0), rot=-34.0, vec=(-0.15, -0.99, 0.0), swing=5.0)
-# Alternativas so para o Diretor escolher vendo (rodada 4): valem apenas com MU_RUNDUAL_VARIANTE=M ou B no ambiente,
-# gravando noutro arquivo. Sem a variavel o clipe entregue e o de cima, igual byte a byte.
-#   M = meio-termo: braco esticado menos para tras (mao ~12 cm atras), lamina a ~45 graus de "para tras".
-#   B = braco dobrado como gente correndo (cotovelo ~100 graus, perto do corpo), laminas para a frente e para baixo,
-#       abertas para fora para nao cruzar as pernas.
-#   C = espadas para a frente e para cima (rodada 5, videos 233829/233838 do Diretor; 233838 mostra a corrida de lado):
-#       cotovelos dobrados, maos a frente do corpo (direita alta, perto do peito; esquerda mais baixa, na cintura), as
-#       duas laminas para a frente e para cima, ~50-55 (direita) e ~45 graus (esquerda) acima da horizontal, quase
-#       paralelas, balanco curto. "left" da ao braco esquerdo valores proprios (so esta variante usa). O vetor da
-#       lamina e no espaco do peito, que na corrida vai inclinado ~29 graus para a frente.
-RUN_DUAL_VARIANTES = {
-    "M": dict(sw=(-15.0, 4.0), out=(26.0, 1.0), flex=(30.0, 4.0), rot=45.0, vec=(-1.0, -0.2, -0.25), swing=5.0),
-    "B": dict(sw=(2.0, 14.0), out=(25.0, 2.0), flex=(78.0, 8.0), rot=8.0, blade=(48.0, 6.0), blade_out=30.0),
-    "C": dict(sw=(42.0, 3.0), out=(18.0, 1.0), flex=(112.0, 3.0), rot=-10.0, vec=(0.20, 0.98, 0.05), swing=3.0,
-              left=dict(sw=(12.0, 3.0), out=(22.0, 1.0), flex=(75.0, 3.0), rot=-15.0, vec=(0.28, 0.96, 0.05), swing=3.0)),
-}
-_v = __import__("os").environ.get("MU_RUNDUAL_VARIANTE", "")
-if _v in RUN_DUAL_VARIANTES:
-    RUN_DUAL = RUN_DUAL_VARIANTES[_v]
+# Correndo (escolhido pelo Diretor em 2026-12-08, opcao "C", refeita no mesmo dia: "as duas na mesma posicao", "retas",
+# "com leves movimentos"; videos 233838, 233829 e 233848, so referencia): as duas maos dos lados do corpo, espelhadas,
+# na altura da cintura, cotovelos dobrados, as duas laminas para a frente e para cima (~39 graus acima da horizontal),
+# abertura pequena e igual, o mesmo giro no proprio eixo. Sem "left" o braco esquerdo e o espelho do direito.
+# Balanco LEVE: o tronco e o da corrida base (giro inteiro do peito, regra "o Dark Knight e a base de movimento"); os
+# bracos giram ao contrario nos ombros (counter = fracao do giro do peito) e as laminas ficam no rumo, nao no peito; o
+# movimento vem dos ombros (os da marcha base), do vai e vem dos ombros com o peito e de um pequeno atraso da lamina
+# (blade_lag, s). As duas laminas ficam na MESMA posicao (espelhada) em cada quadro ("as armas na mesma posicao"):
+# counter_roll tira tambem o tombo do peito dos bracos e das laminas, o balanco da lamina (swing_step) e igual nas
+# duas, uma vez por passo; o que alterna e so a altura e o avanco das maos, que vem dos ombros. "twist" (opcional) ainda reduz o giro do peito sobre a bacia. O vetor da lamina e no espaco do peito, que
+# na corrida vai inclinado ~29 graus para a frente; com a pegada de punho a lamina sai de lado do punho: para ir para
+# cima o antebraco tem de ir para a frente (por isso as maos a frente do quadril).
+RUN_DUAL = dict(sw=(18.0, 0.0), out=(23.0, 1.0), flex=(88.0, 0.0), rot=5.0, vec=(0.41, 0.91, 0.04), swing=2.0, blade_lag=0.04,
+                counter=1.0, counter_roll=0.8, swing_step=True)
 
 
-def _gait_dual(P, w, T, ph, g):
+def _gait_dual(P, w, T, ph, g, clav=(0.0, 0.0)):
     a = math.cos(w - ph - 2 * math.pi * ARM_LAG / T)
     mid = 1.0 - a * a
-    gl = dict(g, **g.get("left", {}))   # braco esquerdo com valores proprios (so a variante C usa; sem "left" e o mesmo)
-    P["handR"] = arm(g["sw"][0] + g["sw"][1] * a, g["out"][0] + g["out"][1] * mid, g["flex"][0] + g["flex"][1] * a, g["rot"], shrug=0.0, back_max=40.0)
-    P["handL"] = arm(gl["sw"][0] - gl["sw"][1] * a, gl["out"][0] + gl["out"][1] * mid, gl["flex"][0] - gl["flex"][1] * a, gl["rot"], shrug=0.0, back_max=40.0, grip="1h")
+    gl = dict(g, **g.get("left", {}))   # braco esquerdo com valores proprios (sem "left" e o espelho do direito)
+    cR, cL = _clav(w, T, ph, clav)      # ombros da marcha (os mesmos da base); a mao vai junto (alvo medido do ombro)
+    P["handR"] = arm(g["sw"][0] + g["sw"][1] * a, g["out"][0] + g["out"][1] * mid, g["flex"][0] + g["flex"][1] * a, g["rot"], shrug=0.0, back_max=40.0, clav_up=cR)
+    P["handL"] = arm(gl["sw"][0] - gl["sw"][1] * a, gl["out"][0] + gl["out"][1] * mid, gl["flex"][0] - gl["flex"][1] * a, gl["rot"], shrug=0.0, back_max=40.0, grip="1h", clav_up=cL)
+    if "twist" in g:                     # o peito gira menos sobre a bacia
+        P["spine"] = [P["spine"][0] * g["twist"]] + list(P["spine"][1:])
     if "vec" in g:                       # lamina dada por direcao (corrida): balanca em volta do eixo lateral
         v = np.array(g["vec"], float)
         vl = np.array(gl["vec"], float)
-        P["blade"] = [float(x) for x in rot([0, 0, 1], -g["swing"] * a) @ v]
-        P["bladeL"] = [float(x) for x in rot([0, 0, 1], gl["swing"] * a) @ vl]
+        if g.get("swing_step"):          # as duas juntas, uma vez por passo (sobe e desce com o corpo)
+            b = math.cos(2 * (w - ph - 2 * math.pi * (ARM_LAG + g.get("blade_lag", 0.0)) / T))
+            P["blade"] = [float(x) for x in rot([0, 0, 1], -g["swing"] * b) @ v]
+            P["bladeL"] = [float(x) for x in rot([0, 0, 1], -gl["swing"] * b) @ vl]
+        else:                            # alternadas, com o braco
+            b = math.cos(w - ph - 2 * math.pi * (ARM_LAG + g.get("blade_lag", 0.0)) / T)   # a ponta vem um nada depois da mao
+            P["blade"] = [float(x) for x in rot([0, 0, 1], -g["swing"] * b) @ v]
+            P["bladeL"] = [float(x) for x in rot([0, 0, 1], gl["swing"] * b) @ vl]
     else:
         P["blade"] = _blade_out(g["blade"][0] + g["blade"][1] * a, g["blade_out"])
         P["bladeL"] = _blade_out(g["blade"][0] - g["blade"][1] * a, g["blade_out"])
+    if g.get("counter"):
+        _counter_yaw(P, g["counter"], g.get("counter_roll", 0.0))
     return P
+
+
+_MIR = np.diag([1.0, 1.0, -1.0])
+
+
+def _counter_yaw(P, k, kr=0.0):
+    """Bracos e laminas no rumo, nao no peito: o peito gira com a corrida (o mesmo da base) e os bracos giram ao
+    contrario nos ombros a fracao k desse giro (1 = mao e lamina ficam no rumo; os ombros vao e vem com o peito).
+    Tudo que esta no espaco do peito (alvo da mao, cotovelo, braco/antebraco, lamina) gira pelo mesmo R. kr faz o mesmo
+    com o tombo do peito (com k = kr = 1 sobra so a inclinacao para a frente, que e igual dos dois lados)."""
+    hr, sp = P["hip_rot"], P["spine"]
+    C = ypr(hr) @ ypr(sp)
+    Ck = ypr([hr[0] * (1 - k), hr[1], hr[2] * (1 - kr)]) @ ypr([sp[0] * (1 - k), sp[1], sp[2] * (1 - kr)])
+    R = C.T @ Ck
+    for side, key in (("R", "blade"), ("L", "bladeL")):
+        Rs = R if side == "R" else _MIR @ R @ _MIR       # a mao esquerda e escrita no espelho da direita
+        H = dict(P["hand" + side])
+        for f in ("pos", "pole"):
+            H[f] = [float(x) for x in Rs @ np.array(H[f], float)]
+        if "uf" in H:
+            H["uf"] = [float(x) for x in Rs @ np.array(H["uf"][:3])] + [float(x) for x in Rs @ np.array(H["uf"][3:])]
+        P["hand" + side] = H
+        P[key] = [float(x) for x in Rs @ np.array(P[key], float)]
 
 
 def walk_dual(t, leg_len=0.47):
     P = walk(t, leg_len)
     T = WALK["length"]
-    return _gait_dual(P, 2 * math.pi * ((t / T) % 1.0), T, _leg_phase(WALK, _stride(WALK, WALK_CLIP_SPEED, leg_len)), WALK_DUAL)
+    return _gait_dual(P, 2 * math.pi * ((t / T) % 1.0), T, _leg_phase(WALK, _stride(WALK, WALK_CLIP_SPEED, leg_len)), WALK_DUAL, WALK_CLAV)
 
 
 def run_dual(t, leg_len=0.47):
     P = run(t, leg_len)
     T = RUN["length"]
-    return _gait_dual(P, 2 * math.pi * ((t / T) % 1.0), T, _leg_phase(RUN, _stride(RUN, RUN_CLIP_SPEED, leg_len)), RUN_DUAL)
+    return _gait_dual(P, 2 * math.pi * ((t / T) % 1.0), T, _leg_phase(RUN, _stride(RUN, RUN_CLIP_SPEED, leg_len)), RUN_DUAL, RUN_CLAV)
 
 
 def PD_(**changes):
@@ -897,6 +946,7 @@ def idle_2h(t, length=6.0):
 # andando e correndo: o espadao fica em pe nas maos (video), so balanca um pouco com o passo (o peito ja gira com a bacia)
 def walk_2h(t, leg_len=0.47):
     P = walk(t, leg_len)
+    P["handR"].pop("clav_up", None)      # espadao: as duas maos no cabo, os ombros nao alternam (fica de fora por ora)
     T = WALK["length"]
     w = 2 * math.pi * ((t / T) % 1.0)
     c2 = math.cos(2 * w - 0.6)
@@ -911,6 +961,7 @@ RUN_2H_FORE = 18.0                  # o antebraco sobe junto, para o punho nao f
 
 def run_2h(t, leg_len=0.47):
     P = run(t, leg_len)
+    P["handR"].pop("clav_up", None)      # espadao: as duas maos no cabo, os ombros nao alternam (fica de fora por ora)
     T = RUN["length"]
     w = 2 * math.pi * ((t / T) % 1.0)
     c2 = math.cos(2 * w - 0.6)
