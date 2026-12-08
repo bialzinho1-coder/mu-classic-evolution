@@ -45,6 +45,9 @@ public partial class Game
     /// <summary>Raio do "em volta" em unidades do mapa (o mesmo do servidor, PlayerReach.AreaRadius).</summary>
     private const float AreaRadiusUnits = 60f;
 
+    /// <summary>O mesmo raio em metros (7,2 m): o tamanho dos efeitos de área do Golpe Giratório e do Golpe Furioso.</summary>
+    private const float AreaRadiusMeters = AreaRadiusUnits * WorldScale;
+
     private void SetupSkillBar()
     {
         LoadCustomBar();
@@ -54,6 +57,7 @@ public partial class Game
         RebuildSkillBar();
         _hud.HotbarPressed += UseSkillSlot;
         _hud.HotbarRightClicked += OpenSkillPicker;
+        Vfx.Prewarm(this, _player.GlobalPosition, AreaRadiusMeters, CommonStrikeReaches); // VFX: o primeiro golpe com efeito não engasga
     }
 
     // --- Decisão #113: barra escolhida pelo jogador (botão direito no atalho), guardada por personagem neste computador ---
@@ -275,6 +279,7 @@ public partial class Game
         {
             FaceTowards(target.Position);
             PlaySkill(s);
+            var swing = StartSkillTrail(s); // VFX: rastro da arma durante o golpe; o golpe fica guardado já no lançamento
             if (s.Type == SkillType.Mobility) Dash(target.Position);
 
             var many = ClassicSkills.HitsMany(s.SkillId, s.Type); // decisão #84: em volta do alvo, em linha ou em leque
@@ -289,7 +294,9 @@ public partial class Game
                 }
                 SpendSkill(s);
                 ConsumeSkillArrow(s);
-                ShowSkillEffect(s, target.Position);
+                var showOnline = await ReachImpactAsync(swing); // VFX: o efeito sai quando a arma acerta (#126), não na resposta
+                if (!IsInstanceValid(this) || !IsInsideTree()) return;
+                if (showOnline) ShowSkillEffect(s, target.Position);
                 if (many)
                 {
                     _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
@@ -305,7 +312,9 @@ public partial class Game
 
             SpendSkill(s);
             ConsumeSkillArrow(s);
-            ShowSkillEffect(s, target.Position);
+            var show = await ReachImpactAsync(swing);
+            if (!IsInstanceValid(this) || !IsInsideTree()) return;
+            if (show) ShowSkillEffect(s, target.Position);
             if (many) foreach (var m in MonstersInShape(s, target)) OfflineSkillHit(s, m);
             else OfflineSkillHit(s, target);
         }
@@ -336,6 +345,7 @@ public partial class Game
         try
         {
             PlaySkill(s);
+            var swing = StartSkillTrail(s); // VFX
             if (Online)
             {
                 var r = await GameSession.Connection!.SendUseSkillOnMonsterAsync(s.SkillId, inRange.Count > 0 ? inRange[0].SpawnId : -1, forcePvp: forcePvp);
@@ -346,7 +356,10 @@ public partial class Game
                 }
                 SpendSkill(s);
                 ConsumeSkillArrow(s);
-                ShowAreaEffect(s);
+                var showOnline = await ReachImpactAsync(swing); // VFX: o efeito sai quando a arma acerta (#126), não na resposta
+                if (!IsInstanceValid(this) || !IsInsideTree()) return;
+                // as marcas nos monstros: o mesmo círculo em que o servidor aplica o dano (PlayerReach.AreaRadius)
+                if (showOnline) ShowAreaEffect(s, MonsterFeetWithin(AreaRadiusMeters));
                 if (r.DamageDealt > 0) _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
                 // Decisão #106: os jogadores que a área acertou vêm no fim da mensagem do servidor.
                 var players = r.Message.LastIndexOf($"{s.Name} acertou ", StringComparison.Ordinal);
@@ -359,7 +372,10 @@ public partial class Game
 
             SpendSkill(s);
             ConsumeSkillArrow(s);
-            ShowAreaEffect(s);
+            var show = await ReachImpactAsync(swing);
+            if (!IsInstanceValid(this) || !IsInsideTree()) return;
+            // offline o dano vai para inRange (AreaReach): as marcas vão nos mesmos monstros
+            if (show) ShowAreaEffect(s, inRange.Where(m => m.Alive).Select(m => m.Position).ToList());
             foreach (var m in inRange) OfflineSkillHit(s, m);
         }
         finally
@@ -553,10 +569,16 @@ public partial class Game
     }
 
     /// <summary>Efeito das habilidades em área: anel de gelo do mago, chuva de flechas da elfa, anel genérico pras outras.</summary>
-    private void ShowAreaEffect(SkillTemplate s)
+    private void ShowAreaEffect(SkillTemplate s, List<Vector3> hits)
     {
         switch (s.SkillId)
         {
+            case ClassicSkills.TwistingSlash: // VFX, ficha 8: redemoinho de lâminas do tamanho da área
+                TwistingSlashVfx.Play(this, _player.GlobalPosition, AreaRadiusMeters, hits, follow: _player);
+                break;
+            case ClassicSkills.RagefulBlow: // VFX, ficha 11: rachaduras de fogo de onde a arma bate até a borda da área
+                RagefulBlowVfx.Play(this, _player.GlobalPosition, WeaponStrikePoint(), AreaRadiusMeters, hits);
+                break;
             case ClassicSkills.EvilSpirit: // decisão #84: espíritos girando em volta
                 GetTree().CreateTimer(0.6).Timeout += () =>
                 {
@@ -616,6 +638,120 @@ public partial class Game
                 break;
         }
     }
+
+    // --- VFX: rastro da arma e o instante do golpe ---------------------------------------------------
+
+    // O golpe da habilidade que está no ar: o clipe que tocou e quando a arma bate (#126), guardados no lançamento
+    // (o ataque normal regrava _impactAtMs; estes não).
+    private string _skillClip = "";
+    private ulong _skillImpactAtMs;
+
+    /// <summary>Distâncias do pé do herói até onde a arma bate no chão mais comuns (o Golpe Furioso), para o pré-aquecimento.</summary>
+    private static readonly float[] CommonStrikeReaches = { 1.0f, 1.25f, 1.5f, 1.75f, 2.0f };
+
+    /// <summary>
+    /// O golpe de uma habilidade ainda não passou do ponto em que pode ser cortado (#126/#132: ActionCutPoint).
+    /// O ataque automático espera esse ponto em vez de reiniciar o clipe por cima (o golpe e o efeito saíam cortados).
+    /// </summary>
+    private bool SkillSwingUncut
+    {
+        get
+        {
+            if (_skillClip.Length == 0) return false;
+            if (_anim is not { } a || !a.IsPlaying() || (string)a.CurrentAnimation != _skillClip)
+            {
+                _skillClip = ""; // o golpe acabou ou foi trocado: não segura mais nada (R2-L4)
+                return false;
+            }
+            return a.CurrentAnimationPosition < a.CurrentAnimationLength * ActionCutPoint;
+        }
+    }
+
+    /// <summary>
+    /// Espera o instante em que a arma acerta (#126: 32% do clipe), pela posição do próprio clipe: o efeito sai no
+    /// quadro em que a animação bate, mesmo se um quadro engasgar. Se o clipe for trocado antes disso, espera o relógio
+    /// do #126 marcado no lançamento: nunca sai adiantado. Se a resposta do servidor chegar depois do impacto, sai na
+    /// resposta (nunca antes de o servidor aceitar).
+    /// Falso = não mostrar o efeito (o herói morreu antes do golpe ou a cena saiu); o dano segue de qualquer jeito.
+    /// </summary>
+    private async System.Threading.Tasks.Task<bool> ReachImpactAsync((string Clip, ulong Due) swing)
+    {
+        var (clip, due) = swing;
+        if (due == 0 || clip.Length == 0) await WaitForImpactAsync();
+        else
+            for (var frames = 0; frames < 150; frames++) // teto de 2,5 s a 60 quadros/s
+            {
+                if (!IsInstanceValid(this) || !IsInsideTree() || _anim is null || _dead) return false;
+                var same = _anim.IsPlaying() && (string)_anim.CurrentAnimation == clip;
+                if (same ? _anim.CurrentAnimationPosition >= _anim.CurrentAnimationLength * AnimationRules.ImpactFraction
+                         : Time.GetTicksMsec() >= due) break;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+        return IsInstanceValid(this) && IsInsideTree() && !_dead;
+    }
+
+    /// <summary>Parte de cada clipe de golpe em que a lâmina corta (fração do clipe), para o rastro (movimentos.py).</summary>
+    private static (float From, float To) TrailWindow(string clip) => clip switch
+    {
+        "SkillSpin" => (0.15f, 0.72f),   // prepara aos 0,14 s, gira até ~0,69 s
+        "SkillDown" => (0.22f, 0.40f),   // sobe aos 0,215 s, bate aos 0,277 s
+        "SkillThrust" => (0.18f, 0.40f),
+        "SkillUp" => (0.15f, 0.45f),
+        "SkillSlash" => (0.15f, 0.48f),
+        _ => (0.12f, 0.50f),             // ataque normal (Attack, Attack2)
+    };
+
+    private static Color SkillTrailColor(SkillTemplate s) => s.SkillId switch
+    {
+        ClassicSkills.TwistingSlash => TwistingSlashVfx.Wind,
+        ClassicSkills.RagefulBlow => RagefulBlowVfx.Ember,
+        _ => new Color(0.8f, 0.9f, 1f, 0.85f),
+    };
+
+    /// <summary>Rastro na arma do golpe da habilidade que acabou de começar (só os golpes de arma, clipes "Skill…").</summary>
+    private (string Clip, ulong Due) StartSkillTrail(SkillTemplate s)
+    {
+        // guarda o golpe que acabou de começar (PlaySkill): ReachImpactAsync recebe isto e SkillSwingUncut segue este clipe
+        _skillClip = _anim is { } a && a.IsPlaying() && AnimationRules.IsAction(a.CurrentAnimation) ? (string)a.CurrentAnimation : "";
+        _skillImpactAtMs = _skillClip.Length > 0 ? _impactAtMs : 0;
+        var clip = AnimationRules.SkillClip(s);
+        if (clip.StartsWith("Skill", StringComparison.Ordinal)) StartWeaponTrail(SkillTrailColor(s), _skillClip);
+        return (_skillClip, _skillImpactAtMs);
+    }
+
+
+    /// <summary>
+    /// Rastro da arma durante o golpe que está tocando agora (na velocidade em que ele toca). Serve também para o ataque
+    /// normal: basta chamar depois do PlayAttack.
+    /// </summary>
+    private void StartWeaponTrail(Color color, string? onlyWhile = null)
+    {
+        if (_sword is not { } sword || !sword.IsVisibleInTree() || _anim is null || !_anim.IsPlaying()) return;
+        var seconds = _anim.CurrentAnimationLength / Math.Max(0.01f, _anim.SpeedScale);
+        var (from, to) = TrailWindow(_anim.CurrentAnimation);
+        // o rastro acaba se o clipe for trocado (o golpe normal entrando aos 55%), sem ficar por cima do outro golpe (R2-L3)
+        WeaponTrail.Follow(this, sword, color, seconds * from, seconds * to, whileClip: string.IsNullOrEmpty(onlyWhile) ? null : (_anim, onlyWhile));
+    }
+
+    /// <summary>Onde a ponta da arma está no chão agora (o golpe acabou de bater); sem arma, 1,3 m à frente do herói.</summary>
+    private Vector3 WeaponStrikePoint()
+    {
+        var feet = _player.GlobalPosition;
+        if (_sword is { } sword && sword.IsVisibleInTree())
+        {
+            var tip = sword.GlobalTransform * WeaponTrail.BladeAxis(sword).Tip;
+            var flat = Flat(tip) - Flat(feet);
+            if (flat.Length() is > 0.3f and < 3f) return new Vector3(tip.X, feet.Y, tip.Z);
+        }
+        return feet + HeroForward * 1.3f;
+    }
+
+    /// <summary>Os pés dos monstros vivos dentro do raio (o mesmo círculo do servidor), os mais perto primeiro.</summary>
+    private List<Vector3> MonsterFeetWithin(float meters) => _monsters.Values
+        .Where(m => m.Alive && Flat(_player.GlobalPosition).DistanceTo(Flat(m.Position)) <= meters)
+        .OrderBy(m => Flat(_player.GlobalPosition).DistanceTo(Flat(m.Position)))
+        .Select(m => m.Position)
+        .ToList();
 
     /// <summary>Investida: o herói avança rápido até perto do alvo (no máximo 4 m — o servidor aceita até 6 m por passo).</summary>
     private void Dash(Vector3 target)

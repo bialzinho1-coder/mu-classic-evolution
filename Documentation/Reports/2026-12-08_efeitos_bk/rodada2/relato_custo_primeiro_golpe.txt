@@ -1,0 +1,16 @@
+clipes do heroi no jogo: Attack 0.800 s, Attack2 0.800 s, Attack2H 1.000 s, Attack2H2 1.000 s, AttackDual 0.800 s, AttackDual2 0.800 s, Buff 0.933 s, Death 2.333 s, Hit 0.733 s, Idle 6.000 s, Idle2H 6.000 s, IdleDual 6.000 s, Run 0.700 s, Run2H 0.700 s, RunDual 0.700 s, SkillDown 0.867 s, SkillSlash 0.800 s, SkillSpin 0.933 s, SkillThrust 0.800 s, SkillUp 1.000 s, Walk 0.833 s, Walk2H 0.833 s, WalkDual 0.833 s
+raio da area: 7.20 m (AreaRadiusUnits 60 x WorldScale 0.12)
+lugar no campo (37.35025, 0.000475, 80.4102); monstros de prova [0, 1, 2, 3]
+tomada: custo_repete
+   906 com 1 copia(s): quadro antes 16.17 ms (p95 17.56, pior 35.11, 62 quadros) | quadro do golpe 46.27 ms (criar: 6.92 ms) | durante 17.17 ms (p95 25.18, pior 53.95, 111 quadros) | depois 14.41 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13154 -> 13146, recursos 173 -> 173
+   906 com 1 copia(s): quadro antes 14.24 ms (p95 16.46, pior 32.35, 71 quadros) | quadro do golpe 30.36 ms (criar: 8.16 ms) | durante 14.66 ms (p95 17.14, pior 33.23, 130 quadros) | depois 13.64 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13143 -> 13145, recursos 173 -> 173
+   906 com 1 copia(s): quadro antes 14.39 ms (p95 19.30, pior 29.87, 70 quadros) | quadro do golpe 30.87 ms (criar: 2.71 ms) | durante 14.47 ms (p95 16.54, pior 32.73, 132 quadros) | depois 13.98 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13144 -> 13147, recursos 173 -> 173
+   907 com 1 copia(s): quadro antes 13.74 ms (p95 14.74, pior 28.76, 73 quadros) | quadro do golpe 25.88 ms (criar: 7.60 ms) | durante 14.21 ms (p95 14.65, pior 29.63, 134 quadros) | depois 14.01 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13146 -> 13151, recursos 173 -> 173
+   907 com 1 copia(s): quadro antes 13.87 ms (p95 15.14, pior 28.46, 73 quadros) | quadro do golpe 20.44 ms (criar: 4.52 ms) | durante 14.30 ms (p95 16.98, pior 33.02, 133 quadros) | depois 13.67 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13150 -> 13154, recursos 173 -> 173
+   907 com 1 copia(s): quadro antes 14.69 ms (p95 19.38, pior 32.64, 69 quadros) | quadro do golpe 21.31 ms (criar: 3.96 ms) | durante 14.45 ms (p95 18.35, pior 32.08, 132 quadros) | depois 13.92 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13153 -> 13158, recursos 173 -> 173

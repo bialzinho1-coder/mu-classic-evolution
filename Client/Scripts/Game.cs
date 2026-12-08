@@ -897,7 +897,7 @@ public partial class Game : Node3D
 
     private void TryAttack(Monster target)
     {
-        if (_attackCooldown > 0 || _attackInFlight) return;
+        if (_attackCooldown > 0 || _attackInFlight || SkillSwingUncut) return; // não corta o golpe de uma habilidade antes do ponto de corte (VFX/M8)
         if (HasBow && !HasArrows) // decisão #78: arco sem flechas não atira
         {
             _hud.Log(ArcheryRules.NoArrows, UiStyle.TextDim);

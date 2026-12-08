@@ -193,4 +193,5 @@
 | 181 | Animações da Quaternius baixadas só para estudo, fora do git | ✅ Aprovado | 218 |  |
 | 183 | Especialista de efeitos visuais na equipe | ✅ Aprovado | 219 |  |
 | 184 | Corrida com duas espadas: opção C, espadas iguais, movimento leve e ombros na marcha | ✅ Aprovado | 220 |  |
-| 182 | Começar andando e embalar na corrida, fora da cidade | AGUARDANDO APROVAÇÃO | 228 | [`DEC-182_comecar_andando_e_embalar_na_corrida.md`](DEC-182_comecar_andando_e_embalar_na_corrida.md) |
+| 185 | Efeitos do Golpe Giratório e do Golpe Furioso no cliente, com a biblioteca de efeitos e o rastro de lâmina | ✅ Aprovado | 221 |  |
+| 182 | Começar andando e embalar na corrida, fora da cidade | AGUARDANDO APROVAÇÃO | 229 | [`DEC-182_comecar_andando_e_embalar_na_corrida.md`](DEC-182_comecar_andando_e_embalar_na_corrida.md) |

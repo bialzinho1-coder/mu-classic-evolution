@@ -29,7 +29,7 @@ public partial class Game
 
     private void TryAttackPlayer(OtherPlayer target)
     {
-        if (_attackCooldown > 0 || _pvpInFlight) return;
+        if (_attackCooldown > 0 || _pvpInFlight || SkillSwingUncut) return; // não corta o golpe de uma habilidade antes do ponto de corte (VFX/M8)
         _attackCooldown = System.Math.Max(OfflineAttackCooldown, _stats.AttackCooldownMs / 1000.0 + 0.06);
         PlayAttack();
         _ = AttackPlayerOnlineAsync(target);

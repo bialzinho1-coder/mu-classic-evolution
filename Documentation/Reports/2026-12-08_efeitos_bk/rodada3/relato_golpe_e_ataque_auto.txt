@@ -1,0 +1,9 @@
+clipes do heroi no jogo: Attack 0.800 s, Attack2 0.800 s, Attack2H 1.000 s, Attack2H2 1.000 s, AttackDual 0.800 s, AttackDual2 0.800 s, Buff 0.933 s, Death 2.333 s, Hit 0.733 s, Idle 6.000 s, Idle2H 6.000 s, IdleDual 6.000 s, Run 0.700 s, Run2H 0.700 s, RunDual 0.700 s, SkillDown 0.867 s, SkillSlash 0.800 s, SkillSpin 0.933 s, SkillThrust 0.800 s, SkillUp 1.000 s, Walk 0.833 s, Walk2H 0.833 s, WalkDual 0.833 s
+raio da area: 7.20 m (AreaRadiusUnits 60 x WorldScale 0.12)
+lugar no campo (38.67894, -0.000136, 82.84997); monstros de prova [0, 1, 2, 3]
+tomada: golpe_e_ataque_auto
+   golpe_e_ataque_auto: quadro 0 clipe Hit (posicao 0.517 s)
+   golpe_e_ataque_auto: quadro 6 clipe SkillSpin (posicao 0.019 s)
+   golpe_e_ataque_auto: efeito nasce no quadro 21 (0.250 s depois do clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = 33.3% (velocidade 1.17)
+   golpe_e_ataque_auto: quadro 33 clipe Attack (posicao 0.000 s)
+   golpe_e_ataque_auto: maior alcance medido do efeito 7.20 m (raio da regra 7.20 m)

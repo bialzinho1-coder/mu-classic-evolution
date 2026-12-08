@@ -1,0 +1,15 @@
+clipes do heroi no jogo: Attack 0.800 s, Attack2 0.800 s, Attack2H 1.000 s, Attack2H2 1.000 s, AttackDual 0.800 s, AttackDual2 0.800 s, Buff 0.933 s, Death 2.333 s, Hit 0.733 s, Idle 6.000 s, Idle2H 6.000 s, IdleDual 6.000 s, Run 0.700 s, Run2H 0.700 s, RunDual 0.700 s, SkillDown 0.867 s, SkillSlash 0.800 s, SkillSpin 0.933 s, SkillThrust 0.800 s, SkillUp 1.000 s, Walk 0.833 s, Walk2H 0.833 s, WalkDual 0.833 s
+raio da area: 7.20 m (AreaRadiusUnits 60 x WorldScale 0.12)
+lugar no campo (37.56776, 0.000241, 81.63127); monstros de prova [0, 1, 2, 3]
+tomada: custo
+medida sem vsync e sem limite de quadros; qualidade de graficos padrao do jogo
+   906 com 1 copia(s): quadro antes 15.53 ms (p95 16.66, pior 28.50, 65 quadros) | quadro do golpe 55.08 ms (criar: 8.20 ms) | durante 16.63 ms (p95 23.07, pior 55.08, 115 quadros) | depois 17.94 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13154 -> 13146, recursos 173 -> 173
+   906 com 10 copia(s): quadro antes 13.79 ms (p95 14.26, pior 28.03, 73 quadros) | quadro do golpe 37.19 ms (criar: 14.09 ms) | durante 17.16 ms (p95 22.63, pior 37.50, 111 quadros) | depois 13.88 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13143 -> 13154, recursos 173 -> 173
+   907 com 1 copia(s): quadro antes 13.87 ms (p95 17.44, pior 27.27, 73 quadros) | quadro do golpe 23.15 ms (criar: 5.27 ms) | durante 13.91 ms (p95 15.81, pior 29.18, 137 quadros) | depois 13.72 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13153 -> 13158, recursos 173 -> 173
+   907 com 10 copia(s): quadro antes 13.44 ms (p95 15.69, pior 30.58, 75 quadros) | quadro do golpe 29.79 ms (criar: 8.96 ms) | durante 15.12 ms (p95 16.91, pior 31.49, 126 quadros) | depois 14.02 ms
+      no fim da medida ainda vivos: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 } | depois: raizes 0, vivas 0, rastros 0, nos 0 | objetos 13157 -> 13190, recursos 173 -> 173
+   foto com as dez copias vivas (906): { "roots": 10, "live": 10, "trails": 0, "nodes": 160, "particles": 440, "emitting": 0, "lights": 10, "draws": 140 }
+   foto com as dez copias vivas (907): { "roots": 10, "live": 10, "trails": 0, "nodes": 140, "particles": 240, "emitting": 0, "lights": 10, "draws": 110 }

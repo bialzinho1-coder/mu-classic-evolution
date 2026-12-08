@@ -1,0 +1,27 @@
+clipes do heroi no jogo: Attack 0.800 s, Attack2 0.800 s, Attack2H 1.000 s, Attack2H2 1.000 s, AttackDual 0.800 s, AttackDual2 0.800 s, Buff 0.933 s, Death 2.333 s, Hit 0.733 s, Idle 6.000 s, Idle2H 6.000 s, IdleDual 6.000 s, Run 0.700 s, Run2H 0.700 s, RunDual 0.700 s, SkillDown 0.867 s, SkillSlash 0.800 s, SkillSpin 0.933 s, SkillThrust 0.800 s, SkillUp 1.000 s, Walk 0.833 s, Walk2H 0.833 s, WalkDual 0.833 s
+raio da area: 7.20 m (AreaRadiusUnits 60 x WorldScale 0.12)
+lugar no campo (38.10915, -0.000136, 80.94878); monstros de prova [0, 1, 2, 3]
+   giratorio_frente: efeito nasce no quadro 21 (0.250 s depois do clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = 33.3% (velocidade 1.17)
+   giratorio_frente: maior alcance medido do efeito 7.31 m (raio da regra 7.20 m)
+   giratorio_lado: efeito nasce no quadro 21 (0.250 s depois do clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = 33.3% (velocidade 1.17)
+   giratorio_lado: maior alcance medido do efeito 7.31 m (raio da regra 7.20 m)
+   giratorio_costas: efeito nasce no quadro 21 (0.250 s depois do clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = 33.3% (velocidade 1.17)
+   giratorio_costas: maior alcance medido do efeito 7.31 m (raio da regra 7.20 m)
+   furioso_frente: efeito nasce no quadro 25 (0.317 s depois do clique), clipe SkillDown na posicao 0.283 s de 0.867 s = 32.7% (velocidade 0.85)
+   furioso_frente: maior alcance medido do efeito 7.48 m (raio da regra 7.20 m)
+   furioso_lado: efeito nasce no quadro 25 (0.317 s depois do clique), clipe SkillDown na posicao 0.283 s de 0.867 s = 32.7% (velocidade 0.85)
+   furioso_lado: maior alcance medido do efeito 7.48 m (raio da regra 7.20 m)
+   furioso_costas: efeito nasce no quadro 25 (0.317 s depois do clique), clipe SkillDown na posicao 0.283 s de 0.867 s = 32.7% (velocidade 0.85)
+   furioso_costas: maior alcance medido do efeito 7.48 m (raio da regra 7.20 m)
+   906_antes: processo 28.46 ms (pior 29.05), desenho cpu+gpu 10.26 ms (pior 14.41), nos da cena 6889, chamadas de desenho 178, efeito no pico { "roots": 0, "nodes": 0, "particles": 0, "lights": 0, "draws": 0, "trails": 0 }
+   906: criar as dez copias levou 12.35 ms de processador (uma vez, no quadro do golpe)
+   906 logo depois de criar as dez: { "roots": 10, "live": 10, "trails": 10, "nodes": 140, "particles": 520, "emitting": 520, "lights": 10, "draws": 120 }
+   906_dez_copias: processo 46.26 ms (pior 61.77), desenho cpu+gpu 13.21 ms (pior 15.62), nos da cena 7029, chamadas de desenho 287, efeito no pico { "roots": 10, "nodes": 140, "particles": 520, "lights": 10, "draws": 120, "trails": 10 }
+   906: animar as dez copias e os dez rastros gastou 57.05 ms de processador em 125 quadros = 0.456 ms por quadro
+   906 depois de 1,5 s do fim: raizes 0, vivas 0, rastros 0, nos de efeito 0 | objetos 13323 -> 13341, recursos 220 -> 220
+   907_antes: processo 30.53 ms (pior 34.54), desenho cpu+gpu 10.43 ms (pior 15.48), nos da cena 6889, chamadas de desenho 177, efeito no pico { "roots": 0, "nodes": 0, "particles": 0, "lights": 0, "draws": 0, "trails": 0 }
+   907: criar as dez copias levou 26.95 ms de processador (uma vez, no quadro do golpe)
+   907 logo depois de criar as dez: { "roots": 10, "live": 10, "trails": 10, "nodes": 170, "particles": 2500, "emitting": 420, "lights": 10, "draws": 140 }
+   907_dez_copias: processo 41.42 ms (pior 52.13), desenho cpu+gpu 13.24 ms (pior 16.28), nos da cena 7059, chamadas de desenho 292, efeito no pico { "roots": 10, "nodes": 170, "particles": 2500, "lights": 10, "draws": 140, "trails": 10 }
+   907: animar as dez copias e os dez rastros gastou 28.61 ms de processador em 125 quadros = 0.229 ms por quadro
+   907 depois de 1,5 s do fim: raizes 0, vivas 0, rastros 0, nos de efeito 0 | objetos 13341 -> 13349, recursos 220 -> 220

@@ -1,0 +1,21 @@
+furioso_costas: clique q6, golpe (32% do clipe) q25, efeito nasce q25 (+0 quadros de 60/s = +0 ms), some q103 (1.30 s de efeito); alcance max 7.20 m; pico de particulas 24, nos 15
+   furioso_costas: maior distancia anel-heroi com o anel vivo -1.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 1
+furioso_frente: clique q6, golpe (32% do clipe) q25, efeito nasce q25 (+0 quadros de 60/s = +0 ms), some q103 (1.30 s de efeito); alcance max 7.21 m; pico de particulas 24, nos 15
+   furioso_frente: maior distancia anel-heroi com o anel vivo -1.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 1
+furioso_lado: clique q6, golpe (32% do clipe) q25, efeito nasce q25 (+0 quadros de 60/s = +0 ms), some q103 (1.30 s de efeito); alcance max 7.20 m; pico de particulas 24, nos 15
+   furioso_lado: maior distancia anel-heroi com o anel vivo -1.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 1
+giratorio_andando: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some q130 (1.82 s de efeito); alcance max 7.20 m; pico de particulas 44, nos 17
+   giratorio_andando: maior distancia anel-heroi com o anel vivo 0.000 m; heroi andou ate 5.87 m; mais raizes de efeito ao mesmo tempo 1
+giratorio_costas: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some q130 (1.82 s de efeito); alcance max 7.20 m; pico de particulas 44, nos 17
+   giratorio_costas: maior distancia anel-heroi com o anel vivo 0.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 1
+giratorio_de_novo: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some qNone (-1.00 s de efeito); alcance max 7.20 m; pico de particulas 88, nos 33
+   giratorio_de_novo: maior distancia anel-heroi com o anel vivo 0.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 2
+giratorio_frente: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some q130 (1.82 s de efeito); alcance max 7.20 m; pico de particulas 44, nos 17
+   giratorio_frente: maior distancia anel-heroi com o anel vivo 0.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 1
+giratorio_lado: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some q130 (1.82 s de efeito); alcance max 7.20 m; pico de particulas 44, nos 17
+   giratorio_lado: maior distancia anel-heroi com o anel vivo 0.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 1
+golpe_e_ataque_auto: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some qNone (-1.00 s de efeito); alcance max 7.20 m; pico de particulas 44, nos 17
+   golpe_e_ataque_auto: maior distancia anel-heroi com o anel vivo 0.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 1
+morto_antes_do_golpe: clique q6, golpe (32% do clipe) qNone, efeito nasce qNone (+0 quadros de 60/s = +0 ms), some qNone (-1.00 s de efeito); alcance max 0.00 m; pico de particulas 0, nos 0
+   morto_antes_do_golpe: maior distancia anel-heroi com o anel vivo -1.000 m; heroi andou ate 0.00 m; mais raizes de efeito ao mesmo tempo 0
+rastro_habilidade: rastro vivo em 74 de 140 quadros (foto em todo quadro, 60/s); clipes ['SkillDown', 'SkillSpin']

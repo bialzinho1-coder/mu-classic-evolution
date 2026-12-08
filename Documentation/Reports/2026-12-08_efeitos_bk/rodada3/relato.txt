@@ -1,0 +1,68 @@
+EFEITOS DO DARK KNIGHT - RODADA 3 (VFX, 2026-12-08)
+Codigo na copia C:\tmp\mu178\Client\Scripts; linhas da copia. Compila com 0 erros e os mesmos 5 avisos antigos.
+Nao mexi no que o critico marcou como bom (tempo do golpe, miolo de 0,8 m, densidade e tamanho das laminas,
+sem circulo, seguir/reiniciar, fendas, clarao, onda, biblioteca). Game.cs ficou como estava.
+
+O QUE MUDOU
+1. R2-M1 Giratorio
+   - Cor base (0,25; 0,6; 1,0): Effects\TwistingSlashVfx.cs:20. Sem o "* 1.15" e cor por instancia <= 1,0: :127.
+   - Duas MultiMesh: miolo e borda (:120). So a ponta das de fora passa de 1, por material:
+     Glow(0.7, 0.3, tipBoost 1.2). Uniforme nova tip_boost (padrao 0, nao muda nada nas outras pecas):
+     Shaders\vfx_brilho.gdshader:14 e :25; Effects\Vfx.cs:41 e :48.
+   - Transparencia: miolo (meio ate 4 m) 0,45-0,6; de 4 a 5,8 m 0,65-0,8; borda 1,0 (:236).
+   - Em pe: 15% (:222), e nenhuma parte acima de 1,2 m, contando a subida do fim e a meia largura (MaxTop :36).
+   - Riscos de vento da borda ja existiam; com a cor nova ficam ciano. Nada novo acrescentado.
+2. R2-M2 Labaredas do Furioso
+   - Tamanho de 0,5 a 1,6 vez, largura propria e inclinacao de ate 0,3 rad por instancia: RagefulBlowVfx.cs:258.
+   - O shader inclina a labareda pelo eixo Y da instancia: Shaders\vfx_chama.gdshader:46.
+   - Grupos de 2 ou 3 labaredas (:265, :326). Faiscas subindo a partir de 0,2 s (:186).
+   - Diminuem com a qualidade (:251): Baixo sem grupos e sem a labareda do galho (6 fendas);
+     Medio com grupos em 1/4 das fendas; Alto/Ultra na metade.
+     Contagem medida no Alto: 102-106 particulas no pico.
+3. R2-L1
+   - Brasas menores (:307) e laranja sem passar de 1 (:127), em Glow sem miolo branco.
+   - Lascas como prismas tortos de base triangular (Vfx.cs:323), nao cubos.
+   - A linha laranja de 7,2 m ficou.
+4. R2-M3 Primeiro golpe
+   - O aquecimento desenha uma vez, apagadas, as MultiMesh com a mesma contagem e o mesmo material.
+   - Agora tambem as particulas, soltas e apagadas (Vfx.cs:183). Antes elas ficavam desligadas e nunca desenhavam.
+   - NUMERO QUE SOBROU: primeiro Giratorio da sessao, quadro do golpe 43,9 ms (criar 5,9 ms),
+     contra 13,7-16,2 ms de quadro sem efeito.
+     Na rodada 2 era 55 ms. Nao resolvi: ainda e um tranco de cerca de 2 quadros, uma vez por sessao.
+   - Primeiro Furioso: 24,8 ms. Esta medida tambem inclui o primeiro SkillSpin tocado na sessao.
+5. R2-L3 O rastro para quando o clipe da habilidade deixa de tocar: WeaponTrail.cs:31 e :86;
+   Game.Skills.cs:733. Medido no golpe_e_ataque_auto: o Attack entra no quadro 33; o rastro para de crescer ali
+   e some no quadro 38 (0,08 s).
+6. R2-L4 _skillClip zerado quando o clipe acaba ou e trocado: Game.Skills.cs:656-663.
+   Por isso o golpe e guardado ja no lancamento e passado ao ReachImpactAsync (:282, :348, :677). Assim nao se
+   perde se for zerado durante a espera da resposta do servidor.
+7. R2-L2 Game.Pvp.cs, uma linha:
+   ANTES  (32)  if (_attackCooldown > 0 || _pvpInFlight) return;
+   DEPOIS (32)  if (_attackCooldown > 0 || _pvpInFlight || SkillSwingUncut) return; // nao corta o golpe de uma habilidade antes do ponto de corte (VFX/M8)
+8. Provas
+   - Monstros de prova agora do lado de la do heroi visto pela camera: o heroi aparece na tomada de frente.
+   - quadro_baixo_giratorio.jpg e quadro_baixo_furioso.jpg: na qualidade Baixa.
+   - folha_giratorio_costas.jpg com os numeros de dano legiveis.
+   - antes_e_depois_*.jpg agora contra a rodada 2.
+   - golpe_e_ataque_auto: o intervalo so e zerado no lancamento. Depois corre como no jogo, e o filme vale
+     inteiro: um Attack no quadro 33 (56% do SkillSpin), sem repetir.
+
+CUSTO (custo.csv; relogio real, sem vsync, maquina com os programas do Diretor abertos;
+sem efeito ha piores de 27-38 ms a cada meio segundo)
+   906, 1 heroi (o primeiro da sessao): antes 16,2 | golpe 43,9 (criar 5,9) | durante 16,5 (p95 26,6) ms
+   906, 10 herois: antes 14,9 | golpe 39,1 (criar 12,8) | durante 17,1 (p95 19,5) ms
+   907, 1 heroi: antes 14,6 | golpe 24,8 (criar 7,8) | durante 15,0 (p95 20,4) ms
+   907, 10 herois: antes 14,1 | golpe 36,9 (criar 13,0) | durante 16,7 (p95 21,4) ms
+   Nada fica vivo depois (0 raizes e 0 nos; recursos 173 -> 173).
+   Dez Furiosos no pico: 1032 particulas, a maior parte faiscas. Este e o custo novo que subiu.
+
+O QUE NAO FICOU BOM OU NAO FOI CONFERIDO
+- O tranco do primeiro Giratorio continua (cerca de 44 ms). Nao isolei a causa; pode ser o primeiro SkillSpin,
+  e nao o efeito.
+- Dez Giratorios juntos ainda cobrem muito (custo_dez_vivos_906.jpg). Menos branco que na rodada 2, mas e um
+  tapete azul. A versao fraca para os outros jogadores nao foi feita.
+- As faiscas do Furioso subiram o numero de particulas (1032 com dez herois). No Baixo e no Medio caem pela
+  fracao de qualidade, mas nao medi o custo no Baixo.
+- O rastro do Giratorio continua claro (ciano-branco), so menos que antes.
+- Medio nao filmado. Online, chao inclinado e os .uid dos shaders: como antes.
+- MP 0/20 nos filmes do Furioso (o ajudante pula a checagem).

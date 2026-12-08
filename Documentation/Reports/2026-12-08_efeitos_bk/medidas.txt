@@ -1,0 +1,7 @@
+furioso_costas: clique q6, golpe (32% do clipe) q25, efeito nasce q25 (+0 quadros de 60/s = +0 ms), some q103 (1.30 s de efeito); alcance max 7.47 m; pico de particulas 250, nos 17
+furioso_frente: clique q6, golpe (32% do clipe) q25, efeito nasce q25 (+0 quadros de 60/s = +0 ms), some q103 (1.30 s de efeito); alcance max 7.47 m; pico de particulas 250, nos 17
+furioso_lado: clique q6, golpe (32% do clipe) q25, efeito nasce q25 (+0 quadros de 60/s = +0 ms), some q103 (1.30 s de efeito); alcance max 7.47 m; pico de particulas 250, nos 17
+giratorio_costas: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some q130 (1.82 s de efeito); alcance max 7.31 m; pico de particulas 52, nos 14
+giratorio_frente: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some q130 (1.82 s de efeito); alcance max 7.31 m; pico de particulas 52, nos 14
+giratorio_lado: clique q6, golpe (32% do clipe) q21, efeito nasce q21 (+0 quadros de 60/s = +0 ms), some q130 (1.82 s de efeito); alcance max 7.31 m; pico de particulas 52, nos 14
+rastro_golpe_comum: rastro vivo em 128 de 216 quadros; mais rastros ao mesmo tempo: 1
