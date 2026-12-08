@@ -29,6 +29,8 @@ Thumbs.db
 # Quarentena do agente github-scout (decisão #165): repositórios de terceiros baixados só para leitura.
 /Research/GitHub/
 /Research/CC0/
+# Material com licença própria baixado só para estudo (decisão #181); nunca versionar.
+/Research/SoEstudo/
 
 # Arquivos-fonte do Blender (grandes; ficam só na máquina por enquanto)
 *.blend

@@ -39,7 +39,7 @@ Estimador de pose só em vídeo de **pessoa de verdade** (o Diretor se filmando)
 
 | Banco | Licença | Pode ir no jogo? | Veredito |
 |---|---|---|---|
-| Quaternius Universal Animation Library 1 e 2 (edição grátis) | CC0 | Sim, sem atribuição | **Usar** — combos de golpe "armados"; esqueleto diferente do nosso, precisa de retarget; lista de clipes e nomes de osso não conferidos |
+| Quaternius Universal Animation Library 1 e 2 (edição grátis) | **Corrigido em 2026-12-08: não é mais CC0.** Quaternius Asset License v1.0 (28/08/2026): jogo comercial sem crédito, proibido redistribuir os arquivos | Sim, dentro do jogo pronto; os arquivos soltos não podem ser repassados | **Espera o Diretor** — combos de golpe "armados"; esqueleto diferente do nosso, precisa de retarget; lista de clipes e nomes de osso não conferidos |
 | CMU Mocap | "Free for all uses" (lido por busca; o site deu erro de certificado) | Sim | Testar — pouca espada; bom para andar, virar, cair |
 | Mixamo (Adobe) | "Royalty free" em jogos; texto das restrições não abriu | Sim, embutido (não conferido no texto oficial) | Testar — exige conta Adobe; quem baixa é o Diretor |
 | 100STYLE | CC BY 4.0 | Sim, com atribuição | Só com o "sim" do Diretor |
@@ -68,3 +68,26 @@ Não foi achado banco livre com espada e escudo, lança ou duas armas, fora os c
 ## Não conferido
 
 Licença do arquivo de modelo do MediaPipe; texto oficial das restrições do Mixamo; FAQ da CMU no próprio site; lista de animações e nomes de osso da Quaternius; compatibilidade dos complementos com o nosso Blender; licença do godot-shaders.
+
+## Depois do "sim" do Diretor (2026-12-08, decisão #180)
+
+O Diretor respondeu "Sim, baixar os três". Nada foi executado; só baixado e lido.
+
+| Item | Situação | Onde | O que a leitura achou |
+|---|---|---|---|
+| `Mwni/blender-animation-retargeting` | Baixado: ramo `stable`, commit `424f08b`, versão 2.4.0, GPL-3.0-or-later (lida no `blender_manifest.toml`; não há LICENSE), 86 KB | `Research/GitHub/Mwni__blender-animation-retargeting/` | Só Python; não acessa rede nem roda processo; grava arquivo só quando o usuário pede; instala um gatilho ao abrir `.blend` que refaz os drivers dos esqueletos mapeados por ele. Pede Blender 4.4+; não testado no nosso |
+| glTF-Validator e glTF-Transform | Baixados só os pacotes do npm como `.tgz`: `gltf-validator` 2.0.0-dev.3.10 (Apache-2.0); `@gltf-transform/core`, `extensions`, `functions`, `cli` 4.5.1 (MIT); 1,5 MB | `Research/GitHub/npm__gltf/` | Nenhum binário nem script de instalação; integridade do registro conferida. As 21 dependências da linha de comando ficaram de fora (o `sharp` traz uma DLL nativa de uns 20 MB) |
+| Quaternius UAL 1 e 2 | **Não baixado** | — | A licença mudou para a Quaternius Asset License v1.0 (https://quaternius.com/license.html, lida também pelo Game Director). Arquivos: `Universal Animation Library[Standard].zip` (15 MB) e `Universal Animation Library 2[Standard].zip` (17 MB), na página do autor no itch.io, sem conta nem formulário |
+
+**Para usar:** o `character-3d-specialist` instala o complemento no Blender numa cópia do `.blend` (as cenas dividem nomes de objeto) e devolve as poses ao fluxo do `rig.py`; a ferramenta de conferência do `.glb` com `gltf-validator` e `@gltf-transform/core` entra em `Tools/` pelo `qa-security-engineer`, e aí as dependências vêm do npm.
+
+## Quaternius, baixada só para estudo (2026-12-08, decisão #181)
+
+O Diretor respondeu "Sim pode baixar vai for ajudar bl nos estudos". Os dois zips estão em `Research/SoEstudo/quaternius/`, fora do git; nada foi executado nem extraído.
+
+- **Licença, sem resolver:** o `License.txt` dentro dos zips e as páginas dos pacotes dizem CC0 1.0; a página de licença do autor diz Quaternius Asset License v1.0 para o que for obtido a partir de 28/08/2026. Vale a mais restrita até alguém esclarecer.
+- **Conteúdo:** cada biblioteca tem um boneco de 65 ossos e 43 clipes (42 mais a pose em T), em `.glb` e `.fbx`, com e sem deslocamento da raiz. Ossos no padrão `pelvis` / `spine_01` / `upperarm_l` / `hand_l` / `thigh_l` / `foot_l`.
+- **Espada e escudo:** `Sword_Idle`, `Sword_Attack` (UAL1); `Sword_Regular_A`/`B`/`C` com as voltas, `Sword_Regular_Combo`, `Sword_Heavy_Combo`, `Sword_Dash`, `Sword_Block`, `Idle_Shield_Loop`, `Idle_Shield_Break`, `Shield_Dash`, `Shield_OneShot` (UAL2).
+- **Base de movimento:** `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`, `Hit_Chest`, `Hit_Head`, `Hit_Knockback`, `Death01`.
+- **Não tem:** duas armas, espadão de duas mãos, lança, foice.
+- **Não conferido:** os clipes em movimento; a lista completa com durações está em `Research/SoEstudo/quaternius/CLIPES.txt`.
