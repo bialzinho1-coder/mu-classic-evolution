@@ -42,7 +42,8 @@ public partial class Game : Node3D
         }
     }
 
-    private float WalkSpeed => InTown ? MovementRules.TownWalkSpeed : MovementRules.RunSpeed;
+    /// <summary>DEC-182: fora da cidade começa andando e embala na corrida; na cidade anda sempre (#124).</summary>
+    private float WalkSpeed => _momentum.Speed;
     private const float AttackRange = 2.4f;
     private const float ChaseSlack = 0.4f;      // #132: quanto entra além da borda do alcance ao perseguir
     private const uint ClickLayer = 4;          // camada 3: só o raio do clique enxerga — monstros (#132) e itens no chão (#133); o herói não bate neles
@@ -476,6 +477,7 @@ public partial class Game : Node3D
     private void Die(string killer, Vector2I respawnLogical)
     {
         _dead = true;
+        _momentum.Reset(); // DEC-182
         _respawnTimer = RespawnDelay;
         _respawnLogical = respawnLogical;
         _attackTarget = null;
@@ -507,6 +509,7 @@ public partial class Game : Node3D
         }
         _respawnMap = 0;
         _dead = false;
+        _momentum.Reset(); // DEC-182: volta à vida andando
         _hud.HideBanner();
         _player.Velocity = Vector3.Zero;
         _player.GlobalPosition = LogicalToWorld(_respawnLogical.X, _respawnLogical.Y);
@@ -775,13 +778,19 @@ public partial class Game : Node3D
         // Decisão #133: mandou andar e o corpo quase não saiu do lugar (parede, portão, NPC na frente) — depois de um
         // instante larga a ordem e para, em vez de ficar correndo sem sair do lugar.
         var wanted = new Vector2(velocity.X, velocity.Z).Length() * (float)delta;
-        _blockedFor = moving && Flat(_player.GlobalPosition).DistanceTo(before) < wanted * 0.2f ? _blockedFor + delta : 0;
+        var stuck = moving && Flat(_player.GlobalPosition).DistanceTo(before) < wanted * 0.2f;
+        _blockedFor = stuck ? _blockedFor + delta : 0;
         if (_blockedFor > BlockedLimit)
         {
             (_moveTarget, _pickupTarget, _attackTarget, _npcTarget, _pvpTarget) = (null, null, null, null, null);
             (_blockedFor, moving) = (0, false);
+            _momentum.Reset(); // DEC-182: travou e largou a ordem = parou
         }
         _movingFor = moving ? _movingFor + delta : 0;
+        // DEC-182: o embalo. Golpe e habilidade zeram (a morte zera em Die e Respawn); parar por um instante entre dois
+        // cliques, não. Conta o corpo que saiu do lugar: empurrando uma parede (#133) ele está parado.
+        if (_anim is not null && _anim.IsPlaying() && AnimationRules.IsAction(_anim.CurrentAnimation)) _momentum.Reset();
+        else _momentum.Advance((float)delta, moving && !stuck, InTown);
         if (moving)
         {
             var move = MoveAnimation;
@@ -792,8 +801,16 @@ public partial class Game : Node3D
             {
                 var real = Flat(_player.GlobalPosition).DistanceTo(before) / Mathf.Max((float)delta, 0.0001f);
                 // na saída o passo acompanha o corpo quadro a quadro; depois, amortecido
-                _groundSpeed = _movingFor < StartRamp * 1.5 ? real : Mathf.Lerp(_groundSpeed, real, 1f - Mathf.Exp(-12f * (float)delta));
-                _anim.SpeedScale = Mathf.Clamp(_groundSpeed / (move == "Run" ? _runClipSpeed : _walkClipSpeed), 0.3f, 2.2f);
+                // (DEC-182: e também enquanto a velocidade passa do andar para a corrida, senão o clipe atrasa e o pé escorrega)
+                _groundSpeed = _movingFor < StartRamp * 1.5 || _momentum.Run is > 0f and < 1f
+                    ? real : Mathf.Lerp(_groundSpeed, real, 1f - Mathf.Exp(-12f * (float)delta));
+                var clipSpeed = move == "Run" ? _runClipSpeed : _walkClipSpeed;
+                // DEC-182: o AnimationPlayer tem um ritmo só para os dois clipes enquanto eles se misturam. O chão que o
+                // pé cobre nessa hora é a média dos dois, no peso da mistura: com o ritmo do clipe novo sozinho, o pé do
+                // clipe que sai ficava para trás (andar → corrida) ou disparava (corrida → andar na borda da cidade).
+                if (_gaitBlendLeft > 0f) clipSpeed = Mathf.Lerp(clipSpeed, _gaitFromClipSpeed, _gaitBlendLeft / _gaitBlendTotal);
+                _anim.SpeedScale = Mathf.Clamp(_groundSpeed / clipSpeed, 0.3f, 2.2f);
+                if (_gaitBlendLeft > 0f) _gaitBlendLeft -= (float)delta * _anim.SpeedScale; // a mistura conta no tempo do clipe
             }
         }
         else if ((string?)_anim?.CurrentAnimation is "Walk" or "Run") Play("Idle");
@@ -1299,7 +1316,15 @@ public partial class Game : Node3D
     // Decisão #178: há quanto tempo o herói anda sem parar; em quantos segundos ele ganha velocidade ao sair do parado
     // (o mesmo tempo da troca do clipe de parado para o de andar); e a partir de que ângulo uma ordem nova vira de uma vez.
     private double _movingFor;
-    private const double StartRamp = 0.12, StartBlend = 0.03;
+    // DEC-182: há quanto tempo anda sem parar fora da cidade, e a passagem de velocidade do andar para a corrida.
+    private MovementRules.Momentum _momentum; // campo, nunca propriedade: é uma struct que muda a si mesma
+    // DEC-182: mistura do andar com a corrida, no tempo do clipe. Para a corrida é curta: o pé da corrida sai do chão
+    // bem antes do pé do andar, e enquanto os dois se misturam o pé de apoio é puxado (medido: 16 cm com 0,22, 11 com
+    // 0,12). Para o andar (borda da cidade) dura o mesmo que a perda de velocidade, senão o andar sobra sozinho com o
+    // corpo ainda rápido e as pernas disparam.
+    private const float ToRunBlend = 0.12f, ToWalkBlend = 0.22f;
+    private float _gaitBlendLeft, _gaitBlendTotal = ToRunBlend, _gaitFromClipSpeed; // quanto falta da mistura, quanto ela dura e a velocidade do clipe que sai
+    private const double StartRamp = 0.12, StartBlend = 0.03, LeaveActionBlend = 0.05;
     // Em que fração do clipe um pé está embaixo do corpo e o outro passa no ar: o andar e o correr saem do parado a
     // partir daí. Depende do modelo (ver StartPhasesOf); zero é o começo do clipe, como era antes.
     private float _walkStartPhase, _runStartPhase;
@@ -1455,8 +1480,9 @@ public partial class Game : Node3D
             await ToSignal(GetTree().CreateTimer((_impactAtMs - now) / 1000.0), SceneTreeTimer.SignalName.Timeout);
     }
 
-    /// <summary>Anda na cidade e corre fora (decisão #124); modelos sem corrida usam o andar.</summary>
-    private string MoveAnimation => !InTown && _anim?.HasAnimation("Run") == true ? "Run" : "Walk";
+    /// <summary>Anda na cidade (decisão #124); fora dela anda até embalar e então corre (DEC-182). Modelos sem
+    /// corrida usam o andar.</summary>
+    private string MoveAnimation => _momentum.Running && _anim?.HasAnimation("Run") == true ? "Run" : "Walk";
 
     /// <summary>Decisão #132: enquanto o golpe não pode ser cortado pelo andar, o herói também não sai do lugar —
     /// antes ele andava com o clipe do golpe tocando e deslizava em pé.</summary>
@@ -1471,12 +1497,25 @@ public partial class Game : Node3D
         if (!restart && AnimationRules.IsAction(_anim.CurrentAnimation) && _anim.IsPlaying()
             && (name is not ("Walk" or "Run") || _anim.CurrentAnimationPosition < _anim.CurrentAnimationLength * ActionCutPoint)) return;
         var action = AnimationRules.IsAction(name);
-        _anim.SpeedScale = name switch
-        {
-            "Run" => Mathf.Clamp(CurrentWalkSpeed / _runClipSpeed, 0.6f, 2.2f),
-            "Walk" => Mathf.Clamp(CurrentWalkSpeed / _walkClipSpeed, 0.6f, 2.2f),
-            _ => action ? _actionSpeed : 1f,
-        };
+        // DEC-182: do andar para a corrida (e de volta) o clipe novo entra no mesmo ponto do passo, com o mesmo pé no
+        // chão: os pontos de entrada medidos dos dois clipes são o mesmo instante do passo. O ritmo não muda na troca:
+        // quem o leva de um clipe ao outro é o TickMovement, junto com a mistura.
+        var gaitSwap = !restart && name is "Walk" or "Run" && (string?)_anim.CurrentAnimation is "Walk" or "Run"
+            && _anim.CurrentAnimation != name && _anim.CurrentAnimationLength > 0;
+        var stepPhase = gaitSwap ? (float)(_anim.CurrentAnimationPosition / _anim.CurrentAnimationLength) : 0f;
+        _gaitBlendTotal = name == "Run" ? ToRunBlend : ToWalkBlend;
+        (_gaitBlendLeft, _gaitFromClipSpeed) = gaitSwap
+            ? (_gaitBlendTotal, (string?)_anim.CurrentAnimation == "Run" ? _runClipSpeed : _walkClipSpeed) : (0f, 0f);
+        // Saindo de um golpe (depois do corte) o andar também entra no ponto do passo, numa troca mais curta: do começo
+        // do clipe, com a troca longa, os pés ficavam na base do golpe e eram arrastados.
+        var leavingAction = !restart && name is "Walk" or "Run" && AnimationRules.IsAction(_anim.CurrentAnimation) && _anim.IsPlaying();
+        if (!gaitSwap)
+            _anim.SpeedScale = name switch
+            {
+                "Run" => Mathf.Clamp(CurrentWalkSpeed / _runClipSpeed, 0.6f, 2.2f),
+                "Walk" => Mathf.Clamp(CurrentWalkSpeed / _walkClipSpeed, 0.6f, 2.2f),
+                _ => action ? _actionSpeed : 1f,
+            };
         // Decisão #130: trocas um pouco mais longas, sem tranco. Decisão #178: do parado para o andar a troca é bem curta
         // (StartBlend conta no tempo do clipe, que sai lento: dá uns 0,06 s de relógio), porque enquanto ela dura o pé de
         // apoio ainda está meio na pose de parado e é levado junto com o corpo.
@@ -1484,7 +1523,14 @@ public partial class Game : Node3D
         var startPhase = name == "Run" ? _runStartPhase : _walkStartPhase;
         // "Hit" (o tranco de quando apanha parado) também é pose em pé: no campo o herói sai dela quase sempre.
         var starting = name is "Walk" or "Run" && (string?)_anim.CurrentAnimation is "Idle" or "Hit" && startPhase > 0f;
-        _anim.Play(name, customBlend: action ? 0.12 : starting ? StartBlend : 0.22);
+        leavingAction &= startPhase > 0f;
+        _anim.Play(name, customBlend: action ? 0.12 : starting ? StartBlend : leavingAction ? LeaveActionBlend : gaitSwap ? _gaitBlendTotal : 0.22);
+        if (leavingAction) _anim.Seek(_anim.CurrentAnimationLength * startPhase, true);
+        if (gaitSwap)
+        {
+            var from = name == "Run" ? _walkStartPhase : _runStartPhase;
+            _anim.Seek(_anim.CurrentAnimationLength * Mathf.PosMod(stepPhase - from + startPhase, 1f), true);
+        }
         // O clipe entra no ponto em que um pé está embaixo do corpo e o outro no ar: é a pose mais perto do parado. Do
         // começo do clipe as pernas já estão abertas no passo, e chegar nelas arrastava os dois pés no chão.
         if (starting && !restart) _anim.Seek(_anim.CurrentAnimationLength * startPhase, true);

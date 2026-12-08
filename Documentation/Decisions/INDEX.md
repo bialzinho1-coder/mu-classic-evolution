@@ -191,7 +191,7 @@
 | 179 | Dark Knight: posturas e golpes por tipo de arma (duas espadas e espadão de duas mãos), em cima dos vídeos do Diretor; só os clipes, o jogo ainda… | ✅ Aprovado | 216 |  |
 | 180 | Pesquisa por conta própria quando a tarefa emperra, e os primeiros itens do batedor na quarentena | ✅ Aprovado | 217 |  |
 | 181 | Animações da Quaternius baixadas só para estudo, fora do git | ✅ Aprovado | 218 |  |
-| 183 | Especialista de efeitos visuais na equipe | ✅ Aprovado | 219 |  |
-| 184 | Corrida com duas espadas: opção C, espadas iguais, movimento leve e ombros na marcha | ✅ Aprovado | 220 |  |
-| 185 | Efeitos do Golpe Giratório e do Golpe Furioso no cliente, com a biblioteca de efeitos e o rastro de lâmina | ✅ Aprovado | 221 |  |
-| 182 | Começar andando e embalar na corrida, fora da cidade | AGUARDANDO APROVAÇÃO | 229 | [`DEC-182_comecar_andando_e_embalar_na_corrida.md`](DEC-182_comecar_andando_e_embalar_na_corrida.md) |
+| 182 | Fora da cidade o herói começa andando e embala na corrida depois de 0,8 s | APROVADA (alternativa A, 0,8 s) e implementada | 219 | [`DEC-182_comecar_andando_e_embalar_na_corrida.md`](DEC-182_comecar_andando_e_embalar_na_corrida.md) |
+| 183 | Especialista de efeitos visuais na equipe | ✅ Aprovado | 220 |  |
+| 184 | Corrida com duas espadas: opção C, espadas iguais, movimento leve e ombros na marcha | ✅ Aprovado | 221 |  |
+| 185 | Efeitos do Golpe Giratório e do Golpe Furioso no cliente, com a biblioteca de efeitos e o rastro de lâmina | ✅ Aprovado | 222 |  |

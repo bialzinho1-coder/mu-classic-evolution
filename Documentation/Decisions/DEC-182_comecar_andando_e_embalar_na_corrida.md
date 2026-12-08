@@ -4,8 +4,8 @@
 |---|---|
 | **Identificador** | DEC-182 |
 | **Título** | Começar andando e embalar na corrida, fora da cidade |
-| **Status** | AGUARDANDO APROVAÇÃO |
-| **Data** | 2026-12-08 (da proposta) |
+| **Status** | APROVADA (alternativa A, 0,8 s) e implementada |
+| **Data** | 2026-12-08 (proposta, resposta do Diretor e implementação) |
 | **Substitui / substituída por** | Revê parte da #124 ("fora da cidade corre") |
 
 ## Contexto
@@ -66,4 +66,19 @@ Ficam para depois desta, uma por vez: a velocidade do andar (2,2 m/s hoje, contr
 
 ## Decisão do Diretor
 
-> Preenchido só com a autorização explícita do Diretor: o que ele decidiu, com as palavras dele, e a data. Enquanto estiver vazio, a decisão **não** está aprovada.
+**2026-12-08.** A pergunta feita ao Diretor, como apareceu para ele:
+
+> A proposta DEC-182 está pronta para a tua decisão. Quanto tempo o herói anda antes de correr? 0,8 s (recomendado, cerca de dois passos) / 0,35 s / Não fazer
+
+**Resposta do Diretor, com as palavras dele:** "8".
+
+**Leitura do Game Director:** a alternativa A, 0,8 s. Das três opções na tela, é a única com esse número. A leitura foi dita ao Diretor na entrega, para ele corrigir se não era isso. O número é uma constante só (`MovementRules.RunAfter`); se ele quis dizer outra coisa, troca-se ali e esta seção é corrigida.
+
+## Como foi implementado
+
+- **A regra** é a struct `MovementRules.Momentum` (`Server/src/MuClassicEvolution.Server.Persistence/MovementRules.cs`, compilada também no cliente), com 9 testes em `Server/tests/MuClassicEvolution.Server.Gameplay.Tests/MovementTests182.cs`. Constantes: `RunAfter` 0,8 s, `GaitBlend` 0,25 s, `MomentumStopGrace` 0,15 s.
+- **No cliente:** `Game.cs` conta o embalo do herói, escolhe o clipe e acerta o ritmo do passo; `Game.Players.cs` faz o mesmo para os outros jogadores, que ainda correm logo se forem vistos a mais de 3,6 m/s.
+- **O que zera, além do que a proposta lista:** travar numa parede (#133) e morrer zeram; congelado, o corpo não sai do lugar e conta como parado (a proposta dizia que não zerava).
+- **Desvio da alternativa A:** a troca não espera o pé de apoio. O clipe novo entra na hora, no mesmo ponto do passo e com o mesmo pé no chão; o crítico conferiu que esperar não ajudaria.
+- **Entrar na cidade** continua trocando para o andar na borda, como na proposta; a velocidade cai em 0,25 s e a mistura dos clipes dura o mesmo tempo.
+- **Conferência:** duas rodadas com o crítico, a primeira reprovada e a segunda aprovada com ressalvas. Medidas, filmes e os dois relatórios em [`../Reports/2026-12-08_embalo/`](../Reports/2026-12-08_embalo/). O resumo, as ressalvas e o que não foi conferido estão na linha 182 de [`../DECISIONS.md`](../DECISIONS.md).

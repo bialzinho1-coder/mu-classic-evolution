@@ -1,0 +1,104 @@
+== arrancada (170 quadros, 2.83 s)
+    0.00 s a  0.17 s  Idle     campo   corpo a 0.07 m/s em media
+    0.17 s a  0.97 s  Walk     campo   corpo a 2.07 m/s em media
+    0.97 s a  2.83 s  Run      campo   corpo a 4.35 m/s em media
+   passagem para a corrida no quadro 58: andou 0.80 s (1.65 m) antes de correr
+      pe de apoio andando                escorrega 0.03 m/s em media, 0.10 no pior decimo (19 quadros)
+      pe de apoio na passagem (0,35 s)   escorrega 0.79 m/s em media, 1.38 no pior decimo (15 quadros)
+      pe de apoio correndo               escorrega 0.11 m/s em media, 0.36 no pior decimo (17 quadros)
+      +0.00 s: corpo a 2.51 m/s, clipe em 0.60 x
+      +0.08 s: corpo a 3.27 m/s, clipe em 0.66 x
+      +0.17 s: corpo a 4.04 m/s, clipe em 0.83 x
+      +0.25 s: corpo a 4.50 m/s, clipe em 0.95 x
+      +0.33 s: corpo a 4.50 m/s, clipe em 0.98 x
+      +0.50 s: corpo a 4.50 m/s, clipe em 1.00 x
+== clique_perto (100 quadros, 1.67 s)
+    0.00 s a  0.17 s  Idle     campo   corpo a 0.07 m/s em media
+    0.17 s a  0.87 s  Walk     campo   corpo a 1.99 m/s em media
+    0.87 s a  1.67 s  Idle     campo   corpo a 0.00 m/s em media
+== para_e_volta (260 quadros, 4.33 s)
+    0.00 s a  0.17 s  Idle     campo   corpo a 0.07 m/s em media
+    0.17 s a  0.97 s  Walk     campo   corpo a 2.07 m/s em media
+    0.97 s a  1.83 s  Run      campo   corpo a 4.10 m/s em media
+    1.83 s a  2.33 s  Idle     campo   corpo a 0.02 m/s em media
+    2.33 s a  3.13 s  Walk     campo   corpo a 2.07 m/s em media
+    3.13 s a  4.33 s  Run      campo   corpo a 4.24 m/s em media
+   passagem para a corrida no quadro 58: andou 0.80 s (1.65 m) antes de correr
+      pe de apoio andando                sem medida
+      pe de apoio na passagem (0,35 s)   sem medida
+      pe de apoio correndo               escorrega 1.86 m/s em media, 2.86 no pior decimo (5 quadros)
+      +0.00 s: corpo a 2.51 m/s, clipe em 0.60 x
+      +0.08 s: corpo a 3.27 m/s, clipe em 0.66 x
+      +0.17 s: corpo a 4.04 m/s, clipe em 0.83 x
+      +0.25 s: corpo a 4.50 m/s, clipe em 0.95 x
+      +0.33 s: corpo a 4.50 m/s, clipe em 0.98 x
+      +0.50 s: corpo a 4.50 m/s, clipe em 1.00 x
+   passagem para a corrida no quadro 188: andou 0.80 s (1.65 m) antes de correr
+      pe de apoio andando                sem medida
+      pe de apoio na passagem (0,35 s)   sem medida
+      pe de apoio correndo               sem medida
+      +0.00 s: corpo a 2.51 m/s, clipe em 0.60 x
+      +0.08 s: corpo a 3.27 m/s, clipe em 0.66 x
+      +0.17 s: corpo a 4.04 m/s, clipe em 0.83 x
+      +0.25 s: corpo a 4.50 m/s, clipe em 0.95 x
+      +0.33 s: corpo a 4.50 m/s, clipe em 0.98 x
+      +0.50 s: corpo a 4.50 m/s, clipe em 1.00 x
+== clique_seguido (200 quadros, 3.33 s)
+    0.00 s a  0.17 s  Idle     campo   corpo a 0.07 m/s em media
+    0.17 s a  0.97 s  Walk     campo   corpo a 2.07 m/s em media
+    0.97 s a  3.33 s  Run      campo   corpo a 4.37 m/s em media
+   passagem para a corrida no quadro 58: andou 0.80 s (1.65 m) antes de correr
+      pe de apoio andando                escorrega 0.03 m/s em media, 0.10 no pior decimo (19 quadros)
+      pe de apoio na passagem (0,35 s)   escorrega 0.79 m/s em media, 1.38 no pior decimo (15 quadros)
+      pe de apoio correndo               escorrega 0.11 m/s em media, 0.36 no pior decimo (17 quadros)
+      +0.00 s: corpo a 2.51 m/s, clipe em 0.60 x
+      +0.08 s: corpo a 3.27 m/s, clipe em 0.66 x
+      +0.17 s: corpo a 4.04 m/s, clipe em 0.83 x
+      +0.25 s: corpo a 4.50 m/s, clipe em 0.95 x
+      +0.33 s: corpo a 4.50 m/s, clipe em 0.98 x
+      +0.50 s: corpo a 4.50 m/s, clipe em 1.00 x
+== golpe (330 quadros, 5.50 s)
+    0.00 s a  0.17 s  Idle     campo   corpo a 0.07 m/s em media
+    0.17 s a  0.97 s  Walk     campo   corpo a 2.07 m/s em media
+    0.97 s a  2.08 s  Run      campo   corpo a 4.19 m/s em media
+    2.08 s a  3.02 s  Attack   campo   corpo a 0.00 m/s em media
+    3.02 s a  3.12 s  Idle     campo   corpo a 0.00 m/s em media
+    3.12 s a  3.83 s  Attack2  campo   corpo a 0.02 m/s em media
+    3.83 s a  4.65 s  Walk     campo   corpo a 2.07 m/s em media
+    4.65 s a  5.50 s  Run      campo   corpo a 4.17 m/s em media
+   passagem para a corrida no quadro 58: andou 0.80 s (1.65 m) antes de correr
+      pe de apoio andando                sem medida
+      pe de apoio na passagem (0,35 s)   escorrega 0.34 m/s em media, 0.68 no pior decimo (5 quadros)
+      pe de apoio correndo               sem medida
+      +0.00 s: corpo a 2.51 m/s, clipe em 0.60 x
+      +0.08 s: corpo a 3.27 m/s, clipe em 0.66 x
+      +0.17 s: corpo a 4.04 m/s, clipe em 0.83 x
+      +0.25 s: corpo a 4.50 m/s, clipe em 0.95 x
+      +0.33 s: corpo a 4.50 m/s, clipe em 0.97 x
+      +0.50 s: corpo a 4.50 m/s, clipe em 1.00 x
+   passagem para a corrida no quadro 279: andou 0.82 s (1.69 m) antes de correr
+      pe de apoio andando                sem medida
+      pe de apoio na passagem (0,35 s)   sem medida
+      pe de apoio correndo               sem medida
+      +0.00 s: corpo a 2.51 m/s, clipe em 0.60 x
+      +0.08 s: corpo a 3.27 m/s, clipe em 0.66 x
+      +0.17 s: corpo a 4.04 m/s, clipe em 0.83 x
+      +0.25 s: corpo a 4.50 m/s, clipe em 0.95 x
+      +0.33 s: corpo a 4.50 m/s, clipe em 0.98 x
+      +0.50 s: corpo a 4.50 m/s, clipe em 0.99 x
+== entra_na_cidade (330 quadros, 5.50 s)
+    0.00 s a  0.17 s  Idle     campo   corpo a 0.07 m/s em media
+    0.17 s a  0.97 s  Walk     campo   corpo a 2.07 m/s em media
+    0.97 s a  3.17 s  Run      campo   corpo a 4.38 m/s em media
+    3.17 s a  4.85 s  Walk     cidade  corpo a 2.34 m/s em media
+    4.85 s a  5.50 s  Idle     cidade  corpo a 0.00 m/s em media
+   passagem para a corrida no quadro 58: andou 0.80 s (1.65 m) antes de correr
+      pe de apoio andando                sem medida
+      pe de apoio na passagem (0,35 s)   sem medida
+      pe de apoio correndo               sem medida
+      +0.00 s: corpo a 2.51 m/s, clipe em 0.60 x
+      +0.08 s: corpo a 3.27 m/s, clipe em 0.66 x
+      +0.17 s: corpo a 4.04 m/s, clipe em 0.83 x
+      +0.25 s: corpo a 4.50 m/s, clipe em 0.95 x
+      +0.33 s: corpo a 4.50 m/s, clipe em 0.98 x
+      +0.50 s: corpo a 4.50 m/s, clipe em 1.00 x

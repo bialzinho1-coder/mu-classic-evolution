@@ -128,6 +128,8 @@ public partial class Game
         private readonly Sprite3D _emblem; // decisão #97: emblema da guilda em cima do nome
         private Vector3 _target;
         private float _speed = 4.5f;
+        private MovementRules.Momentum _momentum; // DEC-182
+        private float _seenSpeed; // DEC-182: a velocidade com que ele vem de verdade, amortecida
         private readonly (float Walk, float Run) _clipSpeeds;
         private bool _dead;
         private bool _placed;
@@ -225,8 +227,15 @@ public partial class Game
             if (moving) _root.Rotation = new Vector3(0, Mathf.LerpAngle(_root.Rotation.Y, Mathf.Atan2(step.X, step.Y), 1f - Mathf.Exp(-14f * (float)delta)), 0); // #116: vira suave
             _root.GlobalPosition = next;
             var logical = WorldToLogical(next);
-            Play(!moving ? "Idle" // decisões #123/#124: anda na cidade e corre fora, como o herói
-                : !MovementRules.WalksAt(GameSession.MapId, logical.X, logical.Y) && _anim?.HasAnimation("Run") == true ? "Run" : "Walk");
+            // decisões #123/#124 e DEC-182: como o herói, anda na cidade; fora dela anda até embalar e então corre.
+            // O embalo é contado aqui, pelo tempo que ele se move sem parar; não vem do servidor. Quem já chega correndo
+            // (entrou na tela correndo, ou a rede atrasou e o relógio zerou) é visto pela velocidade e corre logo.
+            _seenSpeed = Mathf.Lerp(_seenSpeed, moving ? _speed : 0f, 1f - Mathf.Exp(-8f * (float)delta));
+            _momentum.Advance((float)delta, moving, MovementRules.WalksAt(GameSession.MapId, logical.X, logical.Y), _seenSpeed);
+            if (moving) Play(_momentum.Running && _anim?.HasAnimation("Run") == true ? "Run" : "Walk");
+            // Chegou ao ponto um quadro antes da atualização seguinte do servidor: não é parada, segue no passo
+            // (indo ao parado e voltando, o clipe recomeçava do zero a cada atualização).
+            else if (_momentum.StoppedFor > MovementRules.MomentumStopGrace || (string?)_anim?.CurrentAnimation is not ("Walk" or "Run")) Play("Idle");
         }
 
         public void FadeOut()
