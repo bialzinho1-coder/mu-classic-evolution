@@ -145,11 +145,13 @@ public partial class Game : Node3D
         // Malha de navegação gerada das colisões do cenário (muralhas, casas, troncos, cercas) —
         // é o que faz o clique-pra-andar contornar obstáculos e passar pelos portões.
         navRegion.BakeNavigationMesh(false);
+        FitBodyToNavigation(navRegion);
 
         // O modelo da Tripo vem com 1 m de altura e olhando pro +X; aqui vira 1,8 m olhando pro +Z
         // (rotação 0 = frente pra +Z, a convenção usada por FaceTowards).
         var hero = SwapHeroModel();
         (_walkClipSpeed, _runClipSpeed) = ClipSpeedsOf(HeroModelFor(GameSession.ActiveCharacterClass));
+        (_walkStartPhase, _runStartPhase) = StartPhasesOf(HeroModelFor(GameSession.ActiveCharacterClass));
         hero.RotationDegrees = new Vector3(0, -90, 0);
         hero.Scale = Vector3.One * 1.8f;
         _anim = _model.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
@@ -705,31 +707,71 @@ public partial class Game : Node3D
         if (ActionLocksMovement) { } // decisão #132: golpe em andamento = pés no chão (o destino fica guardado e ele anda em seguida)
         else if (destination is { } dest)
         {
-            if (_agent.TargetPosition.DistanceTo(dest) > 0.1f)
-                _agent.TargetPosition = dest;
+            // Decisão #178: o caminho é traçado quando o destino muda e seguido ponto a ponto (ver PlanPath). Ordem nova é
+            // o destino que pula (clique em outro lugar); o alvo que só andou um pouco (monstro perseguido) não conta.
+            var newOrder = false;
+            // O corpo não está onde o último passo o deixou (Investida, Teleporte, volta à vida): o caminho antigo não
+            // vale mais, e ir reto para um ponto dele podia cruzar uma parede.
+            if (Flat(_player.GlobalPosition).DistanceTo(_pathBodyAt) > 0.02f) _path = [];
+            // Traçar um caminho custa perto de 1 ms na malha da Lorencia nova: destino que só andou um pouco (monstro
+            // perseguido, cliques seguidos quase no mesmo lugar) refaz o caminho no máximo a cada PathRefresh segundos.
+            _pathAge += delta;
+            var shifted = _path.Length == 0 ? float.MaxValue : _pathDest.DistanceTo(dest);
+            if (shifted > 1f || (shifted > 0.1f && _pathAge >= PathRefresh))
+            {
+                newOrder = shifted > 1f;
+                PlanPath(dest);
+            }
 
-            if (Flat(dest).DistanceTo(Flat(_player.GlobalPosition)) < 0.2f || _agent.IsNavigationFinished())
+            Vector2? onPath = null;
+            if (Flat(dest).DistanceTo(Flat(_player.GlobalPosition)) >= 0.2f)
+            {
+                onPath = NextPathPoint();
+                // O caminho acabou e o destino já não é aquele para o qual ele foi traçado: traça já, sem esperar.
+                if (onPath is null && _pathDest.DistanceTo(dest) > 0.1f)
+                {
+                    PlanPath(dest);
+                    onPath = NextPathPoint();
+                }
+            }
+
+            if (onPath is not { } next)
                 _moveTarget = null;
             else
             {
-                var toNext = Flat(_agent.GetNextPathPosition()) - Flat(_player.GlobalPosition);
+                var toNext = next - Flat(_player.GlobalPosition);
                 if (toNext.LengthSquared() > 0.0001f)
                 {
                     var dir = toNext.Normalized();
-                    velocity = new Vector3(dir.X, 0, dir.Y) * CurrentWalkSpeed; // cavalo: +25% (decisão #82)
-                    TurnTowards(dir, delta); // decisão #116: vira suave ao andar (antes virava de uma vez e tremia nas curvas)
+                    // Decisão #178: o passo deste quadro não passa do ponto do caminho (com a tela lenta e a quina
+                    // curta, o herói passava do ponto e voltava).
+                    // Saindo do parado o corpo ganha velocidade em StartRamp segundos, junto com a troca do clipe (antes
+                    // ele já saía na velocidade cheia com as pernas ainda na pose de parado, e o pé arrastava 40 cm).
+                    var ramp = Mathf.Clamp((float)(_movingFor / StartRamp), 0.3f, 1f);
+                    var speed = Mathf.Min(CurrentWalkSpeed * ramp, toNext.Length() / Mathf.Max((float)delta, 0.0001f)); // cavalo: +25% (decisão #82)
+                    velocity = new Vector3(dir.X, 0, dir.Y) * speed;
+                    // Decisão #178: saindo do parado, ou com uma ordem nova para um rumo bem diferente, o herói vira de
+                    // uma vez, como no original (girando aos poucos com o corpo já andando, os dois pés varriam o chão).
+                    // Decisão #116: no resto (curvas do caminho, acertos pequenos) vira suave. Empurrado de lado por um
+                    // obstáculo, olha para onde o corpo vai de verdade, e não para onde queria ir.
+                    if (_movingFor <= 0 || (newOrder && FacingOff(dir) > SnapTurn)) FaceDirection(dir);
+                    else TurnTowards(_deflectedTo ?? dir, delta);
                 }
             }
         }
 
+        if (destination is null) _path = []; // sem destino: a próxima ordem traça um caminho novo
         velocity.Y = _player.IsOnFloor() ? 0 : _player.Velocity.Y - 20f * (float)delta;
         _player.Velocity = velocity;
         var before = Flat(_player.GlobalPosition);
         _player.MoveAndSlide();
+        FollowPathThroughScenery(before, velocity, (float)delta);
         var p = _player.GlobalPosition;
         _player.GlobalPosition = new Vector3(Mathf.Clamp(p.X, -MapHalfSize, MapHalfSize), p.Y, Mathf.Clamp(p.Z, -MapHalfSize, MapHalfSize));
+        _pathBodyAt = Flat(_player.GlobalPosition);
 
         var moving = new Vector2(velocity.X, velocity.Z).Length() > 0.1f;
+        _deflectedTo = DeflectedDirection(new Vector2(velocity.X, velocity.Z), Flat(_player.GlobalPosition) - before, (float)delta);
         // Decisão #133: mandou andar e o corpo quase não saiu do lugar (parede, portão, NPC na frente) — depois de um
         // instante larga a ordem e para, em vez de ficar correndo sem sair do lugar.
         var wanted = new Vector2(velocity.X, velocity.Z).Length() * (float)delta;
@@ -739,6 +781,7 @@ public partial class Game : Node3D
             (_moveTarget, _pickupTarget, _attackTarget, _npcTarget, _pvpTarget) = (null, null, null, null, null);
             (_blockedFor, moving) = (0, false);
         }
+        _movingFor = moving ? _movingFor + delta : 0;
         if (moving)
         {
             var move = MoveAnimation;
@@ -748,7 +791,8 @@ public partial class Game : Node3D
             else if (_anim is not null)
             {
                 var real = Flat(_player.GlobalPosition).DistanceTo(before) / Mathf.Max((float)delta, 0.0001f);
-                _groundSpeed = Mathf.Lerp(_groundSpeed, real, 1f - Mathf.Exp(-12f * (float)delta));
+                // na saída o passo acompanha o corpo quadro a quadro; depois, amortecido
+                _groundSpeed = _movingFor < StartRamp * 1.5 ? real : Mathf.Lerp(_groundSpeed, real, 1f - Mathf.Exp(-12f * (float)delta));
                 _anim.SpeedScale = Mathf.Clamp(_groundSpeed / (move == "Run" ? _runClipSpeed : _walkClipSpeed), 0.3f, 2.2f);
             }
         }
@@ -1250,6 +1294,109 @@ public partial class Game : Node3D
     /// <summary>Zoom: 1 é a distância normal. No mais perto a câmera fica a <see cref="CloseUpPitch"/> graus do chão e mira <see cref="CloseUpRise"/> m acima do peito.</summary>
     private const float ZoomMin = 0.3f, ZoomMax = 1.6f, CloseUpPitch = 12f, CloseUpRise = 0.45f;
 
+    // Decisão #178: para onde o corpo foi de verdade no último quadro, quando um obstáculo o desviou do rumo pedido.
+    private Vector2? _deflectedTo;
+    // Decisão #178: há quanto tempo o herói anda sem parar; em quantos segundos ele ganha velocidade ao sair do parado
+    // (o mesmo tempo da troca do clipe de parado para o de andar); e a partir de que ângulo uma ordem nova vira de uma vez.
+    private double _movingFor;
+    private const double StartRamp = 0.12, StartBlend = 0.03;
+    // Em que fração do clipe um pé está embaixo do corpo e o outro passa no ar: o andar e o correr saem do parado a
+    // partir daí. Depende do modelo (ver StartPhasesOf); zero é o começo do clipe, como era antes.
+    private float _walkStartPhase, _runStartPhase;
+    private const float SnapTurn = Mathf.Pi / 3f;
+
+    /// <summary>O rumo real do corpo quando ele anda mais de um quinto do pedido e mais de 14 graus fora do rumo; senão nulo.</summary>
+    private static Vector2? DeflectedDirection(Vector2 wanted, Vector2 moved, float delta)
+    {
+        var asked = wanted.Length() * delta;
+        if (asked < 0.0001f || moved.Length() < asked * 0.2f) return null;
+        var real = moved.Normalized();
+        return real.Dot(wanted.Normalized()) < 0.97f ? real : null;
+    }
+
+    /// <summary>
+    /// Decisão #178: o corpo do herói cabe na folga que a malha de navegação deixa das paredes. Na Lorencia nova a folga
+    /// é de 0,25 m e o corpo tinha 0,35 m de raio: em toda quina ele raspava na parede, perdia metade da velocidade e o
+    /// pé escorregava (o Diretor viu o herói "mancando" e "deslizando"). Se o corpo não cabe na folga (raio acima de
+    /// 0,75 da folga), o raio passa a metade dela. Nos mapas de folga 0,5 m o corpo (0,35 m) cabe e não muda: na rota
+    /// medida ele não raspava em nada.
+    /// </summary>
+    private void FitBodyToNavigation(NavigationRegion3D navRegion)
+    {
+        var margin = navRegion.NavigationMesh?.AgentRadius ?? 0.5f;
+        if (GetNodeOrNull<CollisionShape3D>("Player/CollisionShape3D") is { Shape: CapsuleShape3D capsule } body && capsule.Radius > margin * 0.75f)
+            body.Shape = new CapsuleShape3D { Radius = margin * 0.5f, Height = capsule.Height };
+    }
+
+    // Decisão #178: o caminho do herói até o destino, o ponto dele para onde o herói anda agora e o destino para o
+    // qual foi traçado.
+    private Vector3[] _path = [];
+    private int _pathAt;
+    private Vector3 _pathDest;
+    private float _pathGap; // quanto faltava até o ponto do caminho no último quadro
+    private Vector2 _pathBodyAt; // onde o último passo deixou o corpo
+    private double _pathAge; // há quanto tempo o caminho foi traçado
+    private const double PathRefresh = 0.2;
+    /// <summary>A que distância, no chão, um ponto do caminho conta como alcançado.</summary>
+    private const float PathReach = 0.05f;
+
+    /// <summary>
+    /// Decisão #178: traça o caminho pela malha de navegação e o herói passa por todos os pontos dele, um por um.
+    /// Antes quem dava o próximo ponto era o agente de navegação, que troca de ponto a 0,6 m de distância: nas quinas ele
+    /// cortava caminho por cima da folga da parede, e onde dois pontos ficam a menos de 0,6 m um do outro pulava o do
+    /// meio e mandava o herói reto contra a ponta da parede, onde ele ficava andando no lugar.
+    /// </summary>
+    private void PlanPath(Vector3 dest)
+    {
+        _path = NavigationServer3D.MapGetPath(_agent.GetNavigationMap(), _player.GlobalPosition, dest, true);
+        (_pathAt, _pathDest, _pathGap, _pathAge) = (0, dest, float.MaxValue, 0);
+    }
+
+    /// <summary>O próximo ponto do caminho que o herói ainda não alcançou; nulo quando o caminho acabou.</summary>
+    private Vector2? NextPathPoint()
+    {
+        var here = Flat(_player.GlobalPosition);
+        // O herói ficou mais longe do ponto do que estava: algo o tirou do caminho (habilidade que desloca, volta à
+        // vida). Traça de novo a partir de onde ele está, em vez de ir reto para um ponto do caminho antigo.
+        if (_pathAt < _path.Length && here.DistanceTo(Flat(_path[_pathAt])) > _pathGap + 0.3f) PlanPath(_pathDest);
+        var at = _pathAt;
+        while (_pathAt < _path.Length && here.DistanceTo(Flat(_path[_pathAt])) <= PathReach) _pathAt++;
+        if (_pathAt >= _path.Length) return null;
+        var next = Flat(_path[_pathAt]);
+        _pathGap = _pathAt == at ? Mathf.Min(_pathGap, here.DistanceTo(next)) : here.DistanceTo(next);
+        return next;
+    }
+
+    /// <summary>
+    /// Decisão #178: na Lorencia nova quem mantém o herói fora das paredes é o caminho, que só passa por onde a grade
+    /// do mapa deixa (DEC-156). A malha de navegação encosta na quina de algumas paredes (a folga some na diagonal da
+    /// célula), e ali o corpo batia na ponta da parede e parava. Se neste quadro o corpo esbarrou no cenário, vale o
+    /// passo pedido pelo caminho — mas só se esse passo termina em cima da malha: um passo que sai dela (caminho velho,
+    /// reta que cruza uma parede) fica barrado pela parede. NPC, que não está na malha, continua barrando.
+    /// </summary>
+    private void FollowPathThroughScenery(Vector2 before, Vector3 velocity, float delta)
+    {
+        if (_newSceneryBody is null || new Vector2(velocity.X, velocity.Z).LengthSquared() < 0.01f) return;
+        for (var i = 0; i < _player.GetSlideCollisionCount(); i++)
+        {
+            var hit = _player.GetSlideCollision(i);
+            if (hit.GetCollider() != _newSceneryBody || hit.GetNormal().Y > 0.7f) continue; // outro corpo, ou o chão
+            var step = new Vector3(before.X + velocity.X * delta, _player.GlobalPosition.Y, before.Y + velocity.Z * delta);
+            var onNav = NavigationServer3D.MapGetClosestPoint(_agent.GetNavigationMap(), step);
+            if (Flat(onNav).DistanceTo(Flat(step)) <= OnNavTolerance) _player.GlobalPosition = step;
+            return;
+        }
+    }
+
+    /// <summary>A que distância da malha de navegação, no chão, um passo ainda conta como em cima dela.</summary>
+    private const float OnNavTolerance = 0.03f;
+
+    /// <summary>Quanto o modelo está virado para fora do rumo, em radianos.</summary>
+    private float FacingOff(Vector2 direction) => Mathf.Abs(Mathf.AngleDifference(_model.Rotation.Y, Mathf.Atan2(direction.X, direction.Y)));
+
+    /// <summary>Vira de uma vez para o rumo.</summary>
+    private void FaceDirection(Vector2 direction) => _model.Rotation = new Vector3(0, Mathf.Atan2(direction.X, direction.Y), 0);
+
     /// <summary>Decisão #116: vira o herói aos poucos na direção do movimento (rápido: ~0,15 s pra meia volta).</summary>
     private void TurnTowards(Vector2 direction, double delta)
     {
@@ -1330,7 +1477,17 @@ public partial class Game : Node3D
             "Walk" => Mathf.Clamp(CurrentWalkSpeed / _walkClipSpeed, 0.6f, 2.2f),
             _ => action ? _actionSpeed : 1f,
         };
-        _anim.Play(name, customBlend: action ? 0.12 : 0.22); // decisão #130: trocas um pouco mais longas, sem tranco
+        // Decisão #130: trocas um pouco mais longas, sem tranco. Decisão #178: do parado para o andar a troca é bem curta
+        // (StartBlend conta no tempo do clipe, que sai lento: dá uns 0,06 s de relógio), porque enquanto ela dura o pé de
+        // apoio ainda está meio na pose de parado e é levado junto com o corpo.
+        // Só vale para o modelo que tem o ponto de entrada medido (StartPhasesOf); os outros seguem na troca normal.
+        var startPhase = name == "Run" ? _runStartPhase : _walkStartPhase;
+        // "Hit" (o tranco de quando apanha parado) também é pose em pé: no campo o herói sai dela quase sempre.
+        var starting = name is "Walk" or "Run" && (string?)_anim.CurrentAnimation is "Idle" or "Hit" && startPhase > 0f;
+        _anim.Play(name, customBlend: action ? 0.12 : starting ? StartBlend : 0.22);
+        // O clipe entra no ponto em que um pé está embaixo do corpo e o outro no ar: é a pose mais perto do parado. Do
+        // começo do clipe as pernas já estão abertas no passo, e chegar nelas arrastava os dois pés no chão.
+        if (starting && !restart) _anim.Seek(_anim.CurrentAnimationLength * startPhase, true);
         if (restart) _anim.Seek(0, true);
     }
 

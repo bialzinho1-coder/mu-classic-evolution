@@ -71,6 +71,13 @@ public partial class Game
         : (WalkAnimationSpeed, RunAnimationSpeed);
 
     /// <summary>
+    /// Decisão #178: em que fração dos clipes de andar e de correr um pé está embaixo do corpo e o outro passa no ar.
+    /// Medido nos clipes do conjunto base do Dark Knight (`Tools/Blender/heroi/movimentos.py`): se a passada desses clipes
+    /// for refeita, medir de novo. Os modelos que ainda não receberam o conjunto base entram pelo começo do clipe (zero).
+    /// </summary>
+    private static (float Walk, float Run) StartPhasesOf(string modelPath) => modelPath == HeroScene ? (0.27f, 0.10f) : (0f, 0f);
+
+    /// <summary>
     /// Troca o modelo do herói da cena (o do cavaleiro) pelo da classe do personagem. O modelo abre por
     /// <see cref="LoadModelScene"/>: se o .glb foi regravado depois da última importação do editor (animações novas),
     /// vale o arquivo. Isso inclui o próprio cavaleiro, que na cena vem preso à importação antiga.

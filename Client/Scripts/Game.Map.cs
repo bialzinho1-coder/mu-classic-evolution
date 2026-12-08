@@ -76,6 +76,10 @@ public partial class Game
     private const string NewLorenciaBuilder = "res://Tools/lorencia_piloto.gd";
     private const string NewLorenciaLayout = "res://Assets/Environment/Lorencia/piloto.json";
     private const float NewLorenciaAgentRadius = 0.25f; // uma célula da malha de navegação (0,25 m)
+    // Decisão #178: quanto a borda da malha pode se afastar do contorno de verdade, em células. No padrão (1,3 célula =
+    // 0,33 m) a borda era esticada em linha reta de uma quina à outra e chegava a 5 cm da parede, comendo a folga: o corpo
+    // do herói batia de frente e ficava andando no lugar. Com 0,2 célula (5 cm) a folga real não cai abaixo de 0,20 m.
+    private const float NewLorenciaEdgeError = 0.2f;
 
     /// <summary>
     /// Monta a Lorencia nova com o mesmo montador do passeio de teste (Tools/lorencia_piloto.gd): o que o Diretor aprovou
@@ -138,6 +142,7 @@ public partial class Game
                 if (navRegion.NavigationMesh?.Duplicate() is NavigationMesh mesh)
                 {
                     mesh.AgentRadius = NewLorenciaAgentRadius;
+                    mesh.EdgeMaxError = NewLorenciaEdgeError;
                     navRegion.NavigationMesh = mesh;
                 }
             }
