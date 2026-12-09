@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como ler a progressão real (código, não GDD), medir tempo até o nível N e julgar se uma proposta mantém a progressão "simples e intuitiva" |
 | Agentes responsáveis | `mu-game-designer` (regra e original), `backend-multiplayer-engineer` (código), `qa-security-engineer` (teste) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.2 |
 
 ## Finalidade
 
@@ -139,3 +139,4 @@ Pronta quando: usa a curva do código; separa aprovado, implementado, divergente
 |---|---|---|
 | 2026-12-09 | Versão 1.0 | Biblioteca de skills competitivas (missão do Diretor de 2026-12-09) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; item do filtro das dez perguntas na checklist; modelo como anexo | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

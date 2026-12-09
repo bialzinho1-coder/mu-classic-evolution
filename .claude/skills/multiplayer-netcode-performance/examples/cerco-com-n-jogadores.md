@@ -8,7 +8,7 @@ Batalha do cerco no Vale de Loren (`P/CastleSiegeRules.cs:36`, mapa 30), N jogad
 
 Taxas por jogador (o que o cliente tenta):
 - consulta r_c = 5/s (`C/Game.cs:62`); movimento r_m = 4/s andando (`C/Game.cs:55`) — **suposto** 2/s em média (metade do tempo parado);
-- ataque r_a — **suposto** 1/s (o teto do ataque normal é 1 a cada 300 ms ou mais, `H/WorldPvpService.cs:66`);
+- ataque r_a — **suposto** 1/s (o teto do ataque normal é 1 a cada 300 ms ou mais, `H/WorldPvpService.cs:65`);
 - área r_A — **suposto** 0,2/s, atingindo K alvos;
 - ficha 0,5/s quando ferido (`C/Game.cs:100`) e chão 1/3 por s (`C/Game.cs:95`).
 
@@ -54,11 +54,11 @@ B ≈ 100 + 280 + 120·(N − 1) + 24
 | Por cliente (5/s) | ~19 KB/s | ~37 KB/s | ~61 KB/s | ~121 KB/s (~1 Mbit/s) |
 | Saída total do servidor | ~0,6 MB/s | ~2,2 MB/s | ~6,1 MB/s (~49 Mbit/s) | ~24 MB/s (~194 Mbit/s) |
 
-**Teto duro do pacote:** 65.535 bytes (`N/PacketHeader.cs:9`; conversão em `N/GameTcpListener.cs:887`) → N_vis ≤ (65.511 − 380)/120 ≈ **540 jogadores visíveis**. Acima disso o tamanho truncado aloca um vetor menor que a carga, a cópia lança exceção (`N/GameTcpListener.cs:887-890`) e a conexão é encerrada (`:135-138`): o cliente cai, nada parcial é enviado (a confirmar com teste). Longe para o cerco, mas o emblema repetido em toda consulta é ~53% de cada `PlayerView`.
+**Teto duro do pacote:** 65.535 bytes (`N/PacketHeader.cs:9`; conversão em `N/GameTcpListener.cs:938`) → N_vis ≤ (65.511 − 380)/120 ≈ **540 jogadores visíveis**. Acima disso o tamanho truncado aloca um vetor menor que a carga, a cópia lança exceção (`N/GameTcpListener.cs:938-941`) e a conexão é encerrada (`:135-138`): o cliente cai, nada parcial é enviado (a confirmar com teste). Longe para o cerco, mas o emblema repetido em toda consulta é ~53% de cada `PlayerView`.
 
 ## 6. Banco por segundo
 
-Contado no código (§2 de `references/fundamentos.md`): movimento 2 operações (`H/WorldService.cs:47,79`); consulta ~4 leituras a cada 2 s (`H/MonsterService.cs:20-46`); golpe em jogador ~6 (`H/WorldPvpService.cs:55-65,84,140`); por alvo de área ~3 (`H/SkillService.cs:536-540`).
+Contado no código (§2 de `references/fundamentos.md`): movimento 2 operações (`H/WorldService.cs:47,79`); consulta ~4 leituras a cada 2 s (`H/MonsterService.cs:20-46`); golpe em jogador ~6 (`H/WorldPvpService.cs:55-64,82,138`); por alvo de área ~3 (`H/SkillService.cs:526-530`).
 
 D ≈ N·(2·r_m + 2 + 6·r_a + 3·r_A·K)
 

@@ -306,6 +306,35 @@ public sealed class ServerConnection : IDisposable
         return (success, message, mapId, mapName, positionX, positionY);
     }
 
+    /// <summary>
+    /// Selecionar personagem (Diretor, 2026-12-09): LeaveWorldRequest (1194, sem campos) → LeaveWorldResponse (1195),
+    /// no formato do LoginResponse (sucesso, mensagem, lista de personagens da conta). A conexão continua aberta e
+    /// autenticada; os avisos guardados do personagem que saiu (convites, cartas, controle) são esquecidos aqui pra
+    /// não aparecerem no próximo.
+    /// </summary>
+    public async Task<(bool Success, string Message, List<(string Name, byte ClassId, int Level)> Characters)> SendLeaveWorldAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var (_, plaintext) = await SendRequestAsync(1194, Array.Empty<byte>(), cancellationToken);
+
+        using var responseStream = new MemoryStream(plaintext);
+        using var reader = new BinaryReader(responseStream);
+        var success = reader.ReadBoolean();
+        var message = reader.ReadString();
+        var count = reader.ReadInt32();
+        var characters = new List<(string, byte, int)>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var name = reader.ReadString();
+            var classId = reader.ReadByte();
+            var level = reader.ReadInt32();
+            characters.Add((name, classId, level));
+        }
+
+        (TradeInvite, TradeOpen, GuildInvite, FriendInvite, UnreadLetters, Control) = (null, false, null, null, 0, 0);
+        return (success, message, characters);
+    }
+
     /// <summary>Envia um MoveRequest (opcode 1030) e lê o MoveResponse (1031).</summary>
     public async Task<(bool Success, string Message, int ActualX, int ActualY)> SendMoveAsync(
         int targetX, int targetY, CancellationToken cancellationToken = default)

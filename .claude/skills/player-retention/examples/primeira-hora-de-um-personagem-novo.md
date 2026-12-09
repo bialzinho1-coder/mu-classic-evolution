@@ -8,16 +8,16 @@
 
 | Minuto (símbolo) | O que acontece | Onde | Ponto de saída possível |
 |---|---|---|---|
-| t0 | Cria a conta na própria tela de entrada (#134) | `H/LoginService.cs:38-57` | Atrito baixo; nenhum |
+| t0 | Cria a conta na própria tela de entrada (#134) | `H/LoginService.cs:45-64` | Atrito baixo; nenhum |
 | t0 | Escolhe a classe; MG pede nível 220 e DL 250 em outro personagem da conta; até 5 personagens | `P/ClassUnlockRules.cs:11-14`; `H/CharacterService.cs:17,70-81` | Quem veio "pelo Dark Lord" descobre que não pode começar com ele |
 | t0 | Nasce no ponto de renascer de Lorencia (a Elfa em Noria), dentro da cidade, com a arma e o set inicial equipados e **0 Zen** | `H/CharacterService.cs:33-48,89-126`; `P/Character.cs:71` | Sem Zen, não compra poção antes da primeira caça |
 | t0 → t1 | Não há tutorial nem missão de começo; a primeira missão é no nível 150 | `P/QuestRules.cs:31-34` | **Não saber o que fazer** |
-| t1 | Sai da cidade. A área segura de Lorencia é o retângulo do original (#118); fora dela, PvP em qualquer nível | `P/MapCatalog.cs:77-81`; `P/PkRules.cs:34-41`; `H/WorldPvpService.cs:39` | — |
+| t1 | Sai da cidade. A área segura de Lorencia é o interior da muralha mais as quatro pontes (#189, que revê a #118 neste ponto); fora dela, PvP em qualquer nível | `P/MapCatalog.cs:102-116`; `P/PkRules.cs:34-41`; `H/WorldPvpService.cs:39` | — |
 | t1 → t2 | Caça Spider (2), Budge Dragon (4), Bull Fighter (6)… até Skeleton Warrior (19) | `P/MonsterStats.cs:42-50` | Ritmo de nível (medir; curva em `classic-progression`) |
-| t1 → t2 | Cada monstro deixa `nível × 50 ± 20%` Zen (Spider ≈ 100); as poções mais baratas custam de 10 a 150 Zen | `P/CombatFormulas.cs:72-78`; `P/ShopCatalog.cs:186-189` | — |
+| t1 → t2 | Cada monstro deixa `nível × 50 ± 20%` Zen (Spider ≈ 100); as poções mais baratas custam de 10 a 150 Zen | `P/CombatFormulas.cs:72-78`; `P/ShopCatalog.cs:204-207` | — |
 | qualquer t | **Morre para monstro**: abaixo do nível 10 não perde XP nem Zen | `P/PkRules.cs:29-30,78-82` | Baixo |
-| qualquer t | **Morre para outro jogador**: a vítima abaixo do 10 não perde nada; quem matou vira Aviso de PK (3 h jogando), salvo legítima defesa | `P/PkRules.cs:18,54-58`; `H/WorldPvpService.cs:155-167` | **Evento-gatilho**: frustração, sobretudo se o agressor é muito mais forte e volta a matar |
-| depois da morte | Renasce na cidade com SD cheio; para voltar à caça precisa sair de novo pela mesma área | `H/WorldPvpService.cs:144-150` | Se o agressor espera na saída, repete; os guardas só atacam quem já é PK 1/PK 2 | 
+| qualquer t | **Morre para outro jogador**: a vítima abaixo do 10 não perde nada; quem matou vira Aviso de PK (3 h jogando), salvo legítima defesa | `P/PkRules.cs:18,54-58`; `H/WorldPvpService.cs:153-165` | **Evento-gatilho**: frustração, sobretudo se o agressor é muito mais forte e volta a matar |
+| depois da morte | Renasce na cidade com SD cheio; para voltar à caça precisa sair de novo pela mesma área | `H/WorldPvpService.cs:142-148` | Se o agressor espera na saída, repete; os guardas só atacam quem já é PK 1/PK 2 | 
 | perto da saída | Os cinco guardas de Lorencia ficam nas entradas e atacam só PK 1/PK 2 | `P/MonsterCatalog.cs:78-82` | Na **primeira** morte, o agressor ainda é Aviso: os guardas não o atacam |
 | nível 10 | Acaba a única proteção: morrer passa a custar 2% da XP do nível e 2% do Zen | `P/PkRules.cs:30,74,78-82` | Medo de sair da cidade |
 | nível 10+ | Devias abre (#77) | `Documentation/WORLD_CONTENT.md:11` | — |

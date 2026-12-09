@@ -75,8 +75,13 @@ public sealed class PlayerStats
     // Decisão #83: cada classe tira o dano, a defesa, a esquiva e a velocidade dos atributos do jeito dela (ClassFormulas, compartilhado com o servidor).
     public int AttributeAttack => ClassFormulas.AttributeAttack(Class, TotalStrength, TotalAgility, TotalEnergy, WithBow);
     // Decisão #91: "Dano +nível/20" e "Dano +2%" da arma Excelente entram no ataque, como no servidor.
-    public int PhysicalAttackMin => ItemOptions.ApplyDamage(AttributeAttack + WeaponMin, Gear, Level);
-    public int PhysicalAttackMax => ItemOptions.ApplyDamage(AttributeAttack + WeaponMax, Gear, Level);
+    // Duas armas (Diretor, 2026-12-09): a parte dos atributos + a média das armas, × DualWieldRules.DualMultiplier, antes
+    // das opções Excelentes — a mesma ordem do servidor (DualWieldRules.PhysicalAttack, depois ItemOptions.ApplyDamage).
+    public int PhysicalAttackMin => ItemOptions.ApplyDamage((int)((AttributeAttack + WeaponMin) * WeaponMultiplier), Gear, Level);
+    public int PhysicalAttackMax => ItemOptions.ApplyDamage((int)((AttributeAttack + WeaponMax) * WeaponMultiplier), Gear, Level);
+
+    /// <summary>1 com uma arma ou nenhuma; <see cref="DualWieldRules.DualMultiplier"/> com duas.</summary>
+    public double WeaponMultiplier { get; private set; } = 1;
     public int PhysicalAttack => (PhysicalAttackMin + PhysicalAttackMax) / 2;
 
     /// <summary>Dano mágico (habilidades de Energia): a parte da Energia + o cajado.</summary>
@@ -90,8 +95,9 @@ public sealed class PlayerStats
     public int Defense => AgilityDefense + ArmorDefense + ItemOptions.ExtraDefense(ArmorDefense, Gear); // #93: defesa dos sets Ancient
 
     /// <summary>Arma na mão direita (0/0 = sem arma), soma da defesa das peças equipadas e se a arma é um arco.</summary>
-    public void SetEquipment(int weaponMin, int weaponMax, int armorDefense, bool withBow = false)
+    public void SetEquipment(int weaponMin, int weaponMax, int armorDefense, bool withBow = false, double weaponMultiplier = 1)
     {
+        WeaponMultiplier = weaponMultiplier;
         (WeaponMin, WeaponMax) = weaponMax > 0 ? (weaponMin, weaponMax) : (PlaceholderWeaponDamage, PlaceholderWeaponDamage);
         ArmorDefense = armorDefense;
         WithBow = withBow;

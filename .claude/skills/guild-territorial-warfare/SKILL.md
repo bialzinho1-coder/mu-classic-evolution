@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como ler os sistemas de guilda que existem e como avaliar uma proposta de território sem decidir pelo Diretor |
 | Agentes responsáveis | `mu-game-designer` (regra), `backend-multiplayer-engineer` (código), `software-architect` (persistência e estado), `qa-security-engineer` (abuso) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.2 |
 
 ## Finalidade
 
@@ -48,8 +48,8 @@ Implementado (conferido em 2026-12-09; `Host/` = `Server/src/MuClassicEvolution.
 | Tamanho `nível do mestre/10 (+ Comando/10 no Dark Lord)`, entre 10 e 80 | `Persistence/DarkLordRules.cs:156-163`; `GuildService.cs:116-123` |
 | Convite com aceite (30 s) | `GuildWorldService.cs:83-110` |
 | Aliança de até 4 guildas, pedido e aceite (60 s), sem troca durante a batalha do cerco; sair não tem espera | `GuildService.cs:196-262`; `GuildWorldService.cs:58,166-205` |
-| Guerra: mestre declara, o outro aceita online; 60 min; 24 h de espera entre o par; uma por guilda; sem PK e sem penalidade; vence quem matou mais; **sem recompensa**; **só em memória** | `Host/GuildWarService.cs:14-16,31-33,108-174`; `GuildWorldService.cs:132-163`; `WorldPvpService.cs:154-157` |
-| Hostilidade: lado = aliança ou guilda; aceite; uma por vez; gravada no banco; mata sem PK, **com** penalidade de morte | `GuildWarService.cs:43-90`; `GuildWorldService.cs:216-272`; `Guild.cs:37-43`; `WorldPvpService.cs:159-160` |
+| Guerra: mestre declara, o outro aceita online; 60 min; 24 h de espera entre o par; uma por guilda; sem PK e sem penalidade; vence quem matou mais; **sem recompensa**; **só em memória** | `Host/GuildWarService.cs:14-16,31-33,108-174`; `GuildWorldService.cs:132-163`; `WorldPvpService.cs:152-155` |
+| Hostilidade: lado = aliança ou guilda; aceite; uma por vez; gravada no banco; mata sem PK, **com** penalidade de morte | `GuildWarService.cs:43-90`; `GuildWorldService.cs:216-272`; `Guild.cs:37-43`; `WorldPvpService.cs:157-158` |
 | Testes: `GuildWarTests` (3, regras da guerra); hostilidade e serviço sem teste | `Server/tests/MuClassicEvolution.Server.Gameplay.Tests/GuildWarTests.cs` |
 
 Divergências conhecidas (auditoria, seção H; a correção espera o Diretor):
@@ -133,3 +133,4 @@ Pronta quando: separa aprovado, implementado, divergente, não existente e não 
 |---|---|---|
 | 2026-12-09 | Versão 1.0 | Biblioteca de skills competitivas (missão do Diretor de 2026-12-09) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; passo 2 sem "corrigir" a H-7 (registra e espera o Diretor); ficha como anexo | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

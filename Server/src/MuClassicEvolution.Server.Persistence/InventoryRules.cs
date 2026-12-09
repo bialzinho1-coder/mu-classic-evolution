@@ -33,7 +33,10 @@ public static class InventoryRules
         if (item is null) return (false, "Item não encontrado no seu inventário.");
         if (!ItemCatalog.Templates.TryGetValue(item.TemplateId, out var template)) return (false, "Item com template desconhecido.");
         if (template.Slot == EquipmentSlot.Consumable) return (false, "Esse item é consumível — não pode ser equipado.");
-        if (!ItemCatalog.FitsEquipmentSlot(template, slot)) return (false, "Esse item não vai nesse espaço de equipamento.");
+        // Duas armas (Diretor, 2026-12-09): o DK e o MG põem espada, machado ou maça de uma mão também na esquerda.
+        if (!DualWieldRules.FitsSlot(template, slot, character.Class))
+            return (false, slot == EquipmentSlot.WeaponLeft && DualWieldRules.LeftHandProblem(template, character.Class) is { } leftProblem
+                ? leftProblem : "Esse item não vai nesse espaço de equipamento.");
         if (RequirementError(character, template) is { } error) return (false, error);
         if (PetProblem(character, item) is { } petError) return (false, petError);
         if (TwoHandProblem(items, item, template, slot) is { } handError) return (false, handError); // decisão #107
@@ -44,7 +47,7 @@ public static class InventoryRules
         {
             if (item.EquippedSlot is { } fromSlot)
             {
-                if (!ItemCatalog.FitsEquipmentSlot(ItemCatalog.Templates[occupant.TemplateId], fromSlot))
+                if (!DualWieldRules.FitsSlot(ItemCatalog.Templates[occupant.TemplateId], fromSlot, character.Class))
                     return (false, "Desequipe a peça atual antes.");
                 occupant.EquippedSlot = fromSlot;
             }
@@ -64,15 +67,34 @@ public static class InventoryRules
         return (true, $"Equipou: {template.Name}.");
     }
 
-    /// <summary>Decisão #107: arma de duas mãos não vai com escudo (e vice-versa).</summary>
+    /// <summary>
+    /// Decisão #107: arma de duas mãos não vai com escudo (e vice-versa). Duas armas (Diretor, 2026-12-09): arma na
+    /// esquerda só faz par com espada, machado ou maça de uma mão na direita (ou com a direita vazia); arma de duas mãos
+    /// e o Machado do Dragão do Caos não fazem par. Nada é tirado sozinho: quem equipa tira a outra peça antes.
+    /// </summary>
     public static string? TwoHandProblem(List<Item> items, Item item, ItemTemplate template, EquipmentSlot slot)
     {
+        var otherLeft = items.Find(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponLeft);
+        var otherRight = items.Find(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponRight);
         if (slot == EquipmentSlot.WeaponRight && ItemCatalog.IsTwoHanded(template.TemplateId)
-            && items.Any(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponLeft && ShieldRules.IsShield(i.TemplateId)))
+            && otherLeft is not null && ShieldRules.IsShield(otherLeft.TemplateId))
             return $"{template.Name} usa as duas mãos: tire o escudo antes.";
         if (slot == EquipmentSlot.WeaponLeft && ShieldRules.IsShield(template.TemplateId)
-            && items.Find(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponRight) is { } weapon && ItemCatalog.IsTwoHanded(weapon.TemplateId))
-            return $"{ItemCatalog.Templates[weapon.TemplateId].Name} usa as duas mãos: não dá pra usar escudo junto.";
+            && otherRight is not null && ItemCatalog.IsTwoHanded(otherRight.TemplateId))
+            return $"{ItemCatalog.Templates[otherRight.TemplateId].Name} usa as duas mãos: não dá pra usar escudo junto.";
+
+        // Arma na direita com uma arma já na esquerda: só a que faz par.
+        if (slot == EquipmentSlot.WeaponRight && template.Slot == EquipmentSlot.WeaponRight
+            && otherLeft is not null && DualWieldRules.IsWeapon(otherLeft.TemplateId) && !DualWieldRules.IsPairableWeapon(template.TemplateId))
+            return ItemCatalog.IsTwoHanded(template.TemplateId)
+                ? $"{template.Name} usa as duas mãos: tire a arma da mão esquerda antes."
+                : $"{template.Name} não faz par com outra arma: tire a arma da mão esquerda antes.";
+        // Arma na esquerda: a direita precisa estar vazia ou ter arma que faz par.
+        if (slot == EquipmentSlot.WeaponLeft && DualWieldRules.IsWeapon(template.TemplateId)
+            && otherRight is not null && DualWieldRules.IsWeapon(otherRight.TemplateId) && !DualWieldRules.IsPairableWeapon(otherRight.TemplateId))
+            return ItemCatalog.IsTwoHanded(otherRight.TemplateId)
+                ? $"{ItemCatalog.Templates[otherRight.TemplateId].Name} usa as duas mãos: não dá pra pôr arma na mão esquerda."
+                : $"{ItemCatalog.Templates[otherRight.TemplateId].Name} não faz par com outra arma.";
         return null;
     }
 
@@ -116,6 +138,22 @@ public static class InventoryRules
         return items.Exists(i => i.EquippedSlot == EquipmentSlot.RingLeft) ? EquipmentSlot.RingRight : EquipmentSlot.RingLeft;
     }
 
+    /// <summary>
+    /// "Usar" o item sem dizer o espaço. Duas armas (Diretor, 2026-12-09): a arma vai para a direita se ela estiver vazia;
+    /// se a direita já tem arma que faz par, a esquerda está vazia e a classe pode, vai para a esquerda; senão troca a da
+    /// direita. Arma já equipada fica onde está. O resto, como <see cref="DefaultSlotFor(ItemTemplate, List{Item})"/>.
+    /// </summary>
+    public static EquipmentSlot DefaultSlotFor(Item item, ItemTemplate template, List<Item> items, CharacterClass characterClass)
+    {
+        if (!DualWieldRules.CanGoInLeftHand(template, characterClass)) return DefaultSlotFor(template, items);
+        if (item.EquippedSlot is { } current) return current;
+        var right = items.Find(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponRight);
+        var leftTaken = items.Exists(i => i.Id != item.Id && i.EquippedSlot == EquipmentSlot.WeaponLeft);
+        return right is not null && DualWieldRules.IsPairableWeapon(right.TemplateId) && !leftTaken
+            ? EquipmentSlot.WeaponLeft
+            : EquipmentSlot.WeaponRight;
+    }
+
     /// <summary>Itens sem lugar na mochila (de antes da Era 2) vão pro primeiro espaço livre. Devolve se mudou algo.</summary>
     public static bool PlaceUnplacedItems(List<Item> items)
     {
@@ -135,7 +173,7 @@ public static class InventoryRules
     /// equipadas, menos a arma. Desde a decisão #92 o escudo também conta, como no original (antes só ia pro Shield Defense).
     /// </summary>
     public static int EquippedArmorDefense(IEnumerable<Item> items) => items
-        .Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight)
+        .Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight && !DualWieldRules.IsWeapon(i.TemplateId)) // arma na esquerda não é escudo
         .Sum(i => ItemCatalog.Templates.TryGetValue(i.TemplateId, out var t) ? DurabilityRules.Defense(t, i) : 0); // decisão #89: com a durabilidade
 
     /// <summary>Onde colocar itens que entram na mochila (comprados ou pegos do chão).</summary>

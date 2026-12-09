@@ -64,14 +64,14 @@ public partial class Game
     }
 
     /// <summary>
-    /// Chave de cenário de Lorencia (DEC-139, etapa 1; decisão #157). Desligada, o jogo usa o cenário atual, que é o padrão.
-    /// Ligada, usa a Lorencia nova: a planta do original em volumes simples e as peças do piloto, com a colisão pela grade
-    /// do mapa (DEC-156). Liga-se ao abrir o jogo com <c>-- --lorencia-nova</c> (JOGAR_LORENCIA_NOVA.bat) ou com a
-    /// variável de ambiente <c>MU_LORENCIA_NOVA=1</c>. O servidor não sabe da chave: a grade de paredes dele continua a
-    /// do cenário atual até a promoção do cenário novo.
+    /// Chave de cenário de Lorencia (DEC-139; decisão #157). Desde a promoção (DEC-139, etapa 4) a Lorencia nova é o padrão:
+    /// a planta do original com a colisão pela grade do mapa (DEC-156), a mesma grade que o servidor usa
+    /// (MapObstacles.Data.cs). O cenário antigo (lorencia.glb, na cena Game.tscn) fica guardado: abre-se com
+    /// <c>-- --lorencia-antiga</c> ou com <c>MU_LORENCIA_NOVA=0</c>, só para comparar — o servidor não sabe da chave, e os
+    /// monstros andam pela grade nova. Voltar atrás de verdade é desfazer a promoção (servidor e cliente juntos).
     /// </summary>
     public static bool NewLorencia { get; } =
-        OS.GetCmdlineUserArgs().Contains("--lorencia-nova") || OS.GetEnvironment("MU_LORENCIA_NOVA") == "1";
+        !(OS.GetCmdlineUserArgs().Contains("--lorencia-antiga") || OS.GetEnvironment("MU_LORENCIA_NOVA") == "0");
 
     private const string NewLorenciaBuilder = "res://Tools/lorencia_piloto.gd";
     private const string NewLorenciaLayout = "res://Assets/Environment/Lorencia/piloto.json";
@@ -267,8 +267,11 @@ public partial class Game
     {
         2 => "Elf Lala (poções e armaduras), Eo (armas de elfa), o Chaos Goblin e o Guardião do Baú ficam em volta da grande árvore.",
         3 => "Caren, a garçonete (poções e pergaminho), fica na taverna perto da fonte congelada. Estrada sul: Lorencia.",
-        _ => "Hanzo (ferreiro), Lumen (poções), Pasi (maga) e os dois Guardiões do Baú ficam na cidade — clique neles. Tab mostra o mapa e as saídas.",
+        _ => $"Hanzo (armas e escudos), Lumen (poções e flechas), Pasi (maga) e os dois Guardiões do Baú ficam na cidade; {Armorer.Name} (armaduras e orbes), {ShopCatalog.ArmorerPlace} — clique neles. Tab mostra o mapa e as saídas.",
     };
+
+    /// <summary>O Armeiro de Lorencia (2026-12-09): o nome é provisório e vem só do ShopCatalog.</summary>
+    private static NpcTemplate Armorer => ShopCatalog.Npcs[ShopCatalog.ArmorerNpcId];
 
     /// <summary>Nome do mapa atual (cabeçalho do minimapa).</summary>
     public static string CurrentMapName => MapCatalog.Names.TryGetValue(GameSession.MapId, out var name) ? name : "?";

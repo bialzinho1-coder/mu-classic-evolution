@@ -44,6 +44,7 @@ public partial class Game
 
     private async System.Threading.Tasks.Task DevilSquareAsync(byte action, bool openWindow = false, bool quiet = false)
     {
+        if (action == 1 && MapChangeBlocked()) return; // saindo pra seleção de personagem: não entra em evento
         try
         {
             var (success, message, view) = await GameSession.Connection!.SendDevilSquareAsync(action);

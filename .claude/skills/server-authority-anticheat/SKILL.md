@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | O conhecimento por trás da revisão de segurança: que trapaças existem, o que o servidor do projeto confere e em que ele ainda acredita no cliente, e como testar cada furo |
 | Agentes responsáveis | `qa-security-engineer` (análise, teste de trapaça), `backend-multiplayer-engineer` (validação nas mensagens), `software-architect` (onde a validação mora, mudanças de autoridade) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.4 |
 
 ## Finalidade
 
@@ -39,24 +39,24 @@ Conferido no código em 2026-12-09. `H/` = `Server/src/MuClassicEvolution.Server
 **Aprovado:** servidor autoritativo, o cliente nunca decide regra (decisão fixa, `CLAUDE.md`); movimento por distância por pedido, "sem controle de tempo real ainda" (#28); protocolo cifrado (#21); limite de 5 criações de conta por conexão (#134); recarga começa depois de todas as checagens (#66); controle trava o movimento (#106); portão barra a passagem (#103); golpes de arma soltos de perto (#186); trava do item oferecido na troca (#110).
 
 **O servidor confere hoje:**
-- **Sessão:** o personagem vem da conexão, nunca do pacote (`N/GameTcpListener.cs:43-50,779`); só personagem da própria conta (`H/WorldService.cs:22-23`).
+- **Sessão:** o personagem vem da conexão, nunca do pacote (`N/ConnectionSession.cs:10-49`, `N/GameTcpListener.cs:803`); só personagem da própria conta (`H/WorldService.cs:22-23`). Desde a **#192** (aplicada, aguardando o Diretor ver no jogo) a conexão pode sair do mundo sem fechar ("Selecionar personagem", pedido 1194): `LeaveWorld` (`N/GameTcpListener.cs:154`) é a única saída, usada também pelo fim da conexão (`:139`), e só solta o personagem; o resto vence em 6 s como numa desconexão. Com personagem no mundo, o 1020 e o login são recusados (`N/ConnectionSession.cs:24,27-30`); antes, um 1020 trocava o personagem ativo na hora. A contagem de 5 s é só do cliente: sair pelo menu vale o mesmo que fechar o jogo, sem bloqueio de combate (regra em aberto para o Diretor).
 - **Movimento:** distância ≤ 50 unidades (6 m) por pedido, limites do mapa, movimento antigo depois de morte ou teleporte (`H/WorldService.cs:15,56-74`).
 - **Alcance de PvP:** com a posição em memória — corpo a corpo 35, habilidade 70, área 60 (`H/MonsterWorld.cs:9-11`); cidade, party, aliança, evento, morto, mesmo mapa (`H/WorldPvpService.cs:33-48`).
-- **Recargas:** ataque normal pela velocidade de ataque (`H/WorldPvpService.cs:66-68`); habilidade por habilidade (`H/SkillService.cs:162`); atordoado não age (`H/WorldPvpService.cs:58`; `H/SkillService.cs:65`); classe, aprendida, arma, nível, atributo, mana, AG (`H/SkillService.cs:63-158`).
-- **Dano e resultado:** inteiros no servidor; o cliente manda só alvo e habilidade (`H/WorldPvpService.cs:81-172`).
-- **Taxa:** só chat (`H/ChatService.cs:114-120`) e criação de conta, 5 **por conexão** (`N/GameTcpListener.cs:53,847`): reconectar zera a contagem.
+- **Recargas:** ataque normal pela velocidade de ataque (`H/WorldPvpService.cs:65-67`); habilidade por habilidade (`H/SkillService.cs:165`); atordoado não age (`H/WorldPvpService.cs:58`; `H/SkillService.cs:68`); classe, aprendida, arma, nível, atributo, mana, AG (`H/SkillService.cs:66-161`).
+- **Dano e resultado:** inteiros no servidor; o cliente manda só alvo e habilidade (`H/WorldPvpService.cs:79-170`).
+- **Taxa:** só chat (`H/ChatService.cs:114-120`) e criação de conta, 5 **por conexão** (`N/GameTcpListener.cs:44,898`): reconectar zera a contagem.
 
 **O servidor acredita no cliente (furos conhecidos — registrar, não corrigir aqui; a correção espera o Diretor):**
 - **Movimento sem tempo** (P-11): N pedidos seguidos de 50 unidades passam; velocidade só limitada pelo ritmo de resposta.
-- **Sem parede nem portão para jogador** (H-12): a grade de obstáculos só é usada para monstros (`H/MonsterWorld.cs:541`); o Teleporte do mago confere distância, não parede (`H/SkillService.cs:739-741`, a confirmar).
+- **Sem parede nem portão para jogador** (H-12): a grade de obstáculos só é usada para monstros (`H/MonsterWorld.cs:541`); o Teleporte do mago confere distância, não parede (`H/SkillService.cs:729-731`, a confirmar).
 - **Controle não trava o movimento** (H-11): `MoveAsync` não olha lentidão nem congelamento (`H/WorldService.cs:42-83`).
-- **Golpe de arma de longe** (#186): o servidor aceita até 70 unidades (8,4 m) (`H/SkillService.cs:502`); o alcance de 2–3 casas mora só no cliente (`P/ClassicSkills.cs:58-63`, usado só em `C/Game.Skills.cs:24`).
+- **Golpe de arma de longe** (#186): o servidor aceita até 70 unidades (8,4 m) (`H/SkillService.cs:492`); o alcance de 2–3 casas mora só no cliente (`P/ClassicSkills.cs:58-63`, usado só em `C/Game.Skills.cs:25`).
 - **Recarga conferida e gravada sem atomicidade** (`H/SkillCooldownRegistry.cs:19-24`; o mesmo padrão em `H/AttackCooldownRegistry.cs:17-22`). Pedidos de uma conexão são processados em série; a corrida exige uma segunda conexão com o mesmo personagem, que hoje é aceita (P-01). A confirmar com teste.
 - **Sem limite geral de taxa** (P-10); senha do baú sem limite de tentativas (P-10).
-- **Fuga por desconexão:** a presença some 6 s depois do último sinal (`H/MonsterWorld.cs:29,516-517`), e quem não está presente não pode ser atacado (`H/WorldPvpService.cs:36`). Variante **sem desconectar**: um cliente alterado que para de consultar e de andar por 6 s sai da presença e deixa de ser atacável, ainda conectado. Efeito em luta a confirmar.
+- **Fuga por desconexão** (e pelo "Selecionar personagem" da #192, que segue o mesmo caminho): a presença some 6 s depois do último sinal (`H/MonsterWorld.cs:29,516-517`), e quem não está presente não pode ser atacado (`H/WorldPvpService.cs:36`). Variante **sem desconectar**: um cliente alterado que para de consultar e de andar por 6 s sai da presença e deixa de ser atacável, ainda conectado. Efeito em luta a confirmar.
 - **Pedido de valor repetido pelo próprio cliente** (de propósito ou por nova tentativa): sem chave de idempotência; o que protege é a idempotência das operações de valor (`database-persistence`).
 
-**Divergência do protocolo (ameaça de rede, não do cliente):** a sequência não é conferida, apesar de `Documentation/PROTOCOL.md:36` dizer que pacote repetido é descartado (`N/GameTcpListener.cs:158-161`; `N/SecureChannel.cs:139-151`) — divergência nova, fora da seção H da auditoria. Quem ganha com isso é quem está no meio da rede e consegue repetir um pacote capturado na mesma sessão (entre sessões, chave e sal mudam); o jogador trapaceiro já tem as chaves da própria sessão e pode mandar um pedido novo quando quiser, então a repetição não lhe dá nada a mais.
+**Divergência do protocolo (ameaça de rede, não do cliente):** a sequência não é conferida, apesar de `Documentation/PROTOCOL.md:36` dizer que pacote repetido é descartado (`N/GameTcpListener.cs:177-180`; `N/SecureChannel.cs:139-151`) — divergência nova, fora da seção H da auditoria. Quem ganha com isso é quem está no meio da rede e consegue repetir um pacote capturado na mesma sessão (entre sessões, chave e sal mudam); o jogador trapaceiro já tem as chaves da própria sessão e pode mandar um pedido novo quando quiser, então a repetição não lhe dá nada a mais.
 
 **Não existe:** contador de rejeições por motivo, pontuação de suspeita, detecção de robô, anti-cheat de cliente, registro de ações de GM, ferramenta de punição (auditoria F; `live-operations`).
 
@@ -138,3 +138,6 @@ Conferido no código em 2026-12-09. `H/` = `Server/src/MuClassicEvolution.Server
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; `revisar-seguranca` não cobria movimento por tempo, portão nem recarga (auditoria I) |
 | 2026-12-09 | v1.1: sequência não conferida separada como ameaça de rede, e pedido repetido pelo cliente como idempotência; sessão única com uma categoria (A hoje, pela regra da dúvida); limite de criação de conta é por conexão; fuga também sem desconectar; ressalva de grau C em [34]; marcas `(trecho)` e `(C)` nas fontes | Revisão do `qa-security-engineer` de 2026-12-09 (M2, M5, L3, L4, L9) |
+| 2026-12-09 | Versão 1.2: "informação demais" do chão atualizada (#191); citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: "Estado no projeto" com o "Selecionar personagem" (#192): a sessão mora em `ConnectionSession`, `LeaveWorld` é a única saída (menu e fim da conexão), o 1020 e o login recusam quem está no mundo, e a fuga pelo menu equivale à desconexão; citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

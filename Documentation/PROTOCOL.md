@@ -35,6 +35,14 @@
 
 Pacotes com sequência repetida ou fora de ordem são descartados. Opcodes serão definidos incrementalmente conforme cada sistema for especificado.
 
+Os opcodes estão no enum de `Server/src/MuClassicEvolution.Server.Network/LoginMessages.cs`. Mudanças de significado sem opcode novo:
+
+- **Zen no chão (decisão #191, 2026-12-09):** na lista do chão (`GetGroundItemsResponse`, 1131), a entrada com modelo **−1** (`ItemCatalog.ZenTemplateId`) é uma pilha de Zen: o nome vem pronto ("1.234 Zen") e a quantia vai no campo de quantidade. A lista leva só o mapa do personagem, até 450 unidades dele, no máximo 300 entradas, das mais perto para as mais longe. A pilha é pega pelo mesmo pedido do item (`PickUpItemRequest`, 1128), só com o id da pilha. Na resposta de ataque (`AttackResult.ZenGained`, `CombatMessages.cs`), o campo passou a significar **o Zen que caiu no chão** nesse abate, não o Zen somado ao personagem.
+
+- **Selecionar personagem (decisão #192, 2026-12-09):** `LeaveWorldRequest` (1194, sem campos) tira o personagem da conexão sem fechá-la; `LeaveWorldResponse` (1195) tem o formato do `LoginResponse` (sucesso, mensagem, lista de personagens da conta da conexão). Sem personagem ativo, a resposta é recusa, mas ainda com a lista da conta (lista vazia só sem login). Depois disso a conexão volta a "autenticada, sem personagem" e `EnterWorldRequest` (1020) entra de novo; com personagem no mundo, o 1020 e o `LoginRequest` (1000) passaram a ser recusados. O servidor trata o 1194 e o fim da conexão pela mesma função (`GameTcpListener.LeaveWorld`): só solta o personagem da conexão, e o resto (presença, troca, loja, party) vence em 6 s, como numa desconexão. A contagem de 5 s é só do cliente; o servidor aceita a saída a qualquer momento, sem bloqueio de combate. Sem limite de taxa (P-10).
+
+- **Duas armas na mão (decisão #194, 2026-12-09):** sem opcode novo. Uma arma vai para a mão esquerda pelo `MoveItemRequest` (1124) com o espaço de destino 8 (`EquipmentSlot.WeaponLeft`), que antes só aceitava escudo, flechas e o Corvo; o servidor confere classe (Dark Knight e Magic Gladiator), a lista de armas da esquerda, o par com a direita e o requisito (`DualWieldRules`, `InventoryRules`) e recusa com mensagem o resto.
+
 ## Versionamento
 
 Campo de versão do protocolo no handshake — permite rejeitar clientes incompatíveis com mensagem de erro explícita.
@@ -56,3 +64,6 @@ Campo de versão do protocolo no handshake — permite rejeitar clientes incompa
 | Data | Alteração |
 |---|---|
 | 2026-11-27 | Documento criado com a especificação aprovada, substituindo `PROTOCOL_DRAFT.md`. |
+| 2026-12-09 | Zen no chão (#191): modelo −1 na lista do chão (1131), coleta pelo 1128, `ZenGained` = Zen que caiu. |
+| 2026-12-09 | Selecionar personagem (#192): 1194/1195 (sair do mundo sem fechar a conexão); 1020 e 1000 recusam quem já está no mundo. |
+| 2026-12-09 | Duas armas (#194): o 1124 com o espaço 8 aceita arma para o Dark Knight e o Magic Gladiator. |

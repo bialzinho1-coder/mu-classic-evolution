@@ -58,8 +58,7 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         if (controls.IsStunned(attackerId)) return (false, "Você está atordoado/confuso e não pode agir agora.", 0, false);
 
         var items = await db.Items.Where(i => i.CharacterId == attackerId && i.EquippedSlot != null).ToListAsync(cancellationToken);
-        var weapon = items.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
-        var isBow = weapon is not null && ArcheryRules.IsBow(weapon.TemplateId);
+        var isBow = DualWieldRules.HasBow(items);
         if (Problem(attacker, target, isBow ? ArcheryRules.BowReach : PlayerReach.Melee) is { } problem) return (false, problem, 0, false);
 
         var gear = await PlayerGear.LoadAsync(db, attacker, cancellationToken);
@@ -67,9 +66,8 @@ public sealed class WorldPvpService(IDbContextFactory<MuDbContext> dbContextFact
         if (controls.GetMagnitude(attackerId, ControlType.Slow) is { } slow) cooldown = CombatFormulas.ApplyPercentBonus(cooldown, slow); // #106: Gelo
         if (!attackCooldown.TryConsumeAttack(attackerId, cooldown)) return (false, "Aguarde o cooldown de ataque.", 0, false);
 
-        var weaponDamage = weapon is not null && ItemCatalog.Templates.TryGetValue(weapon.TemplateId, out var wt)
-            ? DurabilityRules.WeaponDamage(wt, weapon, _random) : CombatFormulas.PlaceholderWeaponDamage;
-        var attack = CombatFormulas.PhysicalAttack(attacker.Class, attacker.TotalStrength, attacker.TotalAgility, attacker.TotalEnergy, weaponDamage, isBow);
+        // Duas armas (Diretor, 2026-12-09): a média das duas e × 1,1 no ataque físico; com uma arma, igual a antes.
+        var attack = DualWieldRules.PhysicalAttack(attacker, DualWieldRules.WeaponHands(items, attacker.Class, _random));
         attack = CombatFormulas.ApplyPercentBonus(attack, buffs.GetMagnitude(attackerId, BuffEffectType.DamagePercent));
         attack += (int)buffs.GetMagnitude(attackerId, BuffEffectType.DamageFlat);
         attack = ItemOptions.ApplyDamage(attack, gear, attacker.Level);

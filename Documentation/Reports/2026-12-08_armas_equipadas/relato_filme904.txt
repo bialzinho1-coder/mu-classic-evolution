@@ -1,0 +1,3 @@
+modo filme904: jogo aberto em 15.8 s; heroi em (14.7804, -0.000136, 1.44); clipes: 30
+   equipa 904: ok=true 147.5 ms  | mao=lote3_12 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+campo: (44.68508, 0.0, 73.71144) (monstro 0 longe)

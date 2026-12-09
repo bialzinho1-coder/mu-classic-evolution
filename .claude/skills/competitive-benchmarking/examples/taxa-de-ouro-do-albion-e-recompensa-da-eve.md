@@ -70,7 +70,7 @@ Observação de grau: o conteúdo é do estúdio, mas a cópia lida é de um agr
 **7. Não confirmado.** Se as recompensas voltaram depois de 2020; números de uso em qualquer época.
 
 **8. Perguntas para o projeto.**
-- Como uma recompensa impediria que o PK a cobrasse com outra conta, se o servidor não limita contas (`H/LoginService.cs:38-57`) e uma conta tem até 5 personagens (`H/CharacterService.cs:17`)?
+- Como uma recompensa impediria que o PK a cobrasse com outra conta, se o servidor não limita contas (`H/LoginService.cs:45-64`) e uma conta tem até 5 personagens (`H/CharacterService.cs:17`)?
 - A recompensa teria custo de servidor (consulta, notificação) em evento de massa?
 - Categoria: sistema novo de PvP → A, via `competitive-pvp` e `mmorpg-game-design`.
 

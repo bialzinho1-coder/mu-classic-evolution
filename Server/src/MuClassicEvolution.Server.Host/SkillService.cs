@@ -42,17 +42,20 @@ public sealed class SkillService(
         if (gear.MpOnKill) { var maxMp = PlayerGear.MaxMp(character, gear); manaRegistry.Restore(character.Id, maxMp, maxMp / 8); }
     }
 
-    /// <summary>Drop de monstro abatido por habilidade: cai no chão perto do personagem, reservado pra ele (decisão #63).</summary>
-    private (int TemplateId, bool IsExcellent, int Level)? DropOnGround(Character character, int monsterLevel, string monsterName = "")
+    /// <summary>
+    /// O que o monstro deixa (Diretor, 2026-12-09: Zen ou item, nunca os dois; o Zen cai no chão): sorteio de
+    /// <see cref="ZenDropRules.Roll"/>, posto onde o monstro morreu (nos mapas de evento sem posição de monstro, no
+    /// lugar do personagem). Devolve o Zen que caiu (já com o +40% do item, decisão #91) e o item comum.
+    /// </summary>
+    private (long Zen, string? DropName, bool DropExcellent) DropOnGround(Character character, int spawnId, int monsterLevel, string monsterName, GearBonuses gear)
     {
-        foreach (var (dropId, dropLevel) in InvasionRules.Drops(monsterName, _random)) // decisão #115
-            groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5), dropId, dropLevel, false, reservedFor: character.Id);
-        if (QuestRules.RollQuestDrop(character.Class, character.QuestState, monsterLevel, _random) is { } questItem) // decisão #87
-            groundItems.Drop(character.MapId, character.PositionX, character.PositionY, questItem, 0, false, reservedFor: character.Id);
-        if (ItemCatalog.RollMonsterDrop(monsterLevel, _random) is not { } drop) return null;
-        groundItems.Drop(character.MapId, character.PositionX + _random.Next(-4, 5), character.PositionY + _random.Next(-4, 5),
-            drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: character.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
-        return drop;
+        var (x, y) = monsterWorld.Manages(character.MapId) && monsterWorld.Get(character.MapId, spawnId) is { } dead
+            ? ((int)dead.X, (int)dead.Y)
+            : (character.PositionX, character.PositionY);
+        var loot = ZenDropRules.Roll(monsterName, monsterLevel, character.Class, character.QuestState, character.MapId, _random);
+        var zen = ItemOptions.ApplyZen(loot.Zen, gear);
+        var (name, excellent) = groundItems.DropLoot(loot, zen, character.MapId, x, y, character.Id, _random);
+        return (zen, name, excellent);
     }
 
     /// <summary>
@@ -83,21 +86,21 @@ public sealed class SkillService(
             return new SkillValidation(false, $"Você ainda não aprendeu {skill.Name}. {SkillLearningRules.WhereToLearn(skillId)}", 0, 0);
         }
 
-        // Decisão #85: golpe da arma só sai com a arma que o dá.
+        var equipped = await db.Items.Where(i => i.CharacterId == character.Id && i.EquippedSlot != null).ToListAsync(cancellationToken);
+
+        // Decisão #85: golpe da arma só sai com a arma que o dá — em qualquer das duas mãos (duas armas, Diretor 2026-12-09).
         if (ClassicSkills.IsWeaponSkill(skillId))
         {
-            var weapon = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == character.Id && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
-            if (weapon is null || ClassicSkills.WeaponSkill(weapon.TemplateId) != skillId)
-                return new SkillValidation(false, $"{skill.Name} vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.", 0, 0);
-            if (!ItemOptions.HasSkill(weapon.Options)) // decisão #107
-                return new SkillValidation(false, "Essa arma veio sem a opção Skill — ela não dá o golpe.", 0, 0);
+            switch (DualWieldRules.CheckWeaponSkill(equipped, skillId))
+            {
+                case DualWieldRules.WeaponSkillCheck.NoWeapon:
+                    return new SkillValidation(false, $"{skill.Name} vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.", 0, 0);
+                case DualWieldRules.WeaponSkillCheck.NoSkillOption: // decisão #107
+                    return new SkillValidation(false, "Essa arma veio sem a opção Skill — ela não dá o golpe.", 0, 0);
+            }
         }
-        if (skillId == ClassicSkills.Defense) // decisão #107: a Defesa vem com o escudo
-        {
-            var shield = await db.Items.FirstOrDefaultAsync(i => i.CharacterId == character.Id && i.EquippedSlot == EquipmentSlot.WeaponLeft, cancellationToken);
-            if (shield is null || !ShieldRules.GivesDefense(shield.TemplateId) || !ItemOptions.HasSkill(shield.Options))
-                return new SkillValidation(false, $"A Defesa vem com {ClassicSkills.WeaponSkillSource(skillId)}.", 0, 0);
-        }
+        if (skillId == ClassicSkills.Defense && !DualWieldRules.ShieldGivesDefense(equipped)) // decisão #107: a Defesa vem com o escudo (arma na esquerda não conta)
+            return new SkillValidation(false, $"A Defesa vem com {ClassicSkills.WeaponSkillSource(skillId)}.", 0, 0);
 
         if (skill.Type is not (SkillType.Basic or SkillType.Advanced or SkillType.Signature or SkillType.Buff or SkillType.Mobility or SkillType.Aoe))
         {
@@ -164,17 +167,13 @@ public sealed class SkillService(
             return new SkillValidation(false, "Aguarde o cooldown da habilidade.", 0, 0);
         }
 
-        var equippedWeapon = await db.Items.FirstOrDefaultAsync(
-            i => i.CharacterId == character.Id && i.EquippedSlot == EquipmentSlot.WeaponRight, cancellationToken);
-        var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
-        if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
-        {
-            weaponDamage = DurabilityRules.WeaponDamage(weaponTemplate, equippedWeapon, _random);
-        }
-
+        // Duas armas (Diretor, 2026-12-09): a média das duas; o × 1,1 só no ataque físico (a magia fica sem), e o dano
+        // próprio da habilidade soma por fora, sem o bônus (como no original). Com uma arma, igual a antes.
+        var hands = DualWieldRules.WeaponHands(equipped, character.Class, _random);
+        var weaponDamage = hands.WeaponDamage;
         var baseAttack = skill.RequiredAttribute == AttributeType.Energy
-            ? CombatFormulas.MagicAttack(character.Class, character.TotalEnergy, weaponDamage)
-            : CombatFormulas.PhysicalAttack(character.Class, character.TotalStrength, character.TotalAgility, character.TotalEnergy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
+            ? DualWieldRules.MagicAttack(character, hands)
+            : DualWieldRules.PhysicalAttack(character, hands);
         // Decisão #84: + dano próprio da magia/tiro; #85: golpes do DK/MG = físico × 2 (o DK ganha + Energia/1000).
         var skillAttack = (int)((baseAttack + skill.BonusDamage) * ClassicSkills.Multiplier(skill, character.Class, character.TotalEnergy));
 
@@ -183,7 +182,7 @@ public sealed class SkillService(
             skillAttack += QuestRules.ComboDamage(character.TotalStrength, character.TotalAgility, character.TotalEnergy);
 
         // Decisão #89: cada golpe de habilidade também gasta a arma, às vezes.
-        if (equippedWeapon is not null && DurabilityRules.WearWeapon([equippedWeapon], _random) is not null) await db.SaveChangesAsync(cancellationToken);
+        if (DurabilityRules.WearWeapon(equipped, _random) is not null) await db.SaveChangesAsync(cancellationToken); // duas armas: uma das duas, sorteada
 
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
         manaRegistry.TryConsume(character.Id, maxMana, manaCost);
@@ -317,17 +316,9 @@ public sealed class SkillService(
         if (killed && !CastleSiegeRules.IsStructure(character.MapId, monster.SpawnId)) // decisão #103: portão/estátua não dão nada
         {
             xpGained = CombatFormulas.MonsterXpReward(monster.Level, character.Level, _random); // #112
-            zenGained = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(monster.Level, _random), validation.Gear); // decisão #91
             RecoverOnKill(character, validation.Gear);
-
-            character.Zen += zenGained;
             (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken); // decisão #74
-
-            if (DropOnGround(character, monster.Level, monster.Name) is { } drop)
-            {
-                droppedItemIsExcellent = drop.IsExcellent;
-                droppedItemName = ItemCatalog.Templates[drop.TemplateId].Name;
-            }
+            (zenGained, droppedItemName, droppedItemIsExcellent) = DropOnGround(character, spawnId, monster.Level, monster.Name, validation.Gear);
 
             await db.SaveChangesAsync(cancellationToken);
             if (!living) spawnRegistry.SetCurrentHp(character.MapId, spawnId, maxHp); // evento: respawn instantâneo
@@ -342,7 +333,7 @@ public sealed class SkillService(
 
 
         var message = killed
-            ? $"{skill.Name} derrotou {monster.Name}! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
+            ? $"{skill.Name} derrotou {monster.Name}! +{xpGained} XP." + CombatService.ZenNote(zenGained) + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
             : $"{skill.Name} acertou {monster.Name} por {damage} de dano."
               + (counter is { PlayerDied: true } ? $" {monster.Name} revidou e você morreu — renasceu na cidade." : "");
 
@@ -439,20 +430,19 @@ public sealed class SkillService(
             if (killed) anyKilled = true;
             if (killed && !CastleSiegeRules.IsStructure(character.MapId, monster.SpawnId)) // decisão #103
             {
-                var zen = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(monster.Level, _random), gear); // decisão #91
                 RecoverOnKill(character, gear);
                 var (xp, up) = await partyExperience.AwardAsync(db, character, CombatFormulas.MonsterXpReward(monster.Level, character.Level, _random), cancellationToken); // decisão #74
                 totalXp += xp;
-                totalZen += zen;
-                character.Zen += zen;
                 if (up) leveledUp = true;
 
-                if (DropOnGround(character, monster.Level, monster.Name) is { } drop)
+                var (zen, dropName, dropExcellent) = DropOnGround(character, monster.SpawnId, monster.Level, monster.Name, gear); // uma pilha por monstro
+                totalZen += zen;
+                if (dropName is not null)
                 {
                     if (firstDropName is null)
                     {
-                        firstDropName = ItemCatalog.Templates[drop.TemplateId].Name;
-                        firstDropExcellent = drop.IsExcellent;
+                        firstDropName = dropName;
+                        firstDropExcellent = dropExcellent;
                     }
                     else
                     {
@@ -480,7 +470,7 @@ public sealed class SkillService(
             : "";
 
         var message = $"{skill.Name} acertou {hitCount} monstro(s) em área: {string.Join(", ", hitDetails)}. Total: {totalDamage} de dano." +
-            (anyKilled ? $" +{totalXp} XP, +{totalZen} Zen." : "") + dropNote;
+            (anyKilled ? $" +{totalXp} XP." + CombatService.ZenNote(totalZen) : "") + dropNote;
 
         return new AttackResult(
             true, message, totalDamage, anyCritical, anyExcellent, anyKilled,

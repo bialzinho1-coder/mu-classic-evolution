@@ -190,6 +190,10 @@ public enum GameOpcode : ushort
     // Decisão #134: criar conta pela tela de entrada (o pedido tem o formato do LoginRequest).
     RegisterAccountRequest = 1192,
     RegisterAccountResponse = 1193,
+    // Selecionar personagem (Diretor, 2026-12-09): sai do mundo sem fechar a conexão. Pedido sem campos;
+    // resposta no formato do LoginResponse (sucesso, mensagem e a lista de personagens da conta da conexão).
+    LeaveWorldRequest = 1194,
+    LeaveWorldResponse = 1195,
 }
 
 /// <summary>Eventos clássicos aprovados (decisões #15/#17/#19/#32/#33, ver Documentation/RESET_AND_EVENTS.md).</summary>

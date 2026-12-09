@@ -8,8 +8,8 @@ Leia ao calcular custo, raridade ou curva de poder, ou ao avaliar um sistema nov
 |---|---|---|
 | Curva de poder do item | Ataque ou defesa somados por cada fonte do item (base, +N, Vida, opções, asas, Ancient) em cada degrau | Fração do total do personagem, por faixa de atributo |
 | Custo esperado de um degrau | Recursos gastos em média até passar, contando as perdas da falha | Cadeia de Markov (seção 2) |
-| Raridade | Abates esperados até o item: 1 ÷ chance por abate, no nível de monstro certo | `ItemCatalog.cs:342-407`; com P-13, a chance de um item é 3% ÷ tamanho do catálogo elegível |
-| Valor de NPC (piso) | O que o NPC paga: preço ÷ 3, ×2 se Excelente, + um quinto por nível | `ShopCatalog.cs:213-218` |
+| Raridade | Abates esperados até o item: 1 ÷ chance por abate, no nível de monstro certo | `ItemCatalog.cs:360-425`; com P-13, a chance de um item é 3% ÷ tamanho do catálogo elegível |
+| Valor de NPC (piso) | O que o NPC paga: preço ÷ 3, ×2 se Excelente, + um quinto por nível | `ShopCatalog.cs:231-236` |
 | Valor de receita | Preço × (nível+1), ×2 se Excelente; pesa na chance das receitas | `ChaosMixRules.cs:83-87` |
 | Valor de mercado | Preço entre jogadores | Sem medida hoje (só `ILogger` na loja pessoal) |
 | Distância de poder por equipamento | Diferença de TTK entre o mesmo personagem com equipamento comum e topo | `pvp-balancing` |

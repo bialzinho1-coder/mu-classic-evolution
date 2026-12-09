@@ -5,7 +5,7 @@ Responda sim ou não. Qualquer "não" volta para o autor.
 - [ ] As chances usadas são as do código (`JewelRules.cs`, `ChaosMixRules.cs:53`), não as do texto antigo da #70 nem do GDD.
 - [ ] A perda na falha está no custo (volta a +0 até +9; destruição de +9 a +15; taxa cobrada mesmo na falha).
 - [ ] O custo esperado foi calculado com recomeço (cadeia), não pelo preço de uma tentativa.
-- [ ] A raridade está em abates, com as chances de `ItemCatalog.cs:342-366` e a nota sobre P-13.
+- [ ] A raridade está em abates, com as chances de `ItemCatalog.cs:360-384` e a nota sobre P-13.
 - [ ] A curva de poder está em fração do total do personagem, para ataque e para defesa, com os atributos como símbolo.
 - [ ] Excelente foi tratado pela chance da opção (#91), com H-3 citada se o documento aparece.
 - [ ] Sockets aparecem como aprovados e não implementados (H-13), sem valores inventados.

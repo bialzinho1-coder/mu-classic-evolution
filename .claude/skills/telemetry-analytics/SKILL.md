@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método para escolher eventos e métricas, escrever a ficha de cada um, apontar onde nascem no código e ler os números sem concluir demais; não desenha a solução nem escolhe ferramenta |
 | Agentes responsáveis | `software-architect` (onde e como registrar, custo), `backend-multiplayer-engineer` (pontos do código), `qa-security-engineer` (custo no caminho quente, privacidade), `documentation-research-specialist` (ponto jurídico a levar ao especialista) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.4 |
 
 ## Finalidade
 
@@ -47,12 +47,12 @@ Conferido em 2026-12-09 (`H/` = `Server/src/MuClassicEvolution.Server.Host/`, `N
 | Peça | Onde | Limite |
 |---|---|---|
 | `ILogger` com mensagem de modelo (campos nomeados), destino padrão do .NET (console) | `H/appsettings.json:2-8` (nível padrão `Information`, `:4`); 35 chamadas em `Server/src`, 13 delas em `N/GameTcpListener.cs` (contadas em 2026-12-09; a auditoria F diz 24) | Não é consultável; some com a janela; sem identificador estável (usa nome do personagem) |
-| Abate em PvP | `H/WorldPvpService.cs:170` | Só atacante, vítima e "conta PK"; sem habilidade, mapa, nível, dano |
+| Abate em PvP | `H/WorldPvpService.cs:168` | Só atacante, vítima e "conta PK"; sem habilidade, mapa, nível, dano |
 | Troca e compra na loja pessoal | `H/TradeService.cs:234`; `H/PersonalStoreService.cs:164` | A troca registra quantos itens, não quais (`live-operations`) |
 | Início e fim de evento, selo do cerco | `H/BloodCastleService.cs:127,308`; `H/ChaosCastleService.cs:249`; `H/DevilSquareService.cs:187`; `H/CastleSiegeService.cs:223,275,322`; `H/InvasionService.cs:69` | Sem participantes nem prêmio por pessoa |
-| **Endereço IP** em 12 registros, 11 deles ligados no nível padrão: conexão (`N/GameTcpListener.cs:94,124,154`; erro e versão errada `:108,137`), **login com o nome de usuário** (`:830`), criação de conta (`:851`) e de personagem (`:876`), entrada no mundo com o nome do personagem (`:783`), **cada ataque a monstro** (`:691`) e **cada habilidade** (`:714`); `:164`, por pacote, é `Debug` | O log **liga IP a usuário e a personagem**: dado pessoal em texto, sem prazo de guarda (ver Riscos, levar a especialista). E já há um registro de texto por golpe no caminho quente, custo a medir |
+| **Endereço IP** em 12 registros, 11 deles ligados no nível padrão: conexão (`N/GameTcpListener.cs:85,115,173`; erro e versão errada `:108,137`), **login com o nome de usuário** (`:830`), criação de conta (`:851`) e de personagem (`:876`), entrada no mundo com o nome do personagem (`:783`), **cada ataque a monstro** (`:691`) e **cada habilidade** (`:714`); `:164`, por pacote, é `Debug` | O log **liga IP a usuário e a personagem**: dado pessoal em texto, sem prazo de guarda (ver Riscos, levar a especialista). E já há um registro de texto por golpe no caminho quente, custo a medir |
 | Último login sobrescreve o anterior | `H/LoginService.cs:28` | D1/D7/D30 não podem ser reconstruídos depois (`player-retention`) |
-| Aprimoramento: o resultado (subiu ou zerou) é calculado e descartado | `P/InventoryRules.cs:307`; descarte em `H/ItemService.cs:141` (`_`) | Hoje nem o log sabe se deu certo |
+| Aprimoramento: o resultado (subiu ou zerou) é calculado e descartado | `P/InventoryRules.cs:345`; descarte em `H/ItemService.cs:171` (`_`) | Hoje nem o log sabe se deu certo |
 
 Divergências: nenhuma da seção H toca telemetria. Espera decisão do Diretor: **dependência nova** (OpenTelemetry, banco de séries, serviço externo) é A; **guardar dado pessoal** (IP, identificador de máquina) e por quanto tempo é A com parecer de especialista; registrar eventos de jogo em formato estruturado sem dependência nova e sem dado pessoal é B.
 
@@ -95,7 +95,7 @@ Divergências: nenhuma da seção H toca telemetria. Espera decisão do Diretor:
 | Pôr id de jogador como etiqueta de métrica | Facilidade | Evento estruturado; métrica só com etiquetas de poucos valores (05 [51]) |
 | Medir tempo pela média | Hábito | p50, p95, p99 e máximo (05 [51]) |
 | Registrar antes de gravar no banco | Ponto fácil | Depois do `SaveChangesAsync`, senão registra o que não aconteceu |
-| Guardar IP "porque o log já guarda" | Já está lá (`N/GameTcpListener.cs:94,691,714,830` e outros, ver Estado no projeto) | Levar prazo e finalidade ao especialista; não ampliar sem decisão |
+| Guardar IP "porque o log já guarda" | Já está lá (`N/GameTcpListener.cs:85,714,737,881` e outros, ver Estado no projeto) | Levar prazo e finalidade ao especialista; não ampliar sem decisão |
 | Escolher OpenTelemetry ou outro serviço nesta skill | Parece técnico | É do arquiteto; dependência nova é A |
 
 ## Riscos
@@ -132,3 +132,6 @@ Pronta quando: cada evento tem ficha completa com a pergunta e a skill que pede;
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; o projeto não tem telemetria |
 | 2026-12-09 | v1.1: chance da máquina +10 → +11 corrigida para 55% no exemplo; IP no log listado nos 12 pontos (liga IP a usuário e personagem, um registro por golpe); 35 chamadas de log, não 24; catálogo cita a seção das outras skills, não a linha; marcas `(trecho)` e `(C)` nas fontes | Revisão do `qa-security-engineer` de 2026-12-09 (G1, M6, L2, L14) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit; nenhum texto mudou | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

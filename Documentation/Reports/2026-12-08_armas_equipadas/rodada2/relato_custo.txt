@@ -1,0 +1,56 @@
+modo custo: jogo aberto em 17.3 s; heroi em (14.7804, 0.000119, 1.44); clipes: 30
+   equipa 1: ok=true 14.2 ms  | mao=arquivo visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   parado com 1 (volta 1): quadro medio 16.437 ms, mediana 16.058, p95 20.248; processo 35.437 ms; render cpu 2.022 gpu 13.681 ms
+   equipa 903: ok=true 104.6 ms  | mao=lote2_01 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   parado com 903 (volta 1): quadro medio 16.130 ms, mediana 15.923, p95 21.146; processo 51.235 ms; render cpu 2.287 gpu 10.891 ms
+   equipa 904: ok=true 108.6 ms  | mao=lote3_12 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   parado com 904 (volta 1): quadro medio 16.549 ms, mediana 15.869, p95 24.965; processo 50.577 ms; render cpu 5.001 gpu 7.420 ms
+   equipa 1: ok=true 15.2 ms  | mao=arquivo visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   parado com 1 (volta 2): quadro medio 17.890 ms, mediana 16.311, p95 26.356; processo 44.180 ms; render cpu 2.772 gpu 8.044 ms
+   equipa 903: ok=true 4.1 ms  | mao=lote2_01 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   parado com 903 (volta 2): quadro medio 16.196 ms, mediana 15.894, p95 20.189; processo 33.857 ms; render cpu 2.915 gpu 10.115 ms
+   equipa 904: ok=true 4.6 ms  | mao=lote3_12 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   parado com 904 (volta 2): quadro medio 16.196 ms, mediana 15.926, p95 19.831; processo 32.360 ms; render cpu 2.240 gpu 13.637 ms
+   desequipa 7: ok=true 4.5 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   equipa 902: ok=true 114.7 ms  | mao=lote3_02 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   troca para 902: chamada do inventario 114.69 ms; ate o fim do quadro seguinte 132.11 ms
+   desequipa 7: ok=true 3.3 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   equipa 902: ok=true 3.5 ms  | mao=lote3_02 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   troca para 902: chamada do inventario 3.47 ms; ate o fim do quadro seguinte 19.06 ms
+   desequipa 7: ok=true 4.8 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   equipa 27: ok=true 85.3 ms  | mao=lote2_09 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   troca para 27: chamada do inventario 85.30 ms; ate o fim do quadro seguinte 102.56 ms
+   desequipa 7: ok=true 3.8 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   equipa 27: ok=true 5.2 ms  | mao=lote2_09 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   troca para 27: chamada do inventario 5.15 ms; ate o fim do quadro seguinte 20.51 ms
+   desequipa 8: ok=true 0.0 ms | mao=lote2_09 visivel=true postura='2H' escudo=(false)
+   equipa 3013: ok=true 98.9 ms  | mao=lote2_09 visivel=true postura='2H' escudo=escudo_11(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   troca para 3013: chamada do inventario 98.90 ms; ate o fim do quadro seguinte 116.38 ms
+   desequipa 8: ok=true 3.9 ms | mao=lote2_09 visivel=true postura='2H' escudo=(false)
+   equipa 3013: ok=true 4.1 ms  | mao=lote2_09 visivel=true postura='2H' escudo=escudo_11(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   troca para 3013: chamada do inventario 4.12 ms; ate o fim do quadro seguinte 19.89 ms
+   desequipa 7: ok=true 3.8 ms | mao=arquivo visivel=false postura='' escudo=escudo_11(true)
+   equipa 902: ok=true 7.6 ms  | mao=lote3_02 visivel=true postura='' escudo=escudo_11(true) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   troca para 902: chamada do inventario 7.59 ms; ate o fim do quadro seguinte 40.31 ms
+   desequipa 7: ok=true 3.9 ms | mao=arquivo visivel=false postura='' escudo=escudo_11(true)
+   equipa 26: ok=true 79.7 ms  | mao=lote2_15 visivel=true postura='2H' escudo=escudo_11(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   troca para 26: chamada do inventario 79.66 ms; ate o fim do quadro seguinte 99.36 ms
+   desequipa 7: ok=true 5.3 ms | mao=arquivo visivel=false postura='' escudo=escudo_11(true)
+   equipa 25: ok=true 5.5 ms  | mao=lote2_15 visivel=true postura='2H' escudo=escudo_11(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   troca para 25: chamada do inventario 5.49 ms; ate o fim do quadro seguinte 21.79 ms
+   desequipa 8: ok=true 3.2 ms | mao=lote2_15 visivel=true postura='2H' escudo=(false)
+   o que pesa na leitura de res://Assets/Models/Armas/lote2_01.glb (ms): { "ler_com_texturas": 84.7284, "gerar_cena": 0.8842, "empacotar_instanciar": 5.9113, "ler_sem_texturas": 67.8021, "decodificar_jpeg": 81.9971, "jpeg_tamanho": "2048x2048", "mipmaps": 16.9354, "textura_gpu": 36.702 }
+   o que pesa na leitura de res://Assets/Models/Armas/lote2_14.glb (ms): { "ler_com_texturas": 97.4453, "gerar_cena": 1.0454, "empacotar_instanciar": 0.4174, "ler_sem_texturas": 63.8273, "decodificar_jpeg": 63.8317, "jpeg_tamanho": "2048x2048", "mipmaps": 12.5821, "textura_gpu": 35.9791 }
+   o que pesa na leitura de res://Assets/Models/Escudos/escudo_11.glb (ms): { "ler_com_texturas": 89.2181, "gerar_cena": 1.9146, "empacotar_instanciar": 0.438, "ler_sem_texturas": 70.656, "decodificar_jpeg": 64.9607, "jpeg_tamanho": "2048x2048", "mipmaps": 12.0377, "textura_gpu": 33.5079 }
+   desequipa 7: ok=true 5.3 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   itens na mochila (inventario reaplicado): 24.24 ms
+   desequipa 7: ok=true 0.0 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   equipa 902: ok=true 6.7 ms  | mao=lote3_02 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   troca (malhas esquecidas e inventario reaplicado 90 quadros antes) para 902: 6.70 ms
+   desequipa 7: ok=true 3.6 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   equipa 27: ok=true 3.2 ms  | mao=lote2_09 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "?", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "Attack2H" }
+   troca (malhas esquecidas e inventario reaplicado 90 quadros antes) para 27: 3.19 ms
+   desequipa 7: ok=true 3.4 ms | mao=arquivo visivel=false postura='' escudo=(false)
+   equipa 45: ok=true 22.8 ms  | mao=lote2_14 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   troca (malhas esquecidas e inventario reaplicado 90 quadros antes) para 45: 22.84 ms
+   atualizacao do inventario sem mudanca (Show sai cedo): 3.07 ms, 2.37 ms

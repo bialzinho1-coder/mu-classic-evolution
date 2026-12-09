@@ -15,9 +15,9 @@ Quanto tempo, no mínimo, um DK leva para derrubar outro DK igual, no mundo aber
 | Classe | Dark Knight | perfil próprio em `P/ClassFormulas.cs:63-68` |
 | Nível | 200 | |
 | Força / Agilidade / Vitalidade / Energia | 800 / 400 / 500 / 100 | totais, já com itens |
-| Dano médio da arma (W) | 150 | o servidor sorteia entre mínimo e máximo (`DurabilityRules.WeaponDamage`, chamado em `H/WorldPvpService.cs:70-71`) |
+| Dano médio da arma (W) | 150 | o servidor sorteia entre mínimo e máximo (`DurabilityRules.WeaponDamage`, chamado por `DualWieldRules.WeaponHands` em `H/WorldPvpService.cs:70`) |
 | Defesa das peças (A) | 300 | soma das peças equipadas |
-| Opções, asas, escudo, cavalo, Ancient, buffs | nenhum | todos os redutores de `H/WorldPvpService.cs:101-119` ficam neutros |
+| Opções, asas, escudo, cavalo, Ancient, buffs | nenhum | todos os redutores de `H/WorldPvpService.cs:99-117` ficam neutros |
 
 Simplificações declaradas: alvo parado e no alcance (35 unidades, `H/MonsterWorld.cs:9`); sem poção; sem regeneração (o HP só volta 5 s depois do último dano, `P/CombatFormulas.cs:236-237`); o cliente consegue pedir golpes no ritmo da recarga do servidor (o ritmo real do cliente **não** foi medido).
 
@@ -26,15 +26,15 @@ Simplificações declaradas: alvo parado e no alcance (35 unidades, `H/MonsterWo
 ### 3.1 Ataque de quem bate
 - Força → dano no DK: `AttackPerStrength = Avg(6,4) = (1/6 + 1/4)/2 × 9,6 = 2,0` (`P/ClassFormulas.cs:26-29,66`).
 - `AttributeAttack = 2,0 × 800 = 1.600` (`P/ClassFormulas.cs:128-135`); `PhysicalAttack = 1.600 + W = 1.750` (`P/CombatFormulas.cs:84-85`).
-- Sem buff e sem opção, `ApplyPercentBonus`, `DamageFlat` e `ItemOptions.ApplyDamage` não mudam nada (`H/WorldPvpService.cs:72-75`; `P/ItemOptions.cs:271-272`). **Ataque = 1.750.**
+- Sem buff e sem opção, `ApplyPercentBonus`, `DamageFlat` e `ItemOptions.ApplyDamage` não mudam nada (`H/WorldPvpService.cs:71-73`; `P/ItemOptions.cs:287-288`). **Ataque = 1.750.**
 
 ### 3.2 Defesa do alvo
-- `AgilityDefense = 1,0 × 400 = 400` (`P/ClassFormulas.cs:68,141`); `CharacterPhysicalDefense = 400 + A = 700` (`P/CombatFormulas.cs:42-43`; usado em `H/WorldPvpService.cs:86-87`). **Defesa = 700.**
+- `AgilityDefense = 1,0 × 400 = 400` (`P/ClassFormulas.cs:68,141`); `CharacterPhysicalDefense = 400 + A = 700` (`P/CombatFormulas.cs:42-43`; usado em `H/WorldPvpService.cs:84-85`). **Defesa = 700.**
 
 ### 3.3 Chance de acerto
 - Taxa de ataque PvP do DK: `3 × 200 + 400 × 4,5 = 2.400` (`P/ClassFormulas.cs:165-171`).
 - Taxa de defesa PvP do DK: `2 × 200 + 400 × 0,5 = 600` (`P/ClassFormulas.cs:174-179`).
-- `HitChance = 1 − 600/2.400 = 0,75` (`P/ClassFormulas.cs:187-188`; sorteio em `P/CombatFormulas.cs:117-123`, chamado em `H/WorldPvpService.cs:97-100`). Sem escudo, não há bloqueio (`:101`). **p = 0,75.**
+- `HitChance = 1 − 600/2.400 = 0,75` (`P/ClassFormulas.cs:187-188`; sorteio em `P/CombatFormulas.cs:117-123`, chamado em `H/WorldPvpService.cs:95-98`). Sem escudo, não há bloqueio (`:101`). **p = 0,75.**
 
 ### 3.4 Dano de um golpe que acerta
 - Base: `max(1, 1.750 − 700) = 1.050` (`P/CombatFormulas.cs:163`).
@@ -44,7 +44,7 @@ Simplificações declaradas: alvo parado e no alcance (35 unidades, `H/MonsterWo
 ### 3.5 Vida e escudo do alvo
 - HP: `100 + 2 × 200 + 3 × 500 = 2.000` (`P/ClassFormulas.cs:64,115-119`).
 - SD: `1,2 × (800 + 400 + 500 + 100) + 700 + 200²/30 = 2.160 + 700 + 1.333 = 4.193` (`P/VitalsRules.cs:21-22`; a defesa entra pela mesma conta, `H/PlayerGear.cs:29-32`).
-- Teto por golpe na parte do HP: `0,40 × 2.000 = 800` (`P/CombatFormulas.cs:202-205`, aplicado em `H/WorldPvpService.cs:125`).
+- Teto por golpe na parte do HP: `0,40 × 2.000 = 800` (`P/CombatFormulas.cs:202-205`, aplicado em `H/WorldPvpService.cs:123`).
 
 ### 3.6 Fase 1 — quebrar o SD
 - O SD fica com `(int)(dano × 0,9)`, limitado ao SD atual (`P/VitalsRules.cs:17,25-31`; `H/AbilityGaugeRegistry.cs:70-79`).
@@ -57,7 +57,7 @@ Simplificações declaradas: alvo parado e no alcance (35 unidades, `H/MonsterWo
 - HP restante `≈ 2.000 − 466 = 1.534` → faltam 2 golpes que acertam → `2 / 0,75 ≈ 2,7` tentativas.
 
 ### 3.8 Recarga e tempo
-- `AttackCooldownMs = max(300, 1000 − 400 × 1,0 × 1,5) = 400 ms` (`P/CombatFormulas.cs:180-181`, `P/ClassFormulas.cs:68,146`); sem velocidade de item, `max(300, 400 − 0) = 400 ms` (`H/WorldPvpService.cs:66-68`).
+- `AttackCooldownMs = max(300, 1000 − 400 × 1,0 × 1,5) = 400 ms` (`P/CombatFormulas.cs:180-181`, `P/ClassFormulas.cs:68,146`); sem velocidade de item, `max(300, 400 − 0) = 400 ms` (`H/WorldPvpService.cs:65-67`).
 - Tentativas esperadas: `4,6 + 2,7 ≈ 7,3`. **TTK teórico ≈ 7,3 × 0,4 s ≈ 2,9 s** (convenção: tentativas × recarga; contando o primeiro golpe no instante 0, ≈ 2,5 s).
 
 ## 4. Variações (mesma ficha)
@@ -66,7 +66,7 @@ Simplificações declaradas: alvo parado e no alcance (35 unidades, `H/MonsterWo
 |---|---|---|---|
 | Ataque normal, alvo com SD cheio | acima | ≈ 5,5 | ≈ 2,9 s |
 | Ataque normal, alvo **sem SD** (ex.: saiu de outra luta; o SD só volta na cidade, #105) | 2.000 / 800 → 3 golpes | 3 | `3 / 0,75 × 0,4 ≈ 1,6 s` |
-| **Golpe Mortal** (908), alvo com SD cheio | `(1.750 + 70 × 9,6) × (2,0 + 100/1000) = 2.422 × 2,1 ≈ 5.086` de ataque (`P/SkillCatalog.cs:54-55,139`; `P/SkillCatalog.cs:19`; `P/ClassicSkills.cs:264-265`; `H/SkillService.cs:175-179`) → 4.386 por golpe sem crítico. 1º golpe: 3.947 SD, 439 HP; 2º: 246 SD e 800 HP (teto); 3º: 800 HP → cai | 3 | recarga `1000 × max(0,5; 1 − 400/100) = 500 ms` (`P/CombatFormulas.cs:212-213`) → `3 / 0,75 × 0,5 ≈ 2,0 s` |
+| **Golpe Mortal** (908), alvo com SD cheio | `(1.750 + 70 × 9,6) × (2,0 + 100/1000) = 2.422 × 2,1 ≈ 5.086` de ataque (`P/SkillCatalog.cs:54-55,139`; `P/SkillCatalog.cs:19`; `P/ClassicSkills.cs:278-279`; `H/SkillService.cs:174-178`) → 4.386 por golpe sem crítico. 1º golpe: 3.947 SD, 439 HP; 2º: 246 SD e 800 HP (teto); 3º: 800 HP → cai | 3 | recarga `1000 × max(0,5; 1 − 400/100) = 500 ms` (`P/CombatFormulas.cs:212-213`) → `3 / 0,75 × 0,5 ≈ 2,0 s` |
 
 Custos do Golpe Mortal na luta: MP 12, AG 12 (`P/SkillCatalog.cs:139`). AG máxima do DK: `100 + 0,3 × 500 + 0,2 × 400 + 0,15 × 800 = 450` (`P/VitalsRules.cs:44`), recarga `450 × 0,05 + 2 = 24` a cada 3 s (`P/VitalsRules.cs:38-39,52-56`): não limita uma luta de 2 s.
 
@@ -79,7 +79,7 @@ Com `p` = acerto, `cd` = recarga, `D` = `max(1, Atq − Def)`, `c` = crítico, `
 - Dano esperado por golpe que acerta: `E = D × (1 + c)` (+ Excelente, se houver opção).
 - Fase SD: `n₁ ≈ SD / (p × 0,9 × E)`; HP perdido `≈ n₁ × p × 0,1 × E` (cada parte ainda limitada a `T`).
 - Fase HP: `n₂ ≈ ⌈HP_restante / min(E_por_golpe, T)⌉ / p` (o `min` vale golpe a golpe; com crítico, usar a média dos dois casos).
-- `TTK ≈ (n₁ + n₂) × cd`. Some os redutores do alvo (asas, cavalo, −4%, Defesa, Barreira) antes do SD, na ordem de `H/WorldPvpService.cs:104-118`.
+- `TTK ≈ (n₁ + n₂) × cd`. Some os redutores do alvo (asas, cavalo, −4%, Defesa, Barreira) antes do SD, na ordem de `H/WorldPvpService.cs:102-116`.
 
 ## 6. O que este exemplo mostra (método, sem juízo)
 

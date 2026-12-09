@@ -17,6 +17,9 @@ public sealed class CombatService(
 {
     private readonly Random _random = new();
 
+    /// <summary>Drop de Zen (Diretor, 2026-12-09): a mensagem do abate diz que o Zen caiu, não que foi somado.</summary>
+    internal static string ZenNote(long zen) => zen > 0 ? $" {ItemCatalog.ZenName(zen)} no chão." : "";
+
     /// <summary>Decisão #91: "Recupera HP/MP ao matar" — 1/8 do máximo.</summary>
     private void RecoverOnKill(Character character, GearBonuses gear)
     {
@@ -73,24 +76,17 @@ public sealed class CombatService(
         if (hit.Killed && !CastleSiegeRules.IsStructure(character.MapId, spawnId)) // decisão #103
         {
             xpGained = CombatFormulas.MonsterXpReward(template.Level, character.Level, _random); // #112
-            zenGained = CombatFormulas.ZenDrop(template.Level, _random);
-            character.Zen += zenGained;
+            // Drop de Zen (Diretor, 2026-12-09): Zen ou item, nunca os dois; o Zen cai no chão, não vai para o personagem.
+            // O corvo segue sem o +40% do item (como antes).
+            var loot = ZenDropRules.Roll(template.Name, template.Level, character.Class, character.QuestState, character.MapId, _random);
+            zenGained = loot.Zen;
             (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken);
-            foreach (var (dropId, dropLevel) in InvasionRules.Drops(template.Name, _random)) // decisão #115
-                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), dropId, dropLevel, false, reservedFor: characterId);
-            if (QuestRules.RollQuestDrop(character.Class, character.QuestState, template.Level, _random) is { } questItem) // decisão #87
-                groundItems.Drop(character.MapId, (int)view.X, (int)view.Y, questItem, 0, false, reservedFor: characterId);
-            if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
-            {
-                dropExcellent = drop.IsExcellent;
-                groundItems.Drop(character.MapId, (int)view.X + _random.Next(-4, 5), (int)view.Y + _random.Next(-4, 5), drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: characterId, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
-                dropName = ItemCatalog.Templates[drop.TemplateId].Name;
-            }
+            (dropName, dropExcellent) = groundItems.DropLoot(loot, zenGained, character.MapId, (int)view.X, (int)view.Y, characterId, _random);
         }
         await db.SaveChangesAsync(cancellationToken);
 
         var message = hit.Killed
-            ? $"O corvo derrotou {template.Name}! +{xpGained} XP, +{zenGained} Zen." + (dropName is not null ? $" Dropou: {dropName}." : "") + note
+            ? $"O corvo derrotou {template.Name}! +{xpGained} XP." + ZenNote(zenGained) + (dropName is not null ? $" Dropou: {dropName}." : "") + note
             : $"O corvo acertou {template.Name} por {dealt}{(doubled ? " (dano dobrado)" : "")}." + note;
         return new AttackResult(true, message, dealt, doubled, excellent, hit.Killed, Math.Max(0, hit.Hp), view.MaxHp,
             xpGained, zenGained, leveledUp, character.Level, dropName, dropExcellent, null);
@@ -183,16 +179,10 @@ public sealed class CombatService(
             currentHp = maxHp; // mapas de evento: "respawn" simplificado — ver pendência em MonsterSpawnRegistry
         }
 
-        var equippedWeapon = items.Find(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
         if (emptiedArrows is not null) db.Items.Remove(emptiedArrows);
 
-        var weaponDamage = CombatFormulas.PlaceholderWeaponDamage;
-        if (equippedWeapon is not null && ItemCatalog.Templates.TryGetValue(equippedWeapon.TemplateId, out var weaponTemplate))
-        {
-            weaponDamage = DurabilityRules.WeaponDamage(weaponTemplate, equippedWeapon, _random);
-        }
-
-        var attack = CombatFormulas.PhysicalAttack(character.Class, character.TotalStrength, character.TotalAgility, character.TotalEnergy, weaponDamage, equippedWeapon is not null && ArcheryRules.IsBow(equippedWeapon.TemplateId));
+        // Duas armas (Diretor, 2026-12-09): a média das duas e × 1,1 no ataque físico; com uma arma, igual a antes.
+        var attack = DualWieldRules.PhysicalAttack(character, DualWieldRules.WeaponHands(items, character.Class, _random));
         var damageBuff = activeBuffRegistry.GetMagnitude(characterId, BuffEffectType.DamagePercent);
         if (damageBuff > 0)
         {
@@ -233,27 +223,18 @@ public sealed class CombatService(
         if (killed && !structure) // decisão #103: portão/estátua não dão XP, Zen nem drop
         {
             xpGained = CombatFormulas.MonsterXpReward(template.Level, character.Level, _random); // #112
-            zenGained = ItemOptions.ApplyZen(CombatFormulas.ZenDrop(template.Level, _random), gear); // decisão #91: Zen +40%
+            // Drop de Zen (Diretor, 2026-12-09): Zen ou item, nunca os dois; o Zen cai no chão (onde o monstro morreu; nos mapas
+            // de evento sem posição de monstro, no lugar do personagem), reservado como o item (#63). Decisão #91: Zen +40%.
+            var loot = ZenDropRules.Roll(template.Name, template.Level, character.Class, character.QuestState, character.MapId, _random);
+            zenGained = ItemOptions.ApplyZen(loot.Zen, gear);
             RecoverOnKill(character, gear);
 
-            character.Zen += zenGained;
             // Decisão #74: com party, a XP é dividida com os membros perto (quem matou fica com a parte dele).
             (xpGained, leveledUp) = await partyExperience.AwardAsync(db, character, xpGained, cancellationToken);
 
             // Taxa de drop de item "normal" (3%) e, dentro dela, chance de nascer Excelente (~1%) — decisão #25.
             // Desde a decisão #63 o item cai no chão (reservado por 15 s pra quem matou), não direto na mochila.
-            foreach (var (dropId, dropLevel) in InvasionRules.Drops(template.Name, _random)) // decisão #115
-                groundItems.Drop(character.MapId, dropX + _random.Next(-4, 5), dropY + _random.Next(-4, 5), dropId, dropLevel, false, reservedFor: characterId);
-            if (QuestRules.RollQuestDrop(character.Class, character.QuestState, template.Level, _random) is { } questItem) // decisão #87
-                groundItems.Drop(character.MapId, dropX, dropY, questItem, 0, false, reservedFor: characterId);
-            if (ItemCatalog.RollMonsterDrop(template.Level, _random) is { } drop)
-            {
-                droppedItemIsExcellent = drop.IsExcellent;
-                var dropOptions = ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random);
-                groundItems.Drop(character.MapId, dropX + _random.Next(-4, 5), dropY + _random.Next(-4, 5),
-                    drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: characterId, options: dropOptions);
-                droppedItemName = AncientRules.Name(ItemCatalog.Templates[drop.TemplateId].Name, dropOptions); // #93
-            }
+            (droppedItemName, droppedItemIsExcellent) = groundItems.DropLoot(loot, zenGained, character.MapId, dropX, dropY, characterId, _random);
 
             await db.SaveChangesAsync(cancellationToken);
 
@@ -270,7 +251,7 @@ public sealed class CombatService(
 
 
         var message = killed
-            ? $"{template.Name} derrotado! +{xpGained} XP, +{zenGained} Zen." + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
+            ? $"{template.Name} derrotado! +{xpGained} XP." + ZenNote(zenGained) + (droppedItemName is not null ? $" Dropou: {droppedItemName}{(droppedItemIsExcellent ? " (Excelente!)" : "")}." : "")
             : $"Acertou {template.Name} por {damage} de dano."
               + (counter is { PlayerDied: true } ? $" {template.Name} revidou e você morreu — renasceu na cidade." : "");
 

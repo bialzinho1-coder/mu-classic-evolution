@@ -1,0 +1,74 @@
+modo lanca_machado: jogo aberto em 15.9 s; heroi em (14.7804, -0.000136, 1.44); clipes: 30
+campo: (44.60995, 0.0, 74.60042) (monstro 0 longe)
+   equipa 25: ok=true 121.5 ms  | mao=lote2_15 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   25 golpe quadro 20: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   25 golpe quadro 30: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   25 golpe quadro 76: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   25 golpe quadro 86: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   25 Furioso quadro 6: clipe SkillRage; ponto do golpe a 0.75 m dos pes; ponta da arma a 0.75 m (rastros [0.0])
+   25 Furioso quadro 12: clipe SkillRage; ponto do golpe a 1.30 m dos pes; ponta da arma a 0.30 m (rastros [0.0])
+   25 Furioso quadro 18: clipe SkillRage; ponto do golpe a 1.55 m dos pes; ponta da arma a 1.55 m (rastros [0.0])
+   25 Furioso quadro 24: clipe SkillRage; ponto do golpe a 1.66 m dos pes; ponta da arma a 1.66 m (rastros [0.0])
+   25 Furioso quadro 30: clipe SkillRage; ponto do golpe a 1.60 m dos pes; ponta da arma a 1.60 m (rastros [0.0])
+   25 Furioso quadro 36: clipe SkillRage; ponto do golpe a 1.17 m dos pes; ponta da arma a 1.17 m (rastros [0.0])
+   25 Furioso quadro 42: clipe SkillRage; ponto do golpe a 1.17 m dos pes; ponta da arma a 1.17 m (rastros [0.0])
+   25 Furioso quadro 48: clipe SkillRage; ponto do golpe a 1.17 m dos pes; ponta da arma a 1.17 m (rastros [])
+   25 Furioso quadro 54: clipe SkillRage; ponto do golpe a 1.18 m dos pes; ponta da arma a 1.18 m (rastros [])
+   25 Furioso quadro 60: clipe SkillRage; ponto do golpe a 1.21 m dos pes; ponta da arma a 1.21 m (rastros [])
+   25 Furioso quadro 66: clipe SkillRage; ponto do golpe a 1.01 m dos pes; ponta da arma a 1.01 m (rastros [])
+   25 Furioso quadro 72: clipe SkillRage; ponto do golpe a 0.75 m dos pes; ponta da arma a 0.75 m (rastros [])
+   25 Furioso quadro 78: clipe Idle; ponto do golpe a 0.89 m dos pes; ponta da arma a 0.89 m (rastros [])
+   25 Furioso quadro 84: clipe Idle; ponto do golpe a 1.37 m dos pes; ponta da arma a 1.37 m (rastros [])
+   25 Furioso quadro 90: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   25 Furioso quadro 96: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   25 Furioso quadro 102: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   25 Furioso quadro 108: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   25 Furioso quadro 114: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   equipa 45: ok=true 102.1 ms  | mao=lote2_14 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   45 golpe quadro 20: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   45 golpe quadro 30: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   45 golpe quadro 76: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   45 golpe quadro 86: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   45 Furioso quadro 6: clipe SkillRage; ponto do golpe a 0.80 m dos pes; ponta da arma a 0.80 m (rastros [0.0])
+   45 Furioso quadro 12: clipe SkillRage; ponto do golpe a 1.30 m dos pes; ponta da arma a 0.30 m (rastros [0.0])
+   45 Furioso quadro 18: clipe SkillRage; ponto do golpe a 1.36 m dos pes; ponta da arma a 1.36 m (rastros [0.0])
+   45 Furioso quadro 24: clipe SkillRage; ponto do golpe a 1.46 m dos pes; ponta da arma a 1.46 m (rastros [0.0])
+   45 Furioso quadro 30: clipe SkillRage; ponto do golpe a 1.40 m dos pes; ponta da arma a 1.40 m (rastros [0.0])
+   45 Furioso quadro 36: clipe SkillRage; ponto do golpe a 1.07 m dos pes; ponta da arma a 1.07 m (rastros [0.0])
+   45 Furioso quadro 42: clipe SkillRage; ponto do golpe a 1.08 m dos pes; ponta da arma a 1.08 m (rastros [0.0])
+   45 Furioso quadro 48: clipe SkillRage; ponto do golpe a 1.07 m dos pes; ponta da arma a 1.07 m (rastros [])
+   45 Furioso quadro 54: clipe SkillRage; ponto do golpe a 1.08 m dos pes; ponta da arma a 1.08 m (rastros [])
+   45 Furioso quadro 60: clipe SkillRage; ponto do golpe a 1.07 m dos pes; ponta da arma a 1.07 m (rastros [])
+   45 Furioso quadro 66: clipe SkillRage; ponto do golpe a 0.90 m dos pes; ponta da arma a 0.90 m (rastros [])
+   45 Furioso quadro 72: clipe SkillRage; ponto do golpe a 0.67 m dos pes; ponta da arma a 0.67 m (rastros [])
+   45 Furioso quadro 78: clipe Idle; ponto do golpe a 0.62 m dos pes; ponta da arma a 0.62 m (rastros [])
+   45 Furioso quadro 84: clipe Idle; ponto do golpe a 0.66 m dos pes; ponta da arma a 0.66 m (rastros [])
+   45 Furioso quadro 90: clipe Idle; ponto do golpe a 0.69 m dos pes; ponta da arma a 0.69 m (rastros [])
+   45 Furioso quadro 96: clipe Idle; ponto do golpe a 0.70 m dos pes; ponta da arma a 0.70 m (rastros [])
+   45 Furioso quadro 102: clipe Idle; ponto do golpe a 0.70 m dos pes; ponta da arma a 0.70 m (rastros [])
+   45 Furioso quadro 108: clipe Idle; ponto do golpe a 0.70 m dos pes; ponta da arma a 0.70 m (rastros [])
+   45 Furioso quadro 114: clipe Idle; ponto do golpe a 0.69 m dos pes; ponta da arma a 0.69 m (rastros [])
+   equipa 904: ok=true 97.9 ms  | mao=lote3_12 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   904 golpe quadro 20: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   904 golpe quadro 30: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   904 golpe quadro 76: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   904 golpe quadro 86: rastro (ponta do rastro x ponta da malha, m) [0.0]
+   904 Furioso quadro 6: clipe SkillRage; ponto do golpe a 0.75 m dos pes; ponta da arma a 0.75 m (rastros [0.0])
+   904 Furioso quadro 12: clipe SkillRage; ponto do golpe a 1.30 m dos pes; ponta da arma a 0.30 m (rastros [0.0])
+   904 Furioso quadro 18: clipe SkillRage; ponto do golpe a 1.56 m dos pes; ponta da arma a 1.56 m (rastros [0.0])
+   904 Furioso quadro 24: clipe SkillRage; ponto do golpe a 1.68 m dos pes; ponta da arma a 1.68 m (rastros [0.0])
+   904 Furioso quadro 30: clipe SkillRage; ponto do golpe a 1.61 m dos pes; ponta da arma a 1.61 m (rastros [0.0])
+   904 Furioso quadro 36: clipe SkillRage; ponto do golpe a 1.18 m dos pes; ponta da arma a 1.18 m (rastros [0.0])
+   904 Furioso quadro 42: clipe SkillRage; ponto do golpe a 1.19 m dos pes; ponta da arma a 1.19 m (rastros [0.0])
+   904 Furioso quadro 48: clipe SkillRage; ponto do golpe a 1.18 m dos pes; ponta da arma a 1.18 m (rastros [])
+   904 Furioso quadro 54: clipe SkillRage; ponto do golpe a 1.19 m dos pes; ponta da arma a 1.19 m (rastros [])
+   904 Furioso quadro 60: clipe SkillRage; ponto do golpe a 1.22 m dos pes; ponta da arma a 1.22 m (rastros [])
+   904 Furioso quadro 66: clipe SkillRage; ponto do golpe a 1.02 m dos pes; ponta da arma a 1.02 m (rastros [])
+   904 Furioso quadro 72: clipe SkillRage; ponto do golpe a 0.76 m dos pes; ponta da arma a 0.76 m (rastros [])
+   904 Furioso quadro 78: clipe Idle; ponto do golpe a 0.90 m dos pes; ponta da arma a 0.90 m (rastros [])
+   904 Furioso quadro 84: clipe Idle; ponto do golpe a 1.38 m dos pes; ponta da arma a 1.38 m (rastros [])
+   904 Furioso quadro 90: clipe Idle; ponto do golpe a 0.53 m dos pes; ponta da arma a 0.53 m (rastros [])
+   904 Furioso quadro 96: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   904 Furioso quadro 102: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   904 Furioso quadro 108: clipe Idle; ponto do golpe a 0.52 m dos pes; ponta da arma a 0.52 m (rastros [])
+   904 Furioso quadro 114: clipe Idle; ponto do golpe a 0.53 m dos pes; ponta da arma a 0.53 m (rastros [])

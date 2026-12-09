@@ -1672,5 +1672,80 @@
     "escala": 0.9
    }
   ]
+ },
+ "vendinha_do_armeiro": {
+  "descricao": "Vendinha PROVISÓRIA do Armeiro (NPC 14, fora da ponte leste de Lorencia; pedido do Diretor, 2026-12-09): a ideia é a do mercador viajante, com a carroça no lugar do animal de carga que ainda vai ganhar arte própria, dois barris de um lado e um baú fechado e um aberto do outro. Só peças que o projeto já tem. A origem é o pé do NPC, que fica na frente, livre; +Z é a frente do conjunto, +X a direita. Nada fica no tile dele nem na frente dele. Ligado ao NPC em Assets/Models/Npcs/companheiros.json. Medidas pelas caixas dos .glb: 3,6 m de largura (x de -1,64 a 1,96) e 2,8 m de fundo (z de -2,58 a 0,21), até 1,25 m de altura; peças sem se tocar (folga mínima de 0,03 m entre a carroça e o barril de trás).",
+  "partes": [
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_carroca.glb",
+    "pos": [
+     0,
+     0,
+     -1.75
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "escala": 0.5
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
+    "pos": [
+     -1.3,
+     0,
+     -1.45
+    ],
+    "rot": [
+     0,
+     20,
+     0
+    ],
+    "escala": 0.6
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
+    "pos": [
+     -1.1,
+     0,
+     -0.4
+    ],
+    "rot": [
+     0,
+     140,
+     0
+    ],
+    "escala": 0.5
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb",
+    "pos": [
+     1.42,
+     0,
+     -1.45
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "escala": 0.85
+   },
+   {
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_aberto.glb",
+    "pos": [
+     1.38,
+     0,
+     -0.2
+    ],
+    "rot": [
+     0,
+     -20,
+     0
+    ],
+    "escala": 0.8
+   }
+  ]
  }
 }

@@ -68,17 +68,62 @@ public static class MapCatalog
     /// Decisão #118: onde se nasce em Lorencia — o meio da área de chegada da cidade no original (OpenMU, licença MIT:
     /// tiles 133–151 × 118–135).
     /// </summary>
-    public static readonly (int X, int Y) LorenciaSpawn = (FromTile(142), FromTile(126));
+    public static readonly (int X, int Y) LorenciaSpawn = (FromTile(144), FromTile(127)); // DEC-139, etapa 4 (conflito C-1): fora da fonte
 
     /// <summary>
-    /// Decisão #118: a cidade (zona segura) dos mapas fiéis ao original, em unidades lógicas — Lorencia: os tiles 95–172 × 89–147,
-    /// por dentro dos cinco guardas das entradas do original. Os mapas provisórios usam o raio em volta do ponto de renascer.
+    /// DEC-139, etapa 4 (conflito C-3, decidido pelo Diretor em 2026-12-09): a cidade (zona segura) de Lorencia segue o
+    /// desenho da cidade nova — o interior da muralha (com o anel e os vãos dos quatro portões) e as quatro pontes inteiras,
+    /// até a cabeceira de fora. Retângulos em tiles, com as pontas incluídas; são o chão da cidade da planta
+    /// (Client/Assets/Environment/Lorencia/bloqueio.json, "chao_cidade"). Antes (decisão #118) era um retângulo só,
+    /// 95–172 × 89–147. Os mapas provisórios usam o raio em volta do ponto de renascer.
     /// </summary>
-    public static (int MinX, int MinY, int MaxX, int MaxY)? TownArea(int mapId) => mapId switch
+    private static readonly (int MinX, int MinY, int MaxX, int MaxY)[] LorenciaTownTiles =
+    [
+        (111, 105, 156, 150), // interior da muralha, o anel e os vãos dos portões
+        (132, 89, 135, 104),  // ponte sul
+        (132, 151, 135, 166), // ponte norte
+        (96, 126, 110, 129),  // ponte oeste
+        (157, 126, 172, 129), // ponte leste
+    ];
+
+    private static readonly (int MinX, int MinY, int MaxX, int MaxY)[] LorenciaTown = ToUnits(LorenciaTownTiles);
+    private static readonly (int MinX, int MinY, int MaxX, int MaxY)[] NoTown = [];
+
+    private static (int MinX, int MinY, int MaxX, int MaxY)[] ToUnits((int MinX, int MinY, int MaxX, int MaxY)[] tiles)
     {
-        1 => (95 * UnitsPerTile, 89 * UnitsPerTile, 172 * UnitsPerTile + UnitsPerTile - 1, 147 * UnitsPerTile + UnitsPerTile - 1),
-        _ => null,
-    };
+        var units = new (int MinX, int MinY, int MaxX, int MaxY)[tiles.Length];
+        for (var i = 0; i < tiles.Length; i++)
+            units[i] = (tiles[i].MinX * UnitsPerTile, tiles[i].MinY * UnitsPerTile,
+                tiles[i].MaxX * UnitsPerTile + UnitsPerTile - 1, tiles[i].MaxY * UnitsPerTile + UnitsPerTile - 1);
+        return units;
+    }
+
+    /// <summary>A cidade dos mapas fiéis ao original, em unidades lógicas (vazia nos outros mapas).</summary>
+    public static IReadOnlyList<(int MinX, int MinY, int MaxX, int MaxY)> TownAreas(int mapId) => mapId == 1 ? LorenciaTown : NoTown;
+
+    /// <summary>
+    /// O ponto está dentro da cidade do mapa? A única regra da forma da cidade: quem pergunta é <see cref="PkRules.IsSafe"/>.
+    /// Cada retângulo vale como intervalo semiaberto [Min, Max + 1): o fim de um tile é o começo do seguinte, então uma
+    /// posição fracionária (o cliente usa float) não cai numa fresta entre o interior e uma ponte. Para inteiros dá o
+    /// mesmo que Min &lt;= x &lt;= Max.
+    /// </summary>
+    public static bool IsInTown(int mapId, float x, float y)
+    {
+        foreach (var a in TownAreas(mapId))
+            if (x >= a.MinX && x < a.MaxX + 1 && y >= a.MinY && y < a.MaxY + 1) return true;
+        return false;
+    }
+
+    /// <summary>A caixa que envolve a cidade (unidades lógicas), ou nulo se o mapa não tem cidade desenhada. Não é a zona segura: é para desenhar o chão provisório e medir a beirada.</summary>
+    public static (int MinX, int MinY, int MaxX, int MaxY)? TownArea(int mapId)
+    {
+        var areas = TownAreas(mapId);
+        if (areas.Count == 0) return null;
+        var box = areas[0];
+        foreach (var a in areas)
+            box = (Math.Min(box.MinX, a.MinX), Math.Min(box.MinY, a.MinY), Math.Max(box.MaxX, a.MaxX), Math.Max(box.MaxY, a.MaxY));
+        return box;
+    }
 
     /// <summary>
     /// Onde o personagem renasce ao morrer (decisão #64) e aonde o Pergaminho de Retorno leva:

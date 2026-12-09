@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método para avaliar sistemas de reconhecimento competitivo (ranking, título, temporada, arena, duelo, rating, pareamento) e preparar a decisão do Diretor, com as pré-condições técnicas |
 | Agentes responsáveis | `mu-game-designer` (desenho e opções), `software-architect` (dados, pré-condições, portal), `qa-security-engineer` (manipulação e abuso), `backend-multiplayer-engineer` (o que o servidor teria de registrar) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.2 |
 
 ## Finalidade
 
@@ -51,7 +51,7 @@ Conferido no código em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server
 - **P-01** — o servidor não recusa a segunda conexão da mesma conta ou personagem (`Documentation/PROJECT_STATUS.md:235`): abre caminho para conta duplicada e para dois clientes "entregando" vitórias.
 - **P-02** — nenhuma transação nem controle de concorrência nas gravações (`PROJECT_STATUS.md:236`; auditoria F): recompensa de ranking pode ser duplicada; placar persistente pode perder ou repetir escrita.
 - **P-11** — movimento validado só por distância, sem tempo (`PROJECT_STATUS.md:245`; `H/WorldService.cs:15,71`): velocidade alterada decide perseguição, fuga e chegada.
-- Também pesam: sem limite de taxa (P-10), sem teste nos serviços de combate (P-09), sem telemetria estruturada (só `ILogger`, ex.: `H/WorldPvpService.cs:170`), nunca mais de 3 clientes juntos.
+- Também pesam: sem limite de taxa (P-10), sem teste nos serviços de combate (P-09), sem telemetria estruturada (só `ILogger`, ex.: `H/WorldPvpService.cs:168`), nunca mais de 3 clientes juntos.
 
 **Espera decisão do Diretor:** se haverá ranking, de quê, com que recompensa (status ou poder), com que formato e com que pré-condições cumpridas antes.
 
@@ -133,3 +133,4 @@ Conferido no código em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; rankings e temporadas estão entre as lacunas (auditoria G) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; campeão por classe rebaixado a Hipótese (só relato C de trecho); remissão às recompensas competitivas de `mmorpg-economy`; dossiê como anexo | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

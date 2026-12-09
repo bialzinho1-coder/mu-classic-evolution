@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método para classificar um item ou serviço pago pelo grau de pay-to-win, medir o efeito dele na economia e no PvP reais do projeto e levar a decisão ao Diretor |
 | Agentes responsáveis | `mu-game-designer` (efeito no jogo e na progressão), `software-architect` (o que o servidor teria de ter), `qa-security-engineer` (fraude, duplicação, abuso), `documentation-research-specialist` (fontes e pontos legais) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.2 |
 
 ## Finalidade
 
@@ -52,7 +52,7 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 |---|---|---|
 | Joia da Alma: +6→+9 com 50% (75% com Sorte); falha volta a +0 | `P/JewelRules.cs:38-44,68-71` | Proteção da falha, chance maior |
 | Máquina do Caos: +10→+15 com 60/55/50/45/40/35%, 2 milhões de Zen por joia exigida; **falha destrói o item** | `P/ChaosMixRules.cs:29-33,53-54,153-163` | Proteção contra destruição, chance maior, desconto de Zen |
-| Cada nível de aprimoramento soma +2 de dano na arma e +3 de defesa na peça | `P/ItemCatalog.cs:301-314` | Poder direto no PvP |
+| Cada nível de aprimoramento soma +2 de dano na arma e +3 de defesa na peça | `P/ItemCatalog.cs:319-332` | Poder direto no PvP |
 | Penalidade de morte: 2% de XP e Zen (até 10% no PK 2); PK 1/2 pode perder item equipado | `P/PkRules.cs:74-85` | Proteção de perda na morte |
 | Tempo de PK: 3 h jogando por degrau | `P/PkRules.cs:18` | "Limpar PK" pago |
 | Caixas com conteúdo sorteado (Caixa da Sorte, Caixa de Kundun) saem de monstro | #115 | Se vendidas, viram caixa de recompensa paga |
@@ -90,7 +90,7 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 - **Pergunta de Bycer** (R04 [105] (C)): há pressão para gastar? Há vantagem exclusiva? Quem não paga progride em ritmo comparável? Responda com o jogo de hoje.
 - **Pergunta de Shokrizade** (R04 [106] (trecho)): quem paga supera o tempo ou o progresso que o jogo exige?
 - **Conta do aprimoramento**: probabilidade de chegar a +N sem proteção = produto das chances; com proteção que impede a perda, tentativas esperadas = soma de 1/chance por degrau (exemplo em `examples/`). A diferença é o que a loja estaria vendendo.
-- **Conta do PvP**: diferença de atributo × peças (`P/ItemCatalog.cs:301-302`) → dano e defesa → TTK em `pvp-balancing`.
+- **Conta do PvP**: diferença de atributo × peças (`P/ItemCatalog.cs:319-320`) → dano e defesa → TTK em `pvp-balancing`.
 - **Caminho do item pago até o Zen**: o item entra em `Item`? Passa por `TradeRules.OfferProblem`? Vai para a loja pessoal? Se sim, há câmbio implícito dinheiro × Zen.
 - **Comparar com o original**: o que o MU vendia (R04 [43][44] (trecho: [44])) é referência de risco, não de modelo.
 
@@ -143,3 +143,4 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; monetização é lacuna (auditoria G) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; "gatilho de revolta mais forte" rebaixado a Hipótese; ficha como anexo | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

@@ -58,7 +58,7 @@ O aprimoramento com falha é "o sumidouro mais eficiente do levantamento" e "o p
 |---|---|---|---|
 | Joia da Alma +6→+9 | 50% (75% com Sorte), falha volta a +0 (`P/JewelRules.cs:41,68-71`) | Proteção que mantém o nível; chance maior | 4 |
 | Máquina do Caos +10→+15 | 60/55/50/45/40/35%; N Bênçãos + N Almas + 1 Caos + 2 mi Zen × N; falha **destrói** o item (`P/ChaosMixRules.cs:29-33,53-54,153-163`) | Proteção contra destruição (o que o MU vendeu em 2009, R04 [43]); +10% de chance (R04 [44] (trecho)) | 4 |
-| Bônus do nível | +2 de dano na arma e +3 de defesa na peça por nível (`P/ItemCatalog.cs:301-314`) | Item já aprimorado à venda | 5 |
+| Bônus do nível | +2 de dano na arma e +3 de defesa na peça por nível (`P/ItemCatalog.cs:319-332`) | Item já aprimorado à venda | 5 |
 | Asas e Armas do Caos | Chance pelo valor dos itens, até 90% nas asas (`P/ChaosMixRules.cs:56-64`) | Ingrediente pago que aumenta valor/chance | 4-5 |
 | Frutas de atributo | Resultado sorteado (#110) | Fruta à venda | 5 com sorteio |
 | Morte e PK | Perda de XP e Zen; PK perde item (`P/PkRules.cs:74-85`) | Proteção de perda; "limpar PK" | 4 |

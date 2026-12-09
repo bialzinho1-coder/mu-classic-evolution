@@ -61,7 +61,8 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         if (item is null || !ItemCatalog.Templates.TryGetValue(item.TemplateId, out var template))
             return (false, "Item não encontrado no seu inventário.");
 
-        var (success, message) = InventoryRules.Equip(character, items, itemId, InventoryRules.DefaultSlotFor(template, items));
+        // Duas armas (Diretor, 2026-12-09): "usar" a arma escolhe a mão (InventoryRules.DefaultSlotFor).
+        var (success, message) = InventoryRules.Equip(character, items, itemId, InventoryRules.DefaultSlotFor(item, template, items, character.Class));
         if (success) await db.SaveChangesAsync(cancellationToken);
         return (success, message);
     }
@@ -114,6 +115,7 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         var items = await db.Items.Where(i => i.CharacterId == characterId).ToListAsync(cancellationToken);
         var (taken, message, ground) = groundItems.TryTake(groundId, characterId, character.MapId, character.PositionX, character.PositionY);
         if (!taken || ground is null) return (false, message, Snapshot(character, items));
+        if (ground.IsZen) return await PickUpZenAsync(db, character, items, ground);
 
         var template = ItemCatalog.Templates[ground.TemplateId];
         // Decisão #68: poção pega do chão completa pilhas que já existem na mochila.
@@ -127,6 +129,34 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
             db.Items.Add(created);
         await db.SaveChangesAsync(cancellationToken);
         return (true, $"Você pegou {template.Name}{(ground.Quantity > 1 ? $" ×{ground.Quantity}" : "")}{(ground.IsExcellent ? " (Excelente)" : "")}.", Snapshot(character, items));
+    }
+
+    /// <summary>
+    /// Pilha de Zen pega (Diretor, 2026-12-09): já saiu do chão sob a trava do registro, então paga uma vez só; quem pega fica
+    /// com tudo, com ou sem party. O crédito é uma soma no banco numa instrução só (Zen = Zen + pilha), sem regravar o valor
+    /// lido antes, para não apagar uma compra ou troca ao mesmo tempo. Não usa o cancelamento da conexão (revisão de QA): um
+    /// cancelamento que chegasse depois de o banco gravar devolveria ao chão uma pilha já paga. A pilha só volta ao chão
+    /// se a gravação NÃO foi confirmada.
+    /// </summary>
+    private async Task<(bool Success, string Message, InventorySnapshot Inventory)> PickUpZenAsync(MuDbContext db, Character character,
+        List<Item> items, GroundItem pile)
+    {
+        var committed = false;
+        try
+        {
+            var updated = await db.Characters.Where(c => c.Id == character.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(c => c.Zen, c => c.Zen + pile.Zen), CancellationToken.None);
+            if (updated == 0) throw new InvalidOperationException("Personagem sumiu do banco ao pegar Zen.");
+            committed = true;
+        }
+        catch when (!committed)
+        {
+            groundItems.Restore(pile);
+            throw;
+        }
+
+        character.Zen = await db.Characters.Where(c => c.Id == character.Id).Select(c => c.Zen).FirstAsync(CancellationToken.None); // só para a resposta
+        return (true, $"Você pegou {ItemCatalog.ZenName(pile.Zen)}.", Snapshot(character, items));
     }
 
     public async Task<(bool Success, string Message, InventorySnapshot Inventory)> ApplyJewelAsync(
@@ -180,10 +210,14 @@ public sealed class ItemService(IDbContextFactory<MuDbContext> dbContextFactory,
         var character = await db.Characters.FirstOrDefaultAsync(c => c.Id == characterId, cancellationToken);
         if (character is null) return (false, "Personagem não encontrado.", Array.Empty<GroundItemInfo>());
 
-        var list = groundItems.ListMap(character.MapId)
-            .Where(g => ItemCatalog.Templates.ContainsKey(g.TemplateId))
-            .Select(g => new GroundItemInfo(g.GroundId, g.TemplateId, AncientRules.Name(ItemCatalog.Templates[g.TemplateId].Name, g.Options), g.UpgradeLevel, g.IsExcellent,
-                g.X, g.Y, (int)ItemCatalog.Templates[g.TemplateId].Slot, g.Quantity))
+        // Só o que está perto (o raio dos monstros, #118) e no máximo as 300 entradas mais próximas: o pacote cabe nos 65.535 bytes.
+        // A pilha de Zen vai com o modelo -1, o nome "1.234 Zen" e a quantia na quantidade (sem opcode novo).
+        var list = groundItems.ListNear(character.MapId, character.PositionX, character.PositionY)
+            .Where(g => g.IsZen || ItemCatalog.Templates.ContainsKey(g.TemplateId))
+            .Select(g => g.IsZen
+                ? new GroundItemInfo(g.GroundId, ItemCatalog.ZenTemplateId, ItemCatalog.ZenName(g.Zen), 0, false, g.X, g.Y, 0, g.Quantity)
+                : new GroundItemInfo(g.GroundId, g.TemplateId, AncientRules.Name(ItemCatalog.Templates[g.TemplateId].Name, g.Options), g.UpgradeLevel, g.IsExcellent,
+                    g.X, g.Y, (int)ItemCatalog.Templates[g.TemplateId].Slot, g.Quantity))
             .ToList();
         return (true, "OK", list);
     }

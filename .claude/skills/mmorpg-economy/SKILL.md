@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como mapear o que cria e o que destrói Zen e itens, medir inflação e concentração, e avaliar uma mudança pelo efeito no balanço |
 | Agentes responsáveis | `mu-game-designer` (regra), `backend-multiplayer-engineer` (fluxos no código), `qa-security-engineer` (duplicação e trapaça) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.3 |
 
 ## Finalidade
 
@@ -40,21 +40,23 @@ Não use quando (vá para):
 
 ## Estado no projeto
 
-Aprovado: **#63** (Zen por abate e drop), **#70** (NPC compra joia a 1/3; ninguém vende joia), **#71** (máquina), **#89** (conserto), **#95** (troca, sem taxa), **#96** (loja pessoal), **#104** (imposto do castelo, cofre, Lord Mix), **#115** (invasões e caixas), **#18** (guilda).
+**Lojas de Lorencia (#195; aguardando o Diretor ver no jogo):** o Hanzo vende só as 11 armas e escudos do Dark Knight; o Armeiro provisório (NPC 14), fora da ponte leste, vende os sets do Dark Knight, do Magic Gladiator e do Dark Lord, os orbes e o Cetro Simples; flechas também no bar; preços não mudaram e nenhum item novo entrou à venda (`Persistence/ShopCatalog.cs`).
+
+Aprovado: **#63** (drop no chão, reservado 15 s, some em 2 min), **#191** (aplicada, aguardando o Diretor ver no jogo: o Zen do abate cai no chão e precisa ser pego; Zen ou item, nunca os dois; sem item, Zen em 50% dos abates; nada na Devil Square; fica inteiro com quem pega), **#70** (NPC compra joia a 1/3; ninguém vende joia), **#71** (máquina), **#89** (conserto), **#95** (troca, sem taxa), **#96** (loja pessoal), **#104** (imposto do castelo, cofre, Lord Mix), **#115** (invasões e caixas), **#18** (guilda).
 
 Implementado (conferido em 2026-12-09; `Persistence/` = `Server/src/MuClassicEvolution.Server.Persistence/`, `Host/` = `Server/src/MuClassicEvolution.Server.Host/`). Todas as linhas que mudam Zen no servidor foram listadas por busca; o balanço completo está em `examples/`.
 
 | Tipo | Principais | Onde |
 |---|---|---|
-| Torneiras de Zen | Abate (nível × 50 ±20%, × 1 + 0,4 por peça com "Zen +40%"), venda ao NPC, caixas, eventos, saque do cofre do castelo | `CombatService.cs:236-239`; `ShopService.cs:85-86,183`; `BloodCastleService.cs:300`; `DevilSquareService.cs:184`; `ChaosCastleService.cs:233`; `CastleSiegeService.cs:362` |
-| Sumidouros de Zen | Compra ao NPC, máquina do Caos (+ taxa), conserto, missão, guilda, teleporte, cofre (taxa de saque), Chaos Castle, morte | `ShopService.cs:59`; `InventoryRules.cs:209,233,374`; `ItemService.cs:224,291`; `GuildService.cs:61`; `WorldService.cs:101`; `VaultService.cs:102,123`; `ChaosCastleService.cs:321`; `WorldPvpService.cs:184` |
-| Transferências | Troca, loja pessoal, baú da conta, imposto → cofre do castelo | `TradeService.cs:229-230`; `PersonalStoreService.cs:150-151`; `VaultService.cs:165-166`; `ShopService.cs:60`; `ItemService.cs:166` |
-| Itens que entram | Drop (3% + especiais 3,3%), caixas, Lord Mix (3 joias por dia), prêmios de evento e do Golden Archer | `ItemCatalog.cs:342-407`; `InvasionRules.cs:112-126`; `CastleSiegeRules.cs:52-53` |
-| Itens que saem | Falha da máquina (destrói), joias gastas, venda ao NPC | `InventoryRules.cs:339-404`; `JewelRules.cs:68-71` |
+| Torneiras de Zen | Abate: pilha no chão (#191), só quando não saiu item e com 50% (nível × 50 ±20%, × 1 + 0,4 por peça com "Zen +40%" no golpe e nas habilidades; sem o bônus no corvo e nas invocações); o Zen só entra quando alguém pega a pilha, e a pilha não pega some em 2 min. Venda ao NPC, caixas, eventos, saque do cofre do castelo | sorteio `ZenDropRules.cs:27-35` e `ItemCatalog.cs:34`; bônus `CombatService.cs:229` e `SkillService.cs:57`; crédito ao pegar `ItemService.cs:147-148`; `ShopService.cs:85-86,183`; `BloodCastleService.cs:300`; `DevilSquareService.cs:184`; `ChaosCastleService.cs:233`; `CastleSiegeService.cs:362` |
+| Sumidouros de Zen | Compra ao NPC, máquina do Caos (+ taxa), conserto, missão, guilda, teleporte, cofre (taxa de saque), Chaos Castle, morte | `ShopService.cs:59`; `InventoryRules.cs:247,271,412`; `ItemService.cs:258,325`; `GuildService.cs:61`; `WorldService.cs:101`; `VaultService.cs:102,123`; `ChaosCastleService.cs:321`; `WorldPvpService.cs:182` |
+| Transferências | Troca, loja pessoal, baú da conta, imposto → cofre do castelo | `TradeService.cs:229-230`; `PersonalStoreService.cs:150-151`; `VaultService.cs:165-166`; `ShopService.cs:60`; `ItemService.cs:196` |
+| Itens que entram | Drop (3% + especiais 3,3%), caixas, Lord Mix (3 joias por dia), prêmios de evento e do Golden Archer | `ItemCatalog.cs:360-425`; `InvasionRules.cs:112-126`; `CastleSiegeRules.cs:52-53` |
+| Itens que saem | Falha da máquina (destrói), joias gastas, venda ao NPC | `InventoryRules.cs:377-442`; `JewelRules.cs:68-71` |
 
 Divergência e correção da auditoria (achado desta skill):
-- A auditoria atribui "compra, conserto e mistura" a `InventoryRules.cs:209,233,374`; na verdade 209 e 233 são criar e curar pet do Treinador. Compra é `ShopService.cs:59` e conserto `ItemService.cs:224`.
-- A auditoria não lista a torneira das caixas (`ShopService.cs:183`) nem o sumidouro da missão (`ItemService.cs:291`).
+- A auditoria atribui "compra, conserto e mistura" a `InventoryRules.cs:247,271,412`; na verdade 209 e 233 são criar e curar pet do Treinador. Compra é `ShopService.cs:59` e conserto `ItemService.cs:258`.
+- A auditoria não lista a torneira das caixas (`ShopService.cs:183`) nem o sumidouro da missão (`ItemService.cs:325`).
 
 Lido no código, não reproduzido (risco alto): troca e loja pessoal sem transação nem controle de concorrência (P-02, P-03) → `database-persistence`. Não há marca de item intransferível (`TradeRules.cs:29-32`). Registro só em `ILogger` (`TradeService.cs:232`; `PersonalStoreService.cs:164`).
 
@@ -66,7 +68,7 @@ Espera decisão do Diretor: qualquer preço, taxa, recompensa ou sumidouro novo;
 
 - **Torneira** cria Zen ou item do nada; **sumidouro** destrói; **transferência** só muda de dono (o imposto do castelo é transferência: sai do comprador e entra no cofre, e o dono saca). O preço base do NPC é sumidouro.
 - **Massa monetária ativa** = Zen em personagens + baús de contas ativas. **Inflação** = massa e preços subindo mais rápido que a produção de bens.
-- **Joia como moeda**: o NPC paga um piso fixo (Bless 10.000, Soul 15.000, Chaos 8.000; `ShopCatalog.cs:191-193,213-218`) e ninguém vende; isso ancora o preço entre jogadores. Hipótese no MU (pesquisa 04 [46] (C, trecho)).
+- **Joia como moeda**: o NPC paga um piso fixo (Bless 10.000, Soul 15.000, Chaos 8.000; `ShopCatalog.cs:209-211,231-236`) e ninguém vende; isso ancora o preço entre jogadores. Hipótese no MU (pesquisa 04 [46] (C, trecho)).
 - **Duplicação** é torneira ilegal; com troca livre, espalha em horas.
 - **Recompensas competitivas** (imposto e cofre do castelo, Lord Mix, prêmios dos eventos, item que cai do PK): medir valor por evento e por guilda e a parcela que vai às N maiores, separando torneira de transferência; inventário e método em `references/fundamentos.md` §7.
 - Métodos de medida e playbook: `references/fundamentos.md`.
@@ -132,3 +134,5 @@ Pronta quando: cada fluxo tem arquivo:linha e tipo; torneira e sumidouro estão 
 |---|---|---|
 | 2026-12-09 | Versão 1.0 | Biblioteca de skills competitivas (missão do Diretor de 2026-12-09) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; antipadrão de restringir a troca rebaixado a Hipótese; recompensas competitivas (§7 de `references/fundamentos.md` e Fundamentos); item do filtro na checklist; modelo como anexo; descrição encurtada | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: "Estado no projeto" com o Zen do abate no chão (Zen ou item, 50%, crédito ao pegar): torneira do abate em cerca de 47% da anterior; citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: "Estado no projeto" com as lojas de Lorencia divididas (#195; preços e itens à venda iguais); citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

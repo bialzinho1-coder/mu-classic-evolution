@@ -1,0 +1,81 @@
+MEDIDAS - RODADA 2 (2026-12-09): correcoes pedidas pelo critico (CRITICA.md). Dentro do jogo, offline, cavaleiro, 1600x900,
+60 qps fixos (o custo sem qps fixo). Copia de teste C:\tmp\mu178. Contas completas: contas_rodada2.txt; relatos: relato_*.txt.
+
+glb do heroi: o coordenador trocou hero_knight.glb (so o rosto) as 09:55:23.
+  - com o glb antigo (d1f5f6e2...): r2_golpes antes904 (09:36), depois904 (09:38), antes25 (09:52)
+  - ambigua: r2_golpes depois25 (iniciada 09:55:05; o jogo terminou de abrir ~09:55:24, junto da troca)
+  - com o glb novo (6358ecad...): r2_escudo_busca (10:03 e 10:27), r2_escudo antes (10:06), r2_corrida (10:09),
+    troca (10:30), r2_escudo depois (10:33), custo (10:36)
+md5 no fim: hero_knight.glb 6358ecad1641d9292b1d6e0988b9f72c (o esperado agora); pegadas.json ecbbf852ecb507ce6cf7672dda88a605 (igual).
+
+------------------------------------------------------------------------------------------------------------------
+GRAVE 1 - habilidades de uma mao na postura 2H
+  aparencia.json, postura "2H": + SkillRage -> Attack2H, SkillDeathStab -> Attack2H2, Hit -> Idle2H. Buff e SkillSpin ficam.
+  Tempo do efeito: o cliente pede a fracao de impacto (ImpactDelay/ImpactFractionOf) e a janela do rastro (TrailWindow) pelo
+  nome de origem sem o sufixo da postura (HeroGearView.TimingClip: Attack2H -> Attack, Attack2H2 -> Attack2). AnimationRules.cs
+  nao foi tocado.
+  Medida: 'pico' = amostra em que a ponta da arma anda mais rapido no golpe (a lamina passando pelo alvo); 'para' = quando cai
+  abaixo de 25% do pico; 'efeito' = quadro em que o alvo perde vida (sai no mesmo await do VFX). Tempos em segundos do clipe.
+
+                     antes (clipe de uma mao)                               depois
+  904 Furioso        ponta -0,167 m; esq. solta 100%; pico 0,45 s,          ponta +0,016 m; esq. solta 0%; pico 0,33, para 0,38,
+                     efeito 0,53 s (+83 ms do pico, 10 ms depois de parar)  efeito 0,34 s (+17 ms do pico)
+  904 Mortal         ponta -0,110 m; solta 100%; pico 0,27, efeito 0,33     ponta +0,761 m; solta 0%; pico 0,27, para 0,40,
+                     (+50 ms)                                               efeito 0,33 (+50 ms)
+  25  Furioso        ponta -0,161 m; solta 100%; efeito +83 ms do pico      ponta +0,022 m; solta 0%; efeito +17 ms do pico
+  25  Mortal         ponta -0,103 m; solta 100%; efeito +50 ms              ponta +0,763 m; solta 0%; efeito +50 ms
+  Sem a correcao do nome (conta, nao filmado): o Furioso com Attack2H por tras usaria 0,4167 x 1,0 s = efeito aos 0,42 s,
+  +87 ms do pico e 40 ms depois de a lamina parar.
+  Alternativa medida: Mortal com SkillImpale2H (estocada) - ponta +0,978 m, mao no cabo, mas o efeito sai aos 0,30 s com a
+  estocada parada aos 0,17 s (+183 ms do pico). Ficou o Attack2H2.
+  ACHADO (fora do pedido, nao corrigido): o mesmo atraso vale para o Empalar das lancas na postura 2H aprovada na rodada 1
+  (SkillImpale2H com o tempo do "SkillImpale"): o efeito sai ~130 ms depois de a estocada parar.
+
+  Giratorio (SkillSpin de uma mao, mantido): 904 ponta -0,026 m, esq. solta 100%; 25 ponta -0,019 m, solta 100%.
+    O efeito sai aos 0,31 s e o pico do giro e aos 0,64 s (-283 ms): ja era assim com a espada da base (regra de 32% do #126).
+  Fortaleza: ficou o Buff (uma mao): 904 ponta -0,079 m, 25 -0,072 m, esq. solta 100%.
+    A alternativa Idle2H foi medida e recusada: o Idle2H tem 6,0 s; como gesto ele toca a 1,8x por 3,3 s, sem gesto nenhum
+    (so o parado acelerado), o efeito sai a 1,07 s em vez de 0,35 s e andar so corta depois de 1,8 s. Arma no alto e maos no
+    cabo, mas nao le como habilidade (rodada2/filmes/depois904_904_fortaleza_idle).
+
+GRAVE 2 - Hit na postura 2H
+  904: antes ponta -0,192 m, esq. solta 100% | depois (Idle2H) ponta +2,616 m, solta 0%
+  25:  antes ponta -0,183 m, solta 95%       | depois ponta +2,604 m, solta 0%
+  Entrada e saida: maior salto de pose 0,96 graus ao entrar no Hit e 0,19 ao voltar ao Idle (sem tranco).
+  Mas a reacao a dano some: o Hit vira o proprio parado, a pose quase nao muda (salto maximo 0,99 graus). Fica so o numero
+  vermelho do dano. E o Idle2H como Hit dura 6,0 s (enquanto dura, outra pancada nao recomeca o Hit; nao trava nada).
+  Death (so registrado, sem correcao): 904 e 25 caem com o clipe de base, ponta min +0,232 / +0,235 m (nao atravessa o chao),
+  mao esq. solta 100% / 98% (a arma vai numa mao so na queda). Filmes antes904_904_morte, antes25_25_morte.
+
+GRAVE 3 - escudo (escudo 3000 redondo, 3001 pipa, 3008 torre; numeros iguais nos tres)
+  medida: |u.y| = quanto o alto do escudo aponta para cima (1 em pe, 0 deitado ao comprido); 'deitado' = |u.y| < 0,5.
+  O que o critico viu na corrida nao e a face virada: a face ja aponta para fora do antebraco (face p/ fora +0,92 a +0,96 em
+  todos os clipes). E o comprido do escudo que segue o antebraco, e na corrida o antebraco vai na horizontal.
+  Busca (3008, andando e correndo de verdade no campo, golpes no lugar), quadros deitados por clipe:
+     encaixe                     Parado Andar Correr Attack Attack2 Defesa
+     atual (giro 0, plano 0)       0/123  0/48  58/122  6/47   5/47   10/59
+     plano +45 (escolhido)         0      0      0/122  0/47  19/47    9/59   (parado inclinado: |u.y| 0,82)
+     plano -45                    57     31     72      16     13      13
+     plano +90                   123     31     35      38     39      40
+     giro +45 em volta do braco    0      0     58       6      5      10     (face mais para tras)
+     giro -45                      0      0     58       6      5      10
+     6 cm mais perto do cotovelo: igual ao atual (centro 6 cm mais alto)
+  Depois (codigo: ShieldTilt = 45): correndo 0/122 deitado (era 58/122), Attack 0/47 (era 6), Attack2 19/47 (era 5),
+  Defesa 9/59 (era 10). Parado o escudo fica inclinado 35 graus (|u.y| 0,93 -> 0,82): ver escudo_antes_depois.jpg.
+  Defesa: nenhum encaixe poe a face para a frente; em todos ela fica de lado (p/ frente -0,44, p/ fora +0,81). Isso nao se
+  resolve no encaixe: precisa de uma postura de braco propria para o escudo.
+
+MEDIOS / LEVES
+  (a) corrida, ponta x chao e x pes (corrida_r2.csv): 901 correndo ponta min +0,118 m, a 0,41 m do pe mais perto;
+      902 +0,275 m, a 0,35 m; 903 +0,048 m, a 0,45 m. Nenhuma atravessa o chao nem o pe.
+  (b) lanca com Giratorio, Fortaleza e Mortal: filmada e medida (acima, linhas 25).
+  (c) troca andando, mistura 0,15 s -> 0,10 s: quadros com a arma deitada na janela de cada troca 1/3/1/3/2 -> 1/1/1/1/1;
+      maior salto 34,1 graus nas duas (no primeiro passo, como sem troca), na troca para o 904 14,9 -> 21,7 (abaixo dos 22,8
+      do proprio Walk). A ponta a -0,236 m continua: e o 1o quadro do 904 na pegada 2H sobre o braco ainda de uma mao
+      (q210), antes da mistura agir; trocar a malha no meio da mistura nao foi feito. Ficou 0,10 s.
+  (d) custo da primeira troca depois da mistura nova (relato_custo.txt): sem pre-carga 902 114,7 ms, 27 85,3, 3013 98,9,
+      26 79,7, 903 104,6, 904 108,6; trocas seguintes 3,5-7,6 ms. Com pre-carga: 902 6,7, 27 3,2, 45 22,8 ms; o item entrar
+      na mochila (inicio da pre-carga) 24,2 ms. Quadro parado 16,1-17,9 ms (vsync a 60 Hz).
+
+diff.txt: C:\tmp\armas_jogo\diff.txt (diff -ruN --strip-trailing-cr, sem os ajudantes de teste). GraphicsSettings.cs ficou de
+fora: difere porque o projeto real foi mudado as 09:55 (sombra SoftHigh); nao e desta tarefa e a copia de teste nao foi tocada.

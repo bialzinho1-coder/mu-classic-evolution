@@ -1,0 +1,8 @@
+13:17:08 personagens da conta: TesteNovato nv 5, TesteVeterano nv 380, MagoTeste nv 150, ElfaTeste nv 170, GladTeste nv 300
+13:17:08 ENTRAR TesteNovato: ok=True mapa=1 Lorencia pos (141, 119) [1130,952] parede=False segura=True
+13:17:08 alvo: Skeleton Warrior nv 19 em (123, 169) [986,1356] parede=False segura=False
+13:17:09 a p‚ at‚ o monstro: chegou a (123, 170) [990,1362] parede=False segura=False (141 c‚lulas)
+13:17:18 MORREU; o servidor manda renascer em mapa 1 (144, 127) [1156,1020] parede=False segura=True
+13:17:24 depois de renascer: HP 185/185; posi‡Æo no servidor (144, 127) [1156,1020] parede=False segura=True ok=True 'Movimento aplicado.'
+13:17:24 volta ao ponto de partida: chegou a (141, 119) [1130,952] parede=False segura=True (24 c‚lulas)
+13:17:24 FIM TesteNovato em (141, 119) [1130,952] parede=False segura=True HP 185/185

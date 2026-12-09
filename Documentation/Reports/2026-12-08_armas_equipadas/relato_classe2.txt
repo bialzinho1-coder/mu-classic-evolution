@@ -1,0 +1,3 @@
+modo classe: jogo aberto em 20.4 s; heroi em (14.7804, -0.000136, 1.44); clipes: 10
+classe: { "class": 2, "gear": false, "shield_node": false, "sword": &"Weapon_Staff", "sword_visible": true, "clips": 10 }
+classe depois: { "class": 2, "gear": false, "shield_node": false, "sword": &"Weapon_Staff", "sword_visible": true, "clips": 10 }

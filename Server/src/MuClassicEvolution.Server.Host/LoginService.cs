@@ -28,12 +28,19 @@ public sealed class LoginService(IDbContextFactory<MuDbContext> dbContextFactory
         account.LastLoginAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
-        var characters = account.Characters
-            .Select(c => new LoginCharacterInfo(c.Name, (byte)c.Class, c.Level))
-            .ToList();
-
-        return (true, "Login bem-sucedido.", account.Id, characters);
+        return (true, "Login bem-sucedido.", account.Id, account.Characters.Select(ToInfo).ToList());
     }
+
+    /// <summary>Selecionar personagem (Diretor, 2026-12-09): a mesma lista do login, relida (nível e classe de agora).</summary>
+    public async Task<IReadOnlyList<LoginCharacterInfo>> ListCharactersAsync(Guid accountId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var rows = await db.Characters.Where(c => c.AccountId == accountId)
+            .Select(c => new { c.Name, c.Class, c.Level }).ToListAsync(cancellationToken);
+        return rows.Select(c => new LoginCharacterInfo(c.Name, (byte)c.Class, c.Level)).ToList();
+    }
+
+    private static LoginCharacterInfo ToInfo(Character c) => new(c.Name, (byte)c.Class, c.Level);
 
     /// <summary>Decisão #134: cria a conta pedida na tela de entrada (regras em <see cref="AccountRules"/>).</summary>
     public async Task<(bool Success, string Message)> RegisterAsync(string username, string password, CancellationToken cancellationToken)

@@ -1,0 +1,180 @@
+== antes25
+   25_fortaleza   clipe Buff         tempo por Buff       impacto 0.3200; ponta min -0.072 m, pomo min +0.465 m; mao esq. med 0.662 m, solta 100% (64 q); arma em cima aos 0.255 s do clipe (ponta 3.25 m); efeito aos 0.299 s -> +51 ms
+      sequencia de clipes: Hit -> Buff -> Idle; velocidade 0.850
+   25_giratorio   clipe SkillSpin    tempo por SkillSpin  impacto 0.3200; ponta min -0.049 m, pomo min +0.581 m; mao esq. med 0.720 m, solta 100% (46 q); ponta mais rapida aos 0.642 s do clipe; efeito aos 0.311 s -> -283 ms do pico
+      sequencia de clipes: Hit -> SkillSpin -> Idle -> Hit; velocidade 1.167
+   25_empalar     clipe SkillImpale  tempo por SkillImpale impacto 0.3200; ponta min +1.002 m, pomo min +0.475 m; mao esq. med 0.131 m, solta   0% (46 q); estocada chega aos 0.338 s do clipe (ponta a 0.16 m do eixo do alvo); efeito aos 0.300 s -> -33 ms
+      sequencia de clipes: Hit -> SkillImpale -> Idle; velocidade 1.125
+   25_hit         clipe Hit          tempo por Idle       impacto 0.3200; ponta min +2.624 m, pomo min +0.466 m; mao esq. med 0.105 m, solta   0% (159 q)
+      sequencia de clipes: Idle -> Hit; velocidade 1.000
+   25_morte       clipe Death        tempo por Death      impacto 0.3200; ponta min +0.235 m, pomo min -0.040 m; mao esq. med 0.521 m, solta  98% (138 q)
+      sequencia de clipes: Idle -> Death -> Idle; velocidade 1.000
+== antes904
+   904_fortaleza  clipe Buff         tempo por Buff       impacto 0.3200; ponta min -0.079 m, pomo min +1.004 m; mao esq. med 0.823 m, solta 100% (64 q); arma em cima aos 0.255 s do clipe (ponta 3.26 m); efeito aos 0.299 s -> +51 ms
+      sequencia de clipes: Hit -> Buff -> Idle; velocidade 0.850
+   904_giratorio  clipe SkillSpin    tempo por SkillSpin  impacto 0.3200; ponta min -0.057 m, pomo min +1.004 m; mao esq. med 0.895 m, solta 100% (46 q); ponta mais rapida aos 0.642 s do clipe; efeito aos 0.311 s -> -283 ms do pico
+      sequencia de clipes: Idle -> Hit -> SkillSpin -> Idle -> Hit; velocidade 1.167
+   904_empalar    clipe SkillImpale  tempo por SkillImpale impacto 0.3200; ponta min +1.004 m, pomo min +1.056 m; mao esq. med 0.134 m, solta   0% (46 q); estocada chega aos 0.338 s do clipe (ponta a 0.25 m do eixo do alvo); efeito aos 0.300 s -> -33 ms
+      sequencia de clipes: Hit -> SkillImpale -> Idle; velocidade 1.125
+   904_hit        clipe Hit          tempo por Idle       impacto 0.3200; ponta min +2.637 m, pomo min +1.116 m; mao esq. med 0.110 m, solta   0% (159 q)
+      sequencia de clipes: Idle -> Hit; velocidade 1.000
+   904_morte      clipe Death        tempo por Death      impacto 0.3200; ponta min +0.232 m, pomo min +0.142 m; mao esq. med 0.978 m, solta 100% (138 q)
+      sequencia de clipes: Idle -> Death -> Idle; velocidade 1.000
+== depois25
+   25_fortaleza   clipe Buff         tempo por Buff       impacto 0.3200; ponta min +2.564 m, pomo min +0.413 m; mao esq. med 0.100 m, solta   0% (64 q); arma em cima aos 0.255 s do clipe (ponta 3.11 m); efeito aos 0.299 s -> +51 ms
+      sequencia de clipes: Hit -> Idle -> Buff -> Idle; velocidade 0.850
+   25_giratorio   clipe SkillSpin    tempo por SkillSpin  impacto 0.3200; ponta min +0.973 m, pomo min +0.490 m; mao esq. med 0.117 m, solta   0% (46 q); ponta mais rapida aos 0.253 s do clipe; efeito aos 0.311 s -> +50 ms do pico
+      sequencia de clipes: Idle -> Hit -> SkillSpin -> Idle -> Hit; velocidade 1.167
+   25_empalar     clipe SkillImpale  tempo por SkillImpale impacto 0.3700; ponta min +1.003 m, pomo min +0.475 m; mao esq. med 0.131 m, solta   0% (46 q); estocada chega aos 0.338 s do clipe (ponta a 0.23 m do eixo do alvo); efeito aos 0.338 s -> +0 ms
+      sequencia de clipes: Idle -> SkillImpale -> Idle; velocidade 1.125
+   25_hit         clipe Hit          tempo por Hit        impacto 0.3200; ponta min +2.570 m, pomo min +0.437 m; mao esq. med 0.105 m, solta   0% (42 q)
+      sequencia de clipes: Idle -> Hit -> Idle; velocidade 1.000
+   25_morte       clipe Death        tempo por Death      impacto 0.3200; ponta min +0.679 m, pomo min +0.150 m; mao esq. med 0.098 m, solta   0% (138 q)
+      sequencia de clipes: Idle -> Death -> Idle; velocidade 1.000
+== depois904
+   904_fortaleza  clipe Buff         tempo por Buff       impacto 0.3200; ponta min +2.562 m, pomo min +1.050 m; mao esq. med 0.095 m, solta   0% (64 q); arma em cima aos 0.255 s do clipe (ponta 3.12 m); efeito aos 0.299 s -> +51 ms
+      sequencia de clipes: Hit -> Idle -> Buff -> Idle; velocidade 0.850
+   904_giratorio  clipe SkillSpin    tempo por SkillSpin  impacto 0.3200; ponta min +0.975 m, pomo min +1.071 m; mao esq. med 0.121 m, solta   0% (46 q); ponta mais rapida aos 0.253 s do clipe; efeito aos 0.311 s -> +50 ms do pico
+      sequencia de clipes: Hit -> SkillSpin -> Idle -> Hit; velocidade 1.167
+   904_empalar    clipe SkillImpale  tempo por SkillImpale impacto 0.3700; ponta min +1.003 m, pomo min +1.056 m; mao esq. med 0.134 m, solta   0% (46 q); estocada chega aos 0.338 s do clipe (ponta a 0.22 m do eixo do alvo); efeito aos 0.338 s -> +0 ms
+      sequencia de clipes: Idle -> SkillImpale -> Idle; velocidade 1.125
+   904_hit        clipe Hit          tempo por Hit        impacto 0.3200; ponta min +2.583 m, pomo min +1.083 m; mao esq. med 0.111 m, solta   0% (42 q)
+      sequencia de clipes: Idle -> Hit -> Idle; velocidade 1.000
+   904_morte      clipe Death        tempo por Death      impacto 0.3200; ponta min +0.679 m, pomo min +0.345 m; mao esq. med 0.105 m, solta   0% (138 q)
+      sequencia de clipes: Idle -> Death -> Idle; velocidade 1.000
+== projeto904
+   904_fortaleza  clipe Buff         tempo por Buff       impacto 0.3200; ponta min -0.079 m, pomo min +1.004 m; mao esq. med 0.823 m, solta 100% (64 q); arma em cima aos 0.255 s do clipe (ponta 3.26 m); efeito aos 0.299 s -> +51 ms
+      sequencia de clipes: Hit -> Buff -> Idle; velocidade 0.850
+   904_giratorio  clipe SkillSpin    tempo por SkillSpin  impacto 0.3200; ponta min -0.057 m, pomo min +1.005 m; mao esq. med 0.895 m, solta 100% (46 q); ponta mais rapida aos 0.642 s do clipe; efeito aos 0.311 s -> -283 ms do pico
+      sequencia de clipes: Hit -> SkillSpin -> Idle -> Hit; velocidade 1.167
+   904_empalar    clipe SkillImpale  tempo por SkillImpale impacto 0.3700; ponta min +1.002 m, pomo min +1.056 m; mao esq. med 0.134 m, solta   0% (46 q); estocada chega aos 0.338 s do clipe (ponta a 0.22 m do eixo do alvo); efeito aos 0.338 s -> +0 ms
+      sequencia de clipes: Hit -> SkillImpale -> Idle; velocidade 1.125
+   904_hit        clipe Hit          tempo por Idle       impacto 0.3200; ponta min +2.637 m, pomo min +1.116 m; mao esq. med 0.110 m, solta   0% (159 q)
+      sequencia de clipes: Idle -> Hit; velocidade 1.000
+   904_morte      clipe Death        tempo por Death      impacto 0.3200; ponta min +0.232 m, pomo min +0.142 m; mao esq. med 0.978 m, solta 100% (138 q)
+      sequencia de clipes: Idle -> Death -> Idle; velocidade 1.000
+== arquivo25
+   25_fortaleza   clipe Buff         tempo por Buff       impacto 0.3200; ponta min +2.530 m, pomo min +0.396 m; mao esq. med 0.099 m, solta   0% (64 q); arma em cima aos 0.255 s do clipe (ponta 3.11 m); efeito aos 0.299 s -> +51 ms
+      sequencia de clipes: Hit -> Idle -> Buff -> Idle; velocidade 0.850
+   25_fortaleza_volta   Idle(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.424 m, pomo min +0.317 m
+   25_giratorio   clipe SkillSpin    tempo por SkillSpin  impacto 0.3200; ponta min +0.963 m, pomo min +0.493 m; mao esq. med 0.103 m, solta   0% (46 q); ponta mais rapida aos 0.253 s do clipe; efeito aos 0.311 s -> +50 ms do pico
+      sequencia de clipes: Hit -> Idle -> SkillSpin -> Idle -> Hit; velocidade 1.167
+   25_giratorio_volta   Hit(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.378 m, pomo min +0.356 m
+   25_empalar     clipe SkillImpale  tempo por SkillImpale impacto 0.3700; ponta min +0.956 m, pomo min +0.479 m; mao esq. med 0.103 m, solta   0% (46 q); estocada chega aos 0.338 s do clipe (ponta a 0.16 m do eixo do alvo); efeito aos 0.338 s -> +0 ms
+      sequencia de clipes: Hit -> Idle -> SkillImpale -> Idle -> Hit; velocidade 1.125
+   25_empalar_volta     Hit(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.378 m, pomo min +0.356 m
+   25_hit         clipe Hit          tempo por Hit        impacto 0.3200; ponta min +2.570 m, pomo min +0.437 m; mao esq. med 0.101 m, solta   0% (42 q)
+      sequencia de clipes: Idle -> Hit -> Idle; velocidade 1.000
+   25_hit_volta         Idle(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.424 m, pomo min +0.317 m
+   25_morte       clipe Death        tempo por Death      impacto 0.3200; ponta min +0.679 m, pomo min +0.150 m; mao esq. med 0.096 m, solta   0% (138 q)
+      sequencia de clipes: Idle -> Death -> Idle; velocidade 1.000
+   25_morte_volta       Idle(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.455 m, pomo min +0.316 m
+== arquivo904
+   904_fortaleza  clipe Buff         tempo por Buff       impacto 0.3200; ponta min +2.562 m, pomo min +1.050 m; mao esq. med 0.096 m, solta   0% (64 q); arma em cima aos 0.255 s do clipe (ponta 3.12 m); efeito aos 0.299 s -> +51 ms
+      sequencia de clipes: Hit -> Idle -> Buff -> Idle; velocidade 0.850
+   904_fortaleza_volta  Idle(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.436 m, pomo min +0.970 m
+   904_giratorio  clipe SkillSpin    tempo por SkillSpin  impacto 0.3200; ponta min +0.965 m, pomo min +1.067 m; mao esq. med 0.107 m, solta   0% (46 q); ponta mais rapida aos 0.253 s do clipe; efeito aos 0.311 s -> +50 ms do pico
+      sequencia de clipes: Hit -> Idle -> SkillSpin -> Idle -> Hit; velocidade 1.167
+   904_giratorio_volta  Hit(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.388 m, pomo min +0.991 m
+   904_hit        clipe Hit          tempo por Hit        impacto 0.3200; ponta min +2.583 m, pomo min +1.083 m; mao esq. med 0.106 m, solta   0% (42 q)
+      sequencia de clipes: Idle -> Hit -> Idle; velocidade 1.000
+   904_hit_volta        Idle(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.436 m, pomo min +0.970 m
+   904_morte      clipe Death        tempo por Death      impacto 0.3200; ponta min +0.679 m, pomo min +0.345 m; mao esq. med 0.103 m, solta   0% (138 q)
+      sequencia de clipes: Idle -> Death -> Idle; velocidade 1.000
+   904_morte_volta      Idle(1 q) -> Walk(48 q) -> Run(71 q); Walk/Run: 119 q, mao esq. solta 0%, ponta min +2.467 m, pomo min +0.974 m
+== r3_escudo3000\escudo_r3.csv
+   3000_inc00   Attack        alto em pe |u.y| med 0.79; comprido deitado (<0,5)  12%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3000_inc00   Attack2       alto em pe |u.y| med 0.84; comprido deitado (<0,5)  10%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3000_inc00   Idle          alto em pe |u.y| med 0.93; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3000_inc00   Run           alto em pe |u.y| med 0.49; comprido deitado (<0,5)  47%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3000_inc00   SkillDefense  alto em pe |u.y| med 0.79; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3000_inc00   Walk          alto em pe |u.y| med 0.84; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3000_inc20   Attack        alto em pe |u.y| med 0.80; comprido deitado (<0,5)   6%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3000_inc20   Attack2       alto em pe |u.y| med 0.81; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3000_inc20   Idle          alto em pe |u.y| med 0.95; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3000_inc20   Run           alto em pe |u.y| med 0.67; comprido deitado (<0,5)  31%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3000_inc20   SkillDefense  alto em pe |u.y| med 0.75; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3000_inc20   Walk          alto em pe |u.y| med 0.90; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3000_inc30   Attack        alto em pe |u.y| med 0.77; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3000_inc30   Attack2       alto em pe |u.y| med 0.76; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3000_inc30   Idle          alto em pe |u.y| med 0.92; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3000_inc30   Run           alto em pe |u.y| med 0.75; comprido deitado (<0,5)  22%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3000_inc30   SkillDefense  alto em pe |u.y| med 0.70; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3000_inc30   Walk          alto em pe |u.y| med 0.89; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3000_inc45   Attack        alto em pe |u.y| med 0.68; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3000_inc45   Attack2       alto em pe |u.y| med 0.64; comprido deitado (<0,5)  40%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3000_inc45   Idle          alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3000_inc45   Run           alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3000_inc45   SkillDefense  alto em pe |u.y| med 0.61; comprido deitado (<0,5)  15%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3000_inc45   Walk          alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+== r3_escudo3001\escudo_r3.csv
+   3001_inc00   Attack        alto em pe |u.y| med 0.79; comprido deitado (<0,5)  12%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3001_inc00   Attack2       alto em pe |u.y| med 0.84; comprido deitado (<0,5)  10%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3001_inc00   Idle          alto em pe |u.y| med 0.93; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3001_inc00   Run           alto em pe |u.y| med 0.49; comprido deitado (<0,5)  49%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3001_inc00   SkillDefense  alto em pe |u.y| med 0.79; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3001_inc00   Walk          alto em pe |u.y| med 0.84; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3001_inc20   Attack        alto em pe |u.y| med 0.80; comprido deitado (<0,5)   6%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3001_inc20   Attack2       alto em pe |u.y| med 0.81; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3001_inc20   Idle          alto em pe |u.y| med 0.95; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3001_inc20   Run           alto em pe |u.y| med 0.67; comprido deitado (<0,5)  31%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3001_inc20   SkillDefense  alto em pe |u.y| med 0.75; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3001_inc20   Walk          alto em pe |u.y| med 0.90; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3001_inc30   Attack        alto em pe |u.y| med 0.77; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3001_inc30   Attack2       alto em pe |u.y| med 0.76; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3001_inc30   Idle          alto em pe |u.y| med 0.92; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3001_inc30   Run           alto em pe |u.y| med 0.75; comprido deitado (<0,5)  22%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3001_inc30   SkillDefense  alto em pe |u.y| med 0.70; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3001_inc30   Walk          alto em pe |u.y| med 0.89; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3001_inc45   Attack        alto em pe |u.y| med 0.68; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3001_inc45   Attack2       alto em pe |u.y| med 0.64; comprido deitado (<0,5)  40%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3001_inc45   Idle          alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3001_inc45   Run           alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3001_inc45   SkillDefense  alto em pe |u.y| med 0.61; comprido deitado (<0,5)  15%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3001_inc45   Walk          alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+== r3_escudo3008\escudo_r3.csv
+   3008_inc00   Attack        alto em pe |u.y| med 0.79; comprido deitado (<0,5)  12%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3008_inc00   Attack2       alto em pe |u.y| med 0.84; comprido deitado (<0,5)  10%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3008_inc00   Idle          alto em pe |u.y| med 0.93; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3008_inc00   Run           alto em pe |u.y| med 0.49; comprido deitado (<0,5)  47%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3008_inc00   SkillDefense  alto em pe |u.y| med 0.79; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3008_inc00   Walk          alto em pe |u.y| med 0.84; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3008_inc20   Attack        alto em pe |u.y| med 0.80; comprido deitado (<0,5)   6%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3008_inc20   Attack2       alto em pe |u.y| med 0.81; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3008_inc20   Idle          alto em pe |u.y| med 0.95; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3008_inc20   Run           alto em pe |u.y| med 0.67; comprido deitado (<0,5)  31%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3008_inc20   SkillDefense  alto em pe |u.y| med 0.75; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3008_inc20   Walk          alto em pe |u.y| med 0.90; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3008_inc30   Attack        alto em pe |u.y| med 0.77; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3008_inc30   Attack2       alto em pe |u.y| med 0.76; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3008_inc30   Idle          alto em pe |u.y| med 0.92; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3008_inc30   Run           alto em pe |u.y| med 0.75; comprido deitado (<0,5)  22%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3008_inc30   SkillDefense  alto em pe |u.y| med 0.70; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3008_inc30   Walk          alto em pe |u.y| med 0.89; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+   3008_inc45   Attack        alto em pe |u.y| med 0.68; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3008_inc45   Attack2       alto em pe |u.y| med 0.64; comprido deitado (<0,5)  40%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3008_inc45   Idle          alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3008_inc45   Run           alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3008_inc45   SkillDefense  alto em pe |u.y| med 0.61; comprido deitado (<0,5)  15%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3008_inc45   Walk          alto em pe |u.y| med 0.82; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+== r3a_escudo3000\escudo_r3.csv
+   3000_arq30   Attack        alto em pe |u.y| med 0.77; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3000_arq30   Attack2       alto em pe |u.y| med 0.76; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3000_arq30   Idle          alto em pe |u.y| med 0.92; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3000_arq30   Run           alto em pe |u.y| med 0.75; comprido deitado (<0,5)  22%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3000_arq30   SkillDefense  alto em pe |u.y| med 0.70; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3000_arq30   Walk          alto em pe |u.y| med 0.89; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+== r3a_escudo3001\escudo_r3.csv
+   3001_arq30   Attack        alto em pe |u.y| med 0.77; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3001_arq30   Attack2       alto em pe |u.y| med 0.76; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3001_arq30   Idle          alto em pe |u.y| med 0.92; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3001_arq30   Run           alto em pe |u.y| med 0.75; comprido deitado (<0,5)  22%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3001_arq30   SkillDefense  alto em pe |u.y| med 0.70; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3001_arq30   Walk          alto em pe |u.y| med 0.89; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q
+== r3a_escudo3008\escudo_r3.csv
+   3008_arq30   Attack        alto em pe |u.y| med 0.77; comprido deitado (<0,5)   0%; face |n.y| med 0.42 (tabua >0,7:   0%); frente -0.20; fora +0.77; 47 q
+   3008_arq30   Attack2       alto em pe |u.y| med 0.76; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente -0.11; fora +0.90; 47 q
+   3008_arq30   Idle          alto em pe |u.y| med 0.92; comprido deitado (<0,5)   0%; face |n.y| med 0.28 (tabua >0,7:   0%); frente +0.15; fora +0.95; 123 q
+   3008_arq30   Run           alto em pe |u.y| med 0.75; comprido deitado (<0,5)  22%; face |n.y| med 0.25 (tabua >0,7:   0%); frente +0.26; fora +0.92; 122 q
+   3008_arq30   SkillDefense  alto em pe |u.y| med 0.70; comprido deitado (<0,5)  16%; face |n.y| med 0.18 (tabua >0,7:   0%); frente -0.44; fora +0.81; 59 q
+   3008_arq30   Walk          alto em pe |u.y| med 0.89; comprido deitado (<0,5)   0%; face |n.y| med 0.31 (tabua >0,7:   0%); frente +0.14; fora +0.94; 48 q

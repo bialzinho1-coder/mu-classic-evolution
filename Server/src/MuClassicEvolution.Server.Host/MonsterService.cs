@@ -153,20 +153,16 @@ public sealed class MonsterWorldTicker(MonsterWorld world, IDbContextFactory<MuD
                     await using var db = await dbContextFactory.CreateDbContextAsync(stoppingToken);
                     var owner = await db.Characters.FirstOrDefaultAsync(c => c.Id == kill.Owner, stoppingToken);
                     if (owner is null || kill.MapId == CastleSiegeRules.MapId) continue; // decisão #103: o Vale de Loren só tem portões e estátuas
-                    var zen = CombatFormulas.ZenDrop(kill.MonsterLevel, _random);
-                    owner.Zen += zen;
                     var (xp, _) = await partyExperience.AwardAsync(db, owner, CombatFormulas.MonsterXpReward(kill.MonsterLevel, owner.Level, _random), stoppingToken);
-                    foreach (var (dropId, dropLevel) in InvasionRules.Drops(kill.MonsterName, _random)) // decisão #115
-                        groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, dropId, dropLevel, false, reservedFor: owner.Id);
-                    if (QuestRules.RollQuestDrop(owner.Class, owner.QuestState, kill.MonsterLevel, _random) is { } questItem) // decisão #87
-                        groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, questItem, 0, false, reservedFor: owner.Id);
-                    if (ItemCatalog.RollMonsterDrop(kill.MonsterLevel, _random) is { } drop)
-                        groundItems.Drop(kill.MapId, (int)kill.X, (int)kill.Y, drop.TemplateId, drop.Level, drop.IsExcellent, reservedFor: owner.Id, options: ItemOptions.RollDrop(drop.TemplateId, drop.IsExcellent, _random));
+                    // Drop de Zen (Diretor, 2026-12-09): Zen ou item, nunca os dois; o Zen cai no chão reservado à dona, sem o +40% (como antes).
+                    var loot = ZenDropRules.Roll(kill.MonsterName, kill.MonsterLevel, owner.Class, owner.QuestState, kill.MapId, _random);
+                    groundItems.DropLoot(loot, loot.Zen, kill.MapId, (int)kill.X, (int)kill.Y, owner.Id, _random);
                     await db.SaveChangesAsync(stoppingToken);
+                    var zenNote = CombatService.ZenNote(loot.Zen);
                     world.EnqueueChat([owner.Id], new ChatLine((byte)ChatKind.System, Guid.Empty, "", "",
-                        kill.SummonName == MonsterWorld.PoisonKill ? $"{kill.MonsterName} morreu envenenado: +{xp} XP, +{zen} Zen." // decisão #113
-                        : kill.SummonName == "" ? $"{kill.MonsterName} caiu com o dano refletido: +{xp} XP, +{zen} Zen." // decisão #91
-                                          : $"{kill.SummonName} derrotou {kill.MonsterName}: +{xp} XP, +{zen} Zen."));
+                        kill.SummonName == MonsterWorld.PoisonKill ? $"{kill.MonsterName} morreu envenenado: +{xp} XP.{zenNote}" // decisão #113
+                        : kill.SummonName == "" ? $"{kill.MonsterName} caiu com o dano refletido: +{xp} XP.{zenNote}" // decisão #91
+                                          : $"{kill.SummonName} derrotou {kill.MonsterName}: +{xp} XP.{zenNote}"));
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException)

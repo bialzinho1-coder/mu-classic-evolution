@@ -26,7 +26,7 @@ public static class SkillLearningRules
 
     private static readonly int[] LordScrollSkills = [1302, 1303, 1304, 1306];
 
-    /// <summary>Orbes do DK e do MG (decisão #85, com o Hanzo): 74 Golpe Giratório, 75 Fortaleza Maior, 76 Golpe Mortal, 77 Golpe Furioso, 78 Golpe Flamejante.</summary>
+    /// <summary>Orbes do DK e do MG (decisão #85; vendidos pelo Armeiro desde 2026-12-09): 74 Golpe Giratório, 75 Fortaleza Maior, 76 Golpe Mortal, 77 Golpe Furioso, 78 Golpe Flamejante.</summary>
     public const int FirstKnightOrb = 74;
 
     private static readonly int[] KnightOrbSkills = [906, 909, 908, 907, 1202];
@@ -95,6 +95,8 @@ public static class SkillLearningRules
         return null;
     }
 
+    private static NpcTemplate Armorer => ShopCatalog.Npcs[ShopCatalog.ArmorerNpcId];
+
     /// <summary>Onde aprender, pra mostrar no atalho bloqueado.</summary>
     public static string WhereToLearn(int skillId) => skillId switch
     {
@@ -102,7 +104,7 @@ public static class SkillLearningRules
         >= 1014 and <= 1016 => "O pergaminho cai dos monstros mais fortes (Raio Aquático a partir do nível 74).", // decisão #113
         1305 => "Vem com o Cavalo Sombrio — monte nele.",
         _ when ClassicSkills.IsWeaponSkill(skillId) => $"Vem com a arma: equipe {ClassicSkills.WeaponSkillSource(skillId)}.",
-        906 or 907 or 908 or 909 or 1202 => "Compre o orbe com o Hanzo, em Lorencia.",
+        906 or 907 or 908 or 909 or 1202 => $"Compre o orbe com {Armorer.Name} ({Armorer.Title}), {ShopCatalog.ArmorerPlace}.", // os orbes saíram do Hanzo (2026-12-09)
         SummonRules.SummonSkill => "Compre um orbe de invocação com a Elf Lala, em Noria.",
         QuestRules.InfinityArrow => "Vem com a missão Status de Herói, do Marlon (Muse Elf).",
         >= 1301 and <= 1306 => "Compre o pergaminho com o Treinador, em Lorencia.",

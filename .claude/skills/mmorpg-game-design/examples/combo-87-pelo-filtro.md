@@ -10,8 +10,8 @@
 | Sequência: um golpe de arma (901–905), depois dois golpes de orbe diferentes (906–908), em 3 s | `QuestRules.cs:116-147` |
 | Dano a mais no 3º golpe: `(Força × 1,5 + Agilidade + Energia) × 9,6` | `QuestRules.cs:149-154`; escala `ClassFormulas.cs:26` |
 | O comentário do código diz que a fórmula é "conhecida da comunidade, não está na referência" | `QuestRules.cs:150` |
-| Entra no ataque da habilidade, contra monstro **e** contra jogador | `Host/SkillService.cs:181-183`; alvo jogador `SkillService.cs:503-506` |
-| No PvP, depois vêm SD (90%) e o teto de 40% do HP por golpe | `Host/WorldPvpService.cs:123-125`; `CombatFormulas.cs:202-205` |
+| Entra no ataque da habilidade, contra monstro **e** contra jogador | `Host/SkillService.cs:180-182`; alvo jogador `SkillService.cs:493-496` |
+| No PvP, depois vêm SD (90%) e o teto de 40% do HP por golpe | `Host/WorldPvpService.cs:121-123`; `CombatFormulas.cs:202-205` |
 | Estado do Combo em memória, por personagem | `Host/ComboRegistry.cs:5-18` |
 
 ## 2. Passos 1 a 3 (pesquisa, sistema, problema)
@@ -23,7 +23,7 @@
 
 | # | Resposta | Evidência / o que falta |
 |---|---|---|
-| 1 Melhora o PvP? | **Não sei** | O Combo soma um termo grande ao golpe. Com símbolos: golpe de habilidade do DK ≈ (2F + W) × m, onde m é o multiplicador da habilidade (`SkillService.cs:179`); o Combo soma (1,5F + A + E) × 9,6. Para F na casa das centenas, o termo do Combo é várias vezes o golpe. No PvP, o SD e o teto de 40% cortam o excesso. Medir em `pvp-balancing`: quantos golpes de Combo batem no teto e quanto o TTK cai. |
+| 1 Melhora o PvP? | **Não sei** | O Combo soma um termo grande ao golpe. Com símbolos: golpe de habilidade do DK ≈ (2F + W) × m, onde m é o multiplicador da habilidade (`SkillService.cs:178`); o Combo soma (1,5F + A + E) × 9,6. Para F na casa das centenas, o termo do Combo é várias vezes o golpe. No PvP, o SD e o teto de 40% cortam o excesso. Medir em `pvp-balancing`: quantos golpes de Combo batem no teto e quanto o TTK cai. |
 | 2 Interação? | **Não** (neutro) | É mecânica individual. Justificativa possível: não precisa criar interação; é profundidade de classe. |
 | 3 Competição significativa? | **Sim, indireta** | Dá ao DK uma janela de dano que o adversário pode punir (3 s com sequência previsível). Medir: confrontos DK × outros com e sem Combo. |
 | 4 Simplicidade da progressão? | **Sim** | Vem de missão que já existe; não cria barra nem moeda (`QuestRules.cs:29-35`). |

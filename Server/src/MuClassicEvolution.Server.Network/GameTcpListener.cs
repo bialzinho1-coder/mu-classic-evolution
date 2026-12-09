@@ -40,15 +40,6 @@ public sealed class GameTcpListener(
     IChaosCastleService chaosCastle,
     ICastleSiegeService castleSiege) : BackgroundService
 {
-    /// <summary>Estado de uma conexão autenticada — vive durante toda a vida do socket.</summary>
-    private sealed class ConnectionSession
-    {
-        public uint SendSequence;
-        public Guid? AccountId;
-        public Guid? ActiveCharacterId;
-        public int RegisterAttempts; // decisão #134
-    }
-
     /// <summary>Decisão #134: quantas vezes uma mesma conexão pode pedir "Criar conta".</summary>
     private const int MaxRegisterAttemptsPerConnection = 5;
 
@@ -141,7 +132,35 @@ public sealed class GameTcpListener(
     private async Task ReadFramedPacketsAsync(NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, CancellationToken cancellationToken)
     {
         var session = new ConnectionSession();
+        try
+        {
+            await ReadPacketsLoopAsync(stream, channel, endpoint, session, cancellationToken);
+        }
+        finally
+        {
+            // Fim da conexão (fechou, caiu, pacote inválido ou servidor desligando): o mesmo caminho do "sair do mundo".
+            LeaveWorld(session, endpoint, "conexão encerrada");
+        }
+    }
 
+    /// <summary>
+    /// Selecionar personagem (Diretor, 2026-12-09): o ÚNICO jeito de largar o personagem da conexão — usado pelo
+    /// pedido de sair do mundo (<see cref="GameOpcode.LeaveWorldRequest"/>) e pelo fim da conexão, pra sair pelo
+    /// menu nunca valer mais (nem menos) que fechar o jogo. Hoje a desconexão não avisa o mundo de nada: a posição
+    /// já está gravada a cada passo, e o resto (presença, visibilidade, invocação, evento, troca, loja, party)
+    /// reage sozinho quando a presença vence em <c>MonsterWorld.PresenceTimeout</c> (6 s sem andar nem consultar).
+    /// Mudar isso (tirar o personagem na hora, fechar troca/loja) mudaria a fuga por desconexão e é decisão do Diretor.
+    /// </summary>
+    private Guid? LeaveWorld(ConnectionSession session, System.Net.EndPoint? endpoint, string reason)
+    {
+        var released = session.ReleaseCharacter();
+        if (released is { } characterId)
+            logger.LogInformation("Personagem {CharacterId} saiu do mundo pela conexão {Endpoint} ({Reason}).", characterId, endpoint, reason);
+        return released;
+    }
+
+    private async Task ReadPacketsLoopAsync(NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
         while (!cancellationToken.IsCancellationRequested)
         {
             byte[] headerBytes;
@@ -180,6 +199,10 @@ public sealed class GameTcpListener(
             else if (header.Opcode == (ushort)GameOpcode.EnterWorldRequest)
             {
                 await HandleEnterWorldRequestAsync(stream, channel, plaintext, endpoint, session, cancellationToken);
+            }
+            else if (header.Opcode == (ushort)GameOpcode.LeaveWorldRequest)
+            {
+                await HandleLeaveWorldRequestAsync(stream, channel, endpoint, session, cancellationToken);
             }
             else if (header.Opcode == (ushort)GameOpcode.GetCharacterStatsRequest)
             {
@@ -766,17 +789,22 @@ public sealed class GameTcpListener(
         string mapName = "";
         int positionX = 0, positionY = 0;
 
-        if (session.AccountId is null)
+        if (session.EnterProblem() is { } problem)
         {
-            (success, message) = (false, "Não autenticado — faça login antes de entrar no mundo.");
+            // Sem login, ou já no mundo: trocar de personagem passa antes pelo "sair do mundo" (Diretor, 2026-12-09).
+            (success, message) = (false, problem);
         }
         else
         {
-            var result = await worldService.EnterWorldAsync(session.AccountId.Value, characterName, cancellationToken);
+            var result = await worldService.EnterWorldAsync(session.AccountId!.Value, characterName, cancellationToken);
             (success, message, mapId, mapName, positionX, positionY) = (result.Success, result.Message, result.MapId, result.MapName, result.PositionX, result.PositionY);
-            if (success)
+            if (success && result.CharacterId is { } enteredId)
             {
-                session.ActiveCharacterId = result.CharacterId;
+                session.Enter(enteredId);
+            }
+            else if (success)
+            {
+                (success, message) = (false, "Personagem não encontrado nesta conta.");
             }
         }
 
@@ -785,6 +813,26 @@ public sealed class GameTcpListener(
 
         var responsePayload = EnterWorldResponseMessage.Write(success, message, mapId, mapName, positionX, positionY);
         await SendPacketAsync(stream, channel, (ushort)GameOpcode.EnterWorldResponse, session.SendSequence++, responsePayload, cancellationToken);
+    }
+
+    /// <summary>
+    /// Selecionar personagem (Diretor, 2026-12-09): sai do mundo sem fechar a conexão e devolve a lista de
+    /// personagens da conta da conexão, no formato do <see cref="LoginResponseMessage"/>. A contagem de 5 s é do
+    /// cliente (cosmética, como no original); o servidor não cria bloqueio "em combate".
+    /// </summary>
+    private async Task HandleLeaveWorldRequestAsync(
+        NetworkStream stream, SecureChannel channel, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
+    {
+        var released = LeaveWorld(session, endpoint, "selecionar personagem");
+        // Já fora do mundo (pedido repetido, ou o cliente se perdeu numa troca de mapa): recusa, mas com a lista da conta
+        // pra o cliente ir pra seleção em vez de ficar preso (revisão de QA, 2026-12-09). Sem login, lista vazia.
+        var characters = session.AccountId is { } accountId
+            ? await loginService.ListCharactersAsync(accountId, cancellationToken)
+            : Array.Empty<LoginCharacterInfo>();
+        var (success, message) = released is not null ? (true, "Você saiu do mundo.") : (false, ConnectionSession.NotInWorld);
+
+        await SendPacketAsync(stream, channel, (ushort)GameOpcode.LeaveWorldResponse, session.SendSequence++,
+            LoginResponseMessage.Write(success, message, characters), cancellationToken);
     }
 
     private async Task HandleMoveRequestAsync(
@@ -825,7 +873,10 @@ public sealed class GameTcpListener(
         NetworkStream stream, SecureChannel channel, byte[] plaintext, System.Net.EndPoint? endpoint, ConnectionSession session, CancellationToken cancellationToken)
     {
         var (username, password) = LoginRequestMessage.Read(plaintext);
-        var (success, message, accountId, characters) = await loginService.AuthenticateAsync(username, password, cancellationToken);
+        // Revisão de QA (2026-12-09): com personagem no mundo, a conta da conexão não troca (o cliente sempre loga numa conexão nova).
+        var (success, message, accountId, characters) = session.LoginProblem() is { } problem
+            ? (false, problem, (Guid?)null, (IReadOnlyList<LoginCharacterInfo>)Array.Empty<LoginCharacterInfo>())
+            : await loginService.AuthenticateAsync(username, password, cancellationToken);
 
         logger.LogInformation(
             "Tentativa de login de {Endpoint}: usuário={Username}, sucesso={Success}.", endpoint, username, success);

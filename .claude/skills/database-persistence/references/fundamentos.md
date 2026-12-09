@@ -32,7 +32,7 @@ Marcas nas citações: `(trecho)` = fonte lida só pelo trecho da busca no relat
 | Troca | Leitura velha + aplicação; dois confirmes; mudança durante a execução | `H/TradeService.cs:187-237` — passo a passo em `examples/troca-entre-jogadores.md` | Transação com trava das duas linhas de personagem na mesma ordem, ou token; sessão marcada "executando" sob o lock; idempotência por sessão |
 | Loja pessoal | Dois compradores; item também na troca (P-06) | `H/PersonalStoreService.cs:126-166`; `H/TradeService.cs:177-183` não olha a loja | Tirar o item da loja sob lock **antes** de gravar (reserva) e devolver em falha; trava cruzada loja × troca |
 | Baú | Zen da conta lido e gravado por dois personagens da mesma conta (P-01) | `H/VaultService.cs:156-170` | Token em `Account`; atualização relativa; sessão única |
-| Chão | Efeito em memória antes da gravação | Largar cria o item no chão antes de apagar (`H/ItemService.cs:99-103`); pegar tira do chão antes de gravar (`:115,128`) (P-03) | Gravar primeiro, efeito em memória depois; em falha, desfazer (`Restore`) |
+| Chão | Efeito em memória antes da gravação | Largar cria o item no chão antes de apagar (`H/ItemService.cs:100-104`); pegar tira do chão antes de gravar (`:115,128`) (P-03) | Gravar primeiro, efeito em memória depois; em falha, desfazer (`Restore`) |
 | Desconexão | Pedido no meio quando o cliente cai | O processamento continua mesmo com o cliente fora (o cancelamento é o do servidor); um `SaveChanges` por fluxo é atômico | Confirmar no teste; cuidar de fluxos com duas gravações |
 | Duas conexões | O mesmo personagem processa em paralelo | Aceito (P-01; `H/WorldService.cs:17-39`) | Sessão única: nova entrada derruba a antiga |
 | Reinício | Estado em memória some | §6 | Persistir o que tem valor; devolver o que estava reservado |
@@ -43,7 +43,7 @@ Casos de mercado em §8. **Tudo na coluna "Neste projeto" é leitura de código:
 ## 4. Idempotência e livro-razão
 
 - **Idempotência** (Stripe, R05 [48]): o cliente gera uma chave por operação que muda valor; o servidor guarda chave → resultado; repetição devolve o resultado guardado. Custo: uma tabela e tempo de vida da chave. Aqui caberia em compra, troca, retirada do baú, máquina do Caos.
-- **Identidade única de item** (EVE, R05 [15] (trecho)): cada item tem id do nascimento à destruição. Aqui o id se perde no chão (`H/GroundItemRegistry.cs:32` cria `GroundId` novo; `H/ItemService.cs:126` cria linhas novas) e nas pilhas fundidas (`H/VaultService.cs:47-53,94-114`). Sem identidade, duplicata não se distingue do original.
+- **Identidade única de item** (EVE, R05 [15] (trecho)): cada item tem id do nascimento à destruição. Aqui o id se perde no chão (`H/GroundItemRegistry.cs:127` cria `GroundId` novo; `H/ItemService.cs:128` cria linhas novas) e nas pilhas fundidas (`H/VaultService.cs:47-53,94-114`). Sem identidade, duplicata não se distingue do original.
 - **Livro-razão de itens** (R05 §4): cada criação, transferência e destruição gravada com id, origem, destino, motivo e hora, na **mesma** transação do movimento. Permite remover o duplicado e achar a origem (Ultima Online usou registro de hash em itens raros, R05 [27] (trecho)). O desenho do registro é Hipótese na pesquisa: nenhuma fonte A descreve o livro-razão de um MMO (R05 linha 227). O que registrar e como consultar é com `telemetry-analytics`.
 
 ## 5. Gravação a cada ação × diferida
@@ -67,7 +67,7 @@ Mudar de política mexe no que se perde numa queda: é decisão do arquiteto e, 
 | Controles, buffs, combos | `H/ActiveControlRegistry.cs:21-22`; `H/ActiveBuffRegistry.cs:16`; `H/ComboRegistry.cs:9` | Somem |
 | Recargas (habilidade, ataque, Corvo) | `H/SkillCooldownRegistry.cs:13`; `H/AttackCooldownRegistry.cs:12`; `H/RavenCooldownRegistry.cs:8` | Zeram |
 | HP, MP, AG, SD | `H/PlayerHealthRegistry.cs:14-17`; `H/ManaRegistry.cs:14`; `H/AbilityGaugeRegistry.cs:12,56` | HP volta cheio (fuga de morte por reinício, a confirmar) |
-| Itens no chão | `H/GroundItemRegistry.cs:25` | Somem (já é regra em 2 min, #63) |
+| Itens e pilhas de Zen no chão | `H/GroundItemRegistry.cs:47` | Somem (já é regra em 2 min, #63); o Zen não pego se perde (#191) |
 | Trocas e lojas abertas | `H/TradeService.cs:33-34`; `H/PersonalStoreService.cs:28` | Fecham; itens ficam com o dono (nada foi movido antes da execução) |
 | Party, legítima defesa, trava do baú, convites de guilda e aliança | `H/PartyRegistry.cs:21-22`; `H/WorldPvpService.cs:11`; `H/VaultLockRegistry.cs:9`; `H/GuildWorldService.cs:20-25` | Somem; baú destravado volta travado ou não (conferir) |
 | Monstros, spawns, presença | `H/MonsterWorld.cs:104-109`; `H/MonsterSpawnRegistry.cs:13` | Renascem do zero (boss incluso) |

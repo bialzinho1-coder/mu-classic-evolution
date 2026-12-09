@@ -8,7 +8,7 @@ Marcas nas citações: `(trecho)` = fonte lida só pelo trecho da busca no relat
 
 | Conceito | Definição operacional | Como medir aqui | Fonte |
 |---|---|---|---|
-| Tick | Passo do servidor que avança a simulação. Orçamento = 1000 ms ÷ taxa | Duração de cada `world.Tick` + gravações do mesmo passo em `H/MonsterService.cs:115-170`; histograma | R05 [30] |
+| Tick | Passo do servidor que avança a simulação. Orçamento = 1000 ms ÷ taxa | Duração de cada `world.Tick` + gravações do mesmo passo em `H/MonsterService.cs:115-166`; histograma | R05 [30] |
 | Consulta (polling) | O cliente pergunta em intervalo fixo; carga = clientes × frequência, mesmo sem mudança | Mensagens recebidas/s por opcode | R05 §2(a) (Hipótese da pesquisa) |
 | Envio (push) | O servidor manda quando muda ou numa taxa própria, só a quem vê | — (não existe no projeto) | R05 [5][17][30] (trecho: [5]) |
 | Gestão de interesse (AoI) | Cada jogador recebe só o que está perto; grade de células com histerese (entra na área interna, sai na externa) | Tamanho médio da lista de jogadores por resposta | R05 [17][40] (trecho: [40]) |
@@ -23,12 +23,12 @@ Marcas nas citações: `(trecho)` = fonte lida só pelo trecho da busca no relat
 
 | Item | Valor | Onde |
 |---|---|---|
-| Consulta de monstros + jogadores + golpes recebidos + chat | a cada 0,2 s, uma por vez | `C/Game.cs:62,260-264` |
-| Posição | a cada 0,25 s, só se mudou, uma por vez | `C/Game.cs:55,1231-1241` |
-| Ficha | a cada 2 s, só com HP/MP faltando | `C/Game.cs:100,292-296` |
-| Itens do chão | a cada 3 s, mapa inteiro | `C/Game.cs:95,249-253` (P-14) |
+| Consulta de monstros + jogadores + golpes recebidos + chat | a cada 0,2 s, uma por vez | `C/Game.cs:62,265-269` |
+| Posição | a cada 0,25 s, só se mudou, uma por vez | `C/Game.cs:55,1278-1288` |
+| Ficha | a cada 2 s, só com HP/MP faltando | `C/Game.cs:100,297-301` |
+| Itens do chão | a cada 3 s e depois de cada abate com Zen; só o mapa do personagem, até 450 unidades, no máximo 300 entradas (#191) | `C/Game.cs:95,254-258`; `H/GroundItemRegistry.cs:33-41,149-162` (P-14) |
 | Pedidos simultâneos por cliente | 1 (semáforo) | `C/Network/ServerConnection.cs:77-102` |
-| Processamento por conexão | em série; conexões em paralelo | `N/GameTcpListener.cs:82,145-505` |
+| Processamento por conexão | em série; conexões em paralelo | `N/GameTcpListener.cs:73,164-528` |
 | Laço do mundo | 100 ms, `PeriodicTimer`, `dt ≤ 0,5 s` | `H/MonsterService.cs:109-118` |
 | Lock do mundo | 1, global (todos os mapas) | `H/MonsterWorld.cs:113` |
 | Visão de jogadores / monstros | 300 / 450 unidades (36 m / 54 m) | `H/MonsterWorld.cs:214,217` |
@@ -36,10 +36,10 @@ Marcas nas citações: `(trecho)` = fonte lida só pelo trecho da busca no relat
 | Presença | some após 6 s sem consulta ou movimento | `H/MonsterWorld.cs:29,516-517` |
 | Leituras de banco da consulta | ~4 a cada 2 s por jogador (cartas, personagem, equipados, guilda) | `H/MonsterService.cs:20-46` |
 | Movimento | 1 leitura + 1 gravação | `H/WorldService.cs:47,79` |
-| Golpe normal em jogador | ~5 leituras + 1 gravação (+ 1 consulta de hostilidade e gravação na morte) | `H/WorldPvpService.cs:55-65,84,140,159,168` |
-| Habilidade em jogador | leituras de validação (`H/SkillService.cs:89,112,130,167`) + o golpe acima | `H/SkillService.cs:498-506` |
-| Área em jogadores | por alvo: 1 leitura + golpe completo com gravação | `H/SkillService.cs:536-540` |
-| Tamanho máximo de pacote | 65.535 bytes (2 bytes), conversão sem conferência; acima disso a cópia lança exceção e a conexão cai | `N/PacketHeader.cs:9`; `N/GameTcpListener.cs:887-890,135-138` |
+| Golpe normal em jogador | ~5 leituras + 1 gravação (+ 1 consulta de hostilidade e gravação na morte) | `H/WorldPvpService.cs:55-64,82,138,157,166` |
+| Habilidade em jogador | leituras de validação (`H/SkillService.cs:99,119,137,170`) + o golpe acima | `H/SkillService.cs:488-496` |
+| Área em jogadores | por alvo: 1 leitura + golpe completo com gravação | `H/SkillService.cs:526-530` |
+| Tamanho máximo de pacote | 65.535 bytes (2 bytes), conversão sem conferência; acima disso a cópia lança exceção e a conexão cai | `N/PacketHeader.cs:9`; `N/GameTcpListener.cs:938-941,126-129` |
 | Jogador na resposta (`PlayerView`) | 39 bytes fixos + nome + loja + guilda + emblema (64 caracteres) | `N/MonsterMessages.cs:166-179`; `P/GuildEmblemRules.cs:13-14` |
 | Monstro na resposta | 28 bytes + nome | `N/MonsterMessages.cs:139-148` |
 | Cifra | `AesGcm` novo e vetores novos por pacote | `N/SecureChannel.cs:120-151` |
@@ -65,13 +65,13 @@ O caso trabalhado está em `examples/cerco-com-n-jogadores.md`.
 
 Ordem de suspeita pela leitura do código, não por medida. Cada uma diz o sinal que a confirma.
 
-1. **Banco no caminho do golpe e do movimento** (R05 [9][17]): movimento grava a cada passo; golpe em área grava por alvo; o laço de 100 ms espera gravações de mortes e invocações (`H/MonsterService.cs:122-170`). Sinal: latência de gravação p99 cresce com N; respostas de golpe ficam lentas antes da consulta.
+1. **Banco no caminho do golpe e do movimento** (R05 [9][17]): movimento grava a cada passo; golpe em área grava por alvo; o laço de 100 ms espera gravações de mortes e invocações (`H/MonsterService.cs:122-166`). Sinal: latência de gravação p99 cresce com N; respostas de golpe ficam lentas antes da consulta.
 2. **Pool de conexões do banco:** cada pedido abre um contexto; com centenas de pedidos simultâneos, o limite padrão do Npgsql (Hipótese: 100, conferir na documentação do provedor) vira fila. Sinal: espera para obter conexão.
 3. **Lock global do mundo** (`H/MonsterWorld.cs:113`): todas as consultas, movimentos e o tick passam por ele. Sinal: tempo de `Poll` cresce com N mesmo com banco rápido.
 4. **Alocação e coletor:** listas por consulta, `AesGcm` e vetores por pacote. Sinal: `dotnet.gc.pause.time` no p99 do tick (R05 [49][50] (trecho)).
 5. **Laço atrasado vira lentidão do mundo:** `PeriodicTimer` não acumula passos perdidos e `dt` é cortado em 0,5 s (`H/MonsterService.cs:118`) — tick acima de 500 ms desacelera monstros e venenos, uma "dilatação de tempo" não planejada (comparar com a TiDi da EVE, R05 [9], que é deliberada). Sinal: monstros lentos sob carga.
 6. **Fila do cliente:** um pedido por vez (fórmula 1). Sinal: golpe com resposta demorada para quem tem RTT alto, mesmo com servidor ocioso.
-7. **Tamanho do pacote:** fórmula 5. Acima do teto, o vetor é alocado com o tamanho truncado, a cópia lança exceção e a conexão é encerrada (`N/GameTcpListener.cs:887-890,135-138`; a confirmar com teste). Sinal: cliente desconecta quando muitos jogadores ficam visíveis, com "Conexão … encerrada com erro" no log.
+7. **Tamanho do pacote:** fórmula 5. Acima do teto, o vetor é alocado com o tamanho truncado, a cópia lança exceção e a conexão é encerrada (`N/GameTcpListener.cs:938-941,126-129`; a confirmar com teste). Sinal: cliente desconecta quando muitos jogadores ficam visíveis, com "Conexão … encerrada com erro" no log.
 
 ## 5. Como medir (lista mínima e orçamento)
 

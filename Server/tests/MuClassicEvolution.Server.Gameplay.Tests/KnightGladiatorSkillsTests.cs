@@ -52,10 +52,10 @@ public class KnightGladiatorSkillsTests
         Assert.Equal(78, SkillLearningRules.ItemTeaching(ClassicSkills.FireSlash));
         Assert.Equal(80, ItemCatalog.Templates[74].LevelRequirement);   // Orbe do Golpe Giratório: nível 80 (original)
         Assert.Contains("nível 170", SkillLearningRules.LearnProblem(CharacterClass.DarkKnight, 169, 500, 50, 50, 50, [], ClassicSkills.RagefulBlow));
-        Assert.Contains(74, ShopCatalog.Npcs.Values.Single(n => n.Name == "Hanzo").Stock);
+        Assert.Contains(74, ShopCatalog.Npcs[ShopCatalog.ArmorerNpcId].Stock); // o Armeiro de Lorencia (era o Hanzo até 2026-12-09)
         Assert.True(SkillLearningRules.Knows(CharacterClass.DarkKnight, [], ClassicSkills.Slash));         // golpe da arma: não precisa aprender
         Assert.False(SkillLearningRules.Knows(CharacterClass.DarkKnight, [], ClassicSkills.TwistingSlash)); // orbe: precisa
-        Assert.Contains("Hanzo", SkillLearningRules.WhereToLearn(ClassicSkills.DeathStab));
+        Assert.Contains(ShopCatalog.Npcs[ShopCatalog.ArmorerNpcId].Name, SkillLearningRules.WhereToLearn(ClassicSkills.DeathStab));
     }
 
     [Fact]

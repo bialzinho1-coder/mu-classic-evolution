@@ -14,7 +14,7 @@
 | Quem morre paga penalidade? | Não | **Sim** | Sim |
 | Resultado | Placar anunciado; sem prêmio (`GuildWarService.cs:172-174`) | Nenhum | — |
 | Sobrevive a reinício? | **Não** (listas em memória, `:31-33`) | Sim (tabela `GuildHostility`) | O PK sim; a legítima defesa não |
-| Fonte do desvio | `WorldPvpService.cs:154-157` | `WorldPvpService.cs:159-160` | `WorldPvpService.cs:160-167` |
+| Fonte do desvio | `WorldPvpService.cs:152-155` | `WorldPvpService.cs:157-158` | `WorldPvpService.cs:158-165` |
 
 Pontuação: `Guild.Score` (`Guild.cs:28`) só aparece na definição e nas migrações; nenhum serviço escreve (busca por "Score" no servidor). Tamanho: 10 a 80 membros pela #82 (`DarkLordRules.cs:156-163`), não 100 (H-8).
 

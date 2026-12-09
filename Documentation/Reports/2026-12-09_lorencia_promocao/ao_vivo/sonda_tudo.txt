@@ -1,0 +1,94 @@
+13:11:46 personagens da conta: TesteVeterano nv 380, MagoTeste nv 150, TesteNovato nv 5, ElfaTeste nv 170, GladTeste nv 300
+13:11:46 ENTRAR TesteNovato: ok=True mapa=1 Lorencia pos (141, 119) [1130,952] parede=False segura=True
+13:11:46 nascimento do cat logo: (144, 127) [1156,1020] parede=False segura=True
+13:11:46 Zen 15380; itens 10
+13:11:46 /move lorencia: ok=True 'Teleportado pra Lorencia (2.000 Zen).'  (144, 127) [1156,1020] parede=False segura=True
+13:11:46 passo para dentro da fonte (142, 126) [1140,1012] parede=True segura=True a 18 unidades: ok=True 'Movimento aplicado.'  (142, 126) [1140,1012] parede=True segura=True
+13:11:46 salto de 120 unidades: ok=False 'Vocˆ foi levado pra cidade.'
+13:11:46 ponte sul, cabeceira de fora: chegou a (133, 89) [1070,718] parede=False segura=True (98 c‚lulas)
+13:11:46   al‚m da ponte sul: ok=True  (133, 87) [1068,700] parede=False segura=False; velocidade a p‚ ali (MovementRules) 4,5 m/s
+13:11:46 volta da ponte sul: chegou a (144, 127) [1154,1018] parede=False segura=True (100 c‚lulas)
+13:11:46 ponte norte, cabeceira de fora: chegou a (134, 166) [1078,1330] parede=False segura=True (97 c‚lulas)
+13:11:46   al‚m da ponte norte: ok=True  (134, 168) [1076,1348] parede=False segura=False; velocidade a p‚ ali (MovementRules) 4,5 m/s
+13:11:46 volta da ponte norte: chegou a (144, 127) [1154,1022] parede=False segura=True (101 c‚lulas)
+13:11:47 ponte oeste, cabeceira de fora: chegou a (96, 127) [774,1018] parede=False segura=True (138 c‚lulas)
+13:11:47   al‚m da ponte oeste: ok=True  (94, 127) [756,1020] parede=False segura=False; velocidade a p‚ ali (MovementRules) 4,5 m/s
+13:11:47 volta da ponte oeste: chegou a (144, 127) [1154,1018] parede=False segura=True (142 c‚lulas)
+13:11:47 ponte leste, cabeceira de fora: chegou a (172, 128) [1378,1026] parede=False segura=True (58 c‚lulas)
+13:11:47   al‚m da ponte leste: ok=True  (174, 128) [1396,1028] parede=False segura=False; velocidade a p‚ ali (MovementRules) 4,5 m/s
+13:11:47 volta da ponte leste: chegou a (144, 127) [1158,1022] parede=False segura=True (62 c‚lulas)
+13:11:47   Lumen de longe (181 unidades): loja ok=True, compra ok=False 'Chegue mais perto de Lumen.'
+13:11:47 a p‚ at‚ Lumen (123, 135) [988,1084] parede=True segura=True: chegou a (127, 131) [1018,1050] parede=False segura=True (42 c‚lulas)
+13:11:47   Lumen: loja ok=True itens=13 'Lumen, Gar‡onete'; distƒncia 45,3
+13:11:47   compra do Pergaminho de Retorno na Lumen: ok=True 'Comprou Pergaminho de Retorno por 750 Zen.'
+13:11:47 a p‚ at‚ Treinador (128, 120) [1028,964] parede=True segura=True: chegou a (126, 125) [1010,1006] parede=False segura=True (15 c‚lulas)
+13:11:47   Treinador: loja ok=True itens=6 'Treinador, Pets do Dark Lord'; distƒncia 45,7
+13:11:47   Treinador (a‡Æo 0): ok=False 'A‡Æo do Treinador inv lida.'
+13:11:47 a p‚ at‚ Hanzo (116, 141) [932,1132] parede=False segura=True: chegou a (121, 140) [974,1122] parede=False segura=True (60 c‚lulas)
+13:11:47   Hanzo: loja ok=True itens=48 'Hanzo, Ferreiro'; distƒncia 43,2
+13:11:47 a p‚ at‚ Pasi (118, 113) [948,908] parede=False segura=True: chegou a (119, 118) [958,950] parede=False segura=True (47 c‚lulas)
+13:11:47   Pasi: loja ok=True itens=28 'Pasi, Maga'; distƒncia 43,2
+13:11:47 a p‚ at‚ depois da ponte sul: chegou a (133, 84) [1066,678] parede=False segura=False (95 c‚lulas)
+13:11:47 Pergaminho de Retorno: ok=True 'Vocˆ voltou pra pra‡a da cidade.' teleporte=nenhum
+13:11:47 a p‚ at‚ o campo sul: movimento recusado: Vocˆ foi levado pra cidade.
+13:11:49   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:11:52   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:11:55   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:11:57   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:00   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:02   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:05   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:07   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:10   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:12   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:15   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:18   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:20   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:23   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:25   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:28   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:30   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:33   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:35   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:38   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:41   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:43   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:46   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:48   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:51   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:53   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:56   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:12:58   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:01   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:04   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:06   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:09   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:11   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:14   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:16   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:19   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:21   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:24   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:26   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:29   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:32   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:34   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:37   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:39   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:42   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:44   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:47   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:49   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:52   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:54   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:13:57   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:00   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:02   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:05   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:07   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:10   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:12   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:15   HP 185/185 em (144, 127) [1156,1020] parede=False segura=True
+13:14:17 nÆo morreu em 150 s
+13:14:17 volta ao ponto de partida: chegou a (141, 119) [1130,952] parede=False segura=True (24 c‚lulas)
+13:14:17 FIM TesteNovato em (141, 119) [1130,952] parede=False segura=True (come‡ou em (141, 119) [1130,952] parede=False segura=True); Zen 12630; itens 10

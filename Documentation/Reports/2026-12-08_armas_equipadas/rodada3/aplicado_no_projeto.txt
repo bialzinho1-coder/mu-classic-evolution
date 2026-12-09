@@ -1,0 +1,29 @@
+ARMAS E ESCUDOS APLICADOS NO CLIENTE DO PROJETO (2026-12-09)
+=============================================================
+Decisoes do Diretor (DECISOES_DO_DIRETOR.md): escudo a 30 graus nos tres formatos; lanca em duas maos, em pe.
+
+1. Codigo: Game.cs, Game.Skills.cs, Game.Models.cs (iguais ao HEAD 1297efd antes da aplicacao), Game.Weapons.cs e
+   Items/WeaponLooks.cs (novos).
+   Prova de que projeto + diff = copia: diff dos cinco aplicado com patch sobre as versoes do projeto, resultado igual a
+   copia de teste, linha a linha.
+   Game.Map.cs (promocao de Lorencia) nao foi tocado. Nenhum Ajudante*.cs e nenhum MU_TESTE_* no projeto.
+2. Client/Assets/Models/hero_knight.glb: 6358ecad1641d9292b1d6e0988b9f72c -> ca03aa6152ca086e2c5ca574775ea1a4.
+   E o mesmo glb mais Buff2H, SkillSpin2H, Hit2H e Death2H; o resto e igual byte a byte (so_acrescentou.txt).
+   hero_knight.pegadas.json sem mudar (ecbbf852ecb507ce6cf7672dda88a605). Nenhum .import/.uid tocado.
+3. Client/Assets/Models/Armas/aparencia.json: "inclinacao": 30 em todo escudo com escudo_02, escudo_03 ou escudo_08
+   (3000, 3010, 3001, 3002, 3008). A secao "tempos" e a postura 2H das lancas 25-27 ficam como estavam.
+   O texto "_leia" foi atualizado.
+4. Build do cliente do projeto: 0 erros, 5 avisos (os antigos: CastleSiege x2, Game.cs x2, MapObstacles).
+5. Prova no jogo: aplicado_no_projeto.jpg.
+   - Copia de teste C:/tmp/mu178 com Scripts e Server.Persistence iguais aos do projeto. As pastas Assets e Scenes sao
+     juncoes para o projeto: o glb e a tabela sao os do projeto.
+   - Offline, Lorencia nova, sem variaveis de teste; o ajudante de teste so equipa e fotografa.
+   - O log mostra: modelo com 34 clipes, Buff2H no heroi, inclinacao lida 3001 = 30.
+   - Fotos: 904 parado e Fortaleza (Buff2H aos 0,312 s); 25 parada e Empalar (aos 0,337 s); 3001 parado e correndo.
+
+COMO DESFAZER
+  copy C:\tmp\heroi_hab\hero_knight_antes_armas.glb  Client\Assets\Models\hero_knight.glb   (md5 6358ecad...)
+  copy C:\tmp\heroi_hab\aparencia_antes_armas.json   Client\Assets\Models\Armas\aparencia.json
+  git checkout -- Client/Scripts/Game.cs Client/Scripts/Game.Skills.cs Client/Scripts/Game.Models.cs
+  apagar Client/Scripts/Game.Weapons.cs e Client/Scripts/Items/WeaponLooks.cs
+  dotnet build Client/MUClassicEvolution.Client.csproj

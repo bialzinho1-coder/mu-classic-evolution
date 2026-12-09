@@ -1,0 +1,37 @@
+{
+  "_leia": "PROVISÓRIO até a lista final das armas (DEC-170/171/172). Aparência da arma e do escudo equipados no Dark Knight (só o cliente lê; a regra de mãos fica em ItemCatalog.IsTwoHanded e no servidor). armas: id do item -> modelo (.glb no quadro da espada do herói), família (só informação), pegada (chave de hero_knight.pegadas.json) e postura (chave de posturas; vazio = clipes de base). escudos: id do item -> modelo (.glb no quadro dos escudos prontos). Item sem linha: a espada do arquivo e nada no braço. Lanças (25-27) em 2H com duas_maos_direita desde 2026-12-09: de uma mão a ponta entrava no chão parado (-0,12 a -0,31 m); a alternativa de uma mão está na folha lancas_A_B.jpg. posturas: nome de sempre -> clipe que toca no lugar dele (ou lista: o primeiro que o modelo tiver; sem nenhum, o de base). Rodada 3 (2026-12-09): Buff2H, SkillSpin2H, Hit2H e Death2H estao no hero_knight.glb; um modelo sem eles cai no clipe de base (o Hit no Idle2H). tempos: instante proprio de um clipe de postura (impacto = fracao do clipe em que a arma acerta; rastro = [de, ate] em fracao do clipe); sem linha = o do clipe de base. duas_armas (Diretor 2026-12-09, como no original): arma de uma mao na mao esquerda (o servidor diz qual pode, DualWieldRules) usa a pegada_esquerda (o espelho da uma_mao_direita em hero_knight.pegadas.json); com arma nas duas maos vale a postura dada (Dual: IdleDual, WalkDual, RunDual, AttackDual, AttackDual2; as habilidades sem clipe Dual tocam o de base); so na esquerda, a postura de base. escudos: inclinacao (opcional) = giro do escudo no proprio plano, em graus; sem ela, 45. Decisao do Diretor 2026-12-09: 30 nos tres formatos (redondo escudo_02, pipa escudo_03, torre escudo_08), em todo escudo que usa esses modelos.",
+  "duas_armas": { "pegada_esquerda": "uma_mao_esquerda", "postura": "Dual" },
+  "posturas": {
+    "2H": { "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "SkillRage": "Attack2H", "SkillDeathStab": "Attack2H2", "Buff": "Buff2H", "SkillSpin": "SkillSpin2H", "Hit": ["Hit2H", "Idle2H"], "Death": "Death2H" },
+    "Dual": { "Idle": "IdleDual", "Walk": "WalkDual", "Run": "RunDual", "Attack": "AttackDual", "Attack2": "AttackDual2" }
+  },
+  "tempos": {
+    "SkillImpale2H": { "impacto": 0.37, "rastro": [0.24, 0.42] }
+  },
+  "armas": {
+    "901": { "modelo": "res://Assets/Models/Armas/lote3_08.glb", "familia": "espada", "pegada": "uma_mao_direita", "postura": "" },
+    "902": { "modelo": "res://Assets/Models/Armas/lote3_02.glb", "familia": "espada", "pegada": "uma_mao_direita", "postura": "" },
+    "903": { "modelo": "res://Assets/Models/Armas/lote2_01.glb", "familia": "espada", "pegada": "uma_mao_direita", "postura": "" },
+    "904": { "modelo": "res://Assets/Models/Armas/lote3_12.glb", "familia": "espada", "pegada": "duas_maos_direita", "postura": "2H" },
+    "25": { "modelo": "res://Assets/Models/Armas/lote2_15.glb", "familia": "haste", "pegada": "duas_maos_direita", "postura": "2H" },
+    "26": { "modelo": "res://Assets/Models/Armas/lote2_15.glb", "familia": "haste", "pegada": "duas_maos_direita", "postura": "2H" },
+    "27": { "modelo": "res://Assets/Models/Armas/lote2_09.glb", "familia": "haste", "pegada": "duas_maos_direita", "postura": "2H" },
+    "45": { "modelo": "res://Assets/Models/Armas/lote2_14.glb", "familia": "machado", "pegada": "uma_mao_direita", "postura": "" }
+  },
+  "escudos": {
+    "15": { "modelo": "res://Assets/Models/Escudos/escudo_01.glb" },
+    "3000": { "modelo": "res://Assets/Models/Escudos/escudo_02.glb", "inclinacao": 30 },
+    "3001": { "modelo": "res://Assets/Models/Escudos/escudo_03.glb", "inclinacao": 30 },
+    "3002": { "modelo": "res://Assets/Models/Escudos/escudo_08.glb", "inclinacao": 30 },
+    "3004": { "modelo": "res://Assets/Models/Escudos/escudo_04.glb" },
+    "3005": { "modelo": "res://Assets/Models/Escudos/escudo_05.glb" },
+    "3006": { "modelo": "res://Assets/Models/Escudos/escudo_10.glb" },
+    "3007": { "modelo": "res://Assets/Models/Escudos/escudo_12.glb" },
+    "3008": { "modelo": "res://Assets/Models/Escudos/escudo_08.glb", "inclinacao": 30 },
+    "3009": { "modelo": "res://Assets/Models/Escudos/escudo_06.glb" },
+    "3010": { "modelo": "res://Assets/Models/Escudos/escudo_02.glb", "inclinacao": 30 },
+    "3011": { "modelo": "res://Assets/Models/Escudos/escudo_09.glb" },
+    "3012": { "modelo": "res://Assets/Models/Escudos/escudo_07.glb" },
+    "3013": { "modelo": "res://Assets/Models/Escudos/escudo_11.glb" }
+  }
+}

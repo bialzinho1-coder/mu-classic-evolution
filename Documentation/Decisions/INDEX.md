@@ -198,3 +198,12 @@
 | 186 | As onze habilidades do Dark Knight com movimento próprio e efeito, o Combo, e os golpes de arma soltos de perto | ✅ Aprovado | 223 |  |
 | 187 | Rosto novo do Dark Knight e sombra mais suave no Médio e no Alto | ✅ Aprovado | 224 |  |
 | 188 | Biblioteca central de skills de conhecimento: 23 skills, catálogo, matriz agentes × skills, pesquisa competitiva e validação | 🟡 Aguardando o Diretor | 225 |  |
+| 189 | Lorencia nova promovida a cenário padrão, no servidor e no cliente (DEC-139, etapa 4) | 🟡 Aguardando o Diretor | 226 |  |
+| 190 | Armas e escudos aparecem no herói, com postura e clipes por tipo de arma (só cliente) | 🟡 Aguardando o Diretor | 227 |  |
+| 191 | O Zen do abate cai no chão e precisa ser coletado; Zen ou item, nunca os dois | 🟡 Aguardando o Diretor | 228 |  |
+| 192 | "Selecionar personagem": trocar de personagem na mesma conta sem sair do jogo | 🟡 Aguardando o Diretor | 229 |  |
+| 193 | Habilidades no clique, como no MU original: a tecla escolhe, o botão direito usa | 🟡 Aguardando o Diretor | 230 |  |
+| 194 | Duas armas na mão para o Dark Knight e o Magic Gladiator, como no original | 🟡 Aguardando o Diretor | 231 |  |
+| 195 | Lojas de Lorencia divididas: Ferreiro só com armas e escudos, Armeiro novo fora da cidade | 🟡 Aguardando o Diretor | 232 |  |
+| 196 | Arma quebrada não conta como segunda arma | APROVADA | 233 | [`DEC-196_arma_quebrada_na_mao_esquerda.md`](DEC-196_arma_quebrada_na_mao_esquerda.md) |
+| 197 | Duas armas: "Chance de Excelente" e "Dano + nível/20" das duas armas somam | APROVADA | 234 | [`DEC-197_opcoes_excelentes_com_duas_armas.md`](DEC-197_opcoes_excelentes_com_duas_armas.md) |

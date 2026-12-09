@@ -48,6 +48,7 @@
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DarkLordRules.cs" Link="Scripts\Shared\DarkLordRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassFormulas.cs" Link="Scripts\Shared\ClassFormulas.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\ClassicSkills.cs" Link="Scripts\Shared\ClassicSkills.cs" />
+    <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DualWieldRules.cs" Link="Scripts\Shared\DualWieldRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\SummonRules.cs" Link="Scripts\Shared\SummonRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\QuestRules.cs" Link="Scripts\Shared\QuestRules.cs" />
     <Compile Include="..\Server\src\MuClassicEvolution.Server.Persistence\DurabilityRules.cs" Link="Scripts\Shared\DurabilityRules.cs" />

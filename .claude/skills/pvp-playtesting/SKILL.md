@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como planejar, executar e relatar testes de PvP (com pessoas, por simulação e de carga) e converter o resultado em ajuste ou decisão |
 | Agentes responsáveis | `qa-security-engineer` (plano, execução, relatório), `mu-game-designer` (objetivo e leitura de design), `backend-multiplayer-engineer` (instrumentação, simulador, carga) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.4 |
 
 ## Finalidade
 
@@ -40,10 +40,10 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 - Testes de regra de PvP (sem banco): `PkTests`, `PvpParityTests` (4), `GuildWarTests`, `ChaosCastleTests`, `CastleSiegeTests`, `VitalsTests105`, `CombatAndWallsTests109`, `CombatFormulasTests` em `Server/tests/MuClassicEvolution.Server.Gameplay.Tests/` (auditoria F). O de controle confere teto e imunidade (`PvpParityTests.cs:54-64`).
 - Teste ao vivo guiado por roteiro, um por vez (porta 55901, um banco) — regras em `testes-automatizados`. O roteiro não está versionado (P-16).
 - `MU_EVENTS_DEBUG=1` abre os eventos na hora para teste; no cerco, pula fase, dura 10 min e portões e estátuas têm 1/50 do HP; no Devil Square o tempo anda 6× (`H/ChaosCastleService.cs:10`; `H/CastleSiegeService.cs:9`; `P/CastleSiegeRules.cs:136-139`; `H/DevilSquareService.cs:10`). **Ensaio com essa variável não é o evento real.**
-- Registro: só `ILogger` (ex.: abate em `H/WorldPvpService.cs:170`; placar do Chaos Castle em `H/ChaosCastleService.cs:249`).
+- Registro: só `ILogger` (ex.: abate em `H/WorldPvpService.cs:168`; placar do Chaos Castle em `H/ChaosCastleService.cs:249`).
 
 **Não existe:**
-- Teste automatizado que chegue a `WorldPvpService`, `SkillService` ou `CombatService` (**P-09**; busca nos testes sem resultado). O pipeline de PvP (`H/WorldPvpService.cs:81-172`) só foi exercitado ao vivo.
+- Teste automatizado que chegue a `WorldPvpService`, `SkillService` ou `CombatService` (**P-09**; busca nos testes sem resultado). O pipeline de PvP (`H/WorldPvpService.cs:79-170`) só foi exercitado ao vivo.
 - Simulador de combate, ferramenta de teste de carga, robôs de teste, gravação e reprodução de sessões (auditoria F; `Tools/` não tem).
 - Teste com mais de 3 clientes juntos (#103; `Documentation/PROJECT_STATUS.md`); o Chaos Castle aceita 70 (`P/ChaosCastleRules.cs:19`).
 - Telemetria estruturada de combate (`telemetry-analytics`).
@@ -56,7 +56,7 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 
 - **Playtest tem uma pergunta.** "Ver se está bom" não é objetivo; "o Gelo do mago trava o DK por mais de 30% da luta?" é.
 - **Três tipos de teste, três perguntas:** simulação responde "o que as fórmulas dizem" (rápida, barata, não diz se é divertido, R05 [64], grau B, trecho); playtest com pessoas responde "o que acontece com gente jogando" (percepção, leitura, latência); carga responde "o servidor aguenta" (laço, banco, rede). Um não substitui o outro: conclusão razoável, mas a fonte do R05 para isso ([61]) é um PDF que a pesquisa não conseguiu ler (trecho de busca, autores não confirmados), e não a sustenta sozinha.
-- **Simulação usa o código do servidor, não uma cópia.** As fórmulas de `P/` são estáticas e podem ser chamadas direto; a ordem do pipeline mora em `H/WorldPvpService.cs:81-125` e precisa ser seguida passo a passo (ou extraída, decisão técnica). Simulador que reimplementa diverge (lição do modo offline, P-12; R05 §2(g) "Opções").
+- **Simulação usa o código do servidor, não uma cópia.** As fórmulas de `P/` são estáticas e podem ser chamadas direto; a ordem do pipeline mora em `H/WorldPvpService.cs:79-123` e precisa ser seguida passo a passo (ou extraída, decisão técnica). Simulador que reimplementa diverge (lição do modo offline, P-12; R05 §2(g) "Opções").
 - **Sorteio com semente.** Resultado de simulação ou de teste de regra só se reproduz com semente fixa (`testes-automatizados`; R05 §2(g)).
 - **Amostra:** playtest com pessoas dá poucas lutas; serve para percepção e para achar o caso estranho, não para taxa de vitória (margem de ±9,8 pontos com 100 lutas, `pvp-balancing`).
 - Detalhes, métodos e referências: `references/fundamentos.md`.
@@ -129,3 +129,6 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; teste de carga e simulador estão entre as lacunas (auditoria G) |
 | 2026-12-09 | v1.1: frase atribuída ao R05 [61] parafraseada, sem aspas, com a ressalva de PDF não lido; linhas de `Client/Scripts/Game.cs` corrigidas (`:55,62`); ressalva de P-01 na recarga; marcas `(trecho)` e `(C)` nas fontes; item do filtro de design na checklist | Revisão do `qa-security-engineer` de 2026-12-09 (M7, L1, L7) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit; nenhum texto mudou | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

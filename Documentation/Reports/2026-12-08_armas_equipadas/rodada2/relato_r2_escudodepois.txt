@@ -1,0 +1,24 @@
+modo r2_escudo: jogo aberto em 17.6 s; heroi em (14.7804, -0.000136, 1.44); clipes: 30
+   equipa 903: ok=true 194.6 ms  | mao=lote2_01 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+campo: (43.27252, 0.0, 75.36446) (monstro 0 longe)
+   equipa 3000: ok=true 102.3 ms  | mao=lote2_01 visivel=true postura='' escudo=escudo_02(true) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   depois 3000                Idle          alto em pe |u.y| med 0.81, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.28, p/ frente +0.12, p/ fora +0.95; centro max 1.18 m
+   depois 3000                Walk          alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.15 m
+   depois 3000                Run           alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.20 m
+   depois 3000                Attack        alto em pe |u.y| med 0.68, comprido deitado (<0,5)   0/ 47 q; face: |n.y| med 0.42, p/ frente -0.20, p/ fora +0.77; centro max 1.29 m
+   depois 3000                Attack2       alto em pe |u.y| med 0.64, comprido deitado (<0,5)  19/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.26 m
+   depois 3000                SkillDefense  alto em pe |u.y| med 0.61, comprido deitado (<0,5)   9/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.53 m
+   equipa 3001: ok=true 194.5 ms  | mao=lote2_01 visivel=true postura='' escudo=escudo_03(true) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   depois 3001                Idle          alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.30, p/ frente +0.16, p/ fora +0.94; centro max 1.17 m
+   depois 3001                Walk          alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.15 m
+   depois 3001                Run           alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.20 m
+   depois 3001                Attack        alto em pe |u.y| med 0.71, comprido deitado (<0,5)   0/ 47 q; face: |n.y| med 0.35, p/ frente -0.22, p/ fora +0.79; centro max 1.26 m
+   depois 3001                Attack2       alto em pe |u.y| med 0.64, comprido deitado (<0,5)  19/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.26 m
+   depois 3001                SkillDefense  alto em pe |u.y| med 0.61, comprido deitado (<0,5)   9/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.53 m
+   equipa 3008: ok=true 107.5 ms  | mao=lote2_01 visivel=true postura='' escudo=escudo_08(true) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   depois 3008                Idle          alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.30, p/ frente +0.16, p/ fora +0.94; centro max 1.17 m
+   depois 3008                Walk          alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.15 m
+   depois 3008                Run           alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.20 m
+   depois 3008                Attack        alto em pe |u.y| med 0.71, comprido deitado (<0,5)   0/ 47 q; face: |n.y| med 0.35, p/ frente -0.22, p/ fora +0.79; centro max 1.26 m
+   depois 3008                Attack2       alto em pe |u.y| med 0.64, comprido deitado (<0,5)  19/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.26 m
+   depois 3008                SkillDefense  alto em pe |u.y| med 0.61, comprido deitado (<0,5)   9/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.53 m

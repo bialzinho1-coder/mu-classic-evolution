@@ -8,7 +8,7 @@
 - Acorda 20 Golden Budge Dragons em Lorencia, 20 Golden Goblins em Noria, 20 Golden Soldiers e 10 Golden Titans em Devias e 10 Golden Dragons num dos três mapas, sorteado e anunciado (`InvasionRules.cs:40-47`; `InvasionService.cs:62-68`). Não renascem (`:52`).
 - Anuncia só quando começa e quando acaba (`InvasionService.cs:66-68,80`).
 - Drops: Budge → Rena + Caixa da Sorte; Goblin → Rena + Kundun +1; Titan → Rena + Kundun +2; Golden Dragon → Rena + Kundun +3 (`InvasionRules.cs:82-96`). A Caixa de Kundun +N dá um Excelente até o nível 40 + 30×N e Zen (`:112-126`). 10 Renas = 1 prêmio do Golden Archer (`:101-105`).
-- O drop vai para quem dá o golpe que mata, reservado por 15 s; depois fica livre até sumir em 2 min (`CombatService.cs:245-246`; `GroundItemRegistry.cs:18-19`).
+- O drop vai para quem dá o golpe que mata, reservado por 15 s; depois fica livre até sumir em 2 min (`CombatService.cs:237`; `GroundItemRegistry.cs:22-23,207-222`). Desde a #191, monstro de invasão (que sempre deixa item) não deixa Zen (`ZenDropRules.cs:33`).
 - Os mapas 1–3 têm PvP fora da cidade com PK (`WorldPvpService.cs:33-48`; `PkRules.cs:34-41`).
 
 ## 2. Leitura pela skill

@@ -370,6 +370,8 @@ public sealed class InventoryWindow : GameWindow
         }
         var slot = item.ItemSlot is Slots.RingLeft or Slots.RingRight
             ? (EquippedIn(Slots.RingLeft) is null ? Slots.RingLeft : Slots.RingRight)
+            : item.ItemSlot == Slots.Weapon // duas armas (2026-12-09): a mesma escolha de mão do servidor
+            ? HandRules.DefaultHand(item.TemplateId, EquippedIn(Slots.Weapon)?.TemplateId, EquippedIn(Slots.Shield) is not null, WearerClass)
             : item.ItemSlot;
         EquipRequested?.Invoke(item.ItemId, slot);
     }
@@ -448,7 +450,10 @@ public sealed class InventoryWindow : GameWindow
         foreach (var (slot, panel) in _slotPanels)
         {
             if (!panel.GetGlobalRect().HasPoint(mouse)) continue;
-            var ok = Slots.Accepts(slot, held.ItemSlot) && RequirementProblems(held).Count == 0;
+            var ok = Slots.Accepts(slot, held.ItemSlot, held.TemplateId, WearerClass) && RequirementProblems(held).Count == 0
+                && HandProblem(held, slot) is null // duas armas: o par das mãos (o servidor confere de novo)
+                && (!held.IsEquipped || EquippedIn(slot) is not { } occupant || occupant.ItemId == held.ItemId // troca com o ocupante (QA)
+                    || HandRules.OccupantSwapProblem(held.EquippedSlot, occupant.ItemSlot, occupant.TemplateId, WearerClass) is null);
             var style = UiStyle.Slot(highlighted: true);
             style.BorderColor = ok ? new Color(0.3f, 0.9f, 0.3f) : new Color(0.95f, 0.25f, 0.2f);
             style.BorderWidthLeft = style.BorderWidthTop = style.BorderWidthRight = style.BorderWidthBottom = 2;
@@ -470,6 +475,15 @@ public sealed class InventoryWindow : GameWindow
     }
 
     // --- dica ----------------------------------------------------------------------------------
+
+    private static CharacterClass WearerClass => (CharacterClass)GameSession.ActiveCharacterClass;
+
+    /// <summary>Duas armas: por que o item não vai nesse espaço de mão com o que está na outra (nulo = vai).</summary>
+    private string? HandProblem(InventoryItemData item, int slot)
+    {
+        int? Other(int hand) => EquippedIn(hand) is { } e && e.ItemId != item.ItemId ? e.TemplateId : null;
+        return HandRules.Problem(item.TemplateId, slot, Other(Slots.Weapon), Other(Slots.Shield), WearerClass);
+    }
 
     private List<string> RequirementProblems(InventoryItemData item)
     {
@@ -559,6 +573,9 @@ public sealed class InventoryWindow : GameWindow
         if (item.ItemSlot != Slots.Consumable && ItemCatalog.Templates.TryGetValue(item.TemplateId, out var classTemplate) && ItemClassRules.Who(classTemplate) is { } who)
             lines.Add(($"Classe: {who}", problems.Any(p => p.StartsWith("Só ")) ? ItemVisuals.Requirement : UiStyle.TextDim));
         if (item.IsExcellent) lines.Add(("Item Excelente", ItemVisuals.ExcellentName));
+        // Duas armas (Diretor, 2026-12-09): a arma de uma mão que a classe pode pôr na esquerda.
+        if (ItemCatalog.Templates.TryGetValue(item.TemplateId, out var handTemplate) && DualWieldRules.CanGoInLeftHand(handTemplate, WearerClass))
+            lines.Add(("Pode ir na mão esquerda", UiStyle.TextDim));
         if (ShopOpen && !item.IsEquipped)
             lines.Add(($"Vende por: {ShopCatalog.SellPriceOf(item.TemplateId, item.UpgradeLevel, item.IsExcellent, item.Quantity).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} Zen", UiStyle.Gold));
         var usable = ConsumableCatalog.Definitions.ContainsKey(item.TemplateId);

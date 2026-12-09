@@ -58,6 +58,6 @@ public class NewClassesTests
         Assert.Contains((10, EquipmentSlot.WeaponRight, 1), dl);
         Assert.Equal(6, dl.Length); // cetro + 5 peças
         Assert.All(dl.Where(k => k.Slot != EquipmentSlot.WeaponRight), k => Assert.Equal(CharacterClass.DarkLord, ArmorSetRules.PieceOf(k.TemplateId)!.Value.Class));
-        Assert.Contains(10, ShopCatalog.Npcs[1].Stock); // Hanzo vende o cetro
+        Assert.Contains(10, ShopCatalog.Npcs[ShopCatalog.ArmorerNpcId].Stock); // o Armeiro de Lorencia vende o cetro (era o Hanzo até 2026-12-09)
     }
 }

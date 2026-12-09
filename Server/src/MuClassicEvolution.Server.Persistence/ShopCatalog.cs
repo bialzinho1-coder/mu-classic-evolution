@@ -123,7 +123,7 @@ public readonly record struct NpcTemplate(int NpcId, string Name, string Title, 
 
 /// <summary>
 /// NPCs e preços (decisão #68, Era 5a). Lorencia segue os NPCs do MU original: Hanzo, o ferreiro,
-/// vende armas e armaduras de cavaleiro; Lumen, a garçonete, vende comida, poções e o pergaminho
+/// vende armas e escudos de cavaleiro (as armaduras passaram para o Armeiro em 2026-12-09); Lumen, a garçonete, vende comida, poções e o pergaminho
 /// de volta pra cidade (no original ela vende bebida e pergaminho; as poções vieram pra ela porque
 /// é a loja de "consumíveis" da praça). Pasi, a maga, entra com o Dark Wizard (Era 7).
 /// </summary>
@@ -132,17 +132,35 @@ public static class ShopCatalog
     /// <summary>Distância máxima (unidades lógicas) pra negociar com um NPC — 50 = 6 m.</summary>
     public const int InteractRange = 50;
 
+    /// <summary>O Armeiro de Lorencia (pedido do Diretor, 2026-12-09): armaduras, orbes do DK e do MG e o Cetro Simples.</summary>
+    public const int ArmorerNpcId = 14;
+
+    /// <summary>Onde fica o Armeiro, para os textos do jogo (muda junto com a posição dele em <see cref="Npcs"/>).</summary>
+    public const string ArmorerPlace = "do lado de fora da ponte leste de Lorencia";
+
     /// <summary>Vender devolve 1/3 do preço de compra, como no MU.</summary>
     public const int SellDivisor = 3;
 
     public static readonly Dictionary<int, NpcTemplate> Npcs = new NpcTemplate[]
     {
-        // Decisão #78: o cajado e o arco iniciais e as flechas também — a maga Pasi (cajados) ainda não existe.
-        // Decisão #80: os sets do cavaleiro (couro com a calça nova e bronze); escamas só caem de monstro.
-        new(1, "Hanzo", "Ferreiro", 1, 932, 1132, NpcKind.Shop, [25, 26, 27, 1, 7, 8, 9, 10, 3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114, 15, 901, 902,
-            2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514, 74, 75, 76, 77, 78,
-            3000, 3004, 3001, 3002] /* sets do MG e do DL (decisão #81); orbes do DK e do MG (#85); escudos de entrada do original (#92) */),
-        new(2, "Lumen", "Garçonete", 1, 988, 1084, NpcKind.Shop, [30, 31, 32, 125, 33, 34, 126, 127, 128, 35, 36, 37, 97]), // #114: grandes, Antídoto e Cerveja // #102: Armadura do Guardião; #105: poções de SD
+        // Pedido do Diretor (2026-12-09, Documentation/Reports/2026-12-09_ferreiro_e_armeiro): o Hanzo vende só as armas e os
+        // escudos do Dark Knight que já vendia (espadas e lanças por nível, depois os escudos por nível), para arma e escudo
+        // ficarem juntos na janela. O resto do estoque antigo dele foi para o Armeiro (menos o
+        // arco, as flechas e o cajado: ver abaixo), sem mudar preço.
+        new(1, "Hanzo", "Ferreiro", 1, 932, 1132, NpcKind.Shop, [1, 901, 902, 25, 26, 27, 3000, 3004, 3001, 15, 3002]),
+        // O Armeiro (mesmo pedido): os sets do cavaleiro (decisão #80: couro com a calça nova e bronze; escamas só caem de
+        // monstro), do MG e do DL (#81), os orbes do DK e do MG (#85) e o Cetro Simples (#81), até o Diretor decidir sobre
+        // as outras classes. Ajuste do Diretor no mesmo dia: os itens de elfa (Arco Curto e Flechas) ficam em Noria, com
+        // o Eo (as flechas também na Lumen, no segundo ajuste), e o Cajado Curto só com a Pasi. Nome e função provisórios,
+        // próprios do projeto, até o Diretor dar os definitivos: só aqui (os textos do jogo leem daqui).
+        // Lugar (o Diretor marcou no jogo em 2026-12-09, "do lado de fora da cidade como é no MU original"): fora da zona
+        // segura, logo depois da cabeceira de fora da ponte leste, entre o grupo de pedras e o pinheiro. Ele parou em
+        // (1434, 1065), que encosta na quina das pedras (tile 178, 132, bloqueado); o NPC fica no centro do tile livre mais
+        // próximo com um tile de folga em volta, (179, 134), a 1,3 m do ponto marcado, com espaço para a banca que virá.
+        new(ArmorerNpcId, "Tobias", "Armeiro", 1, 1436, 1076, NpcKind.Shop, [3, 2, 2102, 5, 4, 2110, 2111, 2112, 2113, 2114,
+            2401, 2402, 2403, 2404, 2411, 2412, 2413, 2414, 2500, 2501, 2502, 2503, 2504, 2510, 2511, 2512, 2513, 2514,
+            74, 75, 76, 77, 78, 10]),
+        new(2, "Lumen", "Garçonete", 1, 988, 1084, NpcKind.Shop, [30, 31, 32, 125, 33, 34, 126, 127, 128, 35, 36, 37, 97, 9]), // flechas: pedido do Diretor (2026-12-09), o bar de Lorencia // #114: grandes, Antídoto e Cerveja // #102: Armadura do Guardião; #105: poções de SD
         new(3, "Guardião do Baú", "Baú", 1, 1172, 884, NpcKind.Vault, []),
         new(13, "Guardião do Baú", "Baú", 1, 1180, 1164, NpcKind.Vault, []), // decisão #118: o segundo baú de Lorencia, como no original
         // Decisão #79: Pasi, a maga — itens do Dark Wizard: cajados, poções de mana e os pergaminhos de magia.

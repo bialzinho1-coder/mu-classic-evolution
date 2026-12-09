@@ -159,6 +159,10 @@ public static class ItemOptions
 
     // --- efeitos das opções Excelentes (decisão #91, Era 10c) -----------------------------------
 
+    /// <summary>Arma (em qualquer mão): o catálogo guarda toda arma como da mão direita; escudo, flechas e corvo são da esquerda.</summary>
+    private static bool IsWeaponTemplate(int templateId) =>
+        ItemCatalog.Templates.TryGetValue(templateId, out var t) && t.Slot == EquipmentSlot.WeaponRight;
+
     /// <summary>Velocidade de ataque +7 do original ≈ 150 ms a menos no intervalo de ataque aqui (próprio).</summary>
     public const int SpeedMsPerOption = 150;
 
@@ -166,15 +170,27 @@ public static class ItemOptions
     public static GearBonuses Gear(IEnumerable<GearPiece> equipped)
     {
         var g = new GearBonuses();
-        foreach (var p in equipped)
+        var pieces = equipped as IReadOnlyCollection<GearPiece> ?? equipped.ToList();
+        // Duas armas (Diretor, 2026-12-09, como no original — OpenMU ItemPowerUpFactory): o "Dano +2%" das armas entra pela
+        // média; a "Velocidade de ataque +7" também (pedido do Diretor: duas armas não dão o dobro). Com uma arma, igual a antes.
+        // Arma = modelo de arma do catálogo (Slot WeaponRight), em qualquer mão; o colar não entra.
+        // Diretor, 2026-12-09: arma quebrada não conta como segunda arma — não dá opção nem entra na divisão.
+        var weaponCount = pieces.Count(p => IsWeaponTemplate(p.TemplateId) && !p.Broken);
+        var weaponDivisor = Math.Max(1, weaponCount);
+        double weaponDamagePercent = 0;
+        var weaponSpeedMs = 0;
+        foreach (var p in pieces)
         {
             if (p.Broken) continue;
             var options = Effective(p.Options, p.IsExcellent);
             if (HasLuck(options)) g = g with { CriticalBonus = g.CriticalBonus + LuckCritical };
             var group = GroupOf(p.TemplateId);
+            var isWeapon = IsWeaponTemplate(p.TemplateId);
             for (var bit = 0; bit < 6; bit++)
             {
                 if ((Excellent(options) & (1 << bit)) == 0) continue;
+                if (isWeapon && bit == 2) { weaponDamagePercent += 0.02; continue; }
+                if (isWeapon && bit == 3) { weaponSpeedMs += SpeedMsPerOption; continue; }
                 g = (group, bit) switch
                 {
                     (OptionGroup.Weapon, 0) => g with { ExcellentChance = g.ExcellentChance + 0.10 },
@@ -233,8 +249,8 @@ public static class ItemOptions
             // Decisão #93: cada item Ancient dá +5 ou +10 de Vitalidade.
             if (AncientRules.IsAncient(p.Options)) g = g with { Vitality = g.Vitality + AncientRules.Bonus(p.Options) };
         }
+        g = g with { DamagePercent = g.DamagePercent + weaponDamagePercent / weaponDivisor, SpeedMs = g.SpeedMs + weaponSpeedMs / weaponDivisor };
         // Decisão #93: as opções dos sets Ancient, conforme as peças diferentes equipadas.
-        var pieces = equipped as IReadOnlyCollection<GearPiece> ?? equipped.ToList();
         foreach (var (setId, count) in AncientRules.PiecesBySet(pieces))
         {
             var set = AncientRules.ById[setId];

@@ -10,7 +10,7 @@ using MuClassicEvolution.Server.Persistence;
 namespace MUClassicEvolution.Client;
 
 /// <summary>
-/// Economia da Era 5a (decisão #68): NPCs de loja de Lorencia (Hanzo e Lumen), janela de loja,
+/// Economia da Era 5a (decisão #68): NPCs de loja de Lorencia (Hanzo, o Armeiro e Lumen), janela de loja,
 /// venda soltando o item na janela, e consumíveis — poções em Q/W ou botão direito na mochila,
 /// pergaminho de retorno. As regras e preços são os do ShopCatalog/ConsumableCatalog (mesmos
 /// arquivos do servidor); online quem decide é o servidor.
@@ -562,6 +562,18 @@ public partial class Game
             [12] = ("marlon", new Color(0.75f, 0.75f, 0.80f)),       // Marlon (QuestRules.MarlonNpcId)
             [13] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)), // o segundo baú de Lorencia (decisão #118)
             [41] = ("chaos_guard", new Color(0.35f, 0.12f, 0.12f)),  // Guarda do Caos
+            // O Armeiro de Lorencia (pedido do Diretor, 2026-12-09): sem arte nova, usa o modelo do Eo, o artesão de Noria
+            // (um artesão, e diferente do Hanzo para os dois não se confundirem lado a lado), até ganhar o dele.
+            [ShopCatalog.ArmorerNpcId] = ("eo", new Color(0.40f, 0.40f, 0.48f)),
+        };
+
+        /// <summary>
+        /// Para onde o NPC olha parado (ponto lógico do mapa); quem não está aqui olha para o sul (+Z), para a praça. O Armeiro
+        /// (2026-12-09) fica fora da cidade e olha para a cabeceira de fora da ponte leste, de frente para quem sai.
+        /// </summary>
+        private static readonly Dictionary<int, (int X, int Y)> LooksAt = new()
+        {
+            [ShopCatalog.ArmorerNpcId] = (MapCatalog.FromTile(172), MapCatalog.FromTile(128)),
         };
 
         /// <summary>
@@ -689,9 +701,10 @@ public partial class Game
 
             game.AddChild(_root);
             _root.GlobalPosition = LogicalToWorld(template.X, template.Y) with { Y = 0 };
-            // Olham pra praça (sul, +Z), onde o herói nasce.
+            // Olham pra praça (sul, +Z), onde o herói nasce; quem tem um ponto em LooksAt olha para ele.
             _targetYaw = 0;
-            _root.Rotation = Vector3.Zero;
+            if (LooksAt.TryGetValue(template.NpcId, out var at)) FaceTowards(LogicalToWorld(at.X, at.Y));
+            _root.Rotation = new Vector3(0, _targetYaw, 0);
         }
 
         public void FaceTowards(Vector3 point)

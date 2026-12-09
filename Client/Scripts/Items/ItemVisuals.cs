@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using MUClassicEvolution.Client.Network;
+using MuClassicEvolution.Server.Persistence;
 
 namespace MUClassicEvolution.Client.Items;
 
@@ -25,10 +26,72 @@ public static class Slots
         return isRing ? equipmentSlot is RingLeft or RingRight : equipmentSlot == itemSlot;
     }
 
+    /// <summary>
+    /// Como <see cref="Accepts(int, int)"/>, e a mão esquerda também aceita a arma que essa classe pode pôr nela (duas armas,
+    /// Diretor 2026-12-09) — a mesma regra do servidor (<see cref="MuClassicEvolution.Server.Persistence.DualWieldRules.FitsSlot"/>).
+    /// </summary>
+    public static bool Accepts(int equipmentSlot, int itemSlot, int templateId, MuClassicEvolution.Server.Persistence.CharacterClass characterClass) =>
+        Accepts(equipmentSlot, itemSlot)
+        || equipmentSlot == Shield && MuClassicEvolution.Server.Persistence.ItemCatalog.Templates.TryGetValue(templateId, out var t)
+            && MuClassicEvolution.Server.Persistence.DualWieldRules.FitsSlot(t, MuClassicEvolution.Server.Persistence.EquipmentSlot.WeaponLeft, characterClass);
+
     public static string AttributeName(int attribute) => attribute switch
     {
         1 => "Força", 2 => "Agilidade", 3 => "Vitalidade", 4 => "Energia", 5 => "Comando", _ => "",
     };
+}
+
+/// <summary>
+/// As duas mãos no cliente (duas armas, Diretor 2026-12-09): só para avisar antes de pedir e para o modo offline — quem
+/// decide online é o servidor (<c>InventoryRules.EquipItem</c>). As perguntas são as funções compartilhadas
+/// (<see cref="DualWieldRules"/>, <see cref="ItemCatalog.IsTwoHanded"/>, <see cref="ShieldRules.IsShield"/>); a ordem e os textos
+/// espelham <c>InventoryRules.TwoHandProblem</c>, que lê a entidade Item do banco e por isso não vem para o cliente.
+/// </summary>
+public static class HandRules
+{
+    /// <summary>
+    /// Por que esse item não vai nesse espaço de mão, com o que está na outra mão (nulo = vai; espaços que não são de
+    /// mão dão nulo). <paramref name="otherRight"/>/<paramref name="otherLeft"/> = o que fica nas mãos, sem o próprio item.
+    /// </summary>
+    public static string? Problem(int templateId, int slot, int? otherRight, int? otherLeft, CharacterClass characterClass)
+    {
+        if (slot is not (Slots.Weapon or Slots.Shield) || !ItemCatalog.Templates.TryGetValue(templateId, out var t)) return null;
+        var isWeapon = DualWieldRules.IsWeapon(templateId);
+        if (slot == Slots.Shield && isWeapon && DualWieldRules.LeftHandProblem(t, characterClass) is { } left) return left;
+        if (slot == Slots.Weapon && ItemCatalog.IsTwoHanded(templateId) && otherLeft is { } l1 && ShieldRules.IsShield(l1))
+            return $"{t.Name} usa as duas mãos: tire o escudo antes.";
+        if (slot == Slots.Shield && ShieldRules.IsShield(templateId) && otherRight is { } r1 && ItemCatalog.IsTwoHanded(r1))
+            return $"{ItemCatalog.Templates[r1].Name} usa as duas mãos: não dá pra usar escudo junto.";
+        if (slot == Slots.Weapon && isWeapon && otherLeft is { } l2 && DualWieldRules.IsWeapon(l2) && !DualWieldRules.IsPairableWeapon(templateId))
+            return ItemCatalog.IsTwoHanded(templateId)
+                ? $"{t.Name} usa as duas mãos: tire a arma da mão esquerda antes."
+                : $"{t.Name} não faz par com outra arma: tire a arma da mão esquerda antes.";
+        if (slot == Slots.Shield && isWeapon && otherRight is { } r2 && DualWieldRules.IsWeapon(r2) && !DualWieldRules.IsPairableWeapon(r2))
+            return ItemCatalog.IsTwoHanded(r2)
+                ? $"{ItemCatalog.Templates[r2].Name} usa as duas mãos: não dá pra pôr arma na mão esquerda."
+                : $"{ItemCatalog.Templates[r2].Name} não faz par com outra arma.";
+        return null;
+    }
+
+    /// <summary>
+    /// Troca com o ocupante (revisão de QA, 2026-12-09): o item sai de um espaço equipado (<paramref name="fromSlot"/>) para
+    /// um ocupado; a peça que estava lá vai para o espaço que ele deixou e precisa servir nele — senão o servidor recusa
+    /// (<c>InventoryRules.Equip</c>, "Desequipe a peça atual antes."). Ex.: arma da direita para a esquerda com escudo lá.
+    /// Nulo = vai (ou não há troca entre espaços: o item vem da mochila, ou o espaço está vazio).
+    /// </summary>
+    public static string? OccupantSwapProblem(int fromSlot, int? occupantItemSlot, int occupantTemplateId, CharacterClass characterClass) =>
+        fromSlot > 0 && occupantItemSlot is { } occupantSlot && !Slots.Accepts(fromSlot, occupantSlot, occupantTemplateId, characterClass)
+            ? "Desequipe a peça atual antes." : null;
+
+    /// <summary>
+    /// "Usar" a arma sem dizer a mão, como o servidor (<c>InventoryRules.DefaultSlotFor</c>): vai para a direita se ela está
+    /// vazia; se a direita tem arma que faz par, a esquerda está vazia e a classe pode, vai para a esquerda; senão, direita.
+    /// </summary>
+    public static int DefaultHand(int templateId, int? right, bool leftTaken, CharacterClass characterClass) =>
+        ItemCatalog.Templates.TryGetValue(templateId, out var t) && DualWieldRules.CanGoInLeftHand(t, characterClass)
+        && right is { } r && DualWieldRules.IsPairableWeapon(r) && !leftTaken
+            ? Slots.Shield
+            : Slots.Weapon;
 }
 
 /// <summary>

@@ -55,7 +55,7 @@ Servidor privado de MU é sempre C e aparece como "prática de servidores privad
 Molde: **"No jogo X (época), Y foi feito para Z; a fonte A/B diz que W aconteceu. No projeto, [arquivo:linha ou decisão] tem o mesmo problema? O que mediria isso aqui? Que skill decide?"**
 
 - Ruim: "vamos fazer recompensa por cabeça como a EVE".
-- Bom: "a EVE de 2012 pagou só parte do prejuízo para impedir autocobrança, e mesmo assim a crítica de autocobrança voltou em 2026 (R02 [9][17] (C: [17])). Uma proposta de recompensa por PK no projeto impede que o PK cobre a própria cabeça com outra conta, dado que não há limite de contas (`H/LoginService.cs:38-57`)? → `competitive-pvp`, categoria A."
+- Bom: "a EVE de 2012 pagou só parte do prejuízo para impedir autocobrança, e mesmo assim a crítica de autocobrança voltou em 2026 (R02 [9][17] (C: [17])). Uma proposta de recompensa por PK no projeto impede que o PK cobre a própria cabeça com outra conta, dado que não há limite de contas (`H/LoginService.cs:45-64`)? → `competitive-pvp`, categoria A."
 
 ## 6. Limite de propriedade intelectual
 

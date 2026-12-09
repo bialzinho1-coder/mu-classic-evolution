@@ -19,6 +19,24 @@ public readonly record struct ItemTemplate(
 /// </summary>
 public static class ItemCatalog
 {
+    /// <summary>
+    /// Pedido do Diretor de 2026-12-09 (drop de Zen): o Zen do monstro cai no chão como pilha e é pego como item
+    /// (decisão #63). Na lista do chão (1131) a pilha vem com este modelo, que não existe em <see cref="Templates"/>,
+    /// e com a quantia no campo de quantidade.
+    /// </summary>
+    public const int ZenTemplateId = -1;
+
+    /// <summary>
+    /// Chance de cair Zen num abate em que não saiu item nenhum ("Só cai o zen ou itens como no original", Diretor,
+    /// 2026-12-09): 50%, a do original (referência de leitura: OpenMU, GameConfigurationInitializerBase). Usada pelo
+    /// servidor (ZenDropRules.Roll) e pelo modo offline do cliente.
+    /// </summary>
+    public const double ZenDropChance = 0.5;
+
+    /// <summary>Nome da pilha de Zen no chão, com o separador de milhar do português ("1.234 Zen").</summary>
+    public static string ZenName(long amount) =>
+        amount.ToString("#,0", new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "." }) + " Zen";
+
     /// <summary>Junta os sets de armadura por classe (decisão #80) ao catálogo.</summary>
     static ItemCatalog()
     {
@@ -152,7 +170,7 @@ public static class ItemCatalog
         [80] = new ItemTemplate(80, "Orbe: Invocar Cavaleiro Negro", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 250, CharacterClass.FairyElf),
         [85] = new ItemTemplate(85, "Orbe: Invocar Bali", EquipmentSlot.Consumable, 0, 0, 0, 1, AttributeType.Energy, 260, CharacterClass.FairyElf),
 
-        // Orbes do Dark Knight e do Magic Gladiator (decisão #85, com o Hanzo). O Golpe Giratório serve pros dois.
+        // Orbes do Dark Knight e do Magic Gladiator (decisão #85; à venda no Armeiro de Lorencia desde 2026-12-09). O Golpe Giratório serve pros dois.
         [74] = new ItemTemplate(74, "Orbe: Golpe Giratório", EquipmentSlot.Consumable, 0, 0, 0, 80, AttributeType.Strength, 0, CharacterClass.DarkKnight),
         [75] = new ItemTemplate(75, "Orbe: Fortaleza Maior", EquipmentSlot.Consumable, 0, 0, 0, 120, AttributeType.Strength, 0, CharacterClass.DarkKnight),
         [76] = new ItemTemplate(76, "Orbe: Golpe Mortal", EquipmentSlot.Consumable, 0, 0, 0, 160, AttributeType.Strength, 0, CharacterClass.DarkKnight),

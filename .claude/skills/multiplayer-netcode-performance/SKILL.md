@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como estimar, medir e preparar a rede e o servidor do projeto para batalhas com muitos jogadores, sem trocar arquitetura por conta própria |
 | Agentes responsáveis | `software-architect` (modelo de rede, alternativas, parecer), `backend-multiplayer-engineer` (instrumentação, laço, consultas), `qa-security-engineer` (medição e teste de carga com `pvp-playtesting`) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.4 |
 
 ## Finalidade
 
@@ -39,13 +39,13 @@ Conferido no código em 2026-12-09. `H/` = `Server/src/MuClassicEvolution.Server
 **Aprovado:** protocolo próprio sobre **TCP** cifrado, AES-256-GCM, nonce pela sequência (#21; `Documentation/PROTOCOL.md`); mundo dos monstros 10×/s e presença que some após 6 s sem sinal (#65); outros jogadores a até 300 unidades (36 m) **dentro da mesma consulta dos monstros**, ~5×/s (#72); monstros enviados a até 450 unidades (#118). Trocar TCP por UDP, ou consulta por envio do servidor, é **mudança de arquitetura aprovada: categoria A**, só com medição antes (`decisao-estrategica`).
 
 **Implementado (como funciona de verdade):**
-- **Cliente pergunta, servidor responde; o servidor nunca envia sem pedido.** Consulta de monstros+jogadores a cada 0,2 s, uma de cada vez (`C/Game.cs:62,260-264`); posição a cada 0,25 s, só se mudou (`C/Game.cs:55,1231-1241`); ficha a cada 2 s só com HP/MP faltando (`C/Game.cs:100,292-296`); chão a cada 3 s, mapa inteiro (`C/Game.cs:95,249-253`; P-14).
+- **Cliente pergunta, servidor responde; o servidor nunca envia sem pedido.** Consulta de monstros+jogadores a cada 0,2 s, uma de cada vez (`C/Game.cs:62,265-269`); posição a cada 0,25 s, só se mudou (`C/Game.cs:55,1278-1288`); ficha a cada 2 s só com HP/MP faltando (`C/Game.cs:100,297-301`); chão a cada 3 s e depois de cada abate com Zen; desde a #191 (aplicada, aguardando o Diretor ver no jogo) a resposta leva só o mapa do personagem, até 450 unidades e no máximo 300 entradas, com índice por mapa no servidor e teto de 2.000 pilhas de Zen por mapa (`H/GroundItemRegistry.cs:33-41,149-162`), mas com cerca de 15 vezes mais entradas que antes, não medido com carga (`C/Game.cs:95,254-258`; P-14).
 - **Um pedido por vez por cliente:** um semáforo serializa todos os pedidos (`C/Network/ServerConnection.cs:77-102`). O clique de ataque espera atrás da consulta em andamento.
-- **Servidor:** uma tarefa por conexão, que lê e responde em série (`N/GameTcpListener.cs:82,145-505`); conexões diferentes correm em paralelo no pool de threads. Sem limite de taxa (P-10; `PROTOCOL.md:52` ainda pendente), sem conferência de sequência repetida apesar de `PROTOCOL.md:36` dizer que há (`N/GameTcpListener.cs:158-161`; `N/SecureChannel.cs:139-151`) — divergência nova, registrar, não corrigir.
+- **Servidor:** uma tarefa por conexão, que lê e responde em série (`N/GameTcpListener.cs:73,164-528`); conexões diferentes correm em paralelo no pool de threads. Sem limite de taxa (P-10; `PROTOCOL.md:52` ainda pendente), sem conferência de sequência repetida apesar de `PROTOCOL.md:36` dizer que há (`N/GameTcpListener.cs:177-180`; `N/SecureChannel.cs:139-151`) — divergência nova, registrar, não corrigir. Desde a **#192** (aplicada, aguardando o Diretor ver no jogo) a conexão sobrevive à troca de personagem: o pedido 1194 tira o personagem do mundo e devolve a lista da conta (1195), e o 1020 entra de novo pela mesma conexão (`N/GameTcpListener.cs:154,823`; `N/ConnectionSession.cs`); a mensagem nova também não tem limite de taxa e custa uma leitura no banco.
 - **Montagem da resposta:** `MonsterWorld.Poll` segura **um único lock global** do mundo (`H/MonsterWorld.cs:113,597-619`), varre os monstros do mapa (filtro de 450) e **todos os jogadores do servidor** (`PlayersNearLocked`, `H/MonsterWorld.cs:225-233`) — sem grade espacial. A cada 2 s por jogador, mais ~4 leituras no banco (`H/MonsterService.cs:20-46`).
-- **Laço do mundo:** `MonsterWorldTicker` a 100 ms com `PeriodicTimer` (`H/MonsterService.cs:109-118`); `dt` limitado a 0,5 s; mortes, golpes de invocação em jogador e abates de invocação **gravam no banco dentro do laço** (`H/MonsterService.cs:122-170`).
-- **Banco no caminho do golpe:** golpe normal em jogador faz ~5 leituras e 1 gravação (`H/WorldPvpService.cs:55-65,84,140`); habilidade em área em jogador faz, por alvo, 1 leitura + o golpe inteiro com gravação (`H/SkillService.cs:536-540`); cada passo de movimento lê e grava (`H/WorldService.cs:47,79`).
-- **Teto duro de pacote:** tamanho total em 2 bytes (`N/PacketHeader.cs:9`), com conversão sem conferência em `N/GameTcpListener.cs:887` — numa resposta acima de 65.535 bytes o tamanho truncado aloca um vetor menor que a carga, a cópia lança exceção (`:887-890`) e a conexão é encerrada (`:135-138`): nada parcial é enviado, **o cliente cai** (a confirmar com teste).
+- **Laço do mundo:** `MonsterWorldTicker` a 100 ms com `PeriodicTimer` (`H/MonsterService.cs:109-118`); `dt` limitado a 0,5 s; mortes, golpes de invocação em jogador e abates de invocação **gravam no banco dentro do laço** (`H/MonsterService.cs:122-166`).
+- **Banco no caminho do golpe:** golpe normal em jogador faz ~5 leituras e 1 gravação (`H/WorldPvpService.cs:55-64,82,138`); habilidade em área em jogador faz, por alvo, 1 leitura + o golpe inteiro com gravação (`H/SkillService.cs:526-530`); cada passo de movimento lê e grava (`H/WorldService.cs:47,79`).
+- **Teto duro de pacote:** tamanho total em 2 bytes (`N/PacketHeader.cs:9`), com conversão sem conferência em `N/GameTcpListener.cs:938` — numa resposta acima de 65.535 bytes o tamanho truncado aloca um vetor menor que a carga, a cópia lança exceção (`:887-890`) e a conexão é encerrada (`:135-138`): nada parcial é enviado, **o cliente cai** (a confirmar com teste).
 
 **Não existe:** medida de tempo de tick, de fila, de mensagens/s ou bytes/s; métrica de coletor de lixo; teste com mais de 3 clientes (#103; `Documentation/PROJECT_STATUS.md:159`); ferramenta de carga (auditoria F e G); teto de jogadores por mapa ou evento fora do Chaos Castle (70, `P/ChaosCastleRules.cs:19`); exibição em níveis no cliente.
 
@@ -97,7 +97,7 @@ Conferido no código em 2026-12-09. `H/` = `Server/src/MuClassicEvolution.Server
 | Primeiro cerco cheio vira o teste de carga (comercial) | Evento anunciado sem ensaio acima de 3 clientes |
 | Lock global do mundo vira gargalo | Tempo de consulta cresce com N mesmo sem banco lento |
 | Banco no caminho do golpe trava o PvP | Latência de gravação p99 sobe junto com o número de golpes de área |
-| Resposta passa de 65.535 bytes | Cliente desconecta quando muitos jogadores ficam visíveis; "Conexão … encerrada com erro" no log (`N/GameTcpListener.cs:137`) |
+| Resposta passa de 65.535 bytes | Cliente desconecta quando muitos jogadores ficam visíveis; "Conexão … encerrada com erro" no log (`N/GameTcpListener.cs:128`) |
 | Pausas do coletor no p99 | Picos de tick sem relação com o número de mensagens |
 | Mudança de arquitetura sem dado | Proposta sem curva por N |
 
@@ -126,3 +126,6 @@ Conferido no código em 2026-12-09. `H/` = `Server/src/MuClassicEvolution.Server
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; escala e medição eram lacuna (auditoria I: arquiteto sem padrão de escala) |
 | 2026-12-09 | v1.1: resposta acima de 65.535 bytes derruba a conexão (exceção na cópia), não corrompe o quadro; ressalva "em alguns casos, FPS" no número da Riot; marcas `(trecho)` e `(C)` nas fontes; item do filtro de design na checklist | Revisão do `qa-security-engineer` de 2026-12-09 (M1, L8) |
+| 2026-12-09 | Versão 1.2: lista do chão limitada ao mapa do personagem, 450 unidades e 300 entradas (#191); citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: "Estado no projeto" com o "Selecionar personagem" (#192): a conexão sobrevive à troca de personagem (1194/1195); citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

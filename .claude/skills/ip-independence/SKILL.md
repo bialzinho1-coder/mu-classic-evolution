@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como conferir a procedência e a licença de um recurso, separar referência de cópia e reconhecer quando um assunto precisa de especialista; a skill sinaliza risco, nunca dá parecer |
 | Agentes responsáveis | `github-scout` (licença e quarentena), `character-3d-specialist` e `vfx-specialist` (arte, efeito, animação), `documentation-research-specialist` (registro em `TERCEIROS.md`, pesquisa de licença), `project-critic` (conferência), Game Director (leva ao Diretor) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.2 |
+| Versão | 1.4 |
 
 ## Finalidade
 
@@ -55,8 +55,8 @@ Não use quando (vá para):
 | O nome do projeto contém "MU" | `CLAUDE.md:1`; `Client/project.godot:13` (`config/name="MU Classic Evolution"`) |
 | Nomes de classe do original no jogo e no GDD | `Client/Scripts/ClassInfo.cs:23` ("Dark Knight"); `Server/src/MuClassicEvolution.Server.Persistence/WingShieldRules.cs:166`; `Documentation/GDD.md:34` |
 | Nomes de mapa | `Server/src/MuClassicEvolution.Server.Persistence/MapCatalog.cs:11` ("Lorencia") |
-| Nomes de evento e NPC | `.../ShopCatalog.cs:169,182` ("Blood Castle", "Devil Square", "Charon"); `Documentation/GDD.md:128-130` |
-| Nomes de item (traduzidos) e de monstro (em inglês, do original) | `.../ItemCatalog.cs:59` ("Joia da Bênção"), `:104` ("Caixa de Kundun"); `.../InvasionRules.cs:42` ("Golden Budge Dragon") |
+| Nomes de evento e NPC | `.../ShopCatalog.cs:187,200` ("Blood Castle", "Devil Square", "Charon"); `Documentation/GDD.md:128-130` |
+| Nomes de item (traduzidos) e de monstro (em inglês, do original) | `.../ItemCatalog.cs:77` ("Joia da Bênção"), `:104` ("Caixa de Kundun"); `.../InvasionRules.cs:42` ("Golden Budge Dragon") |
 | Dados tirados de tabelas do OpenMU (MIT) que espelham o original | `Documentation/Armas/original_armas_openmu.json`, `original_lojas_openmu.json`; #100–#102 citam "tabela do OpenMU" |
 | Material com direito da Webzen no disco da equipe | `Research/Mu-LinuxMUClassicEvolution` (`.gitignore:24`); vídeos do Diretor em `Research/VideosMU/` (fora do git, só referência, #179) |
 | Animações do Mixamo nos heróis sem linha em `TERCEIROS.md` | #126 registra clipes do Mixamo; #168 refez os do Dark Knight por código; não conferi se os outros modelos ainda trazem clipes do Mixamo; nenhuma menção em `TERCEIROS.md` |
@@ -141,3 +141,5 @@ Pronto quando: cada recurso tem ficha com origem, licença lida (onde e quando),
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; diretriz do Diretor sobre propriedade intelectual |
 | 2026-12-09 | Versão 1.1: Descrição encurtada para até 420 caracteres | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
 | 2026-12-09 | Versão 1.2: a #165 saiu de "Aprovado e em vigor" para "Registrado e aguardando o Diretor"; download de arte CC0 pede o "sim" dele por item | Reconferência do `project-critic` de 2026-12-09 (achado G3) |
+| 2026-12-09 | Versão 1.3: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

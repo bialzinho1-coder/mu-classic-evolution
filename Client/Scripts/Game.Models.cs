@@ -32,7 +32,7 @@ public partial class Game
     }
 
     /// <summary>O .glb existe em disco e a cena importada dele não existe ou é mais velha que ele.</summary>
-    private static bool ImportedSceneIsStale(string path)
+    internal static bool ImportedSceneIsStale(string path)
     {
         if (!Godot.FileAccess.FileExists(path)) return false; // jogo exportado: só existe a cena importada
         var import = new ConfigFile();

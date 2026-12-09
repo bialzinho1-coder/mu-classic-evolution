@@ -9,10 +9,11 @@ using MuClassicEvolution.Server.Persistence;
 namespace MUClassicEvolution.Client;
 
 /// <summary>
-/// Barra de habilidades (decisão #66, Era 4b): as 6 habilidades da classe nos atalhos 1–6, com
+/// Barra de habilidades (decisão #66, Era 4b): as habilidades da classe nos atalhos 1–0, com
 /// os mesmos custos, requisitos e recarga do servidor (o catálogo é o mesmo arquivo), efeito
-/// visual por tipo e, offline, o mesmo cálculo de dano. Golpe numa habilidade de alvo único
-/// precisa de um monstro (o que você está atacando, o que está sob o mouse ou o mais perto);
+/// visual por tipo e, offline, o mesmo cálculo de dano. Como no MU (Diretor, 2026-12-09): a tecla
+/// (ou o clique no atalho) escolhe a habilidade ativa e o botão direito no mundo a usa; segurar
+/// repete. Golpe numa habilidade de alvo único vai no monstro sob o mouse (ou no alvo atual);
 /// se ele estiver longe, o herói anda até ficar ao alcance e usa.
 /// </summary>
 public partial class Game
@@ -58,8 +59,9 @@ public partial class Game
         _skillPicker = new PopupMenu { Name = "SkillPicker" };
         _skillPicker.IdPressed += id => AssignSlot(_pickerSlot, (int)id);
         _hud.Overlay.AddChild(_skillPicker);
+        RestoreSelectedSkill();
         RebuildSkillBar();
-        _hud.HotbarPressed += UseSkillSlot;
+        _hud.HotbarPressed += SelectSkillSlot; // Diretor, 2026-12-09: clicar no atalho escolhe (o botão direito no mundo usa)
         _hud.HotbarRightClicked += OpenSkillPicker;
         Vfx.Prewarm(this, _player.GlobalPosition, AreaRadiusMeters, CommonStrikeReaches); // VFX: o primeiro golpe com efeito não engasga
     }
@@ -88,8 +90,8 @@ public partial class Game
 
     private System.Collections.Generic.List<int> BarCandidates()
     {
-        var (weapon, hasSkill, defense, _) = _barKey ?? (null, true, false, 0);
-        return ClassicSkills.BarCandidates((CharacterClass)GameSession.ActiveCharacterClass, weapon, hasSkill, defense, _stats.LearnedSkills);
+        var (weapon, hasSkill, defense, _, left, leftSkill) = _barKey ?? (null, true, false, 0, null, true);
+        return ClassicSkills.BarCandidates((CharacterClass)GameSession.ActiveCharacterClass, weapon, hasSkill, defense, _stats.LearnedSkills, left, leftSkill);
     }
 
     private void OpenSkillPicker(int slot)
@@ -136,7 +138,8 @@ public partial class Game
         return bar;
     }
 
-    private (int? Weapon, bool Skill, bool Defense, int Learned)? _barKey; // decisão #107: arma, opção Skill e escudo com Defesa
+    // decisão #107: arma, opção Skill e escudo com Defesa; duas armas (2026-12-09): a arma da esquerda e a opção Skill dela
+    private (int? Weapon, bool Skill, bool Defense, int Learned, int? Left, bool LeftSkill)? _barKey;
 
     /// <summary>
     /// Monta a barra (decisão #85): DK e MG têm o golpe da arma equipada no 1º atalho, que muda quando troca de arma;
@@ -149,12 +152,14 @@ public partial class Game
         var weapon = weaponItem?.TemplateId;
         var key = (weapon, weaponItem is not { } w || ItemOptions.HasSkill(w.Options),
             shieldItem is { } sh && ShieldRules.GivesDefense(sh.TemplateId) && ItemOptions.HasSkill(sh.Options),
-            _stats.LearnedSkills.Count); // decisão #113: aprendeu uma magia nova — as aprendidas vêm primeiro
+            _stats.LearnedSkills.Count, // decisão #113: aprendeu uma magia nova — as aprendidas vêm primeiro
+            shieldItem is { } lw && DualWieldRules.IsWeapon(lw.TemplateId) ? lw.TemplateId : (int?)null, // duas armas: o golpe da esquerda também
+            shieldItem is not { } ls || ItemOptions.HasSkill(ls.Options));
         if (key == _barKey && _skills.Count > 0) return;
         _barKey = key;
         var characterClass = (CharacterClass)GameSession.ActiveCharacterClass;
         _skills.Clear();
-        _skills.AddRange(ApplyCustomBar(ClassicSkills.Bar(characterClass, weapon, key.Item2, key.Item3, _stats.LearnedSkills)).Take(Hud.HotbarSlots)
+        _skills.AddRange(ApplyCustomBar(ClassicSkills.Bar(characterClass, weapon, key.Item2, key.Item3, _stats.LearnedSkills, key.Item5, key.Item6)).Take(Hud.HotbarSlots)
             .Select(id => id is { } skillId && SkillCatalog.Templates.TryGetValue(skillId, out var s) ? s : (SkillTemplate?)null));
         for (var i = 0; i < Hud.HotbarSlots; i++)
         {
@@ -195,14 +200,19 @@ public partial class Game
 
     private void TickSkillBar()
     {
+        for (var i = 0; i < Hud.HotbarSlots; i++) (_barIds[i], _barUsable[i]) = (null, false);
         for (var i = 0; i < _skills.Count; i++)
         {
             if (_skills[i] is not { } s) continue;
             var left = CooldownLeft(s);
             var total = _skillCooldowns.TryGetValue(s.SkillId, out var c) ? c.Total : 1;
             var lacks = _stats.CurrentMp < ManaCost(s) || (AgCost(s) > 0 && _stats.CurrentAg < AgCost(s));
-            _hud.SetHotbarState(i, LockReason(s) is not null, lacks, left / Math.Max(0.01, total), left);
+            var locked = LockReason(s) is not null;
+            _hud.SetHotbarState(i, locked, lacks, left / Math.Max(0.01, total), left);
+            if (i < Hud.HotbarSlots) (_barIds[i], _barUsable[i]) = (s.SkillId, !locked);
         }
+        ReconcileSelectedSkill();
+        TickSkillHold();
 
         var buffs = new List<string>();
         buffs.Add(GuildWarStatus); // decisão #98
@@ -244,15 +254,15 @@ public partial class Game
         if (index < 0 || index >= _skills.Count || _dead || _skillInFlight) return;
         if (_skills[index] is not { } s)
         {
-            _hud.Log("Esta arma não dá golpe — as espadas e os machados dão (Golpe Ascendente, Estocada, Ciclone, Corte, Golpe Descendente…).", UiStyle.TextDim);
+            SkillNotice(NoWeaponStrike);
             return;
         }
-        if (LockReason(s) is { } locked) { _hud.Log(locked, UiStyle.TextDim); return; }
-        if (CooldownLeft(s) > 0.05) { _hud.Log($"{s.Name} recarregando ({CooldownLeft(s):0.0}s).", UiStyle.TextDim); return; }
-        if (_stats.CurrentMp < ManaCost(s)) { _hud.Log($"MP insuficiente pra {s.Name} ({_stats.CurrentMp}/{ManaCost(s)}).", UiStyle.TextDim); return; }
-        if (AgCost(s) > 0 && _stats.CurrentAg < AgCost(s)) { _hud.Log($"AG insuficiente pra {s.Name} ({_stats.CurrentAg}/{AgCost(s)}).", UiStyle.TextDim); return; }
-        if (IsArcherySkill(s) && !HasBow) { _hud.Log($"Equipe um arco pra usar {s.Name}.", UiStyle.TextDim); return; }
-        if (IsArcherySkill(s) && !HasArrows) { _hud.Log(ArcheryRules.NoArrows, UiStyle.TextDim); return; }
+        if (LockReason(s) is { } locked) { SkillNotice(locked); return; }
+        if (CooldownLeft(s) > 0.05) { SkillNotice($"{s.Name} recarregando ({CooldownLeft(s):0.0}s)."); return; }
+        if (_stats.CurrentMp < ManaCost(s)) { SkillNotice($"MP insuficiente pra {s.Name} ({_stats.CurrentMp}/{ManaCost(s)})."); return; }
+        if (AgCost(s) > 0 && _stats.CurrentAg < AgCost(s)) { SkillNotice($"AG insuficiente pra {s.Name} ({_stats.CurrentAg}/{AgCost(s)})."); return; }
+        if (IsArcherySkill(s) && !HasBow) { SkillNotice($"Equipe um arco pra usar {s.Name}."); return; }
+        if (IsArcherySkill(s) && !HasArrows) { SkillNotice(ArcheryRules.NoArrows); return; }
 
         if (s.SkillId == DarkLordSkills.Summon) { _ = CastSummonAsync(s); return; } // decisão #82
         if (s.SkillId == ClassicSkills.Teleport) { _ = CastTeleportAsync(s); return; } // decisão #84
@@ -265,7 +275,7 @@ public partial class Game
         var target = _attackTarget is { Alive: true } t ? t : MonsterUnderMouse() ?? NearestMonster(AutoTargetRange);
         if (target is null)
         {
-            _hud.Log("Nenhum monstro por perto — clique num monstro antes.", UiStyle.TextDim);
+            SkillNotice(NoSkillTarget);
             return;
         }
         _attackTarget = target;
@@ -275,6 +285,188 @@ public partial class Game
             return;
         }
         _ = CastSingleAsync(s, target);
+    }
+
+    // --- Diretor, 2026-12-09: escolher × usar, como no MU ------------------------------------------
+    // A tecla 1–0 (ou o clique no atalho) escolhe a habilidade ativa; o botão direito no mundo usa ela (UseSkillSlot, o
+    // mesmo caminho de sempre); segurado, repete assim que a recarga, o MP/AG e o pedido em voo deixam. Só controle: o
+    // servidor continua validando tudo.
+
+    private const string SkillControlsHint = "1–9 escolhe a habilidade; botão direito usa; segure para repetir.";
+    private const string NoWeaponStrike = "Esta arma não dá golpe — as espadas e os machados dão (Golpe Ascendente, Estocada, Ciclone, Corte, Golpe Descendente…).";
+    private const string NoSkillTarget = "Nenhum alvo — use o botão direito em cima de um monstro.";
+
+    /// <summary>Segurando: tentativa que não saiu (sem alvo, recusa do servidor) espera isto antes da próxima.</summary>
+    private const double HoldRetrySeconds = 0.5;
+
+    private int _selectedSlot = -1;
+    /// <summary>A habilidade que o jogador escolheu (-1 = nenhuma: vale a primeira utilizável). Fora da barra (trocou de
+    /// arma; online, as aprendidas ainda chegando), a seleção mostra a primeira utilizável e volta quando ela reaparece.</summary>
+    private int _wantedSkillId = -1;
+    private readonly int?[] _barIds = new int?[Hud.HotbarSlots];
+    private readonly bool[] _barUsable = new bool[Hud.HotbarSlots];
+
+    /// <summary>A escolha sobrevive à troca de mapa (a cena é recriada); outro personagem começa do zero.</summary>
+    private static (string Character, int SkillId)? _rememberedSkill;
+
+    private bool _skillHeld;
+    private double _holdTriedAt = -1, _skillSpentAt = -1;
+    private readonly HashSet<string> _holdNotices = new();
+
+    /// <summary>
+    /// Qual atalho fica escolhido: a habilidade pedida, se ainda está na barra; senão a primeira utilizável; senão a
+    /// primeira que houver; -1 = barra vazia. Lógica pura (dá pra testar sem tela).
+    /// </summary>
+    /// <param name="bar">id da habilidade de cada atalho (nulo = vazio)</param>
+    /// <param name="usable">o atalho pode ser usado agora (aprendida, nível e atributo)</param>
+    /// <param name="wantedSkillId">a habilidade que o jogador escolheu; -1 = escolha automática</param>
+    internal static int PickSelectedSlot(IReadOnlyList<int?> bar, IReadOnlyList<bool> usable, int wantedSkillId)
+    {
+        if (wantedSkillId >= 0)
+            for (var i = 0; i < bar.Count; i++)
+                if (bar[i] == wantedSkillId) return i;
+        for (var i = 0; i < bar.Count; i++)
+            if (bar[i] is not null && i < usable.Count && usable[i]) return i;
+        for (var i = 0; i < bar.Count; i++)
+            if (bar[i] is not null) return i;
+        return -1;
+    }
+
+    /// <summary>A habilidade vai num alvo único (monstro ou jogador do PvP)? A mesma ordem de despacho de UseSkillSlot.</summary>
+    private static bool AimsAtSingleTarget(SkillTemplate s) =>
+        s.SkillId != DarkLordSkills.Summon && s.SkillId != ClassicSkills.Teleport && s.SkillId != SummonRules.SummonSkill
+        && !ClassicSkills.TargetsAlly(s.SkillId) && s.Type != SkillType.Buff && ClassicSkills.NeedsTarget(s.SkillId, s.Type);
+
+    private void RestoreSelectedSkill() =>
+        _wantedSkillId = _rememberedSkill is { } r && r.Character == GameSession.ActiveCharacterName ? r.SkillId : -1;
+
+    /// <summary>Tecla 1–0 ou clique no atalho: escolhe a habilidade ativa (não solta).</summary>
+    private void SelectSkillSlot(int index)
+    {
+        if (index < 0 || index >= _skills.Count) return;
+        if (_skills[index] is not { } s)
+        {
+            _hud.Log(NoWeaponStrike, UiStyle.TextDim);
+            return;
+        }
+        _wantedSkillId = s.SkillId;
+        _rememberedSkill = (GameSession.ActiveCharacterName, s.SkillId);
+        _selectedSlot = index;
+        _hud.SetHotbarSelected(index);
+        if (LockReason(s) is { } locked) _hud.Log(locked, UiStyle.TextDim);
+    }
+
+    /// <summary>A cada quadro: a seleção segue a barra (trocou de arma, aprendeu, liberou pelo nível, mudou o atalho).</summary>
+    private void ReconcileSelectedSkill()
+    {
+        var pick = PickSelectedSlot(_barIds, _barUsable, _wantedSkillId);
+        if (pick == _selectedSlot) return;
+        _selectedSlot = pick;
+        _hud.SetHotbarSelected(pick);
+    }
+
+    /// <summary>Aviso da habilidade no log; com o botão direito segurado, cada texto aparece uma vez só.</summary>
+    private void SkillNotice(string text)
+    {
+        if (_skillHeld && !_holdNotices.Add(text)) return;
+        _hud.Log(text, UiStyle.TextDim);
+    }
+
+    private void PressSkillButton()
+    {
+        if (_dead) return;
+        _skillHeld = true;
+        _holdNotices.Clear();
+        _holdTriedAt = _clock;
+        UseSelectedSkill();
+    }
+
+    private void ReleaseSkillButton() => _skillHeld = false;
+
+    /// <summary>Revisão de QA (2026-12-09): a janela do jogo perdeu o foco = o botão direito foi solto (a soltura não chega aqui).</summary>
+    public override void _Notification(int what)
+    {
+        if (what is (int)NotificationApplicationFocusOut or (int)NotificationWMWindowFocusOut) ReleaseSkillButton();
+    }
+
+    /// <summary>
+    /// O ponteiro está numa janela ou controle da interface que pegaria o clique (ele ou um pai com MouseFilter Stop)?
+    /// Os contêineres de tela inteira do HUD são Ignore/Pass e não contam.
+    /// </summary>
+    private bool PointerOverInterface()
+    {
+        for (Node? node = GetViewport().GuiGetHoveredControl(); node is not null; node = node.GetParent())
+            if (node is Control { MouseFilter: Control.MouseFilterEnum.Stop } control && control.IsVisibleInTree()) return true;
+        return false;
+    }
+
+    /// <summary>Botão direito segurado: solta de novo quando a recarga, o MP/AG e o pedido em voo deixam (sem avisos a cada quadro).</summary>
+    private void TickSkillHold()
+    {
+        if (!_skillHeld) return;
+        if (_dead || !Input.IsMouseButtonPressed(MouseButton.Right)) { _skillHeld = false; return; }
+        if (_skillInFlight || _pendingSkill >= 0) return; // um pedido por vez; andando até o alcance
+        // Revisão de QA (2026-12-09): pausa com o ponteiro em cima da interface, com o menu do jogo aberto ou na contagem
+        // de saída; de volta ao mundo com o botão ainda apertado, retoma.
+        if (_leavingWorld || _leaveCountdown >= 0 || _systemMenu.Visible || PointerOverInterface()) return;
+        if (_skillSpentAt < _holdTriedAt && _clock - _holdTriedAt < HoldRetrySeconds) return; // a última não saiu
+        if (_selectedSlot < 0 || _selectedSlot >= _skills.Count || _skills[_selectedSlot] is not { } s) return;
+        if (LockReason(s) is not null || CooldownLeft(s) > 0.05 || _stats.CurrentMp < ManaCost(s)
+            || (AgCost(s) > 0 && _stats.CurrentAg < AgCost(s)) || (IsArcherySkill(s) && (!HasBow || !HasArrows))) return;
+        _holdTriedAt = _clock;
+        UseSelectedSkill();
+    }
+
+    /// <summary>
+    /// Usa a habilidade ativa pelo cursor: alvo único vai no monstro sob o mouse (ou, com Ctrl, no jogador — decisão #94),
+    /// senão no alvo atual; as outras (área, buff, invocação, teleporte, cura/buff da elfa) seguem UseSkillSlot, que já
+    /// lê o mouse onde precisa (teleporte pro chão, elfa no jogador sob o mouse).
+    /// </summary>
+    private void UseSelectedSkill()
+    {
+        if (_dead) return;
+        var index = _selectedSlot;
+        if (index < 0 || index >= _skills.Count)
+        {
+            SkillNotice("Nenhuma habilidade escolhida — tecla 1–9 ou clique na barra.");
+            return;
+        }
+        if (_skills[index] is not { } s || !AimsAtSingleTarget(s))
+        {
+            UseSkillSlot(index);
+            return;
+        }
+        if (Online && Input.IsKeyPressed(Key.Ctrl) && PvpPlayerUnderMouse() is { } name
+            && (_pvpTarget is { Dead: false } current && current.Name == name || StartPvp(name)))
+        {
+            UseSkillSlot(index);
+            return;
+        }
+        if (MonsterUnderMouse() is { } monster)
+        {
+            _pvpTarget = null; // como o clique esquerdo num monstro
+            _attackTarget = monster;
+            _moveTarget = null;
+            _pickupTarget = null;
+            _npcTarget = null;
+            UseSkillSlot(index);
+            return;
+        }
+        if ((Online && _pvpTarget is { Dead: false }) || _attackTarget is { Alive: true })
+        {
+            UseSkillSlot(index);
+            return;
+        }
+        SkillNotice(NoSkillTarget);
+    }
+
+    /// <summary>Decisão #94: o jogador sob o mouse só na camada dos jogadores (o monstro na frente não atrapalha), como o Ctrl+clique.</summary>
+    private string? PvpPlayerUnderMouse()
+    {
+        var mouse = GetViewport().GetMousePosition();
+        var from = _camera.ProjectRayOrigin(mouse);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + _camera.ProjectRayNormal(mouse) * 300f, collisionMask: 2));
+        return hit.Count > 0 && hit["collider"].As<Node>() is { } p && p.HasMeta("player") ? p.GetMeta("player").AsString() : null;
     }
 
     private async System.Threading.Tasks.Task CastSingleAsync(SkillTemplate s, Monster target)
@@ -294,7 +486,7 @@ public partial class Game
                 if (!r.Success)
                 {
                     if (r.Message.StartsWith("Chegue mais perto")) _pendingSkill = _skills.IndexOf(s);
-                    else _hud.Log(r.Message, UiStyle.TextDim);
+                    else SkillNotice(r.Message);
                     return;
                 }
                 SpendSkill(s);
@@ -344,7 +536,7 @@ public partial class Game
             && _others.Values.Any(o => !o.Dead && Flat(_player.GlobalPosition).DistanceTo(Flat(o.Position)) <= AreaReach);
         if (inRange.Count == 0 && !playersNear)
         {
-            _hud.Log($"Ninguém perto o bastante pra {s.Name}.", UiStyle.TextDim);
+            SkillNotice($"Ninguém perto o bastante pra {s.Name}.");
             return;
         }
 
@@ -358,7 +550,7 @@ public partial class Game
                 var r = await GameSession.Connection!.SendUseSkillOnMonsterAsync(s.SkillId, inRange.Count > 0 ? inRange[0].SpawnId : -1, forcePvp: forcePvp);
                 if (!r.Success)
                 {
-                    _hud.Log(r.Message, UiStyle.TextDim);
+                    SkillNotice(r.Message);
                     return;
                 }
                 SpendSkill(s);
@@ -417,7 +609,7 @@ public partial class Game
                 var (success, message) = await GameSession.Connection!.SendUseBuffSkillAsync(s.SkillId);
                 if (!success)
                 {
-                    _hud.Log(message, UiStyle.TextDim);
+                    SkillNotice(message);
                     return;
                 }
             }
@@ -462,7 +654,7 @@ public partial class Game
         PlaySkill(s);
         if (_anim is not { } a || !a.IsPlaying() || !AnimationRules.IsAction(a.CurrentAnimation)) return ("", 0);
         var clip = (string)a.CurrentAnimation;
-        var seconds = a.CurrentAnimationLength * AnimationRules.ImpactFractionOf(clip) / Math.Max(0.01f, Math.Abs(a.SpeedScale));
+        var seconds = a.CurrentAnimationLength * ImpactFraction(clip) / Math.Max(0.01f, Math.Abs(a.SpeedScale));
         return (clip, Time.GetTicksMsec() + (ulong)(seconds * 1000));
     }
 
@@ -509,6 +701,7 @@ public partial class Game
     private void SpendSkill(SkillTemplate s)
     {
         if (Online) _comboClosing = NoteCombo(s); // só depois do servidor aceitar o golpe
+        _skillSpentAt = _clock; // a tentativa do botão direito segurado saiu (TickSkillHold)
         var total = CooldownSeconds(s);
         _skillCooldowns[s.SkillId] = (_clock + total, total);
         _stats.SpendOffline(ManaCost(s), AgCost(s));
@@ -779,7 +972,7 @@ public partial class Game
             {
                 if (!IsInstanceValid(this) || !IsInsideTree() || _anim is null || _dead) return false;
                 var same = _anim.IsPlaying() && (string)_anim.CurrentAnimation == clip;
-                if (same ? _anim.CurrentAnimationPosition >= _anim.CurrentAnimationLength * AnimationRules.ImpactFractionOf(clip)
+                if (same ? _anim.CurrentAnimationPosition >= _anim.CurrentAnimationLength * ImpactFraction(clip)
                          : Time.GetTicksMsec() >= due) break;
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
@@ -831,7 +1024,7 @@ public partial class Game
     {
         if (_sword is not { } sword || !sword.IsVisibleInTree() || _anim is null || !_anim.IsPlaying()) return;
         var seconds = _anim.CurrentAnimationLength / Math.Max(0.01f, _anim.SpeedScale);
-        var (from, to) = TrailWindow(_anim.CurrentAnimation);
+        var (from, to) = TrailFor(_anim.CurrentAnimation);
         // o rastro acaba se o clipe for trocado (o golpe normal entrando aos 55%), sem ficar por cima do outro golpe (R2-L3)
         WeaponTrail.Follow(this, sword, color, seconds * from, seconds * to, whileClip: string.IsNullOrEmpty(onlyWhile) ? null : (_anim, onlyWhile), saturated: saturated);
     }
@@ -887,7 +1080,7 @@ public partial class Game
         dest = from + new Vector3(offset.X, 0, offset.Y);
         var onNav = NavigationServer3D.MapGetClosestPoint(_agent.GetNavigationMap(), dest);
         if (onNav != Vector3.Zero) dest = onNav + Vector3.Up * 0.05f;
-        if (Flat(dest).DistanceTo(Flat(from)) < 0.5f) { _hud.Log("Aponte o mouse pra onde quer ir.", UiStyle.TextDim); return; }
+        if (Flat(dest).DistanceTo(Flat(from)) < 0.5f) { SkillNotice("Aponte o mouse pra onde quer ir."); return; }
 
         _skillInFlight = true;
         try
@@ -896,7 +1089,7 @@ public partial class Game
             {
                 var logical = WorldToLogical(dest);
                 var r = await GameSession.Connection!.SendTeleportSkillAsync(s.SkillId, logical.X, logical.Y);
-                if (!r.Success) { _hud.Log(r.Message, UiStyle.TextDim); return; }
+                if (!r.Success) { SkillNotice(r.Message); return; }
                 dest = LogicalToWorld(r.X, r.Y) with { Y = dest.Y };
             }
             SpendSkill(s);
@@ -1070,6 +1263,7 @@ public partial class Game
         if (s.UnlockLevel > 1) needs.Add($"nível {s.UnlockLevel}");
         if (s.RequiredAttributeAmount > 0) needs.Add($"{s.RequiredAttributeAmount} de {AttributeName(s.RequiredAttribute)}");
         if (needs.Count > 0) lines.Add("Pede " + string.Join(" e ", needs));
+        lines.Add(SkillControlsHint);
         return string.Join("\n", lines);
     }
 

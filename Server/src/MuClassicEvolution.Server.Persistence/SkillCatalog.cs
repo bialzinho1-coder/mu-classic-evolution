@@ -127,7 +127,7 @@ public static class SkillCatalog
             Signature(806, "Convergência Arcana", CharacterClass.Lemuria, AttributeType.Energy),
 
             // Dark Knight — decisão #85: os golpes do original. 901–905 vêm com a arma equipada (ClassicSkills.WeaponSkill);
-            // 906–909 se aprendem com orbe (Hanzo). Golpe = ataque físico × 2 (+ Energia/1000), como o multiplicador do
+            // 906–909 se aprendem com orbe (Armeiro de Lorencia). Golpe = ataque físico × 2 (+ Energia/1000), como o multiplicador do
             // original; MP e dano próprio do original. Fortaleza Maior: o original não está na referência — valores próprios.
             Melee(901, "Golpe Descendente", SkillType.Basic, level: 1, mana: 9, damage: 0),
             Melee(902, "Estocada", SkillType.Basic, level: 1, mana: 9, damage: 0),

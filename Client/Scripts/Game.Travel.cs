@@ -35,6 +35,12 @@ public partial class Game
             _gateNoticeCooldown = 3;
             return;
         }
+        if (_leaveCountdown >= 0 || _leaveInFlight)
+        {
+            if (_gateNoticeCooldown <= 0) MapChangeBlocked(); // saindo pra seleção: o portão espera
+            _gateNoticeCooldown = 3;
+            return;
+        }
         _ = TravelAsync(TravelKind.Gate, gate.ToMap);
     }
 
@@ -55,7 +61,7 @@ public partial class Game
 
     private async System.Threading.Tasks.Task TravelAsync(TravelKind kind, int targetMapId)
     {
-        if (_traveling) return;
+        if (_traveling || MapChangeBlocked()) return;
         _traveling = true;
         _moveTarget = null;
         _player.Velocity = Vector3.Zero;
@@ -111,6 +117,7 @@ public partial class Game
     /// <summary>Troca de mapa: guarda onde chegou e recarrega a cena (o novo cenário carrega no _Ready).</summary>
     private void ChangeMap(int mapId, string mapName, int x, int y, string message)
     {
+        if (LeaveAbsorbsMapChange(ref message)) return; // saindo pra seleção de personagem: a saída prevalece
         GameSession.MapId = mapId;
         GameSession.MapName = mapName;
         GameSession.PositionX = x;

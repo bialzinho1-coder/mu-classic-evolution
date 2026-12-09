@@ -1,0 +1,9 @@
+pegada da mao direita recalculada x no Weapon_ do arquivo: maior diferenca 8.1e-08
+pegada uma_mao_direita    recalculada x pegadas.json do projeto: maior diferenca 3.5e-15
+pegada duas_maos_direita  recalculada x pegadas.json do projeto: maior diferenca 3.5e-15
+pegada duas_maos_esquerda recalculada x pegadas.json do projeto: maior diferenca 3.7e-15
+clipe Buff2H       0.933 s, 29 quadros; punho cedeu ate 23.5 graus em 21 quadros; esquerda cedeu ate 0.0; mao esquerda fora do cabo ate 1.42 cm
+clipe SkillSpin2H  0.933 s, 29 quadros; punho cedeu ate 49.7 graus em 7 quadros; esquerda cedeu ate 0.0; mao esquerda fora do cabo ate 2.25 cm
+clipe Hit2H        0.733 s, 23 quadros; punho cedeu ate 0.0 graus em 0 quadros; esquerda cedeu ate 0.0; mao esquerda fora do cabo ate 0.00 cm
+clipe Death2H      2.333 s, 71 quadros; punho cedeu ate 2.0 graus em 4 quadros; esquerda cedeu ate 0.0; mao esquerda fora do cabo ate 0.00 cm
+gravado: C:/tmp/heroi_hab/hero_knight_2h.glb

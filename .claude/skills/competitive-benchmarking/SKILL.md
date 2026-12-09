@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método de estudo comparativo de jogos e a porta de entrada da biblioteca `Documentation/Research/Competitivo/` |
 | Agentes responsáveis | `documentation-research-specialist` (pesquisa e registro), `mu-game-designer` (leitura de design e tradução em pergunta), `project-critic` (confere fonte e conclusão), qualquer agente que cite outro jogo |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.2 |
 
 ## Finalidade
 
@@ -127,3 +127,4 @@ Conferido em 2026-12-09.
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; porta da pesquisa competitiva |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; item de encaminhamento ao filtro na checklist; risco comercial; riscos marcados por tipo; descrição encurtada | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit; nenhum texto mudou | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

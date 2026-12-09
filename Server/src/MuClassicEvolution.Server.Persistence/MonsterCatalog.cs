@@ -76,7 +76,7 @@ public static class MonsterCatalog
     }
 
     /// <summary>Decisão #118: os cinco guardas de Lorencia, nas entradas da cidade do original (tiles).</summary>
-    private static readonly (int X, int Y)[] LorenciaGuards = [(131, 88), (173, 125), (94, 125), (94, 130), (131, 148)];
+    private static readonly (int X, int Y)[] LorenciaGuards = [(131, 88), (173, 125), (94, 125), (94, 130), (130, 167)]; // DEC-139, etapa 4: o 5º guarda na cabeceira de fora da ponte norte (era 131, 148)
 
     /// <summary>Guardas da cidade (OpenMU: nível 90, 10 mil de HP): atacam só PK de 1º/2º estágio fora da zona segura; invencíveis (próprio).</summary>
     public static readonly int GuardLevel = 90, GuardHp = 10_000;

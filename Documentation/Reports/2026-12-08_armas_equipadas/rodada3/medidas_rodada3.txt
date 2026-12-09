@@ -1,0 +1,117 @@
+RODADA 3 DAS ARMAS (2026-12-09) - medidas
+==========================================
+Base: Client/Assets/Models/hero_knight.glb md5 6358ecad1641d9292b1d6e0988b9f72c (o glb com o rosto novo), sem mudar.
+Saida: C:/tmp/heroi_hab/hero_knight_2h.glb md5 ca03aa6152ca086e2c5ca574775ea1a4 (o glb do projeto NAO foi regravado).
+pegadas.json do projeto: ecbbf852ecb507ce6cf7672dda88a605, sem mudar.
+No jogo de teste (copia mu178) os 4 clipes novos entram so na memoria (AjudanteArmas.AddClipsFrom).
+
+1. CLIPES NOVOS (geracao/clipes_2h.py, com movimentos.py; geracao/gerar_2h.py)
+   Mesmos tempos-chave e mesma duracao dos clipes de origem:
+     Buff2H      0,933 s; arma em cima aos 0,30 s, como o Buff.
+     SkillSpin2H 0,933 s; corpo, pe de apoio e volta inteira iguais ao SkillSpin.
+     Hit2H       0,733 s (22 quadros), como o Hit.
+     Death2H     2,333 s, como o Death.
+   Sem Blender ao vivo. O gerar_2h.py copia o glb byte a byte e ACRESCENTA as 4 animacoes no fim.
+   A pegada recalculada bate com o arquivo:
+     no Weapon_ x arquivo: 8e-8;
+     uma_mao_direita, duas_maos_direita e duas_maos_esquerda x pegadas.json: 4e-15.
+
+   Prova de que nada antigo mudou:
+     so_acrescentou.txt:
+       asset, images, materials, meshes, nodes, samplers, scenes, skins e textures iguais;
+       os 3260 accessors, os 3218 bufferViews e as 30 animacoes antigas iguais;
+       5 806 332 bytes do buffer antigo iguais byte a byte (malhas, pesos e o rosto novo inclusive);
+       + 449 accessors, + 53 652 bytes.
+     iguais.txt (Tools/Blender/heroi/iguais.py): 30 clipes antigos, 66 canais cada, maior diferenca 0 -> "iguais".
+
+   Fora do jogo, espadao lote3_12 / lanca lote2_15 (cm do jogo):
+     clipe        punho esq. max   ponta min (12 / 15)   pe da arma min (12 / 15)   mao esq. fora do cabo
+     Buff2H           41,7              238 / 237               97 / 36                     1,4 cm
+     SkillSpin2H      66,2               97 / 96               109 / 49                     2,3 cm
+     Hit2H            31,3              258 / 257              108 / 44                     0
+     Death2H          68,7               68 / 68                35 / 15                     0
+   Lanca lote2_09: Death2H pe da arma min 11,7 cm.
+   Referencia aprovada: punho esq. max Attack2H 40, Attack2H2 60, SkillImpale2H 77.
+
+   bracos.py (geracao/bracos_2h.txt):
+     Sem armadura:
+       Buff2H, Hit2H e Death2H sem nada fora;
+       SkillSpin2H: o antebraco entra 3,3 cm alem do limite (2 cm) em 6 quadros (19-24, a aterrissagem do giro)
+       e o esquerdo 0,8 cm em 4 quadros.
+     Death2H: torcao do antebraco -95,7 em 1 quadro (limite 90).
+     "Armadura 1 entra ate 5,3 cm": ja acontece igual no Idle2H/Attack2H aprovados (a pegada em pe do espadao).
+   Rosto na camera: a lamina passa ao lado do rosto no Buff2H, que fica a vista (folha golpes_904).
+   O joelho e a pegada estao nos numeros acima.
+   O primeiro Death2H mandava o pe da lanca 24 cm para dentro do chao ao sentar. Corrigido: ao sentar, a arma deita
+   para a direita e o cotovelo esquerdo abre.
+
+2. NO JOGO (offline, camera do jogo, 60 quadros/s)
+   antes = postura da rodada 2; depois = clipes novos + tabela de hoje.
+   Ver contas_rodada3.txt e as folhas.
+   "Ponta" = ponta da arma sobre os pes; "solta" = % de quadros com a mao esquerda fora do cabo.
+   Efeito: quadro em que o alvo perde vida. Na Fortaleza, fracao x duracao do StartBuffGesture.
+
+                    antes                                         depois
+   904 Fortaleza    Buff: ponta -0,079 m, solta 100%              Buff2H: ponta +2,56 m, solta 0%; efeito +51 ms da arma em cima
+   904 Giratorio    SkillSpin: -0,057 m, solta 100%;              SkillSpin2H: +0,975 m, solta 0%;
+                    efeito -283 ms do pico                        efeito +50 ms do pico
+   904 Empalar      efeito 33 ms ANTES de a estocada chegar       efeito no quadro em que a estocada chega (0 ms)
+   904 Hit          Idle2H (6 s, nenhuma reacao)                  Hit2H 0,733 s: solta 0%, ponta +2,6 m (reacao discreta)
+   904 Morte        Death: solta 100%, ponta +0,23 m              Death2H: duas maos ate o fim, ponta +0,68 m
+   25 (lanca)       mesmos numeros de antes                       iguais; Morte com o pe da lanca a +0,150 m
+                                                                  (antes: -0,040 m)
+
+   Instante do efeito (item 3), conferido no jogo:
+     TimingClip devolve Buff para o Buff2H, SkillSpin para o SkillSpin2H, Hit para o Hit2H e Death para o Death2H;
+     o impacto usado e 0,32 nos quatro.
+     So o glb do projeto (sem os clipes novos), tomada projeto904: a tabela cai sozinha nos de base
+     (Buff, SkillSpin, Death) e no Idle2H para o Hit.
+   Laco (item 6): os 30 clipes da biblioteca compartilhada tem o mesmo modo de laco antes e depois em todas as tomadas.
+   O Idle2H atras do Idle e uma copia.
+
+3. EMPALAR (item 4)
+   A critica dizia "efeito ~130 ms DEPOIS de a estocada parar". A medida era minha, da rodada 2, e estava errada.
+   "Pico" era a ponta mais rapida, e no SkillImpale2H a ponta mais rapida e a lanca descendo de pe para a horizontal
+   (0,07 s), nao a estocada.
+
+   Medido pela distancia da ponta ao eixo do alvo:
+     a estocada chega aos 0,338 s do clipe;
+     o efeito com o tempo do SkillImpale (0,32) saia aos 0,300 s, ou seja 33 ms ANTES;
+     fora do jogo a ponta fica mais a frente aos 0,30 s (geracao/empalar2h_ponta_por_quadro.txt).
+
+   Solucao so no cliente e dado:
+     aparencia.json -> "tempos": {"SkillImpale2H": {"impacto": 0.37, "rastro": [0.24, 0.42]}};
+     o cliente usa isso nas 4 chamadas (Game.ImpactFraction / Game.TrailFor).
+   Resultado: efeito no quadro da chegada (0 ms), com 904 e com 25.
+   AnimationRules.cs e o servidor nao foram tocados.
+   O servidor nao usa esse instante para o dano: o dano chega pela resposta, e o efeito nunca sai antes dela.
+
+4. ESCUDO POR INCLINACAO (item 5; folha escudo_por_inclinacao.jpg; contas_rodada3.txt)
+   Os numeros sao do encaixe e saem iguais para os tres formatos; a forma so muda o que se ve.
+     |u.y| = o alto do escudo na vertical (1 = em pe); "deitado" = % de quadros com |u.y| < 0,5.
+     inc.   parado |u.y|   correndo deitado   Attack deitado   Attack2 deitado   Defesa |u.y|
+      0         0,93             47%                12%              10%              0,79
+     20         0,95             31%                 6%               0%              0,75
+     30         0,92             22%                 0%               0%              0,70
+     45         0,82              0%                 0%              40%              0,61
+   A face nunca deita como tabua (|n.y| < 0,7 em todos).
+   A Defesa de lado continua: precisa de pose de braco, fora deste item.
+
+   Recomendacao (o Diretor escolhe):
+     redondo 3000: 30. Em pe e redondo, a inclinacao quase nao se ve.
+     pipa 3001: 30. Em pe parado, deita so 22% correndo, Attack2 sem deitar.
+     torre 3008: 30, ou 20 se ele preferir o escudo mais reto parado (na folha a 20 fica alinhado ao corpo).
+   Nao gravei nenhum valor na tabela: sem o campo, fica 45 (o de hoje).
+   Para aplicar: "inclinacao": 30 na linha de cada escudo em aparencia.json.
+
+5. O QUE FOI FILMADO E O QUE NAO FOI
+   Filmado (rodada3/filmes, 25 mp4 + tiras):
+     Fortaleza, Giratorio, Empalar, Hit e Morte, antes e depois, com 904 e com 25;
+     a tomada projeto904 (so o glb do projeto).
+   Fotos do escudo: 3000/3001/3008 x 0/20/30/45, nas poses parado, correndo, Attack, Attack2 e Defesa.
+   Nao filmado:
+     a leitura do campo "inclinacao" do JSON. O caminho testado foi o mesmo dicionario posto em memoria
+       (SetShieldTilt); o campo nao foi escrito na tabela;
+     o glb novo no lugar do glb do projeto;
+     outros jogadores;
+     andar ou correr com os clipes novos (eles sao de acao, nao de laco).

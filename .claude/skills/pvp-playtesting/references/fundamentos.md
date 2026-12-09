@@ -18,18 +18,18 @@ Simulação não substitui teste com muitos jogadores reais: é o que diz o trec
 ## 2. Simulação de combate a partir das fórmulas
 
 ### 2.1 Regra de ouro
-Não reescrever fórmula. As funções de `P/` são estáticas e chamáveis (`CombatFormulas`, `ClassFormulas`, `VitalsRules`, `ItemOptions`, `ClassicSkills`). A **ordem** do golpe mora em `H/WorldPvpService.cs:81-125` e mistura serviços em memória; o simulador segue essa ordem passo a passo e é conferido contra uma luta ao vivo. Criar a ferramenta é trabalho técnico (categoria B, do Game Director); extrair a ordem do golpe para uma função testável também ajudaria a fechar P-09 — sugestão, não decisão.
+Não reescrever fórmula. As funções de `P/` são estáticas e chamáveis (`CombatFormulas`, `ClassFormulas`, `VitalsRules`, `ItemOptions`, `ClassicSkills`). A **ordem** do golpe mora em `H/WorldPvpService.cs:79-123` e mistura serviços em memória; o simulador segue essa ordem passo a passo e é conferido contra uma luta ao vivo. Criar a ferramenta é trabalho técnico (categoria B, do Game Director); extrair a ordem do golpe para uma função testável também ajudaria a fechar P-09 — sugestão, não decisão.
 
 ### 2.2 Um golpe, na ordem do servidor
 1. Atordoado? não age (`H/WorldPvpService.cs:58`).
 2. Recarga: ataque normal `max(300, AttackCooldownMs − velocidade do item)`, × (1 + lentidão) (`:66-67`); habilidade `SkillCooldownMs` (`P/CombatFormulas.cs:212-213`).
-3. Ataque: `PhysicalAttack`/`MagicAttack` + arma sorteada + buffs + opções (`H/WorldPvpService.cs:70-75`; habilidade: `H/SkillService.cs:175-205`).
-4. Erro: `RollsMiss` (`P/CombatFormulas.cs:117-123`); bloqueio do escudo (`H/WorldPvpService.cs:101-102`).
-5. Dano: `ComputeDamage` (crítico, Excelente) e `AfterHit` (`P/CombatFormulas.cs:160-174`; `P/ItemOptions.cs:251-257`).
-6. Redutores do alvo, na ordem: asas, cavalo, −4%, Defesa, Barreira de Alma (`H/WorldPvpService.cs:107-118`).
+3. Ataque: `PhysicalAttack`/`MagicAttack` + arma sorteada + buffs + opções (`H/WorldPvpService.cs:70-73`; habilidade: `H/SkillService.cs:174-204`).
+4. Erro: `RollsMiss` (`P/CombatFormulas.cs:117-123`); bloqueio do escudo (`H/WorldPvpService.cs:99-100`).
+5. Dano: `ComputeDamage` (crítico, Excelente) e `AfterHit` (`P/CombatFormulas.cs:160-174`; `P/ItemOptions.cs:267-273`).
+6. Redutores do alvo, na ordem: asas, cavalo, −4%, Defesa, Barreira de Alma (`H/WorldPvpService.cs:105-116`).
 7. SD: `VitalsRules.Split` (`P/VitalsRules.cs:25-31`); teto `ApplyPvpDamageCap` na parte do HP (`P/CombatFormulas.cs:204-205`).
-8. Reflexo volta para quem bateu, sem matar (`H/WorldPvpService.cs:119,132-137`).
-9. Controle, se for Gelo/Flecha de Gelo e o golpe tirou dano (`H/SkillService.cs:507,512-520`), respeitando `ActiveControlRegistry`.
+8. Reflexo volta para quem bateu, sem matar (`H/WorldPvpService.cs:117,130-135`).
+9. Controle, se for Gelo/Flecha de Gelo e o golpe tirou dano (`H/SkillService.cs:497,502-510`), respeitando `ActiveControlRegistry`.
 
 ### 2.3 Monte Carlo
 1. Declarar as fichas (como em `pvp-balancing`), o formato e a política de cada lado (ex.: "ataque normal sempre que a recarga deixa; Golpe Mortal quando disponível").

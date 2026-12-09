@@ -42,7 +42,8 @@ public class LorenciaTests118
     [Fact]
     public void Lorencia_NpcsAreInTown_AndTheFiveGuardsStandAtTheEntrances()
     {
-        var npcs = ShopCatalog.Npcs.Values.Where(n => n.MapId == 1).ToList();
+        // O Armeiro fica fora da cidade por pedido do Diretor (2026-12-09, como no MU original): ArmorerShopTests confere o lugar dele.
+        var npcs = ShopCatalog.Npcs.Values.Where(n => n.MapId == 1 && n.NpcId != ShopCatalog.ArmorerNpcId).ToList();
         Assert.All(npcs, n => Assert.True(PkRules.IsSafe(1, n.X, n.Y), $"{n.Name} fora da cidade"));
         Assert.Equal((MapCatalog.FromTile(116), MapCatalog.FromTile(141)), (ShopCatalog.Npcs[1].X, ShopCatalog.Npcs[1].Y)); // Hanzo
         var guards = MonsterCatalog.SpawnsByMap[1].Where(s => s.Guard).ToList();

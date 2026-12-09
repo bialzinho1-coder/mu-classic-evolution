@@ -1,0 +1,129 @@
+== golpes (60 quadros/s; 'efeito' = quadro em que o alvo perde vida, o mesmo await do VFX; 'cruza' = quadro em que a
+   lamina chega mais perto do alvo de pe enquanto o golpe toca)
+   antes25   25_furioso             clipe SkillRage      tempo por SkillRage    ponta min -0.161 m; mao esq. med 0.723 m, solta 100%; ponta mais rapida aos 0.45 s do clipe (90.7 m/s), golpe para aos 0.52 s; efeito aos 0.53 s -> +83 ms do pico
+   antes25   25_mortal              clipe SkillDeathStab tempo por SkillDeathStab ponta min -0.103 m; mao esq. med 0.618 m, solta 100%; ponta mais rapida aos 0.27 s do clipe (21.7 m/s), golpe para aos 0.35 s; efeito aos 0.33 s -> +50 ms do pico
+   antes25   25_giratorio           clipe SkillSpin      tempo por SkillSpin    ponta min -0.018 m; mao esq. med 0.727 m, solta 100%; ponta mais rapida aos 0.64 s do clipe (60.4 m/s), golpe para aos 0.72 s; efeito aos 0.31 s -> -283 ms do pico
+   antes25   25_fortaleza           clipe Buff           tempo por Buff         ponta min -0.092 m; mao esq. med 0.663 m, solta 100%; ponta mais rapida aos 0.16 s do clipe (31.2 m/s), golpe para aos 0.27 s
+   antes25   25_hit                 clipe Hit            tempo por Hit          ponta min -0.183 m; mao esq. med 0.652 m, solta  95%
+        trocas de clipe: Idle->Hit q11, Hit->Idle q53
+   antes25   25_morte               clipe Death          tempo por Death        ponta min +0.235 m; mao esq. med 0.517 m, solta  98%
+        trocas de clipe: Idle->Death q5, Death->Idle q143
+   antes904  904_furioso            clipe SkillRage      tempo por SkillRage    ponta min -0.167 m; mao esq. med 0.763 m, solta 100%; ponta mais rapida aos 0.45 s do clipe (91.2 m/s), golpe para aos 0.52 s; efeito aos 0.53 s -> +83 ms do pico
+   antes904  904_mortal             clipe SkillDeathStab tempo por SkillDeathStab ponta min -0.110 m; mao esq. med 0.773 m, solta 100%; ponta mais rapida aos 0.27 s do clipe (21.8 m/s), golpe para aos 0.35 s; efeito aos 0.33 s -> +50 ms do pico
+   antes904  904_giratorio          clipe SkillSpin      tempo por SkillSpin    ponta min -0.023 m; mao esq. med 0.911 m, solta 100%; ponta mais rapida aos 0.64 s do clipe (60.9 m/s), golpe para aos 0.72 s; efeito aos 0.31 s -> -283 ms do pico
+   antes904  904_fortaleza          clipe Buff           tempo por Buff         ponta min -0.129 m; mao esq. med 0.822 m, solta 100%; ponta mais rapida aos 0.16 s do clipe (31.4 m/s), golpe para aos 0.27 s
+   antes904  904_hit                clipe Hit            tempo por Hit          ponta min -0.192 m; mao esq. med 0.651 m, solta 100%
+        trocas de clipe: Idle->Hit q11, Hit->Idle q53
+   antes904  904_morte              clipe Death          tempo por Death        ponta min +0.232 m; mao esq. med 0.976 m, solta 100%
+        trocas de clipe: Idle->Death q5, Death->Idle q143
+   depois25  25_furioso             clipe SkillRage      tempo por Attack       ponta min +0.022 m; mao esq. med 0.104 m, solta   0%; ponta mais rapida aos 0.33 s do clipe (57.5 m/s), golpe para aos 0.38 s; efeito aos 0.34 s -> +17 ms do pico
+   depois25  25_mortal              clipe SkillDeathStab tempo por Attack2      ponta min +0.763 m; mao esq. med 0.116 m, solta   0%; ponta mais rapida aos 0.27 s do clipe (34.7 m/s), golpe para aos 0.40 s; efeito aos 0.33 s -> +50 ms do pico
+   depois25  25_giratorio           clipe SkillSpin      tempo por SkillSpin    ponta min -0.019 m; mao esq. med 0.726 m, solta 100%; ponta mais rapida aos 0.64 s do clipe (60.3 m/s), golpe para aos 0.72 s; efeito aos 0.31 s -> -283 ms do pico
+   depois25  25_fortaleza           clipe Buff           tempo por Buff         ponta min -0.072 m; mao esq. med 0.659 m, solta 100%; ponta mais rapida aos 0.16 s do clipe (31.2 m/s), golpe para aos 0.27 s
+   depois25  25_mortal_empalar      clipe SkillDeathStab tempo por SkillImpale  ponta min +0.979 m; mao esq. med 0.118 m, solta   0%; ponta mais rapida aos 0.09 s do clipe (26.5 m/s), golpe para aos 0.17 s; efeito aos 0.30 s -> +183 ms do pico
+   depois25  25_fortaleza_idle      clipe Buff           tempo por Idle         ponta min +2.623 m; mao esq. med 0.103 m, solta   0%; ponta mais rapida aos 2.73 s do clipe (0.6 m/s), golpe para aos 2.79 s
+   depois25  25_hit                 clipe Hit            tempo por Idle         ponta min +2.604 m; mao esq. med 0.104 m, solta   0%
+        trocas de clipe: Idle->Hit q11, Hit->Idle q369
+   depois25  25_morte               clipe Death          tempo por Death        ponta min +0.235 m; mao esq. med 0.517 m, solta  98%
+        trocas de clipe: Idle->Death q5, Death->Idle q143
+   depois904 904_furioso            clipe SkillRage      tempo por Attack       ponta min +0.016 m; mao esq. med 0.109 m, solta   0%; ponta mais rapida aos 0.33 s do clipe (57.9 m/s), golpe para aos 0.38 s; efeito aos 0.34 s -> +17 ms do pico
+   depois904 904_mortal             clipe SkillDeathStab tempo por Attack2      ponta min +0.761 m; mao esq. med 0.117 m, solta   0%; ponta mais rapida aos 0.27 s do clipe (35.1 m/s), golpe para aos 0.40 s; efeito aos 0.33 s -> +50 ms do pico
+   depois904 904_giratorio          clipe SkillSpin      tempo por SkillSpin    ponta min -0.026 m; mao esq. med 0.910 m, solta 100%; ponta mais rapida aos 0.64 s do clipe (60.8 m/s), golpe para aos 0.72 s; efeito aos 0.31 s -> -283 ms do pico
+   depois904 904_fortaleza          clipe Buff           tempo por Buff         ponta min -0.079 m; mao esq. med 0.822 m, solta 100%; ponta mais rapida aos 0.16 s do clipe (31.4 m/s), golpe para aos 0.27 s
+   depois904 904_mortal_empalar     clipe SkillDeathStab tempo por SkillImpale  ponta min +0.978 m; mao esq. med 0.120 m, solta   0%; ponta mais rapida aos 0.09 s do clipe (26.8 m/s), golpe para aos 0.17 s; efeito aos 0.30 s -> +183 ms do pico
+   depois904 904_fortaleza_idle     clipe Buff           tempo por Idle         ponta min +2.635 m; mao esq. med 0.108 m, solta   0%; ponta mais rapida aos 2.73 s do clipe (0.6 m/s), golpe para aos 2.79 s
+   depois904 904_hit                clipe Hit            tempo por Idle         ponta min +2.616 m; mao esq. med 0.109 m, solta   0%
+        trocas de clipe: Idle->Hit q11, Hit->Idle q369
+   depois904 904_morte              clipe Death          tempo por Death        ponta min +0.232 m; mao esq. med 0.976 m, solta 100%
+        trocas de clipe: Idle->Death q5, Death->Idle q143
+== r2_escudo_busca\escudo_busca.csv
+   3008 giro+0 cot0.00 plano+0 Idle          |n.y| med 0.30 max 0.33 deitado   0%; frente med +0.12; fora med +0.95; centro max 1.16 m
+   3008 giro+0 cot0.00 plano+0 Attack        |n.y| med 0.36 max 0.43 deitado   0%; frente med -0.22; fora med +0.79; centro max 1.27 m
+   3008 giro+0 cot0.00 plano+0 Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano+0 SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   3008 giro+0 cot0.00 plano+0 Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano+0 Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   3008 giro+0 cot0.00 plano+45 Idle          |n.y| med 0.27 max 0.37 deitado   0%; frente med +0.15; fora med +0.95; centro max 1.17 m
+   3008 giro+0 cot0.00 plano+45 Attack        |n.y| med 0.40 max 0.47 deitado   0%; frente med -0.20; fora med +0.78; centro max 1.28 m
+   3008 giro+0 cot0.00 plano+45 Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano+45 SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   3008 giro+0 cot0.00 plano+45 Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano+45 Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   3008 giro+0 cot0.00 plano-45 Idle          |n.y| med 0.27 max 0.37 deitado   0%; frente med +0.15; fora med +0.95; centro max 1.17 m
+   3008 giro+0 cot0.00 plano-45 Attack        |n.y| med 0.40 max 0.47 deitado   0%; frente med -0.20; fora med +0.78; centro max 1.28 m
+   3008 giro+0 cot0.00 plano-45 Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano-45 SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   3008 giro+0 cot0.00 plano-45 Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano-45 Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   3008 giro+0 cot0.00 plano+90 Idle          |n.y| med 0.27 max 0.37 deitado   0%; frente med +0.15; fora med +0.95; centro max 1.17 m
+   3008 giro+0 cot0.00 plano+90 Attack        |n.y| med 0.40 max 0.47 deitado   0%; frente med -0.20; fora med +0.78; centro max 1.28 m
+   3008 giro+0 cot0.00 plano+90 Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano+90 SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   3008 giro+0 cot0.00 plano+90 Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano+90 Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   3008 giro+45 cot0.00 plano+0 Idle          |n.y| med 0.04 max 0.14 deitado   0%; frente med -0.57; fora med +0.82; centro max 1.16 m
+   3008 giro+45 cot0.00 plano+0 Attack        |n.y| med 0.26 max 0.40 deitado   0%; frente med -0.63; fora med +0.41; centro max 1.24 m
+   3008 giro+45 cot0.00 plano+0 Attack2       |n.y| med 0.28 max 0.44 deitado   0%; frente med -0.65; fora med +0.57; centro max 1.22 m
+   3008 giro+45 cot0.00 plano+0 SkillDefense  |n.y| med 0.17 max 0.50 deitado   0%; frente med -0.16; fora med +0.93; centro max 1.52 m
+   3008 giro+45 cot0.00 plano+0 Walk          |n.y| med 0.18 max 0.29 deitado   0%; frente med -0.50; fora med +0.82; centro max 1.14 m
+   3008 giro+45 cot0.00 plano+0 Run           |n.y| med 0.33 max 0.56 deitado   0%; frente med -0.10; fora med +0.84; centro max 1.19 m
+   3008 giro-45 cot0.00 plano+0 Idle          |n.y| med 0.35 max 0.39 deitado   0%; frente med +0.78; fora med +0.52; centro max 1.17 m
+   3008 giro-45 cot0.00 plano+0 Attack        |n.y| med 0.41 max 0.94 deitado  19%; frente med +0.34; fora med +0.69; centro max 1.31 m
+   3008 giro-45 cot0.00 plano+0 Attack2       |n.y| med 0.28 max 0.90 deitado  14%; frente med +0.50; fora med +0.71; centro max 1.29 m
+   3008 giro-45 cot0.00 plano+0 SkillDefense  |n.y| med 0.41 max 0.89 deitado  23%; frente med -0.46; fora med +0.22; centro max 1.54 m
+   3008 giro-45 cot0.00 plano+0 Walk          |n.y| med 0.44 max 0.70 deitado   0%; frente med +0.70; fora med +0.50; centro max 1.16 m
+   3008 giro-45 cot0.00 plano+0 Run           |n.y| med 0.68 max 0.86 deitado  57%; frente med +0.48; fora med +0.47; centro max 1.22 m
+   3008 giro+0 cot0.06 plano+0 Idle          |n.y| med 0.27 max 0.37 deitado   0%; frente med +0.15; fora med +0.95; centro max 1.22 m
+   3008 giro+0 cot0.06 plano+0 Attack        |n.y| med 0.40 max 0.47 deitado   0%; frente med -0.20; fora med +0.78; centro max 1.30 m
+   3008 giro+0 cot0.06 plano+0 Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.27 m
+   3008 giro+0 cot0.06 plano+0 SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.47 m
+   3008 giro+0 cot0.06 plano+0 Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.21 m
+   3008 giro+0 cot0.06 plano+0 Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.26 m
+== r2_escudoantes\escudo_r2.csv
+   antes 3000               Idle          |n.y| med 0.28 max 0.39 deitado   0%; frente med +0.12; fora med +0.95; centro max 1.18 m
+   antes 3000               Attack        |n.y| med 0.42 max 0.49 deitado   0%; frente med -0.20; fora med +0.77; centro max 1.29 m
+   antes 3000               Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   antes 3000               SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   antes 3000               Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   antes 3000               Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   antes 3001               Idle          |n.y| med 0.30 max 0.33 deitado   0%; frente med +0.16; fora med +0.94; centro max 1.17 m
+   antes 3001               Attack        |n.y| med 0.35 max 0.41 deitado   0%; frente med -0.22; fora med +0.79; centro max 1.26 m
+   antes 3001               Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   antes 3001               SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   antes 3001               Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   antes 3001               Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   antes 3008               Idle          |n.y| med 0.30 max 0.33 deitado   0%; frente med +0.16; fora med +0.94; centro max 1.17 m
+   antes 3008               Attack        |n.y| med 0.35 max 0.41 deitado   0%; frente med -0.22; fora med +0.79; centro max 1.26 m
+   antes 3008               Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   antes 3008               SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   antes 3008               Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   antes 3008               Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+== r2_escudodepois\escudo_r2.csv
+   depois 3000              Idle          |n.y| med 0.28 max 0.39 deitado   0%; frente med +0.12; fora med +0.95; centro max 1.18 m
+   depois 3000              Attack        |n.y| med 0.42 max 0.49 deitado   0%; frente med -0.20; fora med +0.77; centro max 1.29 m
+   depois 3000              Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   depois 3000              SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   depois 3000              Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   depois 3000              Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   depois 3001              Idle          |n.y| med 0.30 max 0.33 deitado   0%; frente med +0.16; fora med +0.94; centro max 1.17 m
+   depois 3001              Attack        |n.y| med 0.35 max 0.41 deitado   0%; frente med -0.22; fora med +0.79; centro max 1.26 m
+   depois 3001              Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   depois 3001              SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   depois 3001              Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   depois 3001              Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+   depois 3008              Idle          |n.y| med 0.30 max 0.33 deitado   0%; frente med +0.16; fora med +0.94; centro max 1.17 m
+   depois 3008              Attack        |n.y| med 0.35 max 0.41 deitado   0%; frente med -0.22; fora med +0.79; centro max 1.26 m
+   depois 3008              Attack2       |n.y| med 0.31 max 0.38 deitado   0%; frente med -0.11; fora med +0.90; centro max 1.26 m
+   depois 3008              SkillDefense  |n.y| med 0.18 max 0.37 deitado   0%; frente med -0.44; fora med +0.81; centro max 1.53 m
+   depois 3008              Walk          |n.y| med 0.31 max 0.35 deitado   0%; frente med +0.14; fora med +0.94; centro max 1.15 m
+   depois 3008              Run           |n.y| med 0.25 max 0.32 deitado   0%; frente med +0.26; fora med +0.92; centro max 1.20 m
+== corrida
+   corrida_901    Idle     1 q: ponta min +0.253 m; ponta ao pe esq. min 0.658 m, ao pe dir. min 0.396 m
+   corrida_901    Run    151 q: ponta min +0.118 m; ponta ao pe esq. min 0.453 m, ao pe dir. min 0.412 m
+   corrida_901    Walk    48 q: ponta min +0.185 m; ponta ao pe esq. min 0.462 m, ao pe dir. min 0.336 m
+   corrida_902    Idle     1 q: ponta min +0.429 m; ponta ao pe esq. min 0.735 m, ao pe dir. min 0.442 m
+   corrida_902    Run    151 q: ponta min +0.275 m; ponta ao pe esq. min 0.421 m, ao pe dir. min 0.348 m
+   corrida_902    Walk    48 q: ponta min +0.352 m; ponta ao pe esq. min 0.488 m, ao pe dir. min 0.388 m
+   corrida_903    Idle     1 q: ponta min +0.203 m; ponta ao pe esq. min 0.753 m, ao pe dir. min 0.456 m
+   corrida_903    Run    151 q: ponta min +0.048 m; ponta ao pe esq. min 0.484 m, ao pe dir. min 0.447 m
+   corrida_903    Walk    48 q: ponta min +0.113 m; ponta ao pe esq. min 0.473 m, ao pe dir. min 0.345 m

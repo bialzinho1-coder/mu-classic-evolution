@@ -143,6 +143,13 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         return drop;
     }
 
+    /// <summary>Drop de Zen offline (Diretor, 2026-12-09): a pilha cai no chão com o modelo -1, como a do servidor.</summary>
+    public void DropZen(long amount, int x, int y)
+    {
+        if (amount <= 0) return;
+        _ground.Add(new GroundItemData(Guid.NewGuid(), ItemCatalog.ZenTemplateId, ItemCatalog.ZenName(amount), 0, false, x, y, 0, (int)Math.Min(amount, int.MaxValue)));
+    }
+
     public Task<(bool Success, string Message, InventoryData Inventory)> GetAsync() => Done(true, "Inventário carregado.");
 
     public Task<(bool Success, string Message, InventoryData Inventory)> MoveToGridAsync(Guid itemId, int x, int y)
@@ -161,14 +168,19 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         if (index < 0) return Done(false, "Item não encontrado.");
         var item = _items[index];
         if (item.ItemSlot == Slots.Consumable) return Done(false, "Esse item é consumível — não pode ser equipado.");
-        if (!Slots.Accepts(slot, item.ItemSlot)) return Done(false, "Esse item não vai nesse espaço de equipamento.");
-        if (stats.Level < item.LevelRequirement) return Done(false, $"Requer nível {item.LevelRequirement} para equipar.");
         var wearer = (CharacterClass)GameSession.ActiveCharacterClass;
+        if (!Slots.Accepts(slot, item.ItemSlot, item.TemplateId, wearer)) // duas armas: a esquerda também aceita a arma que faz par
+            return Done(false, slot == Slots.Shield && ItemCatalog.Templates.TryGetValue(item.TemplateId, out var leftTemplate)
+                && DualWieldRules.LeftHandProblem(leftTemplate, wearer) is { } leftProblem ? leftProblem : "Esse item não vai nesse espaço de equipamento.");
+        if (stats.Level < item.LevelRequirement) return Done(false, $"Requer nível {item.LevelRequirement} para equipar.");
         if (ItemCatalog.Templates.TryGetValue(item.TemplateId, out var template) && ItemClassRules.Problem(template, wearer) is { } classProblem)
             return Done(false, classProblem); // decisão #92: asas e escudos de mais de uma classe
         if (item.ItemSlot == Slots.Helm && !ArmorSetRules.UsesHelm(wearer)) return Done(false, "O Magic Gladiator não usa elmo."); // decisão #81
         if (item.RequiredAttribute == 1 && stats.Strength < item.RequiredAttributeAmount) return Done(false, $"Requer {item.RequiredAttributeAmount} de Força para equipar.");
         if (item.EquippedSlot == slot) return Done(true, $"Já está equipado: {item.Name}.");
+        int? InHand(int hand) => _items.FirstOrDefault(i => i.EquippedSlot == hand && i.ItemId != itemId) is { IsEquipped: true } h ? h.TemplateId : null;
+        if (HandRules.Problem(item.TemplateId, slot, InHand(Slots.Weapon), InHand(Slots.Shield), wearer) is { } handProblem)
+            return Done(false, handProblem); // decisão #107 e duas armas: as mesmas recusas do servidor
 
         var occupantIndex = _items.FindIndex(i => i.EquippedSlot == slot && i.ItemId != itemId);
         if (occupantIndex >= 0)
@@ -176,7 +188,7 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
             var occupant = _items[occupantIndex];
             if (item.IsEquipped)
             {
-                if (!Slots.Accepts(item.EquippedSlot, occupant.ItemSlot)) return Done(false, "Desequipe a peça atual antes.");
+                if (HandRules.OccupantSwapProblem(item.EquippedSlot, occupant.ItemSlot, occupant.TemplateId, wearer) is { } swapProblem) return Done(false, swapProblem);
                 _items[occupantIndex] = occupant with { EquippedSlot = item.EquippedSlot };
             }
             else
@@ -215,6 +227,12 @@ public sealed class OfflineInventory(PlayerStats stats, Func<(int X, int Y)> pla
         var (px, py) = playerLogicalPosition();
         if ((ground.X - px) * (ground.X - px) + (ground.Y - py) * (ground.Y - py) > GroundPickUpRange * GroundPickUpRange)
             return Done(false, "Chegue mais perto do item pra pegar.");
+        if (ground.TemplateId == ItemCatalog.ZenTemplateId) // pilha de Zen: soma, não ocupa a mochila
+        {
+            _ground.RemoveAt(index);
+            Zen += ground.Quantity;
+            return Done(true, $"Você pegou {ItemCatalog.ZenName(ground.Quantity)}.");
+        }
         if (!TryAdd(ground.TemplateId, ground.Quantity, ground.IsExcellent)) return Done(false, "Inventário cheio — não cabe esse item.");
         _ground.RemoveAt(index);
         return Done(true, $"Você pegou {ground.Name}{(ground.Quantity > 1 ? $" ×{ground.Quantity}" : "")}{(ground.IsExcellent ? " (Excelente)" : "")}.");

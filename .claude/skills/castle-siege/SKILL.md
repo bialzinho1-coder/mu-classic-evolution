@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como ler o cerco que existe e como julgar uma proposta para ele, sem decidir pelo Diretor |
 | Agentes responsáveis | `mu-game-designer` (regra), `backend-multiplayer-engineer` (código), `qa-security-engineer` (teste e abuso), `software-architect` (estado e reinício) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.3 |
 
 ## Finalidade
 
@@ -46,11 +46,11 @@ Implementado (conferido em 2026-12-09; `Persistence/` = `Server/src/MuClassicEvo
 | Fases da semana (inscrição dom–seg, marcas ter, contagem, anúncio qui 12h, batalha sáb 21h–23h), **hora local do servidor** | `Persistence/CastleSiegeRules.cs:7-15, 70-98`; relógio `Host/CastleSiegeService.cs:40` |
 | Requisitos: mestre nível 200, 20 membros, 3 guildas escolhidas | `CastleSiegeRules.cs:59-61`; checagem `CastleSiegeService.cs:422-440` |
 | Pontos da seleção `marcas×5 + membros + nível do mestre/4`; empate por nome | `CastleSiegeRules.cs:65`; `CastleSiegeService.cs:174-187` |
-| Marca do Lorde cai de qualquer monstro a 0,2% (taxa própria) | `CastleSiegeRules.cs:41`; `Persistence/ItemCatalog.cs:364` |
+| Marca do Lorde cai de qualquer monstro a 0,2% (taxa própria) | `CastleSiegeRules.cs:41`; `Persistence/ItemCatalog.cs:382` |
 | Seleção: pega as 3 primeiras **antes** de tirar quem é da aliança dona | `CastleSiegeService.cs:203-209` |
 | 3 portões (500 mil HP), 4 estátuas (400 mil), só atacante bate | `CastleSiegeRules.cs:126-138`; `CastleSiegeService.cs:91-92` |
 | Selo: mestre no pedestal 30 s + 2 aliados nos interruptores; quem sela vira defensor | `CastleSiegeRules.cs:62,155-164`; `CastleSiegeService.cs:246-293` |
-| Lados: inimigos lutam sem PK e sem penalidade; aliados não se atacam; neutros seguem o PvP comum | `CastleSiegeService.cs:74-89`; `WorldPvpService.cs:45,93,154-155` |
+| Lados: inimigos lutam sem PK e sem penalidade; aliados não se atacam; neutros seguem o PvP comum | `CastleSiegeService.cs:74-89`; `WorldPvpService.cs:45,91,152-153` |
 | Dono gravado só no fim do cerco | `CastleSiegeService.cs:298-307` |
 | Taxa 0–3% em lojas e máquina do Caos, zero durante o cerco; cofre; saque de até 50 milhões por vez (sem limite de vezes); Lord Mix diário de 3 joias | `CastleSiegeRules.cs:48-56`; `Castle.cs:13-21`; `CastleSiegeService.cs:328-379` |
 | Mudar de aliança bloqueado só durante a batalha | `GuildWorldService.cs:58,168,201` |
@@ -143,3 +143,5 @@ Uma análise está pronta quando: cita arquivo:linha conferido; separa aprovado,
 |---|---|---|
 | 2026-12-09 | Versão 1.0 | Biblioteca de skills competitivas (missão do Diretor de 2026-12-09) |
 | 2026-12-09 | Versão 1.1: Legenda (trecho)/(C) em `references/fundamentos.md` (nenhuma citação do relatório 01 usada aqui é de trecho ou C); ficha como anexo | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

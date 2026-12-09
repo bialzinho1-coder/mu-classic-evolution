@@ -69,7 +69,7 @@
 | Chaos Castle | Horas pares e meia | Só a oportunidade | #102 |
 | Invasões | A cada 4 h, 30 min | Só a oportunidade | #115 |
 | Castle Siege | Semanal (inscrição, marcas, batalha no sábado 21h–23h) | A guilda perde a vaga ou o castelo | #103; `P/CastleSiegeRules.cs:70-98` (auditoria) |
-| Tempo de PK | 3 h **jogando** | Obriga o PK a ficar online para limpar | `P/PkRules.cs:18`; `H/WorldPvpService.cs:204-235` |
+| Tempo de PK | 3 h **jogando** | Obriga o PK a ficar online para limpar | `P/PkRules.cs:18`; `H/WorldPvpService.cs:202-233` |
 
 Leitura: hoje não há recompensa diária nem semanal que se perca por ausência; as janelas frequentes funcionam como oportunidade. Uma proposta que acrescente "faça X todo dia ou perca Y" cria obrigação (contrário à diretriz). O cerco é a única obrigação real, e é de guilda.
 
@@ -84,7 +84,7 @@ Leitura: hoje não há recompensa diária nem semanal que se perca por ausência
 
 - **No projeto:** sem Reset nem Master Level, o nível 400 é teto fixo (decisões fixas de `CLAUDE.md`); catch-up só pode encurtar o caminho até ele (ver `classic-progression`). Servidor novo, temporada e fusão são decisões de operação (`live-operations`) e de escopo (categoria A).
 - **Entrada tardia:** a diferença que importa no PvP é de equipamento (+15, asas, Excelente), não só de nível (`itemization-design`). Catch-up de nível sem catch-up de acesso a equipamento não fecha a distância (Hipótese).
-- **Conta nova também é canal de fraude** (bots, venda de moeda): bloqueios de transferência para contas novas em Tibia e WoW Classic (R04 §4f). Qualquer ajuda ao novato que dê item ou Zen pode ser explorada por conta descartável (o projeto não limita contas: `H/LoginService.cs:38-57`).
+- **Conta nova também é canal de fraude** (bots, venda de moeda): bloqueios de transferência para contas novas em Tibia e WoW Classic (R04 §4f). Qualquer ajuda ao novato que dê item ou Zen pode ser explorada por conta descartável (o projeto não limita contas: `H/LoginService.cs:45-64`).
 
 ## 7. População mínima
 

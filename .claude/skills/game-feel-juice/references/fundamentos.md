@@ -40,7 +40,7 @@ Leia ao desenhar ou julgar um golpe, uma habilidade ou um efeito. `C/` = `Client
 ## 4. Latência e resposta local
 
 - O cliente pode mostrar a ação na hora e reconciliar com o servidor (predição) [05: 1]; compensação de latência é ferramenta de jogo de tiro e troca um tipo de injustiça por outro [05: 2]. Em jogo de clique em alvo, a regra de justiça é outra e não há fonte A que a resolva (05 §1 item 7: Hipótese).
-- No projeto: o gesto toca no clique (`C/Game.Skills.cs:285-287`), o pedido sai em seguida (`:293`), e o efeito e o número saem no quadro do impacto ou na resposta, o que vier depois (`:766-787`). Se o servidor recusar, o gesto já tocou e nada mais aparece; o motivo vai ao registro do HUD (`:294-298`).
+- No projeto: o gesto toca no clique (`C/Game.Skills.cs:477-479`), o pedido sai em seguida (`:293`), e o efeito e o número saem no quadro do impacto ou na resposta, o que vier depois (`:766-787`). Se o servidor recusar, o gesto já tocou e nada mais aparece; o motivo vai ao registro do HUD (`:294-298`).
 - Limiar: quando o tempo de ida e volta passa do tempo até o impacto, o efeito sai atrasado em relação à lâmina. No Golpe Furioso acelerado, isso é 0,31 s (ver o exemplo).
 - O dano é do servidor sempre (`CLAUDE.md`, decisões fixas). Nada de efeito no cliente decide acerto.
 

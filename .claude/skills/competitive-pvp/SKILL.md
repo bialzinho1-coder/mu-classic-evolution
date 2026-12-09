@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como ler o PvP aberto e a escada de PK que existem e como avaliar uma proposta de risco no mundo, propondo medidas e métricas, não regras |
 | Agentes responsáveis | `mu-game-designer` (regra e original), `backend-multiplayer-engineer` (código), `qa-security-engineer` (abuso e teste) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.5 |
 
 ## Finalidade
 
@@ -44,21 +44,22 @@ Implementado (conferido em 2026-12-09; `Persistence/` = `Server/src/MuClassicEvo
 | Peça | Onde |
 |---|---|
 | Onde não há PvP: cidade (área do original ou raio de 160), própria party, aliado no cerco, Blood Castle e Devil Square | `Persistence/PkRules.cs:27,34-41`; `Host/WorldPvpService.cs:33-48` |
-| Degraus: Normal, Aviso, PK 1, PK 2; 3 h **jogando** por degrau; no PK 2 cada morte soma 3 h | `PkRules.cs:15-18,57-71`; relógio só de quem está online `WorldPvpService.cs:204-235` |
+| Degraus: Normal, Aviso, PK 1, PK 2; 3 h **jogando** por degrau; no PK 2 cada morte soma 3 h | `PkRules.cs:15-18,57-71`; relógio só de quem está online `WorldPvpService.cs:202-233` |
 | Matar monstro tira 60 s do PK | `PkRules.cs:21`; `Host/PartyService.cs:106` |
 | Matar PK 1/PK 2 não pune; matar quem está em Aviso pune | `PkRules.cs:43,54` |
-| Legítima defesa de 60 s, concedida a cada golpe recebido (mesmo esquiva), só em memória | `WorldPvpService.cs:9-18,91` |
-| Penalidade de morte (monstro ou jogador): 2% da XP do nível e do Zen (Aviso 3%, PK 1 6%, PK 2 10%); nada abaixo do nível 10; o Zen some | `PkRules.cs:30,74-82`; `WorldPvpService.cs:176-186`; morte por monstro `Host/MonsterService.cs:134` |
-| PK 1/PK 2 pode deixar cair item equipado (20%/40%), **no chão e livre para qualquer um** | `PkRules.cs:85`; `WorldPvpService.cs:187-197` |
+| Legítima defesa de 60 s, concedida a cada golpe recebido (mesmo esquiva), só em memória | `WorldPvpService.cs:9-18,89` |
+| Penalidade de morte (monstro ou jogador): 2% da XP do nível e do Zen (Aviso 3%, PK 1 6%, PK 2 10%); nada abaixo do nível 10; o Zen some | `PkRules.cs:30,74-82`; `WorldPvpService.cs:174-184`; morte por monstro `Host/MonsterService.cs:134` |
+| PK 1/PK 2 pode deixar cair item equipado (20%/40%), **no chão e livre para qualquer um** | `PkRules.cs:85`; `WorldPvpService.cs:185-195` |
 | PK 1+ não compra nos NPCs nem usa teleporte pago | `Host/ShopService.cs:47`; `Host/WorldService.cs:97` |
-| Guardas nas saídas atacam PK fora da zona segura | #108; `Persistence/MonsterCatalog.cs:79-82` |
-| Guerra, cerco e Chaos Castle sem PK e sem penalidade; hostilidade sem PK e com penalidade | `WorldPvpService.cs:151-160` |
-| Spots: monstro renasce em 10 s (padrão); drop reservado 15 s a quem matou | `Persistence/MonsterStats.cs:22`; `Host/GroundItemRegistry.cs:19` |
+| Guardas nas saídas atacam PK fora da zona segura; a zona de Lorencia é o interior da muralha mais as quatro pontes, e o guarda norte fica na ponta de fora da ponte | #108, #189; `Persistence/MonsterCatalog.cs:79-82`; `Persistence/MapCatalog.cs:102-116` |
+| Guerra, cerco e Chaos Castle sem PK e sem penalidade; hostilidade sem PK e com penalidade | `WorldPvpService.cs:149-158` |
+| Spots: monstro renasce em 10 s (padrão); drop reservado 15 s a quem matou | `Persistence/MonsterStats.cs:22`; `Host/GroundItemRegistry.cs:23` |
+| Sair do mundo pelo menu ("Selecionar personagem") vale o mesmo que fechar o jogo: sem bloqueio de combate, o personagem que saiu segue atacável até a presença vencer (6 s); bloquear em combate é regra em aberto para o Diretor | `Server/src/MuClassicEvolution.Server.Network/GameTcpListener.cs:154`; #192, aplicada, aguardando o Diretor |
 | Testes: `PkTests` (6, regras), `TownAndPartyTests108` (4); **nenhum teste chama `WorldPvpService`** (P-09) | `Server/tests/MuClassicEvolution.Server.Gameplay.Tests/` |
 
 Divergências e furos conhecidos (auditoria; a correção espera o Diretor): **H-2** teto de 40% vale em todo PvP (o documento diz só eventos); **H-1** SD em todo PvP; **H-11** congelamento e lentidão não travam o movimento no servidor; **H-10** partes do "PvP com tudo" faltando. Detalhes de dano em `pvp-balancing`, que é a fonte de verdade do pipeline do golpe: quando `WorldPvpService` mudar, atualize lá primeiro.
 
-Lido no código, não reproduzido (levar como pergunta): como a legítima defesa é dada a quem recebe qualquer golpe, se a vítima revida uma vez, o agressor também ganha legítima defesa contra ela e a morte dele não conta PK (`WorldPvpService.cs:91,160`). Pode ser como no original; conferir com `pesquisar-mecanica-mu` e testar com `qa-security-engineer`.
+Lido no código, não reproduzido (levar como pergunta): como a legítima defesa é dada a quem recebe qualquer golpe, se a vítima revida uma vez, o agressor também ganha legítima defesa contra ela e a morte dele não conta PK (`WorldPvpService.cs:89,158`). Pode ser como no original; conferir com `pesquisar-mecanica-mu` e testar com `qa-security-engineer`.
 
 Não existe: proteção de iniciante contra ser atacado (só não perde nada abaixo do nível 10), regra por diferença de nível, zona de risco graduada, título de herói, recompensa por cabeça, caravana, controle de recurso, canal ou instância para spot, duelo combinado (`ranking-matchmaking`).
 
@@ -138,3 +139,7 @@ Pronta quando: separa aprovado, implementado, furo, não existente e não aprova
 |---|---|---|
 | 2026-12-09 | Versão 1.0 | Biblioteca de skills competitivas (missão do Diretor de 2026-12-09) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; ficha como anexo da ficha de `mmorpg-game-design`; `pvp-balancing` como fonte de verdade do pipeline | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: zona segura de Lorencia no desenho da cidade nova e guarda norte na ponta da ponte | Promoção da Lorencia nova (decisão #189, aguardando o Diretor ver no jogo) |
+| 2026-12-09 | Versão 1.3: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.4: "Estado no projeto" com o "Selecionar personagem" (#192): sair pelo menu vale o mesmo que fechar o jogo, sem bloqueio de combate (regra em aberto); citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.5: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

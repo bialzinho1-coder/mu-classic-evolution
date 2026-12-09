@@ -7,8 +7,13 @@ extends SceneTree
 const SCALE := 0.12
 const CELL := 4
 # Decisão #119: cada mapa com o seu tamanho (unidades lógicas) e, nos fiéis ao original, o y do mapa no −Z (decisão #117).
+# DEC-139, etapa 4: Lorencia é a cena nova, montada pelo mesmo montador do jogo (Tools/lorencia_piloto.gd, sem o desenho
+# da colisão). O cenário antigo (lorencia.glb) não gera mais a grade. Conferência sem o Godot:
+# python Tools/Lorencia/gerar_grade_servidor.py --saida <pasta> (deve dar a mesma grade, salvo células de tronco no limite).
+const LORENCIA_BUILDER := "res://Tools/lorencia_piloto.gd"
+const LORENCIA_LAYOUT := "res://Assets/Environment/Lorencia/piloto.json"
 const MAPS := {
-	1: ["res://Assets/Environment/lorencia.glb", 2048, true],
+	1: [LORENCIA_LAYOUT, 2048, true],
 	2: ["res://Assets/Environment/noria.glb", 1000, false],
 	3: ["res://Assets/Environment/devias.glb", 1000, false],
 }
@@ -20,7 +25,11 @@ func _initialize() -> void:
 func _run() -> void:
 	var lines := PackedStringArray()
 	for map_id in MAPS.keys():
-		var scene: Node3D = load(MAPS[map_id][0]).instantiate()
+		var scene: Node3D
+		if map_id == 1:
+			scene = load(LORENCIA_BUILDER).build(LORENCIA_LAYOUT, false)
+		else:
+			scene = load(MAPS[map_id][0]).instantiate()
 		var map_size: int = MAPS[map_id][1]
 		var y_sign := -1.0 if MAPS[map_id][2] else 1.0
 		var center := map_size / 2.0

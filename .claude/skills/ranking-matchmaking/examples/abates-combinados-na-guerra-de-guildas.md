@@ -6,21 +6,21 @@
 
 ## 1. A proposta hipotética
 
-"Contar cada jogador derrubado em PvP e mostrar os 100 que mais derrubaram, com um título para o 1º." O ponto natural para contar é o ramo de morte de `WorldPvpService.HitAsync` (`H/WorldPvpService.cs:138-171`), onde hoje só há um `LogInformation` (`:170`).
+"Contar cada jogador derrubado em PvP e mostrar os 100 que mais derrubaram, com um título para o 1º." O ponto natural para contar é o ramo de morte de `WorldPvpService.HitAsync` (`H/WorldPvpService.cs:136-169`), onde hoje só há um `LogInformation` (`:170`).
 
 ## 2. O que acontece hoje quando alguém derruba alguém
 
 | Situação | Penalidade da vítima | PK de quem matou | Limite de repetição | Onde |
 |---|---|---|---|---|
-| Guerra de guildas (60 min) | **Nenhuma** | **Não** | Nenhum: cada abate soma no placar da guerra, inclusive do mesmo alvo | `H/WorldPvpService.cs:154-157`; `H/GuildWarService.cs:14,145-155` |
-| Cerco, lados inimigos | Nenhuma | Não | Nenhum | `H/WorldPvpService.cs:93,154-155` |
-| Chaos Castle | Nenhuma | Não | 1 ponto por jogador, 2 por monstro | `H/WorldPvpService.cs:152-155`; `P/ChaosCastleRules.cs:20` |
-| Hostilidade entre alianças (#111) | Sim (2% XP e Zen) | Não | Nenhum | `H/WorldPvpService.cs:159-160`; `P/PkRules.cs:74,78-82` |
+| Guerra de guildas (60 min) | **Nenhuma** | **Não** | Nenhum: cada abate soma no placar da guerra, inclusive do mesmo alvo | `H/WorldPvpService.cs:152-155`; `H/GuildWarService.cs:14,145-155` |
+| Cerco, lados inimigos | Nenhuma | Não | Nenhum | `H/WorldPvpService.cs:91,152-153` |
+| Chaos Castle | Nenhuma | Não | 1 ponto por jogador, 2 por monstro | `H/WorldPvpService.cs:150-153`; `P/ChaosCastleRules.cs:20` |
+| Hostilidade entre alianças (#111) | Sim (2% XP e Zen) | Não | Nenhum | `H/WorldPvpService.cs:157-158`; `P/PkRules.cs:74,78-82` |
 | Mundo aberto, vítima comum | Sim | **Sim** (sobe um degrau, 3 h de jogo) | — | `P/PkRules.cs:54,57-58` |
 | Mundo aberto, vítima PK | Sim (6% ou 10% e chance de perder item) | Não | — | `P/PkRules.cs:54,74,85` |
 | Vítima abaixo do nível 10 | **Nenhuma**, em qualquer caso | depende da linha acima | — | `P/PkRules.cs:30,78-82` |
 
-Depois de cair, a vítima renasce na cidade com SD cheio (`H/WorldPvpService.cs:145-150`) e precisa sair da área segura para apanhar de novo (`P/PkRules.cs:27,34-41`).
+Depois de cair, a vítima renasce na cidade com SD cheio (`H/WorldPvpService.cs:143-148`) e precisa sair da área segura para apanhar de novo (`P/PkRules.cs:27,34-41`).
 
 ## 3. Rotas de manipulação que o ranking herdaria
 

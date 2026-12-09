@@ -6,12 +6,12 @@
 
 | Ator | Paga | Arquivo:linha |
 |---|---|---|
-| Vítima comum (nível ≥ 10) | 2% da XP do nível e 2% do Zen (o Zen some) | `PkRules.cs:74-82`; `WorldPvpService.cs:176-186` |
+| Vítima comum (nível ≥ 10) | 2% da XP do nível e 2% do Zen (o Zen some) | `PkRules.cs:74-82`; `WorldPvpService.cs:174-184` |
 | Vítima abaixo do nível 10 | Nada (mas morre e volta à cidade) | `PkRules.cs:30` |
 | Agressor, 1 abate | 3 h jogando em Aviso; nada mais se não morrer | `PkRules.cs:57-58` |
 | Agressor, 2 abates | PK 1: sem loja, sem teleporte pago, caçado pelos guardas nas saídas; se morrer, 6% e 20% de largar item | `ShopService.cs:47`; `WorldService.cs:97`; #108; `PkRules.cs:74,85` |
 | Agressor, 3+ abates | PK 2: o mesmo, 10% e 40%; ~3 h a mais por abate | `PkRules.cs:57-58,74,85` |
-| Quem mata um PK 1/PK 2 | Nada; pode pegar o item que ele largar (qualquer um pode) | `PkRules.cs:54`; `WorldPvpService.cs:193` |
+| Quem mata um PK 1/PK 2 | Nada; pode pegar o item que ele largar (qualquer um pode) | `PkRules.cs:54`; `WorldPvpService.cs:191` |
 
 Leitura: o primeiro abate custa ao agressor só tempo de jogo; a vítima paga sempre, igual a morrer para monstro (`MonsterService.cs:134`). O custo real do agressor aparece no 2º abate (lojas, teleporte, guardas) e se ele morrer.
 
@@ -29,7 +29,7 @@ Leitura: o primeiro abate custa ao agressor só tempo de jogo; a vítima paga se
 
 ## 3. Abusos a verificar (leitura do código, não reproduzidos)
 
-1. **Legítima defesa provocada**: a legítima defesa é dada a quem recebe qualquer golpe, mesmo esquivado (`WorldPvpService.cs:91`, antes do sorteio de esquiva em `:97`). Se a vítima revida uma vez, o agressor também passa a ter legítima defesa contra ela por 60 s, e o abate não conta PK (`:160`). Precisa de: teste de serviço (`testes-automatizados`), conferência do original (`pesquisar-mecanica-mu`), decisão se for diferente.
+1. **Legítima defesa provocada**: a legítima defesa é dada a quem recebe qualquer golpe, mesmo esquivado (`WorldPvpService.cs:89`, antes do sorteio de esquiva em `:97`). Se a vítima revida uma vez, o agressor também passa a ter legítima defesa contra ela por 60 s, e o abate não conta PK (`:160`). Precisa de: teste de serviço (`testes-automatizados`), conferência do original (`pesquisar-mecanica-mu`), decisão se for diferente.
 2. **PK que espera deslogado**: o relógio só anda online. Não é abuso de tempo (o PK não some), mas permite manter um personagem PK parado e usar outro.
 3. **Item do PK para o amigo**: o item cai livre; um amigo do PK que esteja perto pode pegá-lo antes do assassino.
 4. **Aviso não é "matável de graça"**: matar quem está em Aviso pune (`PkRules.cs:43,54`). Pode surpreender quem caça "PK laranja".

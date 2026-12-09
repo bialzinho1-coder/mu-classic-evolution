@@ -177,6 +177,7 @@ public partial class Game : Node3D
         _helmet = _model.FindChild("Helmet", true, false) as Node3D;
         foreach (var (key, nodes) in CollectArmorPieces(_model)) _armorPieces[key] = nodes; // decisão #80
         _sword = _model.FindChild("Weapon_*", true, false) as Node3D; // espada, cajado ou arco (decisão #78)
+        if (HeroModelFor(GameSession.ActiveCharacterClass) == HeroScene) _gear = new HeroGearView(_model, _anim); // arma, escudo e postura do cavaleiro
         if (Online)
         {
             _inventory = new OnlineInventoryBackend(GameSession.Connection!);
@@ -212,7 +213,8 @@ public partial class Game : Node3D
         _hud.SetHeader(Online ? $"{GameSession.ActiveCharacterName} — {GameSession.MapName}" : $"Modo offline (sem servidor) — {CurrentMapName}");
         _hud.Log($"Bem-vindo a {CurrentMapName}!", UiStyle.Gold);
         _hud.Log("Clique no chão pra andar e num monstro pra atacar. Roda do mouse: zoom.");
-        _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas.", UiStyle.TextDim);
+        _hud.Log("Habilidades: 1–9 escolhe a habilidade; botão direito usa; segure para repetir.");
+        _hud.Log("Teclas: C personagem · V/I inventário · Q/W poções · H oculta o elmo · Esc fecha janelas (sem janela: menu).", UiStyle.TextDim);
         _hud.Log(TownHint(mapId), UiStyle.TextDim);
         if (_arrivalMessage is { } arrival)
         {
@@ -228,6 +230,8 @@ public partial class Game : Node3D
 
     public override void _Process(double delta)
     {
+        if (_leavingWorld) return; // saindo pra seleção de personagem: nada mais vai pro servidor
+        TickSystemMenu(delta);
         _hud.Tick(delta);
         _inventoryWindow.Tick();
         TickEconomy(delta);
@@ -235,6 +239,7 @@ public partial class Game : Node3D
         else _hud.ClearTarget();
 
         foreach (var view in _groundViews.Values) view.Tick(delta);
+        TickSpacePickUp(delta); // drop de Zen (Diretor, 2026-12-09): barra de espaço pega do chão
         TickOtherPlayers(delta);
         TickTravel(delta);
         _partyInvite.Tick(delta);
@@ -526,6 +531,7 @@ public partial class Game : Node3D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (_leavingWorld) return;
         if (@event is InputEventKey { Pressed: true, Echo: false } key)
         {
             switch (key.Keycode)
@@ -536,8 +542,9 @@ public partial class Game : Node3D
                 case Key.F: ToggleSocial(); return; // decisão #99
                 case Key.O: _optionsWindow.Toggle(); return;
                 case Key.R: CycleRavenMode(); return; // decisão #82
-                case >= Key.Key1 and <= Key.Key9: UseSkillSlot((int)(key.Keycode - Key.Key1)); return;
-                case Key.Key0: UseSkillSlot(9); return;
+                // Diretor, 2026-12-09: como no MU, a tecla escolhe a habilidade ativa; o botão direito no mundo a usa.
+                case >= Key.Key1 and <= Key.Key9: SelectSkillSlot((int)(key.Keycode - Key.Key1)); return;
+                case Key.Key0: SelectSkillSlot(9); return;
                 case Key.C: _characterWindow.Toggle(); return;
                 case Key.V or Key.I: _inventoryWindow.Toggle(); return;
                 case Key.Q: UsePotion(0); return;
@@ -545,6 +552,13 @@ public partial class Game : Node3D
                 case Key.Enter or Key.KpEnter: _hud.OpenChat(); return;
                 case Key.Tab or Key.M: ToggleWorldMap(); return;
                 case Key.Escape:
+                    // Diretor, 2026-12-09: Esc fecha o que estiver aberto; sem nada aberto, abre o menu do jogo.
+                    if (EscapeSystemMenu()) return;
+                    if (!AnythingOpenForEscape())
+                    {
+                        OpenSystemMenu();
+                        return;
+                    }
                     if (_inventoryWindow.Held is not null || _vaultWindow.Held is not null)
                     {
                         _inventoryWindow.CancelHold();
@@ -562,12 +576,14 @@ public partial class Game : Node3D
             }
         }
 
+        if (@event is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Right }) ReleaseSkillButton();
         if (@event is InputEventMouseButton { Pressed: true } mouse)
         {
             if (mouse.ButtonIndex == MouseButton.WheelUp) _zoomTarget = Mathf.Clamp(_zoomTarget - 0.1f, ZoomMin, ZoomMax);
             else if (mouse.ButtonIndex == MouseButton.WheelDown) _zoomTarget = Mathf.Clamp(_zoomTarget + 0.1f, ZoomMin, ZoomMax);
             else if (mouse.ButtonIndex == MouseButton.Right && _inventoryWindow.Held is not null) _inventoryWindow.CancelHold();
             else if (mouse.ButtonIndex == MouseButton.Right && _vaultWindow.Held is not null) _vaultWindow.CancelHold();
+            else if (mouse.ButtonIndex == MouseButton.Right) PressSkillButton(); // Diretor, 2026-12-09: usa a habilidade ativa (segurar repete)
             else if (mouse.ButtonIndex == MouseButton.Left)
             {
                 // Item do baú não vai pro chão: clicar no mundo só solta ele de volta.
@@ -980,18 +996,21 @@ public partial class Game : Node3D
         {
             target.State.Alive = false; // o servidor confirma na próxima consulta (e diz quando ele volta)
             if (_attackTarget == target) _attackTarget = null;
-            _hud.Log(GameSession.MapId == CastleSiegeRules.MapId ? $"{target.Name} caiu!" : $"{target.Name} derrotado! +{xp} XP, +{zen} Zen"); // #103: portão/estátua não dão nada
+            _hud.Log(GameSession.MapId == CastleSiegeRules.MapId ? $"{target.Name} caiu!" : $"{target.Name} derrotado! +{xp} XP.{ZenOnGroundNote(zen)}"); // #103: portão/estátua não dão nada
         }
         else
         {
-            _hud.Log($"Monstros derrotados! +{xp} XP, +{zen} Zen");
+            _hud.Log($"Monstros derrotados! +{xp} XP.{ZenOnGroundNote(zen)}");
         }
         if (dropName is not null) _hud.Log($"Item caiu no chão: {dropName}{(dropExcellent ? " (Excelente!)" : "")}", UiStyle.Gold);
         if (leveledUp) _hud.Log($"Subiu para o nível {newLevel}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
         await RefreshStatsAsync();
         await RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false); // Zen novo
-        if (dropName is not null) await RefreshGroundAsync();
+        if (dropName is not null || zen > 0) await RefreshGroundAsync(); // o Zen também cai no chão (Diretor, 2026-12-09)
     }
+
+    /// <summary>Drop de Zen (Diretor, 2026-12-09): o abate diz que o Zen caiu; ele só entra ao pegar.</summary>
+    private static string ZenOnGroundNote(long zen) => zen > 0 ? $" {ItemCatalog.ZenName(zen)} no chão." : "";
 
     private void AttackOffline(Monster target)
     {
@@ -1018,17 +1037,23 @@ public partial class Game : Node3D
     {
         if (_attackTarget == target) _attackTarget = null;
         var xpGain = (long)(PlayerStats.ExpNeeded(target.Level) * 0.025);
-        var zenGain = ItemOptions.ApplyZen((long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)), _stats.Gear); // CombatFormulas.ZenDrop; #91
         if (_stats.Gear.HpOnKill) _stats.HealHpFraction(1 / 8.0); // decisão #91: recupera 1/8 ao matar
         if (_stats.Gear.MpOnKill) _stats.HealMpFraction(1 / 8.0);
-        _offlineInventory!.Zen += zenGain;
         var levels = _stats.GainExperienceOffline(xpGain);
-        if (_stats.Class == CharacterClass.DarkLord) _offlineInventory.FeedPets(xpGain, _stats.Command); // decisão #82
-        _hud.Log($"{target.Name} derrotado! +{xpGain} XP, +{zenGain} Zen (offline)");
-        if (levels > 0) _hud.Log($"Subiu para o nível {_stats.Level}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
+        if (_stats.Class == CharacterClass.DarkLord) _offlineInventory!.FeedPets(xpGain, _stats.Command); // decisão #82
+        // Drop de Zen (Diretor, 2026-12-09), como no servidor: Zen ou item, nunca os dois; o Zen cai no chão onde o monstro morreu.
         var spot = WorldToLogical(target.Position);
-        if (_offlineInventory.RollOfflineDrop(target.Level, spot.X, spot.Y) is { } drop)
-            _hud.Log($"Item caiu no chão: {ItemVisuals.DisplayName(drop.Name, drop.IsExcellent, drop.UpgradeLevel)}", UiStyle.Gold);
+        long zenGain = 0;
+        var drop = _offlineInventory!.RollOfflineDrop(target.Level, spot.X, spot.Y);
+        if (drop is null && _random.NextDouble() < ItemCatalog.ZenDropChance)
+        {
+            zenGain = ItemOptions.ApplyZen((long)(target.Level * 50 * (0.8 + _random.NextDouble() * 0.4)), _stats.Gear); // CombatFormulas.ZenDrop; #91
+            _offlineInventory.DropZen(zenGain, spot.X, spot.Y);
+        }
+        _hud.Log($"{target.Name} derrotado! +{xpGain} XP.{ZenOnGroundNote(zenGain)} (offline)");
+        if (levels > 0) _hud.Log($"Subiu para o nível {_stats.Level}! Distribua os pontos na janela do personagem (C).", UiStyle.Xp);
+        if (drop is { } d)
+            _hud.Log($"Item caiu no chão: {ItemVisuals.DisplayName(d.Name, d.IsExcellent, d.UpgradeLevel)}", UiStyle.Gold);
         _ = RunInventoryActionAsync(() => _inventory.GetAsync(), logSuccess: false);
         _ = RefreshGroundAsync();
     }
@@ -1046,8 +1071,9 @@ public partial class Game : Node3D
             var before = _durabilityWarned.GetValueOrDefault(item.ItemId, 1);
             _durabilityWarned[item.ItemId] = band;
             if (band >= before) continue;
+            var pair = DualWieldRules.IsWeapon(item.TemplateId) && inventory.Items.Count(i => i.IsEquipped && DualWieldRules.IsWeapon(i.TemplateId)) > 1;
             _hud.Log(band <= 0
-                ? $"{item.Name} quebrou e não dá mais atributos — conserte com o Hanzo (ou na mochila)."
+                ? $"{item.Name} quebrou e não dá mais atributos{(pair ? " (nem conta como segunda arma)" : "")} — conserte com o Hanzo (ou na mochila)."
                 : $"{item.Name} está quase quebrando ({item.Durability}/{item.MaxDurability}).", UiStyle.TextDim);
         }
     }
@@ -1140,13 +1166,23 @@ public partial class Game : Node3D
         var weapon = _inventoryWindow.EquippedIn(Items.Slots.Weapon);
         var defense = 0;
         foreach (var item in inventory.Items)
-            if (item.IsEquipped && item.EquippedSlot is not Items.Slots.Weapon) // decisão #92: o escudo também conta, como no servidor
+            if (item.IsEquipped && item.EquippedSlot is not Items.Slots.Weapon && !DualWieldRules.IsWeapon(item.TemplateId)) // decisão #92: o escudo também conta (arma na esquerda não), como no servidor
                 defense += (int)(item.Defense * DurabilityRules.Factor(item.Durability, item.MaxDurability)); // decisão #89
-        var weaponFactor = weapon is { } wf ? DurabilityRules.Factor(wf.Durability, wf.MaxDurability) : 1;
-        var (weaponMin, weaponMax) = weapon is { } wd && weaponFactor < 1
-            ? ((int)(wd.MinDamage * weaponFactor), (int)(wd.MaxDamage * weaponFactor))
-            : (weapon?.MinDamage ?? 0, weapon?.MaxDamage ?? 0);
-        _stats.SetEquipment(weaponMin, weaponMax, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId));
+        static (int Min, int Max) Damage(InventoryItemData w)
+        {
+            var factor = DurabilityRules.Factor(w.Durability, w.MaxDurability);
+            return factor < 1 ? ((int)(w.MinDamage * factor), (int)(w.MaxDamage * factor)) : (w.MinDamage, w.MaxDamage);
+        }
+        // Duas armas (Diretor, 2026-12-09), como DualWieldRules.WeaponHands no servidor: a arma da esquerda conta; com duas
+        // (classe que pode) vale a média de cada ponta e o × DualMultiplier; classe que não pode fica com a primeira.
+        var hands = new[] { weapon, _inventoryWindow.EquippedIn(Items.Slots.Shield) }
+            .OfType<InventoryItemData>().Where(i => DualWieldRules.IsWeapon(i.TemplateId)).ToList();
+        if (hands.Count > 1 && !DualWieldRules.CanDualWield((CharacterClass)GameSession.ActiveCharacterClass)) hands = [hands[0]];
+        hands = DualWieldRules.CountingWeapons(hands, i => i.MaxDurability > 0 && i.Durability <= 0); // quebrada não conta como segunda arma (Diretor, 2026-12-09)
+        var damages = hands.Select(Damage).ToList();
+        var (weaponMin, weaponMax) = damages.Count == 0 ? (0, 0) : (damages.Sum(d => d.Min) / damages.Count, damages.Sum(d => d.Max) / damages.Count);
+        _stats.SetEquipment(weaponMin, weaponMax, defense, weapon is { } w && ArcheryRules.IsBow(w.TemplateId),
+            hands.Count > 1 ? DualWieldRules.DualMultiplier : 1);
         WarnDurability(inventory);
         _stats.SetGear(ItemOptions.Gear(inventory.Items.Where(i => i.IsEquipped).Select(i => // decisões #90/#91: Sorte e opções Excelentes
             new GearPiece(i.TemplateId, i.Options, i.IsExcellent, i.MaxDurability > 0 && i.Durability <= 0, i.UpgradeLevel)))); // #92: nível das asas/escudo
@@ -1162,7 +1198,7 @@ public partial class Game : Node3D
         var helmEquipped = _inventoryWindow.EquippedIn(Items.Slots.Helm) is not null;
         if (_helmet is not null) _helmet.Visible = helmEquipped && !_helmetHidden;
         ApplyArmorVisuals();
-        if (_sword is not null) _sword.Visible = _inventoryWindow.EquippedIn(Items.Slots.Weapon) is not null;
+        ApplyWeaponVisuals();
         _hud.SetHelmet((_helmet is not null || _armorPieces.Count > 0) && helmEquipped, helmEquipped && !_helmetHidden);
     }
 
@@ -1184,7 +1220,18 @@ public partial class Game : Node3D
                 var logical = WorldToLogical(_player.GlobalPosition);
                 if (logical != _lastSentLogical) await SendMoveAsync(logical);
             }
-            await RunInventoryActionAsync(() => _inventory.PickUpAsync(groundId));
+            // Drop de Zen (Diretor, 2026-12-09): a pilha soma o Zen (a janela da mochila atualiza com a resposta) e o log mostra "+N Zen".
+            // Quem pega fica com a pilha inteira (o Diretor tirou a divisão): o servidor credita exatamente a quantia dela.
+            var zen = _groundViews.TryGetValue(groundId, out var view) && view.IsZen;
+            string? answer = null;
+            var ok = await RunInventoryActionAsync(async () =>
+            {
+                var r = await _inventory.PickUpAsync(groundId);
+                answer = r.Message;
+                return r;
+            });
+            if (ok && zen) _hud.Log($"+{ItemCatalog.ZenName(view!.ZenAmount)}", UiStyle.Gold);
+            else if (!ok && answer is not null) RefusePickUp(groundId, answer); // só recusa que veio da resposta (não "ocupado")
             await RefreshGroundAsync();
         }
         finally
@@ -1459,7 +1506,7 @@ public partial class Game : Node3D
         if (name is null) return;
         var length = _anim.GetAnimation(name).Length;
         _actionSpeed = AnimationRules.ActionSpeed(length, window);
-        _impactAtMs = melee ? Time.GetTicksMsec() + (ulong)(AnimationRules.ImpactDelay(length, _actionSpeed, name) * 1000) : 0;
+        _impactAtMs = melee ? Time.GetTicksMsec() + (ulong)(ImpactDelay(name, length, _actionSpeed) * 1000) : 0;
         Play(name, restart: true);
     }
 
@@ -1584,6 +1631,7 @@ public partial class Game : Node3D
         _hud.AddWindow(_inventoryWindow);
         BuildEconomy();
         BuildOptions();
+        BuildSystemMenu(); // Diretor, 2026-12-09: menu do jogo (Esc) com "Selecionar personagem"
         RefreshStatsUi();
     }
 
@@ -1599,65 +1647,6 @@ public partial class Game : Node3D
         var f = WorldToLogicalF(p);
         var max = CurrentMapSize - 1;
         return new(Math.Clamp((int)Math.Round(f.X), 0, max), Math.Clamp((int)Math.Round(f.Y), 0, max));
-    }
-
-    /// <summary>
-    /// Item caído no chão (decisão #63): ícone de pé girando devagar + nome colorido (verde =
-    /// Excelente). Clicável — o herói anda até ele e pega.
-    /// </summary>
-    private sealed class GroundItemView
-    {
-        private readonly StaticBody3D _root;
-        private readonly Sprite3D _icon;
-        private double _time;
-
-        public Guid GroundId { get; }
-        public Vector3 Position => _root.GlobalPosition;
-
-        public GroundItemView(Game game, GroundItemData item, Vector3 position)
-        {
-            GroundId = item.GroundId;
-            // Decisão #133: só o clique enxerga o item — antes era um bloco sólido de 0,9 m e o herói batia nele e corria sem sair do lugar.
-            _root = new StaticBody3D { Name = $"Ground_{item.Name}", CollisionLayer = ClickLayer, CollisionMask = 0 };
-            _root.SetMeta("ground_item", item.GroundId.ToString());
-            _root.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.9f, 0.6f, 0.9f) }, Position = new Vector3(0, 0.3f, 0) });
-
-            _icon = new Sprite3D
-            {
-                Texture = ItemVisuals.Icon(item.ItemSlot, item.TemplateId), Position = new Vector3(0, 0.45f, 0),
-                PixelSize = 0.8f / Math.Max(1, Math.Max(ItemVisuals.Icon(item.ItemSlot, item.TemplateId)?.GetWidth() ?? 1, ItemVisuals.Icon(item.ItemSlot, item.TemplateId)?.GetHeight() ?? 1)), // ~0,8 m no maior lado
-                Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Shaded = false, AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
-            };
-            _root.AddChild(_icon);
-            _root.AddChild(new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0.32f, BottomRadius = 0.32f, Height = 0.02f },
-                Position = new Vector3(0, 0.02f, 0),
-                MaterialOverride = new StandardMaterial3D
-                {
-                    AlbedoColor = item.IsExcellent ? new Color(0.3f, 1f, 0.3f, 0.35f) : new Color(1f, 0.85f, 0.4f, 0.3f),
-                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                },
-            });
-            var label = new Label3D
-            {
-                Text = ItemVisuals.DisplayName(item.Name, item.IsExcellent, item.UpgradeLevel), Position = new Vector3(0, 1.05f, 0),
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, OutlineSize = 8,
-                Modulate = JewelRules.IsJewel(item.TemplateId) ? ItemVisuals.JewelName : ItemVisuals.NameColor(item.IsExcellent, item.UpgradeLevel), NoDepthTest = true,
-            };
-            _root.AddChild(label);
-
-            game.AddChild(_root);
-            _root.GlobalPosition = position;
-        }
-
-        public void Tick(double delta)
-        {
-            _time += delta;
-            _icon.Position = new Vector3(0, 0.45f + 0.06f * Mathf.Sin((float)_time * 2.5f), 0);
-        }
-
-        public void Free() => _root.QueueFree();
     }
 
     /// <summary>

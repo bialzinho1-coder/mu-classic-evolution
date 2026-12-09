@@ -88,8 +88,11 @@ public class ClassStartTests
     [Fact]
     public void Shops_SellTheNewWeaponsAndArrows()
     {
-        Assert.Contains(ArcheryRules.Arrows, ShopCatalog.Npcs[1].Stock); // Hanzo, Lorencia
-        Assert.Contains(7, ShopCatalog.Npcs[1].Stock);
+        // Ajustes do Diretor (2026-12-09): o arco só em Noria (Eo); as flechas no Eo e no bar de Lorencia (Lumen); o cajado só
+        // com a Pasi, em Lorencia (era também o Hanzo).
+        Assert.Equal([2], ShopCatalog.Npcs.Values.Where(n => n.MapId == 1 && n.Stock.Contains(ArcheryRules.Arrows)).Select(n => n.NpcId));
+        Assert.DoesNotContain(ShopCatalog.Npcs.Values, n => n.MapId == 1 && n.Stock.Contains(8));
+        Assert.Contains(7, ShopCatalog.Npcs[9].Stock); // Pasi, Lorencia
         Assert.Contains(ArcheryRules.Arrows, ShopCatalog.Npcs[6].Stock); // Eo, Noria
         Assert.Contains(8, ShopCatalog.Npcs[6].Stock);
         Assert.Equal(3, ShopCatalog.PriceOf(ArcheryRules.Arrows));

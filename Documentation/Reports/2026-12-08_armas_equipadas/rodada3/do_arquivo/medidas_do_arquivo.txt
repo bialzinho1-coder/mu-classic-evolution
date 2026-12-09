@@ -1,0 +1,67 @@
+RODADA 3 - PROVA DO ARQUIVO (2026-12-09)
+=======================================
+Copia de teste C:/tmp/mu178, Game.tscn offline, 60 quadros/s, MU_GRAFICOS_ARQUIVO=C:/tmp/cenario/nao_existe.cfg.
+
+COMO O JOGO LEU OS ARQUIVOS (so o ajudante de teste AjudanteArmas.cs; o codigo de producao nao ganhou caminho de teste)
+- Heroi (MU_TESTE_HEROI_GLB=C:/tmp/heroi_hab/hero_knight_2h.glb):
+  antes de abrir o Game.tscn, o glb e lido pelo leitor do proprio jogo (Game.ReadModelFile) e posto no cache do
+  Game.LoadModelScene sob res://Assets/Models/hero_knight.glb. Dai o jogo segue o caminho de sempre:
+  _Ready -> SwapHeroModel -> LoadModelScene(HeroScene) -> HeroGearView.
+  Log: "o heroi da cena tem os clipes novos no proprio AnimationPlayer: Buff2H, SkillSpin2H, Hit2H e Death2H = true".
+  Nenhum AddClipsFrom nesta prova.
+- Tabela (MU_TESTE_APARENCIA=C:/tmp/armas_jogo/aparencia_teste.json):
+  e a copia do aparencia.json do projeto com "inclinacao": 30 em 3000, 3001 e 3008.
+  Um pacote C:/tmp/armas_jogo/aparencia_teste.pck, carregado so nesta execucao, cobre
+  res://Assets/Models/Armas/aparencia.json. O WeaponLooks esquece o que tinha lido e le de novo pelo Table() de sempre.
+  Log: "inclinacao lida da tabela para 3000/3001/3008: 30.0". Nenhum SetShieldTilt nesta prova.
+  O pacote entra so depois de o jogo abrir: com ele carregado antes, a conta "a importacao esta velha?" do
+  SwapHeroModel mudava e o jogo voltava ao heroi importado (23 clipes). Visto na 1a tentativa e descartado.
+- Projeto intocado:
+  hero_knight.glb 6358ecad1641d9292b1d6e0988b9f72c;
+  pegadas.json ecbbf852ecb507ce6cf7672dda88a605;
+  aparencia.json sem "inclinacao" (ff2f092889d8d73cd7a738db12dbe1ad).
+
+GOLPES: ARQUIVO x MEMORIA (contas_tudo.txt: "arquivo904"/"arquivo25" x "depois904"/"depois25")
+                    memoria                                      arquivo
+  904 Fortaleza     ponta +2,562, solta 0%, efeito +51 ms        +2,562, 0%, +51 ms
+  904 Giratorio     ponta +0,975, solta 0%, +50 ms do pico       +0,965, 0%, +50 ms do pico
+  904 Hit           Hit2H, ponta +2,570 m (25), solta 0%         +2,583 (904) / +2,570 (25), 0%
+  904 Morte         Death2H, solta 0%, ponta +0,679              ponta +0,679, pomo +0,345, 0%
+  25 Fortaleza      ponta +2,564, pomo +0,413                    +2,530 / +0,396, 0%, +51 ms
+  25 Giratorio      ponta +0,973, 0%, +50 ms                     +0,963, 0%, +50 ms
+  25 Empalar        estocada 0,338 s, efeito 0,338 s (+0 ms)     estocada 0,338 s, efeito 0,338 s (+0 ms)
+  25 Morte          pomo +0,150, ponta +0,679, solta 0%          pomo +0,150, ponta +0,679, 0%
+  Por tras dos nomes: o mesmo (Buff2H, Hit2H, Death2H, SkillImpale2H); impacto 0,32 / 0,37 no Empalar.
+  Diferencas de ate 5 cm na ponta minima: posicao do alvo/camera de cada execucao (a tomada do arquivo nao tem o
+  alvo no mesmo lugar ao quadro). Nada fora disso.
+  Laco: 34 clipes na biblioteca compartilhada, 0 mudaram de modo.
+
+VOLTA A LOCOMOCAO (andar 2 s logo depois de cada golpe; o jogo passa de Walk a Run pelo embalo)
+  Em todas as 9 tomadas: Walk (48 q) -> Run (71 q), sem outro clipe no meio, mao esquerda solta 0%.
+  Espadao: ponta min +2,39 m, pomo min +0,97 m. Lanca: ponta min +2,38 m, pomo min +0,32 m.
+  Maior giro de osso por quadro na volta: 31,3 graus no 1o quadro do Walk (saindo do Idle/Hit).
+  Na corrida da rodada 2 (1 mao, sem golpe antes) o mesmo quadro da 27,4 graus: e o inicio do passo do jogo
+  (fase de partida do Walk), nao um salto do clipe 2H.
+  Depois: 22,8 graus na troca Walk -> Run (q 44), dentro da mistura de 0,2 s.
+  Morte -> andar: no teste o Death e tocado por PlayAction e o jogo volta ao Idle no fim. No jogo de verdade
+  ninguem anda morto; essa volta mostra so que o Idle2H/Walk/Run voltam limpos.
+
+ESCUDO A 30 LIDO DO ARQUIVO x 30 POSTO NA MEMORIA (3000, 3001, 3008)
+  Numeros identicos nas 6 poses (Idle, Walk, Run, Attack, Attack2, Defesa):
+    |u.y| Idle 0,92; Run 0,75 (deitado 22%); Attack2 0,76 (0%); Defesa 0,70 (16%).
+  Folha: escudo_30_memoria_arquivo.jpg.
+
+ATRASO DO IMPACTO (Game.cs:1463, so na copia)
+  A conta em linha virou Game.ImpactDelay. Ela chama AnimationRules.ImpactDelay:
+    sem tempo proprio: com o clipe de base;
+    com tempo proprio da tabela: com a duracao equivalente.
+  Medido no jogo, conta antiga x nova, 9 nomes x velocidades 0 / 0,85 / 1 / 1,125 / 1,8, sem arma, com 904 e com 25:
+  maior diferenca 0,00E+000 s.
+  Exemplos (velocidade 1): Attack 320 ms com 2H, SkillImpale 333 ms, Death 746,667 ms.
+
+ARQUIVOS
+  golpes_904_memoria_arquivo.jpg, golpes_25_memoria_arquivo.jpg: antes x memoria x arquivo + volta.
+  escudo_30_memoria_arquivo.jpg.
+  filmes/: 18 mp4 + tiras (arquivo904_*, arquivo25_*, inclusive as *_volta).
+  contas_tudo.txt: todas as contas da rodada 3, inclusive estas.
+  Brutos em C:/tmp/armas_jogo/bruto/r3a_*.

@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como ler os eventos e invasões que existem pelo lado competitivo e como avaliar uma proposta de boss disputado, sem decidir pelo Diretor |
 | Agentes responsáveis | `mu-game-designer` (regra e original), `backend-multiplayer-engineer` (código), `qa-security-engineer` (abuso de loot) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.3 |
 
 ## Finalidade
 
@@ -48,11 +48,11 @@ Implementado (conferido em 2026-12-09; `Persistence/` = `Server/src/MuClassicEvo
 | Monstros de invasão não renascem e somem no fim | `InvasionRules.cs:37-54`; `InvasionService.cs:72-81` |
 | Anúncio só no começo e no fim, sem aviso prévio | `InvasionService.cs:66-68,80` |
 | Drop de invasão: caixas, Renas, joias (Dragão Vermelho) | `InvasionRules.cs:82-96`; caixas `:112-126`; Golden Archer a cada 10 Renas `:100-105` |
-| **Loot**: vai para quem dá o último golpe, reservado 15 s; item no chão some em 2 min | `Host/CombatService.cs:245-246`; `Host/GroundItemRegistry.cs:18-19` |
+| **Loot**: vai para quem dá o último golpe, reservado 15 s; item no chão some em 2 min. Desde a #191 (aplicada, aguardando o Diretor ver no jogo), Zen ou item, nunca os dois: monstro de invasão sempre deixa item e por isso não deixa Zen; nada de Zen dos monstros da Devil Square; a Arma do Arcanjo e a joia do Chaos Castle saem pela regra do evento, fora do sorteio | `Host/CombatService.cs:228,237`; `Host/GroundItemRegistry.cs:22-23,207-222`; `Persistence/ZenDropRules.cs:27-35` |
 | PvP nos mapas das invasões fora da cidade (regras de PK) | `Host/WorldPvpService.cs:33-48` |
 | Blood Castle: 7 faixas, 10 jogadores, 20 min, horas pares; sem PvP | `Persistence/BloodCastleRules.cs:20-30,39,103-108`; `WorldPvpService.cs:44` |
 | Devil Square: 6 faixas, 10 jogadores, 20 min, horas ímpares; prêmio por faixa do ranking; sem PvP | `Persistence/DevilSquareRules.cs:16-42,65-71,111`; `WorldPvpService.cs:44` |
-| Chaos Castle: 6 faixas, 70 jogadores, 10 min, pares e meia; taxa de entrada + Armadura do Guardião; vencedor leva XP, 2× a taxa e 90% de chance de joia; sem PK e sem penalidade | `Persistence/ChaosCastleRules.cs:16-41,94-98`; `Host/ChaosCastleService.cs:302-327`; `WorldPvpService.cs:152-155` |
+| Chaos Castle: 6 faixas, 70 jogadores, 10 min, pares e meia; taxa de entrada + Armadura do Guardião; vencedor leva XP, 2× a taxa e 90% de chance de joia; sem PK e sem penalidade | `Persistence/ChaosCastleRules.cs:16-41,94-98`; `Host/ChaosCastleService.cs:302-327`; `WorldPvpService.cs:150-153` |
 | Chefe do Diabo só dentro do Devil Square | `DevilSquareRules.cs:96-97` |
 | Testes: `InvasionTests115` (4), `BloodCastleTests` (5), `DevilSquareTests` (4), `ChaosCastleTests` (4) | `Server/tests/MuClassicEvolution.Server.Gameplay.Tests/` |
 
@@ -139,3 +139,5 @@ Pronta quando: classifica o conteúdo; descreve acesso e loot com arquivo:linha;
 |---|---|---|
 | 2026-12-09 | Versão 1.0 | Biblioteca de skills competitivas (missão do Diretor de 2026-12-09) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; ficha como anexo | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: loot das invasões e dos eventos com "Zen ou item" (#191); citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

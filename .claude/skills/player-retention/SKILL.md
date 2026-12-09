@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método para ler uma proposta ou um sistema pelo efeito em quem entra, em quem perde e em quem volta, e para dizer o que precisaria ser medido |
 | Agentes responsáveis | `mu-game-designer` (funil e incentivos), `software-architect` (o que registrar), `qa-security-engineer` (roteiro de primeira hora no teste ao vivo), `project-critic` (contra a diretriz do Diretor) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.4 |
 
 ## Finalidade
 
@@ -46,14 +46,15 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 
 | Peça | Onde |
 |---|---|
-| Conta criada na própria tela de entrada, sem limite de contas | `H/LoginService.cs:38-57`; #134 |
+| Conta criada na própria tela de entrada, sem limite de contas | `H/LoginService.cs:45-64`; #134 |
 | Até 5 personagens por conta; MG exige nível 220 e DL 250 na conta | `H/CharacterService.cs:17,70-81`; `P/ClassUnlockRules.cs:11-14`; #81 |
+| Trocar de personagem sem novo login (Esc → "Selecionar personagem", 5 s) | `Client/Scripts/Game.SystemMenu.cs:133-161`; #192, aplicada, aguardando o Diretor ver no jogo |
 | Nasce em Lorencia (a Elfa em Noria), com kit da classe e 0 Zen | `H/CharacterService.cs:33-48,89-126` |
 | Monstros de Lorencia de nível 2 a 19 | `P/MonsterStats.cs:42-50` |
 | PvP liberado fora da cidade **em qualquer nível**; só a cidade, a party e alguns eventos são protegidos | `H/WorldPvpService.cs:33-48`; `P/PkRules.cs:27-41` |
 | Abaixo do nível 10, morrer não tira XP nem Zen — **é a única proteção de iniciante** | `P/PkRules.cs:29-30,78-82`; #94 |
 | Quem mata um iniciante comum vira PK como com qualquer vítima | `P/PkRules.cs:54-58` |
-| Guardas atacam PK nas entradas de Lorencia | `P/MonsterCatalog.cs:78-82`; #108 |
+| Guardas atacam PK nas entradas de Lorencia (o do norte fica na ponta de fora da ponte desde a #189) | `P/MonsterCatalog.cs:78-82`; #108, #189 |
 | Eventos a partir do nível 15 (MG/DL 10-15) | `P/BloodCastleRules.cs:37-40`; `P/ChaosCastleRules.cs:28-31`; `P/DevilSquareRules.cs:27-30` |
 | Primeira missão só no nível 150; guilda só se cria no nível 100 | `P/QuestRules.cs:31-34`; `H/GuildService.cs:15-16` |
 | Party de até 5 com bônus de XP | `H/PartyRegistry.cs:10-14,127-130` |
@@ -139,3 +140,6 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; retenção e telemetria são lacunas (auditoria G) |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; frase "o Diretor quer mundo perigoso" trocada pelas palavras dele; descrição encurtada | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: guarda norte de Lorencia na ponta de fora da ponte | Promoção da Lorencia nova (decisão #189, aguardando o Diretor ver no jogo) |
+| 2026-12-09 | Versão 1.3: "Estado no projeto" com o "Selecionar personagem" (#192): trocar de personagem sem novo login; citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

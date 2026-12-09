@@ -37,7 +37,7 @@ Para converter em tempo: `horas = abates × (t_abate + t_espera) ÷ 3600`, com t
 ## 4. O que o método revela (leitura, não decisão)
 
 1. **O teto é inalcançável com o conteúdo de hoje.** Não por causa da curva, mas porque acima de ~52 não há monstro de mundo; a XP por abate cai com `(M+10)/K`.
-2. **Missões dependem de drop em monstros que não existem**: as faixas de drop vão de 45 a 108 (`QuestRules.cs:29-35`), e só a Ice Queen (52) cai dentro de alguma. Hoje os itens da missão são vendidos por NPC "pra teste" (`ShopCatalog.cs:195`).
+2. **Missões dependem de drop em monstros que não existem**: as faixas de drop vão de 45 a 108 (`QuestRules.cs:29-35`), e só a Ice Queen (52) cai dentro de alguma. Hoje os itens da missão são vendidos por NPC "pra teste" (`ShopCatalog.cs:213`).
 3. **Eventos são a única fonte acima de ~52**: Blood Castle tem monstros de 30 a 210 por faixa (`BloodCastleRules.cs:79`), Devil Square de 40 a 210 (`DevilSquareRules.cs:77`). Para K = 350, um monstro de 210 dá ~22 mil de XP; seriam ~1.440 abates por nível 350. Com horário a cada 2 h (`BloodCastleRules.cs:30`), o evento não substitui um mapa.
 4. **A curva concentra 90% do esforço entre 300 e 400** (`references/fundamentos.md`, tabela 2). Qualquer conversa sobre "tempo até o 400" é, na prática, sobre o conteúdo de 300 a 400.
 

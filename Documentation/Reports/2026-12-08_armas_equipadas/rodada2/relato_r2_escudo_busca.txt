@@ -1,0 +1,46 @@
+modo r2_escudo_busca: jogo aberto em 17.8 s; heroi em (14.7804, -0.000136, 1.44); clipes: 30
+   equipa 903: ok=true 332.0 ms  | mao=lote2_01 visivel=true postura='' escudo=(false) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+campo: (43.72803, 0.0, 73.09143) (monstro 0 longe)
+   equipa 3008: ok=true 157.3 ms  | mao=lote2_01 visivel=true postura='' escudo=escudo_08(true) clipes={ "Idle": "Idle", "Walk": "Walk", "Run": "Run", "Attack": "Attack", "Attack2": "Attack2", "SkillSlash": "SkillSlash", "SkillImpale": "SkillImpale", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   3008 giro+0 cot0.00 plano+0 Idle          alto em pe |u.y| med 0.93, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.30, p/ frente +0.12, p/ fora +0.95; centro max 1.16 m
+   3008 giro+0 cot0.00 plano+0 Walk          alto em pe |u.y| med 0.84, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano+0 Run           alto em pe |u.y| med 0.49, comprido deitado (<0,5)  58/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.20 m
+   3008 giro+0 cot0.00 plano+0 Attack        alto em pe |u.y| med 0.82, comprido deitado (<0,5)   6/ 47 q; face: |n.y| med 0.36, p/ frente -0.22, p/ fora +0.79; centro max 1.27 m
+   3008 giro+0 cot0.00 plano+0 Attack2       alto em pe |u.y| med 0.84, comprido deitado (<0,5)   5/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano+0 SkillDefense  alto em pe |u.y| med 0.79, comprido deitado (<0,5)  10/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.53 m
+   3008 giro+0 cot0.00 plano+45 Idle          alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.27, p/ frente +0.15, p/ fora +0.95; centro max 1.17 m
+   3008 giro+0 cot0.00 plano+45 Walk          alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano+45 Run           alto em pe |u.y| med 0.82, comprido deitado (<0,5)   0/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.20 m
+   3008 giro+0 cot0.00 plano+45 Attack        alto em pe |u.y| med 0.69, comprido deitado (<0,5)   0/ 47 q; face: |n.y| med 0.40, p/ frente -0.20, p/ fora +0.78; centro max 1.28 m
+   3008 giro+0 cot0.00 plano+45 Attack2       alto em pe |u.y| med 0.64, comprido deitado (<0,5)  19/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano+45 SkillDefense  alto em pe |u.y| med 0.61, comprido deitado (<0,5)   9/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.53 m
+   3008 giro+0 cot0.00 plano-45 Idle          alto em pe |u.y| med 0.51, comprido deitado (<0,5)  57/123 q; face: |n.y| med 0.27, p/ frente +0.15, p/ fora +0.95; centro max 1.17 m
+   3008 giro+0 cot0.00 plano-45 Walk          alto em pe |u.y| med 0.38, comprido deitado (<0,5)  31/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano-45 Run           alto em pe |u.y| med 0.44, comprido deitado (<0,5)  72/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.20 m
+   3008 giro+0 cot0.00 plano-45 Attack        alto em pe |u.y| med 0.56, comprido deitado (<0,5)  16/ 47 q; face: |n.y| med 0.40, p/ frente -0.20, p/ fora +0.78; centro max 1.28 m
+   3008 giro+0 cot0.00 plano-45 Attack2       alto em pe |u.y| med 0.63, comprido deitado (<0,5)  13/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano-45 SkillDefense  alto em pe |u.y| med 0.70, comprido deitado (<0,5)  13/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.53 m
+   3008 giro+0 cot0.00 plano+90 Idle          alto em pe |u.y| med 0.22, comprido deitado (<0,5) 123/123 q; face: |n.y| med 0.27, p/ frente +0.15, p/ fora +0.95; centro max 1.17 m
+   3008 giro+0 cot0.00 plano+90 Walk          alto em pe |u.y| med 0.36, comprido deitado (<0,5)  31/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.15 m
+   3008 giro+0 cot0.00 plano+90 Run           alto em pe |u.y| med 0.71, comprido deitado (<0,5)  35/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.20 m
+   3008 giro+0 cot0.00 plano+90 Attack        alto em pe |u.y| med 0.28, comprido deitado (<0,5)  38/ 47 q; face: |n.y| med 0.40, p/ frente -0.20, p/ fora +0.78; centro max 1.28 m
+   3008 giro+0 cot0.00 plano+90 Attack2       alto em pe |u.y| med 0.33, comprido deitado (<0,5)  39/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.26 m
+   3008 giro+0 cot0.00 plano+90 SkillDefense  alto em pe |u.y| med 0.40, comprido deitado (<0,5)  40/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.53 m
+   3008 giro+45 cot0.00 plano+0 Idle          alto em pe |u.y| med 0.94, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.04, p/ frente -0.57, p/ fora +0.82; centro max 1.16 m
+   3008 giro+45 cot0.00 plano+0 Walk          alto em pe |u.y| med 0.84, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.18, p/ frente -0.50, p/ fora +0.82; centro max 1.13 m
+   3008 giro+45 cot0.00 plano+0 Run           alto em pe |u.y| med 0.49, comprido deitado (<0,5)  58/122 q; face: |n.y| med 0.33, p/ frente -0.10, p/ fora +0.84; centro max 1.19 m
+   3008 giro+45 cot0.00 plano+0 Attack        alto em pe |u.y| med 0.80, comprido deitado (<0,5)   6/ 47 q; face: |n.y| med 0.26, p/ frente -0.63, p/ fora +0.41; centro max 1.24 m
+   3008 giro+45 cot0.00 plano+0 Attack2       alto em pe |u.y| med 0.84, comprido deitado (<0,5)   5/ 47 q; face: |n.y| med 0.28, p/ frente -0.65, p/ fora +0.57; centro max 1.22 m
+   3008 giro+45 cot0.00 plano+0 SkillDefense  alto em pe |u.y| med 0.79, comprido deitado (<0,5)  10/ 59 q; face: |n.y| med 0.17, p/ frente -0.16, p/ fora +0.93; centro max 1.52 m
+   3008 giro-45 cot0.00 plano+0 Idle          alto em pe |u.y| med 0.94, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.35, p/ frente +0.78, p/ fora +0.52; centro max 1.17 m
+   3008 giro-45 cot0.00 plano+0 Walk          alto em pe |u.y| med 0.84, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.44, p/ frente +0.70, p/ fora +0.50; centro max 1.16 m
+   3008 giro-45 cot0.00 plano+0 Run           alto em pe |u.y| med 0.49, comprido deitado (<0,5)  58/122 q; face: |n.y| med 0.68, p/ frente +0.48, p/ fora +0.47; centro max 1.22 m
+   3008 giro-45 cot0.00 plano+0 Attack        alto em pe |u.y| med 0.80, comprido deitado (<0,5)   6/ 47 q; face: |n.y| med 0.41, p/ frente +0.34, p/ fora +0.69; centro max 1.31 m
+   3008 giro-45 cot0.00 plano+0 Attack2       alto em pe |u.y| med 0.84, comprido deitado (<0,5)   5/ 47 q; face: |n.y| med 0.28, p/ frente +0.50, p/ fora +0.71; centro max 1.29 m
+   3008 giro-45 cot0.00 plano+0 SkillDefense  alto em pe |u.y| med 0.79, comprido deitado (<0,5)  10/ 59 q; face: |n.y| med 0.41, p/ frente -0.46, p/ fora +0.22; centro max 1.54 m
+   3008 giro+0 cot0.06 plano+0 Idle          alto em pe |u.y| med 0.94, comprido deitado (<0,5)   0/123 q; face: |n.y| med 0.27, p/ frente +0.15, p/ fora +0.95; centro max 1.22 m
+   3008 giro+0 cot0.06 plano+0 Walk          alto em pe |u.y| med 0.84, comprido deitado (<0,5)   0/ 48 q; face: |n.y| med 0.31, p/ frente +0.14, p/ fora +0.94; centro max 1.20 m
+   3008 giro+0 cot0.06 plano+0 Run           alto em pe |u.y| med 0.49, comprido deitado (<0,5)  58/122 q; face: |n.y| med 0.25, p/ frente +0.26, p/ fora +0.92; centro max 1.26 m
+   3008 giro+0 cot0.06 plano+0 Attack        alto em pe |u.y| med 0.80, comprido deitado (<0,5)   6/ 47 q; face: |n.y| med 0.40, p/ frente -0.20, p/ fora +0.78; centro max 1.30 m
+   3008 giro+0 cot0.06 plano+0 Attack2       alto em pe |u.y| med 0.84, comprido deitado (<0,5)   5/ 47 q; face: |n.y| med 0.31, p/ frente -0.11, p/ fora +0.90; centro max 1.27 m
+   3008 giro+0 cot0.06 plano+0 SkillDefense  alto em pe |u.y| med 0.79, comprido deitado (<0,5)  10/ 59 q; face: |n.y| med 0.18, p/ frente -0.44, p/ fora +0.81; centro max 1.47 m

@@ -22,8 +22,8 @@ Leia ao analisar PK, spots ou uma proposta de risco no mundo. O que é do projet
 
 - Um abate injustificado: Normal → Aviso com 3 h (`PkRules.cs:57-58`).
 - Abates rápidos em sequência: 1 → 3 h, 2 → 6 h, 3 → 9 h; a partir do 3º, cada um soma 3 h. Em geral, cerca de 3 h de jogo por morte numa sequência rápida (`PkRules.cs:57-71`). Abates espaçados não somam nos dois primeiros degraus (o `Math.Max` reinicia em 3 h).
-- O relógio só anda com o personagem conectado (`WorldPvpService.cs:215-222`); cada monstro morto tira 60 s (`PartyService.cs:106`). Em 3 h, 180 monstros zeram um degrau.
-- Perda ao morrer: 2% / 3% / 6% / 10% da XP do nível e do Zen (`PkRules.cs:74`); item equipado 20% (PK 1) e 40% (PK 2), largado livre no chão (`WorldPvpService.cs:187-197`).
+- O relógio só anda com o personagem conectado (`WorldPvpService.cs:213-220`); cada monstro morto tira 60 s (`PartyService.cs:106`). Em 3 h, 180 monstros zeram um degrau.
+- Perda ao morrer: 2% / 3% / 6% / 10% da XP do nível e do Zen (`PkRules.cs:74`); item equipado 20% (PK 1) e 40% (PK 2), largado livre no chão (`WorldPvpService.cs:185-195`).
 
 ## 3. Referências de mercado
 

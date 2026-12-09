@@ -1,0 +1,42 @@
+{
+ "entrada": "C:/MUClassicEvolution/Client/Assets/Models/hero_knight.glb",
+ "saida": "C:/tmp/heroi_hab/hero_knight_2h.glb",
+ "no_da_arma_recalculado_vs_arquivo": 8.073575891165419e-08,
+ "clipes": {
+  "Buff2H": {
+   "duracao": 0.9333333333333333,
+   "quadros": 29,
+   "punho_cedeu_max": 23.479996567611067,
+   "punho_cedeu_quadros": 21,
+   "esquerda_cedeu_max": 0.0,
+   "mao_esquerda_fora_do_cabo_cm": 1.4194282012634356
+  },
+  "SkillSpin2H": {
+   "duracao": 0.9333333333333333,
+   "quadros": 29,
+   "punho_cedeu_max": 49.74904735532469,
+   "punho_cedeu_quadros": 7,
+   "esquerda_cedeu_max": 0.0,
+   "mao_esquerda_fora_do_cabo_cm": 2.2493505723978027
+  },
+  "Hit2H": {
+   "duracao": 0.7333333333333333,
+   "quadros": 23,
+   "punho_cedeu_max": 0.0,
+   "punho_cedeu_quadros": 0,
+   "esquerda_cedeu_max": 0.0,
+   "mao_esquerda_fora_do_cabo_cm": 4.9960036108132044e-15
+  },
+  "Death2H": {
+   "duracao": 2.3333333333333335,
+   "quadros": 71,
+   "punho_cedeu_max": 1.98641803500094,
+   "punho_cedeu_quadros": 4,
+   "esquerda_cedeu_max": 0.0,
+   "mao_esquerda_fora_do_cabo_cm": 5.149762648337517e-15
+  }
+ },
+ "pegada_uma_mao_direita_vs_projeto": 3.497202527569243e-15,
+ "pegada_duas_maos_direita_vs_projeto": 3.497202527569243e-15,
+ "pegada_duas_maos_esquerda_vs_projeto": 3.6637359812630166e-15
+}

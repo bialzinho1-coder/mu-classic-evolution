@@ -110,6 +110,8 @@ As caixas da planta 3 são **caixas envolventes**. A forma exata de cada constru
 
 Hanzo, Lumen, Pasi, os dois Guardiões do Baú, os cinco guardas, as três saídas, a área de nascimento, o tamanho do mapa, as áreas de monstros e os monstros. São dados do servidor e já estão na posição do original.
 
+> **Nota da #189 (2026-12-09):** na promoção da cidade nova o Diretor mudou dois desses pontos: o ponto de nascimento foi de (142,126) para (144,127), na mesma área de chegada, e o 5º guarda foi de (131,148) para (130,167), na ponta de fora da ponte norte. Os monstros nascem nas mesmas áreas, mas 209 de 290 em outro lugar, porque a grade mudou.
+
 ## 5. Atual contra proposta
 
 | Item | Atual | Proposta |
@@ -121,11 +123,13 @@ Hanzo, Lumen, Pasi, os dois Guardiões do Baú, os cinco guardas, as três saíd
 | Fonte | 7 tiles, em (135,127) | 4 tiles, em 139–142 × 126–129 |
 | Peças urbanas | 8 lampiões, 7 grupos de caixotes, 7 árvores | 5 peças nas posições do original; o resto só com a sua aprovação |
 | NPCs do original | Na posição certa, ao lado de casas inventadas | Na mesma posição, agora ao lado da construção certa |
-| Zona segura do servidor | Retângulo 95–172 × 89–147 | **Não muda nesta proposta** (ver conflito C-3) |
+| Zona segura do servidor | Retângulo 95–172 × 89–147 | **Não muda nesta proposta** (ver conflito C-3). Mudou depois, na #189: o interior da muralha (111–156 × 105–150) e as quatro pontes |
 
 ## 6. Conflitos que a planta cria e que dependem de você
 
 Nenhum deles foi alterado. São coordenadas ou regras de jogo, e você disse para não mexer nelas sem autorização.
+
+> **Nota da #189 (2026-12-09): os cinco conflitos foram resolvidos na promoção.** C-1: nascimento em (144,127), "Sim". C-2: Treinador mantido em (128,120), "Pode manter". C-3: zona segura no desenho da cidade nova (interior da muralha 111–156 × 105–150 e as quatro pontes inteiras), "Sim pode seguir"; o retângulo 95–172 × 89–147 deixou de valer. C-4: o servidor usa a grade da cena nova. C-5: faz parte da DEC-139. Junto, o 5º guarda foi para (130,167), "Sim". Detalhes em [`Reports/2026-12-09_lorencia_promocao/PREPARACAO.md`](../Reports/2026-12-09_lorencia_promocao/PREPARACAO.md), seção 11. A tabela abaixo é a da proposta, mantida para registro.
 
 | # | Conflito | Por quê | Opções |
 |---|---|---|---|

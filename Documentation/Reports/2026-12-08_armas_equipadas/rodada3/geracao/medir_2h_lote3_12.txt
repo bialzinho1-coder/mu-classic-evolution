@@ -1,0 +1,144 @@
+== Buff         0.933 s, 29 quadros
+   joelho_E                           [148.3, 168.02, 173.72]
+   joelho_D                           [147.79, 167.29, 173.72]
+   cotovelo_E                         [133.37, 140.23, 158.45]
+   cotovelo_D                         [118.48, 153.17, 168.6]
+   punho_E                            [5.67, 5.67, 5.67]
+   punho_D                            [3.71, 13.69, 21.79]
+   cabo_palma_cm_E                    [44.58, 61.86, 65.82]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   21
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [-58.91, 38.5, 85.61]
+   ponta_altura_cm_arma_D             [-14.62, 215.02, 326.29]
+   lamina_ao_corpo_cm_arma_D          [10.91, 35.62, 43.86]
+   tronco                             [-5.63, -1.56, 5.46]
+   olhar                              [-5.85, 4.82, 12.0]
+   quadril_altura_cm                  [99.7, 102.64, 104.02]
+   ponta_min / pomo_min (cm do chao)  -14.6 / 105.5
+== Buff2H       0.933 s, 29 quadros
+   joelho_E                           [148.3, 168.02, 173.72]
+   joelho_D                           [147.79, 167.29, 173.72]
+   cotovelo_E                         [96.27, 148.66, 172.0]
+   cotovelo_D                         [69.48, 92.39, 115.24]
+   punho_E                            [4.3, 16.04, 41.67]
+   punho_D                            [4.05, 15.71, 24.0]
+   cabo_palma_cm_E                    [5.95, 6.14, 6.96]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   0
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [60.37, 75.4, 83.71]
+   ponta_altura_cm_arma_D             [238.18, 285.34, 312.46]
+   lamina_ao_corpo_cm_arma_D          [19.93, 33.4, 41.34]
+   tronco                             [-5.63, -1.56, 5.46]
+   olhar                              [-5.85, 4.5, 11.99]
+   quadril_altura_cm                  [99.7, 102.64, 104.02]
+   ponta_min / pomo_min (cm do chao)  238.2 / 96.7
+== SkillSpin    0.933 s, 29 quadros
+   joelho_E                           [129.29, 139.66, 168.55]
+   joelho_D                           [123.72, 133.37, 167.26]
+   cotovelo_E                         [124.55, 142.58, 158.45]
+   cotovelo_D                         [125.65, 150.02, 168.6]
+   punho_E                            [5.67, 5.67, 5.67]
+   punho_D                            [15.16, 20.54, 24.0]
+   cabo_palma_cm_E                    [63.89, 74.07, 88.16]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   20
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [-58.91, -8.41, 14.15]
+   ponta_altura_cm_arma_D             [-14.62, 109.18, 159.13]
+   lamina_ao_corpo_cm_arma_D          [10.91, 39.34, 44.21]
+   tronco                             [1.51, 4.71, 7.65]
+   olhar                              [-4.0, -3.2, -3.0]
+   quadril_altura_cm                  [98.8, 100.36, 102.5]
+   ponta_min / pomo_min (cm do chao)  -14.6 / 113.5
+== SkillSpin2H  0.933 s, 29 quadros
+   joelho_E                           [129.29, 139.66, 168.55]
+   joelho_D                           [123.72, 133.37, 167.26]
+   cotovelo_E                         [88.25, 122.96, 172.0]
+   cotovelo_D                         [69.48, 110.55, 126.7]
+   punho_E                            [4.61, 35.12, 66.2]
+   punho_D                            [0.38, 17.54, 24.0]
+   cabo_palma_cm_E                    [5.87, 6.25, 7.81]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   0
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [-6.95, 15.49, 77.19]
+   ponta_altura_cm_arma_D             [96.45, 148.04, 264.44]
+   lamina_ao_corpo_cm_arma_D          [20.39, 37.5, 43.98]
+   tronco                             [1.51, 4.71, 7.65]
+   olhar                              [-4.0, -3.2, -3.0]
+   quadril_altura_cm                  [98.8, 100.36, 102.5]
+   ponta_min / pomo_min (cm do chao)  96.5 / 108.6
+== Hit          0.733 s, 23 quadros
+   joelho_E                           [143.51, 155.63, 168.55]
+   joelho_D                           [140.0, 153.67, 167.26]
+   cotovelo_E                         [137.42, 150.5, 158.45]
+   cotovelo_D                         [155.36, 163.66, 168.6]
+   punho_E                            [5.67, 5.67, 5.67]
+   punho_D                            [17.7, 18.17, 18.67]
+   cabo_palma_cm_E                    [63.89, 65.73, 68.57]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   0
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [-63.31, -45.2, -20.71]
+   ponta_altura_cm_arma_D             [-19.42, 6.33, 46.74]
+   lamina_ao_corpo_cm_arma_D          [10.21, 15.28, 24.51]
+   tronco                             [-8.78, -1.01, 4.54]
+   olhar                              [-8.97, -2.61, 5.86]
+   quadril_altura_cm                  [98.38, 100.69, 102.5]
+   ponta_min / pomo_min (cm do chao)  -19.4 / 101.6
+== Hit2H        0.733 s, 23 quadros
+   joelho_E                           [143.51, 155.63, 168.55]
+   joelho_D                           [140.0, 153.67, 167.26]
+   cotovelo_E                         [102.44, 112.86, 128.36]
+   cotovelo_D                         [67.61, 70.8, 75.0]
+   punho_E                            [6.08, 15.84, 31.27]
+   punho_D                            [8.91, 16.1, 24.0]
+   cabo_palma_cm_E                    [6.14, 6.14, 6.14]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   0
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [69.43, 75.07, 78.84]
+   ponta_altura_cm_arma_D             [258.37, 260.81, 264.44]
+   lamina_ao_corpo_cm_arma_D          [17.04, 21.0, 23.63]
+   tronco                             [-8.78, -1.01, 4.54]
+   olhar                              [-8.97, -2.61, 5.86]
+   quadril_altura_cm                  [98.38, 100.69, 102.5]
+   ponta_min / pomo_min (cm do chao)  258.4 / 108.4
+== Death        2.333 s, 71 quadros
+   joelho_E                           [44.06, 120.06, 168.55]
+   joelho_D                           [48.96, 132.47, 167.26]
+   cotovelo_E                         [143.16, 150.4, 158.45]
+   cotovelo_D                         [151.1, 154.55, 168.6]
+   punho_E                            [5.67, 5.67, 5.67]
+   punho_D                            [6.0, 10.36, 24.0]
+   cabo_palma_cm_E                    [43.94, 54.04, 77.89]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   66
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [-58.91, 4.09, 39.16]
+   ponta_altura_cm_arma_D             [-14.62, 56.42, 140.73]
+   lamina_ao_corpo_cm_arma_D          [10.91, 40.12, 43.96]
+   tronco                             [-85.57, -58.03, 1.51]
+   olhar                              [-3.0, 54.46, 86.0]
+   quadril_altura_cm                  [12.04, 38.07, 102.5]
+   ponta_min / pomo_min (cm do chao)  -14.6 / 14.7
+== Death2H      2.333 s, 71 quadros
+   joelho_E                           [43.87, 118.47, 168.55]
+   joelho_D                           [48.86, 131.11, 167.26]
+   cotovelo_E                         [82.02, 97.28, 129.02]
+   cotovelo_D                         [69.48, 74.22, 91.5]
+   punho_E                            [4.91, 46.71, 68.67]
+   punho_D                            [1.39, 19.63, 24.0]
+   cabo_palma_cm_E                    [6.07, 6.12, 6.14]
+   cabo_palma_cm_D                    [5.25, 5.25, 5.25]
+   quadros_com_palma_fora_do_cabo_E   0
+   quadros_com_palma_fora_do_cabo_D   0
+   lamina_graus_arma_D                [12.45, 31.75, 78.26]
+   ponta_altura_cm_arma_D             [67.88, 134.07, 266.0]
+   lamina_ao_corpo_cm_arma_D          [19.94, 26.95, 37.03]
+   tronco                             [-85.57, -58.63, 1.51]
+   olhar                              [-3.0, 54.7, 86.0]
+   quadril_altura_cm                  [12.04, 36.09, 102.5]
+   ponta_min / pomo_min (cm do chao)  67.9 / 34.5

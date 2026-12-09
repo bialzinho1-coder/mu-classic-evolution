@@ -14,9 +14,9 @@ Item ou sistema: … Classe: … Nível: … Atributos (símbolos: S, A, V, E): 
 |---|---|---|---|
 | Atributos | | `ClassFormulas` | |
 | Arma base | | `ItemCatalog` | |
-| +N (2 por nível) | | `ItemCatalog.cs:301-310` | |
+| +N (2 por nível) | | `ItemCatalog.cs:319-328` | |
 | Vida (+4/nível) | | `ItemOptions.cs:39-41` | |
-| Excelentes (nível/20, %, fixo) | | `ItemOptions.cs:166-244,272` | |
+| Excelentes (nível/20, %, fixo) | | `ItemOptions.cs:170-260,288` | |
 | Ancient | | `AncientRules.cs` | |
 | Asas (multiplica) | | `WingShieldRules.cs:66-82` | |
 | **Total** | | | 100% |

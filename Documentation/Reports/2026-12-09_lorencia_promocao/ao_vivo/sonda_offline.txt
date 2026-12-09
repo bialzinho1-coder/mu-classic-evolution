@@ -1,0 +1,45 @@
+13:06:13 Lorencia: 330 lugares de monstro (com guardas)
+13:06:13   guarda 9001: (131, 88) [1052,708] parede=False segura=False livre r4=False
+13:06:13   guarda 9002: (173, 125) [1388,1004] parede=False segura=False livre r4=True
+13:06:13   guarda 9003: (94, 125) [756,1004] parede=False segura=False livre r4=False
+13:06:13   guarda 9004: (94, 130) [756,1044] parede=False segura=False livre r4=False
+13:06:13   guarda 9005: (130, 167) [1044,1340] parede=False segura=False livre r4=False
+13:06:16 120 s simulados, 330 monstros: na cidade 61, em parede 0, passos que cruzaram parede 0
+13:06:16   na cidade: Budge Dragon (135, 89) [1088,713] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1087,713] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1087,714] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1087,715] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1086,715] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1085,715] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1084,716] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1083,716] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1082,716] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1081,716] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (135, 89) [1080,717] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1080,717] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1079,717] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1078,717] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1077,717] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1076,718] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1075,718] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1074,718] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1073,718] parede=False segura=True
+13:06:16   na cidade: Budge Dragon (134, 89) [1073,719] parede=False segura=True
+13:06:16   cabeceira sul: 7 lugares de monstro a at‚ 25 tiles: Bull Fighter x4, Budge Dragon x2, Red Dragon x1
+13:06:16   cabeceira norte: 5 lugares de monstro a at‚ 25 tiles: Lich x2, Skeleton Warrior x2, Golden Budge Dragon x1
+13:06:16   cabeceira oeste: 0 lugares de monstro a at‚ 25 tiles: 
+13:06:16   cabeceira leste: 9 lugares de monstro a at‚ 25 tiles: Spider x5, Budge Dragon x4
+13:06:16 nascimento (144, 127) [1156,1020] parede=False segura=True; RespawnPoint(1) = (1, 1156, 1020); /move lorencia = (-1,-1)
+13:06:16   chegada vinda do mapa 2: (215, 239) [1724,1916] parede=False segura=False
+13:06:16   chegada vinda do mapa 3: (14, 39) [116,316] parede=False segura=False
+13:06:16   chegada vinda do mapa 30: (144, 127) [1156,1020] parede=False segura=True
+13:06:16   NPC Hanzo (116, 141) [932,1132] parede=False segura=True: caminho a p‚ at‚ o alcance de fala = 70 c‚lulas
+13:06:16   NPC Lumen (123, 135) [988,1084] parede=True segura=True: caminho a p‚ at‚ o alcance de fala = 41 c‚lulas
+13:06:16   NPC GuardiÆo do Ba£ (146, 110) [1172,884] parede=False segura=True: caminho a p‚ at‚ o alcance de fala = 23 c‚lulas
+13:06:16   NPC GuardiÆo do Ba£ (147, 145) [1180,1164] parede=False segura=True: caminho a p‚ at‚ o alcance de fala = 25 c‚lulas
+13:06:16   NPC Treinador (128, 120) [1028,964] parede=True segura=True: caminho a p‚ at‚ o alcance de fala = 30 c‚lulas
+13:06:16   NPC Pasi (118, 113) [948,908] parede=False segura=True: caminho a p‚ at‚ o alcance de fala = 64 c‚lulas
+13:06:16   NPC Marlon (138, 131) [1108,1052] parede=False segura=True: caminho a p‚ at‚ o alcance de fala = 3 c‚lulas
+13:06:16   NPC Guarda do Caos (150, 120) [1204,964] parede=False segura=True: caminho a p‚ at‚ o alcance de fala = 9 c‚lulas
+13:06:16   nascimento antigo (142,126): (142, 126) [1140,1012] parede=True segura=True
+13:06:16   seed antigo (142,141): (142, 141) [1140,1132] parede=True segura=True

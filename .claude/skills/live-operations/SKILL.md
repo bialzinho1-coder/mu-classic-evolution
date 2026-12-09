@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método para planejar a operação do servidor (atualizações, comunicação, incidentes, punição, equipe, comunidade, recomeço) e para medir o que o projeto ainda não tem para operar |
 | Agentes responsáveis | `software-architect` (ferramentas, backup, chaves de contenção), `backend-multiplayer-engineer` (comandos e registros no servidor), `qa-security-engineer` (incidente, exploit, revisão), `documentation-research-specialist` (notas e relatórios) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.1 |
+| Versão | 1.3 |
 
 ## Finalidade
 
@@ -52,8 +52,8 @@ Conferido em 2026-12-09 (busca em `Server/src` por gm, admin, ban, kick, mute, m
 |---|---|---|
 | Comando de teste `/invasao` e atalhos de evento com `MU_EVENTS_DEBUG=1` | `H/ChatService.cs:23-24`; `H/InvasionService.cs:47-50`; `H/BloodCastleService.cs:18`; `P/CastleSiegeRules.cs:136-139` | Vale para **qualquer jogador** quando a variável está ligada; não é ferramenta de operação |
 | Bloqueio entre jogadores (`/bloquear`) e anti-spam de 4 mensagens a cada 2 s | `P/ChatRules.cs:32-47`; `H/ChatService.cs:22,27`; #111 | É do jogador, não da equipe |
-| Registros com `ILogger` (troca, compra na loja pessoal, abate PvP, início e fim de evento) | `H/TradeService.cs:234-235`; `H/PersonalStoreService.cs:164`; `H/WorldPvpService.cs:170` | Só destino padrão do .NET (`H/appsettings.json:2-8`); a troca registra **quantos** itens, não quais; baú, chão, máquina do Caos, NPC e login não registram nada |
-| Identificador único por item | `P/Item.cs:6,43` | É recriado ao passar pelo chão (`H/ItemService.cs:107,127`), pelo baú (`H/VaultService.cs:124`) e na queda do item do PK (`H/WorldPvpService.cs:193-194`): a origem se perde |
+| Registros com `ILogger` (troca, compra na loja pessoal, abate PvP, início e fim de evento) | `H/TradeService.cs:234-235`; `H/PersonalStoreService.cs:164`; `H/WorldPvpService.cs:168` | Só destino padrão do .NET (`H/appsettings.json:2-8`); a troca registra **quantos** itens, não quais; baú, chão, máquina do Caos, NPC e login não registram nada |
+| Identificador único por item | `P/Item.cs:6,43` | É recriado ao passar pelo chão (`H/ItemService.cs:108,129`), pelo baú (`H/VaultService.cs:124`) e na queda do item do PK (`H/WorldPvpService.cs:191-192`): a origem se perde |
 | Troca, loja pessoal e guerra de guildas em memória | #95, #96, #98 (auditoria B) | Reiniciar o servidor fecha todas |
 | Eventos em horário fixo do código, hora local | auditoria B (`event-scheduling`) | Sem configuração externa |
 
@@ -141,3 +141,5 @@ Conferido em 2026-12-09 (busca em `Server/src` por gm, admin, ban, kick, mute, m
 |---|---|---|
 | 2026-12-09 | Criação (v1.0) | Missão da biblioteca de skills; nenhuma ferramenta de operação existe |
 | 2026-12-09 | Versão 1.1: (trecho)/(C) nas citações de pesquisa e legenda em `references/fundamentos.md`; filtro das dez perguntas no procedimento e na checklist; riscos marcados técnico/comercial; descrição encurtada | Revisão do `project-critic` de 2026-12-09 (`Documentation/Reports/2026-12-09_biblioteca_skills/CRITICA_BIBLIOTECA.md`) |
+| 2026-12-09 | Versão 1.2: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

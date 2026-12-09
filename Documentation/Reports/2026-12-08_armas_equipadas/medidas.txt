@@ -1,0 +1,128 @@
+MEDIDAS - armas equipadas no Dark Knight (dentro do jogo, offline, 1600x900, 60 qps fixos salvo no custo)
+Gerado em 2026-12-09 a partir de C:/tmp/armas_jogo/bruto (quadros.csv de cada modo). Contas completas: contas_por_clipe.txt
+
+1) PONTA DA LAMINA x CHAO E MAO ESQUERDA, POR CLIPE (negativo = ponta abaixo do chao)
+   'esq. solta' = quadros em que a mao esquerda esta mais de 6 cm mais longe do eixo da arma que a direita
+tomada                             clipe           quad. ponta min   esq. med   esq. max  dir. med esq. solta
+embalo/embalo_1                    Walk               48    +0.187      0.703      0.745     0.085   48 (100%)
+embalo/embalo_1                    Run               152    +0.119      0.697      0.794     0.085  152 (100%)
+embalo/embalo_904                  Walk               48    +2.572      0.150      0.154     0.082   47 (98%)
+embalo/embalo_904                  Run               152    +2.470      0.138      0.150     0.082    1 (1%)
+embalo/embalo_25                   Walk               48    +2.558      0.145      0.149     0.089    0 (0%)
+embalo/embalo_25                   Run               152    +2.458      0.132      0.144     0.089    0 (0%)
+escudo_mov/escudo_andando          Walk              100    +0.113      0.704      0.747     0.087  100 (100%)
+escudo_mov/escudo_golpes           Idle               81    +0.207      0.659      0.754     0.087   81 (100%)
+escudo_mov/escudo_golpes           Attack             47    +0.238      0.751      0.815     0.087   47 (100%)
+escudo_mov/escudo_golpes           Attack2            47    +0.240      0.756      0.808     0.087   47 (100%)
+escudo_mov/escudo_golpes           SkillDefense       59    +0.240      0.539      0.787     0.087   59 (100%)
+escudo_mov/escudo_correndo         Walk               48    +0.113      0.705      0.747     0.087   48 (100%)
+escudo_mov/escudo_correndo         Run                92    +0.048      0.690      0.797     0.087   92 (100%)
+filme904/904_parado                Idle               90    +2.634      0.116      0.116     0.082    0 (0%)
+filme904/904_andando               Walk              100    +2.551      0.122      0.123     0.082    0 (0%)
+filme904/904_correndo              Walk               48    +2.578      0.144      0.148     0.082   45 (94%)
+filme904/904_correndo              Run               102    +2.478      0.133      0.144     0.082    1 (1%)
+filme904/904_golpes                Idle              106    +2.643      0.117      0.143     0.082    4 (4%)
+filme904/904_golpes                Attack            118    +0.014      0.112      0.122     0.082    0 (0%)
+filme904/904_golpes                Attack2           118    +0.807      0.133      0.150     0.082   64 (54%)
+golpes904/904_Attack               Idle               23    +2.637      0.116      0.116     0.082    0 (0%)
+golpes904/904_Attack               Attack             59    +0.014      0.112      0.122     0.082    0 (0%)
+golpes904/904_Attack2              Idle               23    +2.654      0.120      0.142     0.082    2 (9%)
+golpes904/904_Attack2              Attack2            59    +0.810      0.132      0.149     0.082   28 (47%)
+golpes904/904_SkillDown            Idle               23    -0.144      0.301      0.666     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillDown            SkillDown          51    -0.114      0.581      0.693     0.082   50 (98%)  <- ponta no chao
+golpes904/904_SkillUp              Idle               23    -0.098      0.309      0.712     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillUp              SkillUp            59    -0.262      0.785      0.905     0.082   58 (98%)  <- ponta no chao
+golpes904/904_SkillSpin            Idle               23    -0.098      0.309      0.712     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillSpin            SkillSpin          55    -0.073      0.824      0.936     0.082   54 (98%)  <- ponta no chao
+golpes904/904_SkillSlash           Idle               23    +2.643      0.115      0.116     0.082    0 (0%)
+golpes904/904_SkillSlash           SkillSlash         59    +0.673      0.110      0.118     0.082    0 (0%)
+golpes904/904_SkillThrust          Idle               23    -0.098      0.309      0.712     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillThrust          SkillThrust        47    -0.082      0.651      0.792     0.082   46 (98%)  <- ponta no chao
+golpes904/904_SkillCyclone         Idle               23    -0.097      0.310      0.712     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillCyclone         SkillCyclone       53    -0.087      0.695      0.881     0.082   52 (98%)  <- ponta no chao
+golpes904/904_SkillRage            Idle               23    -0.144      0.301      0.666     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillRage            SkillRage          71    -0.167      0.739      0.896     0.082   70 (99%)  <- ponta no chao
+golpes904/904_SkillDeathStab       Idle               23    -0.098      0.309      0.712     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillDeathStab       SkillDeathStab     59    -0.094      0.760      1.012     0.082   58 (98%)  <- ponta no chao
+golpes904/904_SkillImpale          Idle               23    +2.654      0.120      0.142     0.082    2 (9%)
+golpes904/904_SkillImpale          SkillImpale        53    +0.975      0.141      0.148     0.082   30 (57%)
+golpes904/904_SkillDefense         Idle               23    -0.098      0.309      0.712     0.082   13 (57%)  <- ponta no chao
+golpes904/904_SkillDefense         SkillDefense       59    -0.088      0.494      0.726     0.082   58 (98%)  <- ponta no chao
+golpes904/904_Buff                 Idle               23    -0.144      0.301      0.666     0.082   13 (57%)  <- ponta no chao
+golpes904/904_Buff                 Buff               55    -0.105      0.723      0.873     0.082   54 (98%)  <- ponta no chao
+lanca_A/A_25_parado                Idle               60    +2.621      0.111      0.111     0.089    0 (0%)
+lanca_A/A_25_andando               Walk               90    +2.537      0.116      0.117     0.089    0 (0%)
+lanca_A/A_27_parado                Idle               60    +2.745      0.102      0.102     0.094    0 (0%)
+lanca_A/A_27_andando               Walk               90    +2.683      0.128      0.131     0.094    0 (0%)
+lanca_A/A_25_correndo              Walk               48    +2.564      0.139      0.143     0.089    0 (0%)
+lanca_A/A_25_correndo              Run                82    +2.466      0.128      0.139     0.089    0 (0%)
+lanca_A/A_25_golpes                Idle               81    +2.630      0.113      0.138     0.089    0 (0%)
+lanca_A/A_25_golpes                Attack             59    +0.020      0.109      0.118     0.089    0 (0%)
+lanca_A/A_25_golpes                Attack2            59    +0.804      0.132      0.148     0.089    0 (0%)
+lanca_A/A_25_golpes                SkillImpale        53    +0.978      0.139      0.147     0.089    0 (0%)
+lanca_B/B_25_parado                Idle               60    -0.199      0.658      0.670     0.087   60 (100%)  <- ponta no chao
+lanca_B/B_25_andando               Walk               90    -0.281      0.703      0.748     0.087   90 (100%)  <- ponta no chao
+lanca_B/B_27_parado                Idle               60    -0.307      0.645      0.651     0.090   60 (100%)  <- ponta no chao
+lanca_B/B_27_andando               Walk               90    -0.395      0.697      0.743     0.090   90 (100%)  <- ponta no chao
+lanca_B/B_25_correndo              Walk               48    -0.281      0.706      0.748     0.087   48 (100%)  <- ponta no chao
+lanca_B/B_25_correndo              Run                82    -0.334      0.699      0.797     0.087   82 (100%)  <- ponta no chao
+lanca_B/B_25_golpes                Idle               81    -0.161      0.661      0.755     0.087   81 (100%)  <- ponta no chao
+lanca_B/B_25_golpes                Attack             47    -0.128      0.684      0.814     0.087   47 (100%)  <- ponta no chao
+lanca_B/B_25_golpes                Attack2            47    -0.117      0.718      0.808     0.087   47 (100%)  <- ponta no chao
+lanca_B/B_25_golpes                SkillImpale        53    -0.119      0.634      0.949     0.087   53 (100%)  <- ponta no chao
+lanca_machado/25_golpes            Idle               15    +2.624      0.105      0.112     0.089    0 (0%)
+lanca_machado/25_golpes            Attack             47    +0.031      0.103      0.116     0.089    0 (0%)
+lanca_machado/25_golpes            Hit                 1    +2.636      0.103      0.103     0.089    0 (0%)
+lanca_machado/25_golpes            Attack2            47    +0.756      0.109      0.123     0.089    0 (0%)
+lanca_machado/25_furioso           Idle               49    -0.136      0.190      0.652     0.089   13 (27%)  <- ponta no chao
+lanca_machado/25_furioso           SkillRage          71    -0.161      0.679      0.773     0.089   70 (99%)  <- ponta no chao
+lanca_machado/45_golpes            Hit                 5    +0.074      0.623      0.625     0.028    5 (100%)
+lanca_machado/45_golpes            Attack             47    +0.084      0.651      0.708     0.028   47 (100%)
+lanca_machado/45_golpes            Idle               11    +0.085      0.624      0.648     0.028   11 (100%)
+lanca_machado/45_golpes            Attack2            47    +0.114      0.670      0.716     0.028   47 (100%)
+lanca_machado/45_furioso           Idle               49    +0.085      0.603      0.645     0.028   49 (100%)
+lanca_machado/45_furioso           SkillRage          71    +0.048      0.737      0.834     0.028   71 (100%)
+lanca_machado/904_golpes           Hit                 5    -0.157      0.551      0.660     0.082    4 (80%)  <- ponta no chao
+lanca_machado/904_golpes           Attack             47    -0.145      0.143      0.660     0.082    5 (11%)  <- ponta no chao
+lanca_machado/904_golpes           Idle               11    +2.643      0.115      0.121     0.082    0 (0%)
+lanca_machado/904_golpes           Attack2            47    +0.754      0.114      0.126     0.082    0 (0%)
+lanca_machado/904_furioso          Idle               49    -0.144      0.199      0.660     0.082   13 (27%)  <- ponta no chao
+lanca_machado/904_furioso          SkillRage          71    -0.167      0.736      0.898     0.082   70 (99%)  <- ponta no chao
+troca/troca_andando                Walk              250    -0.236      0.386      0.747     0.085  132 (53%)  <- ponta no chao
+troca/troca_no_golpe               Idle               24    +0.241      0.215      0.654     0.083    4 (17%)
+troca/troca_no_golpe               Attack             56    +0.059      0.296      0.793     0.083   20 (36%)
+
+2) CUSTO DA TROCA (modo custo, sem qps fixo; relato_custo.txt)
+   primeira troca, sem pre-carga (chamada do inventario): 902 120.5 ms | 903 129.9 ms | 904 120.9 ms | 27 86.0 ms | 26 90.5 ms | escudo 3013 105.3 ms
+   trocas seguintes (malha em cache): 3.6 a 8.2 ms; ate o fim do quadro seguinte 17.5 a 26.9 ms
+   o que pesa (lote2_01 / lote2_14 / escudo_11, ms): decodificar JPEG 2048x2048 66.6 / 51.9 / 63.8; enviar textura a GPU 36.8 / 35.9 / 33.3;
+      mipmaps 13.7 / 13.4 / 14.4; gerar cena 0.9 / 1.0 / 1.6; empacotar 1.3 / 0.4 / 0.3. ('ler_sem_texturas' 53-65 ms nao e confiavel: o
+      GltfState com HandleBinaryImage=0 parece nao ter descartado as imagens.) Conclusao: o peso e a textura, nao a malha.
+   com pre-carga em segundo plano (malhas esquecidas, itens na mochila, 90 quadros de espera): 902 6.4 ms | 27 4.2 ms | 45 29.9 ms
+      (45 nao terminou de ler no fundo em 90 quadros, ou disputou com os outros dois). Alvo 50 ms: atendido nos tres.
+   custo novo: reaplicar o inventario que dispara a pre-carga levou 36.9 ms no fio principal (um quadro longo, quando o item entra na mochila).
+   atualizacao do inventario sem mudanca (Show sai cedo): 2.2 a 2.8 ms
+   tempo de quadro parado (60 Hz com vsync, entao preso em ~16 ms): espada do arquivo 15.93 / 15.93 ms; 903 15.95 / 15.71; 904 16.01 / 15.75
+      (volta 1 / volta 2). GPU 10.2 a 13.8 ms, ruidosa. Nao ha diferenca mensuravel entre arma nova e espada do arquivo neste teste.
+
+3) RASTRO E PONTO DO GOLPE (modo lanca_machado; relato_lanca_machado.txt)
+   rastro: ponta do rastro x ponta da malha = 0.0 m em todos os quadros conferidos (25, 45, 904; Attack e Attack2).
+   Golpe Furioso (SkillRage), ponto do golpe x pes: 25 de 0.30 a 1.66 m; 45 de 0.30 a 1.46 m; 904 de 0.30 a 1.68 m.
+   WeaponStrikePoint segue a ponta (mesma distancia) quando a ponta esta entre 0.3 e 3 m; no quadro 12 a ponta esta a 0.30 m e o ponto cai
+   no padrao de 1.30 m (comportamento ja existente, nao mudado).
+
+4) LANCAS 25/26/27 - (A) 2H com duas_maos_direita x (B) uma mao (folha lancas_A_B.jpg; filmes A_* e B_*)
+   ponta min parado: A 25 +2.621 / 27 +2.745 m | B 25 -0.199 / 27 -0.307 m
+   ponta min andando: A 25 +2.537 / 27 +2.683 m | B 25 -0.281 / 27 -0.395 m; correndo: A +2.466 | B -0.334 m
+   golpes (25): A Attack +0.020 / Attack2 +0.804 / Empalar +0.978 m | B -0.128 / -0.117 / -0.119 m
+   mao esquerda ao eixo: A 0.10 a 0.15 m, 0% solta em todos os clipes acima | B 0.63 a 0.95 m, 100% solta (a esquerda nao segura)
+   escolhida: A (aparencia.json). Pe da arma em A fica a 0.32-0.48 m do chao, coerente com cabo longo.
+   resta em A: Golpe Furioso com a 25 (clipe de uma mao, nao trocado pela postura) poe a ponta a -0.161 m e solta a esquerda 99% dos quadros.
+
+5) TROCA DE POSTURA ANDANDO (modo troca) - maior salto de pose entre quadros, um osso
+   antes da mistura: 102.0 / 92.3 / 90.7 graus nas trocas | depois (mistura de 0.15 s a partir do clipe antigo): 34.1 graus (Walk q31),
+   na ordem dos saltos normais do proprio Walk (22.8 a 27.4 graus em embalo_1 sem troca). Troca no meio do golpe: 59.0 graus (Attack q17).
+
+6) MD5 (antes = inicio da tarefa em 2026-12-08; depois = 2026-12-09, fim)
+   hero_knight.glb          d1f5f6e25739f8598114448c9aab3d97  antes e depois
+   hero_knight.pegadas.json ecbbf852ecb507ce6cf7672dda88a605  antes e depois

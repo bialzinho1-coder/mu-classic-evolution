@@ -85,17 +85,23 @@ public static class DurabilityRules
         return true;
     }
 
-    /// <summary>A arma equipada gasta, às vezes, num golpe que acertou. Devolve a arma se gastou.</summary>
+    /// <summary>
+    /// A arma equipada gasta, às vezes, num golpe que acertou. Devolve a arma se gastou. Com duas armas (Diretor,
+    /// 2026-12-09, como no original), cada golpe gasta uma das duas, sorteada (<see cref="DualWieldRules.PickWeaponToWear"/>).
+    /// </summary>
     public static Item? WearWeapon(IEnumerable<Item> items, Random random)
     {
-        var weapon = items.FirstOrDefault(i => i.EquippedSlot == EquipmentSlot.WeaponRight);
-        return weapon is not null && random.NextDouble() < 1.0 / HitsPerWeaponPoint && Wear(weapon) ? weapon : null;
+        // Diretor, 2026-12-09: arma quebrada não conta como segunda arma — todo o desgaste vai para a inteira.
+        var weapons = DualWieldRules.CountingWeapons(DualWieldRules.EquippedWeapons(items), DualWieldRules.IsBroken);
+        if (weapons.Count == 0 || random.NextDouble() >= 1.0 / HitsPerWeaponPoint) return null;
+        var weapon = DualWieldRules.PickWeaponToWear(weapons, random)!;
+        return Wear(weapon) ? weapon : null;
     }
 
-    /// <summary>Uma peça de defesa equipada, ao acaso, gasta 1 ponto (o sorteio de "se gasta" é feito por quem chama).</summary>
+    /// <summary>Uma peça de defesa equipada, ao acaso, gasta 1 ponto (o sorteio de "se gasta" é feito por quem chama). Arma, em qualquer mão, não entra.</summary>
     public static Item? WearRandomArmor(IEnumerable<Item> items, Random random)
     {
-        var pieces = items.Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight
+        var pieces = items.Where(i => i.EquippedSlot is not null and not EquipmentSlot.WeaponRight && !DualWieldRules.IsWeapon(i.TemplateId)
                                       && ItemCatalog.Templates.TryGetValue(i.TemplateId, out var t) && Wears(t) && Current(i) > 0).ToList();
         if (pieces.Count == 0) return null;
         var piece = pieces[random.Next(0, pieces.Count)];

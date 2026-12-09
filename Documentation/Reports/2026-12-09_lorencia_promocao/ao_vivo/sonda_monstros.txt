@@ -1,0 +1,32 @@
+13:33:43 personagens da conta: TesteNovato nv 5, TesteVeterano nv 380, MagoTeste nv 150, ElfaTeste nv 170, GladTeste nv 300
+13:33:43 ENTRAR TesteVeterano: ok=True mapa=1 Lorencia pos (142, 126) [1140,1012] parede=True segura=True
+13:33:43 monstros no mapa: 23, vivos 23
+13:33:43   guarda 9001: (132, 89) [1058,720] parede=False segura=True
+13:33:43   guarda 9002: (173, 125) [1388,1004] parede=False segura=False
+13:33:43   guarda 9003: (92, 123) [743,989] parede=False segura=False
+13:33:43   guarda 9004: (94, 129) [753,1036] parede=False segura=False
+13:33:43   guarda 9005: (130, 168) [1048,1351] parede=False segura=False
+13:33:43   cabeceira sul: 3 monstros a at‚ 25 tiles: Bull Fighter x1, Budge Dragon x2
+13:33:43   cabeceira norte: 3 monstros a at‚ 25 tiles: Lich x1, Skeleton Warrior x2
+13:33:43   cabeceira oeste: 0 monstros a at‚ 25 tiles: 
+13:33:43   cabeceira leste: 9 monstros a at‚ 25 tiles: Spider x5, Budge Dragon x4
+13:35:43 amostras 119; na cidade 8; em parede 0; cruzaram parede 12
+13:35:43   cruzou parede: Spider 87 de (180, 148) [1447,1185] parede=False segura=False a (181, 147) [1450,1177] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9002 de (172, 126) [1381,1008] parede=False segura=True a (173, 125) [1388,1004] parede=False segura=False
+13:35:43   na cidade: Budge Dragon 130 (135, 89) [1084,713] parede=False segura=True
+13:35:43   na cidade: Budge Dragon 130 (135, 89) [1083,716] parede=False segura=True
+13:35:43   na cidade: Budge Dragon 130 (135, 89) [1086,712] parede=False segura=True
+13:35:43   cruzou parede: Budge Dragon 130 de (136, 88) [1094,710] parede=False segura=False a (137, 89) [1098,716] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9001 de (129, 89) [1035,716] parede=False segura=False a (130, 88) [1041,711] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9003 de (94, 125) [759,1004] parede=False segura=False a (95, 124) [761,998] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9004 de (95, 131) [762,1048] parede=False segura=False a (94, 130) [758,1042] parede=False segura=False
+13:35:43   cruzou parede: Spider 87 de (179, 147) [1438,1180] parede=False segura=False a (180, 146) [1444,1174] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9003 de (94, 126) [758,1008] parede=False segura=False a (95, 124) [761,999] parede=False segura=False
+13:35:43   na cidade: Budge Dragon 130 (134, 89) [1079,716] parede=False segura=True
+13:35:43   na cidade: Budge Dragon 130 (134, 90) [1077,720] parede=False segura=True
+13:35:43   na cidade: Budge Dragon 130 (134, 89) [1079,712] parede=False segura=True
+13:35:43   cruzou parede: Spider 87 de (180, 148) [1444,1185] parede=False segura=False a (179, 147) [1438,1182] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9003 de (94, 125) [758,1006] parede=False segura=False a (95, 126) [764,1011] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9004 de (94, 130) [756,1045] parede=False segura=False a (95, 131) [763,1050] parede=False segura=False
+13:35:43   cruzou parede: Guarda da Cidade 9004 de (95, 131) [763,1049] parede=False segura=False a (94, 130) [758,1043] parede=False segura=False
+13:35:43   na cidade: Budge Dragon 130 (134, 89) [1077,712] parede=False segura=True

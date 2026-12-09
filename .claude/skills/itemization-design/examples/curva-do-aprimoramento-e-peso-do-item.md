@@ -8,10 +8,10 @@
 |---|---|---|---|---|
 | +0→+6 | 100% | 1 Bless | — | `JewelRules.cs:38-44` |
 | +6→+9 | 50% (75% com Sorte) | 1 Soul | Item volta a +0 | `JewelRules.cs:38-44,68-71`; Sorte `ItemOptions.cs:44-45` |
-| +9→+10 … +14→+15 | 60, 55, 50, 45, 40, 35% | n Bless + n Soul + 1 Chaos + n × 2.000.000 Zen, com n = nível − 8 | **Item destruído** e tudo gasto | `ChaosMixRules.cs:53-54,153-164`; `InventoryRules.cs:339-404` |
-| Taxa do castelo (0 a 3%) sobre o Zen da mistura | — | — | Cobrada mesmo na falha | `InventoryRules.cs:345,362,374` |
+| +9→+10 … +14→+15 | 60, 55, 50, 45, 40, 35% | n Bless + n Soul + 1 Chaos + n × 2.000.000 Zen, com n = nível − 8 | **Item destruído** e tudo gasto | `ChaosMixRules.cs:53-54,153-164`; `InventoryRules.cs:377-442` |
+| Taxa do castelo (0 a 3%) sobre o Zen da mistura | — | — | Cobrada mesmo na falha | `InventoryRules.cs:383,400,412` |
 
-Joias **não são vendidas** por NPC; o NPC só compra, por 1/3 (Bless 10.000, Soul 15.000, Chaos 8.000 Zen) (`ShopCatalog.cs:191-193,213-218`). Logo, joia vem de drop, caixa, evento ou Lord Mix.
+Joias **não são vendidas** por NPC; o NPC só compra, por 1/3 (Bless 10.000, Soul 15.000, Chaos 8.000 Zen) (`ShopCatalog.cs:209-211,231-236`). Logo, joia vem de drop, caixa, evento ou Lord Mix.
 
 ## 2. Custo esperado (cadeia com recomeço)
 
@@ -39,11 +39,11 @@ Joias **não são vendidas** por NPC; o NPC só compra, por 1/3 (Bless 10.000, S
 | Zen da máquina (sem taxa) | ~846 milhões | ~846 milhões |
 | Peças +9 destruídas | ~95 | ~95 |
 
-Em abates (chances por abate de `ItemCatalog.cs:352-366`): uma Bless a cada 200 abates, uma Soul a cada 400, uma Chaos a cada ~167. Só as Bless de uma +15 sem Sorte somam ~1 milhão de abates.
+Em abates (chances por abate de `ItemCatalog.cs:370-384`): uma Bless a cada 200 abates, uma Soul a cada 400, uma Chaos a cada ~167. Só as Bless de uma +15 sem Sorte somam ~1 milhão de abates.
 
 ## 3. Quanto a arma pesa no ataque (DK)
 
-O ataque físico do DK é `Força × 2 + dano da arma` (perfil do DK, `AttackPerStrength: Avg(6, 4)` = 2, `ClassFormulas.cs:62-67`; `CombatFormulas.cs:84-85`). O fator 2 já é o original multiplicado por 9,6 (`ClassFormulas.cs:22-26`), mas o dano da arma **entra sem essa escala** (`DurabilityRules.cs:72-73`; `ItemCatalog.cs:309-310`). A arma mais alta do catálogo dá 130 a 170 (média 150; ex.: `ItemCatalog.cs:197,209`).
+O ataque físico do DK é `Força × 2 + dano da arma` (perfil do DK, `AttackPerStrength: Avg(6, 4)` = 2, `ClassFormulas.cs:62-67`; `CombatFormulas.cs:84-85`). O fator 2 já é o original multiplicado por 9,6 (`ClassFormulas.cs:22-26`), mas o dano da arma **entra sem essa escala** (`DurabilityRules.cs:72-73`; `ItemCatalog.cs:327-328`). A arma mais alta do catálogo dá 130 a 170 (média 150; ex.: `ItemCatalog.cs:215,227`).
 
 | Força (S, símbolo) | Parte dos atributos | Arma média +15 com Vida +16 (150 + 30 + 16 = 196) | Fração da arma | Fração só do +15 (30) |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ O ataque físico do DK é `Força × 2 + dano da arma` (perfil do DK, `AttackPer
 | 1.000 | 2.000 | 196 | 9% | 1,4% |
 
 Comparações no mesmo personagem (nível 400):
-- A opção Excelente "Dano +nível/20" soma 20 × 9,6 = **192** (`ItemOptions.cs:272`), quase a arma inteira.
+- A opção Excelente "Dano +nível/20" soma 20 × 9,6 = **192** (`ItemOptions.cs:288`), quase a arma inteira.
 - As asas multiplicam o total (2ª asa: 32% + 1% por nível, `WingShieldRules.cs:66-82`).
 - Um ponto de Força vale 2 de ataque; o +15 inteiro equivale a 15 pontos de Força, ou 3 níveis.
 

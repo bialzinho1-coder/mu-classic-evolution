@@ -51,6 +51,7 @@ public partial class Game
 
     private async System.Threading.Tasks.Task BloodCastleAsync(byte action, bool openWindow = false, bool quiet = false)
     {
+        if (action == BcEnter && MapChangeBlocked()) return; // saindo pra seleção de personagem: não entra em evento
         try
         {
             var (success, message, view) = await GameSession.Connection!.SendBloodCastleAsync(action);

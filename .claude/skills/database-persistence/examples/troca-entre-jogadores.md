@@ -4,7 +4,7 @@
 
 ## 1. Fatos que valem para toda a análise
 
-- Cada jogador tem a **sua** conexão; os pedidos de uma conexão são processados em série, mas as duas conexões da troca rodam em paralelo (`Server/src/MuClassicEvolution.Server.Network/GameTcpListener.cs:82,145-505`). Então o pedido do jogador A pode rodar **ao mesmo tempo** que a execução da troca disparada pelo OK de B.
+- Cada jogador tem a **sua** conexão; os pedidos de uma conexão são processados em série, mas as duas conexões da troca rodam em paralelo (`Server/src/MuClassicEvolution.Server.Network/GameTcpListener.cs:73,164-528`). Então o pedido do jogador A pode rodar **ao mesmo tempo** que a execução da troca disparada pelo OK de B.
 - A sessão da troca vive em memória sob um `lock` (`T:32-35`); o banco é lido e gravado fora dele.
 - A execução grava tudo num único `SaveChangesAsync` (`T:231`): itens e Zen dos dois entram juntos ou nada entra (transação implícita do EF Core). Isso fecha a porta "caiu no meio da troca" **dentro do banco**.
 - O Zen é gravado como valor absoluto calculado do que foi lido em `T:205-206`. Não há token de concorrência.
@@ -58,7 +58,7 @@ O `NearProblem` que fecha a troca por distância roda **depois** da ação (`T:9
 
 ### J5 — Queda no meio
 - **No banco:** fechado pelo `SaveChangesAsync` único.
-- **No servidor:** se a gravação falhar (exceção), a sessão fica aberta com os dois OK (`T:232` não roda). Pela leitura, a exceção sobe até `Server/src/MuClassicEvolution.Server.Network/GameTcpListener.cs:135-138`, que encerra a conexão de quem disparou a execução; a sessão não é fechada (P-05), e o próximo OK do parceiro (`T:193`) executa de novo. A confirmar com teste.
+- **No servidor:** se a gravação falhar (exceção), a sessão fica aberta com os dois OK (`T:232` não roda). Pela leitura, a exceção sobe até `Server/src/MuClassicEvolution.Server.Network/GameTcpListener.cs:126-129`, que encerra a conexão de quem disparou a execução; a sessão não é fechada (P-05), e o próximo OK do parceiro (`T:193`) executa de novo. A confirmar com teste.
 - **Ao sair do jogo:** `Close` não tem chamador fora do serviço (P-05); a sessão fica até a próxima ação conferir a distância (`T:93`).
 
 ## 4. Os testes que reproduziriam (nenhum foi escrito)

@@ -227,15 +227,17 @@ public static class ClassicSkills
     /// Atalhos da barra (até 10). DK e MG: o 1º é o golpe da arma equipada (nulo = a arma não dá golpe), depois os
     /// de orbe/pergaminho. As outras classes: as habilidades da classe em ordem.
     /// </summary>
+    /// <param name="leftWeaponTemplateId">Duas armas (Diretor, 2026-12-09): a arma da mão esquerda. Se ela dá um golpe diferente
+    /// do da direita, ele entra logo depois (com a direita vazia, ele é o primeiro). Nulo = como antes.</param>
     public static List<int?> Bar(CharacterClass characterClass, int? weaponTemplateId, bool weaponHasSkill = true, bool shieldGivesDefense = false,
-        IReadOnlyCollection<int>? learned = null)
+        IReadOnlyCollection<int>? learned = null, int? leftWeaponTemplateId = null, bool leftWeaponHasSkill = true)
     {
-        var weapon = weaponTemplateId is { } w && weaponHasSkill ? WeaponSkill(w) : null; // decisão #107: arma sem a opção Skill não dá golpe
+        var weapons = HandSkills(weaponTemplateId, weaponHasSkill, leftWeaponTemplateId, leftWeaponHasSkill); // decisão #107: arma sem a opção Skill não dá golpe
         return characterClass switch
         {
-            CharacterClass.DarkKnight => shieldGivesDefense ? [weapon, TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow, Defense]
-                : [weapon, TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow],
-            CharacterClass.MagicGladiator => [weapon, TwistingSlash, FireSlash, .. LearnedFirst(GladiatorSpells, learned).Take(7).Select(id => (int?)id)],
+            CharacterClass.DarkKnight => shieldGivesDefense ? [.. weapons, TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow, Defense]
+                : [.. weapons, TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow],
+            CharacterClass.MagicGladiator => [.. weapons, TwistingSlash, FireSlash, .. LearnedFirst(GladiatorSpells, learned).Take(8 - weapons.Count).Select(id => (int?)id)],
             _ => LearnedFirst(SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Select(s => s.SkillId), learned)
                 .Take(10).Select(id => (int?)id).ToList(),
         };
@@ -246,9 +248,9 @@ public static class ClassicSkills
     /// habilidades da classe e, no MG, as emprestadas — as aprendidas primeiro.
     /// </summary>
     public static List<int> BarCandidates(CharacterClass characterClass, int? weaponTemplateId, bool weaponHasSkill = true, bool shieldGivesDefense = false,
-        IReadOnlyCollection<int>? learned = null)
+        IReadOnlyCollection<int>? learned = null, int? leftWeaponTemplateId = null, bool leftWeaponHasSkill = true)
     {
-        var weapon = weaponTemplateId is { } w && weaponHasSkill ? WeaponSkill(w) : null;
+        var weapons = HandSkills(weaponTemplateId, weaponHasSkill, leftWeaponTemplateId, leftWeaponHasSkill).OfType<int>().ToList();
         IEnumerable<int> all = characterClass switch
         {
             CharacterClass.DarkKnight => shieldGivesDefense ? [TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow, Defense] : [TwistingSlash, GreaterFortitude, DeathStab, RagefulBlow],
@@ -256,8 +258,20 @@ public static class ClassicSkills
             _ => SkillCatalog.Templates.Values.Where(s => s.Class == characterClass).OrderBy(s => s.SkillId).Select(s => s.SkillId),
         };
         var list = LearnedFirst(all, learned).ToList();
-        if (weapon is { } ws) list.Insert(0, ws);
+        list.InsertRange(0, weapons);
         return list;
+    }
+
+    /// <summary>
+    /// Golpes das mãos (decisões #85/#107; duas armas, Diretor 2026-12-09): o da direita (ou nulo, que guarda o lugar como
+    /// antes) e, se a esquerda dá um golpe diferente, ele também. Com a direita sem golpe e a esquerda com, fica só o da esquerda.
+    /// </summary>
+    public static List<int?> HandSkills(int? rightTemplateId, bool rightHasSkill, int? leftTemplateId, bool leftHasSkill)
+    {
+        var right = rightTemplateId is { } r && rightHasSkill ? WeaponSkill(r) : null;
+        var left = leftTemplateId is { } l && leftHasSkill ? WeaponSkill(l) : null;
+        if (left is null || left == right) return [right];
+        return right is null ? [left] : [right, left];
     }
 
     /// <summary>Multiplicador do golpe: o do catálogo e, no Dark Knight, + Energia/1000 (como no original).</summary>

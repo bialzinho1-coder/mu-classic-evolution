@@ -7,7 +7,7 @@ namespace MUClassicEvolution.Client.Ui;
 
 /// <summary>
 /// HUD do jogo (decisão #62, Era 1): esfera de HP à esquerda, de MP à direita, barras de AG e SD,
-/// barra de atalhos 1–0, botões das janelas, barra de XP, barra do alvo no topo e caixa de
+/// barra de atalhos 1–0 (a tecla escolhe a habilidade ativa; o botão direito no mundo a usa), botões das janelas, barra de XP, barra do alvo no topo e caixa de
 /// mensagens. Tudo que é clicável aqui usa MouseFilter.Stop, então clicar no HUD não faz o
 /// personagem andar (o clique no chão vem por _UnhandledInput no Game).
 /// </summary>
@@ -36,10 +36,13 @@ public sealed class Hud
     private readonly List<(Panel Cell, TextureRect Icon, Label Abbr, ColorRect Shade, Label Timer)> _hotbar = new();
     private readonly Label _buffs;
 
-    /// <summary>Clique num atalho da barra (0 = tecla 1 … 9 = tecla 0).</summary>
+    /// <summary>Clique num atalho da barra (0 = tecla 1 … 9 = tecla 0): escolhe a habilidade ativa (Diretor, 2026-12-09).</summary>
     public event Action<int>? HotbarPressed;
     /// <summary>Decisão #113: botão direito num atalho — escolher a habilidade dele.</summary>
     public event Action<int>? HotbarRightClicked;
+
+    private readonly Color?[] _hotbarFrames = new Color?[HotbarSlots];
+    private int _hotbarSelected = -1;
 
     /// <summary>Coloca uma habilidade num atalho (decisão #66): ícone (ou sigla, se não houver), cor da moldura e dica.</summary>
     public void SetHotbarSlot(int index, Texture2D? icon, string abbreviation, Color frame, string tooltip)
@@ -47,10 +50,37 @@ public sealed class Hud
         var (cell, iconRect, abbr, _, _) = _hotbar[index];
         iconRect.Texture = icon;
         abbr.Text = icon is null ? abbreviation : "";
-        var style = UiStyle.Slot(highlighted: true);
-        style.BorderColor = frame;
-        cell.AddThemeStyleboxOverride("panel", style);
+        _hotbarFrames[index] = frame;
+        ApplyHotbarStyle(index);
         cell.TooltipText = tooltip;
+    }
+
+    /// <summary>
+    /// Diretor, 2026-12-09: a habilidade ativa (a que o botão direito solta, como no MU) fica com a moldura dourada
+    /// clara e grossa; -1 = nenhuma.
+    /// </summary>
+    public void SetHotbarSelected(int index)
+    {
+        if (index == _hotbarSelected) return;
+        var old = _hotbarSelected;
+        _hotbarSelected = index;
+        if (old >= 0 && old < HotbarSlots) ApplyHotbarStyle(old);
+        if (index >= 0 && index < HotbarSlots) ApplyHotbarStyle(index);
+    }
+
+    public int HotbarSelected => _hotbarSelected;
+
+    private void ApplyHotbarStyle(int index)
+    {
+        var style = UiStyle.Slot(highlighted: true);
+        if (_hotbarFrames[index] is { } frame) style.BorderColor = frame;
+        else if (index != _hotbarSelected) style = UiStyle.Slot();
+        if (index == _hotbarSelected)
+        {
+            style.BorderColor = UiStyle.Gold.Lightened(0.45f);
+            style.BorderWidthLeft = style.BorderWidthTop = style.BorderWidthRight = style.BorderWidthBottom = 3;
+        }
+        _hotbar[index].Cell.AddThemeStyleboxOverride("panel", style);
     }
 
     /// <summary>Estado do atalho: bloqueado (nível/atributo), sem MP/AG, ou recarregando (fração que falta e segundos).</summary>

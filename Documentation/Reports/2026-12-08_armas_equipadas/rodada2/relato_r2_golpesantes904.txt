@@ -1,0 +1,8 @@
+modo r2_golpes: jogo aberto em 17.7 s; heroi em (14.7804, -0.000136, 1.44); clipes: 30
+campo: (46.027, 0.0, 74.22035) (monstro 0 longe)
+   equipa 904: ok=true 113.2 ms  | mao=lote3_12 visivel=true postura='2H' escudo=(false) clipes={ "Idle": "Idle2H", "Walk": "Walk2H", "Run": "Run2H", "Attack": "Attack2H", "Attack2": "Attack2H2", "SkillSlash": "SkillSlash2H", "SkillImpale": "SkillImpale2H", "Hit": "Hit", "Death": "Death", "Buff": "Buff", "SkillDefense": "SkillDefense", "SkillDown": "SkillDown", "SkillRage": "SkillRage" }
+   904_furioso: por tras dos nomes { "SkillRage": "SkillRage 1.200 s", "SkillDeathStab": "? 1.000 s", "SkillSpin": "? 0.933 s", "Buff": "Buff 0.933 s", "Hit": "Hit 0.733 s", "Idle": "Idle2H 6.000 s" }
+   904_mortal: por tras dos nomes { "SkillRage": "SkillRage 1.200 s", "SkillDeathStab": "? 1.000 s", "SkillSpin": "? 0.933 s", "Buff": "Buff 0.933 s", "Hit": "Hit 0.733 s", "Idle": "Idle2H 6.000 s" }
+   904_giratorio: por tras dos nomes { "SkillRage": "SkillRage 1.200 s", "SkillDeathStab": "? 1.000 s", "SkillSpin": "? 0.933 s", "Buff": "Buff 0.933 s", "Hit": "Hit 0.733 s", "Idle": "Idle2H 6.000 s" }
+   904_fortaleza: por tras dos nomes { "SkillRage": "SkillRage 1.200 s", "SkillDeathStab": "? 1.000 s", "SkillSpin": "? 0.933 s", "Buff": "Buff 0.933 s", "Hit": "Hit 0.733 s", "Idle": "Idle2H 6.000 s" }
+   904 Hit: clipe por tras Hit, 0.73 s

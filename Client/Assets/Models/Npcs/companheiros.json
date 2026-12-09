@@ -42,6 +42,16 @@
     0
    ],
    "giro": 45
+  },
+  "14": {
+   "nota": "O Armeiro (provisório), fora da ponte leste de Lorencia (pedido do Diretor, 2026-12-09): a vendinha fica atrás dele, e ele na frente, de frente para a cabeceira de fora da ponte leste (o LooksAt dele em Game.Economy.cs). O giro -49 vira a frente do conjunto para lá (do tile 179,134 para o 172,128): mudar um sem o outro deixa o NPC de costas para a banca. Conferido na grade do servidor: nenhuma peça em célula bloqueada (pedras a oeste, pinheiro a leste) nem no tile do NPC.",
+   "arranjo": "vendinha_do_armeiro",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "giro": -49
   }
  }
 }

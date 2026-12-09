@@ -1,0 +1,14 @@
+13:36:09 personagens da conta: TesteNovato nv 5, TesteVeterano nv 380, MagoTeste nv 150, ElfaTeste nv 170, GladTeste nv 300
+13:36:09 ENTRAR <personagem>: ok=True mapa=1 Lorencia pos (141, 119) [1130,952] parede=False segura=True
+13:36:09 personagens da conta: LordTeste nv 300, Teste7325 nv 200, Teste5310 nv 250, TesteHeroi nv 380, Teste2224 nv 200
+13:36:09 ENTRAR <personagem>: ok=True mapa=1 Lorencia pos (142, 126) [1140,1012] parede=True segura=True
+13:36:09 A ao nascimento: chegou a (144, 127) [1156,1020] parede=False segura=True (19 c‚lulas)
+13:36:09 B ao lado: chegou a (146, 127) [1172,1020] parede=False segura=True (5 c‚lulas)
+13:36:09 A ataca B, os dois na cidade: ok=False 'NÆo d  pra lutar dentro da cidade.' dano=0
+13:36:10 A na cabeceira sul (dentro): chegou a (133, 89) [1068,716] parede=False segura=True (95 c‚lulas)
+13:36:10 B logo depois da ponte (fora): chegou a (133, 87) [1068,700] parede=False segura=False (103 c‚lulas)
+13:36:10 A (dentro, cabeceira) ataca B (fora): ok=False 'NÆo d  pra lutar dentro da cidade.' dano=0
+13:36:10 B (fora) ataca A (dentro, cabeceira): ok=False 'NÆo d  pra lutar dentro da cidade.' dano=0
+13:36:10 (ataque com os dois fora NÇO feito: o golpe d  leg¡tima defesa e mexe no HP; matar daria PK gravado)
+13:36:10 A volta ao ponto de partida: chegou a (141, 119) [1130,952] parede=False segura=True (73 c‚lulas)
+13:36:10 B volta ao ponto de partida: chegou a (142, 126) [1140,1012] parede=True segura=True (91 c‚lulas)

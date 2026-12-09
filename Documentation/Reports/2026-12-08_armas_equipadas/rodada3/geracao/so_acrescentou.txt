@@ -1,0 +1,18 @@
+asset        igual
+extensionsRequired igual
+extensionsUsed igual
+images       igual
+materials    igual
+meshes       igual
+nodes        igual
+samplers     igual
+scene        igual
+scenes       igual
+skins        igual
+textures     igual
+accessors    3260 antigos iguais; 449 acrescentados
+bufferViews  3218 antigos iguais; 449 acrescentados
+animations   30 antigos iguais; 4 acrescentados
+buffer       5806332 bytes antigos iguais byte a byte (md5 a369cbdfc7ae97bf5335de7bdaf7296f); 53652 bytes acrescentados
+animacoes novas: Buff2H, SkillSpin2H, Hit2H, Death2H
+VEREDITO: so acrescentou

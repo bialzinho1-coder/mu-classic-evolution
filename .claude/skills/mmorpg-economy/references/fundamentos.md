@@ -53,7 +53,7 @@ Bot gera Zen e itens pelas torneiras automáticas (abate) e os escoa pela troca.
 **Definição operacional:** tudo o que um jogador ou guilda recebe **por vencer outro jogador ou guilda** (ou por ficar à frente num placar), em Zen, item, joia, XP ou direito. Diferente da recompensa de PvE: aqui o ganho de um é, direta ou indiretamente, a perda do outro, e por isso pode se concentrar.
 
 **Como medir (nada disso é medido hoje: só `ILogger`):**
-- **Valor por evento**: Zen + itens e joias convertidos pelo piso de NPC (`ShopCatalog.cs:191-193,213-218`) + XP, por ocorrência; e por hora de participação.
+- **Valor por evento**: Zen + itens e joias convertidos pelo piso de NPC (`ShopCatalog.cs:209-211,231-236`) + XP, por ocorrência; e por hora de participação.
 - **Valor por guilda e por jogador**: soma por semana; separar o que é **torneira** (criado do nada: joia, XP, Zen do prêmio) do que é **transferência** (imposto que vai ao cofre, item que cai do PK).
 - **Concentração**: parcela do valor total da semana que vai às N maiores guildas ou jogadores (ex.: 1, 3, 10); Gini das recompensas competitivas; donos distintos por mês (mesmos métodos da §1).
 - **Inflação**: recompensa competitiva que é torneira soma na massa (§2); medir a fração dela na criação total de Zen e de joias.
@@ -63,13 +63,13 @@ Bot gera Zen e itens pelas torneiras automáticas (abate) e os escoa pela troca.
 
 | Recompensa | Quem recebe | Tipo | Onde |
 |---|---|---|---|
-| Imposto de 0 a 3% nas lojas de NPC e na máquina do Caos, para o cofre do castelo (zero durante o cerco) | Aliança dona, pelo lorde | Transferência | `CastleSiegeRules.cs:48-56`; `ShopService.cs:60`; `ItemService.cs:166`; `CastleSiegeService.cs:328-335` |
+| Imposto de 0 a 3% nas lojas de NPC e na máquina do Caos, para o cofre do castelo (zero durante o cerco) | Aliança dona, pelo lorde | Transferência | `CastleSiegeRules.cs:48-56`; `ShopService.cs:60`; `ItemService.cs:196`; `CastleSiegeService.cs:328-335` |
 | Saque do cofre, até 50 milhões por vez | Lorde | Transferência (sai do cofre) | `CastleSiegeService.cs:358-364` |
 | Lord Mix: 3 joias sorteadas por dia | Lorde | Torneira (joia) | `CastleSiegeRules.cs:51-53`; `CastleSiegeService.cs:365` em diante |
 | Chaos Castle: vencedor leva XP, 2× a taxa de entrada e 90% de chance de uma joia | Último vivo | Zen: parte das taxas volta (sumidouro líquido); joia e XP: torneira | `ChaosCastleRules.cs:26,37-41`; `ChaosCastleService.cs:226-237` |
 | Blood Castle: XP e Zen de vencedor (party de quem entrega a arma) e de perdedor; sem PvP | Grupo vencedor | Torneira | `BloodCastleRules.cs:8,42`; `BloodCastleService.cs:280-298` |
 | Devil Square: XP e Zen por faixa do ranking; sem PvP | Melhores do placar | Torneira | `DevilSquareRules.cs:33,65-71`; `DevilSquareService.cs:182` |
-| Item que cai do PK (20% ou 40% de chance por degrau) | Quem pega no chão | Transferência | `PkRules.cs:85`; `WorldPvpService.cs:187-196` |
+| Item que cai do PK (20% ou 40% de chance por degrau) | Quem pega no chão | Transferência | `PkRules.cs:85`; `WorldPvpService.cs:185-194` |
 | Guerra de guildas e pontuação de guilda | — | Sem prêmio: só placar; a pontuação #19 nunca é escrita | `GuildWarService.cs` (sem Zen nem item); `guild-territorial-warfare` |
 
 Invasões e loot de boss ficam em `world-bosses-events` (último golpe, sem PvP obrigatório); o cerco em `castle-siege`; status e título (não aprovados) em `ranking-matchmaking`. Esta seção só mede; valor e regra de prêmio são do Diretor (categoria A).

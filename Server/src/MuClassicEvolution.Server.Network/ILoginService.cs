@@ -11,4 +11,7 @@ public interface ILoginService
 
     /// <summary>Decisão #134: cria a conta (a tela de entrada tem "Criar conta"). Não entra sozinho — o cliente faz o login em seguida.</summary>
     Task<(bool Success, string Message)> RegisterAsync(string username, string password, CancellationToken cancellationToken);
+
+    /// <summary>Selecionar personagem (Diretor, 2026-12-09): a lista da tela de escolha, a mesma que o login devolve.</summary>
+    Task<IReadOnlyList<LoginCharacterInfo>> ListCharactersAsync(Guid accountId, CancellationToken cancellationToken);
 }

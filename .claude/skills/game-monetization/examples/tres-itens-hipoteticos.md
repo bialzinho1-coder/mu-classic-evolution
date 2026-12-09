@@ -42,7 +42,7 @@
 - +10 a +15 só na máquina do Caos, com 60, 55, 50, 45, 40 e 35% (`P/ChaosMixRules.cs:53`).
 - Para ir de +N a +N+1 entram k Bênçãos, k Almas, 1 Caos e `2 mi × k` Zen, com k = N − 8 (`P/ChaosMixRules.cs:54,160-163`).
 - **Falhar destrói tudo o que foi colocado, inclusive o item** (`P/ChaosMixRules.cs:29-33`; #71).
-- Cada nível soma +2 de dano na arma e +3 de defesa na peça de armadura (`P/ItemCatalog.cs:301-302,309-314`).
+- Cada nível soma +2 de dano na arma e +3 de defesa na peça de armadura (`P/ItemCatalog.cs:319-320,327-332`).
 
 **Conta (só as chances do código; custo de chegar ao +9 fora da conta):**
 
