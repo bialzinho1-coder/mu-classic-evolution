@@ -1,0 +1,26 @@
+Rosto do heroi (2026-12-08) - medidas
+glb novo: C:/tmp/heroi_hab/hero_knight_rosto.glb  (base: hero_knight_hab8.glb md5 d1f5f6e25739f8598114448c9aab3d97)
+
+ANTES (hab8, atlas do Tripo 2048 px):
+verts 2612 tris 3033 y range 0.878082275390625 0.9999998807907104 x -0.0713270753622055 0.06256881356239319 z -0.04802710562944412 0.05360789597034454
+face tris 793 world area cm2 504.4 texels 86011 texels/cm 13.06
+helm all: texels/cm 13.01
+face UV islands 159 tris per island [50, 37, 37, 32, 28, 25, 24, 20, 20, 19, 16, 15] ... median 2.0
+texels per island (top) [5691, 4604, 3904, 3793, 3611, 3511, 3274, 2958, 2479, 2475] median 192
+seam edges inside face 162 of 1511
+
+  (face tris: frente do rosto, 793 triangulos; 'islands' = ilhas UV so dentro do rosto; 'seam edges' = arestas de costura dentro do rosto)
+
+DEPOIS: Body_Helm com 2 primitivas: a de antes sem os triangulos do rosto + a nova (material DK2_Face_Mat, textura dk2_rosto 2048x1024)
+  primitiva 0: 2612 vertices, 2492 triangulos, material DK2_Body_Mat
+  primitiva 1: 591 vertices, 541 triangulos, material DK2_Face_Mat
+  ilhas novas: frente 405 tri (59,3 texels/cm), lado direito 65 (46,2), lado esquerdo 60 (42,9), queixo 11 (100,6); cada uma uma peca so, UV plana: 0 costura dentro de cada ilha
+  emenda ilha nova x resto da cabeca: 335 vertices; diferenca de cor media 7.5, mediana 1.9, p95 45.1 (0-255)
+    (hipotese, nao medida: o p95 alto vem de vertices em cima de costura do atlas antigo, onde o proprio atlas troca de cor;
+     nas fotos de perto nao aparece degrau de cor na borda da ilha)
+  material novo: rugosidade 0,80 (atlas no rosto: 0,62), metal 0, sem mapa de normais (o relevo vem da malha)
+
+Malha e animacao: nos, skins (pesos e ossos), as outras malhas e os 30 clipes identicos ao hab8 (ver iguais_rosto_x_hab8.txt);
+  os 591 vertices novos do Body_Helm sao copias exatas (posicao, normal, juntas, pesos) dos da cabeca.
+Cabeca do Tripo x cabeca do jogo (pose de descanso): distancia media 0,34 mm entre vertices -> a malha nao foi perdida nem decimada.
+Cabeca no Idle (quadro 0): 3,1 graus para baixo em relacao ao descanso (o rosto 'olhando para baixo' vem da camera de cima, nao do clipe).

@@ -1,0 +1,63 @@
+RODADA 3 - medidas (2026-12-09). Copia de teste C:/tmp/mu167 (scripts do cliente sincronizados com o projeto hoje), 1920x1080, vsync desligado.
+Atencao: outro jogo do Diretor estava aberto e divide a GPU; a mesma configuracao medida duas vezes variou ate 5 ms.
+
+== Custo por quadro (RenderingServer: tempo de desenho CPU/GPU do viewport, media de 120 quadros; heroi parado) - execucao 1 ==
+custo sombra: baixo z1.0 filtro -1 taa false -> render CPU 1.05 ms, GPU 4.28 ms, quadro inteiro 13.86 ms (72 qps)
+custo sombra: baixo z0.3 filtro -1 taa false -> render CPU 2.52 ms, GPU 8.77 ms, quadro inteiro 21.25 ms (47 qps)
+custo sombra: medio z1.0 filtro -1 taa false -> render CPU 1.38 ms, GPU 6.57 ms, quadro inteiro 13.74 ms (73 qps)
+custo sombra: medio z0.3 filtro -1 taa false -> render CPU 2.48 ms, GPU 11.13 ms, quadro inteiro 20.81 ms (48 qps)
+custo sombra: medio z1.0 filtro 3 taa false -> render CPU 1.29 ms, GPU 7.54 ms, quadro inteiro 18.67 ms (54 qps)
+custo sombra: medio z0.3 filtro 3 taa false -> render CPU 2.38 ms, GPU 11.76 ms, quadro inteiro 20.70 ms (48 qps)
+custo sombra: medio z1.0 filtro 4 taa false -> render CPU 1.32 ms, GPU 7.81 ms, quadro inteiro 17.49 ms (57 qps)
+custo sombra: medio z0.3 filtro 4 taa false -> render CPU 2.75 ms, GPU 12.00 ms, quadro inteiro 23.74 ms (42 qps)
+custo sombra: medio z1.0 filtro 5 taa false -> render CPU 1.40 ms, GPU 8.70 ms, quadro inteiro 19.26 ms (52 qps)
+custo sombra: medio z0.3 filtro 5 taa false -> render CPU 2.66 ms, GPU 13.56 ms, quadro inteiro 24.21 ms (41 qps)
+custo sombra: alto z1.0 filtro -1 taa false -> render CPU 1.52 ms, GPU 10.67 ms, quadro inteiro 21.25 ms (47 qps)
+custo sombra: alto z0.3 filtro -1 taa false -> render CPU 4.63 ms, GPU 17.31 ms, quadro inteiro 35.23 ms (28 qps)
+custo sombra: alto z1.0 filtro 3 taa false -> render CPU 1.61 ms, GPU 11.79 ms, quadro inteiro 19.34 ms (52 qps)
+custo sombra: alto z0.3 filtro 3 taa false -> render CPU 3.38 ms, GPU 19.50 ms, quadro inteiro 28.55 ms (35 qps)
+custo sombra: alto z1.0 filtro 4 taa false -> render CPU 1.51 ms, GPU 12.14 ms, quadro inteiro 18.76 ms (53 qps)
+custo sombra: alto z0.3 filtro 4 taa false -> render CPU 4.72 ms, GPU 18.62 ms, quadro inteiro 39.16 ms (26 qps)
+custo sombra: alto z1.0 filtro 5 taa false -> render CPU 1.96 ms, GPU 13.09 ms, quadro inteiro 21.07 ms (47 qps)
+custo sombra: alto z0.3 filtro 5 taa false -> render CPU 3.55 ms, GPU 21.67 ms, quadro inteiro 30.83 ms (32 qps)
+custo sombra: ultra z1.0 filtro -1 taa false -> render CPU 2.86 ms, GPU 36.99 ms, quadro inteiro 48.44 ms (21 qps)
+custo sombra: ultra z0.3 filtro -1 taa false -> render CPU 9.92 ms, GPU 36.85 ms, quadro inteiro 76.63 ms (13 qps)
+
+== TAA: liga, desliga, liga de novo (execucoes 2 e 3). Na execucao 1 o TAA deu 83-138 ms: medido logo depois do Ultra (atlas 8192), descartado ==
+custo taa_rep: medio z1.0 filtro -1 taa true -> render CPU 1.28 ms, GPU 8.52 ms, quadro inteiro 17.58 ms (57 qps)
+custo taa_rep: medio z1.0 filtro -1 taa false -> render CPU 1.07 ms, GPU 11.62 ms, quadro inteiro 16.80 ms (60 qps)
+custo taa_rep: medio z1.0 filtro -1 taa true -> render CPU 1.05 ms, GPU 18.71 ms, quadro inteiro 22.37 ms (45 qps)
+custo taa_rep: medio z0.3 filtro -1 taa true -> render CPU 3.01 ms, GPU 23.77 ms, quadro inteiro 30.43 ms (33 qps)
+custo taa_rep: medio z0.3 filtro -1 taa false -> render CPU 2.57 ms, GPU 15.97 ms, quadro inteiro 23.04 ms (43 qps)
+custo taa_rep: medio z0.3 filtro -1 taa true -> render CPU 3.06 ms, GPU 18.99 ms, quadro inteiro 27.09 ms (37 qps)
+custo taa_rep: alto z1.0 filtro -1 taa true -> render CPU 1.41 ms, GPU 16.18 ms, quadro inteiro 20.96 ms (48 qps)
+custo taa_rep: alto z1.0 filtro -1 taa false -> render CPU 0.99 ms, GPU 11.60 ms, quadro inteiro 16.49 ms (61 qps)
+custo taa_rep: alto z1.0 filtro -1 taa true -> render CPU 1.02 ms, GPU 15.74 ms, quadro inteiro 19.77 ms (51 qps)
+custo taa_rep: alto z0.3 filtro -1 taa true -> render CPU 2.66 ms, GPU 23.45 ms, quadro inteiro 28.64 ms (35 qps)
+custo taa_rep: alto z0.3 filtro -1 taa false -> render CPU 2.25 ms, GPU 20.03 ms, quadro inteiro 24.25 ms (41 qps)
+custo taa_rep: alto z0.3 filtro -1 taa true -> render CPU 2.29 ms, GPU 23.62 ms, quadro inteiro 27.78 ms (36 qps)
+
+== Pontilhado no rosto parado (energia de 1 px: |pixel - media dos 4 vizinhos|, bochecha e testa, foto de perto) ==
+Ultra (SoftHigh) serve de piso sem pontilhado: 2,26 / 2,27
+SoftLow (jogo hoje)    medio  frente 6.41 tres_quartos 6.16
+SoftLow (jogo hoje)    alto   frente 4.48 tres_quartos 4.56
+SoftMedium             medio  frente 4.43 tres_quartos 4.44
+SoftMedium             alto   frente 2.79 tres_quartos 2.83
+SoftHigh               medio  frente 3.90 tres_quartos 3.39
+SoftHigh               alto   frente 2.33 tres_quartos 2.33
+SoftUltra              medio  frente 3.39 tres_quartos 2.94
+SoftUltra              alto   frente 2.28 tres_quartos 2.26
+(o Medio desenha a 85% e amplia com FXAA, por isso o piso dele e mais alto que o do Alto)
+
+== Textura (sem Godot) ==
+emenda (emenda3.py, diferenca 0-255 dos dois lados da aresta, so arestas visiveis):
+  pele nova x pele antiga  p95: projeto -, rosto1 34,7, rosto2 35,2, rosto3 24,4 (mediana 2,1 -> 2,3)
+  cabelo de um lado        p95: rosto2 ~33, rosto3 33,5 (nao mexi no cabelo)
+  nova x nova (dentro)     p95: rosto2 13,0, rosto3 13,2
+  costura do proprio atlas p95: 6,1 (referencia)
+tom (tom.py, render sem luz):            frente dp / vermelho p95 | perfil dir dp / vermelho p95
+  projeto                                 0,0055 / 0,0085          | 0,0060 / 0,0132
+  rosto2                                  0,0070 / 0,0129          | 0,0093 / 0,0198
+  rosto3                                  0,0064 / 0,0134          | 0,0086 / 0,0192
+Testado e descartado: luz de baixa frequencia dos lados igualada (teste D) - criou triangulos visiveis no maxilar de perfil
+e piorou a emenda (mediana 2,3 -> 5,7).

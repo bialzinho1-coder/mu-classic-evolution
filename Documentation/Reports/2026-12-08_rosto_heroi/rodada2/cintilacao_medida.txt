@@ -1,0 +1,16 @@
+Cintilacao correndo (filmes C:\tmp\rosto\jogo_r2_filme_c, Alto, camera do jogo, 50 quadros de Run cada)
+Medida: media de |quadro k - media(k-1, k+1)| no recorte do rosto (cintilacao) e gradiente medio (serrilhado), 0-255.
+
+z10_antes      cintilacao 11.99  serrilhado 22.85
+z10_antesMip   cintilacao 13.90  serrilhado 22.13
+z10_depois     cintilacao 13.63  serrilhado 23.10
+z10_depoisMip  cintilacao 13.76  serrilhado 22.17
+z03_antes      cintilacao 15.52  serrilhado 17.00
+z03_depois     cintilacao 14.40  serrilhado 17.42
+z03_depoisMip  cintilacao 14.03  serrilhado 16.53
+
+LEITURA HONESTA: o numero NAO serve para decidir. O caminho da corrida passa por baixo de uma arvore e o mato
+balanca; a diferenca entre quadros e quase toda movimento e folhagem, nao textura do rosto (folha 9). Os mipmaps
+baixam o serrilhado 3-5%, dentro do ruido. A conclusao vem da folha 9 e da folha 3 olhadas quadro a quadro:
+- zoom 1,0 (padrao): a camera do jogo ve o heroi de cima; o rosto nao aparece (so o alto do cabelo), nada a cintilar no rosto;
+- zoom 0,3: nos quadros em que o rosto aparece, nao vejo cintilacao de textura em nenhuma das tres versoes.

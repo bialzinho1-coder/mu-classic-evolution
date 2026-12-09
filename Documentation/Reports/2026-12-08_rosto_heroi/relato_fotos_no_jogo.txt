@@ -1,0 +1,16 @@
+lugar: campo em (50.12709, 0.000171, 68.74826)
+heroi:  | camera do jogo fov 45 | ao abrir: Body_Armor[0]: ImageTexture 2048x2048 Rgb8 mipmaps=False filtro=LinearWithMipmaps | Body_Boots[0]: ImageTexture 2048x2048 Rgb8 mipmaps=False filtro=LinearWithMipmaps | Body_Gloves[0]: ImageTexture 2048x2048 Rgb8 mipmaps=False filtro=LinearWithMipmaps | Body_Helm[0]: ImageTexture 2048x2048 Rgb8 mipmaps=False filtro=LinearWithMipmaps | Body_Pants[0]: ImageTexture 2048x2048 Rgb8 mipmaps=False filtro=LinearWithMipmaps
+antes: res://Assets/Models/hero_knight.glb modo 3 -> Body_Armor[0]: CompressedTexture2D 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Boots[0]: CompressedTexture2D 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Gloves[0]: CompressedTexture2D 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Helm[0]: CompressedTexture2D 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Pants[0]: CompressedTexture2D 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps
+   antes baixo: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+   antes medio: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+   antes alto: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+depois: C:/tmp/heroi_hab/hero_knight_rosto.glb modo 1 -> Body_Armor[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Boots[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Gloves[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Helm[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Helm[1]: ImageTexture 2048x1024 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Pants[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps
+   depois baixo: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+   depois medio: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+   depois alto: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+depois_semsombra: C:/tmp/heroi_hab/hero_knight_rosto.glb modo 1 -> Body_Armor[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Boots[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Gloves[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Helm[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Helm[1]: ImageTexture 2048x1024 Dxt1 mipmaps=True filtro=LinearWithMipmaps | Body_Pants[0]: ImageTexture 2048x2048 Dxt1 mipmaps=True filtro=LinearWithMipmaps
+   depois_semsombra baixo: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+   depois_semsombra medio: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+   depois_semsombra alto: cabeça olhando 3.1 graus para baixo (Idle, quadro 0)
+tripo: modelo parado C:/tmp/rosto/ref/tripo_base3_float.glb (ok)
+filme: 100 quadros em C:/tmp/rosto/jogo_final/filme_depois_semsombra

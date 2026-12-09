@@ -1,0 +1,71 @@
+nos 77 77 iguais
+skin 0 juntas iguais True IBM dif 0.0
+malha Body_Armor primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha DK2_Sword primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Body_Boots primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Body_Gloves primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Body_Helm primitivas 1 2
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+   prim nova: vertices 591 dist ao vertice antigo mais proximo max 0.00e+00 juntas iguais True pesos dif max 0.0
+malha Body_Pants primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Set1_Armor.011 primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Set1_Boots.011 primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Set1_Gloves.011 primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Set1_Helm.009 primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+malha Set1_Pants.011 primitivas 1 1
+   prim 0 POSITION dif max 0.0
+   prim 0 JOINTS_0 dif max 0.0
+   prim 0 WEIGHTS_0 dif max 0.0
+   prim 0 NORMAL dif max 0.0
+   prim 0 TEXCOORD_0 dif max 0.0
+materiais ['DK2_Body_Mat', 'tripo_mat_01a22ed6', 'DK2_Bronze_Mat.002', 'DK2_Face_Mat']
+imagens [('DK2_Normal', 'image/webp'), ('dk2_color_face', 'image/webp'), ('DK2_ORM', 'image/webp'), ('Normal', 'image/webp'), ('Color', 'image/webp'), ('tripo_image_01a22ed6_2-tripo_image_01a22ed6_1', 'image/webp'), ('DK2_Bronze_Normal.002', 'image/webp'), ('DK2_Bronze_Color.002', 'image/webp'), ('DK2_Bronze_ORM.002', 'image/webp'), ('dk2_rosto', 'image/webp')]
+Set1_Helm: vertices 852 | rosto novo: dist ao vertice do elmo mais proximo mediana 0.0161 max 0.0377 (unidades do glb)
+rosto y 0.878..0.954 z -0.047..0.048 | elmo y 0.808..1.016 z -0.078..0.063

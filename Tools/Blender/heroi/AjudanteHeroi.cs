@@ -3,6 +3,7 @@ using System.Collections;
 using System.Reflection;
 using Godot;
 using MuClassicEvolution.Server.Persistence;
+using MUClassicEvolution.Client.Effects;
 
 namespace MUClassicEvolution.Client;
 
@@ -107,6 +108,77 @@ public partial class AjudanteHeroi : Node
         var model = (Node3D)Get(game, "_model")!;
         Game.ShowArmorTiers(Game.CollectArmorPieces(model), _ => tier < 0 ? ArmorSetRules.NoTier : tier);
         if (Get(game, "_sword") is Node3D sword) sword.Visible = weapon;
+    }
+
+    /// <summary>Só o elmo do degrau pedido (o resto sem armadura), e a arma.</summary>
+    public void WearHelm(Node game, int tier, bool weapon)
+    {
+        var model = (Node3D)Get(game, "_model")!;
+        Game.ShowArmorTiers(Game.CollectArmorPieces(model), slot => slot == EquipmentSlot.Helm ? tier : ArmorSetRules.NoTier);
+        if (Get(game, "_sword") is Node3D sword) sword.Visible = weapon;
+    }
+
+    /// <summary>Teste: filtro da sombra do sol (0 Hard, 1 SoftVeryLow, 2 SoftLow...) e TAA na tela, por cima do nível gráfico.</summary>
+    public void ShadowFilter(Node game, int quality, bool taa)
+    {
+        if (quality >= 0) RenderingServer.DirectionalSoftShadowFilterSetQuality((RenderingServer.ShadowQuality)quality);
+        ((Node)game).GetViewport().UseTaa = taa;
+    }
+
+    /// <summary>
+    /// Teste da rodada 3: um golpe de habilidade com o rastro na lâmina e o efeito no alvo, pelas mesmas funções do jogo
+    /// (PlayAction, StartWeaponTrail, WeaponStrikeVfx.Play). kind = "Slash" ou "Cyclone". A arma tem de estar à mostra.
+    /// </summary>
+    public void SkillVfx(Node game, string kind)
+    {
+        var g = (Game)game;
+        var clip = kind == "Cyclone" ? "SkillCyclone" : "SkillSlash";
+        var style = kind == "Cyclone" ? WeaponStrikeVfx.Cyclone : WeaponStrikeVfx.Slash;
+        PlayAction(game, clip, 1.0);
+        typeof(Game).GetMethod("StartWeaponTrail", Any)!.Invoke(g, new object?[] { style.Color, clip, true });
+        var player = (Node3D)Get(game, "_player")!;
+        var model = (Node3D)Get(game, "_model")!;
+        var fwd = new Vector3(Mathf.Sin(model.Rotation.Y), 0, Mathf.Cos(model.Rotation.Y));
+        var feet = player.GlobalPosition;
+        g.GetTree().CreateTimer(0.35).Timeout += () => WeaponStrikeVfx.Play(g, feet, fwd, feet + fwd * 2f, style);
+    }
+
+    /// <summary>Liga a medida do tempo de desenho da tela (CPU e GPU do RenderingServer).</summary>
+    public void MeasureRender(Node game, bool on) =>
+        RenderingServer.ViewportSetMeasureRenderTime(((Node)game).GetViewport().GetViewportRid(), on);
+
+    /// <summary>Tempo do último quadro desenhado: x = CPU do render (ms), y = GPU (ms).</summary>
+    public Vector2 RenderTimes(Node game)
+    {
+        var rid = ((Node)game).GetViewport().GetViewportRid();
+        return new Vector2((float)RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid), (float)RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
+    }
+
+    private MeshInstance3D? _shade;
+
+    /// <summary>
+    /// Sombra de parede/árvore sobre o herói, para o teste: uma placa que só joga sombra (não aparece), posta entre o sol
+    /// e o herói, a <paramref name="up"/> metros de altura ao longo do raio do sol. on=false tira. Devolve a direção do sol.
+    /// </summary>
+    public Vector3 ShadeHero(Node game, bool on, float up)
+    {
+        _shade?.QueueFree();
+        _shade = null;
+        DirectionalLight3D? sun = null;
+        foreach (var n in ((Node)game).GetTree().Root.FindChildren("*", nameof(DirectionalLight3D), true, false))
+            if (n is DirectionalLight3D { ShadowEnabled: true } l) { sun = l; break; }
+        if (sun is null) return Vector3.Zero;
+        var toSun = sun.GlobalTransform.Basis.Z.Normalized();          // a luz vai para -Z: o sol fica em +Z
+        if (!on) return toSun;
+        var player = (Node3D)Get(game, "_player")!;
+        _shade = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(4f, 0.2f, 4f) },
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly,
+        };
+        ((Node)game).AddChild(_shade);
+        _shade.GlobalPosition = player.GlobalPosition + Vector3.Up * 1.0f + toSun * up;
+        return toSun;
     }
 
     /// <summary>O que o jogo calculou para o herói neste quadro.</summary>
@@ -325,7 +397,7 @@ public partial class AjudanteHeroi : Node
             var src = (MeshInstance3D)n;
             if (model.FindChild(src.Name, true, false) is not MeshInstance3D dst) continue;
             var mesh = src.Mesh;
-            if (mode is 1 or 2)
+            if (mode is 1 or 2 or 4)
                 for (var s = 0; s < mesh.GetSurfaceCount(); s++)
                     if (mesh.SurfaceGetMaterial(s) is StandardMaterial3D m && !done.ContainsKey(m.GetInstanceId()))
                     {
@@ -347,6 +419,7 @@ public partial class AjudanteHeroi : Node
         var img = tex.GetImage();
         if (img.IsCompressed()) img.Decompress();
         if (mode == 2) img.ClearMipmaps();
+        else if (mode == 4) img.GenerateMipmaps();     // só mipmaps, sem comprimir: o que a correção proposta no ReadModelFile faz
         else
         {
             img.GenerateMipmaps();
@@ -364,6 +437,60 @@ public partial class AjudanteHeroi : Node
         var model = (Node)Get(game, "_model")!;
         foreach (var n in model.FindChildren("*Helm*", "MeshInstance3D", true, false))
             ((MeshInstance3D)n).CastShadow = on ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+    }
+
+    /// <summary>
+    /// O material do rosto (DK2_Face_Mat) deixa de RECEBER sombra (BaseMaterial3D.DisableReceiveShadows): o pontilhado
+    /// da sombra suave some do rosto, e a sombra do herói no chão continua inteira. Devolve quantos materiais mudou.
+    /// </summary>
+    public int FaceReceivesShadow(Node game, bool on)
+    {
+        var model = (Node)Get(game, "_model")!;
+        var changed = 0;
+        foreach (var n in model.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            for (var s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+                if (mi.Mesh.SurfaceGetMaterial(s) is BaseMaterial3D m && m.ResourceName.StartsWith("DK2_Face_Mat"))
+                {
+                    m.DisableReceiveShadows = !on;
+                    changed++;
+                }
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// Custo de ler o .glb direto do arquivo (como Game.ReadModelFile) e de gerar os mipmaps das texturas depois:
+    /// "leitura ms; mipmaps ms; texturas". As texturas ficam com mipmaps (para medir, não muda o herói em cena).
+    /// </summary>
+    public string MipmapCost(string path)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var doc = new GltfDocument();
+        var state = new GltfState();
+        if (doc.AppendFromFile(path, state) != Error.Ok || doc.GenerateScene(state) is not Node3D scene) return "erro";
+        var read = sw.Elapsed.TotalMilliseconds;
+        sw.Restart();
+        var count = 0;
+        var seen = new System.Collections.Generic.HashSet<ulong>();
+        foreach (var n in scene.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mesh = ((MeshInstance3D)n).Mesh;
+            for (var s = 0; s < mesh.GetSurfaceCount(); s++)
+                if (mesh.SurfaceGetMaterial(s) is BaseMaterial3D m)
+                    foreach (var p in new[] { BaseMaterial3D.TextureParam.Albedo, BaseMaterial3D.TextureParam.Normal, BaseMaterial3D.TextureParam.Roughness, BaseMaterial3D.TextureParam.Metallic })
+                        if (m.GetTexture(p) is ImageTexture t && seen.Add(t.GetInstanceId()))
+                        {
+                            var img = t.GetImage();
+                            if (!img.HasMipmaps()) img.GenerateMipmaps();
+                            t.SetImage(img);
+                            count++;
+                        }
+        }
+        var mips = sw.Elapsed.TotalMilliseconds;
+        scene.QueueFree();
+        return $"leitura {read:F0} ms; mipmaps {mips:F0} ms; {count} texturas";
     }
 
     /// <summary>Formato, tamanho e mipmaps de cada textura de cor das malhas Body_* visíveis.</summary>

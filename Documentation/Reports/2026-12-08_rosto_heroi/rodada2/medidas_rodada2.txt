@@ -1,0 +1,36 @@
+Emenda de cor (0-255, media dos 3 canais) dos dois lados de cada aresta de emenda, amostrada ao longo da aresta (C:\tmp\rosto\r2\emenda3.py).
+ESCONDIDA = o triangulo antigo nao e o primeiro visto de frente, dos lados nem de baixo (canto de dentro do olho, narina, boca).
+
+rodada1 nova_x_nova                          arestas   49  media   3.5  mediana   1.0  p95  14.6
+rodada1 nova_x_antiga nenhuma
+rodada1 antiga_x_antiga(costura do atlas)    arestas  137  media   2.2  mediana   1.6  p95   6.1
+rodada1 nova_x_antiga (cabelo de um lado)    arestas  151  media   6.5  mediana   1.0  p95  32.0
+rodada1 nova_x_antiga (pele x pele)          arestas   56  media   8.2  mediana   1.7  p95  34.7
+rodada1 nova_x_antiga ESCONDIDA (cabelo de um lado) arestas   27  media  24.0  mediana   2.2  p95 112.7
+rodada1 nova_x_antiga ESCONDIDA (pele x pele) arestas    5  media  21.9  mediana   9.0  p95  60.7
+
+rodada2 nova_x_nova                          arestas   49  media   3.2  mediana   1.0  p95  13.0
+rodada2 nova_x_antiga nenhuma
+rodada2 antiga_x_antiga(costura do atlas)    arestas  137  media   2.2  mediana   1.6  p95   6.1
+rodada2 nova_x_antiga (cabelo de um lado)    arestas  151  media   6.5  mediana   1.0  p95  33.3
+rodada2 nova_x_antiga (pele x pele)          arestas   56  media   8.6  mediana   2.7  p95  35.2
+rodada2 nova_x_antiga ESCONDIDA (cabelo de um lado) arestas   27  media  24.2  mediana   2.5  p95 113.4
+rodada2 nova_x_antiga ESCONDIDA (pele x pele) arestas    5  media  22.7  mediana  16.2  p95  60.8
+
+Tom da pele so nas ilhas novas, render sem luz (C:\tmp\rosto\r2\tom.py): desvio padrao da cromaticidade r/(r+g+b) borrada ~0,5 cm, e p95 do vermelho acima da mediana.
+orto_proj.png frente: dp 0.0055  vermelho p95 +0.0085 | perfil_dir: dp 0.0060  vermelho p95 +0.0132 | perfil_esq: dp 0.0055  vermelho p95 +0.0097
+orto_r1.png frente: dp 0.0092  vermelho p95 +0.0184 | perfil_dir: dp 0.0108  vermelho p95 +0.0224 | perfil_esq: dp 0.0068  vermelho p95 +0.0138
+orto_r2.png frente: dp 0.0070  vermelho p95 +0.0129 | perfil_dir: dp 0.0093  vermelho p95 +0.0198 | perfil_esq: dp 0.0051  vermelho p95 +0.0106
+
+Saida do rosto.py da rodada 2:
+rosto: 541 de 3033 triangulos do Body_Helm vao para as ilhas novas (frente 405, lado_direito 65, lado_esquerdo 60, queixo 11)
+ilha frente: 405 triangulos, 59.3 texels/cm (no atlas do jogo: ~13)
+ilha lado_direito: 65 triangulos, 71.6 texels/cm (no atlas do jogo: ~13)
+ilha lado_esquerdo: 60 triangulos, 66.6 texels/cm (no atlas do jogo: ~13)
+ilha queixo: 11 triangulos, 100.6 texels/cm (no atlas do jogo: ~13)
+queixo: pele no tom do rosto [194, 132, 118] (0-255)
+emenda entre ilhas: 49 arestas, 133836 texels misturados ate 4 mm
+tom igualado em 3D: 838775 texels, 41403 pontos da cabeca antiga, 64 vertices na emenda exata com ela; pele alvo [1.29 0.89 0.81] (luminancia 0.60, puxada 0.35; cor puxada 0.85; alcance 1.0 cm)
+retrato: peso > 0,5 em 32% das ilhas; peso medio 0.32
+rugosidade: atlas 0.624 no rosto -> 0.70 na ilha nova; metal 0
+gravado C:/tmp/heroi_hab/hero_knight_rosto2.glb (6.44 MB; textura do rosto 87 KB)
