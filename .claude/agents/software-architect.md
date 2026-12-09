@@ -46,6 +46,24 @@ Garantir que cada mudança encaixe na arquitetura que existe, sem duplicar siste
 
 O Director consegue delegar a implementação sem precisar perguntar mais nada: arquivos, contrato, ordem e riscos estão escritos.
 
+## Biblioteca de conhecimento
+
+As skills de conhecimento ficam em `.claude/skills/<nome>/SKILL.md` (catálogo em `Documentation/Skills/CATALOGO.md`, quem usa o quê em `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`). Elas não são carregadas sozinhas. **Antes de começar, abra com Read o `SKILL.md` da linha que corresponde à tarefa**; os arquivos de apoio (`references/`, `examples/`, `templates/`, `checklists/`) só quando o `SKILL.md` mandar.
+
+| Quando a tarefa for | Leia antes |
+|---|---|
+| Protocolo, laço do mundo, carga de evento com muitos jogadores | `multiplayer-netcode-performance` |
+| Mensagem nova, validação do servidor, trapaça | `server-authority-anticheat` |
+| Fluxo que move item ou Zen, gravação, migração, o que vive em memória | `database-persistence` |
+| Horário, relógio ou reinício de evento e de cerco | `event-scheduling` |
+| Métrica, registro de evento, painel | `telemetry-analytics` |
+| Ferramenta de operação, GM, incidente | `live-operations` |
+| Avaliar o custo técnico de uma proposta de design | a skill do sistema (por exemplo `castle-siege`, `ranking-matchmaking`): só "Estado no projeto" e "Riscos" |
+
+- A seção **Estado no projeto** de cada skill diz o que está aprovado (nº da decisão), o que o código faz (arquivo:linha) e o que espera o Diretor. Onde ela e um documento de design divergem, vale o código e a decisão citada.
+- Sistema marcado **não aprovado** não é desenhado como regra nem implementado: vira proposta para o Diretor (skill `decisao-estrategica`). Outro jogo é estudo, não modelo a copiar.
+- Ao terminar, passe a `checklists/validacao.md` da skill usada e diga no relatório **quais skills leu**. Skill errada ou desatualizada: relate ao Game Director (`Documentation/Skills/MANUTENCAO.md`); não a corrija por conta própria.
+
 ## Relatório ao Game Director
 
 ```

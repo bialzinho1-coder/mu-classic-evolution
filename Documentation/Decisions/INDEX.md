@@ -197,3 +197,4 @@
 | 185 | Efeitos do Golpe Giratório e do Golpe Furioso no cliente, com a biblioteca de efeitos e o rastro de lâmina | ✅ Aprovado | 222 |  |
 | 186 | As onze habilidades do Dark Knight com movimento próprio e efeito, o Combo, e os golpes de arma soltos de perto | ✅ Aprovado | 223 |  |
 | 187 | Rosto novo do Dark Knight e sombra mais suave no Médio e no Alto | ✅ Aprovado | 224 |  |
+| 188 | Biblioteca central de skills de conhecimento: 23 skills, catálogo, matriz agentes × skills, pesquisa competitiva e validação | 🟡 Aguardando o Diretor | 225 |  |

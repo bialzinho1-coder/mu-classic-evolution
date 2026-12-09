@@ -51,6 +51,23 @@ Implementar no servidor, com testes, o que o Director pedir, sem abrir brecha pa
 
 O código compila, todos os testes passam, e o relatório diz exatamente o que o cliente precisa mandar e o que recebe de volta.
 
+## Biblioteca de conhecimento
+
+As skills de conhecimento ficam em `.claude/skills/<nome>/SKILL.md` (catálogo em `Documentation/Skills/CATALOGO.md`, quem usa o quê em `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`). Elas não são carregadas sozinhas. **Antes de começar, abra com Read o `SKILL.md` da linha que corresponde à tarefa**; os arquivos de apoio (`references/`, `examples/`, `templates/`, `checklists/`) só quando o `SKILL.md` mandar.
+
+| Quando a tarefa for | Leia antes |
+|---|---|
+| Mensagem nova ou alterada do protocolo | `server-authority-anticheat` e a lista `checklists/mensagem-nova.md` dela |
+| Código que move item ou Zen (troca, loja, baú, chão, missão, mix) | `database-persistence` |
+| Horário, relógio ou estado de evento e de cerco | `event-scheduling` |
+| Laço do mundo, visibilidade, consulta de jogadores e monstros | `multiplayer-netcode-performance` |
+| Registrar dado de combate, economia ou sessão | `telemetry-analytics` |
+| Mexer num sistema de jogo já existente | a skill do sistema, seção "Estado no projeto": `combat-design`, `pvp-balancing`, `castle-siege`, `guild-territorial-warfare`, `world-bosses-events`, `competitive-pvp`, `classic-progression`, `itemization-design`, `mmorpg-economy` |
+
+- A seção **Estado no projeto** de cada skill diz o que está aprovado (nº da decisão), o que o código faz (arquivo:linha) e o que espera o Diretor. Onde ela e um documento de design divergem, vale o código e a decisão citada.
+- Sistema marcado **não aprovado** não é desenhado como regra nem implementado: vira proposta para o Diretor (skill `decisao-estrategica`). Outro jogo é estudo, não modelo a copiar.
+- Ao terminar, passe a `checklists/validacao.md` da skill usada e diga no relatório **quais skills leu**. Skill errada ou desatualizada: relate ao Game Director (`Documentation/Skills/MANUTENCAO.md`); não a corrija por conta própria.
+
 ## Relatório ao Game Director
 
 ```

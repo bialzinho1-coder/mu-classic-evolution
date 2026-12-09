@@ -96,6 +96,10 @@ Vale também para a equipe: quando dois especialistas discordam e a escolha muda
 - O que foi pesquisado fica escrito, para ninguém pesquisar de novo.
 - `DECISIONS.md` nunca é lido inteiro: usa-se o [índice](../Decisions/INDEX.md).
 
+## Biblioteca de conhecimento
+
+Além das skills de procedimento, a equipe tem 23 skills de **conhecimento** (design competitivo, engenharia de multijogador, operação e identidade), criadas em 2026-12-09 a pedido do Diretor. O catálogo está em [`../Skills/CATALOGO.md`](../Skills/CATALOGO.md); quais cada agente lê, quem revisa quem e o que espera o Diretor, em [`../Skills/MATRIZ_AGENTES_SKILLS.md`](../Skills/MATRIZ_AGENTES_SKILLS.md); como manter, em [`../Skills/MANUTENCAO.md`](../Skills/MANUTENCAO.md). Regras: só o `mu-game-designer` pré-carrega uma delas (`mmorpg-game-design`); os outros agentes leem sob demanda, com Read, a skill da tarefa, pela tabela "Biblioteca de conhecimento" do próprio arquivo; o Game Director indica a skill no pedido ao delegar; skill descreve e prepara a decisão, nunca decide; sistema marcado "não aprovado" numa skill não é desenhado nem implementado sem o "sim" do Diretor.
+
 ## Onde abrir a sessão
 
 O `CLAUDE.md`, os agentes e as skills só são carregados automaticamente em sessões abertas na pasta `C:\MUClassicEvolution`.

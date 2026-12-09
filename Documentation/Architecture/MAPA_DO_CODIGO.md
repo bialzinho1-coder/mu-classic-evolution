@@ -123,6 +123,10 @@ Consequências:
 
 Para acrescentar uma mensagem: opcode em `GameOpcode` → leitura e escrita em um `*Messages.cs` → método na interface e no serviço → um ramo `else if (header.Opcode == …)` com o seu `Handle…Async` em `GameTcpListener` → método em `ServerConnection` → teste de ida e volta em `Server.Network.Tests`.
 
+## Biblioteca de conhecimento dos agentes (#188)
+
+Não é código do jogo. As skills de conhecimento ficam em `.claude/skills/<nome>/` (`SKILL.md`, `references/`, `examples/`, `checklists/`, `templates/`); o catálogo, a matriz agentes × skills, o formato, a manutenção e a validação em `Documentation/Skills/`; a pesquisa de outros jogos em `Documentation/Research/Competitivo/`. `python Tools/Docs/validar_skills.py` confere formato, links e se cada `arquivo:linha` citado existe: rode depois de mexer numa skill **e depois de mudar de lugar um arquivo de código que as skills citam**.
+
 ## Arquivos grandes
 
 Os que mais concentram mudanças, e por isso têm sempre um dono só por tarefa: `Client/Scripts/Game.cs` (cerca de 1.800 linhas), `Client/Scripts/Network/ServerConnection.cs` (1.200), `Server.Network/GameTcpListener.cs` (900).

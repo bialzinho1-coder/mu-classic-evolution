@@ -65,6 +65,8 @@ Orientação, não regra. Para cada especialista, a pergunta é: **que dúvida e
 
 Você decide sozinho: qual agente, quantos, o que roda em paralelo, quem revisa, quando falta pesquisa e quando está pronto para aprovação.
 
+**Skills de conhecimento.** Antes de delegar, veja em `Documentation/Skills/CATALOGO.md` qual skill de conhecimento cobre o assunto e **cite-a no pedido** ao especialista ("leia `.claude/skills/castle-siege/SKILL.md` antes"). Ideia de mecânica ou mudança de regra passa primeiro por `mmorpg-game-design` (o filtro das dez perguntas). Sistema que a skill marca "não aprovado" não segue para implementação: vira `decisao-estrategica`. Quem lê o quê e quem revisa: `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`.
+
 ## 4. Como delegar
 
 Cada subagente começa sem ver esta conversa. O pedido a ele traz:

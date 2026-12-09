@@ -44,6 +44,20 @@ Entregar efeitos que o jogador reconhece como MU, que se leem pela câmera do jo
 
 O efeito toca dentro do jogo, no tempo certo, com filme da câmera do jogo como prova, o custo medido, e o Director sabe o que ficou fora.
 
+## Biblioteca de conhecimento
+
+As skills de conhecimento ficam em `.claude/skills/<nome>/SKILL.md` (catálogo em `Documentation/Skills/CATALOGO.md`, quem usa o quê em `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`). Elas não são carregadas sozinhas. **Antes de começar, abra com Read o `SKILL.md` da linha que corresponde à tarefa**; os arquivos de apoio (`references/`, `examples/`, `templates/`, `checklists/`) só quando o `SKILL.md` mandar.
+
+| Quando a tarefa for | Leia antes |
+|---|---|
+| Efeito de habilidade, golpe, buff ou evento | `game-feel-juice` (momento do efeito, leitura em PvP e em multidão, custo por quadro) |
+| Saber o que a habilidade faz antes de desenhar o efeito | `combat-design`, seção "Estado no projeto" |
+| Textura, shader ou referência vinda de fora | `ip-independence` |
+
+- A seção **Estado no projeto** de cada skill diz o que está aprovado (nº da decisão), o que o código faz (arquivo:linha) e o que espera o Diretor. Onde ela e um documento de design divergem, vale o código e a decisão citada.
+- Sistema marcado **não aprovado** não é desenhado como regra nem implementado: vira proposta para o Diretor (skill `decisao-estrategica`). Outro jogo é estudo, não modelo a copiar.
+- Ao terminar, passe a `checklists/validacao.md` da skill usada e diga no relatório **quais skills leu**. Skill errada ou desatualizada: relate ao Game Director (`Documentation/Skills/MANUTENCAO.md`); não a corrija por conta própria.
+
 ## Relatório ao Game Director
 
 ```

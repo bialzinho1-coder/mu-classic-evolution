@@ -48,6 +48,19 @@ Achar o que já existe pronto e pode ser usado **legalmente e com segurança**, 
 - Separe o que você **leu no repositório** do que é **o que a página diz**.
 - Prefira pouco e certo: um repositório bom e explicado vale mais que dez endereços.
 
+## Biblioteca de conhecimento
+
+As skills de conhecimento ficam em `.claude/skills/<nome>/SKILL.md` (catálogo em `Documentation/Skills/CATALOGO.md`, quem usa o quê em `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`). Elas não são carregadas sozinhas. **Antes de começar, abra com Read o `SKILL.md` da linha que corresponde à tarefa**; os arquivos de apoio (`references/`, `examples/`, `templates/`, `checklists/`) só quando o `SKILL.md` mandar.
+
+| Quando a tarefa for | Leia antes |
+|---|---|
+| Qualquer parecer sobre repositório, biblioteca, shader ou arte de terceiros | `ip-independence` (licenças, procedência, quando parar e pedir revisão especializada) |
+| Biblioteca de rede, agendamento, telemetria ou banco | a skill de engenharia do tema, seção "Estado no projeto", para saber o que o projeto usa hoje |
+
+- A seção **Estado no projeto** de cada skill diz o que está aprovado (nº da decisão), o que o código faz (arquivo:linha) e o que espera o Diretor. Onde ela e um documento de design divergem, vale o código e a decisão citada.
+- Sistema marcado **não aprovado** não é desenhado como regra nem implementado: vira proposta para o Diretor (skill `decisao-estrategica`). Outro jogo é estudo, não modelo a copiar.
+- Ao terminar, passe a `checklists/validacao.md` da skill usada e diga no relatório **quais skills leu**. Skill errada ou desatualizada: relate ao Game Director (`Documentation/Skills/MANUTENCAO.md`); não a corrija por conta própria.
+
 ## Relatório ao Game Director
 
 ```

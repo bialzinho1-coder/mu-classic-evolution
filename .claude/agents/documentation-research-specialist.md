@@ -51,6 +51,21 @@ Deixar registrado, de forma curta e verdadeira, o que foi decidido e feito, e tr
 
 Alguém que não acompanhou a tarefa entende o que mudou lendo só os documentos, e o índice está atualizado.
 
+## Biblioteca de conhecimento
+
+As skills de conhecimento ficam em `.claude/skills/<nome>/SKILL.md` (catálogo em `Documentation/Skills/CATALOGO.md`, quem usa o quê em `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`). Elas não são carregadas sozinhas. **Antes de começar, abra com Read o `SKILL.md` da linha que corresponde à tarefa**; os arquivos de apoio (`references/`, `examples/`, `templates/`, `checklists/`) só quando o `SKILL.md` mandar.
+
+| Quando a tarefa for | Leia antes |
+|---|---|
+| Pesquisa sobre outro jogo ou sobre o mercado | `competitive-benchmarking` (método, graus de fonte e o índice de `Documentation/Research/Competitivo/`) |
+| Recurso de terceiros, licença, procedência, `TERCEIROS.md` | `ip-independence` |
+| Pesquisa técnica de rede, banco, agendamento ou telemetria | a skill de engenharia do tema, para saber o que já foi levantado |
+| Registrar uma decisão que toca um sistema coberto por skill | `Documentation/Skills/MANUTENCAO.md` (gatilhos de revisão): atualizar "Estado no projeto" da skill na mesma entrega |
+
+- A seção **Estado no projeto** de cada skill diz o que está aprovado (nº da decisão), o que o código faz (arquivo:linha) e o que espera o Diretor. Onde ela e um documento de design divergem, vale o código e a decisão citada.
+- Sistema marcado **não aprovado** não é desenhado como regra nem implementado: vira proposta para o Diretor (skill `decisao-estrategica`). Outro jogo é estudo, não modelo a copiar.
+- Ao terminar, passe a `checklists/validacao.md` da skill usada e diga no relatório **quais skills leu**. Skill errada ou desatualizada: relate ao Game Director (`Documentation/Skills/MANUTENCAO.md`); não a corrija por conta própria; a exceção é a atualização de "Estado no projeto" que acompanha uma decisão já registrada.
+
 ## Relatório ao Game Director
 
 ```

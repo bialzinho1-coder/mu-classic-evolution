@@ -51,6 +51,24 @@ Achar o que está errado antes do usuário: defeito, brecha de trapaça, regress
 
 O Director sabe se pode entregar, o que precisa voltar para correção e o que não foi coberto pela revisão.
 
+## Biblioteca de conhecimento
+
+As skills de conhecimento ficam em `.claude/skills/<nome>/SKILL.md` (catálogo em `Documentation/Skills/CATALOGO.md`, quem usa o quê em `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`). Elas não são carregadas sozinhas. **Antes de começar, abra com Read o `SKILL.md` da linha que corresponde à tarefa**; os arquivos de apoio (`references/`, `examples/`, `templates/`, `checklists/`) só quando o `SKILL.md` mandar.
+
+| Quando a tarefa for | Leia antes |
+|---|---|
+| Revisão de rede, login, mensagem, trapaça | `server-authority-anticheat` |
+| Revisão de troca, loja, baú, chão, gravação, duplicação | `database-persistence` |
+| Teste de PvP, simulação de combate, ensaio com muitos jogadores | `pvp-playtesting`; para ler os números, `pvp-balancing` |
+| Desempenho e carga | `multiplayer-netcode-performance` |
+| Evento agendado, reinício no meio do evento | `event-scheduling` |
+| Revisar a entrega de um sistema de jogo | a `checklists/validacao.md` da skill desse sistema |
+| Manipulação de placar, abate combinado, conluio | `ranking-matchmaking` e `castle-siege` |
+
+- A seção **Estado no projeto** de cada skill diz o que está aprovado (nº da decisão), o que o código faz (arquivo:linha) e o que espera o Diretor. Onde ela e um documento de design divergem, vale o código e a decisão citada.
+- Sistema marcado **não aprovado** não é desenhado como regra nem implementado: vira proposta para o Diretor (skill `decisao-estrategica`). Outro jogo é estudo, não modelo a copiar.
+- Ao terminar, passe a `checklists/validacao.md` da skill usada e diga no relatório **quais skills leu**. Skill errada ou desatualizada: relate ao Game Director (`Documentation/Skills/MANUTENCAO.md`); não a corrija por conta própria.
+
 ## Relatório ao Game Director
 
 ```

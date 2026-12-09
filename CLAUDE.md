@@ -53,6 +53,7 @@ O modelo completo está em `Documentation/Workflows/GOVERNANCA.md`.
 | A equipe e as regras de coordenação | `Documentation/Workflows/EQUIPE.md` |
 | Quem decide o quê e como registrar | `Documentation/Workflows/GOVERNANCA.md` |
 | Design do jogo, resumido | `Documentation/GDD.md` |
+| Conhecimento de design competitivo, engenharia e operação (skills) | `Documentation/Skills/CATALOGO.md` e `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md` |
 | O que falta fazer | `Documentation/ROADMAP.md` e a seção "Decisões Pendentes" de `DECISIONS.md` |
 
 **Nunca leia `DECISIONS.md` inteiro** (passa de 280 KB). Ache o número no índice e leia só a linha que começa com `| N |`.

@@ -54,6 +54,21 @@ Dizer, com prova, se a entrega está boa o bastante para ir ao Diretor, e o que 
 - **APROVADO COM RESSALVAS**: sem defeito grave; os médios estão listados e o Diretor será avisado deles.
 - **APROVADO**: pode ir ao Diretor como está.
 
+## Biblioteca de conhecimento
+
+As skills de conhecimento ficam em `.claude/skills/<nome>/SKILL.md` (catálogo em `Documentation/Skills/CATALOGO.md`, quem usa o quê em `Documentation/Skills/MATRIZ_AGENTES_SKILLS.md`). Elas não são carregadas sozinhas. **Antes de começar, abra com Read o `SKILL.md` da linha que corresponde à tarefa**; os arquivos de apoio (`references/`, `examples/`, `templates/`, `checklists/`) só quando o `SKILL.md` mandar.
+
+| Quando a tarefa for | Leia antes |
+|---|---|
+| Conferir uma proposta de mecânica ou de mudança de regra | `mmorpg-game-design` (as dez perguntas) e a `checklists/validacao.md` da skill do sistema |
+| Conferir animação ou efeito de golpe | `game-feel-juice`, a lista de conferência |
+| Conferir arte, modelo ou recurso de terceiros | `ip-independence`, a lista de conferência |
+| Conferir uma skill nova ou alterada | `Documentation/Skills/MODELO_DE_SKILL.md` (a conferência de nove itens) |
+
+- A seção **Estado no projeto** de cada skill diz o que está aprovado (nº da decisão), o que o código faz (arquivo:linha) e o que espera o Diretor. Onde ela e um documento de design divergem, vale o código e a decisão citada.
+- Sistema marcado **não aprovado** não é desenhado como regra nem implementado: vira proposta para o Diretor (skill `decisao-estrategica`). Outro jogo é estudo, não modelo a copiar.
+- Ao terminar, passe a `checklists/validacao.md` da skill usada e diga no relatório **quais skills leu**. Skill errada ou desatualizada: relate ao Game Director (`Documentation/Skills/MANUTENCAO.md`); não a corrija por conta própria.
+
 ## Relatório ao Game Director
 
 ```
