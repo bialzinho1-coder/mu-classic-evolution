@@ -3,7 +3,10 @@
 do jogo original: sao poses-chave nossas, resolvidas por cinematica inversa (rig.py) para o esqueleto que receber.
 
 Conjunto BASE (igual para todas as classes): Idle, Walk, Run, Hit, Death.
-Golpes do Dark Knight: Attack, Attack2, SkillDown, SkillThrust, SkillUp, SkillSpin, SkillSlash, Buff.
+Golpes do Dark Knight: Attack, Attack2 e um clipe por habilidade (2026-12-08): SkillDown, SkillRage, SkillThrust,
+SkillDeathStab, SkillImpale, SkillUp, SkillCyclone, SkillSpin, SkillSlash, Buff, SkillDefense (todos de uma mao, que
+e o que o jogo de hoje mostra), mais as variantes SkillSlash2H (espadao) e SkillImpale2H (haste), que so entram
+quando as posturas (#179) ligarem no cliente.
 
 Referencia de jeito de corpo: o MU classico (videos do Diretor, so para olhar): em pe, ereto e simples; arma apontando
 para o chao; golpe que sobe atras do ombro, corta e SEGURA a pose final; corrida inclinada.
@@ -92,6 +95,17 @@ def arm_uf(u, f, **extra):
             "uf": [float(x) for x in u] + [float(x) for x in f]}
     out_.update(extra)
     return out_
+
+
+def thumb_blade(hand, psi, g=GRIP_BETA):
+    """Para onde a lamina aponta (peito) com o braco dado (arm/arm_uf) e o antebraco torcido psi graus a partir do
+    polegar neutro, o punho reto (g = GRIP_BETA). Serve para escrever a lamina de um golpe sem pedir torcao demais."""
+    u, f = unit(np.array(hand["uf"][:3])), unit(np.array(hand["uf"][3:]))
+    n0 = unit(np.cross(unit(np.cross(u, f)), f))
+    th = math.radians(-psi)
+    e = math.cos(th) * n0 + math.sin(th) * np.cross(f, n0)
+    gr = math.radians(g)
+    return [float(x) for x in unit(math.cos(gr) * f + math.sin(gr) * e)]
 
 
 def finalize(P, log=None, t=0.0):
@@ -194,6 +208,8 @@ def edit(base, **changes):
     quadril e a coluna da propria pose, e a intencao fica guardada: se a coluna mudar num edit seguinte, a mira se mantem."""
     P = copy.deepcopy(base)
     changes = dict(changes)
+    arm_b = changes.pop("armB", None)
+    arm_bw = changes.pop("armBw", None)            # o mesmo, com o antebraco no espaco do PERSONAGEM
     for side, hand in (("armR", "handR"), ("armL", "handL")):      # braco dado por direcoes (braco, antebraco)
         if side in changes:
             u, f = changes.pop(side)
@@ -225,6 +241,21 @@ def edit(base, **changes):
         if "pos_w" in P[hand]:
             c = C @ np.asarray(P[hand]["pos_w"], float)
             P[hand]["pos"] = [float(c[0]), float(c[1]), float(c[2] * sg)]
+    if arm_bw is not None:
+        arm_b = (tuple(float(x) for x in C @ unit(np.asarray(arm_bw[0], float))),) + tuple(arm_bw[1:])
+    if arm_b is not None:
+        # armB=(antebraco, flexao do cotovelo[, torcao]) (2026-12-08, rodada 2): o braco de cima e posto de modo que a
+        # lamina pedida fique do lado do polegar com o antebraco SEM torcer (o polegar neutro aponta para onde o
+        # cotovelo dobra). Antes, golpes escritos por (braco, antebraco) livres pediam a torcao no limite (+-85).
+        f, fl = unit(np.asarray(arm_b[0], float)), math.radians(arm_b[1])
+        b = unit(np.asarray(P["blade"], float))
+        n = unit(b - float(np.dot(b, f)) * f)
+        if len(arm_b) > 2:                       # torcao pedida (graus, + = como a do descanso): gira n em volta de f
+            r = math.radians(float(arm_b[2]))
+            n = n * math.cos(r) + np.cross(f, n) * math.sin(r)
+        u = f * math.cos(fl) - n * math.sin(fl)
+        keep = {k: v for k, v in P["handR"].items() if k not in ("pos", "pos_w", "pole", "auto", "uf")}
+        P["handR"] = arm_uf(u, f, **keep)
     return P
 
 
@@ -562,26 +593,33 @@ _b_lift = edit(mix(stand(), _b_wind, 0.45), handR=arm(60.0, 30.0, 90.0, -30.0, s
 ATTACK2 = [(0.0, stand(), "s"), (0.085, _b_lift, "in"), (0.17, _b_wind, "out"), (0.215, _b_mid, "in"), (0.256, _b_hit, "lin"),
            (0.30, _b_pass, "out"), (0.37, _b_end, "s"), (0.46, _b_set, "s"), (0.57, _b_rel, "s"), (0.70, _b_back, "in"), (0.80, stand(), "out")]
 
-# ---- SkillSlash: corte largo de reves (da esquerda para a direita): o contrario do Attack. Aqui quem avanca meio
-# passo e o pe DIREITO (o corte vai para a direita); o esquerdo fica atras com o calcanhar um pouco no ar.
-_s_wind = P_(hip=[-0.025, -0.022, -0.020], hip_rot=[10.0, 1.0, 0.0], spine=[30.0, 3.0, -2.0], head=[-3.0, -3.0, 0.0],
-             handR=arm(84.0, 6.0, 92.0, 50.0, shrug=0.0), blade=[-0.45, 0.35, -0.82], handL=_L_BACK, footR=_F_UP)
-_s_mid = P_(hip=[0.040, -0.024, -0.008], hip_rot=[4.0, 3.5, 0.0], spine=[12.0, 5.0, -1.0], head=[-2.0, -3.0, 0.0],
-            armR=((0.89, -0.36, 0.28), (0.59, 0.51, -0.62)), blade=[0.31, 0.14, -0.94], handL=_L_SIDE, footR=_F_GO)
-_s_hit = P_(hip=[0.095, -0.026, 0.0], hip_rot=[-3.0, 6.0, 0.0], spine=[-8.0, 6.0, 0.0], head=[-3.0, -3.5, 0.0],
-            armR=((0.88, -0.19, 0.44), (0.95, 0.30, 0.12)), blade=[0.96, 0.10, -0.25], handL=_L_MID,
+# ---- SkillCyclone (Ciclone, 2026-12-08): arco largo de reves na altura da CINTURA, da esquerda para a direita (o
+# contrario do Attack, que corta da direita para a esquerda na altura do ombro). A arma vai ate o quadril esquerdo com
+# o peito virado para a esquerda, varre pela frente (a lamina passa pela frente aos 32% = 0,288 s) e SEGURA aberta
+# para a direita e para tras, com o peito virado para a direita. Quem avanca meio passo e o pe DIREITO (o corte vai
+# para a direita); o esquerdo fica atras com o calcanhar um pouco no ar. Ate 2026-12-07 este era o SkillSlash de uma
+# mao, na altura do ombro e mais curto; o Corte virou a diagonal de reves (SKILL_SLASH, mais abaixo).
+_s_wind = P_(hip=[-0.025, -0.040, -0.020], hip_rot=[16.0, 3.0, 0.0], spine=[44.0, 8.0, -2.0], head=[-20.0, -5.0, 0.0],
+             armR=((0.95, -0.28, 0.10), (0.62, -0.02, -0.78)), blade=[-0.30, -0.12, -0.95], handL=_L_BACK, footR=_F_UP)
+_s_mid = P_(hip=[0.040, -0.050, -0.008], hip_rot=[6.0, 5.0, 0.0], spine=[16.0, 9.0, -1.0], head=[-6.0, -5.0, 0.0],
+            armR=((0.90, -0.42, -0.08), (0.90, -0.08, -0.43)), blade=[0.45, -0.10, -0.89], handL=_L_SIDE, footR=_F_GO)
+_s_hit = P_(hip=[0.105, -0.055, 0.0], hip_rot=[-4.0, 8.0, 0.0], spine=[-10.0, 10.0, 0.0], head=[2.0, -6.0, 0.0],
+            armR=((0.80, -0.50, 0.33), (0.92, -0.20, 0.33)), blade_w=[0.80, -0.08, 0.59], handL=_L_MID,
             footR=_F_LAND, footL={"lift": 5.0, "yaw": -4.0})
-_s_end = P_(hip=[0.130, -0.020, 0.020], hip_rot=[-12.0, 7.0, 0.0], spine=[-30.0, 6.0, 2.0], head=[-8.0, -5.0, 0.0],
-            armR=((0.51, -0.15, 0.85), (0.50, 0.15, 0.86)), blade=[-0.30, 0.19, 0.94], handL=_L_GUARD,
-            footR=_F_DOWN, footL={"lift": 10.0, "yaw": -10.0})
-_s_pass = edit(_over(_s_hit, _s_end), footR=_F_DOWN, footL={"lift": 12.0, "yaw": -11.0})
-_s_set = edit(_s_end, hip=[0.136, -0.028, 0.022], spine=[-33.0, 6.5, 2.5], head=[-7.0, -6.0, -0.5],
-              armR=((0.48, -0.15, 0.86), (0.46, 0.15, 0.88)), blade=[-0.35, 0.19, 0.92])
-_s_rel = edit(_s_end, hip=[0.126, -0.022, 0.020], spine=[-31.0, 5.5, 2.0])
-_s_back = edit(mix(_s_rel, stand(), 0.6), footR=_F_BACK, footL={"lift": 4.0, "yaw": -3.0})
-_s_lift = edit(mix(stand(), _s_wind, 0.45), handR=arm(34.0, 20.0, 72.0, 14.0, shrug=0.0), blade=[0.30, 0.80, -0.52])
-SKILL_SLASH = [(0.0, stand(), "s"), (0.075, _s_lift, "in"), (0.17, _s_wind, "out"), (0.215, _s_mid, "in"), (0.256, _s_hit, "lin"),
-               (0.30, _s_pass, "out"), (0.37, _s_end, "s"), (0.46, _s_set, "s"), (0.57, _s_rel, "s"), (0.70, _s_back, "s"), (0.80, stand(), "s")]
+_s_end = P_(hip=[0.140, -0.055, 0.020], hip_rot=[-16.0, 8.0, 0.0], spine=[-38.0, 9.0, 2.0], head=[16.0, -6.0, 0.0],
+            armB=((0.10, -0.20, 0.97), 30.0), blade_w=[-0.55, -0.05, 0.83], handL=_L_GUARD,
+            footR=_F_DOWN, footL={"lift": 12.0, "yaw": -10.0})
+_s_pass = edit(_over(_s_hit, _s_end, 1.08), footR=_F_DOWN, footL={"lift": 13.0, "yaw": -11.0})
+_s_set = edit(_s_end, hip=[0.146, -0.062, 0.022], spine=[-40.0, 9.5, 2.5], head=[17.0, -6.5, -0.5])
+_s_rel = edit(_s_end, hip=[0.136, -0.056, 0.020], spine=[-37.0, 8.5, 2.0])
+_s_up = edit(mix(_s_rel, stand(), 0.3), footR={"pos": [STEP - 0.03, 0.075, 0.012], "lift": 0.0, "pitch": 8.0, "strike": 0.0, "toe_flat": 0.0},
+              footL={"lift": 8.0, "yaw": -5.0})
+_s_back = edit(_ret(_s_rel, w=0.65), footR={"pos": [0.10, 0.070, 0.008], "lift": 0.0, "pitch": 6.0, "strike": 0.0, "toe_flat": 0.0},
+               footL={"lift": 3.0, "yaw": -2.0})
+_s_lift = edit(mix(stand(), _s_wind, 0.45), handR=arm(55.0, 24.0, 75.0, 20.0, shrug=0.0), blade=thumb_blade(arm(55.0, 24.0, 75.0, 20.0), 30.0))
+SKILL_CYCLONE = [(0.0, stand(), "s"), (0.09, _s_lift, "in"), (0.19, _s_wind, "out"), (0.242, _s_mid, "in"), (0.288, _s_hit, "lin"),
+                 (0.33, _s_pass, "out"), (0.41, _s_end, "s"), (0.51, _s_set, "s"), (0.62, _s_rel, "s"), (0.70, _s_up, "s"), (0.80, _s_back, "s"),
+                 (0.90, stand(), "out")]
 
 # ---- SkillDown: salto curto e golpe de cima para baixo (a lamina desce pela frente aos 32% = 0,277 s). O braco sobe
 # e desce pelo plano do polegar: cotovelo para baixo, sem torcer o antebraco.
@@ -677,6 +715,160 @@ _f_down = P_(hip=[0.0, -0.010, 0.0], spine=[0.0, 1.0, 0.0], head=[0.0, 0.0, 0.0]
              handR=arm(40.0, 18.0, 62.0, 6.0, shrug=0.0), blade_w=[0.60, 0.74, 0.10], handL=_l(-2.0, 20.0, 32.0, 10.0))
 BUFF = [(0.0, stand(), "s"), (0.12, _f_dip, "out"), (0.30, _f_up, "out"), (0.40, _f_top, "out"), (0.64, _f_rel, "s"), (0.80, _f_down, "in"),
         (28 / FPS, stand(), "out")]
+
+# ================================================================== um clipe por habilidade (2026-12-08)
+# Antes onze habilidades dividiam seis clipes. Os novos seguem a mesma regra: em pe, sem guarda agachada, o golpe
+# segura a pose, a lamina passa pelo alvo aos 32% do clipe (#126) e a arma volta para o chao.
+
+# ---- SkillRage (Golpe Furioso, terra, area): a espada sobe RETA acima da cabeca com o peito arqueado para tras
+# (sem pulo: o SkillDown e que tem o salto), segura um instante la em cima e desce de uma vez cravando a ponta no
+# chao a frente (aos 32% = 0,384 s), com o tronco dobrado, meio passo do pe esquerdo e os joelhos cedendo. Segura
+# baixo enquanto o chao racha (o efeito sai do ponto onde a ponta bate) e volta.
+# Rodada 2 (critica de 2026-12-08): o peso nao cabia em 0,38 s com 0,1 s la em cima. O golpe agora cai aos 0,50 s
+# de 1,2 s (RAGE_IMPACT = 0,4167 do clipe, pedido ao coordenador como instante proprio deste clipe): sobe em 0,26 s,
+# SEGURA no alto 0,16 s arqueando mais e desce em 0,08 s. O pe esquerdo sobe de verdade no passo (antes andava 17 cm
+# rente ao chao) e volta por um passo no ar (antes patinava 20 cm na volta).
+RAGE_IMPACT = 0.50 / 1.2
+_g_dip = P_(hip=[0.0, -0.055, 0.0], hip_rot=[0.0, 3.0, 0.0], spine=[-4.0, 6.0, 0.0], head=[0.0, -2.0, 0.0],
+            handR=arm(70.0, 18.0, 72.0, 0.0, shrug=0.0), blade=[0.30, 0.95, 0.05], handL=_l(10.0, 24.0, 40.0, 4.0))
+_g_top = P_(hip=[-0.020, 0.010, 0.0], hip_rot=[0.0, -4.0, 0.0], spine=[0.0, -12.0, 0.0], head=[0.0, 12.0, 0.0],
+            handR={"shrug": 0.6}, blade=[-0.85, 0.45, 0.08], armB=((-0.40, 0.90, 0.10), 40.0), handL=_l(55.0, 42.0, 30.0, 0.0, 1.0),
+            footL={"pos": [0.05, 0.030, 0.0], "pitch": 6.0, "toe_flat": 0.0})
+_g_hold = edit(_g_top, hip=[-0.026, 0.016, 0.0], spine=[0.0, -16.0, 0.0], head=[0.0, 14.0, 0.0],
+               handR={"shrug": 0.65}, blade=[-0.90, 0.35, 0.10], armB=((-0.50, 0.85, 0.12), 44.0),
+               footL={"pos": [0.07, 0.060, 0.0], "pitch": 10.0, "toe_flat": 0.0})
+_g_fall = P_(hip=[0.050, -0.040, 0.0], hip_rot=[0.0, 6.0, 0.0], spine=[0.0, 8.0, 0.0], head=[0.0, -4.0, 0.0],
+             handR=arm(110.0, 18.0, 30.0, 0.0, shrug=0.4), blade=[0.55, 0.83, 0.05], handL=_l(10.0, 34.0, 30.0, 4.0),
+             footL={"pos": [0.18, 0.080, 0.01], "pitch": 4.0, "toe_flat": 0.0}, footR={"lift": 8.0})
+_g_hit = P_(hip=[0.090, -0.100, 0.0], hip_rot=[0.0, 16.0, 0.0], spine=[0.0, 26.0, 0.0], head=[0.0, -14.0, 0.0],
+            handR=arm(48.0, 22.0, 10.0, 0.0, shrug=0.1), blade_w=[0.64, -0.77, 0.08], handL=_l(-28.0, 32.0, 30.0, 6.0),
+            footL={"pos": [0.24, 0.0, 0.02]}, footR={"lift": 14.0})
+_g_end = edit(_g_hit, hip=[0.095, -0.110, 0.0], spine=[0.0, 28.0, 0.0], head=[0.0, -16.0, 0.0], footR={"lift": 16.0})
+_g_set = edit(_g_end, hip=[0.095, -0.115, 0.0], spine=[0.0, 29.0, 0.0])
+_g_rel = edit(_g_end, hip=[0.085, -0.100, 0.0], spine=[0.0, 26.0, 0.0])
+# a volta: primeiro o peso vai para o pe de tras e o da frente SOBE no lugar, depois ele volta pelo ar e pousa
+_g_up = P_(hip=[0.040, -0.060, 0.0], hip_rot=[0.0, 8.0, 0.0], spine=[0.0, 12.0, 0.0], head=[0.0, -6.0, 0.0],
+           handR=arm(20.0, 23.0, 34.0, 6.0, shrug=0.0), blade=blade_down(64.0), handL=_l(-10.0, 24.0, 28.0, 8.0, 0.3),
+           footL={"pos": [0.22, 0.075, 0.01], "pitch": 10.0, "toe_flat": 0.0}, footR={"lift": 4.0})
+_g_back = P_(hip=[0.015, -0.030, 0.0], hip_rot=[0.0, 4.0, 0.0], spine=[0.0, 5.0, 0.0],
+             handR=arm(4.0, 23.0, 26.0, 6.0, shrug=0.0), blade=blade_down(50.0), handL=_l(-6.0, 22.0, 26.0, 8.0, 0.25),
+             footL={"pos": [0.08, 0.070, 0.0], "pitch": 8.0, "toe_flat": 0.0}, footR={"lift": 0.0})
+SKILL_RAGE = [(0.0, stand(), "s"), (0.10, _g_dip, "s"), (0.26, _g_top, "out"), (0.42, _g_hold, "s"), (0.465, _g_fall, "in"),
+              (0.50, _g_hit, "lin"), (0.535, _over(_g_hit, _g_end, 1.15), "out"), (0.59, _g_end, "s"), (0.70, _g_set, "s"),
+              (0.84, _g_rel, "s"), (0.94, _g_up, "s"), (1.06, _g_back, "s"), (1.20, stand(), "out")]
+
+# ---- SkillDeathStab (Golpe Mortal, vento): a Estocada reforcada. Na Estocada o cotovelo recolhe baixo junto do
+# corpo; aqui a espada recua ALTA, ao lado da cabeca, deitada e apontada para o alvo, com o peito virado para a
+# direita e o braco esquerdo esticado para a frente mirando. Depois um avanco mais fundo que o da Estocada, o braco
+# todo esticado na altura do ombro (a ponta chega aos 32% = 0,32 s), o braco esquerdo jogado para tras, e segura.
+# Rodada 2: na primeira versao o impacto e a pose segurada eram os da Estocada (3,8 cm de diferenca na mao). Agora o
+# Mortal e uma estocada em TORCAO: a espada recolhe baixa junto do quadril direito com a ponta para a frente e o peito
+# virado para a direita; num passo longo o tronco gira ~60 graus para a esquerda, o ombro direito vai a frente e o braco
+# estica na altura da cabeca, a lamina deitada e um pouco para cima (aos 32% = 0,32 s); o braco esquerdo vai esticado
+# para tras e para baixo. O tronco fica EM PE (a Estocada mergulha com o quadril baixo e o peito de frente; o Ascendente
+# corta de baixo para cima sem passo). Segura e volta por um passo no ar.
+_m_aim = P_(hip=[-0.050, -0.060, 0.0], hip_rot=[-14.0, 4.0, 0.0], spine=[-26.0, 6.0, 0.0], head=[24.0, -4.0, 0.0],
+            handR=arm(-28.0, 26.0, 96.0, 0.0, shrug=0.0), blade_w=[0.92, 0.38, 0.10], handL=_l(44.0, 26.0, 50.0, 6.0, 0.4),
+            footL={"pos": [0.04, 0.040, 0.0], "pitch": 6.0, "toe_flat": 0.0})
+_m_hold = edit(_m_aim, hip=[-0.056, -0.068, 0.0], spine=[-28.0, 7.0, 0.0])
+_m_step = P_(hip=[0.090, -0.050, 0.0], hip_rot=[2.0, 3.0, 0.0], spine=[4.0, 4.0, 0.0], head=[0.0, -2.0, 0.0],
+             armR=((0.85, 0.05, 0.52), (0.92, 0.30, 0.25)), blade_w=[0.92, 0.38, -0.05], handL=_l(10.0, 26.0, 36.0, 6.0, 0.4),
+             footL={"pos": [0.24, 0.070, 0.0], "pitch": 2.0, "toe_flat": 0.0}, footR={"lift": 12.0})
+_m_hit = P_(hip=[0.200, -0.050, 0.0], hip_rot=[22.0, 3.0, 0.0], spine=[40.0, 2.0, 0.0], head=[-40.0, -2.0, 0.0],
+            armB=((0.45, 0.30, 0.84), 16.0), blade_w=[0.92, 0.36, -0.15], handL=_l(-40.0, 30.0, 10.0, 8.0, 0.4),
+            footL={"pos": [0.40, 0.0, 0.0]}, footR={"lift": 26.0})
+_m_set = edit(_m_hit, hip=[0.208, -0.054, 0.0], spine=[42.0, 2.5, 0.0], armB=((0.44, 0.32, 0.84), 15.0))
+_m_rel = edit(_m_hit, hip=[0.198, -0.050, 0.0], spine=[38.0, 2.0, 0.0])
+_m_up = P_(hip=[0.110, -0.050, 0.0], hip_rot=[8.0, 4.0, 0.0], spine=[12.0, 5.0, 0.0], head=[-8.0, -3.0, 0.0],
+           handR=arm(24.0, 23.5, 44.0, 6.0, shrug=0.0), blade=blade_down(76.0), handL=_l(-16.0, 24.0, 24.0, 8.0, 0.3),
+           footL={"pos": [0.36, 0.075, 0.0], "pitch": 8.0, "toe_flat": 0.0}, footR={"lift": 10.0})
+_m_back = P_(hip=[0.030, -0.025, 0.0], hip_rot=[1.0, 3.0, 0.0], spine=[2.0, 4.0, 0.0],
+             handR=arm(4.0, 23.0, 26.0, 6.0, shrug=0.0), blade=blade_down(50.0), handL=_l(-6.0, 22.0, 26.0, 8.0, 0.25),
+             footL={"pos": [0.10, 0.070, 0.0], "pitch": 6.0, "toe_flat": 0.0})
+SKILL_DEATHSTAB = [(0.0, stand(), "s"), (0.16, _m_aim, "out"), (0.22, _m_hold, "s"), (0.275, _m_step, "in"), (0.32, _m_hit, "lin"),
+                   (0.36, _over(_m_hit, _m_set, 1.3), "out"), (0.44, _m_set, "s"), (0.64, _m_rel, "s"), (0.76, _m_up, "s"), (0.88, _m_back, "s"),
+                   (1.0, stand(), "out")]
+
+# ---- SkillDefense (Defesa, escudo): o antebraco esquerdo sobe na frente do peito (o escudo vai preso nele, de
+# face para a frente), o ombro esquerdo vem a frente, meio passo curto do pe esquerdo, a espada fica baixa e atras,
+# apontada para o chao. A guarda esta montada aos 32% = 0,32 s, fica ate 0,72 s e volta. Sem agachar.
+# Rodada 2: sem escudo no cliente, o antebraco dobrado no peito lia "mao no peito". Agora a guarda e montada com a
+# ESPADA: ela sobe atravessada na frente do corpo, a mao direita na frente do ombro direito e a ponta para cima e
+# para a esquerda (aparo alto); o antebraco esquerdo sobe EM PE na frente do ombro esquerdo, longe do peito, com o
+# punho na altura do queixo. O peso vai para tras (o pe direito recua meio passo, o tronco recua um pouco), sem agachar.
+_e_up = P_(hip=[-0.040, -0.035, 0.0], hip_rot=[4.0, -2.0, 0.0], spine=[8.0, -5.0, 0.0], head=[-4.0, -2.0, 0.0],
+           armL=((0.80, -0.20, 0.56), (0.30, 0.95, 0.05)), handL={"fist": 0.9},
+           armR=((0.75, -0.20, 0.63), (0.55, 0.80, -0.25)), blade=[0.25, 0.60, -0.76],
+           footR={"pos": [-0.14, 0.0, 0.0]})
+_e_rise = edit(mix(stand(), _e_up, 0.5), armL=((0.55, -0.70, 0.45), (0.70, 0.65, 0.10)),
+               armR=((0.55, -0.70, 0.45), (0.85, 0.40, 0.25)), blade=[0.70, 0.70, -0.10],
+               footR={"pos": [-0.07, 0.060, 0.0], "pitch": 4.0, "toe_flat": 0.0})
+_e_over = edit(_e_up, hip=[-0.046, -0.040, 0.0], spine=[10.0, -6.0, 0.0])
+_e_hold = edit(_e_up, hip=[-0.042, -0.038, 0.0], spine=[8.5, -5.5, 0.0])
+_e_down = edit(mix(_e_up, stand(), 0.55), armL=((0.15, -0.95, 0.30), (0.60, -0.10, 0.10)),
+               handR=arm(10.0, 23.0, 40.0, 6.0, shrug=0.0), blade=blade_down(60.0),
+               footR={"pos": [-0.07, 0.060, 0.0], "pitch": 4.0, "toe_flat": 0.0})
+SKILL_DEFENSE = [(0.0, stand(), "s"), (0.12, _e_rise, "in"), (0.26, _e_up, "out"), (0.32, _e_over, "s"), (0.40, _e_up, "s"),
+                 (0.68, _e_hold, "s"), (0.85, _e_down, "s"), (1.0, stand(), "out")]
+
+# ---- SkillSlash (Corte, rodada 2: UMA mao, porque o jogo de hoje nao tem posturas, #179; a versao de duas maos ficou
+# como SkillSlash2H). Diagonal pesada de reves: a espada sobe por cima do ombro ESQUERDO com o peito virado para a
+# esquerda, desce cruzando a frente do corpo (a lamina passa pela frente aos 32% = 0,32 s) e termina BAIXA, por fora do
+# pe direito, com o tronco dobrado e virado para a direita e meio passo do pe esquerdo. Distinto do Descendente (reto,
+# de cima, com salto), do Ciclone (reto na cintura) e do Attack2 (do ombro direito para o quadril esquerdo).
+_K_WIND = ((0.55, 0.42, -0.72), (-0.15, 0.95, -0.25))      # mao junto da orelha esquerda, braco cruzando o peito
+_k_wind = P_(hip=[-0.030, -0.020, 0.010], hip_rot=[14.0, 0.0, 0.0], spine=[34.0, -4.0, 0.0], head=[-24.0, 2.0, 0.0],
+             armR=_K_WIND, blade=thumb_blade(arm_uf(*_K_WIND), 50.0), handL=_L_BACK, footL=_F_UP)
+_k_mid = P_(hip=[0.040, -0.040, 0.005], hip_rot=[6.0, 4.0, 0.0], spine=[12.0, 6.0, 0.0], head=[-8.0, -3.0, 0.0],
+            blade=[0.30, 0.82, -0.40], armB=((0.85, 0.50, -0.15), 18.0), handL=_L_SIDE, footL=_F_GO)
+_k_hit = P_(hip=[0.100, -0.070, 0.0], hip_rot=[-4.0, 10.0, 0.0], spine=[-10.0, 14.0, 0.0], head=[4.0, -8.0, 0.0],
+            blade=[0.45, -0.55, 0.70], armB=((0.75, -0.55, 0.35), 25.0), handL=_L_MID,
+            footL=_F_LAND, footR={"lift": 6.0, "yaw": -4.0})
+_k_end = P_(hip=[0.130, -0.100, -0.010], hip_rot=[-14.0, 12.0, 0.0], spine=[-30.0, 22.0, 0.0], head=[14.0, -12.0, 0.0],
+            armB=((0.40, -0.70, 0.60), 20.0), blade_w=[0.0, -0.70, 0.71], handL=_L_GUARD,
+            footL=_F_DOWN, footR={"lift": 12.0, "yaw": -8.0})
+_k_pass = edit(_over(_k_hit, _k_end, 1.08), footL=_F_DOWN, footR={"lift": 13.0, "yaw": -9.0})
+_k_set = edit(_k_end, hip=[0.134, -0.108, -0.012], spine=[-31.0, 23.0, 0.0])
+_k_rel = edit(_k_end, hip=[0.126, -0.096, -0.010], spine=[-28.0, 21.0, 0.0])
+_k_up = edit(mix(_k_rel, _ret(_k_rel), 0.4), handR=arm(24.0, 30.0, 40.0, 6.0, shrug=0.0), blade=blade_down(70.0), footL={"pos": [STEP - 0.03, 0.075, 0.012], "lift": 0.0, "pitch": 8.0, "strike": 0.0, "toe_flat": 0.0},
+              footR={"lift": 8.0, "yaw": -5.0})
+_k_back = edit(_ret(_k_rel), footL={"pos": [0.10, 0.070, 0.008], "lift": 0.0, "pitch": 6.0, "strike": 0.0, "toe_flat": 0.0}, footR={"lift": 3.0, "yaw": -2.0})
+_K_LIFT = ((0.85, 0.20, -0.25), (0.25, 0.90, -0.35))
+_k_lift = edit(mix(stand(), _k_wind, 0.45), armR=_K_LIFT, blade=thumb_blade(arm_uf(*_K_LIFT), 20.0))
+_k_lift0 = edit(mix(stand(), _k_lift, 0.4), handR=arm(30.0, 22.0, 50.0, 6.0, shrug=0.0), blade=thumb_blade(arm(30.0, 22.0, 50.0, 6.0), 18.0))
+SKILL_SLASH = [(0.0, stand(), "s"), (0.05, _k_lift0, "in"), (0.11, _k_lift, "s"), (0.21, _k_wind, "out"), (0.27, _k_mid, "in"), (0.32, _k_hit, "lin"),
+               (0.36, _k_pass, "out"), (0.44, _k_end, "s"), (0.56, _k_set, "s"), (0.68, _k_rel, "s"), (0.77, _k_up, "s"), (0.88, _k_back, "s"), (1.0, stand(), "out")]
+
+# ---- SkillImpale (Empalar, rodada 2: UMA mao; a versao com a haste nas duas maos ficou como SkillImpale2H). Estocada
+# DE CIMA PARA BAIXO: a espada recolhe alta ao lado da cabeca, cotovelo para fora e a ponta para a frente e para baixo
+# (como quem vai cravar), o braco esquerdo mira a frente; passo do pe esquerdo e a ponta DESCE no alvo, na altura da
+# cintura (aos 32% = 0,288 s). Rodada 3: o fim e a linha de uma LANCA CRAVADA (antes a lamina ficava inclinada para
+# o chao e a pose segurada lia como a do Descendente e a do Furioso): a lamina deitada, PARALELA ao chao, na altura do
+# quadril, o braco direito esticado, o joelho da frente bem dobrado e o tronco atras da ponta. A Estocada fica na
+# altura do peito/ombro e o Mortal sobe com o tronco torcido; o Empalar crava baixo.
+_P_WIND = ((0.10, 0.45, 0.89), (0.45, 0.55, -0.70))       # cotovelo para fora, mao ao lado da cabeca
+_P_STEP = ((0.55, 0.30, 0.78), (0.85, -0.10, -0.10))
+_p_wind = P_(hip=[-0.040, 0.005, 0.0], hip_rot=[-10.0, -2.0, 0.0], spine=[-22.0, -6.0, 0.0], head=[18.0, 2.0, 0.0],
+             armR=_P_WIND, blade=thumb_blade(arm_uf(*_P_WIND), 40.0), handL=_l(70.0, 28.0, 20.0, 4.0, 0.3),
+             footL={"pos": [0.04, 0.040, 0.0], "pitch": 6.0, "toe_flat": 0.0})
+_p_hold = edit(_p_wind, hip=[-0.046, 0.010, 0.0], spine=[-24.0, -7.0, 0.0])
+_p_step = P_(hip=[0.080, -0.050, 0.0], hip_rot=[-4.0, 6.0, 0.0], spine=[-6.0, 10.0, 0.0], head=[6.0, -6.0, 0.0],
+             blade=[0.60, -0.70, -0.20], armB=((0.85, -0.25, 0.15), 45.0, 20.0), handL=_l(30.0, 26.0, 30.0, 4.0, 0.4),
+             footL={"pos": [0.22, 0.070, 0.0], "pitch": 2.0, "toe_flat": 0.0}, footR={"lift": 10.0})
+_p_hit = P_(hip=[0.240, -0.200, 0.0], hip_rot=[4.0, 8.0, 0.0], spine=[8.0, 12.0, 0.0], head=[-8.0, -8.0, 0.0],
+            armBw=((0.68, -0.71, 0.18), 6.0), blade_w=[0.99, 0.0, 0.12], handL=_l(-30.0, 28.0, 22.0, 8.0),
+            footL={"pos": [0.44, 0.0, 0.0]}, footR={"lift": 26.0})
+_p_set = edit(_p_hit, hip=[0.248, -0.208, 0.0], spine=[9.0, 12.5, 0.0], armBw=((0.68, -0.72, 0.17), 6.0))
+_p_rel = edit(_p_hit, hip=[0.242, -0.202, 0.0], spine=[8.0, 12.0, 0.0])
+_p_up = P_(hip=[0.110, -0.070, 0.0], hip_rot=[3.0, 6.0, 0.0], spine=[8.0, 10.0, 0.0], head=[0.0, -5.0, 0.0],
+           handR=arm(20.0, 23.0, 40.0, 6.0, shrug=0.0), blade=blade_down(70.0), handL=_l(-8.0, 23.0, 26.0, 8.0, 0.3),
+           footL={"pos": [0.34, 0.075, 0.0], "pitch": 8.0, "toe_flat": 0.0}, footR={"lift": 10.0})
+_p_back = P_(hip=[0.030, -0.025, 0.0], hip_rot=[1.0, 3.0, 0.0], spine=[2.0, 4.0, 0.0],
+             handR=arm(4.0, 23.0, 26.0, 6.0, shrug=0.0), blade=blade_down(50.0), handL=_l(-6.0, 22.0, 26.0, 8.0, 0.25),
+             footL={"pos": [0.10, 0.070, 0.0], "pitch": 6.0, "toe_flat": 0.0})
+SKILL_IMPALE = [(0.0, stand(), "s"), (0.15, _p_wind, "out"), (0.21, _p_hold, "s"), (0.255, _p_step, "in"), (0.288, _p_hit, "lin"),
+                (0.32, _over(_p_hit, _p_set, 1.4), "out"), (0.40, _p_set, "s"), (0.58, _p_rel, "s"), (0.68, _p_up, "s"), (0.79, _p_back, "s"),
+                (0.90, stand(), "out")]
 
 # ---- Hit: leva o golpe, o peito vai para tras, os joelhos cedem um pouco, os bracos abrem um pouco e volta.
 # Serve para qualquer classe.
@@ -1022,6 +1214,73 @@ _2b_back = _two_w(P_(hip=[0.015, -0.030, 0.0], hip_rot=[4.0, 4.0, 0.0], spine=[1
 ATTACK_2H2 = [(0.0, stand_2h(), "s"), (0.08, _2b_pre, "in"), (0.18, _2b_wind, "out"), (0.255, _2b_mid, "in"), (0.32, _2b_hit, "lin"), (0.36, _2b_pass, "out"),
               (0.42, _2b_end, "s"), (0.55, _2b_set, "s"), (0.68, _2b_rel, "s"), (0.84, _2b_back, "s"), (1.0, stand_2h(), "out")]
 
+# ---- SkillSlash2H (Corte com espadao, variante para as posturas #179; NAO entra hoje. DEC-172): corte pesado em diagonal do ombro
+# ESQUERDO ate o lado direito do joelho (o Attack2H desce reto por cima e o Attack2H2 varre baixo da direita para a
+# esquerda). O espadao sobe por cima do ombro esquerdo com o peito virado para a esquerda, desce cruzando a frente (a
+# lamina passa pelo alvo aos 32% = 0,32 s) com meio passo do pe direito e SEGURA embaixo, a direita; volta em pe.
+_c_pre = _two_w(P_(hip=[-0.010, -0.010, 0.0], spine=[-4.0, -3.0, 0.0], head=[0.0, 2.0, 0.0]),
+                (30.0, 0.0, -10.0), (0.05, 0.97, 0.22), shrug=0.3)
+_c_wind = _two_w(P_(hip=[-0.030, -0.020, 0.010], hip_rot=[10.0, -2.0, 0.0], spine=[28.0, -6.0, 0.0], head=[-22.0, 4.0, 0.0], footR=_F_UP),
+                 (12.0, 24.0, -30.0), (-0.15, 0.80, -0.58), shrug=0.5)
+_c_mid = _two_w(P_(hip=[0.030, -0.050, 0.0], hip_rot=[4.0, 4.0, 0.0], spine=[10.0, 8.0, 0.0], head=[-8.0, -4.0, 0.0], footR=_F_GO),
+                (30.0, 6.0, -22.0), (0.60, 0.45, -0.66), shrug=0.3)
+_c_hit = _two_w(P_(hip=[0.080, -0.070, 0.0], hip_rot=[-2.0, 8.0, 0.0], spine=[-6.0, 14.0, 0.0], head=[2.0, -8.0, 0.0],
+                   footR=_F_LAND, footL={"lift": 5.0, "yaw": -4.0}),
+                (36.0, -16.0, 0.0), (0.92, -0.10, 0.38))
+_c_end = _two_w(P_(hip=[0.110, -0.080, -0.010], hip_rot=[-8.0, 10.0, 0.0], spine=[-26.0, 18.0, 0.0], head=[12.0, -10.0, 0.0],
+                   footR=_F_DOWN, footL={"lift": 10.0, "yaw": -8.0}),
+                (20.0, -32.0, 14.0), (0.55, -0.40, 0.73), shrug=0.1)
+_c_pass = _over(_c_hit, _c_end, 1.06)
+_c_set = edit(_c_end, hip=[0.114, -0.085, -0.012], spine=[-27.5, 19.0, 0.0])
+_c_rel = edit(_c_end, hip=[0.108, -0.078, -0.010], spine=[-25.0, 17.0, 0.0])
+_c_back = _two_w(P_(hip=[0.030, -0.030, 0.0], hip_rot=[-2.0, 4.0, 0.0], spine=[-6.0, 5.0, 0.0], head=[2.0, -4.0, 0.0],
+                    footR=_F_BACK, footL={"lift": 4.0, "yaw": -3.0}),
+                 (32.0, -12.0, -6.0), (0.45, 0.85, 0.10))
+SKILL_SLASH_2H = [(0.0, stand_2h(), "s"), (0.09, _c_pre, "in"), (0.20, _c_wind, "out"), (0.26, _c_mid, "in"), (0.32, _c_hit, "lin"),
+               (0.40, _c_end, "out"), (0.55, _c_set, "s"), (0.68, _c_rel, "s"), (0.84, _c_back, "s"), (1.0, stand_2h(), "out")]
+
+
+# ---- SkillImpale2H (Empalar com haste: lanca e foice, DEC-172; variante para as posturas #179, NAO entra hoje): as duas maos na haste, a esquerda escorrega para
+# tras ao longo dela (as maos se afastam, como se segura uma lanca), a ponta deita para a frente na altura da
+# cintura com o peito virado para a esquerda, e a lanca vai a frente reta com meio passo do pe esquerdo e as duas
+# maos empurrando (a ponta chega ao alvo aos 32% = 0,288 s). Segura esticada e volta a haste em pe.
+# A mao esquerda fica do lado do pe da haste (rig._two_hand_left): por isso e a direita que vai na frente.
+POLE_SLIDE = 0.0                     # quanto a mao esquerda escorrega para tras na haste (modelo); ver nota acima
+
+
+def _pole(P, hand, blade_w, slide, shrug=0.0):
+    P = _two_w(P, hand, blade_w, shrug=shrug)
+    P["handL"]["slide"] = float(slide)
+    return P
+
+
+def stand_pole():
+    P = stand_2h()
+    P["handL"]["slide"] = 0.0
+    return P
+
+
+_i_low = _pole(P_(hip=[-0.010, -0.020, 0.0], hip_rot=[4.0, 1.0, 0.0], spine=[6.0, 2.0, 0.0], head=[-5.0, -3.0, 0.0]),
+               (26.0, -16.0, -4.0), (0.75, 0.65, 0.0), POLE_SLIDE * 0.5)
+_i_pull = _pole(P_(hip=[-0.060, -0.045, 0.0], hip_rot=[6.0, 1.0, 0.0], spine=[12.0, 2.0, 0.0], head=[-16.0, -3.0, 0.0],
+                   footL={"pos": [0.04, 0.040, 0.0], "pitch": 6.0, "toe_flat": 0.0}),
+                (20.0, -26.0, 0.0), (0.95, 0.05, 0.30), POLE_SLIDE)
+_i_hold = edit(_i_pull, hip=[-0.066, -0.050, 0.0], spine=[13.0, 2.0, 0.0])
+_i_step = _pole(P_(hip=[0.080, -0.080, 0.0], hip_rot=[0.0, 5.0, 0.0], spine=[-2.0, 6.0, 0.0], head=[0.0, -4.0, 0.0],
+                   footL={"pos": [0.26, 0.040, 0.0], "strike": 10.0}, footR={"lift": 12.0}),
+                (24.0, -27.0, -8.0), (0.98, -0.05, 0.12), POLE_SLIDE)
+_i_hit = _pole(P_(hip=[0.200, -0.120, 0.0], hip_rot=[-4.0, 8.0, 0.0], spine=[-8.0, 12.0, 0.0], head=[10.0, -5.0, 0.0],
+                  footL={"pos": [0.38, 0.0, 0.0]}, footR={"lift": 24.0}),
+               (35.0, -22.0, -9.0), (0.97, -0.12, -0.12), POLE_SLIDE)
+_i_set = edit(_i_hit, hip=[0.210, -0.128, 0.0], spine=[-9.0, 13.0, 0.0])
+_i_rel = edit(_i_hit, hip=[0.202, -0.122, 0.0], spine=[-8.0, 11.5, 0.0])
+_i_back = _pole(P_(hip=[0.060, -0.050, 0.0], hip_rot=[0.0, 4.0, 0.0], spine=[0.0, 5.0, 0.0], head=[0.0, -4.0, 0.0],
+                   footL={"pos": [0.18, 0.050, 0.0], "pitch": 4.0, "toe_flat": 0.0}, footR={"lift": 6.0}),
+                (28.0, -14.0, -2.0), (0.70, 0.70, 0.0), POLE_SLIDE * 0.5)
+SKILL_IMPALE_2H = [(0.0, stand_pole(), "s"), (0.07, _i_low, "in"), (0.15, _i_pull, "out"), (0.20, _i_hold, "s"), (0.245, _i_step, "s"),
+                (0.288, _i_hit, "lin"), (0.32, _over(_i_step, _i_hit, 1.12), "out"), (0.40, _i_set, "s"), (0.60, _i_rel, "s"),
+                (0.75, _i_back, "s"), (0.90, stand_pole(), "out")]
+
 
 CLIPS = {
     "Idle": dict(length=6.0, pose=idle, loop=True),
@@ -1035,8 +1294,17 @@ CLIPS = {
     "SkillThrust": dict(length=0.8, pose=clip_keys(SKILL_THRUST, LAG, "SkillThrust")),
     "SkillUp": dict(length=1.0, pose=clip_keys(SKILL_UP, LAG, "SkillUp")),
     "SkillSpin": dict(length=28 / FPS, pose=clip_keys(SKILL_SPIN, None, "SkillSpin")),
-    "SkillSlash": dict(length=0.8, pose=clip_keys(SKILL_SLASH, LAG, "SkillSlash")),
+    "SkillSlash": dict(length=1.0, pose=clip_keys(SKILL_SLASH, LAG, "SkillSlash")),
     "Buff": dict(length=28 / FPS, pose=clip_keys(BUFF, {"head": 0.04}, "Buff")),
+    # um clipe por habilidade (2026-12-08); AnimationRules.SkillClip e quem liga habilidade e clipe
+    "SkillCyclone": dict(length=0.9, pose=clip_keys(SKILL_CYCLONE, LAG, "SkillCyclone")),
+    "SkillRage": dict(length=1.2, pose=clip_keys(SKILL_RAGE, LAG, "SkillRage")),
+    "SkillDeathStab": dict(length=1.0, pose=clip_keys(SKILL_DEATHSTAB, LAG, "SkillDeathStab")),
+    "SkillImpale": dict(length=0.9, pose=clip_keys(SKILL_IMPALE, LAG, "SkillImpale")),
+    # variantes de duas maos (espadao e haste), para quando as posturas (#179) entrarem no cliente: NAO entram hoje
+    "SkillSlash2H": dict(length=1.0, pose=clip_keys(SKILL_SLASH_2H, {"head": 0.03}, "SkillSlash2H")),
+    "SkillImpale2H": dict(length=0.9, pose=clip_keys(SKILL_IMPALE_2H, {"head": 0.03}, "SkillImpale2H")),
+    "SkillDefense": dict(length=1.0, pose=clip_keys(SKILL_DEFENSE, {"head": 0.03}, "SkillDefense")),
     # por tipo de arma (nomes sao contrato com o cliente)
     "IdleDual": dict(length=6.0, pose=idle_dual, loop=True),
     "WalkDual": dict(length=WALK["length"], pose=walk_dual, loop=True, gait=True),

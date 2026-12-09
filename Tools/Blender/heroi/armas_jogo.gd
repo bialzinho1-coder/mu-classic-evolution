@@ -118,11 +118,20 @@ func film(take: String, frames: int, crop := CROP, every := 2) -> void:
 			n += 1
 
 ## golpes tocados um depois do outro pela funcao do jogo, filmados numa tomada so (quadro a quadro)
-func film_actions(take: String, clips: Array, frames_each: int, crop := CROP, every := 2) -> void:
+func film_actions(take: String, clips: Array, frames_each: int, crop := CROP, every := 2, lead := 0) -> void:
 	var name := "%s_%s" % [set_name, take]
 	DirAccess.make_dir_recursive_absolute("%s/%s" % [out_dir, name])
 	var n := 0
 	var f := 0
+	# lead: quadros parados no Idle ANTES do golpe (o filme mostra a entrada inteira)
+	for k in lead:
+		arm_set()
+		await process_frame
+		record(name, f)
+		if f % every == 0:
+			await grab("%s/%s/%04d.jpg" % [out_dir, name, n], crop)
+			n += 1
+		f += 1
 	for c in clips:
 		helper.HealHero(game)
 		helper.PlayAction(game, String(c), helper.ClipLength(game, String(c)))
@@ -153,8 +162,10 @@ func hands(tag: String) -> void:
 func use_set(s: Dictionary) -> bool:
 	set_name = String(s["nome"])
 	cur_set = s
+	# "direita": "" = a espada do proprio jogo, presa como o jogo prende (sem trocar a malha nem o encaixe)
 	var ok: bool = helper.SwapSword(game, String(s["direita"]))
-	ok = ok and helper.SetSwordGrip(game, matrix(String(s["direita_pegada"])))
+	var grip := String(s.get("direita_pegada", ""))
+	ok = ok and helper.SetSwordGrip(game, matrix(grip) if grip != "" else PackedFloat32Array())
 	if String(s.get("esquerda", "")) != "":
 		ok = ok and helper.HoldLeft(game, String(s["esquerda"]), matrix(String(s["esquerda_pegada"])))
 	else:
@@ -163,6 +174,9 @@ func use_set(s: Dictionary) -> bool:
 	var swaps: Dictionary = s.get("clipe_de", {})
 	for c in ["Walk", "Run", "WalkDual", "RunDual"]:
 		ok = ok and helper.ReplaceClip(game, String(swaps.get(c, "")), c)
+	# 2026-12-08: "golpes_de": glb, "golpes": [clipes] poe os golpes de outro arquivo no heroi (inclusive os que ele nao tem)
+	for c in s.get("golpes", []):
+		ok = ok and helper.ReplaceClip(game, String(s.get("golpes_de", "")), String(c))
 	ok = ok and helper.UseClipSet(game, String(s["sufixo"]))
 	say("== conjunto %s: arma direita %s (%s), esquerda %s; clipes %s -> %s" % [set_name, s["direita"], s["direita_pegada"], s.get("esquerda", ""), s["sufixo"], "ok" if ok else "ERRO"])
 	return ok
@@ -239,6 +253,10 @@ func _run() -> void:
 		if not use_set(s):
 			_end(1)
 			return
+		# ---- golpes de habilidade (2026-12-08): um por um, pela funcao do jogo, em cada vista pedida
+		if s.has("golpes"):
+			await _skills(s, spot, side)
+			continue
 		# ---- andando de costas na cidade (o jogo anda na cidade e corre no campo)
 		var tk: Array = s.get("tomadas", [])
 		if tk.has("andando_costas"):
@@ -354,6 +372,34 @@ func _run_only(s: Dictionary, takes: Array, spot: Vector3, side: Vector3, skip_f
 		await film(take, 90)
 		helper.Stop(game)
 		await wait(40)
+
+## golpes tocados pela funcao do jogo (PlayAction) com o heroi parado no campo, virado de lado na tela ("lado") ou
+## de tres quartos para a camera ("frente"); uma pasta por golpe e vista: <conjunto>_<clipe>_<vista>/NNNN.jpg, 30 q/s
+func _skills(s: Dictionary, spot: Vector3, side: Vector3) -> void:
+	var a := deg_to_rad(40.0)
+	var views := {"lado": side, "frente": (toward_camera() * cos(a) + side * sin(a)).normalized()}
+	var at: Vector3 = spot + side * float(s.get("lugar", [0, 0])[0]) + toward_camera() * float(s.get("lugar", [0, 0])[1])
+	for v in s.get("vistas", ["lado", "frente"]):
+		var d: Vector3 = views[v]
+		# o heroi chega ao lugar andando no rumo da vista (e assim fica virado para ele); se algo no caminho o parou,
+		# tenta de novo de mais perto e de lado (2026-12-08: uma tomada de frente saiu com o heroi parado e virado de lado)
+		for k in 4:
+			var from: Vector3 = at - d * (3.0 - 0.6 * k) + Vector3(d.z, 0, -d.x) * (0.0 if k < 2 else (0.8 if k == 2 else -0.8))
+			place_hero(from)
+			await wait(30)
+			helper.WalkTo(game, at)
+			await wait(90)
+			helper.Stop(game)
+			await wait(45)
+			var p := player.global_position
+			var gap := Vector2(p.x - at.x, p.z - at.z).length()
+			say("   vista %s: tentativa %d, chegou a %.2f m do lugar" % [v, k + 1, gap])
+			if gap < 0.6:
+				break
+		for c in s["golpes"]:
+			var n := int(round(helper.ClipLength(game, String(c)) * 60.0)) + int(s.get("depois", 30))
+			await film_actions("%s_%s" % [c, v], [c], n, CROP, 2, int(s.get("antes", 0)))
+			await wait(30)
 
 func _end(code: int) -> void:
 	if csv != null:

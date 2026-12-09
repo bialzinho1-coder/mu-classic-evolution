@@ -1459,7 +1459,7 @@ public partial class Game : Node3D
         if (name is null) return;
         var length = _anim.GetAnimation(name).Length;
         _actionSpeed = AnimationRules.ActionSpeed(length, window);
-        _impactAtMs = melee ? Time.GetTicksMsec() + (ulong)(AnimationRules.ImpactDelay(length, _actionSpeed) * 1000) : 0;
+        _impactAtMs = melee ? Time.GetTicksMsec() + (ulong)(AnimationRules.ImpactDelay(length, _actionSpeed, name) * 1000) : 0;
         Play(name, restart: true);
     }
 

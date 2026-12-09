@@ -1,0 +1,7 @@
+clipes do heroi no jogo: Attack 0.800 s, Attack2 0.800 s, Attack2H 1.000 s, Attack2H2 1.000 s, AttackDual 0.800 s, AttackDual2 0.800 s, Buff 0.933 s, Death 2.333 s, Hit 0.733 s, Idle 6.000 s, Idle2H 6.000 s, IdleDual 6.000 s, Run 0.700 s, Run2H 0.700 s, RunDual 0.700 s, SkillDown 0.867 s, SkillSlash 0.800 s, SkillSpin 0.933 s, SkillThrust 0.800 s, SkillUp 1.000 s, Walk 0.833 s, Walk2H 0.833 s, WalkDual 0.833 s
+raio da area: 7.20 m (AreaRadiusUnits 60 x WorldScale 0.12)
+lugar no campo (38.08387, -0.001036, 80.35957); monstros de prova [0, 1, 2, 3]
+tomada: custo_lote3
+medida sem vsync e sem limite de quadros; qualidade de graficos padrao do jogo
+   sinais_1x (Defesa + Fortaleza em cada um, 10 s): quadro antes 9.37 ms (p95 10.26) | criar 3.75 ms, quadro da criacao 13.26 ms | durante 9.84 ms (p95 12.93, pior 23.38, 996 quadros) | no fim da medida: { "roots": 3, "live": 3, "trails": 0, "nodes": 7, "particles": 0, "emitting": 0, "lights": 0, "draws": 4 } | depois: raizes 1, vivas 1, nos 1 | recursos 223 -> 224
+   sinais_10x (Defesa + Fortaleza em cada um, 10 s): quadro antes 10.72 ms (p95 14.99) | criar 5.98 ms, quadro da criacao 19.93 ms | durante 10.02 ms (p95 12.87, pior 28.02, 978 quadros) | no fim da medida: { "roots": 30, "live": 30, "trails": 0, "nodes": 70, "particles": 0, "emitting": 0, "lights": 0, "draws": 40 } | depois: raizes 10, vivas 10, nos 10 | recursos 223 -> 224

@@ -26,26 +26,39 @@ public partial class WeaponTrail : MeshInstance3D
     /// <paramref name="from"/>: fração da lâmina (a partir do cabo) onde a fita começa.
     /// <paramref name="whileClip"/>: se dado, o rastro para de crescer e some rápido quando esse clipe deixa de tocar
     /// (o golpe foi trocado por outro).
+    /// <paramref name="saturated"/>: cor do golpe mais pura (mais saturada, miolo branco quase nenhum, força 1,0 em vez de 1,6): os
+    /// golpes de arma do lote 1 e 2, cujas cores claras saíam quase brancas. Giratório e Furioso ficam como estavam.
     /// </summary>
     public static WeaponTrail? Follow(Node parent, Node3D weapon, Color color, double start, double end, double keep = 0.14, float from = 0.35f,
-        (AnimationPlayer Player, string Clip)? whileClip = null)
+        (AnimationPlayer Player, string Clip)? whileClip = null, bool saturated = false)
     {
         if (!weapon.IsInsideTree() || end <= start) return null;
         var (grip, tip) = BladeAxis(weapon);
         var trail = new WeaponTrail
         {
             Name = Vfx.Prefix + "Trail", TopLevel = true, CastShadow = ShadowCastingSetting.Off,
-            _weapon = weapon, _baseLocal = grip.Lerp(tip, from), _tipLocal = tip, _color = color,
+            _weapon = weapon, _baseLocal = grip.Lerp(tip, from), _tipLocal = tip, _color = saturated ? Vivid(color) : color,
             _start = start, _end = end, _keep = keep, _whileClip = whileClip,
         };
         trail.Mesh = trail._mesh;
         // UV.x 0 no cabo, 0,5 na ponta: a ponta é a parte mais forte. Miolo branco fraco e cor forte (acima de 1 o
         // brilho da tela pega): o rastro tem a cor da habilidade, não sai branco.
-        trail.MaterialOverride = Vfx.Glow(1f, 0.3f);
+        trail.MaterialOverride = Vfx.Glow(1f, saturated ? 0.05f : 0.3f);
         parent.AddChild(trail);
-        Vfx.Tint(trail, new Color(1.6f, 1.6f, 1.6f, 1f));
+        var power = saturated ? 1.0f : 1.6f;
+        Vfx.Tint(trail, new Color(power, power, power, 1f));
         trail.GlobalTransform = Transform3D.Identity;
         return trail;
+    }
+
+    /// <summary>
+    /// A mesma cor com mais saturação (o aditivo soma o chão: em cima da grama verde um azul claro vira quase branco e
+    /// um laranja vira bege). Só no rastro; a forma do golpe continua na cor do estilo.
+    /// </summary>
+    public static Color Vivid(Color color)
+    {
+        color.ToHsv(out var h, out var sat, out var v);
+        return Color.FromHsv(h, Math.Min(1f, sat * 1.6f + 0.1f), v, color.A);
     }
 
     /// <summary>

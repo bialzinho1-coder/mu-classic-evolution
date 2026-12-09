@@ -1,0 +1,11 @@
+arma: no Weapon_Sword.002 preso a RightHand; comprimento 90.2 cm, empunhadura 11.3 cm de comprimento e 1.71 cm de raio (medidas do jogo)
+descanso: punho (mao x antebraco) E 5.7 D 7.7 graus
+== SkillImpale 0.900 s, 28 quadros
+   (min med max)   joelho E  106.3  129.9  168.5 | D  100.8  136.7  173.7   dobra p/ frente (cm, min) E 4.2 D 2.3
+                   cotovelo E  150.0  156.3  158.4 | D   70.9  142.8  172.0
+                   braco fora E   18.8   28.4   37.5 | D   14.3   41.8  118.7   p/ frente E  -54.7   -8.5   79.7 | D -162.2  -16.5   58.4
+                   punho E    5.7    5.7    5.7 | D    0.1   10.5   24.0
+                   tronco   -5.1    6.9   14.5   olhar   -8.0   -4.1    2.0   quadril (cm)   85.2   95.3  103.8   pes afastados (cm)   42.1   46.6   51.5
+                   sola (cm) E -0.0..5.0 D -0.0..0.8   pe no chao: E 14 q, anda 3.0 cm | D 28 q, anda 12.7 cm
+                   lamina  -58.9  -22.0    0.0 (graus, baixo -)   lamina x antebraco   24.0   39.3   60.1   ponta a   26.4   82.7  166.1 cm do chao
+                   cabo ao centro da palma    4.9    4.9    4.9 cm, posicao no cabo 0.27 (0 pomo, 1 guarda)   mao cobre  340.0  348.9  350.0 graus da volta   mao dentro do cabo ate 0.83 cm

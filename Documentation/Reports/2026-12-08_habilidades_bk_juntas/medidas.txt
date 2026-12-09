@@ -1,0 +1,143 @@
+Build do cliente de teste (C:/tmp/mu178/Client/.godot/mono/temp/bin/Debug/MUClassicEvolution.Client.dll): 2026-12-08 21:13:58. Todas as tomadas desta pasta sao deste build.
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_aproximar_descendente: nivel do heroi so no teste (estado local): 30
+   junto_aproximar_descendente: golpe no atalho 0; alcance pela regra (ReachOf) 3.60 m
+   junto_aproximar_descendente: antes do atalho: trava: nenhuma; MP 20/9; recarga 0,0s; em voo False; pendente -1
+   junto_aproximar_descendente: lancou no quadro 63 (0.95 s depois do clique no atalho) com o heroi a 3.55 m do alvo (2.96 casas)
+   junto_aproximar_descendente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_aproximar_empalar: nivel do heroi so no teste (estado local): 30
+   junto_aproximar_empalar: golpe no atalho 0; alcance pela regra (ReachOf) 3.60 m
+   junto_aproximar_empalar: antes do atalho: trava: nenhuma; MP 20/8; recarga 0,0s; em voo False; pendente -1
+   junto_aproximar_empalar: lancou no quadro 63 (0.95 s depois do clique no atalho) com o heroi a 3.56 m do alvo (2.96 casas)
+   junto_aproximar_empalar: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_aproximar_estocada: nivel do heroi so no teste (estado local): 30
+   junto_aproximar_estocada: golpe no atalho 0; alcance pela regra (ReachOf) 2.40 m
+   junto_aproximar_estocada: antes do atalho: trava: nenhuma; MP 20/9; recarga 0,0s; em voo False; pendente -1
+   junto_aproximar_estocada: lancou no quadro 79 (1.22 s depois do clique no atalho) com o heroi a 2.35 m do alvo (1.96 casas)
+   junto_aproximar_estocada: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_ascendente_frente: efeito Vfx_StrikeUppercut nasce no quadro 19 (0.217 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = fracao 0.339 (velocidade 1.56)
+   junto_ascendente_frente: +0 quadros: ponta da espada a 2.52 m de altura, 0.65 m a frente; a ponta anda (frente -0.57, cima +0.86, direita -0.01) m/quadro; lamina aponta (frente +0.25, cima +0.97, direita -0.04); forma mais perto da ponta: 1.75 m (vertice a 1.26 m de altura, Vfx_StrikeUppercut)
+   junto_ascendente_frente: +3 quadros: ponta da espada a 2.73 m de altura, 0.01 m a frente; a ponta anda (frente +0.07, cima +0.00, direita -0.02) m/quadro; lamina aponta (frente -0.26, cima +0.96, direita +0.11); forma mais perto da ponta: 2.32 m (vertice a 1.26 m de altura, Vfx_StrikeUppercut)
+   junto_ascendente_frente: clipes que tocaram: Idle -> SkillUp -> Idle; de volta ao Idle no quadro 45
+   junto_ascendente_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_ascendente_lado: efeito Vfx_StrikeUppercut nasce no quadro 19 (0.217 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = fracao 0.339 (velocidade 1.56)
+   junto_ascendente_lado: +0 quadros: ponta da espada a 2.52 m de altura, 0.65 m a frente; a ponta anda (frente -0.57, cima +0.86, direita -0.01) m/quadro; lamina aponta (frente +0.25, cima +0.97, direita -0.04); forma mais perto da ponta: 1.47 m (vertice a 1.58 m de altura, Vfx_StrikeUppercut)
+   junto_ascendente_lado: +3 quadros: ponta da espada a 2.73 m de altura, 0.01 m a frente; a ponta anda (frente +0.07, cima +0.00, direita -0.02) m/quadro; lamina aponta (frente -0.26, cima +0.96, direita +0.11); forma mais perto da ponta: 2.12 m (vertice a 1.59 m de altura, Vfx_StrikeUppercut)
+   junto_ascendente_lado: clipes que tocaram: Idle -> SkillUp -> Idle; de volta ao Idle no quadro 45
+   junto_ascendente_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_ciclone_frente: efeito Vfx_StrikeCyclone nasce no quadro 19 (0.217 s depois do clique), clipe SkillCyclone na posicao 0.305 s de 0.900 s = fracao 0.339 (velocidade 1.41)
+   junto_ciclone_frente: +0 quadros: ponta da espada a 1.18 m de altura, -0.08 m a frente; a ponta anda (frente -1.17, cima +0.20, direita +0.58) m/quadro; lamina aponta (frente +0.09, cima +0.01, direita +1.00); forma mais perto da ponta: 0.23 m (vertice a 1.00 m de altura, Vfx_StrikeCyclone)
+   junto_ciclone_frente: +3 quadros: ponta da espada a 1.37 m de altura, -0.88 m a frente; a ponta anda (frente +0.03, cima -0.01, direita +0.04) m/quadro; lamina aponta (frente -0.51, cima +0.05, direita +0.86); forma mais perto da ponta: 0.57 m (vertice a 1.00 m de altura, Vfx_StrikeCyclone)
+   junto_ciclone_frente: clipes que tocaram: Idle -> SkillCyclone -> Idle; de volta ao Idle no quadro 45
+   junto_ciclone_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_ciclone_lado: efeito Vfx_StrikeCyclone nasce no quadro 19 (0.217 s depois do clique), clipe SkillCyclone na posicao 0.305 s de 0.900 s = fracao 0.339 (velocidade 1.41)
+   junto_ciclone_lado: +0 quadros: ponta da espada a 1.20 m de altura, -0.08 m a frente; a ponta anda (frente -1.17, cima +0.20, direita +0.58) m/quadro; lamina aponta (frente +0.09, cima +0.01, direita +1.00); forma mais perto da ponta: 0.25 m (vertice a 1.00 m de altura, Vfx_StrikeCyclone)
+   junto_ciclone_lado: +3 quadros: ponta da espada a 1.38 m de altura, -0.88 m a frente; a ponta anda (frente +0.03, cima -0.01, direita +0.04) m/quadro; lamina aponta (frente -0.50, cima +0.06, direita +0.86); forma mais perto da ponta: 0.58 m (vertice a 1.00 m de altura, Vfx_StrikeCyclone)
+   junto_ciclone_lado: clipes que tocaram: Idle -> SkillCyclone -> Idle; de volta ao Idle no quadro 45
+   junto_ciclone_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_corte_frente: efeito Vfx_StrikeSlash nasce no quadro 19 (0.217 s depois do clique), clipe SkillSlash na posicao 0.339 s de 1.000 s = fracao 0.339 (velocidade 1.56)
+   junto_corte_frente: +0 quadros: ponta da espada a 0.55 m de altura, 0.09 m a frente; a ponta anda (frente -0.90, cima -0.27, direita +0.24) m/quadro; lamina aponta (frente +0.18, cima -0.51, direita +0.84); forma mais perto da ponta: 1.85 m (vertice a 0.40 m de altura, Vfx_StrikeSlash)
+   junto_corte_frente: +3 quadros: ponta da espada a 0.51 m de altura, -0.26 m a frente; a ponta anda (frente +0.01, cima -0.01, direita +0.01) m/quadro; lamina aponta (frente -0.00, cima -0.66, direita +0.75); forma mais perto da ponta: 2.17 m (vertice a 0.40 m de altura, Vfx_StrikeSlash)
+   junto_corte_frente: clipes que tocaram: Idle -> SkillSlash -> Idle; de volta ao Idle no quadro 45
+   junto_corte_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_corte_lado: efeito Vfx_StrikeSlash nasce no quadro 19 (0.217 s depois do clique), clipe SkillSlash na posicao 0.339 s de 1.000 s = fracao 0.339 (velocidade 1.56)
+   junto_corte_lado: +0 quadros: ponta da espada a 0.55 m de altura, 0.09 m a frente; a ponta anda (frente -0.90, cima -0.27, direita +0.24) m/quadro; lamina aponta (frente +0.18, cima -0.51, direita +0.84); forma mais perto da ponta: 1.85 m (vertice a 0.40 m de altura, Vfx_StrikeSlash)
+   junto_corte_lado: +3 quadros: ponta da espada a 0.51 m de altura, -0.26 m a frente; a ponta anda (frente +0.01, cima -0.01, direita +0.01) m/quadro; lamina aponta (frente -0.00, cima -0.66, direita +0.75); forma mais perto da ponta: 2.17 m (vertice a 0.40 m de altura, Vfx_StrikeSlash)
+   junto_corte_lado: clipes que tocaram: Idle -> SkillSlash -> Idle; de volta ao Idle no quadro 45
+   junto_corte_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_defesa_frente: efeito Vfx_BuffDefenseLaunch, Vfx_BuffDefense nasce no quadro 29 (0.383 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = fracao 0.326 (velocidade 0.85)
+   junto_defesa_frente: clipes que tocaram: Idle -> SkillDefense -> Idle; de volta ao Idle no quadro 77
+   junto_defesa_frente: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_defesa_lado: efeito Vfx_BuffDefenseLaunch, Vfx_BuffDefense nasce no quadro 29 (0.383 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = fracao 0.326 (velocidade 0.85)
+   junto_defesa_lado: clipes que tocaram: Idle -> SkillDefense -> Idle; de volta ao Idle no quadro 77
+   junto_defesa_lado: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_descendente_frente: efeito Vfx_StrikeFallingSlash nasce no quadro 19 (0.217 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = fracao 0.339 (velocidade 1.35)
+   junto_descendente_frente: +0 quadros: ponta da espada a 0.70 m de altura, 1.25 m a frente; a ponta anda (frente +0.09, cima -1.40, direita +0.00) m/quadro; lamina aponta (frente +0.97, cima -0.25, direita -0.05); forma mais perto da ponta: 0.51 m (vertice a 0.84 m de altura, Vfx_StrikeFallingSlash)
+   junto_descendente_frente: +3 quadros: ponta da espada a 0.29 m de altura, 0.95 m a frente; a ponta anda (frente +0.06, cima +0.05, direita -0.01) m/quadro; lamina aponta (frente +0.79, cima -0.61, direita -0.05); forma mais perto da ponta: 1.79 m (vertice a 1.36 m de altura, Vfx_StrikeFallingSlash)
+   junto_descendente_frente: clipes que tocaram: Idle -> SkillDown -> Idle; de volta ao Idle no quadro 45
+   junto_descendente_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_descendente_lado: efeito Vfx_StrikeFallingSlash nasce no quadro 19 (0.217 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = fracao 0.339 (velocidade 1.35)
+   junto_descendente_lado: +0 quadros: ponta da espada a 0.70 m de altura, 1.25 m a frente; a ponta anda (frente +0.09, cima -1.40, direita +0.00) m/quadro; lamina aponta (frente +0.97, cima -0.25, direita -0.05); forma mais perto da ponta: 0.51 m (vertice a 0.67 m de altura, Vfx_StrikeFallingSlash)
+   junto_descendente_lado: +3 quadros: ponta da espada a 0.29 m de altura, 0.95 m a frente; a ponta anda (frente +0.06, cima +0.05, direita -0.01) m/quadro; lamina aponta (frente +0.79, cima -0.61, direita -0.05); forma mais perto da ponta: 1.94 m (vertice a 1.66 m de altura, Vfx_StrikeFallingSlash)
+   junto_descendente_lado: clipes que tocaram: Idle -> SkillDown -> Idle; de volta ao Idle no quadro 45
+   junto_descendente_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_empalar_frente: efeito Vfx_StrikeImpale nasce no quadro 22 (0.267 s depois do clique), clipe SkillImpale na posicao 0.300 s de 0.900 s = fracao 0.333 (velocidade 1.13)
+   junto_empalar_frente: +0 quadros: ponta da espada a 0.89 m de altura, 1.46 m a frente; a ponta anda (frente +0.17, cima +0.17, direita +0.03) m/quadro; lamina aponta (frente +1.00, cima +0.01, direita +0.00); forma mais perto da ponta: 0.13 m (vertice a 0.95 m de altura, Vfx_StrikeImpale)
+   junto_empalar_frente: +3 quadros: ponta da espada a 0.91 m de altura, 1.47 m a frente; a ponta anda (frente -0.00, cima +0.00, direita +0.00) m/quadro; lamina aponta (frente +1.00, cima +0.04, direita +0.08); forma mais perto da ponta: 0.18 m (vertice a 0.95 m de altura, Vfx_StrikeImpale)
+   junto_empalar_frente: clipes que tocaram: Idle -> SkillImpale -> Idle; de volta ao Idle no quadro 54
+   junto_empalar_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_empalar_lado: efeito Vfx_StrikeImpale nasce no quadro 22 (0.267 s depois do clique), clipe SkillImpale na posicao 0.300 s de 0.900 s = fracao 0.333 (velocidade 1.13)
+   junto_empalar_lado: +0 quadros: ponta da espada a 0.89 m de altura, 1.46 m a frente; a ponta anda (frente +0.17, cima +0.17, direita +0.03) m/quadro; lamina aponta (frente +1.00, cima +0.01, direita +0.00); forma mais perto da ponta: 0.13 m (vertice a 0.95 m de altura, Vfx_StrikeImpale)
+   junto_empalar_lado: +3 quadros: ponta da espada a 0.91 m de altura, 1.47 m a frente; a ponta anda (frente -0.00, cima +0.00, direita +0.00) m/quadro; lamina aponta (frente +1.00, cima +0.04, direita +0.08); forma mais perto da ponta: 0.18 m (vertice a 0.95 m de altura, Vfx_StrikeImpale)
+   junto_empalar_lado: clipes que tocaram: Idle -> SkillImpale -> Idle; de volta ao Idle no quadro 54
+   junto_empalar_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_estocada_frente: efeito Vfx_StrikeLunge nasce no quadro 19 (0.217 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = fracao 0.339 (velocidade 1.25)
+   junto_estocada_frente: +0 quadros: ponta da espada a 1.21 m de altura, 1.63 m a frente; a ponta anda (frente +0.12, cima +0.06, direita -0.10) m/quadro; lamina aponta (frente +0.99, cima +0.15, direita -0.05); forma mais perto da ponta: 0.11 m (vertice a 1.21 m de altura, Vfx_StrikeLunge)
+   junto_estocada_frente: +3 quadros: ponta da espada a 1.20 m de altura, 1.63 m a frente; a ponta anda (frente -0.00, cima +0.00, direita +0.01) m/quadro; lamina aponta (frente +0.99, cima +0.14, direita -0.05); forma mais perto da ponta: 0.10 m (vertice a 1.15 m de altura, Vfx_StrikeLunge)
+   junto_estocada_frente: clipes que tocaram: Idle -> SkillThrust -> Idle; de volta ao Idle no quadro 45
+   junto_estocada_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_estocada_lado: efeito Vfx_StrikeLunge nasce no quadro 19 (0.217 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = fracao 0.339 (velocidade 1.25)
+   junto_estocada_lado: +0 quadros: ponta da espada a 1.21 m de altura, 1.63 m a frente; a ponta anda (frente +0.12, cima +0.06, direita -0.10) m/quadro; lamina aponta (frente +0.99, cima +0.15, direita -0.05); forma mais perto da ponta: 0.11 m (vertice a 1.21 m de altura, Vfx_StrikeLunge)
+   junto_estocada_lado: +3 quadros: ponta da espada a 1.20 m de altura, 1.63 m a frente; a ponta anda (frente -0.00, cima +0.00, direita +0.01) m/quadro; lamina aponta (frente +0.99, cima +0.14, direita -0.05); forma mais perto da ponta: 0.10 m (vertice a 1.15 m de altura, Vfx_StrikeLunge)
+   junto_estocada_lado: clipes que tocaram: Idle -> SkillThrust -> Idle; de volta ao Idle no quadro 45
+   junto_estocada_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_fortaleza_frente: efeito Vfx_BuffFortitudeLaunch, Vfx_BuffFortitude nasce no quadro 28 (0.367 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = fracao 0.334 (velocidade 0.85)
+   junto_fortaleza_frente: clipes que tocaram: Idle -> Buff -> Idle; de volta ao Idle no quadro 72
+   junto_fortaleza_frente: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_fortaleza_lado: efeito Vfx_BuffFortitudeLaunch, Vfx_BuffFortitude nasce no quadro 28 (0.367 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = fracao 0.334 (velocidade 0.85)
+   junto_fortaleza_lado: clipes que tocaram: Idle -> Buff -> Idle; de volta ao Idle no quadro 72
+   junto_fortaleza_lado: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_furioso_frente: efeito Vfx_RagefulBlow nasce no quadro 37 (0.517 s depois do clique), clipe SkillRage na posicao 0.517 s de 1.200 s = fracao 0.431 (velocidade 1.00)
+   junto_furioso_frente: +0 quadros: ponta da espada a 0.21 m de altura, 0.80 m a frente; a ponta anda (frente -0.01, cima -0.01, direita -0.01) m/quadro; lamina aponta (frente +0.64, cima -0.77, direita +0.08); forma mais perto da ponta: 0.22 m (vertice a 0.04 m de altura, Vfx_RagefulBlow)
+   junto_furioso_frente: +3 quadros: ponta da espada a 0.21 m de altura, 0.79 m a frente; a ponta anda (frente +0.00, cima +0.00, direita +0.00) m/quadro; lamina aponta (frente +0.63, cima -0.77, direita +0.08); forma mais perto da ponta: 0.21 m (vertice a 0.04 m de altura, Vfx_RagefulBlow)
+   junto_furioso_frente: clipes que tocaram: Idle -> SkillRage -> Idle; de volta ao Idle no quadro 78
+   junto_furioso_frente: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 13, "particles": 84, "emitting": 0, "lights": 1, "draws": 10 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_furioso_lado: efeito Vfx_RagefulBlow nasce no quadro 37 (0.517 s depois do clique), clipe SkillRage na posicao 0.517 s de 1.200 s = fracao 0.431 (velocidade 1.00)
+   junto_furioso_lado: +0 quadros: ponta da espada a 0.21 m de altura, 0.80 m a frente; a ponta anda (frente -0.01, cima -0.01, direita -0.01) m/quadro; lamina aponta (frente +0.64, cima -0.77, direita +0.08); forma mais perto da ponta: 0.21 m (vertice a 0.04 m de altura, Vfx_RagefulBlow)
+   junto_furioso_lado: +3 quadros: ponta da espada a 0.21 m de altura, 0.79 m a frente; a ponta anda (frente +0.00, cima +0.00, direita +0.00) m/quadro; lamina aponta (frente +0.63, cima -0.77, direita +0.08); forma mais perto da ponta: 0.20 m (vertice a 0.04 m de altura, Vfx_RagefulBlow)
+   junto_furioso_lado: clipes que tocaram: Idle -> SkillRage -> Idle; de volta ao Idle no quadro 78
+   junto_furioso_lado: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 13, "particles": 84, "emitting": 0, "lights": 1, "draws": 10 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_giratorio_frente: efeito Vfx_TwistingSlash nasce no quadro 22 (0.267 s depois do clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = fracao 0.333 (velocidade 1.17)
+   junto_giratorio_frente: +0 quadros: ponta da espada a 1.40 m de altura, 1.36 m a frente; a ponta anda (frente -0.21, cima -0.00, direita -0.62) m/quadro; lamina aponta (frente +0.62, cima +0.04, direita -0.78); forma mais perto da ponta: 5.28 m (vertice a 0.07 m de altura, Vfx_TwistingSlash)
+   junto_giratorio_frente: +3 quadros: ponta da espada a 1.39 m de altura, -0.33 m a frente; a ponta anda (frente -0.66, cima -0.00, direita +0.04) m/quadro; lamina aponta (frente -0.58, cima +0.03, direita -0.81); forma mais perto da ponta: 5.27 m (vertice a 0.07 m de altura, Vfx_TwistingSlash)
+   junto_giratorio_frente: clipes que tocaram: Idle -> SkillSpin -> Idle; de volta ao Idle no quadro 54
+   junto_giratorio_frente: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 16, "particles": 28, "emitting": 0, "lights": 1, "draws": 14 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_giratorio_lado: efeito Vfx_TwistingSlash nasce no quadro 22 (0.267 s depois do clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = fracao 0.333 (velocidade 1.17)
+   junto_giratorio_lado: +0 quadros: ponta da espada a 1.40 m de altura, 1.36 m a frente; a ponta anda (frente -0.21, cima -0.00, direita -0.62) m/quadro; lamina aponta (frente +0.62, cima +0.04, direita -0.78); forma mais perto da ponta: 5.28 m (vertice a 0.07 m de altura, Vfx_TwistingSlash)
+   junto_giratorio_lado: +3 quadros: ponta da espada a 1.39 m de altura, -0.33 m a frente; a ponta anda (frente -0.66, cima -0.00, direita +0.04) m/quadro; lamina aponta (frente -0.58, cima +0.03, direita -0.81); forma mais perto da ponta: 5.42 m (vertice a 0.07 m de altura, Vfx_TwistingSlash)
+   junto_giratorio_lado: clipes que tocaram: Idle -> SkillSpin -> Idle; de volta ao Idle no quadro 54
+   junto_giratorio_lado: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 16, "particles": 28, "emitting": 0, "lights": 1, "draws": 14 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_mortal_frente: efeito Vfx_StrikeDeathStab nasce no quadro 22 (0.267 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = fracao 0.333 (velocidade 1.25)
+   junto_mortal_frente: +0 quadros: ponta da espada a 1.96 m de altura, 1.46 m a frente; a ponta anda (frente +0.04, cima +0.02, direita -0.10) m/quadro; lamina aponta (frente +0.75, cima +0.57, direita -0.34); forma mais perto da ponta: 0.29 m (vertice a 1.74 m de altura, Vfx_StrikeDeathStab)
+   junto_mortal_frente: +3 quadros: ponta da espada a 1.98 m de altura, 1.46 m a frente; a ponta anda (frente +0.00, cima -0.00, direita +0.00) m/quadro; lamina aponta (frente +0.74, cima +0.58, direita -0.34); forma mais perto da ponta: 0.32 m (vertice a 1.72 m de altura, Vfx_StrikeDeathStab)
+   junto_mortal_frente: clipes que tocaram: Idle -> SkillDeathStab -> Idle; de volta ao Idle no quadro 54
+   junto_mortal_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+clipes novos carregados de C:/tmp/heroi_hab/hero_knight_hab8.glb (so no teste, o glb do projeto nao muda): SkillRage ok, SkillDeathStab ok, SkillImpale ok, SkillCyclone ok, SkillDefense ok, SkillSlash ok
+   junto_mortal_lado: efeito Vfx_StrikeDeathStab nasce no quadro 22 (0.267 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = fracao 0.333 (velocidade 1.25)
+   junto_mortal_lado: +0 quadros: ponta da espada a 1.96 m de altura, 1.46 m a frente; a ponta anda (frente +0.04, cima +0.02, direita -0.10) m/quadro; lamina aponta (frente +0.75, cima +0.57, direita -0.34); forma mais perto da ponta: 0.29 m (vertice a 1.74 m de altura, Vfx_StrikeDeathStab)
+   junto_mortal_lado: +3 quadros: ponta da espada a 1.98 m de altura, 1.46 m a frente; a ponta anda (frente +0.00, cima -0.00, direita +0.00) m/quadro; lamina aponta (frente +0.74, cima +0.58, direita -0.34); forma mais perto da ponta: 0.32 m (vertice a 1.72 m de altura, Vfx_StrikeDeathStab)
+   junto_mortal_lado: clipes que tocaram: Idle -> SkillDeathStab -> Idle; de volta ao Idle no quadro 54
+   junto_mortal_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }

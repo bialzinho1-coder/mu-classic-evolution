@@ -1,0 +1,4 @@
+   golpe_morto: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_morto: heroi morto no quadro 9 (antes do golpe)
+   golpe_morto: nenhum golpe de arma nasceu
+   golpe_morto: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }

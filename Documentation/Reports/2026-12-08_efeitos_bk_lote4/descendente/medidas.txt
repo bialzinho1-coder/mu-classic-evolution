@@ -1,0 +1,25 @@
+Build do cliente de teste (C:/tmp/mu178/Client/.godot/mono/temp/bin/Debug/MUClassicEvolution.Client.dll): 2026-12-08 21:13:58. Todas as tomadas desta pasta sao deste build.
+   golpe_descendente_costas: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_costas: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_costas: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.26 a 1.47 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_frente: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_frente: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_frente: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.26 a 1.47 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_lado: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_lado: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_lado: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.11 a 1.82 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_longe: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_longe: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_longe: forma do golpe: alcance a frente 6.07 m dos pes do heroi, de 0.11 a 1.82 m de altura; alvo a 6.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_longe: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_perto: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_perto: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_perto: forma do golpe: alcance a frente 2.47 m dos pes do heroi, de 0.11 a 1.82 m de altura; alvo a 2.40 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_perto: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_tres: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_tres: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_tres: forma do golpe: alcance a frente 3.67 m dos pes do heroi, de 0.11 a 1.82 m de altura; alvo a 3.60 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_tres: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }

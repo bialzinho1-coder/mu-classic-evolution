@@ -1,0 +1,35 @@
+== por clipe (cm)
+SkillDown      0.867s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 5.5(q10) DDedo 2.1(q26) ECalc 1.6(q26) DCalc 0.9(q21) | quadril desce 26.8 | mao D mais rapida 33% (0.267s)
+SkillRage      1.200s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 3.1(q9) DDedo 0.2(q12) ECalc 1.6(q4) DCalc 0.8(q36) | quadril desce 11.1 | mao D mais rapida 38% (0.433s)
+SkillThrust    0.800s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 6.0(q24) DDedo 0.0(q9) ECalc 6.3(q24) DCalc 1.2(q24) | quadril desce 14.6 | mao D mais rapida 27% (0.200s)
+SkillDeathStab 1.000s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 2.2(q30) DDedo 0.0(q14) ECalc 1.3(q1) DCalc 0.7(q30) | quadril desce  5.2 | mao D mais rapida 25% (0.233s)
+SkillImpale    0.900s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 1.5(q2) DDedo 0.1(q6) ECalc 1.3(q1) DCalc 1.1(q27) | quadril desce 11.9 | mao D mais rapida 28% (0.233s)
+SkillUp        1.000s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 0.0(q6) DDedo 0.0(q7) ECalc 0.9(q26) DCalc 0.9(q29) | quadril desce 12.7 | mao D mais rapida 32% (0.300s)
+SkillCyclone   0.900s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 2.6(q10) DDedo 0.8(q27) ECalc 1.4(q27) DCalc 1.7(q15) | quadril desce  4.7 | mao D mais rapida 31% (0.267s)
+SkillSpin      0.933s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 0.0(q11) DDedo 3.1(q5) ECalc 0.9(q1) DCalc 0.7(q28) | quadril desce  3.7 | mao D mais rapida 30% (0.267s)
+SkillSlash     1.000s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 2.3(q30) DDedo 2.2(q11) ECalc 1.5(q13) DCalc 1.0(q30) | quadril desce  8.6 | mao D mais rapida 32% (0.300s)
+Buff           0.933s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 0.1(q9) DDedo 0.1(q9) ECalc 1.2(q12) DCalc 1.2(q12) | quadril desce  4.3 | mao D mais rapida 16% (0.133s)
+SkillDefense   1.000s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 0.0(q7) DDedo 2.1(q2) ECalc 0.0(q7) DCalc 1.2(q30) | quadril desce  2.8 | mao D mais rapida 8% (0.067s)
+Attack         0.800s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 9.0(q20) DDedo 3.2(q9) ECalc 1.9(q14) DCalc 1.3(q24) | quadril desce  1.8 | mao D mais rapida 31% (0.233s)
+Attack2        0.800s | inicio/fim vs Idle  1.8/ 1.8 | pe desliza EDedo 9.0(q20) DDedo 2.2(q9) ECalc 1.9(q13) DCalc 1.3(q24) | quadril desce  3.0 | mao D mais rapida 27% (0.200s)
+== pares no impacto e na pose segurada (cm: mao D, mao E, cabeca, quadril; altura da mao D)
+SkillThrust    x SkillDeathStab impacto  mao D  32.3  mao E  29.3  cabeca  16.5  quadril  10.1 | altura mao D 116.4 x 148.3
+SkillThrust    x SkillDeathStab segura   mao D  32.9  mao E  37.5  cabeca  16.9  quadril  10.3 | altura mao D 115.9 x 148.5
+SkillThrust    x SkillImpale    impacto  mao D  38.8  mao E  12.5  cabeca   7.9  quadril   5.0 | altura mao D 116.4 x  91.3
+SkillThrust    x SkillImpale    segura   mao D  39.2  mao E  18.5  cabeca   7.7  quadril   5.3 | altura mao D 115.9 x  91.1
+SkillDeathStab x SkillImpale    impacto  mao D  65.0  mao E  40.1  cabeca  23.4  quadril   6.3 | altura mao D 148.3 x  91.3
+SkillDeathStab x SkillImpale    segura   mao D  65.5  mao E  34.7  cabeca  23.5  quadril   6.3 | altura mao D 148.5 x  91.1
+SkillDown      x SkillRage      impacto  mao D  71.3  mao E  34.0  cabeca  29.1  quadril   8.1 | altura mao D 158.7 x  92.6
+SkillDown      x SkillRage      segura   mao D  11.2  mao E  18.8  cabeca   9.8  quadril   6.9 | altura mao D  86.5 x  91.0
+SkillDown      x SkillSlash     impacto  mao D  79.4  mao E  29.7  cabeca  22.0  quadril   9.0 | altura mao D 158.7 x 101.5
+SkillDown      x SkillSlash     segura   mao D  55.3  mao E  68.3  cabeca  12.5  quadril   9.3 | altura mao D  86.5 x 107.1
+SkillRage      x SkillSlash     impacto  mao D  31.3  mao E  20.7  cabeca   9.0  quadril   2.6 | altura mao D  92.6 x 101.5
+SkillRage      x SkillSlash     segura   mao D  52.1  mao E  64.4  cabeca  10.1  quadril   3.2 | altura mao D  91.0 x 107.1
+SkillCyclone   x SkillSpin      impacto  mao D 118.4  mao E  45.7  cabeca  23.2  quadril  25.0 | altura mao D 120.0 x 143.4
+SkillCyclone   x SkillSpin      segura   mao D  81.0  mao E  41.9  cabeca  47.6  quadril  44.2 | altura mao D 131.7 x 143.1
+SkillCyclone   x SkillSlash     impacto  mao D  24.4  mao E   7.3  cabeca   8.6  quadril   3.2 | altura mao D 120.0 x 101.5
+SkillCyclone   x SkillSlash     segura   mao D  31.0  mao E  18.2  cabeca  11.5  quadril   4.7 | altura mao D 131.7 x 107.1
+Attack2        x SkillSlash     impacto  mao D  71.5  mao E  26.2  cabeca  11.5  quadril   4.8 | altura mao D 121.4 x 101.5
+Attack2        x SkillSlash     segura   mao D  82.4  mao E  68.1  cabeca  17.1  quadril   5.7 | altura mao D 108.6 x 107.1
+SkillUp        x SkillDeathStab impacto  mao D  41.4  mao E  32.5  cabeca  20.8  quadril  15.1 | altura mao D 165.8 x 148.3
+SkillUp        x SkillDeathStab segura   mao D  74.4  mao E  40.1  cabeca  26.4  quadril  16.1 | altura mao D 189.9 x 148.5

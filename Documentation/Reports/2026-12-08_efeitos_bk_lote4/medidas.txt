@@ -1,0 +1,119 @@
+Build do cliente de teste (C:/tmp/mu178/Client/.godot/mono/temp/bin/Debug/MUClassicEvolution.Client.dll): 2026-12-08 22:15:19 (lote 4b: sem selo, estrela dourada, Mortal 0,06 s depois). Todas as tomadas combo_* e o custo sao deste build; o Descendente (subpasta descendente/) segue do build 21:13:58.
+   combo_furioso_costas: sequencia [902, 906, 907]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_furioso_costas: golpe 902 (1 de 3) no quadro 6
+   combo_furioso_costas: golpe 906 (2 de 3) no quadro 60
+   combo_furioso_costas: golpe 907 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_furioso_costas: Combo nasce no quadro 145 (0.517 s depois do 3o clique), clipe SkillRage na posicao 0.517 s de 1.200 s = fracao 0.431; efeito do golpe que fechou nasceu no quadro 145; raizes: Vfx_TwistingSlash, Vfx_RagefulBlow, Vfx_Combo
+   combo_furioso_costas: Combo some no quadro 188 (0.72 s depois de nascer)
+   combo_furioso_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_furioso_frente: sequencia [902, 906, 907]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_furioso_frente: golpe 902 (1 de 3) no quadro 6
+   combo_furioso_frente: golpe 906 (2 de 3) no quadro 60
+   combo_furioso_frente: golpe 907 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_furioso_frente: Combo nasce no quadro 145 (0.517 s depois do 3o clique), clipe SkillRage na posicao 0.517 s de 1.200 s = fracao 0.431; efeito do golpe que fechou nasceu no quadro 145; raizes: Vfx_TwistingSlash, Vfx_RagefulBlow, Vfx_Combo
+   combo_furioso_frente: Combo some no quadro 188 (0.72 s depois de nascer)
+   combo_furioso_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_furioso_lado: sequencia [902, 906, 907]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_furioso_lado: golpe 902 (1 de 3) no quadro 6
+   combo_furioso_lado: golpe 906 (2 de 3) no quadro 60
+   combo_furioso_lado: golpe 907 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_furioso_lado: Combo nasce no quadro 145 (0.517 s depois do 3o clique), clipe SkillRage na posicao 0.517 s de 1.200 s = fracao 0.431; efeito do golpe que fechou nasceu no quadro 145; raizes: Vfx_TwistingSlash, Vfx_RagefulBlow, Vfx_Combo
+   combo_furioso_lado: Combo some no quadro 188 (0.72 s depois de nascer)
+   combo_furioso_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+qualidade de graficos: Baixo
+   combo_furioso_lado_baixo: sequencia [902, 906, 907]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_furioso_lado_baixo: golpe 902 (1 de 3) no quadro 6
+   combo_furioso_lado_baixo: golpe 906 (2 de 3) no quadro 60
+   combo_furioso_lado_baixo: golpe 907 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_furioso_lado_baixo: Combo nasce no quadro 145 (0.517 s depois do 3o clique), clipe SkillRage na posicao 0.517 s de 1.200 s = fracao 0.431; efeito do golpe que fechou nasceu no quadro 145; raizes: Vfx_TwistingSlash, Vfx_RagefulBlow, Vfx_Combo
+   combo_furioso_lado_baixo: Combo some no quadro 188 (0.72 s depois de nascer)
+   combo_furioso_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_furioso_lado_sem: sequencia [902, 906, 907]; Combo DESLIGADO (o mesmo 3o golpe sem Combo)
+   combo_furioso_lado_sem: golpe 902 (1 de 3) no quadro 6
+   combo_furioso_lado_sem: golpe 906 (2 de 3) no quadro 60
+   combo_furioso_lado_sem: golpe 907 (3 de 3) no quadro 114
+   combo_furioso_lado_sem: nenhum Combo nasceu (esperado: Combo desligado)
+   combo_furioso_lado_sem: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_giratorio_costas: sequencia [902, 908, 906]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_giratorio_costas: golpe 902 (1 de 3) no quadro 6
+   combo_giratorio_costas: golpe 908 (2 de 3) no quadro 60
+   combo_giratorio_costas: golpe 906 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_giratorio_costas: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_Combo
+   combo_giratorio_costas: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_giratorio_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_giratorio_frente: sequencia [902, 908, 906]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_giratorio_frente: golpe 902 (1 de 3) no quadro 6
+   combo_giratorio_frente: golpe 908 (2 de 3) no quadro 60
+   combo_giratorio_frente: golpe 906 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_giratorio_frente: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_Combo
+   combo_giratorio_frente: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_giratorio_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_giratorio_lado: sequencia [902, 908, 906]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_giratorio_lado: golpe 902 (1 de 3) no quadro 6
+   combo_giratorio_lado: golpe 908 (2 de 3) no quadro 60
+   combo_giratorio_lado: golpe 906 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_giratorio_lado: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_Combo
+   combo_giratorio_lado: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_giratorio_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+qualidade de graficos: Medio
+   combo_giratorio_lado_medio: sequencia [902, 908, 906]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_giratorio_lado_medio: golpe 902 (1 de 3) no quadro 6
+   combo_giratorio_lado_medio: golpe 908 (2 de 3) no quadro 60
+   combo_giratorio_lado_medio: golpe 906 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_giratorio_lado_medio: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillSpin na posicao 0.311 s de 0.933 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_Combo
+   combo_giratorio_lado_medio: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_giratorio_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_giratorio_lado_sem: sequencia [902, 908, 906]; Combo DESLIGADO (o mesmo 3o golpe sem Combo)
+   combo_giratorio_lado_sem: golpe 902 (1 de 3) no quadro 6
+   combo_giratorio_lado_sem: golpe 908 (2 de 3) no quadro 60
+   combo_giratorio_lado_sem: golpe 906 (3 de 3) no quadro 114
+   combo_giratorio_lado_sem: nenhum Combo nasceu (esperado: Combo desligado)
+   combo_giratorio_lado_sem: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_mortal_costas: sequencia [902, 906, 908]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_mortal_costas: golpe 902 (1 de 3) no quadro 6
+   combo_mortal_costas: golpe 906 (2 de 3) no quadro 60
+   combo_mortal_costas: golpe 908 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_mortal_costas: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_StrikeDeathStab, Vfx_Combo
+   combo_mortal_costas: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_mortal_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_mortal_frente: sequencia [902, 906, 908]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_mortal_frente: golpe 902 (1 de 3) no quadro 6
+   combo_mortal_frente: golpe 906 (2 de 3) no quadro 60
+   combo_mortal_frente: golpe 908 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_mortal_frente: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_StrikeDeathStab, Vfx_Combo
+   combo_mortal_frente: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_mortal_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_mortal_lado: sequencia [902, 906, 908]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_mortal_lado: golpe 902 (1 de 3) no quadro 6
+   combo_mortal_lado: golpe 906 (2 de 3) no quadro 60
+   combo_mortal_lado: golpe 908 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_mortal_lado: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_StrikeDeathStab, Vfx_Combo
+   combo_mortal_lado: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_mortal_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+qualidade de graficos: Baixo
+   combo_mortal_lado_baixo: sequencia [902, 906, 908]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_mortal_lado_baixo: golpe 902 (1 de 3) no quadro 6
+   combo_mortal_lado_baixo: golpe 906 (2 de 3) no quadro 60
+   combo_mortal_lado_baixo: golpe 908 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_mortal_lado_baixo: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_StrikeDeathStab, Vfx_Combo
+   combo_mortal_lado_baixo: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_mortal_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+qualidade de graficos: Medio
+   combo_mortal_lado_medio: sequencia [902, 906, 908]; Combo forcado pelo ajudante (estado local, mesma regra QuestRules.RegisterCombo, no relogio do jogo)
+   combo_mortal_lado_medio: golpe 902 (1 de 3) no quadro 6
+   combo_mortal_lado_medio: golpe 906 (2 de 3) no quadro 60
+   combo_mortal_lado_medio: golpe 908 (3 de 3) no quadro 114; fechou o Combo pela regra
+   combo_mortal_lado_medio: Combo nasce no quadro 130 (0.267 s depois do 3o clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = fracao 0.333; efeito do golpe que fechou nasceu no quadro 130; raizes: Vfx_TwistingSlash, Vfx_StrikeDeathStab, Vfx_Combo
+   combo_mortal_lado_medio: Combo some no quadro 173 (0.72 s depois de nascer)
+   combo_mortal_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   combo_mortal_lado_sem: sequencia [902, 906, 908]; Combo DESLIGADO (o mesmo 3o golpe sem Combo)
+   combo_mortal_lado_sem: golpe 902 (1 de 3) no quadro 6
+   combo_mortal_lado_sem: golpe 906 (2 de 3) no quadro 60
+   combo_mortal_lado_sem: golpe 908 (3 de 3) no quadro 114
+   combo_mortal_lado_sem: nenhum Combo nasceu (esperado: Combo desligado)
+   combo_mortal_lado_sem: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+medida sem vsync e sem limite de quadros; qualidade de graficos padrao do jogo; so o efeito do Combo (sem o golpe que fechou)
+   Combo_mortal_1x: quadro antes 9.41 ms (p95 9.92) | quadro da criacao 11.98 ms (criar: 1.65 ms) | durante 9.80 ms (p95 11.83, pior 18.93, 92 quadros) | depois: raizes 0, vivas 0, nos 0 | recursos 174 -> 174
+   Combo_mortal_10x: quadro antes 9.38 ms (p95 10.48) | quadro da criacao 13.25 ms (criar: 3.09 ms) | durante 9.74 ms (p95 11.29, pior 19.43, 93 quadros) | depois: raizes 0, vivas 0, nos 0 | recursos 174 -> 174
+   Combo_area_1x: quadro antes 9.53 ms (p95 10.46) | quadro da criacao 12.37 ms (criar: 3.22 ms) | durante 9.71 ms (p95 12.91, pior 19.24, 93 quadros) | depois: raizes 0, vivas 0, nos 0 | recursos 174 -> 174
+   Combo_area_10x: quadro antes 9.51 ms (p95 11.27) | quadro da criacao 13.70 ms (criar: 3.77 ms) | durante 10.04 ms (p95 11.96, pior 19.87, 90 quadros) | depois: raizes 0, vivas 0, nos 0 | recursos 174 -> 174

@@ -18,6 +18,10 @@ namespace MUClassicEvolution.Client;
 public partial class Game
 {
     private const float SkillReach = 7.0f;      // m (o servidor aceita até 8,4)
+
+    /// <summary>Até onde o herói solta a habilidade: os golpes de arma de alvo único, de perto (2 ou 3 casas, como no original).</summary>
+    private static float ReachOf(SkillTemplate s) =>
+        ClassicSkills.WeaponStrikeTiles(s.SkillId) is { } tiles ? tiles * ClassicSkills.TileMeters : SkillReach;
     private const float AreaReach = 6.8f;       // m (o servidor atinge até 7,2)
     private const float AutoTargetRange = 10f;  // m — sem alvo escolhido, pega o monstro vivo mais perto
 
@@ -223,7 +227,8 @@ public partial class Game
         if (_pendingSkill >= 0)
         {
             if (_attackTarget is not { Alive: true } target || _dead) _pendingSkill = -1;
-            else if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) <= SkillReach)
+            else if (_pendingSkill >= _skills.Count || _skills[_pendingSkill] is not { } waiting) _pendingSkill = -1;
+            else if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) <= ReachOf(waiting))
             {
                 var index = _pendingSkill;
                 _pendingSkill = -1;
@@ -264,7 +269,7 @@ public partial class Game
             return;
         }
         _attackTarget = target;
-        if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) > SkillReach)
+        if (Flat(_player.GlobalPosition).DistanceTo(Flat(target.Position)) > ReachOf(s))
         {
             _pendingSkill = index; // anda até ficar ao alcance (o alvo também vira o ataque normal)
             return;
@@ -293,10 +298,11 @@ public partial class Game
                     return;
                 }
                 SpendSkill(s);
+                var comboOnline = TakeComboClose();
                 ConsumeSkillArrow(s);
                 var showOnline = await ReachImpactAsync(swing); // VFX: o efeito sai quando a arma acerta (#126), não na resposta
                 if (!IsInstanceValid(this) || !IsInsideTree()) return;
-                if (showOnline) ShowSkillEffect(s, target.Position);
+                if (showOnline) ShowStrikeAndCombo(s, target, many, comboOnline);
                 if (many)
                 {
                     _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
@@ -311,10 +317,11 @@ public partial class Game
             }
 
             SpendSkill(s);
+            var combo = TakeComboClose();
             ConsumeSkillArrow(s);
             var show = await ReachImpactAsync(swing);
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
-            if (show) ShowSkillEffect(s, target.Position);
+            if (show) ShowStrikeAndCombo(s, target, many, combo);
             if (many) foreach (var m in MonstersInShape(s, target)) OfflineSkillHit(s, m);
             else OfflineSkillHit(s, target);
         }
@@ -355,11 +362,17 @@ public partial class Game
                     return;
                 }
                 SpendSkill(s);
+                var comboOnline = TakeComboClose();
                 ConsumeSkillArrow(s);
                 var showOnline = await ReachImpactAsync(swing); // VFX: o efeito sai quando a arma acerta (#126), não na resposta
                 if (!IsInstanceValid(this) || !IsInsideTree()) return;
                 // as marcas nos monstros: o mesmo círculo em que o servidor aplica o dano (PlayerReach.AreaRadius)
-                if (showOnline) ShowAreaEffect(s, MonsterFeetWithin(AreaRadiusMeters));
+                if (showOnline)
+                {
+                    var struckOnline = MonsterFeetWithin(AreaRadiusMeters);
+                    ShowAreaEffect(s, struckOnline);
+                    if (comboOnline) ShowComboClose(struckOnline, area: true); // VFX lote 4: por cima do golpe que fechou
+                }
                 if (r.DamageDealt > 0) _hud.Log($"{s.Name}: {r.DamageDealt} de dano no total.", UiStyle.Text);
                 // Decisão #106: os jogadores que a área acertou vêm no fim da mensagem do servidor.
                 var players = r.Message.LastIndexOf($"{s.Name} acertou ", StringComparison.Ordinal);
@@ -371,11 +384,17 @@ public partial class Game
             }
 
             SpendSkill(s);
+            var combo = TakeComboClose();
             ConsumeSkillArrow(s);
             var show = await ReachImpactAsync(swing);
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
             // offline o dano vai para inRange (AreaReach): as marcas vão nos mesmos monstros
-            if (show) ShowAreaEffect(s, inRange.Where(m => m.Alive).Select(m => m.Position).ToList());
+            if (show)
+            {
+                var struck = inRange.Where(m => m.Alive).Select(m => m.Position).ToList();
+                ShowAreaEffect(s, struck);
+                if (combo) ShowComboClose(struck, area: true); // VFX lote 4
+            }
             foreach (var m in inRange) OfflineSkillHit(s, m);
         }
         finally
@@ -389,6 +408,10 @@ public partial class Game
         _skillInFlight = true;
         try
         {
+            // VFX lote 3: os buffs do DK com o gesto (Fortaleza: Buff; Defesa: SkillDefense, que cai no Buff enquanto o
+            // modelo não tem o clipe) e o efeito no quadro do gesto (#126)
+            var dkBuff = s.SkillId is ClassicSkills.GreaterFortitude or ClassicSkills.Defense;
+            var gesture = dkBuff ? StartBuffGesture(s) : ("", 0UL);
             if (Online)
             {
                 var (success, message) = await GameSession.Connection!.SendUseBuffSkillAsync(s.SkillId);
@@ -399,13 +422,14 @@ public partial class Game
                 }
             }
             SpendSkill(s);
-            SkillEffects.Aura(this, _player.GlobalPosition, TypeColor(s.Type));
+            if (!dkBuff) SkillEffects.Aura(this, _player.GlobalPosition, TypeColor(s.Type));
             if (s.SkillId == ClassicSkills.GreaterFortitude) // decisão #85: HP a mais pra você e a party perto
             {
                 _fortitudeBonus = ClassicSkills.GreaterFortitudeBonus(_stats.Vitality, _stats.Energy);
                 _fortitudeUntil = _clock + ClassicSkills.GreaterFortitudeSeconds(_stats.Energy);
                 if (!Online) { _stats.SetHpBonus(_fortitudeBonus); RefreshStatsUi(); }
                 _hud.Log($"Fortaleza Maior: +{_fortitudeBonus:P0} de HP por {ClassicSkills.GreaterFortitudeSeconds(_stats.Energy)}s.", UiStyle.Gold);
+                await ShowHeroBuffAsync(HeroBuff.Fortitude, gesture);
                 return;
             }
             if (s.SkillId == ClassicSkills.SoulBarrier) // decisão #84: força e duração pela Energia/Agilidade
@@ -424,6 +448,7 @@ public partial class Game
                 _buffDamagePercent = effect.EffectType == BuffEffectType.DamagePercent ? effect.Magnitude : 0;
                 _hud.Log($"{s.Name} ativo por {effect.DurationSeconds}s.", UiStyle.Gold);
             }
+            if (s.SkillId == ClassicSkills.Defense) await ShowHeroBuffAsync(HeroBuff.Defense, gesture);
         }
         finally
         {
@@ -431,22 +456,59 @@ public partial class Game
         }
     }
 
+    /// <summary>Gesto do buff (o clipe da habilidade) e quando ele "bate" (#126: ImpactFractionOf do clipe que tocou).</summary>
+    private (string Clip, ulong Due) StartBuffGesture(SkillTemplate s)
+    {
+        PlaySkill(s);
+        if (_anim is not { } a || !a.IsPlaying() || !AnimationRules.IsAction(a.CurrentAnimation)) return ("", 0);
+        var clip = (string)a.CurrentAnimation;
+        var seconds = a.CurrentAnimationLength * AnimationRules.ImpactFractionOf(clip) / Math.Max(0.01f, Math.Abs(a.SpeedScale));
+        return (clip, Time.GetTicksMsec() + (ulong)(seconds * 1000));
+    }
+
+    /// <summary>
+    /// VFX lote 3: no quadro do gesto, o lançamento; depois o sinal contínuo, que acaba pelo relógio do cliente
+    /// (_fortitudeUntil; a Defesa usa o _buffUntil genérico); morto, apaga e volta ao renascer se o relógio ainda corre.
+    /// </summary>
+    private async System.Threading.Tasks.Task ShowHeroBuffAsync(HeroBuff buff, (string Clip, ulong Due) gesture)
+    {
+        if (!await ReachImpactAsync(gesture)) return;
+        Vector3 Forward() => IsInstanceValid(this) ? HeroForward : Vector3.Forward;
+        HeroBuffVfx.Launch(this, _player, Forward, buff);
+        // o relógio do cliente decide o fim; morto, o sinal apaga e volta ao renascer se o buff ainda vale (o servidor não derruba na morte)
+        HeroBuffVfx.Hold(this, _player, Forward, buff, () => buff == HeroBuff.Fortitude ? _fortitudeUntil - _clock : _buffUntil - _clock, () => _dead);
+    }
+
     // Decisão #87: o Combo do Blade Knight (a mesma regra do servidor, só pra mostrar "Combo!").
     private readonly QuestRules.ComboState _combo = new();
 
-    private void NoteCombo(SkillTemplate s)
+    // VFX lote 4: o golpe aceito agora fechou o Combo; o efeito sai no impacto dele (TakeComboClose + ShowComboClose).
+    private bool _comboClosing;
+
+    private bool NoteCombo(SkillTemplate s)
     {
-        if (!QuestRules.HasCombo((CharacterClass)GameSession.ActiveCharacterClass, _stats.QuestState)) return;
-        if (!QuestRules.RegisterCombo(_combo, s.SkillId, DateTimeOffset.UtcNow)) return;
-        _hud.Log("Combo!", UiStyle.Gold);
-        SkillEffects.Burst(this, _player.GlobalPosition + Vector3.Up * 1.4f, new Color(1f, 0.8f, 0.2f), 90, 0.8f, 3.5f);
-        SkillEffects.Ring(this, _player.GlobalPosition, new Color(1f, 0.8f, 0.2f), 2.5f);
+        if (!QuestRules.HasCombo((CharacterClass)GameSession.ActiveCharacterClass, _stats.QuestState)) return false;
+        if (!QuestRules.RegisterCombo(_combo, s.SkillId, DateTimeOffset.UtcNow)) return false;
+        _hud.Log("Combo!", UiStyle.Gold); // o texto sai na hora em que o servidor aceita; o efeito, no impacto
+        return true;
     }
+
+    /// <summary>O golpe que acabou de ser aceito fechou o Combo? (lê e zera.)</summary>
+    private bool TakeComboClose()
+    {
+        var closing = _comboClosing;
+        _comboClosing = false;
+        return closing;
+    }
+
+    /// <summary>VFX lote 4: o estouro do Combo onde o dano a mais cai, no quadro do impacto do golpe que fechou.</summary>
+    private void ShowComboClose(IReadOnlyList<Vector3> struck, bool area) =>
+        ComboVfx.Play(this, _player.GlobalPosition, struck, area, -_camera.GlobalTransform.Basis.Z);
 
     /// <summary>Começa a recarga e desconta MP/AG na hora (online, a ficha do servidor confirma em seguida).</summary>
     private void SpendSkill(SkillTemplate s)
     {
-        if (Online) NoteCombo(s); // só sai depois do servidor aceitar o golpe
+        if (Online) _comboClosing = NoteCombo(s); // só depois do servidor aceitar o golpe
         var total = CooldownSeconds(s);
         _skillCooldowns[s.SkillId] = (_clock + total, total);
         _stats.SpendOffline(ManaCost(s), AgCost(s));
@@ -614,8 +676,42 @@ public partial class Game
         }
     }
 
-    private void ShowSkillEffect(SkillTemplate s, Vector3 target)
+    /// <summary>Golpe de arma de alvo único com efeito próprio (lote 1, fichas 2 a 7); nulo = os outros.</summary>
+    private static StrikeStyle? StrikeStyleOf(int skillId) => skillId switch
     {
+        ClassicSkills.Uppercut => WeaponStrikeVfx.Uppercut,
+        ClassicSkills.Lunge => WeaponStrikeVfx.Lunge,
+        ClassicSkills.Cyclone => WeaponStrikeVfx.Cyclone,
+        ClassicSkills.Slash => WeaponStrikeVfx.Slash,
+        ClassicSkills.FallingSlash => WeaponStrikeVfx.FallingSlash,
+        ClassicSkills.Impale => WeaponStrikeVfx.Impale,
+        _ => null,
+    };
+
+    /// <summary>O efeito do golpe de alvo no impacto e, se ele fechou o Combo, o estouro do Combo por cima (VFX lote 4).</summary>
+    private void ShowStrikeAndCombo(SkillTemplate s, Monster target, bool many, bool combo)
+    {
+        var neighbors = many ? StruckNeighbors(s, target) : null;
+        ShowSkillEffect(s, target.Position, neighbors);
+        if (!combo) return;
+        var struck = new List<Vector3> { target.Position };
+        if (neighbors is not null) struck.AddRange(neighbors);
+        ShowComboClose(struck, area: false);
+    }
+
+    /// <param name="struck">os pés dos outros monstros que o golpe atingiu além do alvo (só os golpes que atingem vários).</param>
+    private void ShowSkillEffect(SkillTemplate s, Vector3 target, IReadOnlyList<Vector3>? struck = null)
+    {
+        if (s.SkillId == ClassicSkills.DeathStab) // VFX lote 2: broca de vento até o alvo; vento até os vizinhos que a regra atinge
+        {
+            DeathStabVfx.Play(this, _player.GlobalPosition, HeroForward, target, struck, -_camera.GlobalTransform.Basis.Z);
+            return;
+        }
+        if (StrikeStyleOf(s.SkillId) is { } strike) // VFX lote 1: forma do golpe pela direção do herói + impacto no alvo
+        {
+            WeaponStrikeVfx.Play(this, _player.GlobalPosition, HeroForward, target, strike, -_camera.GlobalTransform.Basis.Z);
+            return;
+        }
         if (ShowClassSkillEffect(s, target)) return;
         var color = TypeColor(s.Type);
         switch (s.Type)
@@ -647,7 +743,7 @@ public partial class Game
     private ulong _skillImpactAtMs;
 
     /// <summary>Distâncias do pé do herói até onde a arma bate no chão mais comuns (o Golpe Furioso), para o pré-aquecimento.</summary>
-    private static readonly float[] CommonStrikeReaches = { 1.0f, 1.25f, 1.5f, 1.75f, 2.0f };
+    private static readonly float[] CommonStrikeReaches = { 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f }; // 0,75: o SkillRage bate a ~0,8 m
 
     /// <summary>
     /// O golpe de uma habilidade ainda não passou do ponto em que pode ser cortado (#126/#132: ActionCutPoint).
@@ -683,7 +779,7 @@ public partial class Game
             {
                 if (!IsInstanceValid(this) || !IsInsideTree() || _anim is null || _dead) return false;
                 var same = _anim.IsPlaying() && (string)_anim.CurrentAnimation == clip;
-                if (same ? _anim.CurrentAnimationPosition >= _anim.CurrentAnimationLength * AnimationRules.ImpactFraction
+                if (same ? _anim.CurrentAnimationPosition >= _anim.CurrentAnimationLength * AnimationRules.ImpactFractionOf(clip)
                          : Time.GetTicksMsec() >= due) break;
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
@@ -697,7 +793,11 @@ public partial class Game
         "SkillDown" => (0.22f, 0.40f),   // sobe aos 0,215 s, bate aos 0,277 s
         "SkillThrust" => (0.18f, 0.40f),
         "SkillUp" => (0.15f, 0.45f),
-        "SkillSlash" => (0.15f, 0.48f),
+        "SkillSlash" => (0.18f, 0.40f),     // Corte de uma mão (#186): a diagonal corta dos 0,23 aos 0,33
+        "SkillRage" => (0.31f, 0.49f),      // Golpe Furioso: a descida acaba no golpe, aos 0,4167
+        "SkillDeathStab" => (0.18f, 0.40f), // Golpe Mortal
+        "SkillImpale" => (0.17f, 0.40f),    // Empalar
+        "SkillCyclone" => (0.17f, 0.44f),   // Ciclone
         _ => (0.12f, 0.50f),             // ataque normal (Attack, Attack2)
     };
 
@@ -705,6 +805,8 @@ public partial class Game
     {
         ClassicSkills.TwistingSlash => TwistingSlashVfx.Wind,
         ClassicSkills.RagefulBlow => RagefulBlowVfx.Ember,
+        ClassicSkills.DeathStab => DeathStabVfx.Color,
+        _ when StrikeStyleOf(s.SkillId) is { } strike => strike.Color,
         _ => new Color(0.8f, 0.9f, 1f, 0.85f),
     };
 
@@ -715,7 +817,8 @@ public partial class Game
         _skillClip = _anim is { } a && a.IsPlaying() && AnimationRules.IsAction(a.CurrentAnimation) ? (string)a.CurrentAnimation : "";
         _skillImpactAtMs = _skillClip.Length > 0 ? _impactAtMs : 0;
         var clip = AnimationRules.SkillClip(s);
-        if (clip.StartsWith("Skill", StringComparison.Ordinal)) StartWeaponTrail(SkillTrailColor(s), _skillClip);
+        if (clip.StartsWith("Skill", StringComparison.Ordinal) && clip != "SkillDefense") // a guarda não corta nada
+            StartWeaponTrail(SkillTrailColor(s), _skillClip, saturated: StrikeStyleOf(s.SkillId) is not null || s.SkillId == ClassicSkills.DeathStab);
         return (_skillClip, _skillImpactAtMs);
     }
 
@@ -724,13 +827,13 @@ public partial class Game
     /// Rastro da arma durante o golpe que está tocando agora (na velocidade em que ele toca). Serve também para o ataque
     /// normal: basta chamar depois do PlayAttack.
     /// </summary>
-    private void StartWeaponTrail(Color color, string? onlyWhile = null)
+    private void StartWeaponTrail(Color color, string? onlyWhile = null, bool saturated = false)
     {
         if (_sword is not { } sword || !sword.IsVisibleInTree() || _anim is null || !_anim.IsPlaying()) return;
         var seconds = _anim.CurrentAnimationLength / Math.Max(0.01f, _anim.SpeedScale);
         var (from, to) = TrailWindow(_anim.CurrentAnimation);
         // o rastro acaba se o clipe for trocado (o golpe normal entrando aos 55%), sem ficar por cima do outro golpe (R2-L3)
-        WeaponTrail.Follow(this, sword, color, seconds * from, seconds * to, whileClip: string.IsNullOrEmpty(onlyWhile) ? null : (_anim, onlyWhile));
+        WeaponTrail.Follow(this, sword, color, seconds * from, seconds * to, whileClip: string.IsNullOrEmpty(onlyWhile) ? null : (_anim, onlyWhile), saturated: saturated);
     }
 
     /// <summary>Onde a ponta da arma está no chão agora (o golpe acabou de bater); sem arma, 1,3 m à frente do herói.</summary>
@@ -853,6 +956,10 @@ public partial class Game
             _skillInFlight = false;
         }
     }
+
+    /// <summary>Os pés dos outros monstros que o golpe atinge além do alvo (a mesma conta do servidor), para o efeito.</summary>
+    private List<Vector3> StruckNeighbors(SkillTemplate s, Monster target) =>
+        MonstersInShape(s, target).Where(m => m != target).Select(m => m.Position).ToList();
 
     /// <summary>Monstros vivos dentro do formato do golpe (a mesma conta do servidor); o leque pega no máximo 3.</summary>
     private List<Monster> MonstersInShape(SkillTemplate s, Monster target)

@@ -1,0 +1,20 @@
+== limiar 30% do pico
+SkillSpin       0.933 s | lamina corta de 0.64 a 0.75 do clipe (0.600 a 0.700 s) | pico 135 cm/quadro aos 0.70
+SkillDown       0.867 s | lamina corta de 0.27 a 0.35 do clipe (0.233 a 0.300 s) | pico 194 cm/quadro aos 0.33
+SkillThrust     0.800 s | lamina corta de 0.21 a 0.33 do clipe (0.167 a 0.267 s) | pico 38 cm/quadro aos 0.27
+SkillUp         1.000 s | lamina corta de 0.23 a 0.37 do clipe (0.233 a 0.367 s) | pico 138 cm/quadro aos 0.32
+SkillRage       1.200 s | lamina corta de 0.36 a 0.42 do clipe (0.433 a 0.500 s) | pico 227 cm/quadro aos 0.38
+SkillDeathStab  1.000 s | lamina corta de 0.23 a 0.33 do clipe (0.233 a 0.333 s) | pico 53 cm/quadro aos 0.25
+SkillImpale     0.900 s | lamina corta de 0.22 a 0.33 do clipe (0.200 a 0.300 s) | pico 93 cm/quadro aos 0.28
+SkillCyclone    0.900 s | lamina corta de 0.22 a 0.37 do clipe (0.200 a 0.333 s) | pico 188 cm/quadro aos 0.31
+SkillSlash      1.000 s | lamina corta de 0.23 a 0.33 do clipe (0.233 a 0.333 s) | pico 170 cm/quadro aos 0.28
+== limiar 40% do pico
+SkillSpin       0.933 s | lamina corta de 0.64 a 0.71 do clipe (0.600 a 0.667 s) | pico 135 cm/quadro aos 0.70
+SkillDown       0.867 s | lamina corta de 0.27 a 0.35 do clipe (0.233 a 0.300 s) | pico 194 cm/quadro aos 0.33
+SkillThrust     0.800 s | lamina corta de 0.21 a 0.33 do clipe (0.167 a 0.267 s) | pico 38 cm/quadro aos 0.27
+SkillUp         1.000 s | lamina corta de 0.23 a 0.37 do clipe (0.233 a 0.367 s) | pico 138 cm/quadro aos 0.32
+SkillRage       1.200 s | lamina corta de 0.36 a 0.42 do clipe (0.433 a 0.500 s) | pico 227 cm/quadro aos 0.38
+SkillDeathStab  1.000 s | lamina corta de 0.23 a 0.30 do clipe (0.233 a 0.300 s) | pico 53 cm/quadro aos 0.25
+SkillImpale     0.900 s | lamina corta de 0.26 a 0.33 do clipe (0.233 a 0.300 s) | pico 93 cm/quadro aos 0.28
+SkillCyclone    0.900 s | lamina corta de 0.22 a 0.37 do clipe (0.200 a 0.333 s) | pico 188 cm/quadro aos 0.31
+SkillSlash      1.000 s | lamina corta de 0.23 a 0.33 do clipe (0.233 a 0.333 s) | pico 170 cm/quadro aos 0.28

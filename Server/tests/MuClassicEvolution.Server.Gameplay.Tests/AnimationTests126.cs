@@ -36,11 +36,11 @@ public class AnimationTests126
     [InlineData(901, "SkillDown")]   // Golpe Descendente
     [InlineData(902, "SkillThrust")] // Estocada
     [InlineData(903, "SkillUp")]     // Golpe Ascendente
-    [InlineData(904, "SkillSpin")]   // Ciclone
+    [InlineData(904, "SkillCyclone")] // Ciclone (#186: movimento próprio)
     [InlineData(905, "SkillSlash")]  // Corte
     [InlineData(906, "SkillSpin")]   // Golpe Giratório
-    [InlineData(908, "SkillThrust")] // Golpe Mortal
-    [InlineData(911, "Buff")]        // Defesa
+    [InlineData(908, "SkillDeathStab")] // Golpe Mortal (#186)
+    [InlineData(911, "SkillDefense")] // Defesa (#186)
     [InlineData(1001, "Cast")]       // Bola de Energia
     [InlineData(1008, "Cast2")]      // Espírito Maligno (em volta)
     [InlineData(1010, "Buff")]       // Barreira de Alma

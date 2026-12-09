@@ -30,33 +30,40 @@ public static class Vfx
 
     // --- materiais ---------------------------------------------------------------------------------
 
-    private static Shader? _glowShader, _darkShader;
-    private static readonly Dictionary<(float, float, float), ShaderMaterial> GlowMaterials = new();
-    private static readonly Dictionary<Color, ShaderMaterial> DarkMaterials = new();
+    private static Shader? _glowShader, _glowOnTopShader, _darkShader;
+    private static readonly Dictionary<(float, float, float, bool), ShaderMaterial> GlowMaterials = new();
+    private static readonly Dictionary<(Color, float), ShaderMaterial> DarkMaterials = new();
 
     /// <summary>
     /// Material aditivo (brilho). <paramref name="edgeSoft"/>: quanto a largura esmaece nas bordas (0 = nada).
     /// <paramref name="tipBoost"/>: quanto a ponta (fim de UV.y) fica mais forte que o corpo.
+    /// <paramref name="onTop"/>: desenha por cima de tudo (Shaders/vfx_brilho_frente), para a peça que o alvo cobriria.
     /// </summary>
-    public static ShaderMaterial Glow(float edgeSoft = 0.6f, float core = 0.6f, float tipBoost = 0f)
+    public static ShaderMaterial Glow(float edgeSoft = 0.6f, float core = 0.6f, float tipBoost = 0f, bool onTop = false)
     {
-        if (GlowMaterials.TryGetValue((edgeSoft, core, tipBoost), out var m)) return m;
-        _glowShader ??= GD.Load<Shader>("res://Shaders/vfx_brilho.gdshader");
-        m = new ShaderMaterial { Shader = _glowShader };
+        if (GlowMaterials.TryGetValue((edgeSoft, core, tipBoost, onTop), out var m)) return m;
+        var shader = onTop
+            ? _glowOnTopShader ??= GD.Load<Shader>("res://Shaders/vfx_brilho_frente.gdshader")
+            : _glowShader ??= GD.Load<Shader>("res://Shaders/vfx_brilho.gdshader");
+        m = new ShaderMaterial { Shader = shader };
         m.SetShaderParameter("edge_soft", edgeSoft);
         m.SetShaderParameter("core_white", core);
         m.SetShaderParameter("tip_boost", tipBoost);
-        return GlowMaterials[(edgeSoft, core, tipBoost)] = m;
+        return GlowMaterials[(edgeSoft, core, tipBoost, onTop)] = m;
     }
 
-    /// <summary>Material escuro misturado por cima do chão (fenda, sombra de contraste).</summary>
-    public static ShaderMaterial Dark(Color color)
+    /// <summary>
+    /// Material escuro misturado por cima do chão (fenda, sombra de contraste, poeira). <paramref name="edgeSoft"/> 0 =
+    /// sem esmaecer pela largura (as nuvens de poeira, que são esferas).
+    /// </summary>
+    public static ShaderMaterial Dark(Color color, float edgeSoft = 0.5f)
     {
-        if (DarkMaterials.TryGetValue(color, out var m)) return m;
+        if (DarkMaterials.TryGetValue((color, edgeSoft), out var m)) return m;
         _darkShader ??= GD.Load<Shader>("res://Shaders/vfx_sombra.gdshader");
         m = new ShaderMaterial { Shader = _darkShader };
         m.SetShaderParameter("color", color);
-        return DarkMaterials[color] = m;
+        m.SetShaderParameter("edge_soft", edgeSoft);
+        return DarkMaterials[(color, edgeSoft)] = m;
     }
 
     private static ShaderMaterial? _flame, _crack;
@@ -125,6 +132,43 @@ public static class Vfx
         return Tint(piece, color);
     }
 
+    /// <summary>
+    /// Peça em duas passadas (lote 1): a forte com teste de profundidade (o que fica atrás do alvo ou da parede some) e,
+    /// filha dela, a mesma malha fraca (<paramref name="xray"/> da força) sem teste, por cima de tudo, como raio-x. Use
+    /// <see cref="FadeAll"/> e <see cref="RevealAll"/> para as duas andarem juntas.
+    /// </summary>
+    /// <paramref name="skip"/>: o raio-x começa esse tanto (m) depois do começo da peça ao longo do X local (as lanças,
+    /// que vão do herói ao alvo: o raio-x não passa por cima do herói). A malha do raio-x é então a mesma lança, mais curta.
+    /// <paramref name="ghostMesh"/>: outra malha para o raio-x, no mesmo lugar (a espiral cortada perto do herói).
+    public static MeshInstance3D XrayPiece(Node3D root, Mesh mesh, Color color, Vector3 local, float edgeSoft, float core, float tipBoost, float xray, float skip = 0f, Mesh? ghostMesh = null)
+    {
+        var piece = Piece(root, mesh, color, local, Glow(edgeSoft, core, tipBoost));
+        if (ghostMesh is not null) skip = 0f;
+        ghostMesh ??= mesh;
+        if (skip > 0f && mesh.GetAabb() is var box && box.Size.X - skip > 0.2f)
+            ghostMesh = Lance(Mathf.Snapped(box.Size.X - skip, 0.1f), box.Size.Z);
+        else if (skip > 0f) return piece; // curta demais para ter raio-x
+        var ghost = new MeshInstance3D { Name = "Xray", Mesh = ghostMesh, MaterialOverride = Glow(edgeSoft, core, tipBoost, onTop: true), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Position = new Vector3(Math.Max(0f, skip), 0, 0) };
+        piece.AddChild(ghost);
+        Tint(ghost, color with { A = color.A * xray });
+        return piece;
+    }
+
+    /// <summary><see cref="Fade"/> na peça e na passada de raio-x dela (<see cref="XrayPiece"/>), se houver.</summary>
+    public static void FadeAll(GeometryInstance3D g, float alpha)
+    {
+        Fade(g, alpha);
+        if (g.GetChildCount() > 0 && g.GetChild(0) is GeometryInstance3D { Name: var n } x && n == "Xray") Fade(x, alpha);
+    }
+
+    /// <summary><see cref="Reveal"/> na peça e na passada de raio-x dela, se houver.</summary>
+    public static void RevealAll(GeometryInstance3D g, float along)
+    {
+        Reveal(g, along);
+        if (g.GetChildCount() > 0 && g.GetChild(0) is GeometryInstance3D { Name: var n } x && n == "Xray") Reveal(x, along);
+    }
+
     /// <summary>Luz de clarão (só no Alto/Ultra; nulo nos outros níveis).</summary>
     public static OmniLight3D? Flash(Node3D root, Vector3 local, Color color, float range)
     {
@@ -145,7 +189,18 @@ public static class Vfx
     {
         foreach (var reach in strikeReaches) RagefulBlowVfx.Prepare(radius, reach);
         var hit = new[] { at + new Vector3(2, 0, 0) };
-        foreach (var root in new[] { TwistingSlashVfx.Play(parent, at, radius, hit), RagefulBlowVfx.Play(parent, at, at + Vector3.Forward * 1.5f, radius, hit, 1) })
+        var roots = new List<VfxNode> { TwistingSlashVfx.Play(parent, at, radius, hit), RagefulBlowVfx.Play(parent, at, at + Vector3.Forward * 1.5f, radius, hit, 1) };
+        foreach (var style in WeaponStrikeVfx.All) roots.Add(WeaponStrikeVfx.Play(parent, at, Vector3.Forward, at + Vector3.Forward * 2f, style)); // lote 1
+        roots.Add(DeathStabVfx.Play(parent, at, Vector3.Forward, at + Vector3.Forward * 2f, new[] { at + new Vector3(1.2f, 0, -2f) })); // lote 2
+        roots.Add(ComboVfx.Play(parent, at, new[] { at + Vector3.Forward * 2f }, area: false)); // lote 4
+        roots.Add(ComboVfx.Play(parent, at, new[] { at + Vector3.Forward * 2f }, area: true));
+        var anchor = Spawn(parent, "PrewarmAnchor", at, 0.2); // lote 3: os buffs seguem um nó (o herói)
+        foreach (var buff in new[] { HeroBuff.Defense, HeroBuff.Fortitude })
+        {
+            roots.Add(HeroBuffVfx.Launch(parent, anchor, () => Vector3.Forward, buff));
+            roots.Add(HeroBuffVfx.Hold(parent, anchor, () => Vector3.Forward, buff, () => 1));
+        }
+        foreach (var root in roots)
         {
             root.Tick = null; // fica parado e apagado
             root.Life = 0.2;
@@ -243,7 +298,7 @@ public static class Vfx
 
     private static readonly Dictionary<string, Mesh> Meshes = new();
 
-    private static Mesh Cached(string key, Func<Mesh> build) => Meshes.TryGetValue(key, out var m) ? m : Meshes[key] = build();
+    public static Mesh Cached(string key, Func<Mesh> build) => Meshes.TryGetValue(key, out var m) ? m : Meshes[key] = build();
 
     /// <summary>Esfera de clarão (guardada: não se recria a cada golpe).</summary>
     public static Mesh Sphere(float radius) => Cached($"sphere{radius}", () => new SphereMesh { Radius = radius, Height = radius * 2, RadialSegments = 12, Rings = 6 });
@@ -312,6 +367,202 @@ public static class Vfx
             var c1 = new Color(1, 1, 1, 1f - (i + 1) / (float)segments);
             Quad(st, P(radius - width / 2, a0), P(radius + width / 2, a0), P(radius - width / 2, a1), P(radius + width / 2, a1),
                 i / (float)segments, (i + 1) / (float)segments, c0, c1);
+        }
+        return st.Commit();
+    });
+
+    /// <summary>
+    /// Meia-lua de corte deitada no plano XZ (lote 1): do ângulo 0 (cauda, em +X) até <paramref name="degrees"/> no
+    /// sentido de +Z (cabeça). Grossa no meio e fina nas duas pontas, mais forte perto da cabeça; UV.y vai de 0 na cauda
+    /// a 1 na cabeça (com <see cref="Reveal"/> ela "corre" no sentido do golpe). O fio (UV.x = 1, no raio) é forte e o
+    /// miolo esmaece para dentro (UV.x = 0): lê como corte, não como placa. A instância vira o plano para onde quiser.
+    /// </summary>
+    public static Mesh Crescent(float radius, float width, float degrees, int segments = 28) => Cached($"crescent{radius}:{width}:{degrees}", () =>
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var arc = Mathf.DegToRad(degrees);
+        Vector3 P(float r, float a) => new(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+        float W(float u) => width * MathF.Pow(MathF.Sin(MathF.PI * Math.Clamp(u * 0.92f + 0.04f, 0f, 1f)), 0.7f) * (0.55f + 0.45f * u);
+        for (var i = 0; i < segments; i++)
+        {
+            float u0 = i / (float)segments, u1 = (i + 1) / (float)segments;
+            float a0 = u0 * arc, a1 = u1 * arc;
+            float h0 = 0.25f + 0.75f * u0, h1 = 0.25f + 0.75f * u1;
+            // a borda de fora fica no raio (o fio do corte, forte); a largura cresce para dentro e esmaece até quase nada
+            void V(Vector3 p, float u, float v, float alpha)
+            {
+                st.SetColor(new Color(1, 1, 1, alpha));
+                st.SetUV(new Vector2(u, v));
+                st.AddVertex(p);
+            }
+            V(P(radius - W(u0), a0), 0, u0, h0 * 0.08f); V(P(radius, a0), 1, u0, h0); V(P(radius - W(u1), a1), 0, u1, h1 * 0.08f);
+            V(P(radius, a0), 1, u0, h0); V(P(radius, a1), 1, u1, h1); V(P(radius - W(u1), a1), 0, u1, h1 * 0.08f);
+        }
+        return st.Commit();
+    });
+
+    /// <summary>
+    /// Lança de luz (lote 1): um volume afilado de x = 0 (cauda) a x = <paramref name="length"/> (ponta), com seção em
+    /// losango achatado (largura <paramref name="width"/> de lado, 0,55 disso de altura): tem corpo visto de cima, de lado
+    /// e de frente. Fina na cauda, mais larga a 3/4, em ponta no fim. UV.y vai da cauda à ponta (para <see cref="Reveal"/>);
+    /// UV.x é 0/1 nas quinas dos lados e 0,5 nas quinas de cima e de baixo (o miolo claro corre pela crista).
+    /// </summary>
+    public static Mesh Lance(float length, float width) => Cached($"lance{length}:{width}", () =>
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var along = new[] { 0f, 0.3f, 0.72f, 0.88f, 1f };
+        var w = new[] { 0.06f, 0.5f, 1f, 0.62f, 0.02f };
+        var alpha = new[] { 0.15f, 0.55f, 1f, 1f, 1f };
+        // as quatro quinas do losango (lado direito, cima, lado esquerdo, baixo) e o UV.x de cada uma
+        var corner = new[] { new Vector3(0, 0, 0.5f), new Vector3(0, 0.275f, 0), new Vector3(0, 0, -0.5f), new Vector3(0, -0.275f, 0) };
+        var u = new[] { 0f, 0.5f, 1f, 0.5f };
+        void V(Vector3 p, float uu, float v, float a)
+        {
+            st.SetColor(new Color(1, 1, 1, a));
+            st.SetUV(new Vector2(uu, v));
+            st.AddVertex(p);
+        }
+        for (var i = 0; i + 1 < along.Length; i++)
+            for (var k = 0; k < 4; k++)
+            {
+                var n = (k + 1) % 4;
+                Vector3 P(int seg, int c) => new Vector3(along[seg] * length, 0, 0) + corner[c] * (w[seg] * width);
+                float uk = u[k], un = u[n]; // a face vai da quina k à quina n
+                V(P(i, k), uk, along[i], alpha[i]); V(P(i, n), un, along[i], alpha[i]); V(P(i + 1, k), uk, along[i + 1], alpha[i + 1]);
+                V(P(i, n), un, along[i], alpha[i]); V(P(i + 1, n), un, along[i + 1], alpha[i + 1]); V(P(i + 1, k), uk, along[i + 1], alpha[i + 1]);
+            }
+        return st.Commit();
+    });
+
+    /// <summary>
+    /// Espiral de vento (lote 2, Golpe Mortal): <paramref name="strands"/> fios em volta do eixo X, de x = 0 (cauda) a
+    /// x = <paramref name="length"/> (ponta), dando <paramref name="turns"/> voltas. O raio abre de 35% na cauda até
+    /// <paramref name="radius"/> a 70% e fecha um pouco na ponta (uma broca). Cada fio é um tubo de quatro faces, de
+    /// espessura <paramref name="thick"/>: tem corpo de cima, de lado e de frente. UV.y corre da cauda à ponta (para
+    /// <see cref="Reveal"/>), UV.x é 0/1 nas quinas de fora e 0,5 nas de dentro, como a <see cref="Lance"/>.
+    /// </summary>
+    /// <paramref name="cut"/>: começa só a esse tanto (m) da cauda, com o mesmo UV e a mesma fase (a passada de raio-x).
+    public static Mesh Helix(float length, float radius, float turns, float thick, int strands = 2, float cut = 0f) => Cached($"helix{length}:{radius}:{turns}:{thick}:{strands}:{cut}", () =>
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var steps = Math.Max(12, (int)MathF.Ceiling(turns * 18));
+        float R(float a) => radius * (a < 0.7f ? Mathf.Lerp(0.35f, 1f, a / 0.7f) : Mathf.Lerp(1f, 0.75f, (a - 0.7f) / 0.3f));
+        float A(float a) => Math.Clamp(a / 0.25f, 0.15f, 1f);
+        var u = new[] { 0f, 0.5f, 1f, 0.5f };
+        for (var k = 0; k < strands; k++)
+        {
+            var phase = Mathf.Tau * k / strands;
+            Vector3[] Ring(int i)
+            {
+                var a = (float)i / steps;
+                var ang = phase + Mathf.Tau * turns * a;
+                var radial = new Vector3(0, Mathf.Cos(ang), Mathf.Sin(ang));
+                var side = new Vector3(0, -Mathf.Sin(ang), Mathf.Cos(ang));
+                var c = new Vector3(a * length, 0, 0) + radial * R(a);
+                var t = thick * (a > 0.9f ? Mathf.Lerp(1f, 0.3f, (a - 0.9f) / 0.1f) : 1f);
+                return new[] { c + radial * t, c + side * t, c - radial * t, c - side * t };
+            }
+            var first = Math.Clamp((int)MathF.Ceiling(cut / length * steps), 0, steps - 1);
+            var prev = Ring(first);
+            for (var i = first; i < steps; i++)
+            {
+                var next = Ring(i + 1);
+                float v0 = (float)i / steps, v1 = (float)(i + 1) / steps;
+                for (var c = 0; c < 4; c++)
+                {
+                    var n = (c + 1) % 4;
+                    void V(Vector3 p, float uu, float v)
+                    {
+                        st.SetColor(new Color(1, 1, 1, A(v)));
+                        st.SetUV(new Vector2(uu, v));
+                        st.AddVertex(p);
+                    }
+                    V(prev[c], u[c], v0); V(prev[n], u[n], v0); V(next[c], u[c], v1);
+                    V(prev[n], u[n], v0); V(next[n], u[n], v1); V(next[c], u[c], v1);
+                }
+                prev = next;
+            }
+        }
+        return st.Commit();
+    });
+
+    /// <summary>
+    /// Cata-vento (lote 2, Golpe Mortal): <paramref name="blades"/> meias-luas finas em volta do centro, no plano XZ,
+    /// cada uma de <paramref name="degrees"/> graus, todas no mesmo sentido: um redemoinho que gira, não um anel.
+    /// </summary>
+    public static Mesh Pinwheel(float radius, float width, float degrees, int blades = 3) => Cached($"pinwheel{radius}:{width}:{degrees}:{blades}", () =>
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        const int seg = 10;
+        for (var b = 0; b < blades; b++)
+        {
+            var start = Mathf.Tau * b / blades;
+            for (var i = 0; i < seg; i++)
+            {
+                float a0 = (float)i / seg, a1 = (float)(i + 1) / seg;
+                Vector3 P(float a, float side)
+                {
+                    var ang = start + Mathf.DegToRad(degrees) * a;
+                    var w = width * MathF.Sin(MathF.PI * Math.Clamp(a * 0.9f + 0.1f, 0f, 1f)); // fina nas pontas
+                    var rr = radius * Mathf.Lerp(0.45f, 1f, a) + side * w / 2;               // abre para fora, como redemoinho
+                    return new Vector3(Mathf.Cos(ang) * rr, 0, Mathf.Sin(ang) * rr);
+                }
+                Quad(st, P(a0, -1), P(a0, 1), P(a1, -1), P(a1, 1), a0, a1, Colors.White, Colors.White);
+            }
+        }
+        return st.Commit();
+    });
+
+    /// <summary>
+    /// Estrela de raios retos (lote 4, Combo) no plano XZ: <paramref name="rays"/> pontas, as pares com
+    /// <paramref name="radius"/> e as ímpares com <paramref name="radius"/> × <paramref name="shortRatio"/>. Cada ponta é
+    /// um losango fino do centro até a ponta (base <paramref name="width"/>): o miolo claro corre pela crista (UV.x 0,5) e
+    /// as bordas esmaecem; UV.y vai de 0 no centro a 1 na ponta. Lê como "brilho de golpe forte", não como anel nem redemoinho.
+    /// </summary>
+    public static Mesh Star(float radius, float shortRatio, int rays, float width) => Cached($"star{radius}:{shortRatio}:{rays}:{width}", () =>
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        void V(Vector3 p, float u, float v, float a)
+        {
+            st.SetColor(new Color(1, 1, 1, a));
+            st.SetUV(new Vector2(u, v));
+            st.AddVertex(p);
+        }
+        for (var i = 0; i < rays; i++)
+        {
+            var ang = Mathf.Tau * i / rays;
+            var dir = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang));
+            var side = new Vector3(-dir.Z, 0, dir.X);
+            var len = radius * (i % 2 == 0 ? 1f : shortRatio);
+            var w = width * (i % 2 == 0 ? 1f : 0.75f);
+            var mid = dir * (len * 0.18f);
+            var tip = dir * len;
+            // centro → lados do losango (a 18% do comprimento) → ponta
+            V(Vector3.Zero, 0.5f, 0, 1); V(mid + side * w / 2, 0, 0.18f, 0.9f); V(tip, 0.5f, 1, 0.55f);
+            V(Vector3.Zero, 0.5f, 0, 1); V(tip, 0.5f, 1, 0.55f); V(mid - side * w / 2, 1, 0.18f, 0.9f);
+        }
+        return st.Commit();
+    });
+
+    /// <summary>
+    /// Risco deitado no chão (plano XZ) de x = 0 a x = <paramref name="length"/>, largura <paramref name="width"/> no meio
+    /// e afinando nas pontas: o sulco da estocada. UV.y corre ao longo (para <see cref="Reveal"/>), UV.x atravessa.
+    /// </summary>
+    public static Mesh GroundStreak(float length, float width) => Cached($"groundstreak{length}:{width}", () =>
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var along = new[] { 0f, 0.15f, 0.6f, 0.9f, 1f };
+        var w = new[] { 0.1f, 0.7f, 1f, 0.6f, 0.05f };
+        for (var i = 0; i + 1 < along.Length; i++)
+        {
+            Vector3 S(int k, float side) => new(along[k] * length, 0, side * w[k] * width / 2);
+            Quad(st, S(i, -1), S(i, 1), S(i + 1, -1), S(i + 1, 1), along[i], along[i + 1], Colors.White, Colors.White);
         }
         return st.Commit();
     });

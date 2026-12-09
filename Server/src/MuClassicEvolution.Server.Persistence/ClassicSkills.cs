@@ -48,6 +48,20 @@ public static class ClassicSkills
         TwistingSlash = 906, RagefulBlow = 907, DeathStab = 908, GreaterFortitude = 909, PowerSlash = 1201, FireSlash = 1202,
         Impale = 910, Defense = 911; // decisão #107: Empalar (lanças) e Defesa (escudo)
 
+    /// <summary>Uma casa do original: 10 unidades do mapa, 1,2 m.</summary>
+    public const float TileUnits = 10f, TileMeters = 1.2f;
+
+    /// <summary>
+    /// Golpes de alvo escolhido do Dark Knight (os de arma e o Golpe Mortal): alcance do original, em casas (ficha das habilidades; OpenMU
+    /// <c>SkillsInitializer</c>). O herói vai até o alvo antes de soltar o golpe. As outras habilidades devolvem nulo.
+    /// </summary>
+    public static int? WeaponStrikeTiles(int skillId) => skillId switch
+    {
+        FallingSlash or Impale => 3,
+        Lunge or Uppercut or Cyclone or Slash or DeathStab => 2,
+        _ => null,
+    };
+
     /// <summary>Alcances em unidades do mapa (≈ 8,3 por metro).</summary>
     public const float AtTargetRadius = 25f, LineHalfWidth = 10f, LineLength = 75f, ConeLength = 70f, ConeHalfAngleDegrees = 30f;
 

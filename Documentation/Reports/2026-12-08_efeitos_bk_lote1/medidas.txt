@@ -1,0 +1,132 @@
+   golpe_ascendente_costas: arma 901 -> golpe 903; na barra do DK com ela: True
+   golpe_ascendente_costas: Vfx_StrikeUppercut nasce no quadro 18 (0.200 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = 33.9% (velocidade 1.56)
+   golpe_ascendente_costas: forma do golpe: alcance a frente 1.92 m dos pes do heroi, de 0.17 a 1.30 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ascendente_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ascendente_frente: arma 901 -> golpe 903; na barra do DK com ela: True
+   golpe_ascendente_frente: Vfx_StrikeUppercut nasce no quadro 18 (0.200 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = 33.9% (velocidade 1.56)
+   golpe_ascendente_frente: forma do golpe: alcance a frente 1.92 m dos pes do heroi, de 0.17 a 1.30 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ascendente_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ascendente_lado: arma 901 -> golpe 903; na barra do DK com ela: True
+   golpe_ascendente_lado: Vfx_StrikeUppercut nasce no quadro 18 (0.200 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = 33.9% (velocidade 1.56)
+   golpe_ascendente_lado: forma do golpe: alcance a frente 1.92 m dos pes do heroi, de 0.04 a 1.64 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ascendente_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ascendente_lado_baixo: arma 901 -> golpe 903; na barra do DK com ela: True
+   golpe_ascendente_lado_baixo: Vfx_StrikeUppercut nasce no quadro 18 (0.200 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = 33.9% (velocidade 1.56)
+   golpe_ascendente_lado_baixo: forma do golpe: alcance a frente 1.92 m dos pes do heroi, de 0.04 a 1.64 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ascendente_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ascendente_lado_medio: arma 901 -> golpe 903; na barra do DK com ela: True
+   golpe_ascendente_lado_medio: Vfx_StrikeUppercut nasce no quadro 18 (0.200 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = 33.9% (velocidade 1.56)
+   golpe_ascendente_lado_medio: forma do golpe: alcance a frente 1.92 m dos pes do heroi, de 0.04 a 1.64 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ascendente_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ascendente_longe: arma 901 -> golpe 903; na barra do DK com ela: True
+   golpe_ascendente_longe: Vfx_StrikeUppercut nasce no quadro 18 (0.200 s depois do clique), clipe SkillUp na posicao 0.339 s de 1.000 s = 33.9% (velocidade 1.56)
+   golpe_ascendente_longe: forma do golpe: alcance a frente 5.92 m dos pes do heroi, de 0.04 a 1.64 m de altura; alvo a 6.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ascendente_longe: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ciclone_costas: arma 903 -> golpe 904; na barra do DK com ela: True
+   golpe_ciclone_costas: Vfx_StrikeCyclone nasce no quadro 18 (0.200 s depois do clique), clipe SkillSpin na posicao 0.316 s de 0.933 s = 33.9% (velocidade 1.46)
+   golpe_ciclone_costas: forma do golpe: alcance a frente 2.02 m dos pes do heroi, de 1.00 a 1.00 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ciclone_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ciclone_frente: arma 903 -> golpe 904; na barra do DK com ela: True
+   golpe_ciclone_frente: Vfx_StrikeCyclone nasce no quadro 18 (0.200 s depois do clique), clipe SkillSpin na posicao 0.316 s de 0.933 s = 33.9% (velocidade 1.46)
+   golpe_ciclone_frente: forma do golpe: alcance a frente 2.02 m dos pes do heroi, de 1.00 a 1.00 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ciclone_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ciclone_lado: arma 903 -> golpe 904; na barra do DK com ela: True
+   golpe_ciclone_lado: Vfx_StrikeCyclone nasce no quadro 18 (0.200 s depois do clique), clipe SkillSpin na posicao 0.316 s de 0.933 s = 33.9% (velocidade 1.46)
+   golpe_ciclone_lado: forma do golpe: alcance a frente 2.02 m dos pes do heroi, de 1.00 a 1.00 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ciclone_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ciclone_lado_baixo: arma 903 -> golpe 904; na barra do DK com ela: True
+   golpe_ciclone_lado_baixo: Vfx_StrikeCyclone nasce no quadro 18 (0.200 s depois do clique), clipe SkillSpin na posicao 0.316 s de 0.933 s = 33.9% (velocidade 1.46)
+   golpe_ciclone_lado_baixo: forma do golpe: alcance a frente 2.02 m dos pes do heroi, de 1.00 a 1.00 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ciclone_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_ciclone_lado_medio: arma 903 -> golpe 904; na barra do DK com ela: True
+   golpe_ciclone_lado_medio: Vfx_StrikeCyclone nasce no quadro 18 (0.200 s depois do clique), clipe SkillSpin na posicao 0.316 s de 0.933 s = 33.9% (velocidade 1.46)
+   golpe_ciclone_lado_medio: forma do golpe: alcance a frente 2.02 m dos pes do heroi, de 1.00 a 1.00 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_ciclone_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_corte_costas: arma 904 -> golpe 905; na barra do DK com ela: True
+   golpe_corte_costas: Vfx_StrikeSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillSlash na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_corte_costas: forma do golpe: alcance a frente 2.10 m dos pes do heroi, de 0.27 a 2.18 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_corte_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_corte_frente: arma 904 -> golpe 905; na barra do DK com ela: True
+   golpe_corte_frente: Vfx_StrikeSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillSlash na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_corte_frente: forma do golpe: alcance a frente 2.10 m dos pes do heroi, de 0.27 a 2.18 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_corte_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_corte_lado: arma 904 -> golpe 905; na barra do DK com ela: True
+   golpe_corte_lado: Vfx_StrikeSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillSlash na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_corte_lado: forma do golpe: alcance a frente 2.10 m dos pes do heroi, de 0.27 a 2.18 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_corte_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_corte_lado_baixo: arma 904 -> golpe 905; na barra do DK com ela: True
+   golpe_corte_lado_baixo: Vfx_StrikeSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillSlash na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_corte_lado_baixo: forma do golpe: alcance a frente 2.10 m dos pes do heroi, de 0.27 a 2.18 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_corte_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_corte_lado_medio: arma 904 -> golpe 905; na barra do DK com ela: True
+   golpe_corte_lado_medio: Vfx_StrikeSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillSlash na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_corte_lado_medio: forma do golpe: alcance a frente 2.10 m dos pes do heroi, de 0.27 a 2.18 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_corte_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_costas: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_costas: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_costas: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.26 a 1.47 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_frente: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_frente: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_frente: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.26 a 1.47 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_lado: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_lado: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_lado: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.11 a 1.82 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_lado_baixo: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_lado_baixo: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_lado_baixo: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.11 a 1.82 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_descendente_lado_medio: arma 45 -> golpe 901; na barra do DK com ela: True
+   golpe_descendente_lado_medio: Vfx_StrikeFallingSlash nasce no quadro 18 (0.200 s depois do clique), clipe SkillDown na posicao 0.293 s de 0.867 s = 33.9% (velocidade 1.35)
+   golpe_descendente_lado_medio: forma do golpe: alcance a frente 2.07 m dos pes do heroi, de 0.11 a 1.82 m de altura; alvo a 2.00 m; efeito todo some no quadro 62 (0.73 s depois de nascer)
+   golpe_descendente_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_empalar_costas: arma 25 -> golpe 910; na barra do DK com ela: True
+   golpe_empalar_costas: Vfx_StrikeImpale nasce no quadro 21 (0.250 s depois do clique), clipe SkillThrust na posicao 0.267 s de 0.800 s = 33.3% (velocidade 1.00)
+   golpe_empalar_costas: forma do golpe: alcance a frente 2.62 m dos pes do heroi, de 1.09 a 1.21 m de altura; alvo a 2.00 m; efeito todo some no quadro 44 (0.38 s depois de nascer)
+   golpe_empalar_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_empalar_frente: arma 25 -> golpe 910; na barra do DK com ela: True
+   golpe_empalar_frente: Vfx_StrikeImpale nasce no quadro 21 (0.250 s depois do clique), clipe SkillThrust na posicao 0.267 s de 0.800 s = 33.3% (velocidade 1.00)
+   golpe_empalar_frente: forma do golpe: alcance a frente 2.62 m dos pes do heroi, de 1.09 a 1.21 m de altura; alvo a 2.00 m; efeito todo some no quadro 44 (0.38 s depois de nascer)
+   golpe_empalar_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_empalar_lado: arma 25 -> golpe 910; na barra do DK com ela: True
+   golpe_empalar_lado: Vfx_StrikeImpale nasce no quadro 21 (0.250 s depois do clique), clipe SkillThrust na posicao 0.267 s de 0.800 s = 33.3% (velocidade 1.00)
+   golpe_empalar_lado: forma do golpe: alcance a frente 2.62 m dos pes do heroi, de 1.09 a 1.21 m de altura; alvo a 2.00 m; efeito todo some no quadro 44 (0.38 s depois de nascer)
+   golpe_empalar_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_empalar_lado_baixo: arma 25 -> golpe 910; na barra do DK com ela: True
+   golpe_empalar_lado_baixo: Vfx_StrikeImpale nasce no quadro 21 (0.250 s depois do clique), clipe SkillThrust na posicao 0.267 s de 0.800 s = 33.3% (velocidade 1.00)
+   golpe_empalar_lado_baixo: forma do golpe: alcance a frente 2.62 m dos pes do heroi, de 1.09 a 1.21 m de altura; alvo a 2.00 m; efeito todo some no quadro 44 (0.38 s depois de nascer)
+   golpe_empalar_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_empalar_lado_medio: arma 25 -> golpe 910; na barra do DK com ela: True
+   golpe_empalar_lado_medio: Vfx_StrikeImpale nasce no quadro 21 (0.250 s depois do clique), clipe SkillThrust na posicao 0.267 s de 0.800 s = 33.3% (velocidade 1.00)
+   golpe_empalar_lado_medio: forma do golpe: alcance a frente 2.62 m dos pes do heroi, de 1.09 a 1.21 m de altura; alvo a 2.00 m; efeito todo some no quadro 44 (0.38 s depois de nascer)
+   golpe_empalar_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_estocada_costas: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_estocada_costas: Vfx_StrikeLunge nasce no quadro 18 (0.200 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_estocada_costas: forma do golpe: alcance a frente 2.25 m dos pes do heroi, de 1.03 a 1.27 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_estocada_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_estocada_frente: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_estocada_frente: Vfx_StrikeLunge nasce no quadro 18 (0.200 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_estocada_frente: forma do golpe: alcance a frente 2.25 m dos pes do heroi, de 1.03 a 1.27 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_estocada_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_estocada_lado: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_estocada_lado: Vfx_StrikeLunge nasce no quadro 18 (0.200 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_estocada_lado: forma do golpe: alcance a frente 2.25 m dos pes do heroi, de 1.03 a 1.27 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_estocada_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_estocada_lado_baixo: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_estocada_lado_baixo: Vfx_StrikeLunge nasce no quadro 18 (0.200 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_estocada_lado_baixo: forma do golpe: alcance a frente 2.25 m dos pes do heroi, de 1.03 a 1.27 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_estocada_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_estocada_lado_medio: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_estocada_lado_medio: Vfx_StrikeLunge nasce no quadro 18 (0.200 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_estocada_lado_medio: forma do golpe: alcance a frente 2.25 m dos pes do heroi, de 1.03 a 1.27 m de altura; alvo a 2.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_estocada_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_estocada_longe: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_estocada_longe: Vfx_StrikeLunge nasce no quadro 18 (0.200 s depois do clique), clipe SkillThrust na posicao 0.271 s de 0.800 s = 33.9% (velocidade 1.25)
+   golpe_estocada_longe: forma do golpe: alcance a frente 6.25 m dos pes do heroi, de 1.03 a 1.27 m de altura; alvo a 6.00 m; efeito todo some no quadro 41 (0.38 s depois de nascer)
+   golpe_estocada_longe: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_morto: arma 902 -> golpe 902; na barra do DK com ela: True
+   golpe_morto: heroi morto no quadro 9 (antes do golpe)
+   golpe_morto: nenhum golpe de arma nasceu
+   golpe_morto: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }

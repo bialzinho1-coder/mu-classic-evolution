@@ -1,0 +1,10 @@
+clipes do heroi no jogo: Attack 0.800 s, Attack2 0.800 s, Attack2H 1.000 s, Attack2H2 1.000 s, AttackDual 0.800 s, AttackDual2 0.800 s, Buff 0.933 s, Death 2.333 s, Hit 0.733 s, Idle 6.000 s, Idle2H 6.000 s, IdleDual 6.000 s, Run 0.700 s, Run2H 0.700 s, RunDual 0.700 s, SkillDown 0.867 s, SkillSlash 0.800 s, SkillSpin 0.933 s, SkillThrust 0.800 s, SkillUp 1.000 s, Walk 0.833 s, Walk2H 0.833 s, WalkDual 0.833 s
+raio da area: 7.20 m (AreaRadiusUnits 60 x WorldScale 0.12)
+lugar no campo (38.72066, 0.000135, 81.15708); monstros de prova [0, 1, 2, 3]
+tomada: custo_lote2
+medida sem vsync e sem limite de quadros; qualidade de graficos padrao do jogo
+   Mortal_0viz_1x: quadro antes 9.53 ms (p95 11.17) | quadro do golpe 22.59 ms (criar: 1.77 ms) | durante 9.65 ms (p95 12.40, pior 22.59, 95 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Mortal_0viz_10x: quadro antes 9.47 ms (p95 10.45) | quadro do golpe 17.89 ms (criar: 4.42 ms) | durante 10.20 ms (p95 11.26, pior 21.70, 89 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Mortal_2viz_1x: quadro antes 9.34 ms (p95 10.46) | quadro do golpe 15.03 ms (criar: 3.26 ms) | durante 9.71 ms (p95 10.32, pior 20.06, 93 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Mortal_2viz_10x: quadro antes 9.29 ms (p95 10.25) | quadro do golpe 20.32 ms (criar: 5.95 ms) | durante 10.61 ms (p95 12.68, pior 22.53, 85 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Lunge com 10 copia(s): quadro antes 9.47 ms (p95 11.56) | quadro do golpe 33.07 ms (criar: 4.48 ms) | durante 10.09 ms (p95 12.12, pior 33.07, 90 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223

@@ -1,0 +1,80 @@
+Build do cliente de teste (C:/tmp/mu178/Client/.godot/mono/temp/bin/Debug/MUClassicEvolution.Client.dll): 2026-12-08 21:13:58. Todas as tomadas desta pasta sao deste build.
+   buff_defesa_ativo: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_ativo: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_defesa_ativo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   buff_defesa_comparar: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_comparar: ao lado, as auras que ja existem: Dano/Defesa Maior (dourada, a esquerda), Barreira de Alma (dourada + anel azul, a direita), Cura (verde, mais a direita)
+   buff_defesa_comparar: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_defesa_comparar: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_defesa_costas: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_costas: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_defesa_costas: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_defesa_fim: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_fim: sinal continuo de 28 a 257; o buff acabou (relogio do cliente ou morte) no quadro 245; o sinal sumiu no quadro 257 (0.20 s depois)
+   buff_defesa_fim: forca do sinal quadro a quadro a partir de o fim pelo relogio (quadro 245 - 2): 0.20 0.20 0.20 0.18 0.17 0.15 0.13 0.12 0.10 0.08 0.07 0.05 0.03 0.02 -1.00 -1.00 -1.00 -1.00
+   buff_defesa_fim: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   buff_defesa_frente: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_frente: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_defesa_frente: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_defesa_lado: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_lado: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_defesa_lado: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+qualidade de graficos: Baixo
+   buff_defesa_lado_baixo: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_lado_baixo: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_defesa_lado_baixo: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+qualidade de graficos: Medio
+   buff_defesa_lado_medio: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_lado_medio: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_defesa_lado_medio: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_defesa_morto: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_morto: heroi morto no quadro 66 (1.00 s depois do clique), com o buff ativo
+   buff_defesa_morto: sinal continuo de 28 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro 66; o sinal sumiu no quadro -1
+   buff_defesa_morto: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_defesa_renascer: lancamento nasce no quadro 28 (0.367 s depois do clique), clipe SkillDefense na posicao 0.326 s de 1.000 s = 32.6% (velocidade 0.85)
+   buff_defesa_renascer: heroi morto no quadro 66 (1.00 s depois do clique), com o buff ativo; o jogo o faz renascer 3,5 s depois (RespawnDelay)
+   buff_defesa_renascer: sinal continuo de 28 a 257; o buff acabou (relogio do cliente ou morte) no quadro 66; o sinal sumiu no quadro 257 (3.18 s depois)
+   buff_defesa_renascer: forca do sinal quadro a quadro a partir de a morte (quadro 66 - 2): 0.20 0.20 0.20 0.18 0.17 0.15 0.13 0.12 0.10 0.08 0.07 0.05 0.03 0.02 0.00 0.00 0.00 0.00
+   buff_defesa_renascer: renasceu no quadro 277 (3.52 s depois da morte); relogio dos buffs no fim da tomada: { "fortaleza": -11.6500000000002, "defesa": -2.6833333333335, "morto": false }
+   buff_defesa_renascer: forca do sinal quadro a quadro a partir de o renascer (quadro 277 - 2): -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00 -1.00
+   buff_defesa_renascer: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   buff_fortaleza_ativo: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_ativo: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_fortaleza_ativo: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_fortaleza_comparar: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_comparar: ao lado, as auras que ja existem: Dano/Defesa Maior (dourada, a esquerda), Barreira de Alma (dourada + anel azul, a direita), Cura (verde, mais a direita)
+   buff_fortaleza_comparar: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_fortaleza_comparar: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_fortaleza_costas: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_costas: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_fortaleza_costas: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_fortaleza_fim: SO NO TESTE a Fortaleza foi encurtada para acabar 3.5 s depois do clique (para filmar o fim)
+   buff_fortaleza_fim: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_fim: sinal continuo de 27 a 230; o buff acabou (relogio do cliente ou morte) no quadro 218; o sinal sumiu no quadro 230 (0.20 s depois)
+   buff_fortaleza_fim: forca do sinal quadro a quadro a partir de o fim pelo relogio (quadro 218 - 2): 0.35 0.35 0.35 0.32 0.29 0.26 0.23 0.20 0.17 0.15 0.12 0.09 0.06 0.03 -1.00 -1.00 -1.00 -1.00
+   buff_fortaleza_fim: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   buff_fortaleza_frente: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_frente: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_fortaleza_frente: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_fortaleza_lado: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_lado: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_fortaleza_lado: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+qualidade de graficos: Baixo
+   buff_fortaleza_lado_baixo: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_lado_baixo: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_fortaleza_lado_baixo: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+qualidade de graficos: Medio
+   buff_fortaleza_lado_medio: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_lado_medio: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro -1; o sinal sumiu no quadro -1
+   buff_fortaleza_lado_medio: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_fortaleza_morto: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_morto: heroi morto no quadro 66 (1.00 s depois do clique), com o buff ativo
+   buff_fortaleza_morto: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro 66; o sinal sumiu no quadro -1
+   buff_fortaleza_morto: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }
+   buff_fortaleza_renascer: lancamento nasce no quadro 27 (0.350 s depois do clique), clipe Buff na posicao 0.312 s de 0.933 s = 33.4% (velocidade 0.85)
+   buff_fortaleza_renascer: heroi morto no quadro 66 (1.00 s depois do clique), com o buff ativo; o jogo o faz renascer 3,5 s depois (RespawnDelay)
+   buff_fortaleza_renascer: sinal continuo de 27 a o fim da tomada; o buff acabou (relogio do cliente ou morte) no quadro 66; o sinal sumiu no quadro -1
+   buff_fortaleza_renascer: forca do sinal quadro a quadro a partir de a morte (quadro 66 - 2): 0.35 0.35 0.35 0.32 0.29 0.26 0.23 0.20 0.18 0.15 0.12 0.09 0.06 0.03 0.00 0.00 0.00 0.00
+   buff_fortaleza_renascer: renasceu no quadro 277 (3.52 s depois da morte); relogio dos buffs no fim da tomada: { "fortaleza": 54.3166666666665, "defesa": -11.6500000000002, "morto": false }
+   buff_fortaleza_renascer: forca do sinal quadro a quadro a partir de o renascer (quadro 277 - 2): 0.00 0.00 0.03 0.06 0.09 0.12 0.15 0.17 0.20 0.23 0.26 0.29 0.32 0.35 0.35 0.35 0.35 0.35
+   buff_fortaleza_renascer: depois: { "roots": 1, "live": 1, "trails": 0, "nodes": 3, "particles": 0, "emitting": 0, "lights": 0, "draws": 2 }

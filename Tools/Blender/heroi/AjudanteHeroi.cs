@@ -225,7 +225,7 @@ public partial class AjudanteHeroi : Node
         return true;
     }
 
-    private readonly System.Collections.Generic.Dictionary<string, Animation> _fileClips = new();
+    private readonly System.Collections.Generic.Dictionary<string, Animation?> _fileClips = new();
 
     /// <summary>
     /// Alternativas para o Diretor ver (2026-12-07, rodada 4): troca o clipe "clip" do herói pelo clipe de mesmo nome
@@ -236,8 +236,9 @@ public partial class AjudanteHeroi : Node
     {
         if (Get(game, "_anim") is not AnimationPlayer anim) return false;
         var lib = anim.GetAnimationLibrary("");
-        if (!lib.HasAnimation(clip)) return false;
-        if (!_fileClips.ContainsKey(clip)) _fileClips[clip] = lib.GetAnimation(clip);
+        // 2026-12-08: um clipe que o heroi do jogo ainda nao tem (golpe novo) entra de outro .glb; sem caminho, sai
+        if (!lib.HasAnimation(clip) && path == "") return true;
+        if (!_fileClips.ContainsKey(clip)) _fileClips[clip] = lib.HasAnimation(clip) ? lib.GetAnimation(clip) : null;
         Animation? from = _fileClips[clip];
         if (path != "")
         {
@@ -249,8 +250,8 @@ public partial class AjudanteHeroi : Node
             scene.Free();
             if (from is null) return false;
         }
-        lib.RemoveAnimation(clip);
-        lib.AddAnimation(clip, from);
+        if (lib.HasAnimation(clip)) lib.RemoveAnimation(clip);
+        if (from is not null) lib.AddAnimation(clip, from);
         return true;
     }
 
@@ -274,6 +275,147 @@ public partial class AjudanteHeroi : Node
         scene.Name = "ArmaTeste";
         sword.Mesh = null;
         sword.AddChild(scene);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ rosto do herói (2026-12-08)
+
+    /// <summary>Nível de gráfico do jogo (0 Baixo, 1 Médio, 2 Alto, 3 Ultra), pela mesma função da janela de Opções.</summary>
+    public void SetQuality(Node game, int level)
+    {
+        GraphicsSettings.Quality = (GraphicsQuality)level;
+        GraphicsSettings.Apply(game);
+    }
+
+    private readonly System.Collections.Generic.Dictionary<string, Mesh> _bodyMeshes = new();
+    private Node3D? _staticRef;
+
+    /// <summary>
+    /// Troca as malhas Body_* do herói pelas de outro modelo, sem tocar no .glb do jogo. As texturas podem passar pelo
+    /// mesmo tratamento da importação do editor: mode 0 = como o GltfDocument entrega (o que o jogo usa quando lê o .glb
+    /// direto do arquivo); 1 = mipmaps + S3TC na cor (o que a importação do editor faz: compress/mode=2 VRAM, sem alta
+    /// qualidade); 2 = sem mipmaps (para isolar o efeito deles); 3 = <paramref name="path"/> é res:// e vem da importação
+    /// do próprio editor (a mesma cena e as mesmas texturas .s3tc.ctex que o jogo do Diretor usa). Caminho vazio volta.
+    /// Devolve uma linha com o formato da textura de cor da cabeça.
+    /// </summary>
+    public string SwapBody(Node game, string path, int mode)
+    {
+        var model = (Node)Get(game, "_model")!;
+        foreach (var n in model.FindChildren("Body_*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            if (!_bodyMeshes.ContainsKey(mi.Name)) _bodyMeshes[mi.Name] = mi.Mesh;
+            if (path == "") mi.Mesh = _bodyMeshes[mi.Name];
+        }
+        if (path == "") return BodyTextureInfo(game);
+        Node3D? scene;
+        if (mode == 3)
+            scene = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+        else
+        {
+            var doc = new GltfDocument();
+            var state = new GltfState();
+            if (doc.AppendFromFile(path, state) != Error.Ok) return "erro ao ler " + path;
+            scene = doc.GenerateScene(state) as Node3D;
+        }
+        if (scene is null) return "erro na cena de " + path;
+        var done = new System.Collections.Generic.Dictionary<ulong, bool>();
+        foreach (var n in scene.FindChildren("Body_*", "MeshInstance3D", true, false))
+        {
+            var src = (MeshInstance3D)n;
+            if (model.FindChild(src.Name, true, false) is not MeshInstance3D dst) continue;
+            var mesh = src.Mesh;
+            if (mode is 1 or 2)
+                for (var s = 0; s < mesh.GetSurfaceCount(); s++)
+                    if (mesh.SurfaceGetMaterial(s) is StandardMaterial3D m && !done.ContainsKey(m.GetInstanceId()))
+                    {
+                        done[m.GetInstanceId()] = true;
+                        m.AlbedoTexture = Treat(m.AlbedoTexture, mode, true);
+                        m.NormalTexture = Treat(m.NormalTexture, mode, false);
+                        m.RoughnessTexture = Treat(m.RoughnessTexture, mode, false);
+                        m.MetallicTexture = m.MetallicTexture is null ? null : m.RoughnessTexture;
+                    }
+            dst.Mesh = mesh;
+        }
+        scene.QueueFree();
+        return BodyTextureInfo(game);
+    }
+
+    private static Texture2D? Treat(Texture2D? tex, int mode, bool color)
+    {
+        if (tex is null) return null;
+        var img = tex.GetImage();
+        if (img.IsCompressed()) img.Decompress();
+        if (mode == 2) img.ClearMipmaps();
+        else
+        {
+            img.GenerateMipmaps();
+            if (color) img.Compress(Image.CompressMode.S3Tc, Image.CompressSource.Srgb);
+        }
+        return ImageTexture.CreateFromImage(img);
+    }
+
+    /// <summary>
+    /// Sombra que a cabeça (Body_Helm e os elmos) joga: desligada, o cabelo não sombreia o rosto — a sombra suave do
+    /// jogo (Médio/Alto) desenha essa sombra com um pontilhado que, de perto, parece sujeira no rosto.
+    /// </summary>
+    public void HeadCastsShadow(Node game, bool on)
+    {
+        var model = (Node)Get(game, "_model")!;
+        foreach (var n in model.FindChildren("*Helm*", "MeshInstance3D", true, false))
+            ((MeshInstance3D)n).CastShadow = on ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+    }
+
+    /// <summary>Formato, tamanho e mipmaps de cada textura de cor das malhas Body_* visíveis.</summary>
+    public string BodyTextureInfo(Node game)
+    {
+        var model = (Node)Get(game, "_model")!;
+        var seen = new System.Collections.Generic.List<string>();
+        foreach (var n in model.FindChildren("Body_*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            for (var s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+                if (mi.GetActiveMaterial(s) is BaseMaterial3D m && m.AlbedoTexture is { } t)
+                {
+                    var img = t.GetImage();
+                    var line = $"{mi.Name}[{s}]: {t.GetClass()} {t.GetWidth()}x{t.GetHeight()} {img?.GetFormat()} mipmaps={img?.HasMipmaps()} filtro={m.TextureFilter}";
+                    if (!seen.Contains(line)) seen.Add(line);
+                }
+        }
+        return string.Join(" | ", seen);
+    }
+
+    /// <summary>
+    /// Referência: um modelo parado (ex.: o .glb que saiu do Tripo) no lugar do herói, no mesmo quadro do modelo do jogo
+    /// (frente +X, 1 unidade de altura com os pés em y = -0,5 → <paramref name="lift"/>), e o herói escondido. Vazio volta.
+    /// </summary>
+    public bool ShowStatic(Node game, string path, float lift, int mode)
+    {
+        var hero = ((Node)Get(game, "_model")!).GetNode<Node3D>("Hero");
+        _staticRef?.QueueFree();
+        _staticRef = null;
+        hero.Visible = path == "";
+        if (path == "") return true;
+        var doc = new GltfDocument();
+        var state = new GltfState();
+        if (doc.AppendFromFile(path, state) != Error.Ok || doc.GenerateScene(state) is not Node3D scene) return false;
+        if (mode is 1 or 2)
+            foreach (var n in scene.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var mesh = ((MeshInstance3D)n).Mesh;
+                for (var s = 0; s < mesh.GetSurfaceCount(); s++)
+                    if (mesh.SurfaceGetMaterial(s) is StandardMaterial3D m)
+                    {
+                        m.AlbedoTexture = Treat(m.AlbedoTexture, mode, true);
+                        m.NormalTexture = Treat(m.NormalTexture, mode, false);
+                        m.RoughnessTexture = Treat(m.RoughnessTexture, mode, false);
+                        m.MetallicTexture = m.MetallicTexture is null ? null : m.RoughnessTexture;
+                    }
+            }
+        _staticRef = new Node3D { Name = "ReferenciaTeste", Transform = hero.Transform };
+        hero.GetParent().AddChild(_staticRef);
+        scene.Position = new Vector3(0, lift, 0);
+        _staticRef.AddChild(scene);
         return true;
     }
 }

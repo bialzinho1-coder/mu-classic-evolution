@@ -1,0 +1,38 @@
+Bracos de C:/tmp/heroi_hab/hero_knight_hab8.glb (medidas em relacao ao tronco, graus)
+   regras sem excecao (conjuntos por arma usam os limites do clipe base: IdleX=Idle, WalkX=Walk, RunX=Run)
+   descanso do modelo, braco esquerdo: fora 19.0  tras -0.0  sobe 19.0  cotovelo 11.5  lado 1.4  giro 0.0  antebraco 3.4  mao_tras -4.3  folga_corpo 8.9  entra_corpo 0.0  folga_armadura 1.3  entra_armadura 1.3
+   descanso do modelo, braco direito: fora 20.6  tras 0.0  sobe 20.6  cotovelo 9.4  lado -6.3  giro -0.0  antebraco 6.9  mao_tras -3.5  folga_corpo 7.8  entra_corpo 0.0  lamina_corpo 10.8  lamina_entra_corpo 0.0  folga_armadura 0.5  entra_armadura 1.4  lamina_armadura 14.7  lamina_entra_armadura 0.0
+== SkillImpale 0.900 s, 28 quadros (30 q/s)
+   braco esquerdo
+      abertura lateral              18.6 (q  0) a    29.9 (q  3)
+      para tras das costas         -55.3 (q  7) a    27.0 (q 13)   limite -200 a 40   ok
+      elevacao                      19.5 (q  0) a    71.7 (q  7)
+      flexao do cotovelo            21.6 (q  7) a    30.0 (q  9)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q 12) a    -0.0 (q 21)   limite -12 a 12   ok
+      rotacao do ombro               3.6 (q  7) a    11.4 (q  1)   limite -70 a 80   ok
+      torcao do antebraco            3.4 (q 19) a     3.4 (q 24)   limite -90 a 90   ok
+      mao atras das costas (cm)    -40.2 (q  7) a    12.5 (q 13)
+      sem armadura: folga (cm)       5.2 (q  0) a    16.7 (q  8)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.7 (q  0) a    10.4 (q  6)
+      armadura 1: entra (cm)         0.0 (q  1) a     1.4 (q 25)   limite 0 a 2   ok
+   braco direito (arma)
+      abertura lateral              18.1 (q 10) a    80.8 (q  2)
+      para tras das costas         -50.6 (q 10) a     5.4 (q  0)   limite -200 a 40   ok
+      elevacao                      20.2 (q  0) a   117.9 (q  7)
+      flexao do cotovelo             8.0 (q 10) a   109.1 (q  6)   limite 5 a 150   ok
+      cotovelo dobra de lado        -0.0 (q  8) a    -0.0 (q  9)   limite -12 a 12   ok
+      rotacao do ombro             -49.6 (q  6) a    50.4 (q  8)   limite -70 a 80   ok
+      torcao do antebraco           -0.0 (q 11) a    67.0 (q  8)   limite -90 a 90   ok
+      mao atras das costas (cm)    -38.1 (q  8) a     0.1 (q  0)
+      sem armadura: folga (cm)       9.9 (q 19) a    20.0 (q  3)
+      sem armadura: entra (cm)       0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      sem armadura: lamina (cm)     10.8 (q  1) a    33.1 (q  3)
+      sem arm.: lamina entra         0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+      armadura 1: folga (cm)         0.5 (q 19) a    22.6 (q  7)
+      armadura 1: entra (cm)         0.0 (q  1) a     1.2 (q  0)   limite 0 a 2   ok
+      armadura 1: lamina (cm)        9.2 (q  0) a    32.5 (q  2)
+      arm. 1: lamina entra           0.0 (q  0) a     0.0 (q  0)   limite 0 a 2   ok
+
+TOTAL de medidas fora do limite (soma de quadros x medida x braco): 0
+Limites: *: cotovelo 5..150, lado -12..12, tras -200..40, giro -70..80, antebraco -90..90; Idle: fora 0..20, tras -25..15, giro -35..45; Walk: fora 0..22, tras -35..20, giro -35..45; Run: fora 0..28, tras -60..35, giro -35..50; Hit: fora 0..40, tras -60..25

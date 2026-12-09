@@ -1,0 +1,53 @@
+Build do cliente de teste (C:/tmp/mu178/Client/.godot/mono/temp/bin/Debug/MUClassicEvolution.Client.dll): 2026-12-08 21:13:58. Todas as tomadas desta pasta (Mortal; Estocada e Empalar das folhas lado a lado) sao deste build.
+   golpe_mortal_costas: nenhuma arma da tabela dá este golpe
+   golpe_mortal_costas: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_costas: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_costas: em volta do alvo o efeito chega a 0.61 m dele (vizinhos a 1,2 m: 0); espiral com ate 0.57 m de largura
+   golpe_mortal_costas: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_costas_vizinhos: nenhuma arma da tabela dá este golpe
+   golpe_mortal_costas_vizinhos: SIMULACAO da D3 (a regra de hoje e alvo unico): vento ate 2 vizinho(s) a 1,2 m do alvo acrescentado no quadro do golpe: true
+   golpe_mortal_costas_vizinhos: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_costas_vizinhos: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_costas_vizinhos: em volta do alvo o efeito chega a 1.50 m dele (vizinhos a 1,2 m: 2); espiral com ate 0.57 m de largura
+   golpe_mortal_costas_vizinhos: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_frente: nenhuma arma da tabela dá este golpe
+   golpe_mortal_frente: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_frente: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_frente: em volta do alvo o efeito chega a 0.61 m dele (vizinhos a 1,2 m: 0); espiral com ate 0.57 m de largura
+   golpe_mortal_frente: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_frente_vizinhos: nenhuma arma da tabela dá este golpe
+   golpe_mortal_frente_vizinhos: SIMULACAO da D3 (a regra de hoje e alvo unico): vento ate 2 vizinho(s) a 1,2 m do alvo acrescentado no quadro do golpe: true
+   golpe_mortal_frente_vizinhos: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_frente_vizinhos: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_frente_vizinhos: em volta do alvo o efeito chega a 1.50 m dele (vizinhos a 1,2 m: 2); espiral com ate 0.57 m de largura
+   golpe_mortal_frente_vizinhos: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_lado: nenhuma arma da tabela dá este golpe
+   golpe_mortal_lado: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_lado: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_lado: em volta do alvo o efeito chega a 0.72 m dele (vizinhos a 1,2 m: 0); espiral com ate 0.57 m de largura
+   golpe_mortal_lado: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_lado_baixo: nenhuma arma da tabela dá este golpe
+   golpe_mortal_lado_baixo: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_lado_baixo: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_lado_baixo: em volta do alvo o efeito chega a 0.72 m dele (vizinhos a 1,2 m: 0); espiral com ate 0.57 m de largura
+   golpe_mortal_lado_baixo: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_lado_medio: nenhuma arma da tabela dá este golpe
+   golpe_mortal_lado_medio: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_lado_medio: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_lado_medio: em volta do alvo o efeito chega a 0.72 m dele (vizinhos a 1,2 m: 0); espiral com ate 0.57 m de largura
+   golpe_mortal_lado_medio: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_lado_vizinhos: nenhuma arma da tabela dá este golpe
+   golpe_mortal_lado_vizinhos: SIMULACAO da D3 (a regra de hoje e alvo unico): vento ate 2 vizinho(s) a 1,2 m do alvo acrescentado no quadro do golpe: true
+   golpe_mortal_lado_vizinhos: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_lado_vizinhos: forma do golpe: alcance a frente 2.27 m dos pes do heroi, de 1.02 a 1.75 m de altura; alvo a 2.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_lado_vizinhos: em volta do alvo o efeito chega a 1.43 m dele (vizinhos a 1,2 m: 2); espiral com ate 0.57 m de largura
+   golpe_mortal_lado_vizinhos: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_longe: nenhuma arma da tabela dá este golpe
+   golpe_mortal_longe: Vfx_StrikeDeathStab nasce no quadro 21 (0.250 s depois do clique), clipe SkillDeathStab na posicao 0.333 s de 1.000 s = 33.3% (velocidade 1.25)
+   golpe_mortal_longe: forma do golpe: alcance a frente 6.29 m dos pes do heroi, de 1.00 a 1.75 m de altura; alvo a 6.00 m; efeito todo some no quadro 53 (0.53 s depois de nascer)
+   golpe_mortal_longe: em volta do alvo o efeito chega a 0.72 m dele (vizinhos a 1,2 m: 0); espiral com ate 0.58 m de largura
+   golpe_mortal_longe: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }
+   golpe_mortal_morto: nenhuma arma da tabela dá este golpe
+   golpe_mortal_morto: heroi morto no quadro 9 (antes do golpe)
+   golpe_mortal_morto: nenhum golpe de arma nasceu
+   golpe_mortal_morto: depois: { "roots": 0, "live": 0, "trails": 0, "nodes": 0, "particles": 0, "emitting": 0, "lights": 0, "draws": 0 }

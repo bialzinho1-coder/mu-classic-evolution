@@ -1,0 +1,17 @@
+clipes do heroi no jogo: Attack 0.800 s, Attack2 0.800 s, Attack2H 1.000 s, Attack2H2 1.000 s, AttackDual 0.800 s, AttackDual2 0.800 s, Buff 0.933 s, Death 2.333 s, Hit 0.733 s, Idle 6.000 s, Idle2H 6.000 s, IdleDual 6.000 s, Run 0.700 s, Run2H 0.700 s, RunDual 0.700 s, SkillDown 0.867 s, SkillSlash 0.800 s, SkillSpin 0.933 s, SkillThrust 0.800 s, SkillUp 1.000 s, Walk 0.833 s, Walk2H 0.833 s, WalkDual 0.833 s
+raio da area: 7.20 m (AreaRadiusUnits 60 x WorldScale 0.12)
+lugar no campo (36.68096, 0.00017, 82.25869); monstros de prova [0, 1, 2, 3]
+tomada: custo_lote1
+medida sem vsync e sem limite de quadros; qualidade de graficos padrao do jogo
+   Uppercut com 1 copia(s): quadro antes 10.06 ms (p95 11.59) | quadro do golpe 27.64 ms (criar: 2.18 ms) | durante 10.48 ms (p95 13.50, pior 27.64, 86 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Uppercut com 10 copia(s): quadro antes 10.01 ms (p95 12.24) | quadro do golpe 16.57 ms (criar: 3.32 ms) | durante 10.75 ms (p95 12.64, pior 21.54, 84 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Lunge com 1 copia(s): quadro antes 10.13 ms (p95 12.87) | quadro do golpe 14.91 ms (criar: 1.76 ms) | durante 10.26 ms (p95 11.97, pior 22.76, 88 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Lunge com 10 copia(s): quadro antes 10.11 ms (p95 12.31) | quadro do golpe 28.24 ms (criar: 3.95 ms) | durante 11.03 ms (p95 13.24, pior 28.24, 82 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Cyclone com 1 copia(s): quadro antes 9.95 ms (p95 11.53) | quadro do golpe 13.31 ms (criar: 1.54 ms) | durante 10.30 ms (p95 12.54, pior 22.24, 88 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Cyclone com 10 copia(s): quadro antes 10.16 ms (p95 12.04) | quadro do golpe 17.25 ms (criar: 3.12 ms) | durante 10.75 ms (p95 13.74, pior 22.09, 84 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Slash com 1 copia(s): quadro antes 12.10 ms (p95 15.95) | quadro do golpe 22.48 ms (criar: 2.81 ms) | durante 11.92 ms (p95 19.99, pior 25.91, 76 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Slash com 10 copia(s): quadro antes 11.29 ms (p95 15.72) | quadro do golpe 18.63 ms (criar: 3.35 ms) | durante 13.01 ms (p95 15.62, pior 29.44, 70 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   FallingSlash com 1 copia(s): quadro antes 13.25 ms (p95 20.19) | quadro do golpe 17.86 ms (criar: 2.70 ms) | durante 14.73 ms (p95 18.04, pior 35.52, 62 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   FallingSlash com 10 copia(s): quadro antes 13.05 ms (p95 14.69) | quadro do golpe 25.63 ms (criar: 4.71 ms) | durante 14.47 ms (p95 17.67, pior 31.71, 63 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Impale com 1 copia(s): quadro antes 12.93 ms (p95 19.60) | quadro do golpe 15.87 ms (criar: 2.16 ms) | durante 12.10 ms (p95 15.87, pior 25.98, 75 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223
+   Impale com 10 copia(s): quadro antes 10.02 ms (p95 11.88) | quadro do golpe 17.45 ms (criar: 4.32 ms) | durante 10.67 ms (p95 12.90, pior 22.90, 85 quadros) | depois: raizes 0, rastros 0, vivas 0 | recursos 223 -> 223

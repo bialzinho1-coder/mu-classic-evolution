@@ -1,0 +1,33 @@
+pegada: mao 10.9 cm, dedo 0.82 cm, raio do cabo 1.71 cm, empunhadura 11.3 cm; cabo cruza a palma a 42 graus (lamina a 48 graus do rumo da mao); dedos {'Index': [-29, 44, 61], 'Middle': [0, 56, 29], 'Ring': [21, 55, 10], 'Pinky': [37, 49, 5], 'Thumb': [49, 2, 11]}
+pegada esquerda: espelho da direita (lamina a 48 graus do rumo da mao); duas maos: cada mao cobre 13.0 cm do cabo, meios das maos a 13.4 cm, cabo minimo 26.2 cm (raio 2.8 cm); mao esquerda no espadao com pegada propria (cabo a 25 graus na palma)
+clipe Idle        6.000 s, 181 quadros
+clipe Walk        0.833 s, 26 quadros; a lamina cedeu ate 13 graus em 13 quadros (punho no limite)
+clipe Run         0.700 s, 22 quadros; a lamina cedeu ate 13 graus em 10 quadros (punho no limite)
+clipe Attack      0.800 s, 25 quadros; a lamina cedeu ate 26 graus em 5 quadros (punho no limite)
+clipe Attack2     0.800 s, 25 quadros; a lamina cedeu ate 20 graus em 4 quadros (punho no limite)
+clipe SkillDown   0.867 s, 27 quadros; a lamina cedeu ate 1 graus em 1 quadros (punho no limite)
+clipe SkillUp     1.000 s, 31 quadros; a lamina cedeu ate 1 graus em 2 quadros (punho no limite)
+clipe SkillSpin   0.933 s, 29 quadros; a lamina cedeu ate 17 graus em 3 quadros (punho no limite)
+clipe SkillSlash  1.000 s, 31 quadros; a lamina cedeu ate 16 graus em 2 quadros (punho no limite)
+clipe SkillThrust 0.800 s, 25 quadros
+clipe Buff        0.933 s, 29 quadros
+clipe Hit         0.733 s, 23 quadros
+clipe Death       2.333 s, 71 quadros; a lamina cedeu ate 1 graus em 3 quadros (punho no limite)
+clipe SkillCyclone 0.900 s, 28 quadros; a lamina cedeu ate 2 graus em 2 quadros (punho no limite)
+clipe SkillRage   1.200 s, 37 quadros; a lamina cedeu ate 3 graus em 2 quadros (punho no limite)
+clipe SkillDeathStab 1.000 s, 31 quadros
+clipe SkillImpale 0.900 s, 28 quadros; a lamina cedeu ate 4 graus em 2 quadros (punho no limite)
+clipe SkillSlash2H 1.000 s, 31 quadros; a lamina cedeu ate 48 graus em 21 quadros (punho no limite); a mao esquerda nao alcancou o cabo por ate 1.1 cm
+clipe SkillImpale2H 0.900 s, 28 quadros; a lamina cedeu ate 33 graus em 16 quadros (punho no limite)
+clipe SkillDefense 1.000 s, 31 quadros
+clipe IdleDual    6.000 s, 181 quadros; a lamina cedeu ate 6 graus em 108 quadros (punho no limite); a lamina ESQUERDA cedeu ate 6 graus em 157 quadros
+clipe WalkDual    0.833 s, 26 quadros; a lamina cedeu ate 16 graus em 19 quadros (punho no limite); a lamina ESQUERDA cedeu ate 16 graus em 20 quadros
+clipe RunDual     0.700 s, 22 quadros
+clipe AttackDual  0.800 s, 25 quadros; a lamina cedeu ate 26 graus em 9 quadros (punho no limite); a lamina ESQUERDA cedeu ate 28 graus em 20 quadros
+clipe AttackDual2 0.800 s, 25 quadros; a lamina cedeu ate 2 graus em 3 quadros (punho no limite); a lamina ESQUERDA cedeu ate 4 graus em 16 quadros
+clipe Idle2H      6.000 s, 181 quadros
+clipe Walk2H      0.833 s, 26 quadros
+clipe Run2H       0.700 s, 22 quadros; a lamina cedeu ate 2 graus em 2 quadros (punho no limite)
+clipe Attack2H    1.000 s, 31 quadros; a lamina cedeu ate 31 graus em 18 quadros (punho no limite)
+clipe Attack2H2   1.000 s, 31 quadros; a lamina cedeu ate 24 graus em 9 quadros (punho no limite)
+gravado: C:/tmp/heroi_hab/hero_knight_hab7.glb

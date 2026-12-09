@@ -195,3 +195,4 @@
 | 183 | Especialista de efeitos visuais na equipe | ✅ Aprovado | 220 |  |
 | 184 | Corrida com duas espadas: opção C, espadas iguais, movimento leve e ombros na marcha | ✅ Aprovado | 221 |  |
 | 185 | Efeitos do Golpe Giratório e do Golpe Furioso no cliente, com a biblioteca de efeitos e o rastro de lâmina | ✅ Aprovado | 222 |  |
+| 186 | As onze habilidades do Dark Knight com movimento próprio e efeito, o Combo, e os golpes de arma soltos de perto | ✅ Aprovado | 223 |  |

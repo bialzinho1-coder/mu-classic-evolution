@@ -64,7 +64,9 @@ public partial class Game
             if (r.Success)
             {
                 SpendSkill(s);
+                var combo = TakeComboClose(); // VFX lote 4: o Combo fechado num jogador
                 ShowSkillEffect(s, target.Position);
+                if (combo) ShowComboClose(new[] { target.Position }, area: s.SkillId != ClassicSkills.DeathStab);
             }
             await AfterPvpHitAsync(r.Success, r.Message, r.TargetEliminated);
         }
