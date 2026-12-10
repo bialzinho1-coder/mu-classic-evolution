@@ -23,6 +23,8 @@ for number, line in enumerate(lines, start=1):
     has_status = len(cells) > 1 and cells[-1].strip()[:1] in STATUS_MARKS
     status = cells[-1].strip() if has_status else DEFAULT_STATUS
     body = " | ".join(cells[:-1]) if has_status else rest.rstrip().rstrip("|").rstrip()
+    if len(cells) >= 3 and cells[-1].strip().startswith("[DEC-"):
+        body = cells[0]  # tabela de propostas: | n | proposta | estado | registro |
     bold = re.match(r"^(~~.*?~~\s*)?\*\*(.+?)\*\*", body)
     if bold and not bold.group(1):
         title = bold.group(2)

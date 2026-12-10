@@ -1,0 +1,28 @@
+{
+ "formato": "bancada-tolerancias-godot",
+ "versao": 1,
+ "_leia": "Tolerâncias da comparação bancada × Godot (Entrega 4, pagina/comparar_godot.js). Todas PROPOSTAS pela bancada, nenhuma vem do jogo nem foi aprovada pelo Diretor. valor 0 = igualdade exata do contrato (classe erro objetivo); as outras são distâncias (classe aviso técnico). Ver LEIA.md, seção Contrato bancada × Godot.",
+ "tolerancias": {
+  "duracao": { "valor": 0.001, "unidade": "s", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 ms: a duração do clipe lida pelos dois lados" },
+  "acerto_composicao": { "valor": 0.001, "unidade": "s", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 ms: o acerto que o Godot leu da composição (fração × duração)" },
+  "acerto_regra": { "valor": 0.001, "unidade": "s", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 ms: o acerto da composição contra a regra do jogo (AnimationRules.ImpactFraction)" },
+  "sorteio": { "valor": 0, "unidade": "valores diferentes", "classe": "erro objetivo", "origem": "proposta", "motivo": "o mulberry32 tem de ser igual bit a bit (valor × 2^32 inteiro igual)" },
+  "eixo_lamina": { "valor": 0.001, "unidade": "m (espaço da arma)", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 mm na base e na ponta do BladeAxis" },
+  "ancora": { "valor": 0.005, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "5 mm por âncora em cada quadro" },
+  "quadros": { "valor": 0, "unidade": "quadros faltando", "classe": "erro objetivo", "origem": "proposta", "motivo": "todo quadro do pedido tem de estar no medido" },
+  "fita_amostras": { "valor": 0, "unidade": "amostras de diferença", "classe": "erro objetivo", "origem": "proposta", "motivo": "a mesma grade de instantes() dá o mesmo número de amostras" },
+  "fita_ponto": { "valor": 0.01, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 cm na base e na ponta de cada amostra" },
+  "fita_s": { "valor": 0.0005, "unidade": "s", "classe": "aviso técnico", "origem": "proposta", "motivo": "0,5 ms no instante de cada amostra (campo a mais da bancada)" },
+  "fita_alfa": { "valor": 0.001, "unidade": "", "classe": "aviso técnico", "origem": "proposta", "motivo": "o alfa (vida²) de cada amostra" },
+  "rajada_instante": { "valor": 0.0005, "unidade": "s", "classe": "aviso técnico", "origem": "proposta", "motivo": "0,5 ms no instante do disparo" },
+  "rajada_ponto": { "valor": 0.01, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 cm no ponto do disparo" },
+  "rajada_direcao": { "valor": 1, "unidade": "graus", "classe": "aviso técnico", "origem": "proposta", "motivo": "1° entre as direções de base" },
+  "particulas_vivas": { "valor": 0, "unidade": "partículas de diferença", "classe": "erro objetivo", "origem": "proposta", "motivo": "o mesmo número de partículas vivas em cada quadro" },
+  "particula_posicao": { "valor": 0.01, "unidade": "m além do erro do ponto", "classe": "aviso técnico", "origem": "proposta", "motivo": "cada partícula a até 1 cm + o erro do ponto de disparo naquele quadro" },
+  "particula_tamanho": { "valor": 0.001, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 mm no tamanho (diâmetro) de cada partícula (campo a mais da bancada)" },
+  "tela": { "valor": 2, "unidade": "px", "classe": "aviso técnico", "origem": "proposta", "motivo": "2 px na projeção de cada âncora pela câmera do pedido" },
+  "nos_no_fim": { "valor": 0, "unidade": "nós", "classe": "erro objetivo", "origem": "proposta", "motivo": "nenhum nó de efeito do adaptador depois que tudo apagou" },
+  "chaves_retiradas": { "valor": 0, "unidade": "chaves", "classe": "aviso técnico", "origem": "proposta", "motivo": "chaves do .glb que faltam no clipe importado pelo Godot (chaves.json), nas trilhas que existem nos dois" },
+  "chaves_do_osso": { "valor": 0, "unidade": "chaves", "classe": "aviso técnico", "origem": "proposta", "motivo": "por trilha de osso: as chaves do .glb que faltam no clipe importado, com os quadros" }
+ }
+}

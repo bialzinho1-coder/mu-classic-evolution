@@ -1,0 +1,23 @@
+{
+ "formato": "bancada-regras",
+ "versao": 2,
+ "descricao": "Regras gerais do jogo que valem para TODO golpe (não é um perfil de movimento). Cada valor é lido do código do jogo; o teste testes/validar_golpe.mjs lê o .cs e falha se este arquivo ficar diferente. Por ser regra do jogo lida do código, não é provisório.",
+ "alcance": {
+  "attack_range_m": 2.4,
+  "chase_slack_m": 0.4,
+  "capsula_altura_min_fator_raio": 2.1,
+  "fonte": "Client/Scripts/Game.cs: AttackRange = 2.4f e ChaseSlack = 0.4f (quem persegue para a AttackRange − ChaseSlack = 2,0 m do CENTRO do monstro; 2,4 m é o alcance sem a folga); a cápsula do clique tem Height = Math.Max(look.Height, look.Radius * 2.1f). Usado pela tabela dos monstros (monstros.mjs); o teste testes/validar_rodada8.mjs lê o .cs e falha se este bloco ficar diferente."
+ },
+ "metricas": {
+  "regra.acerto_antes_do_corte": {
+   "esperado": { "max": 55 }, "tolerancia": 0, "classe": "erro objetivo",
+   "fonte": "Client/Scripts/Game.cs ActionCutPoint = 0.55f (a partir daí andar pode interromper o golpe); o acerto vem de AnimationRules.cs ImpactFraction",
+   "sugestao": "o acerto depois do corte deixa o jogador andar antes do dano aparecer: trazer o acerto (regra do servidor) para antes do corte ou rever o ActionCutPoint"
+  },
+  "regra.fim_execucao_antes_do_corte": {
+   "esperado": { "max": 55 }, "tolerancia": 0, "classe": "erro objetivo",
+   "fonte": "Client/Scripts/Game.cs ActionCutPoint = 0.55f; a conferência t_fim ≤ corte é de Documentation/Producao/ANIMATION_BIBLE.md §4",
+   "sugestao": "a lâmina ainda corta depois do ponto em que andar interrompe o golpe: o corte pode sumir no meio; encurtar a execução ou rever o ActionCutPoint"
+  }
+ }
+}

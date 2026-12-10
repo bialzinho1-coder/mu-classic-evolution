@@ -1,0 +1,2197 @@
+{
+ "_leia": "Casos da composição de efeitos: lidos por testes/validar_composicao.mjs (Node, pagina/composicao.js) e testes/validar_composicao.py (Python, composicoes.py). Cada caso parte de \"base\" e aplica \"trocas\" ([caminho, valor]; valor \"@apagar\" tira o campo; caminho vazio troca a composição inteira). Os dois validadores têm de dar o veredito escrito em todos.",
+ "base": {
+  "formato": "bancada-composicao",
+  "versao": 1,
+  "versao_menor": 1,
+  "nome": "caso",
+  "clipe": "AttackDual",
+  "nome_no_jogo": "Attack",
+  "postura": "Dual",
+  "armas": {
+   "direita": 903,
+   "esquerda": 903
+  },
+  "armadura": false,
+  "unidades": {
+   "tempo": "fracao do clipe (0 a 1); escala com a velocidade do golpe",
+   "persistencia": "s de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe",
+   "vida": "s de tempo real (a vida das particulas da rajada, como a persistencia); NAO escala com a velocidade do golpe",
+   "atraso": "atraso_s da rajada: s do clipe a 1x; escala com a velocidade do golpe (vida e persistencia NAO escalam)",
+   "comprimento": "m do jogo (modelo x 1,8)",
+   "eixos": "espaco do modelo do heroi (.glb), mao direita como glTF e Godot: +X = frente do heroi, +Y = alto, +Z = lado direito do heroi (esquerda = Z negativo)"
+  },
+  "alvo": {
+   "tipo": "boneco",
+   "ligado": true,
+   "distancia": {
+    "valor": 2,
+    "origem": "regra"
+   },
+   "lateral": {
+    "valor": 0,
+    "origem": "regra"
+   },
+   "altura": {
+    "valor": 1.8,
+    "origem": "proposta"
+   },
+   "raio": {
+    "valor": 0.3,
+    "origem": "proposta"
+   }
+  },
+  "ancoras": [
+   {
+    "id": "espada_dir_base",
+    "tipo": "arma",
+    "arma": "direita",
+    "ponto": "lamina",
+    "fracao": {
+     "valor": 0.35,
+     "origem": "proposta"
+    }
+   },
+   {
+    "id": "espada_dir_ponta",
+    "tipo": "arma",
+    "arma": "direita",
+    "ponto": "ponta"
+   },
+   {
+    "id": "espada_esq_base",
+    "tipo": "arma",
+    "arma": "esquerda",
+    "ponto": "lamina",
+    "fracao": {
+     "valor": 0.35,
+     "origem": "proposta"
+    }
+   },
+   {
+    "id": "espada_esq_ponta",
+    "tipo": "arma",
+    "arma": "esquerda",
+    "ponto": "ponta"
+   },
+   {
+    "id": "mao_dir",
+    "tipo": "mao",
+    "mao": "direita"
+   },
+   {
+    "id": "mao_esq",
+    "tipo": "mao",
+    "mao": "esquerda"
+   },
+   {
+    "id": "alvo_peito",
+    "tipo": "alvo",
+    "ponto": "peito"
+   }
+  ],
+  "trilhas": [
+   {
+    "id": "rastro_dir",
+    "bloco": "rastro",
+    "de": "espada_dir_base",
+    "ate": "espada_dir_ponta",
+    "ligado": true,
+    "no_jogo_hoje": false,
+    "inicio": {
+     "valor": 0.12,
+     "origem": "proposta"
+    },
+    "fim": {
+     "valor": 0.5,
+     "origem": "proposta"
+    },
+    "persistencia": {
+     "valor": 0.14,
+     "origem": "proposta"
+    },
+    "cor": {
+     "valor": "#cce6ff",
+     "origem": "proposta"
+    },
+    "opacidade": {
+     "valor": 0.85,
+     "origem": "proposta"
+    },
+    "forca": {
+     "valor": 1.6,
+     "origem": "proposta"
+    },
+    "nota": "O jogo hoje NÃO liga rastro neste clipe (só nos golpes Skill…). Valores propostos a partir de TrailWindow e WeaponTrail.Follow."
+   },
+   {
+    "id": "rastro_esq",
+    "bloco": "rastro",
+    "de": "espada_esq_base",
+    "ate": "espada_esq_ponta",
+    "ligado": true,
+    "no_jogo_hoje": false,
+    "inicio": {
+     "valor": 0.12,
+     "origem": "proposta"
+    },
+    "fim": {
+     "valor": 0.5,
+     "origem": "proposta"
+    },
+    "persistencia": {
+     "valor": 0.14,
+     "origem": "proposta"
+    },
+    "cor": {
+     "valor": "#cce6ff",
+     "origem": "proposta"
+    },
+    "opacidade": {
+     "valor": 0.85,
+     "origem": "proposta"
+    },
+    "forca": {
+     "valor": 1.6,
+     "origem": "proposta"
+    },
+    "nota": "O jogo hoje NÃO liga rastro na arma da mão esquerda. Mesmos valores propostos da direita."
+   },
+   {
+    "id": "rajada_dir",
+    "bloco": "rajada",
+    "ligado": true,
+    "no_jogo_hoje": false,
+    "quando": {
+     "evento": "acerto",
+     "atraso_s": {
+      "valor": 0,
+      "origem": "proposta"
+     }
+    },
+    "onde": {
+     "contato": "direita",
+     "desde": {
+      "valor": 0.35,
+      "origem": "proposta"
+     }
+    },
+    "quantidade": {
+     "valor": 18,
+     "origem": "proposta"
+    },
+    "vida": {
+     "valor": 0.35,
+     "origem": "proposta"
+    },
+    "direcao": {
+     "valor": "normal_do_alvo",
+     "origem": "proposta"
+    },
+    "abertura": {
+     "valor": 60,
+     "origem": "proposta"
+    },
+    "velocidade_min": {
+     "valor": 2.25,
+     "origem": "proposta"
+    },
+    "velocidade_max": {
+     "valor": 4.5,
+     "origem": "proposta"
+    },
+    "gravidade": {
+     "valor": 4,
+     "origem": "proposta"
+    },
+    "tamanho_min": {
+     "valor": 0.06,
+     "origem": "proposta"
+    },
+    "tamanho_max": {
+     "valor": 0.14,
+     "origem": "proposta"
+    },
+    "tamanho_fim": {
+     "valor": 1,
+     "origem": "proposta"
+    },
+    "cor_inicio": {
+     "valor": "#ffffff",
+     "origem": "proposta"
+    },
+    "cor_fim": {
+     "valor": "#cce6ff",
+     "origem": "proposta"
+    },
+    "opacidade_inicio": {
+     "valor": 1,
+     "origem": "proposta"
+    },
+    "opacidade_fim": {
+     "valor": 0,
+     "origem": "proposta"
+    },
+    "semente": {
+     "valor": 1,
+     "origem": "proposta"
+    },
+    "nota": "O ataque normal do jogo hoje não solta partícula no acerto. Proposta: valores de SkillEffects.Burst; sai do ponto do alvo mais perto da parte que corta da lâmina (de 0,35 à ponta), para fora do alvo."
+   },
+   {
+    "id": "rajada_esq",
+    "bloco": "rajada",
+    "ligado": true,
+    "no_jogo_hoje": false,
+    "quando": {
+     "evento": "acerto",
+     "atraso_s": {
+      "valor": 0.017,
+      "origem": "proposta"
+     }
+    },
+    "onde": {
+     "contato": "esquerda",
+     "desde": {
+      "valor": 0.35,
+      "origem": "proposta"
+     }
+    },
+    "quantidade": {
+     "valor": 18,
+     "origem": "proposta"
+    },
+    "vida": {
+     "valor": 0.35,
+     "origem": "proposta"
+    },
+    "direcao": {
+     "valor": "normal_do_alvo",
+     "origem": "proposta"
+    },
+    "abertura": {
+     "valor": 60,
+     "origem": "proposta"
+    },
+    "velocidade_min": {
+     "valor": 2.25,
+     "origem": "proposta"
+    },
+    "velocidade_max": {
+     "valor": 4.5,
+     "origem": "proposta"
+    },
+    "gravidade": {
+     "valor": 4,
+     "origem": "proposta"
+    },
+    "tamanho_min": {
+     "valor": 0.06,
+     "origem": "proposta"
+    },
+    "tamanho_max": {
+     "valor": 0.14,
+     "origem": "proposta"
+    },
+    "tamanho_fim": {
+     "valor": 1,
+     "origem": "proposta"
+    },
+    "cor_inicio": {
+     "valor": "#ffffff",
+     "origem": "proposta"
+    },
+    "cor_fim": {
+     "valor": "#cce6ff",
+     "origem": "proposta"
+    },
+    "opacidade_inicio": {
+     "valor": 1,
+     "origem": "proposta"
+    },
+    "opacidade_fim": {
+     "valor": 0,
+     "origem": "proposta"
+    },
+    "semente": {
+     "valor": 2,
+     "origem": "proposta"
+    },
+    "nota": "O ataque normal do jogo hoje não solta partícula no acerto. Proposta: valores de SkillEffects.Burst; sai do ponto do alvo mais perto da parte que corta da lâmina (de 0,35 à ponta), para fora do alvo. A lâmina esquerda chega mais adiante (na linha herói → alvo) 17 ms depois da direita: daí o atraso."
+   }
+  ],
+  "eventos": [
+   {
+    "id": "acerto",
+    "tipo": "acerto",
+    "em": {
+     "valor": 0.32,
+     "origem": "regra"
+    }
+   }
+  ]
+ },
+ "casos": [
+  {
+   "veredito": "aceita",
+   "motivo": "a composição base (padrão do AttackDual)",
+   "trocas": []
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "id do item escrito 903.0 (inteiro do JSON)",
+   "trocas": [
+    [
+     [
+      "armas",
+      "direita"
+     ],
+     903.0
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "versao escrita 1.0",
+   "trocas": [
+    [
+     [
+      "versao"
+     ],
+     1.0
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "versao_menor maior que a conhecida: aceita com aviso",
+   "trocas": [
+    [
+     [
+      "versao_menor"
+     ],
+     3
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "bloco de trilha desconhecido: conservado",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2
+     ],
+     {
+      "id": "faiscas",
+      "bloco": "particulas",
+      "qualquer": [
+       1,
+       2
+      ],
+      "de": {
+       "x": 1
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "tipo de âncora desconhecido: conservado",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "proj_1",
+      "tipo": "projetil",
+      "onde": [
+       0,
+       0,
+       1
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "tipo de evento desconhecido: conservado",
+   "trocas": [
+    [
+     [
+      "eventos",
+      1
+     ],
+     {
+      "id": "som_1",
+      "tipo": "som",
+      "em": "qualquer"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "campo desconhecido na raiz, na trilha e num valor: conservado",
+   "trocas": [
+    [
+     [
+      "autor"
+     ],
+     "x"
+    ],
+    [
+     [
+      "trilhas",
+      0,
+      "brilho"
+     ],
+     2
+    ],
+    [
+     [
+      "trilhas",
+      0,
+      "inicio",
+      "obs"
+     ],
+     "y"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "nota com 400 pontos de código fora do plano básico (800 unidades UTF-16)",
+   "trocas": [
+    [
+     [
+      "nota"
+     ],
+     "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "nome CONSOLE (não é nome reservado)",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "CONSOLE"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "nome com hífen e 60 letras",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "postura vazia e origem proposta",
+   "trocas": [
+    [
+     [
+      "postura"
+     ],
+     ""
+    ],
+    [
+     [
+      "trilhas",
+      0,
+      "cor",
+      "origem"
+     ],
+     "proposta"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "âncora de osso com deslocamento",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "cabeca",
+      "tipo": "osso",
+      "osso": "Head",
+      "deslocamento": [
+       0,
+       0.1,
+       0
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "arquivo v1.0 (sem alvo nem rajada, versao_menor 0)",
+   "trocas": [
+    [
+     [
+      "versao_menor"
+     ],
+     0
+    ],
+    [
+     [
+      "alvo"
+     ],
+     "@apagar"
+    ],
+    [
+     [
+      "ancoras"
+     ],
+     [
+      {
+       "id": "espada_dir_base",
+       "tipo": "arma",
+       "arma": "direita",
+       "ponto": "lamina",
+       "fracao": {
+        "valor": 0.35,
+        "origem": "proposta"
+       }
+      },
+      {
+       "id": "espada_dir_ponta",
+       "tipo": "arma",
+       "arma": "direita",
+       "ponto": "ponta"
+      },
+      {
+       "id": "espada_esq_base",
+       "tipo": "arma",
+       "arma": "esquerda",
+       "ponto": "lamina",
+       "fracao": {
+        "valor": 0.35,
+        "origem": "proposta"
+       }
+      },
+      {
+       "id": "espada_esq_ponta",
+       "tipo": "arma",
+       "arma": "esquerda",
+       "ponto": "ponta"
+      },
+      {
+       "id": "mao_dir",
+       "tipo": "mao",
+       "mao": "direita"
+      },
+      {
+       "id": "mao_esq",
+       "tipo": "mao",
+       "mao": "esquerda"
+      }
+     ]
+    ],
+    [
+     [
+      "trilhas"
+     ],
+     [
+      {
+       "id": "rastro_dir",
+       "bloco": "rastro",
+       "de": "espada_dir_base",
+       "ate": "espada_dir_ponta",
+       "ligado": true,
+       "no_jogo_hoje": false,
+       "inicio": {
+        "valor": 0.12,
+        "origem": "proposta"
+       },
+       "fim": {
+        "valor": 0.5,
+        "origem": "proposta"
+       },
+       "persistencia": {
+        "valor": 0.14,
+        "origem": "proposta"
+       },
+       "cor": {
+        "valor": "#cce6ff",
+        "origem": "proposta"
+       },
+       "opacidade": {
+        "valor": 0.85,
+        "origem": "proposta"
+       },
+       "forca": {
+        "valor": 1.6,
+        "origem": "proposta"
+       },
+       "nota": "O jogo hoje NÃO liga rastro neste clipe (só nos golpes Skill…). Valores propostos a partir de TrailWindow e WeaponTrail.Follow."
+      },
+      {
+       "id": "rastro_esq",
+       "bloco": "rastro",
+       "de": "espada_esq_base",
+       "ate": "espada_esq_ponta",
+       "ligado": true,
+       "no_jogo_hoje": false,
+       "inicio": {
+        "valor": 0.12,
+        "origem": "proposta"
+       },
+       "fim": {
+        "valor": 0.5,
+        "origem": "proposta"
+       },
+       "persistencia": {
+        "valor": 0.14,
+        "origem": "proposta"
+       },
+       "cor": {
+        "valor": "#cce6ff",
+        "origem": "proposta"
+       },
+       "opacidade": {
+        "valor": 0.85,
+        "origem": "proposta"
+       },
+       "forca": {
+        "valor": 1.6,
+        "origem": "proposta"
+       },
+       "nota": "O jogo hoje NÃO liga rastro na arma da mão esquerda. Mesmos valores propostos da direita."
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "rajada solta (dispara em fração do clipe)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quando"
+     ],
+     {
+      "em": {
+       "valor": 0.4,
+       "origem": "manual"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "rajada numa âncora do alvo",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde"
+     ],
+     {
+      "ancora": "alvo_peito"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "âncora de mundo",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "chao",
+      "tipo": "mundo",
+      "posicao": [
+       1.5,
+       0,
+       0
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "âncora do alvo com deslocamento",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "alvo_pe",
+      "tipo": "alvo",
+      "ponto": "base",
+      "deslocamento": [
+       0,
+       0.1,
+       0
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "direção em vetor",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "direcao",
+      "valor"
+     ],
+     [
+      0,
+      1,
+      0.5
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "direção contra a lâmina",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "direcao",
+      "valor"
+     ],
+     "contra_a_lamina"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "alvo desligado",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "ligado"
+     ],
+     false
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "alvo de tipo desconhecido: conservado",
+   "trocas": [
+    [
+     [
+      "alvo"
+     ],
+     {
+      "tipo": "espantalho",
+      "qualquer": 1
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "quantidade escrita 18.0",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quantidade",
+      "valor"
+     ],
+     18.0
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "campo desconhecido na rajada e no quando: conservado",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "brilho"
+     ],
+     1
+    ],
+    [
+     [
+      "trilhas",
+      2,
+      "quando",
+      "obs"
+     ],
+     "x"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "origem desconhecida (nome simples): tratada como manual, com aviso",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "fim",
+      "origem"
+     ],
+     "achismo"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "origem Regra (outra caixa): desconhecida, tratada como manual",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "fim",
+      "origem"
+     ],
+     "Regra"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "contato com lado desconhecido (nome simples): conservada, não desenhada",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde",
+      "contato"
+     ],
+     "meio"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "direção desconhecida (nome simples): conservada, não desenhada",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "direcao",
+      "valor"
+     ],
+     "para_baixo"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "âncora do alvo com ponto desconhecido (nome simples): conservada, não resolvida",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      6,
+      "ponto"
+     ],
+     "pe"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "âncora de mão com lado desconhecido: conservada",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      4,
+      "mao"
+     ],
+     "cauda"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "âncora de arma com ponto desconhecido: conservada",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      1,
+      "ponto"
+     ],
+     "guarda"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "quando de forma desconhecida: conservada, não desenhada",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quando"
+     ],
+     {
+      "fase": "execucao"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "onde de forma desconhecida: conservada, não desenhada",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde"
+     ],
+     {
+      "osso_do_alvo": "Spine"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "contato desde 0,5 da lâmina",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde",
+      "desde",
+      "valor"
+     ],
+     0.5
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "contato sem desde (arquivo da rodada 6)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde",
+      "desde"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "formato errado",
+   "trocas": [
+    [
+     [
+      "formato"
+     ],
+     "outro"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versão principal 2",
+   "trocas": [
+    [
+     [
+      "versao"
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versao em texto",
+   "trocas": [
+    [
+     [
+      "versao"
+     ],
+     "1"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versao true",
+   "trocas": [
+    [
+     [
+      "versao"
+     ],
+     true
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versao_menor negativa",
+   "trocas": [
+    [
+     [
+      "versao_menor"
+     ],
+     -1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versao_menor quebrada",
+   "trocas": [
+    [
+     [
+      "versao_menor"
+     ],
+     1.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome com \\n no fim",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "caso\n"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome reservado do Windows: con",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "con"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome reservado do Windows: LPT9",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "LPT9"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome reservado do Windows: Nul",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "Nul"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome com acento",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "ação"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome com 61 letras",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome com barra",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "../x"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "cor com \\n no fim",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "cor",
+      "valor"
+     ],
+     "#ff0000\n"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "id com \\n no fim",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      2,
+      "id"
+     ],
+     "mao_dir\n"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "id que é lista",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      2,
+      "id"
+     ],
+     [
+      "mao_dir"
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "de que é lista",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "de"
+     ],
+     [
+      "espada_dir_base"
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "ate que é objeto",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "ate"
+     ],
+     {
+      "a": 1
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "ate que é número",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "ate"
+     ],
+     3
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "id repetido com outra caixa",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      2,
+      "id"
+     ],
+     "Mao_Esq"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nota com 401 pontos de código",
+   "trocas": [
+    [
+     [
+      "nota"
+     ],
+     "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "clipe com espaço",
+   "trocas": [
+    [
+     [
+      "clipe"
+     ],
+     "Attack Dual"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "clipe com acento",
+   "trocas": [
+    [
+     [
+      "clipe"
+     ],
+     "Ataquê"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "postura com 21 letras",
+   "trocas": [
+    [
+     [
+      "postura"
+     ],
+     "aaaaaaaaaaaaaaaaaaaaa"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "id do item quebrado 903.5",
+   "trocas": [
+    [
+     [
+      "armas",
+      "direita"
+     ],
+     903.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "id do item em texto",
+   "trocas": [
+    [
+     [
+      "armas",
+      "direita"
+     ],
+     "903"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "id do item true",
+   "trocas": [
+    [
+     [
+      "armas",
+      "esquerda"
+     ],
+     true
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "origem com espaço",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "fim",
+      "origem"
+     ],
+     "nao sei"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "origem que é número",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "fim",
+      "origem"
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "persistência zero",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "persistencia",
+      "valor"
+     ],
+     0
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "bloco que é lista",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "bloco"
+     ],
+     [
+      "rastro"
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "tipo de âncora que é número",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      0,
+      "tipo"
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "rastro sem no_jogo_hoje",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "no_jogo_hoje"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "ligado em texto",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "ligado"
+     ],
+     "sim"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "fração da lâmina acima de 1",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      0,
+      "fracao",
+      "valor"
+     ],
+     1.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "deslocamento com 4 números",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      6
+     ],
+     {
+      "id": "cab",
+      "tipo": "osso",
+      "osso": "Head",
+      "deslocamento": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "trilhas que não é lista",
+   "trocas": [
+    [
+     [
+      "trilhas"
+     ],
+     {}
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "rajada com evento e em ao mesmo tempo",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quando",
+      "em"
+     ],
+     {
+      "valor": 0.3,
+      "origem": "manual"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "rajada presa a evento que não existe",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quando",
+      "evento"
+     ],
+     "golpe"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "rajada com âncora e contato ao mesmo tempo",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde",
+      "ancora"
+     ],
+     "alvo_peito"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "contato com lado com espaço",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde",
+      "contato"
+     ],
+     "do meio"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "contato que é lista",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde",
+      "contato"
+     ],
+     [
+      "direita"
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "rajada numa âncora que não existe",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde"
+     ],
+     {
+      "ancora": "nada"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "quantidade zero",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quantidade",
+      "valor"
+     ],
+     0
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "quantidade 513",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quantidade",
+      "valor"
+     ],
+     513
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "quantidade quebrada",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quantidade",
+      "valor"
+     ],
+     1.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "vida zero",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "vida",
+      "valor"
+     ],
+     0
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "abertura 181",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "abertura",
+      "valor"
+     ],
+     181
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "velocidade mínima maior que a máxima",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "velocidade_min",
+      "valor"
+     ],
+     5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "tamanho zero",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "tamanho_min",
+      "valor"
+     ],
+     0
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "tamanho mínimo maior que o máximo",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "tamanho_min",
+      "valor"
+     ],
+     0.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "cor curta",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "cor_fim",
+      "valor"
+     ],
+     "#fff"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "semente negativa",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "semente",
+      "valor"
+     ],
+     -1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "semente acima de 2^31-1",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "semente",
+      "valor"
+     ],
+     2147483648
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "direção com espaço",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "direcao",
+      "valor"
+     ],
+     "para baixo"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "direção vetor nulo",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "direcao",
+      "valor"
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "direção vetor fora de -1..1",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "direcao",
+      "valor"
+     ],
+     [
+      2,
+      0,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "atraso de 3 s",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quando",
+      "atraso_s",
+      "valor"
+     ],
+     3
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "rajada sem no_jogo_hoje",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "no_jogo_hoje"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "rajada sem onde",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "quando que é texto",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "quando"
+     ],
+     "acerto"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "contato desde 1,5",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde",
+      "desde",
+      "valor"
+     ],
+     1.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "desde numa rajada de âncora",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      2,
+      "onde"
+     ],
+     {
+      "ancora": "alvo_peito",
+      "desde": {
+       "valor": 0.3,
+       "origem": "manual"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "alvo a 0,1 m",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "distancia",
+      "valor"
+     ],
+     0.1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "raio do alvo em texto",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "raio",
+      "valor"
+     ],
+     "0.3"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "alvo ligado em texto",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "ligado"
+     ],
+     "sim"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "alvo sem altura",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "altura"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "alvo que é lista",
+   "trocas": [
+    [
+     [
+      "alvo"
+     ],
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "âncora do alvo com ponto que é número",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      6,
+      "ponto"
+     ],
+     3
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "âncora de mundo com 2 números",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "chao",
+      "tipo": "mundo",
+      "posicao": [
+       1,
+       0
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "âncora de mundo longe demais",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "chao",
+      "tipo": "mundo",
+      "posicao": [
+       51,
+       0,
+       0
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "acerto sem em",
+   "trocas": [
+    [
+     [
+      "eventos",
+      0,
+      "em"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "dois eventos acerto",
+   "trocas": [
+    [
+     [
+      "eventos",
+      1
+     ],
+     {
+      "id": "acerto_2",
+      "tipo": "acerto",
+      "em": {
+       "valor": 0.5,
+       "origem": "manual"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nota com substituto UTF-16 solto",
+   "trocas": [
+    [
+     [
+      "nota"
+     ],
+     "abc\ud800"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "substituto solto num campo desconhecido",
+   "trocas": [
+    [
+     [
+      "autor"
+     ],
+     "x\udc00y"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "substituto solto no nome de um campo desconhecido",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "z\ud800"
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "inteiro de 400 dígitos na versao_menor",
+   "trocas": [
+    [
+     [
+      "versao_menor"
+     ],
+     1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "inteiro de 400 dígitos num campo desconhecido",
+   "trocas": [
+    [
+     [
+      "extra"
+     ],
+     1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "1e400 na distância do alvo",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "distancia",
+      "valor"
+     ],
+     1e400
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versao_menor 2^53 (acima do maior inteiro exato)",
+   "trocas": [
+    [
+     [
+      "versao_menor"
+     ],
+     9007199254740992
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "composição que não é objeto",
+   "trocas": [
+    [
+     [],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  }
+ ]
+}

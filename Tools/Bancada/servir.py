@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Bancada de Animacao do MU Classic Evolution: servidor local minimo (so a biblioteca padrao do Python).
 
-    python Tools/Bancada/servir.py [--porta 8766] [--abrir]
+    python Tools/Bancada/servir.py [--porta 8766] [--abrir] [--candidato arquivo.glb] [--videos pasta]
 
 Serve a pagina (Tools/Bancada/pagina/) e le os arquivos do heroi DIRETO de Client/Assets/Models/ (nada e copiado).
 So escuta em 127.0.0.1.
@@ -11,7 +11,33 @@ So escuta em 127.0.0.1.
   GET  /indice.json       montado em memoria: clipes do heroi, aparencia.json, pegadas.json, nomes dos itens e as regras
                           de mao lidas do codigo do servidor do jogo (ItemCatalog.IsTwoHanded, DualWieldRules)
   GET  /aprovacoes.json   o registro do que o Diretor aprovou ou reprovou
+  GET  /candidato/<nome>  o heroi candidato (antes e depois): SO o arquivo de --candidato, que por padrao e
+                          Tools/Bancada/saida/candidatos/hero_knight.glb; qualquer outro caminho da 404
+  GET  /videos.json       os videos de referencia (--videos, padrao Research/VideosMU, fora do git) com a descricao
+                          tirada dos CATALOGO*.md da pasta de cada video
+  GET  /video/<relativo>  um video (.mp4 .webm .mov) de dentro dessa pasta, com pedido por faixa (Range -> 206)
+  GET  /referencias.json  os pares video <-> clipe (Tools/Bancada/referencias.json)
+  POST /referencia        grava ou apaga um par (mesmas travas do /aprovar)
   POST /aprovar           grava um veredito em Tools/Bancada/aprovacoes.json
+  GET  /composicoes.json  as composicoes de efeito gravadas (Tools/Bancada/composicoes/, vao para o git)
+  GET  /composicao/<nome> uma composicao (nome por expressao regular antes de virar caminho)
+  POST /composicao        {acao: gravar, composicao, substituir?} ou {acao: apagar, nome}; o esquema e conferido aqui
+                          (composicoes.py); gravar por cima de um nome que ja existe (sem diferenciar maiusculas) so com
+                          substituir: true (senao 409)
+  GET  /referencias-medidas.json, /referencia-medidas/<nome>  as referencias de medidas do golpe (rodada 7, git)
+  POST /referencia-medidas {acao: gravar, referencia, substituir?}: so numeros; ate 1 MB; 409 sem substituir
+  GET  /perfis.json, /perfil/<nome>  os perfis de movimento (Tools/Bancada/perfis, so leitura)
+  Rodada 8:
+  POST /composicao        tambem aceita motivo e autorizado_pelo_diretor; a anterior vai para composicoes/historico/<nome>/
+                          (fora do git); composicao com revisao aprovada pelo Diretor: 423 sem autorizado_pelo_diretor
+  GET  /composicao-versoes/<nome>      as revisoes guardadas (numero, data, motivo) e a atual
+  GET  /composicao-versao/<nome>/<n>   a composicao da revisao n
+  GET  /composicao-alteracoes/<nome>   o registro de mudancas do ciclo (cli.mjs ciclo --aplicar)
+  POST /composicao-restaurar {nome, revisao, motivo?, autorizado_pelo_diretor?}: a revisao n volta como revisao NOVA
+  POST /captura           {nome, png: "data:image/png;base64,..."}: grava Tools/Bancada/saida/capturas/<nome>.png (fora do
+                          git; nome por expressao regular; ate CAPTURA_MAX bytes)
+  POST /aprovar           tambem {composicao, revisao, conteudo, resumo, regras}: o veredito vale para a revisao GRAVADA
+                          (o conteudo tem de ser igual ao arquivo)
 """
 import argparse
 import datetime
@@ -23,8 +49,13 @@ import struct
 import sys
 import tempfile
 import threading
+import urllib.parse
 import webbrowser
 from pathlib import Path
+
+import composicoes as K
+import medidas as Me
+import videos as V
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
@@ -32,6 +63,8 @@ PAGINA = AQUI / "pagina"
 MODELOS = RAIZ / "Client" / "Assets" / "Models"
 HEROI = MODELOS / "hero_knight.glb"
 APROVACOES = AQUI / "aprovacoes.json"
+CANDIDATOS = AQUI / "saida" / "candidatos"
+GERADOR = RAIZ / "Tools" / "Blender" / "heroi" / "movimentos.py"
 PERSIST = RAIZ / "Server" / "src" / "MuClassicEvolution.Server.Persistence"
 
 TIPOS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -39,8 +72,19 @@ TIPOS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 DE_MODELOS = {".glb", ".json", ".png", ".jpg", ".jpeg", ".webp"}
 VEREDITOS = {"aprovado", "reprovado"}
+MODELOS_APROVACAO = {"jogo", "candidato"}
 NOME = re.compile(r"^[A-Za-z0-9_]{1,60}$")
 TRAVA = threading.Lock()
+CANDIDATO = None          # o arquivo do candidato (main: --candidato ou o padrao em saida/candidatos)
+VIDEOS_PADRAO = RAIZ / "Research" / "VideosMU"
+VIDEOS = None             # a pasta dos videos de referencia (main: --videos ou o padrao)
+FAIXA = re.compile(r"^bytes=(\d*)-(\d*)$")
+CAPTURAS = AQUI / "saida" / "capturas"
+NOME_CAPTURA = re.compile(r"[A-Za-z0-9_-]{1,80}")
+# Entrega 4: a captura pode ir para saida/godot/<composicao>/ (a folha da bancada ao lado do pedido ao Godot)
+PASTA_CAPTURA = re.compile(r"godot/([A-Za-z0-9_-]{1,60})")
+CAPTURA_MAX = 16 * 1024 * 1024                          # bytes do corpo (o PNG vai em base64: ~12 MB de imagem)
+PNG = b"\x89PNG\r\n\x1a\n"
 
 
 # ---------------------------------------------------------------------------------------------------- indice
@@ -101,7 +145,29 @@ def impacto_padrao():
     return float(m.group(1)) if m else 0.32
 
 
+def velocidades():
+    """Velocidade do chao (m/s) de Walk e Run: a do jogo (MovementRules.TownWalkSpeed / RunSpeed, que Game.Players.cs
+    ClipSpeedsOf usa para o heroi) e a do gerador (movimentos.py WALK_CLIP_SPEED, RUN_CLIP_SPEED). A bancada mede o
+    deslize do pe contra a do jogo e avisa se as duas nao batem."""
+    regra = ler(PERSIST / "MovementRules.cs")
+    def const(nome):
+        m = re.search(r"const float %s\s*=\s*([0-9.]+)f?" % nome, regra)
+        return float(m.group(1)) if m else None
+    m = re.search(r"^WALK_CLIP_SPEED\s*,\s*RUN_CLIP_SPEED\s*=\s*([0-9.]+)\s*,\s*([0-9.]+)", ler(GERADOR), re.M)
+    ger = (float(m.group(1)), float(m.group(2))) if m else (None, None)
+    return {"Walk": {"jogo": const("TownWalkSpeed"), "gerador": ger[0]},
+            "Run": {"jogo": const("RunSpeed"), "gerador": ger[1]},
+            "origem": "MovementRules.cs (TownWalkSpeed, RunSpeed) e Tools/Blender/heroi/movimentos.py (WALK_CLIP_SPEED, RUN_CLIP_SPEED)"}
+
+
+def candidato():
+    """O arquivo do candidato, se existe (o caminho completo nunca sai daqui: a pagina so ve o nome)."""
+    c = CANDIDATO
+    return c if c is not None and c.is_file() and c.suffix.lower() == ".glb" else None
+
+
 def indice():
+    cand = candidato()
     return {
         "heroi": "hero_knight.glb",
         "clipes": clipes_do_glb(HEROI),
@@ -111,23 +177,33 @@ def indice():
         "duas_maos": duas_maos(),
         "mao_esquerda_armas": mao_esquerda(),
         "impacto": {"padrao": impacto_padrao()},
+        "velocidades": velocidades(),
+        "candidato": {"nome": cand.name, "clipes": clipes_do_glb(cand)} if cand else None,
     }
 
 
 # ---------------------------------------------------------------------------------------------------- aprovacoes
 LEIA = ("Registro da Bancada de Animacao (Tools/Bancada): o que o Diretor aprovou ou reprovou, um veredito por linha, "
         "o mais novo no fim. clipe = o clipe que tocou; nome = o nome pelo qual o jogo o pede; postura = a da arma; "
-        "arma e mao_esquerda = os itens montados; avisos = o resumo dos avisos automaticos no momento do veredito.")
+        "arma e mao_esquerda = os itens montados; avisos = o resumo dos avisos automaticos no momento do veredito; "
+        "modelo = jogo (o heroi do jogo) ou candidato (o heroi novo em teste).")
 
 
-def ler_aprovacoes():
+def ler_aprovacoes(estrito=False):
+    """O aprovacoes.json. Nao existe: lista vazia (sem veredito). Existe e nao se le: estrito (toda gravacao) =>
+    K.AprovacoesIlegiveis, nunca uma lista vazia (os vereditos antigos nao podem sumir nem a trava abrir); so para mostrar
+    (GET), a lista vazia com "ilegivel": true."""
+    if not APROVACOES.exists():
+        return {"_leia": LEIA, "registros": []}
     try:
         d = json.loads(APROVACOES.read_text(encoding="utf-8"))
         if isinstance(d, dict) and isinstance(d.get("registros"), list):
             return d
     except (OSError, ValueError):
         pass
-    return {"_leia": LEIA, "registros": []}
+    if estrito:
+        raise K.AprovacoesIlegiveis("aprovacoes.json ilegivel: conserte antes de gravar")
+    return {"_leia": LEIA, "registros": [], "ilegivel": True}
 
 
 def texto(v, limite):
@@ -146,19 +222,92 @@ def validar(d):
     if d.get("veredito") not in VEREDITOS:
         raise ValueError("veredito tem de ser aprovado ou reprovado")
     postura = d.get("postura") or ""
+    modelo = d.get("modelo") or "jogo"
+    if modelo not in MODELOS_APROVACAO:
+        raise ValueError("modelo tem de ser jogo ou candidato")
     if not isinstance(postura, str) or (postura and not NOME.match(postura)):
         raise ValueError("postura invalida")
     return {
         "data": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
         "clipe": clipe, "nome": nome, "postura": postura,
         "arma": texto(d.get("arma"), 80), "mao_esquerda": texto(d.get("mao_esquerda"), 80),
-        "veredito": d["veredito"], "nota": texto(d.get("nota"), 1000), "avisos": texto(d.get("avisos"), 300),
+        "veredito": d["veredito"], "nota": texto(d.get("nota"), 1000), "avisos": texto(d.get("avisos"), 800),
+        "modelo": modelo,
     }
+
+
+def validar_veredito(d):
+    """O veredito (validar) e, se vier "composicao" (rodada 8), a revisao GRAVADA dela: o conteudo mandado tem de ser igual ao
+    arquivo (o Diretor aprova o que esta gravado, nao uma edicao solta)."""
+    reg = validar(d)
+    if "composicao" not in d:
+        return reg
+    nome = d.get("composicao")
+    if not K.nome_valido(nome):
+        raise ValueError("composicao: nome invalido")
+    atual = K.ler(nome)
+    if atual is None:
+        raise ValueError("nao ha a composicao %s gravada: grave antes de aprovar" % nome)
+    rev = d.get("revisao")
+    if not K._int(rev) or K.revisao_de(atual) != rev:
+        raise ValueError("a revisao %s nao e a gravada (%d): grave antes de dar o veredito" % (json.dumps(rev), K.revisao_de(atual)))
+    c = d.get("conteudo")
+    if K.validar(c):
+        raise ValueError("conteudo: a composicao vista na tela nao e valida")
+    sem = lambda x: {k: v for k, v in K.normalizar(x).items() if k != "revisao"}
+    if json.dumps(sem(c), sort_keys=True) != json.dumps(sem(atual), sort_keys=True):
+        raise ValueError("a composicao na tela difere da gravada (revisao %d): grave antes de dar o veredito" % rev)
+    reg.update({"tipo": "composicao", "composicao": K.existente(nome).stem, "revisao": int(rev),
+                "resumo": texto(d.get("resumo"), 1500), "regras": texto(d.get("regras"), 300)})
+    return reg
+
+
+def gravar_captura(corpo):
+    """{nome, png, pasta?}: grava saida/capturas/<nome>.png (ou saida/godot/<composicao>/<nome>.png com pasta
+    "godot/<composicao>"). Devolve o caminho relativo a Tools/Bancada."""
+    import base64
+    import binascii
+    if not isinstance(corpo, dict):
+        raise ValueError("corpo invalido")
+    nome = corpo.get("nome")
+    if not isinstance(nome, str) or not NOME_CAPTURA.fullmatch(nome) or K.DISPOSITIVOS.fullmatch(nome):
+        raise ValueError("nome: 1 a 80 letras sem acento, numeros, _ ou -")
+    png = corpo.get("png")
+    if not isinstance(png, str) or not png.startswith("data:image/png;base64,"):
+        raise ValueError('png: "data:image/png;base64,..."')
+    try:
+        dados = base64.b64decode(png[len("data:image/png;base64,"):], validate=True)
+    except (binascii.Error, ValueError):
+        raise ValueError("png: base64 invalido")
+    if not dados.startswith(PNG):
+        raise ValueError("png: nao e um PNG")
+    pasta = corpo.get("pasta")
+    if pasta is None:
+        destino, rel = CAPTURAS, "saida/capturas"
+    else:
+        m = PASTA_CAPTURA.fullmatch(pasta) if isinstance(pasta, str) else None
+        if not m or K.DISPOSITIVOS.fullmatch(m.group(1)):
+            raise ValueError('pasta: so "godot/<nome da composicao>"')
+        destino, rel = AQUI / "saida" / "godot" / m.group(1), "saida/" + pasta
+    destino.mkdir(parents=True, exist_ok=True)
+    alvo = (destino / (nome + ".png"))
+    if alvo.resolve().parent != destino.resolve():
+        raise ValueError("nome invalido")
+    fd, tmp = tempfile.mkstemp(dir=str(destino), prefix=".captura", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(dados)
+        os.replace(tmp, alvo)
+    except BaseException:                                   # a escrita falhou: o temporario nao fica para tras
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+    return {"arquivo": "%s/%s.png" % (rel, nome), "bytes": len(dados)}
 
 
 def gravar(reg):
     with TRAVA:
-        d = ler_aprovacoes()
+        d = ler_aprovacoes(estrito=True)                    # ilegivel: recusa; nunca regrava a partir de lista vazia
         d["_leia"] = LEIA
         d["registros"].append(reg)
         corpo = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
@@ -190,15 +339,80 @@ class Bancada(http.server.BaseHTTPRequestHandler):
         self._envia(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), TIPOS[".json"])
 
     def _arquivo(self, base, rel, permitidos=None):
+        # o nome pedido e conferido ANTES de virar caminho: "//maquina/pasta" ou "C:" fariam o Windows procurar fora
+        # daqui (ate na rede) antes da checagem de pasta
+        if not V.REL.match(rel) or ".." in rel.split("/"):
+            return self._json(404, {"erro": "nao achei"})
         alvo = (base / rel).resolve()
         if base.resolve() not in alvo.parents or not alvo.is_file() or (permitidos and alvo.suffix.lower() not in permitidos):
             return self._json(404, {"erro": "nao achei"})
         self._envia(200, alvo.read_bytes(), TIPOS.get(alvo.suffix.lower(), "application/octet-stream"))
 
+    def _video(self, alvo):
+        """Um video com pedido por faixa: o <video> do navegador pede pedacos (Range) para pular no tempo."""
+        total = alvo.stat().st_size
+        ini, fim, code = 0, total - 1, 200
+        faixa = (self.headers.get("Range") or "").strip()
+        if faixa:
+            m = FAIXA.match(faixa)
+            if not m or (m.group(1) == "" and m.group(2) == ""):
+                return self._sem_faixa(total)
+            if m.group(1) == "":                        # bytes=-N: os N ultimos
+                n = int(m.group(2))
+                if n <= 0:
+                    return self._sem_faixa(total)
+                ini = max(0, total - n)
+            else:
+                ini = int(m.group(1))
+                if m.group(2) != "":
+                    fim = min(int(m.group(2)), total - 1)
+            if ini >= total or ini > fim:
+                return self._sem_faixa(total)
+            code = 206
+        n = fim - ini + 1
+        self.send_response(code)
+        self.send_header("Content-Type", V.EXT_VIDEO[alvo.suffix.lower()])
+        self.send_header("Content-Length", str(n))
+        self.send_header("Accept-Ranges", "bytes")
+        if code == 206:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (ini, fim, total))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with open(alvo, "rb") as f:                       # em pedacos: o video inteiro nunca fica na memoria
+            f.seek(ini)
+            while n > 0:
+                bloco = f.read(min(256 * 1024, n))
+                if not bloco:
+                    break
+                try:
+                    self.wfile.write(bloco)
+                except (ConnectionError, OSError):          # o navegador desiste da faixa ao pular no tempo
+                    return
+                n -= len(bloco)
+
+    def _sem_faixa(self, total):
+        self.send_response(416)
+        self.send_header("Content-Range", "bytes */%d" % total)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_HEAD(self):
         self.do_GET()
 
+    def _daqui(self):
+        """So atende quem chamou pelo endereco local (um nome de fora apontado para ca nao le nada)."""
+        porta = self.server.server_address[1]
+        if (self.headers.get("Host") or "") in ("127.0.0.1:%d" % porta, "localhost:%d" % porta):
+            return True
+        self._json(403, {"erro": "endereco recusado"})
+        return False
+
     def do_GET(self):
+        if not self._daqui():
+            return
         caminho = self.path.split("?", 1)[0]
         try:
             if caminho in ("/", "/index.html"):
@@ -207,17 +421,73 @@ class Bancada(http.server.BaseHTTPRequestHandler):
                 return self._json(200, indice())
             if caminho == "/aprovacoes.json":
                 return self._json(200, ler_aprovacoes())
+            if caminho.startswith("/candidato/"):
+                cand = candidato()
+                # so o proprio arquivo: o nome pedido tem de ser exatamente o dele, sem pasta nenhuma no meio
+                if cand is None or caminho[len("/candidato/"):] != cand.name:
+                    return self._json(404, {"erro": "nao achei"})
+                return self._arquivo(cand.parent, cand.name, {".glb"})
+            if caminho == "/videos.json":
+                return self._json(200, V.listar(VIDEOS))
+            if caminho == "/referencias.json":
+                return self._json(200, V.ler_referencias())
+            if caminho == "/composicoes.json":
+                return self._json(200, K.listar())
+            if caminho == "/referencias-medidas.json":
+                return self._json(200, Me.listar())
+            if caminho.startswith("/referencia-medidas/"):
+                d = Me.ler(urllib.parse.unquote(caminho[len("/referencia-medidas/"):]))
+                return self._json(200, d) if d is not None else self._json(404, {"erro": "nao achei"})
+            if caminho == "/perfis.json":
+                return self._json(200, Me.listar_perfis())
+            if caminho.startswith("/perfil/"):
+                d = Me.ler_perfil(urllib.parse.unquote(caminho[len("/perfil/"):]))
+                return self._json(200, d) if d is not None else self._json(404, {"erro": "nao achei"})
+            if caminho.startswith("/composicao-versoes/"):
+                d = K.listar_versoes(urllib.parse.unquote(caminho[len("/composicao-versoes/"):]))
+                return self._json(200, d) if d is not None else self._json(404, {"erro": "nao achei"})
+            if caminho.startswith("/composicao-versao/"):
+                partes = urllib.parse.unquote(caminho[len("/composicao-versao/"):]).split("/")
+                d = K.ler_versao(partes[0], int(partes[1])) if len(partes) == 2 and partes[1].isdigit() and len(partes[1]) <= 10 else None
+                return self._json(200, d) if d is not None else self._json(404, {"erro": "nao achei"})
+            if caminho.startswith("/composicao-alteracoes/"):
+                nome = urllib.parse.unquote(caminho[len("/composicao-alteracoes/"):])
+                if not K.nome_valido(nome):
+                    return self._json(404, {"erro": "nao achei"})
+                try:
+                    return self._json(200, {"nome": nome, "alteracoes": K.ler_alteracoes(nome)})
+                except ValueError as e:
+                    return self._json(409, {"ok": False, "erro": str(e), "ilegivel": True})
+            if caminho.startswith("/composicao/"):
+                d = K.ler(urllib.parse.unquote(caminho[len("/composicao/"):]))
+                return self._json(200, d) if d is not None else self._json(404, {"erro": "nao achei"})
+            if caminho.startswith("/video/"):
+                alvo = V.resolver(VIDEOS, urllib.parse.unquote(caminho[len("/video/"):]))
+                if alvo is None:
+                    return self._json(404, {"erro": "nao achei"})
+                return self._video(alvo)
             if caminho.startswith("/modelos/"):
                 return self._arquivo(MODELOS, caminho[len("/modelos/"):], DE_MODELOS)
             rel = caminho.lstrip("/")
             if rel and "/" not in rel and Path(rel).suffix in (".js", ".css", ".html"):
                 return self._arquivo(PAGINA, rel)
             return self._json(404, {"erro": "nao achei"})
-        except (OSError, ValueError) as e:
+        except Exception as e:                              # nunca conexao muda: sempre uma resposta em JSON
             return self._json(500, {"erro": str(e.__class__.__name__)})
 
     def do_POST(self):
-        if self.path != "/aprovar":
+        try:
+            return self._post()
+        except Exception as e:                              # qualquer surpresa vira resposta, nunca conexao muda
+            try:
+                return self._json(500, {"erro": "falha interna: %s" % e.__class__.__name__})
+            except OSError:
+                return None
+
+    def _post(self):
+        if not self._daqui():
+            return
+        if self.path not in ("/aprovar", "/referencia", "/composicao", "/referencia-medidas", "/composicao-restaurar", "/captura"):
             return self._json(404, {"erro": "nao achei"})
         # so a propria pagina grava: origem local e corpo JSON (um formulario de outro site nao manda application/json)
         origem = self.headers.get("Origin")
@@ -230,13 +500,78 @@ class Bancada(http.server.BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             n = -1
-        if n <= 0 or n > 8192:
+        limite = {"/composicao": K.LIMITE_BYTES, "/referencia-medidas": Me.LIMITE_BYTES, "/captura": CAPTURA_MAX,
+                  "/aprovar": K.LIMITE_BYTES + 8192}.get(self.path, 8192)
+        if n <= 0 or n > limite:
             return self._json(413, {"erro": "corpo vazio ou grande demais"})
         try:
-            reg = validar(json.loads(self.rfile.read(n).decode("utf-8")))
+            corpo = json.loads(self.rfile.read(n).decode("utf-8"))
+            if self.path == "/referencia":
+                acao, par = V.validar_par(corpo, VIDEOS)
+            elif self.path == "/composicao":
+                acao, nome, comp, subst = K.pedido(corpo)
+                motivo, autorizado = K.extras_do_pedido(corpo)
+            elif self.path == "/composicao-restaurar":
+                if not isinstance(corpo, dict) or not K.nome_valido(corpo.get("nome")) or not K._int(corpo.get("revisao")):
+                    raise ValueError("{nome, revisao, motivo?, autorizado_pelo_diretor?}")
+                motivo, autorizado = K.extras_do_pedido(corpo)
+            elif self.path == "/captura":
+                pass
+            elif self.path == "/referencia-medidas":
+                nome, ref, subst = Me.pedido(corpo)
+            else:
+                reg = validar_veredito(corpo)
+        except RecursionError:                              # JSON aninhado demais
+            return self._json(400, {"erro": "corpo invalido"})
         except (ValueError, UnicodeDecodeError) as e:
             return self._json(400, {"erro": str(e)})
-        d = gravar(reg)
+        except Exception as e:                              # entrada que a validacao nao previu: recusada, com resposta
+            return self._json(400, {"erro": "corpo invalido (%s)" % e.__class__.__name__})
+        if self.path == "/captura":
+            try:
+                r = gravar_captura(corpo)
+            except ValueError as e:
+                return self._json(400, {"erro": str(e)})
+            return self._json(200, dict(r, ok=True, nao_prova="a aparencia final so se aprova no jogo (outra luz, outro desenho de particula, mistura de clipes)"))
+        if self.path == "/composicao-restaurar":
+            try:
+                c = K.restaurar(corpo["nome"], corpo["revisao"], motivo, ler_aprovacoes(estrito=True), autorizado)
+            except K.Travada as e:
+                return self._json(423, {"ok": False, "erro": str(e), "travada": True})
+            except K.AprovacoesIlegiveis as e:
+                return self._json(423, {"ok": False, "erro": str(e), "ilegivel": True})
+            except K.Conflito as e:
+                return self._json(409, {"ok": False, "erro": str(e), "conflito": True})
+            except ValueError as e:
+                return self._json(400, {"erro": str(e)})
+            avisos = c.pop("_avisos", [])
+            return self._json(200, {"ok": True, "nome": c["nome"], "revisao": c["revisao"], "restaurada": int(corpo["revisao"]), "composicao": c, "avisos": avisos})
+        if self.path == "/composicao":
+            try:
+                if acao == "apagar":
+                    apagou = K.apagar(nome, ler_aprovacoes(estrito=True), autorizado, motivo)
+                    return self._json(200 if apagou else 404, {"ok": apagou, "acao": acao, "nome": nome})
+                g = K.gravar_revisao(nome, comp, subst, motivo, ler_aprovacoes(estrito=True), autorizado, "pagina")
+            except K.Conflito as e:
+                return self._json(409, {"ok": False, "erro": str(e), "conflito": True})
+            except K.Travada as e:
+                return self._json(423, {"ok": False, "erro": str(e), "travada": True})
+            except K.AprovacoesIlegiveis as e:
+                return self._json(423, {"ok": False, "erro": str(e), "ilegivel": True})
+            return self._json(200, {"ok": True, "acao": acao, "nome": nome, "composicao": comp, "avisos": g["avisos"]})
+        if self.path == "/referencia-medidas":
+            try:
+                Me.gravar(nome, ref, subst)
+            except Me.Conflito as e:
+                return self._json(409, {"ok": False, "erro": str(e), "conflito": True})
+            return self._json(200, {"ok": True, "nome": nome})
+        if self.path == "/referencia":
+            d = V.gravar_par(acao, par)
+            return self._json(200, {"ok": True, "acao": acao, "par": par, "total": len(d["pares"])})
+        try:
+            d = gravar(reg)
+        except K.AprovacoesIlegiveis as e:
+            return self._json(423, {"ok": False, "erro": str(e), "ilegivel": True})
         return self._json(200, {"ok": True, "registro": reg, "total": len(d["registros"])})
 
 
@@ -244,7 +579,17 @@ def main():
     ap = argparse.ArgumentParser(description="Bancada de Animacao (servidor local)")
     ap.add_argument("--porta", type=int, default=8766)
     ap.add_argument("--abrir", action="store_true", help="abre a pagina no navegador depois de ligar")
+    ap.add_argument("--videos", default=None,
+                    help="pasta dos videos de referencia (.mp4 .webm .mov); padrao: Research/VideosMU (fora do git)")
+    ap.add_argument("--candidato", default=None,
+                    help="heroi candidato para o antes e depois (.glb); padrao: Tools/Bancada/saida/candidatos/hero_knight.glb")
     a = ap.parse_args()
+    global CANDIDATO
+    CANDIDATO = Path(a.candidato).resolve() if a.candidato else (CANDIDATOS / "hero_knight.glb").resolve()
+    print("Candidato: %s" % ("%s (presente)" % CANDIDATO.name if candidato() else "nenhum"), flush=True)
+    global VIDEOS
+    VIDEOS = Path(a.videos).resolve() if a.videos else VIDEOS_PADRAO.resolve()
+    print("Videos de referencia: %s" % ("%d na pasta %s" % (len(V.listar(VIDEOS)["videos"]), VIDEOS.name) if VIDEOS.is_dir() else "sem videos"), flush=True)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.porta), Bancada)
     url = "http://127.0.0.1:%d/" % a.porta
     print("Bancada de Animacao em %s  -  feche esta janela (ou Ctrl+C) para desligar." % url, flush=True)

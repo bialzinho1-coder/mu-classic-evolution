@@ -1,0 +1,50 @@
+{
+ "formato": "bancada-perfil",
+ "versao": 1,
+ "perfil": "ataque_duplo",
+ "descricao": "Ataque normal com duas armas (postura Dual): as duas sobem atrás do ombro, descem, e a pose final é segurada. Perfil PROVISÓRIO: nada aqui foi aprovado pelo Diretor.",
+ "aplica_a": {
+  "clipes": [
+   "AttackDual",
+   "AttackDual2"
+  ],
+  "postura": "Dual"
+ },
+ "_leia": "Cada valor diz a fonte e provisorio. Só entra valor com fonte escrita (medida de um clipe com data, limite já existente da bancada com o motivo, literatura). Medida sem entrada aqui = classe 'medida', 'sem referência' (só o valor, sem cor, fora da contagem). As regras que valem para todo golpe (corte por andar) estão em regras_do_jogo.json. esperado: { min?, max? } ou { valor }; tolerancia na mesma unidade da medida.",
+ "parametros": {
+  "alfa_corte": {
+   "valor": 0.25,
+   "fonte": "proposta: Documentation/Producao/ANIMATION_BIBLE.md §4 (execução = trecho com velocidade da ponta ≥ alfa × pico que contém o acerto; alfa proposto 0,25)",
+   "provisorio": true
+  },
+  "beta_segurar_ms": {
+   "valor": 1.5,
+   "fonte": "proposta: ANIMATION_BIBLE.md §4 (beta 1,5 m/s) = LIMITES_EFEITO.ponta_lenta (pagina/rastro.js); m/s absoluto, só para este perfil",
+   "provisorio": true
+  },
+  "segurar_min_s": {
+   "valor": 0.06666666666666667,
+   "fonte": "proposta: ANIMATION_BIBLE.md §4 (segurar = duração ≥ 2 quadros a 30 por s)",
+   "provisorio": true
+  }
+ },
+ "metricas": {
+  "sincronia.lamina_alvo_no_acerto": {
+   "esperado": {
+    "max": 0.1
+   },
+   "tolerancia": 0,
+   "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.lamina_longe (pagina/rastro.js, rodada 6), alvo a 2,0 m (regra do cliente: AttackRange 2,4 − ChaseSlack 0,4) com raio 0,30 (proposta)",
+   "provisorio": true,
+   "sugestao": "a lâmina não chega ao corpo do alvo no acerto: estender o golpe para a frente perto do acerto, mexer no acerto, ou o Diretor decide que o alcance visual não precisa encostar (tabela de alcance em VALIDACAO.md, rodada 7)"
+  },
+  "artistico.peso_e_leitura": {
+   "esperado": "veredito do Diretor (aprovacoes.json)",
+   "classe": "avaliação artística",
+   "fonte": "QUALITY_STANDARDS.md §2 e §3.4: item artístico nunca recebe número automático",
+   "provisorio": true
+  }
+ },
+ "sem_referencia": "Sem valor com fonte nesta versão (classe 'medida'): comprimento, velocidade e alcance da ponta; fases (início e fim da execução, antecipação, execução, recuperação, pose segurada); sincronia (pico, alcance, menor distância, acerto − início, fim − acerto); continuidade com o IdleDual; picos de velocidade angular. A medida de hoje está gravada como referência de partida (referencias/medidas/AttackDual_903_903_jogo.json), NÃO aprovada pelo Diretor: serve para comparar versões, não como esperado."
+}

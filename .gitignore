@@ -37,5 +37,12 @@ Thumbs.db
 *.blend1
 /Tools/Visualizador/saida/
 /Tools/Bancada/saida/
+/Tools/Bancada/__pycache__/
+/Tools/Blender/heroi/__pycache__/
+/Tools/Bancada/composicoes/.composicao*.tmp
+/Tools/Bancada/testes/__pycache__/
 # Vídeos do MU original gravados pelo Diretor como referência de movimento (só para olhar; nunca versionar).
 /Research/VideosMU/
+/Tools/Bancada/referencias/medidas/.medidas*.tmp
+/Tools/Bancada/composicoes/historico/
+/Tools/Bancada/composicoes/.trava

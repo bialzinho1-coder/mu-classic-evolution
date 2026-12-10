@@ -283,6 +283,53 @@ class Rig:
         self.curl_sets.setdefault("2h", {}).update(right["curls"])
         self.curl_sets["2h"].update(left["curls"])
 
+    # ------------------------------------------------------------------ pe e quadril (tambem usados pela caminhada)
+    def foot(self, s, F, heading=None):
+        """Tornozelo pedido (mundo, antes da cinematica inversa) e os giros do pe e dos dedos para o pe F do lado s."""
+        lg = self.leg[s]
+        sg = lg["sign"]
+        L = self.leg_len
+        heading = np.eye(3) if heading is None else heading
+        off = np.array([F["pos"][0], F["pos"][1], F["pos"][2] * sg]) * L
+        base_flat = lg["ank0"] * np.array([1, 0, 1])
+        flat = heading @ (base_flat + off * np.array([1, 0, 1])) + Y * (lg["ank0"][1] - lg["sole"] + off[1])
+        Df = heading @ yaw_m(-sg * F.get("yaw", 0.0))
+        lift, strike, pitch = F.get("lift", 0.0), F.get("strike", 0.0), F.get("pitch", 0.0)
+        lat = Df @ Z
+        ank = flat
+        Dfoot = Df
+        Dtoe = Df
+        if lift > 1e-4:                                   # calcanhar sobe girando na junta dos dedos
+            Rl = rot(lat, -lift)
+            toe = flat + Df @ (lg["toe0"] - lg["ank0"])
+            ank = toe + Rl @ Df @ (lg["ank0"] - lg["toe0"])
+            Dfoot = Rl @ Df
+            Dtoe = part(Rl, 1.0 - min(max(F.get("toe_flat", 1.0), 0.0), 1.0)) @ Df    # dedos no chao (1) ou soltos com o pe (0)
+        if strike > 1e-4:                                 # ponta sobe girando no calcanhar
+            Rs = rot(lat, strike)
+            heel = flat + Df @ (lg["heel0"] - lg["ank0"])
+            ank = heel + Rs @ Df @ (lg["ank0"] - lg["heel0"])
+            Dfoot = Rs @ Dfoot
+            Dtoe = Dfoot
+        if abs(pitch) > 1e-4:                             # pe no ar
+            Rp = rot(lat, -pitch)
+            Dfoot = Rp @ Dfoot
+            Dtoe = Rp @ Dtoe
+        return ank, Dfoot, Dtoe
+
+    def hip_joint(self, P, s):
+        """Onde fica a junta do quadril do lado s (mundo) com o quadril da pose P (as mesmas contas de solve)."""
+        ix, p0 = self.ix, self.p0
+        heading = yaw_m(P.get("facing", 0.0))
+        hi = ix["Hips"]
+        Dh = heading @ ypr(P["hip_rot"])
+        ph = p0[hi] * np.array([0, 1, 0]) + heading @ (p0[hi] * np.array([1, 0, 1])) + heading @ (np.asarray(P["hip"]) * self.leg_len)
+        return ph + Dh @ (p0[ix[s + "UpLeg"]] - p0[hi])
+
+    def leg_reach(self, s, flex):
+        """Distancia quadril-tornozelo com o joelho dobrado flex graus."""
+        return reach(self.leg[s]["l1"], self.leg[s]["l2"], flex)
+
     # ------------------------------------------------------------------ pose -> giros
     def solve(self, P):
         """P: dicionario da pose (ver movimentos.neutral). Devolve (D, pos_quadril): D[osso] giro no mundo sobre o descanso."""
@@ -324,31 +371,7 @@ class Rig:
             F = P["foot" + s[0]]
             place(s + "UpLeg", "Hips")
             hip = pos[ix[s + "UpLeg"]]
-            off = np.array([F["pos"][0], F["pos"][1], F["pos"][2] * sg]) * L
-            base_flat = lg["ank0"] * np.array([1, 0, 1])
-            flat = heading @ (base_flat + off * np.array([1, 0, 1])) + Y * (lg["ank0"][1] - lg["sole"] + off[1])
-            Df = heading @ yaw_m(-sg * F.get("yaw", 0.0))
-            lift, strike, pitch = F.get("lift", 0.0), F.get("strike", 0.0), F.get("pitch", 0.0)
-            lat = Df @ Z
-            ank = flat
-            Dfoot = Df
-            Dtoe = Df
-            if lift > 1e-4:                                   # calcanhar sobe girando na junta dos dedos
-                Rl = rot(lat, -lift)
-                toe = flat + Df @ (lg["toe0"] - lg["ank0"])
-                ank = toe + Rl @ Df @ (lg["ank0"] - lg["toe0"])
-                Dfoot = Rl @ Df
-                Dtoe = part(Rl, 1.0 - min(max(F.get("toe_flat", 1.0), 0.0), 1.0)) @ Df    # dedos no chao (1) ou soltos com o pe (0)
-            if strike > 1e-4:                                 # ponta sobe girando no calcanhar
-                Rs = rot(lat, strike)
-                heel = flat + Df @ (lg["heel0"] - lg["ank0"])
-                ank = heel + Rs @ Df @ (lg["ank0"] - lg["heel0"])
-                Dfoot = Rs @ Dfoot
-                Dtoe = Dfoot
-            if abs(pitch) > 1e-4:                             # pe no ar
-                Rp = rot(lat, -pitch)
-                Dfoot = Rp @ Dfoot
-                Dtoe = Rp @ Dtoe
+            ank, Dfoot, Dtoe = self.foot(s, F, heading)
             pole = heading @ yaw_m(-sg * (F.get("yaw", 0.0) * 0.6 + F.get("knee_out", 0.0))) @ X
             if "knee" in F:
                 kv = F["knee"]

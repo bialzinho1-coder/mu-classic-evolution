@@ -1,0 +1,116 @@
+{
+ "formato": "bancada-perfil-efeito",
+ "versao": 1,
+ "perfil": "efeito_ataque_fisico",
+ "descricao": "Os limites dos efeitos de um golpe de arma (rastro, rajada de impacto, alvo de treinamento), para o registro de avaliação (rodada 8). Os números são os de LIMITES_EFEITO (pagina/rastro.js, rodadas 5 e 6), agora com a fonte escrita aqui. Perfil PROVISÓRIO: nada aqui foi aprovado pelo Diretor.",
+ "aplica_a": {
+  "clipes_padrao": "^(Attack|Skill)",
+  "nota": "toda composição de um clipe de golpe (Attack…, Skill…)"
+ },
+ "_leia": "esperado: { min?, max? } na unidade da medida (efeitos_registro.js METRICAS_EFEITO); tolerancia na mesma unidade. 'erro objetivo' só nos itens de CONTRATO da composição (âncora que resolve, janela dentro do clipe e não invertida, rajada que dispara: evento que existe, alvo ligado para contato ou âncora no alvo, disparo dentro do clipe); o código recusa 'erro objetivo' em qualquer outro item (efeitos_registro.js). Limite cuja única fonte é 'proposta da bancada' é 'aviso técnico'. Mudar um número aqui é mudança de padrão: o ciclo (cli.mjs ciclo) nunca escreve neste arquivo.",
+ "metricas": {
+  "efeito.ancoras_resolvem": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "erro objetivo",
+   "fonte": "contrato da composição: toda âncora de tipo conhecido resolve num ponto, e âncora de tipo desconhecido não pode ter efeito dependendo dela (rastro.js diagnosticar, rodada 5)",
+   "provisorio": false,
+   "sugestao": "corrigir a âncora (osso, mão ou arma que existe no herói montado) ou tirar o efeito que depende dela"
+  },
+  "efeito.janela_no_clipe": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "erro objetivo",
+   "fonte": "contrato da composição: a janela do rastro fica dentro do clipe (0 a 1) e termina depois de começar (rastro.js diagnosticar, rodada 5)",
+   "provisorio": false,
+   "sugestao": "pôr início e fim entre 0% e 100%, com o fim depois do início"
+  },
+  "rajada.dispara": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "erro objetivo",
+   "fonte": "contrato da composição: o evento da rajada existe, contato e âncora no alvo pedem o alvo ligado, a arma do contato está montada e o disparo cai dentro do clipe (rajada.js disparo, rodada 6)",
+   "provisorio": false,
+   "sugestao": "ligar o alvo, apontar para um evento que existe, ou trocar o instante para dentro do clipe"
+  },
+  "efeito.lamina_da_arma": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (rodada 5): arma sem malha cai na lâmina padrão do jogo (BladeAxis 0,1 a 1,0); as âncoras não são da arma de verdade",
+   "provisorio": true,
+   "sugestao": "montar uma arma com malha em aparencia.json, ou aceitar a lâmina padrão sabendo que as âncoras são aproximadas"
+  },
+  "rastro.acerto_na_janela": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (rodada 5): o rastro deve estar aceso no acerto (rastro.js, aviso 'acerto_fora')",
+   "provisorio": true,
+   "sugestao": "abrir a janela do rastro até cobrir o acerto"
+  },
+  "rastro.ponta_lenta": {
+   "esperado": { "max": 30 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.fracao_lenta = 0,30 com LIMITES_EFEITO.ponta_lenta = 1,5 m/s (pagina/rastro.js, rodada 5); nenhum vem do jogo",
+   "provisorio": true,
+   "sugestao": "a ponta fica quase parada dentro da janela: trazer a janela para a execução da arma (correção conhecida 'janela_na_execucao', perfis/correcoes.json)"
+  },
+  "rastro.sobra": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (rodada 5): o rastro não deve continuar sumindo depois do fim do clipe (fim × duração + persistência ≤ duração)",
+   "provisorio": true,
+   "sugestao": "fechar a janela mais cedo ou encurtar a persistência"
+  },
+  "alvo.atravessa_antes": {
+   "esperado": { "max": 100 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.atravessa_antes = 0,10 s (pagina/rastro.js, rodada 6)",
+   "provisorio": true,
+   "sugestao": "a lâmina entra no corpo muito antes do acerto: é animação ou distância do jogo (decisão do Diretor), não efeito"
+  },
+  "rajada.atraso": {
+   "esperado": { "max": 50 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.atraso_max = 0,05 s (≈ 1,5 quadro a 30 por s; pagina/rastro.js, rodada 6)",
+   "provisorio": true,
+   "sugestao": "prender a rajada no acerto (correção conhecida 'rajada_no_acerto', perfis/correcoes.json)"
+  },
+  "rajada.longe_da_lamina": {
+   "esperado": { "max": 0.3 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.ponto_longe_lamina = 0,30 m (pagina/rastro.js, rodada 6)",
+   "provisorio": true,
+   "sugestao": "usar o ponto de contato da lâmina (onde: contato) em vez de uma âncora solta"
+  },
+  "rajada.fora_do_alvo": {
+   "esperado": { "max": 0.15 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.fora_do_alvo = 0,15 m (pagina/rastro.js, rodada 6); negativo = nasce dentro do corpo (o Burst do jogo também)",
+   "provisorio": true,
+   "sugestao": "o ponto da rajada está longe da superfície do alvo: usar contato, ou a lâmina não chega (decisão do Diretor)"
+  },
+  "rajada.sobra": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (rodada 6): partícula viva depois do fim do clipe; a 1× e sem pausa o próximo golpe começaria aí",
+   "provisorio": true,
+   "sugestao": "encurtar a vida das partículas (correção conhecida 'vida_cabe_no_clipe', perfis/correcoes.json)"
+  },
+  "rajada.quantidade": {
+   "esperado": { "max": 64 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.particulas_max = 64 por rajada, teto provisório de custo e de leitura (pagina/rastro.js, rodada 6)",
+   "provisorio": true,
+   "sugestao": "menos partículas nesta rajada"
+  },
+  "rajada.tamanho_max": {
+   "esperado": { "max": 0.27 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.tamanho_max = 0,27 m (15% da altura do herói de 1,8 m; pagina/rastro.js, rodada 6)",
+   "provisorio": true,
+   "sugestao": "partícula menor (tamanho_max ou tamanho_fim)"
+  },
+  "rajada.tamanho_min": {
+   "esperado": { "min": 0.01 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada: LIMITES_EFEITO.tamanho_min = 0,01 m (some na tela; pagina/rastro.js, rodada 6)",
+   "provisorio": true,
+   "sugestao": "partícula maior (tamanho_min)"
+  },
+  "efeito.soma_particulas": {
+   "esperado": { "max": 1024 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "teto do desenho da bancada: rajada.js MAX_DESENHO = 1024 partículas vivas (vfx.js corta o resto); não é um limite do jogo",
+   "provisorio": true,
+   "sugestao": "reduzir as quantidades na proporção (correção conhecida 'soma_no_teto', perfis/correcoes.json)"
+  },
+  "artistico.efeito": {
+   "esperado": "veredito do Diretor (aprovacoes.json)",
+   "classe": "avaliação artística",
+   "fonte": "QUALITY_STANDARDS.md §2 e §3.4: se o rastro e a rajada são bonitos e leem pela câmera do jogo é só do Diretor; a aparência final só se aprova no jogo",
+   "provisorio": true
+  }
+ },
+ "sem_referencia": "alvo: o instante em que cada lâmina avança mais e passa mais perto (texto 'toque', informativo); rajada que nasce dentro do corpo e quanto tempo as partículas levam para sair (informativo). A lâmina ao alvo no acerto está no registro do golpe (sincronia.lamina_alvo_no_acerto, perfis/ataque_duplo.json), não aqui, para não contar duas vezes."
+}

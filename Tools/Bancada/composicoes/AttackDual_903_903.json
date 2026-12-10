@@ -1,0 +1,331 @@
+{
+ "formato": "bancada-composicao",
+ "versao": 1,
+ "versao_menor": 1,
+ "nome": "AttackDual_903_903",
+ "clipe": "AttackDual",
+ "nome_no_jogo": "Attack",
+ "postura": "Dual",
+ "armas": {
+  "direita": 903,
+  "esquerda": 903
+ },
+ "armadura": false,
+ "unidades": {
+  "tempo": "fracao do clipe (0 a 1); escala com a velocidade do golpe",
+  "persistencia": "s de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe",
+  "vida": "s de tempo real (a vida das particulas da rajada, como a persistencia); NAO escala com a velocidade do golpe",
+  "atraso": "atraso_s da rajada: s do clipe a 1x; escala com a velocidade do golpe (vida e persistencia NAO escalam)",
+  "comprimento": "m do jogo (modelo x 1,8)",
+  "eixos": "espaco do modelo do heroi (.glb), mao direita como glTF e Godot: +X = frente do heroi, +Y = alto, +Z = lado direito do heroi (esquerda = Z negativo)"
+ },
+ "alvo": {
+  "tipo": "boneco",
+  "ligado": true,
+  "distancia": {
+   "valor": 2,
+   "origem": "regra"
+  },
+  "lateral": {
+   "valor": 0,
+   "origem": "regra"
+  },
+  "altura": {
+   "valor": 1.8,
+   "origem": "proposta"
+  },
+  "raio": {
+   "valor": 0.3,
+   "origem": "proposta"
+  }
+ },
+ "ancoras": [
+  {
+   "id": "espada_dir_base",
+   "tipo": "arma",
+   "arma": "direita",
+   "ponto": "lamina",
+   "fracao": {
+    "valor": 0.35,
+    "origem": "proposta"
+   }
+  },
+  {
+   "id": "espada_dir_ponta",
+   "tipo": "arma",
+   "arma": "direita",
+   "ponto": "ponta"
+  },
+  {
+   "id": "espada_esq_base",
+   "tipo": "arma",
+   "arma": "esquerda",
+   "ponto": "lamina",
+   "fracao": {
+    "valor": 0.35,
+    "origem": "proposta"
+   }
+  },
+  {
+   "id": "espada_esq_ponta",
+   "tipo": "arma",
+   "arma": "esquerda",
+   "ponto": "ponta"
+  },
+  {
+   "id": "mao_dir",
+   "tipo": "mao",
+   "mao": "direita"
+  },
+  {
+   "id": "mao_esq",
+   "tipo": "mao",
+   "mao": "esquerda"
+  },
+  {
+   "id": "alvo_peito",
+   "tipo": "alvo",
+   "ponto": "peito"
+  }
+ ],
+ "trilhas": [
+  {
+   "id": "rastro_dir",
+   "bloco": "rastro",
+   "de": "espada_dir_base",
+   "ate": "espada_dir_ponta",
+   "ligado": true,
+   "no_jogo_hoje": false,
+   "inicio": {
+    "valor": 0.12,
+    "origem": "proposta"
+   },
+   "fim": {
+    "valor": 0.5,
+    "origem": "proposta"
+   },
+   "persistencia": {
+    "valor": 0.14,
+    "origem": "proposta"
+   },
+   "cor": {
+    "valor": "#cce6ff",
+    "origem": "proposta"
+   },
+   "opacidade": {
+    "valor": 0.85,
+    "origem": "proposta"
+   },
+   "forca": {
+    "valor": 1.6,
+    "origem": "proposta"
+   },
+   "nota": "O jogo hoje NÃO liga rastro neste clipe (só nos golpes Skill…). Valores propostos a partir de TrailWindow e WeaponTrail.Follow."
+  },
+  {
+   "id": "rastro_esq",
+   "bloco": "rastro",
+   "de": "espada_esq_base",
+   "ate": "espada_esq_ponta",
+   "ligado": true,
+   "no_jogo_hoje": false,
+   "inicio": {
+    "valor": 0.12,
+    "origem": "proposta"
+   },
+   "fim": {
+    "valor": 0.5,
+    "origem": "proposta"
+   },
+   "persistencia": {
+    "valor": 0.14,
+    "origem": "proposta"
+   },
+   "cor": {
+    "valor": "#cce6ff",
+    "origem": "proposta"
+   },
+   "opacidade": {
+    "valor": 0.85,
+    "origem": "proposta"
+   },
+   "forca": {
+    "valor": 1.6,
+    "origem": "proposta"
+   },
+   "nota": "O jogo hoje NÃO liga rastro na arma da mão esquerda. Mesmos valores propostos da direita."
+  },
+  {
+   "id": "rajada_dir",
+   "bloco": "rajada",
+   "ligado": true,
+   "no_jogo_hoje": false,
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "proposta"
+    }
+   },
+   "onde": {
+    "contato": "direita",
+    "desde": {
+     "valor": 0.35,
+     "origem": "proposta"
+    }
+   },
+   "quantidade": {
+    "valor": 18,
+    "origem": "proposta"
+   },
+   "vida": {
+    "valor": 0.35,
+    "origem": "proposta"
+   },
+   "direcao": {
+    "valor": "normal_do_alvo",
+    "origem": "proposta"
+   },
+   "abertura": {
+    "valor": 60,
+    "origem": "proposta"
+   },
+   "velocidade_min": {
+    "valor": 2.25,
+    "origem": "proposta"
+   },
+   "velocidade_max": {
+    "valor": 4.5,
+    "origem": "proposta"
+   },
+   "gravidade": {
+    "valor": 4,
+    "origem": "proposta"
+   },
+   "tamanho_min": {
+    "valor": 0.06,
+    "origem": "proposta"
+   },
+   "tamanho_max": {
+    "valor": 0.14,
+    "origem": "proposta"
+   },
+   "tamanho_fim": {
+    "valor": 1,
+    "origem": "proposta"
+   },
+   "cor_inicio": {
+    "valor": "#ffffff",
+    "origem": "proposta"
+   },
+   "cor_fim": {
+    "valor": "#cce6ff",
+    "origem": "proposta"
+   },
+   "opacidade_inicio": {
+    "valor": 1,
+    "origem": "proposta"
+   },
+   "opacidade_fim": {
+    "valor": 0,
+    "origem": "proposta"
+   },
+   "semente": {
+    "valor": 1,
+    "origem": "proposta"
+   },
+   "nota": "O ataque normal do jogo hoje não solta partícula no acerto. Proposta: valores de SkillEffects.Burst; sai do ponto do alvo mais perto da parte que corta da lâmina (de 0,35 à ponta), para fora do alvo."
+  },
+  {
+   "id": "rajada_esq",
+   "bloco": "rajada",
+   "ligado": true,
+   "no_jogo_hoje": false,
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0.017,
+     "origem": "proposta"
+    }
+   },
+   "onde": {
+    "contato": "esquerda",
+    "desde": {
+     "valor": 0.35,
+     "origem": "proposta"
+    }
+   },
+   "quantidade": {
+    "valor": 18,
+    "origem": "proposta"
+   },
+   "vida": {
+    "valor": 0.35,
+    "origem": "proposta"
+   },
+   "direcao": {
+    "valor": "normal_do_alvo",
+    "origem": "proposta"
+   },
+   "abertura": {
+    "valor": 60,
+    "origem": "proposta"
+   },
+   "velocidade_min": {
+    "valor": 2.25,
+    "origem": "proposta"
+   },
+   "velocidade_max": {
+    "valor": 4.5,
+    "origem": "proposta"
+   },
+   "gravidade": {
+    "valor": 4,
+    "origem": "proposta"
+   },
+   "tamanho_min": {
+    "valor": 0.06,
+    "origem": "proposta"
+   },
+   "tamanho_max": {
+    "valor": 0.14,
+    "origem": "proposta"
+   },
+   "tamanho_fim": {
+    "valor": 1,
+    "origem": "proposta"
+   },
+   "cor_inicio": {
+    "valor": "#ffffff",
+    "origem": "proposta"
+   },
+   "cor_fim": {
+    "valor": "#cce6ff",
+    "origem": "proposta"
+   },
+   "opacidade_inicio": {
+    "valor": 1,
+    "origem": "proposta"
+   },
+   "opacidade_fim": {
+    "valor": 0,
+    "origem": "proposta"
+   },
+   "semente": {
+    "valor": 2,
+    "origem": "proposta"
+   },
+   "nota": "O ataque normal do jogo hoje não solta partícula no acerto. Proposta: valores de SkillEffects.Burst; sai do ponto do alvo mais perto da parte que corta da lâmina (de 0,35 à ponta), para fora do alvo. A lâmina esquerda chega mais adiante (na linha herói → alvo) 17 ms depois da direita: daí o atraso."
+  }
+ ],
+ "eventos": [
+  {
+   "id": "acerto",
+   "tipo": "acerto",
+   "em": {
+    "valor": 0.32,
+    "origem": "regra"
+   }
+  }
+ ]
+}

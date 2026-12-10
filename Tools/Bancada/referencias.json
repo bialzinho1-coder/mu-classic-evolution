@@ -1,0 +1,4 @@
+{
+ "_leia": "Pares video de referencia <-> clipe da Bancada de Animacao (Tools/Bancada). video = arquivo relativo a pasta de videos (padrao Research/VideosMU, fora do git); entrada, saida e impacto em segundos do video; clipe = o clipe do heroi; nome, postura, arma = como estava montado; sobreposicao = opacidade, posicao (x, y de 0 a 1), tamanho (altura em fracao da vista) e espelhar do video por cima da vista 3D. Nada e tirado dos videos: so se olha.",
+ "pares": []
+}

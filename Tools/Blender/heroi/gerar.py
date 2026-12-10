@@ -17,6 +17,8 @@ malhas, pele, materiais e texturas sao copiados sem tocar.
 
 Sempre parta do ORIGINAL guardado (C:/tmp/heroi168/original), nunca de um arquivo ja regravado: o encaixe da arma e
 calculado sobre o que estiver no arquivo.
+Para trocar so alguns clipes do heroi do jogo sem regravar o resto (ele tem clipes que nao saem daqui: Buff2H,
+SkillSpin2H, Hit2H, Death2H), use trocar_clipes.py.
 """
 import json
 import sys
@@ -183,7 +185,7 @@ def build(src, opts, log=print):
             T = np.zeros((len(times), 3))
             miss = []
             for k, t in enumerate(times):
-                pose = spec["pose"](t, leg_len=rig.leg_len) if spec.get("gait") else spec["pose"](t)
+                pose = (spec["pose"](t, leg_len=rig.leg_len, rig=rig) if spec.get("rig") else spec["pose"](t, leg_len=rig.leg_len)) if spec.get("gait") else spec["pose"](t)
                 if not armed:
                     pose.pop("blade", None)
                     pose.pop("bladeL", None)

@@ -1,0 +1,113 @@
+// Bancada de Animação: o PEDIDO ao Godot e os NÚMEROS ESPERADOS (Entrega 4), em JavaScript puro (navegador e Node).
+//
+// O contrato, campo a campo, está no LEIA.md ("Contrato bancada × Godot"). Aqui só as contas, todas reaproveitadas:
+// âncoras (ancoras.js posicao), fita e instantes (rastro.js), disparo, nascimentos e partículas (rajada.js), o alvo (alvo.js,
+// por dentro do disparo) e a projeção pela câmera do pedido (vista.js). Não lê arquivo nenhum: recebe a composição
+// (normalizada), o contexto do clipe montado (rastro.js contexto) e o pedido.
+// Saída em m do jogo, eixos da composição (+X frente, +Y cima, +Z direita do herói); tempo em s do clipe a 1×.
+
+import { posicao, ESCALA } from './ancoras.js';
+import { poseEm, fita, PASSO } from './rastro.js';
+import { disparo, nascimentos, particulas, sorteio } from './rajada.js';
+import { acerto, trilhaConhecida } from './composicao.js';
+import { vistaDoLado, projetar } from './vista.js';
+
+export const FORMATO_PEDIDO = 'bancada-pedido-godot';
+export const FORMATO_ESPERADO = 'bancada-esperado';
+export const FORMATO_MEDIDO = 'godot-medido';
+export const VERSAO_CONTRATO = 1;
+export const QUADROS_PADRAO = [0, 6, 8, 9, 14, 24];
+/** A câmera do pedido: o campo de visão da câmera da página (app.js PerspectiveCamera 45) e a imagem que o Godot grava. */
+export const CAMERA_PEDIDO = { fov_vertical_graus: 45, largura: 1600, altura: 900 };
+
+/** s do quadro k (a conta de contas.js: k/fps, preso à duração). */
+export const instanteDoQuadro = (k, fps, duracao) => Math.min(k / fps, duracao);
+/** Os 8 primeiros valores do mulberry32 com semente 1. */
+export const sorteioSemente1 = () => { const r = sorteio(1); return Array.from({ length: 8 }, () => r()); };
+
+const ligadas = (comp, bloco) => comp.trilhas.filter((t) => t.ligado && t.bloco === bloco && trilhaConhecida(t));
+const jogo = (p) => (p ? p.map((x) => x * ESCALA) : null);
+
+/** A câmera do pedido: a vista "lado" da bancada (vista.js) na imagem de largura × altura. */
+export function cameraDoPedido(comp, cam = CAMERA_PEDIDO) {
+  const v = vistaDoLado({ fov: cam.fov_vertical_graus, aspecto: cam.largura / cam.altura, alvo: comp.alvo });
+  return { posicao: v.posicao, alvo: v.alvo, fov_vertical_graus: v.fov_vertical_graus, largura: cam.largura, altura: cam.altura, como: v.como };
+}
+
+/** O instante em que tudo já apagou: max(duração, fim·duração + persistência, disparo + vida). */
+export function fimDosEfeitos(ctx, comp) {
+  let f = ctx.duracao;
+  for (const t of ligadas(comp, 'rastro')) f = Math.max(f, t.fim.valor * ctx.duracao + t.persistencia.valor);
+  for (const t of ligadas(comp, 'rajada')) { const d = disparo(ctx, comp, t); if (!d.erro) f = Math.max(f, d.s + t.vida.valor); }
+  return f;
+}
+
+/** O lado (direita, esquerda ou null) de uma âncora: arma ou mão daquele lado. */
+const ladoDaAncora = (a) => (a?.tipo === 'arma' ? a.arma : a?.tipo === 'mao' ? a.mao : null);
+/**
+ * De que lado é cada âncora e cada trilha (a cadeia do braço que move o ponto): { ancoras: {id: lado}, trilhas: {id: lado} }.
+ * Rastro: o lado da âncora "ate" (ou "de"); rajada: o lado do disparo (contato ou âncora na arma).
+ */
+function ladosDe(comp, disparos) {
+  const ancoras = {}, trilhas = {};
+  for (const a of comp.ancoras) ancoras[a.id] = ladoDaAncora(a);
+  for (const t of ligadas(comp, 'rastro')) trilhas[t.id] = ancoras[t.ate] ?? ancoras[t.de] ?? null;
+  for (const [id, { d }] of disparos) trilhas[id] = d.lado ?? null;
+  return { ancoras, trilhas };
+}
+
+/**
+ * O pedido.json. arquivo: { caminho (absoluto), sha256 }; saida: a pasta absoluta; quadros: a lista já conferida.
+ */
+export function pedido(comp, { arquivo, saida, quadros = QUADROS_PADRAO, fps, armas }) {
+  return {
+    formato: FORMATO_PEDIDO, versao: VERSAO_CONTRATO, ok: true,
+    composicao: arquivo.caminho, composicao_nome: comp.nome, composicao_revisao: comp.revisao ?? 1, composicao_sha256: arquivo.sha256,
+    clipe: comp.clipe, nome_no_jogo: comp.nome_no_jogo, armas: { direita: armas.direita ?? null, esquerda: armas.esquerda ?? null },
+    quadros: [...quadros], fps, passo: PASSO,
+    camera: cameraDoPedido(comp),
+    saida, esperado: 'esperado.json',
+  };
+}
+
+/**
+ * O corpo do esperado.json: { formato, versao, ok, composicao, composicao_revisao, clipe, eixos, sorteio_semente_1, fim_s,
+ * quadros: [{ k, s, ancoras, tela, fitas, rajadas, imagem: null }], nos_de_efeito_no_fim: 0 }.
+ * ctx: rastro.js contexto do clipe montado com as armas; ped: o pedido (quadros, fps, camera).
+ */
+export function esperado(ctx, comp, ped) {
+  const T = ctx.duracao, ac = acerto(comp);
+  const rastros = ligadas(comp, 'rastro'), rajadas = ligadas(comp, 'rajada');
+  const disparos = new Map(rajadas.map((t) => { const d = disparo(ctx, comp, t); return [t.id, { d, nasc: d.erro ? null : nascimentos(t, d.dir), t }]; }));
+  const eixo = (lado) => (ctx.armas?.[lado] ? { base: [...ctx.armas[lado].eixo.base], ponta: [...ctx.armas[lado].eixo.ponta] } : null);
+  const quadros = ped.quadros.map((k) => {
+    const s = instanteDoQuadro(k, ped.fps, T), w = poseEm(ctx, s);
+    const ancoras = {}, tela = {}, fitas = {}, raj = {};
+    for (const a of comp.ancoras) {
+      const p = jogo(posicao(a, ctx.sk, w, ctx.armas, comp.alvo).p);
+      ancoras[a.id] = p;
+      tela[a.id] = p ? projetar(ped.camera, p) : null;
+    }
+    for (const t of rastros) {
+      const f = fita(ctx, comp, t, s);
+      fitas[t.id] = f.erro ? { erro: f.erro } : f.pontos.map((x) => ({ s: x.s, base: jogo(x.base), ponta: jogo(x.ponta), alfa: x.alfa }));
+    }
+    for (const [id, { d, nasc, t }] of disparos) {
+      if (d.erro) { raj[id] = { erro: d.erro }; continue; }
+      const ps = particulas(d, t, s, nasc);
+      raj[id] = { disparo_s: d.s, p: [...d.p], dir: [...d.dir], vivas: ps.length, particulas: ps.map((x) => [x.p[0], x.p[1], x.p[2], x.tam]) };
+    }
+    return { k, s, ancoras, tela, fitas, rajadas: raj, imagem: null };
+  });
+  return {
+    formato: FORMATO_ESPERADO, versao: VERSAO_CONTRATO, ok: true,
+    composicao: comp.nome, composicao_revisao: comp.revisao ?? 1, composicao_sha256: ped.composicao_sha256 ?? null,
+    clipe: { nome: comp.clipe, duracao_s: T, acerto_fracao: ac?.em ? ac.em.valor : null },
+    eixos: { direita: eixo('direita'), esquerda: eixo('esquerda') },
+    lados: ladosDe(comp, disparos),
+    sorteio_semente_1: sorteioSemente1(),
+    fim_s: fimDosEfeitos(ctx, comp),
+    quadros,
+    nos_de_efeito_no_fim: 0,
+  };
+}

@@ -1,0 +1,78 @@
+{
+ "formato": "bancada-correcoes",
+ "versao": 1,
+ "descricao": "As CORREÇÕES CONHECIDAS do ciclo controlado (rodada 8: node Tools/Bancada/cli.mjs ciclo, window.bancada.ciclo). Cada uma diz a métrica que ataca, o campo que muda, como o valor novo é calculado (a função de mesmo id em pagina/ciclo.js), o limite de passo e a métrica que deve melhorar. PROVISÓRIO: nada aqui foi aprovado pelo Diretor. Mudar esta tabela é mudança de padrão: o ciclo só lê.",
+ "_leia": "rodadas: padrão 3, teto absoluto 5 (o código também trava em 5). O ciclo só muda valor de origem 'proposta' ou 'ajuste_do_ciclo' (nunca 'regra' nem 'manual'), nunca o acerto, nunca perfil, limite, regra do jogo ou referência, e nunca uma composição com revisão aprovada pelo Diretor sem a autorização explícita (--autorizado-pelo-diretor). passo_max: o maior |depois − antes| por rodada, na unidade do campo; passo_relativo_max: a maior fração do valor de antes. A rodada só fica se a métrica-alvo melhorou e nenhuma outra com referência piorou (dentro → fora; fora e mais longe além de folga_piora; ou nova já fora): senão é desfeita inteira e o ciclo para; se nada melhora, para.",
+ "rodadas_padrao": 3,
+ "teto_rodadas": 5,
+ "origens_que_o_ciclo_muda": ["proposta", "ajuste_do_ciclo"],
+ "folga_piora": { "relativa": 0.01, "absoluta": 0.000001, "_leia": "uma métrica que já estava fora PIOROU se o excesso (quanto passa do esperado) cresceu mais que max(absoluta, relativa × excesso de antes): a folga só absorve arredondamento numérico (proposta da bancada)" },
+ "correcoes": [
+  {
+   "id": "janela_na_execucao",
+   "metrica": "rastro.ponta_lenta",
+   "bloco": "rastro",
+   "campos": ["inicio", "fim"],
+   "como": "a janela do rastro vira o trecho de execução da arma da ponta do rastro (golpe.js fases, porArma[lado]: velocidade da ponta ≥ alfa × pico que contém o acerto; alfa do perfil de movimento), arredondada a 0,1% do clipe",
+   "passo_max": 0.25,
+   "deve_melhorar": "rastro.ponta_lenta",
+   "fonte": "proposta da bancada (rodada 8): dentro da execução a ponta anda a pelo menos alfa × pico; se isso fica acima de 1,5 m/s, a ponta não fica quase parada (o ciclo confere medindo de novo); ANIMATION_BIBLE.md §4 (fases)",
+   "provisorio": true
+  },
+  {
+   "id": "rajada_no_acerto",
+   "metrica": "rajada.atraso",
+   "bloco": "rajada",
+   "campos": ["quando.atraso_s"],
+   "como": "atraso_s = 0: a rajada volta para o instante do acerto (só rajada presa a evento; a solta, { em }, não muda de forma)",
+   "passo_max": 0.5,
+   "deve_melhorar": "rajada.atraso",
+   "fonte": "proposta da bancada (rodada 8): o impacto sai no acerto (QUALITY_STANDARDS.md; LIMITES_EFEITO.atraso_max)",
+   "provisorio": true
+  },
+  {
+   "id": "vida_cabe_no_clipe",
+   "metrica": "rajada.sobra",
+   "bloco": "rajada",
+   "campos": ["vida"],
+   "como": "vida = max(piso, duração do clipe − instante do disparo), para baixo no ms",
+   "piso": 0.1,
+   "passo_max": 0.5,
+   "deve_melhorar": "rajada.sobra",
+   "fonte": "proposta da bancada (rodada 8): piso de 0,10 s (3 quadros a 30 por s) para a rajada ainda se ver",
+   "provisorio": true
+  },
+  {
+   "id": "soma_no_teto",
+   "metrica": "efeito.soma_particulas",
+   "bloco": "rajada",
+   "campos": ["quantidade"],
+   "como": "cada quantidade que o ciclo pode mexer × (teto − soma das que não pode) ÷ (soma das que pode), para baixo, mínimo 1",
+   "passo_relativo_max": 0.5,
+   "deve_melhorar": "efeito.soma_particulas",
+   "fonte": "proposta da bancada (rodada 8): o teto é o do desenho da bancada (rajada.js MAX_DESENHO)",
+   "provisorio": true
+  }
+ ],
+ "sem_correcao": {
+  "sincronia.lamina_alvo_no_acerto": "a lâmina não chega ao alvo no acerto: é animação (o golpe não vai tão à frente) ou distância do jogo (AttackRange 2,4 − ChaseSlack 0,4, raio do monstro); decisão do Diretor, não efeito",
+  "alvo.atravessa_antes": "a lâmina entra no corpo antes do acerto: é animação ou distância do jogo; decisão do Diretor",
+  "rastro.acerto_na_janela": "abrir a janela até o acerto muda o desenho do rastro: escolha de quem compôs (sem correção automática nesta rodada)",
+  "rastro.sobra": "fechar a janela ou encurtar a persistência muda o desenho do rastro: escolha de quem compôs (sem correção automática nesta rodada)",
+  "rajada.longe_da_lamina": "trocar o ponto da rajada (âncora → contato) muda a forma do 'onde': escolha de quem compôs",
+  "rajada.fora_do_alvo": "longe da superfície do alvo: ponto da rajada ou a lâmina que não chega (animação/distância, decisão do Diretor)",
+  "rajada.quantidade": "o teto por rajada (64) é proposta da bancada sem fonte do jogo: sem correção automática nesta rodada",
+  "rajada.tamanho_max": "tamanho é aparência: escolha de quem compôs ou do Diretor",
+  "rajada.tamanho_min": "tamanho é aparência: escolha de quem compôs ou do Diretor",
+  "efeito.lamina_da_arma": "falta malha da arma: é arte (aparencia.json), não efeito",
+  "efeito.ancoras_resolvem": "contrato: a âncora certa é escolha de quem compôs",
+  "efeito.janela_no_clipe": "contrato: a janela certa é escolha de quem compôs",
+  "rajada.dispara": "contrato: ligar o alvo ou o evento é escolha de quem compôs",
+  "regra.": "regra do jogo (lida do código): o ciclo nunca toca",
+  "fases.": "fase do golpe: é animação, não efeito",
+  "trajetoria.": "trajetória: é animação, não efeito",
+  "sincronia.": "sincronia do golpe: é animação, não efeito",
+  "continuidade.": "continuidade com o Idle: é animação, não efeito",
+  "picos.": "picos angulares: é animação, não efeito"
+ }
+}

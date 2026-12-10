@@ -1,4 +1,4 @@
 {
- "_leia": "Registro da Bancada de Animacao (Tools/Bancada): o que o Diretor aprovou ou reprovou, um veredito por linha, o mais novo no fim. clipe = o clipe que tocou; nome = o nome pelo qual o jogo o pede; postura = a da arma; arma e mao_esquerda = os itens montados; avisos = o resumo dos avisos automaticos no momento do veredito.",
+ "_leia": "Registro da Bancada de Animacao (Tools/Bancada): o que o Diretor aprovou ou reprovou, um veredito por linha, o mais novo no fim. clipe = o clipe que tocou; nome = o nome pelo qual o jogo o pede; postura = a da arma; arma e mao_esquerda = os itens montados; avisos = o resumo dos avisos automaticos no momento do veredito; modelo = jogo (o heroi do jogo) ou candidato (o heroi novo em teste).",
  "registros": []
 }

@@ -28,16 +28,48 @@
   #app { display: grid; height: 100vh; height: 100dvh; grid-template-columns: var(--lado) 1fr var(--lado);
     grid-template-rows: auto 1fr auto; grid-template-areas: "topo topo topo" "esq cena dir" "base base base"; }
   #topo { grid-area: topo; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--linha);
-    background: var(--painel); overflow-x: auto; scrollbar-width: none; }
-  #topo::-webkit-scrollbar { display: none; }
+    background: var(--painel); overflow-x: auto; scrollbar-width: thin; }
+  #topo::-webkit-scrollbar { height: 6px; }
   #topo .titulo { font-weight: 700; color: var(--ouro); margin-right: 8px; white-space: nowrap; }
   #topo button { flex: 0 0 auto; white-space: nowrap; }
   .so-pequeno { display: none; }
   aside { background: var(--painel); overflow-y: auto; padding: 10px; }
   #esq { grid-area: esq; border-right: 1px solid var(--linha); }
   #dir { grid-area: dir; border-left: 1px solid var(--linha); }
-  #cena { grid-area: cena; position: relative; min-width: 0; min-height: 0; }
+  #cena { grid-area: cena; position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  #vista { position: relative; min-width: 0; min-height: 0; grid-row: 1; grid-column: 1; }
   #tela { display: block; width: 100%; height: 100%; touch-action: none; }
+  /* vídeo de referência: lado a lado (vídeo à esquerda; em tela estreita, em cima) ou sobreposto à vista 3D */
+  #vid-caixa { min-width: 0; min-height: 0; position: relative; overflow: hidden; background: #000; }
+  #vid-caixa[hidden] { display: none; }
+  #video { display: block; transform: scaleX(var(--vs, 1)); }
+  #cena.lado { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #cena.lado #vid-caixa { grid-row: 1; grid-column: 1; display: flex; align-items: center; justify-content: center; }
+  #cena.lado #vista { grid-column: 2; }
+  #cena.lado #video { max-width: 100%; max-height: 100%; }
+  #cena.sobre #vid-caixa { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: transparent; }
+  #cena.sobre #video { position: absolute; left: var(--vx, 50%); top: var(--vy, 50%); height: var(--vh, 100%); width: auto; max-width: none;
+    opacity: var(--vo, .5); transform: translate(-50%, -50%) scaleX(var(--vs, 1)); }
+  #painel-video summary { cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ouro); font-weight: 600; margin-bottom: 6px; }
+  #painel-video input[type=search], #painel-video textarea { width: 100%; min-height: 32px; border-radius: 8px; border: 1px solid var(--linha); background: #23272f; padding: 4px 8px; }
+  #v-lista { height: auto; min-height: 120px; font-size: 12.5px; padding: 2px; margin-top: 4px; }
+  #v-desc { font-size: 12.5px; margin: 6px 0 4px; }
+  #v-desc small, #v-contagem { color: var(--apagado); font-size: 11.5px; }
+  #v-trechos { font-size: 11.5px; color: var(--apagado); max-height: 110px; overflow-y: auto; }
+  #v-trechos .ficha { margin-bottom: 3px; }
+  #v-trechos .ficha span { display: block; }
+  #v-trechos button, .vlinha button, .par button { min-height: 26px; padding: 0 7px; font-size: 12px; margin: 2px 3px 0 0; }
+  .vlinha { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-top: 5px; }
+  .vlinha button { margin: 0; }
+  #v-faixa { display: block; width: 100%; height: 18px; border-radius: 4px; background: #23272f; cursor: pointer; margin-top: 6px; touch-action: none; }
+  #v-onde, #v-trecho, #v-impacto-dif, #v-gravado { font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 3px; }
+  #v-impacto-dif { color: var(--amarelo); }
+  #v-erro { font-size: 12px; color: var(--vermelho); }
+  #v-sob label { display: grid; grid-template-columns: 70px 1fr; gap: 4px; align-items: center; font-size: 12px; color: var(--apagado); }
+  #v-sob input[type=range] { accent-color: var(--ouro); }
+  .par { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 12px; border-top: 1px solid var(--linha); padding-top: 3px; margin-top: 3px; }
+  .par span { flex: 1 1 100%; }
+  #clipes .refv { font-size: 10.5px; color: #4fd1d9; margin-left: 4px; }
   #base { grid-area: base; background: var(--painel); border-top: 1px solid var(--linha); padding: 8px 10px;
     padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 
@@ -86,6 +118,108 @@
   .legenda { font-size: 12px; color: var(--apagado); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
   .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 
+  #marcha { border: 1px solid var(--linha); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
+  #marcha[hidden] { display: none; }
+  #marcha h2 { margin-top: 2px; }
+  #joelho { display: block; width: 100%; height: 140px; border-radius: 4px; background: #23272f; cursor: pointer; margin: 4px 0 2px; }
+  #marcha .legenda { margin-bottom: 4px; }
+  #marcha .legenda i.linha { height: 0; border-top: 2px solid; border-radius: 0; vertical-align: 3px; }
+  #marcha .legenda i.trac { height: 0; border-top: 2px dashed; border-radius: 0; vertical-align: 3px; }
+  #marcha-tab { font-size: 12.5px; }
+  #marcha-tab .mlin { border-top: 1px solid var(--linha); padding: 4px 0 2px; }
+  #marcha-tab details { font-size: 11.5px; color: var(--apagado); }
+  #marcha-tab summary { cursor: pointer; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+  #marcha-tab summary span { color: var(--tinta); font-size: 12.5px; }
+  #marcha-tab summary small { font-size: 11px; white-space: nowrap; }
+  #marcha-tab .cels { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px; }
+  #marcha-tab .cels.um { grid-template-columns: 1fr; }
+  #marcha-tab .perna { display: block; font-size: 10.5px; color: var(--apagado); }
+  #marcha-tab button { display: block; width: 100%; min-height: 24px; padding: 0 4px; font-size: 12px; text-align: left; border-radius: 5px;
+    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: transparent; margin-bottom: 2px; }
+  #marcha-tab button.s1 { border-color: var(--amarelo); color: var(--amarelo); font-weight: 600; }
+  #marcha-tab button.s2 { border-color: var(--vermelho); color: #f6a7a1; font-weight: 600; }
+  #marcha-tab button.so { cursor: default; }
+  #marcha-tab button .qual { color: var(--apagado); font-weight: 400; font-size: 10.5px; margin-right: 3px; }
+  #marcha-tab .ativo-jogo button.m-jogo, #marcha-tab .ativo-candidato button.m-candidato { background: rgba(217, 164, 65, .12); }
+  #modelo[hidden] { display: none; }
+
+  /* esqueleto, pesos, deformação */
+  #topo select.pequeno { width: auto; min-height: 38px; }
+  #dica-junta { position: absolute; z-index: 5; pointer-events: none; font-size: 12px; background: rgba(18,20,24,.92); border: 1px solid var(--linha);
+    padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+  #dica-junta[hidden], #legenda-malha[hidden], #deform-quadro[hidden], #malha-bloco[hidden] { display: none; }
+  #legenda-malha { position: absolute; left: 8px; bottom: 8px; z-index: 3; font-size: 12px; background: rgba(18,20,24,.85); padding: 5px 8px;
+    border-radius: 6px; max-width: 330px; pointer-events: none; }
+  #legenda-malha i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 6px; vertical-align: -1px; }
+  #legenda-malha .grad { display: inline-block; width: 220px; height: 10px; border-radius: 3px; margin-top: 3px; }
+  #malha-bloco { border: 1px solid var(--linha); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
+  #malha-bloco h2 { margin-top: 2px; }
+  #malha-tab { font-size: 12.5px; }
+  #malha-tab .mlin { border-top: 1px solid var(--linha); padding: 4px 0 2px; }
+  #malha-tab details { font-size: 11.5px; color: var(--apagado); }
+  #malha-tab summary { cursor: pointer; }
+  #malha-tab summary span { color: var(--tinta); font-size: 12.5px; }
+  #malha-tab .cels { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  #malha-tab .cels.um { grid-template-columns: 1fr; }
+  #malha-tab .perna { display: block; font-size: 10.5px; color: var(--apagado); }
+  #malha-tab small { color: var(--apagado); }
+  .s0 { color: #9fd8a6; } .s1 { color: var(--amarelo); font-weight: 600; } .s2 { color: #f6a7a1; font-weight: 700; }
+  #deform-quadro { font-size: 12px; margin: 6px 0; padding: 5px 7px; border-radius: 6px; background: #23272f; }
+  #deform-quadro small { color: var(--apagado); }
+  #junta-escolhida { min-height: 30px; font-size: 12.5px; margin-top: 4px; }
+
+  /* composição de efeitos (rodada 5) */
+  #trilhas[hidden], #efeitos-avisos[hidden] { display: none; }
+  #trilhas { margin-top: 4px; display: grid; gap: 3px; user-select: none; touch-action: none; }
+  #trilhas .trilha { position: relative; height: 18px; border-radius: 4px; background: #23272f; cursor: pointer; }
+  #trilhas .trilha.desligada { opacity: .45; }
+  #trilhas .rot { position: absolute; left: 4px; top: 1px; font-size: 11px; color: var(--apagado); pointer-events: none; z-index: 2; }
+  #trilhas .faixa { position: absolute; top: 3px; bottom: 3px; border: 1px solid; border-radius: 3px; pointer-events: none; }
+  #trilhas .alca { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -4.5px; background: #ece6d8; border-radius: 3px; cursor: ew-resize; z-index: 3; }
+  #trilhas .marca { background: var(--ouro); width: 7px; margin-left: -3.5px; }
+  #trilhas .cabeca { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(236,230,216,.8); pointer-events: none; z-index: 1; }
+  #trilhas .volta { position: absolute; right: 2px; top: 0; bottom: 0; min-height: 0; padding: 0 6px; font-size: 11px; z-index: 4; }
+  #ef-rotulos { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+  #ef-rotulos span { position: absolute; font-size: 11px; color: #7ef0c8; background: rgba(18,20,24,.75); padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+  #painel-efeitos .eft { border: 1px solid var(--linha); border-radius: 6px; padding: 4px 6px 6px; margin: 6px 0; }
+  #painel-efeitos legend { font-size: 12.5px; }
+  #painel-efeitos .efc { display: grid; grid-template-columns: 1fr 92px 48px; gap: 4px; align-items: center; font-size: 12px; color: var(--apagado); margin: 3px 0; }
+  #painel-efeitos .efc input, #painel-efeitos .efc select { width: 100%; min-height: 26px; }
+  #painel-efeitos .efc select { grid-column: 2 / 4; }
+  #painel-efeitos .eft legend { display: flex; gap: 6px; align-items: center; width: 100%; }
+  #painel-efeitos .eft .remove { margin-left: auto; min-height: 0; padding: 0 6px; font-size: 11px; }
+  #trilhas .vida { position: absolute; top: 5px; bottom: 5px; border: 1px dashed; border-left: 0; border-radius: 0 3px 3px 0; pointer-events: none; }
+  #trilhas .vida.passa { border-right: 2px solid var(--amarelo); }
+  #golpe[hidden], #golpe-corpo[hidden], #fases[hidden] { display: none; }
+  #golpe h2 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  #golpe h2 button { min-height: 24px; padding: 0 10px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+  #golpe-vel { display: block; width: 100%; height: 140px; border-radius: 4px; background: #23272f; cursor: pointer; margin: 4px 0 2px; }
+  #golpe-tab, #golpe-comp { overflow-x: auto; }
+  #golpe table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 4px; }
+  #golpe th { text-align: left; color: var(--apagado); font-weight: 400; border-bottom: 1px solid var(--linha); }
+  #golpe td { border-bottom: 1px solid rgba(255,255,255,.05); padding: 2px 3px; vertical-align: top; }
+  #golpe td.num { text-align: right; white-space: nowrap; }
+  #golpe td small { color: var(--apagado); }
+  #golpe tr[data-k] { cursor: pointer; } #golpe tr[data-k]:hover { background: rgba(217,164,65,.08); }
+  #golpe tr.s1 td { color: var(--amarelo); } #golpe tr.s2 td { color: #f6a7a1; } #golpe tr.ok td:last-child { color: var(--verde); }
+  #golpe .classe { font-size: 10px; border-radius: 3px; padding: 0 3px; border: 1px solid var(--linha); color: var(--apagado); }
+  #golpe .classe.c0 { border-color: var(--vermelho); } #golpe .classe.c2 { border-color: #c77dd9; }
+  #golpe .linha-ef { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
+  #golpe-ref-origem, #golpe-ref-nome { flex: 1; min-width: 0; width: 100%; }
+  #fases { position: relative; height: 16px; margin-top: 3px; border-radius: 4px; background: #23272f; }
+  #fases .fase { position: absolute; top: 0; bottom: 0; font-size: 10.5px; color: var(--tinta); overflow: hidden; white-space: nowrap; padding-left: 3px; border-radius: 2px; }
+  #fases .segura { position: absolute; bottom: 0; height: 4px; background: rgba(236,230,216,.7); border-radius: 2px; }
+  #fases .acerto-f { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--ouro); }
+  #golpe .classe.c-1 { border-style: dashed; }
+  #painel-efeitos .efc small { font-size: 10.5px; } #painel-efeitos .efc small.manual { color: var(--amarelo); }
+  #painel-efeitos .linha-ef { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
+  #ef-nome { flex: 1; min-width: 120px; }
+  #ef-lista { list-style: none; padding: 0; margin: 4px 0; font-size: 12.5px; }
+  #ef-lista li { display: flex; gap: 4px; align-items: center; margin: 2px 0; }
+  #ef-lista li span { flex: 1; } #ef-lista button { min-height: 26px; padding: 0 8px; }
+  #efeitos-avisos { border: 1px solid var(--linha); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
+  #efeitos-lista { margin: 4px 0; padding-left: 16px; font-size: 12.5px; }
+
   #carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
     padding: 20px; background: rgba(18, 20, 24, .82); z-index: 4; }
   #carregando[hidden] { display: none; }
@@ -99,6 +233,9 @@
     aside.aberto { display: block; }
     #esq { left: 0; } #dir { right: 0; }
     #onde { margin-left: 0; width: 100%; }
+    #cena.lado { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+    #cena.lado #vid-caixa { grid-row: 1; grid-column: 1; }
+    #cena.lado #vista { grid-row: 2; grid-column: 1; }
   }
 </style>
 <script type="importmap">
@@ -121,9 +258,72 @@
     <button id="medidor" aria-pressed="true">Medidor de ângulos</button>
     <button id="arco">Arco: de lado</button>
     <button id="armadura" aria-pressed="false">Armadura 1</button>
+    <button id="vista-frente" title="Tecla 1">Frente</button>
+    <button id="vista-esq" title="Tecla 2: a câmera do lado esquerdo do herói">Lado esquerdo</button>
+    <button id="vista-dir" title="Tecla 3: a câmera do lado direito do herói">Lado direito</button>
+    <button id="vista-costas" title="Tecla 4">Costas</button>
+    <button id="esqueleto" aria-pressed="false" title="Tecla E: ossos por cima do herói (perna esquerda azul, direita laranja); passe o mouse numa junta para ver o nome, clique para escolher">Esqueleto</button>
+    <button id="raiox" aria-pressed="false" title="Tecla X: malha transparente para ver o osso dentro">Raio X</button>
+    <select id="pintura" class="pequeno" aria-label="Pintar a malha" title="Tecla P: pesos (pernas → osso escolhido → nada); tecla D: deformação">
+      <option value="">Malha: textura</option><option value="pernas">Pesos: pernas</option><option value="osso">Pesos: osso escolhido</option><option value="deform">Deformação</option>
+    </select>
+    <button id="modelo" hidden title="Tecla C: troca o herói do jogo pelo candidato no mesmo clipe e no mesmo ponto do ciclo">Modelo: jogo</button>
   </header>
 
-  <aside id="esq" aria-label="Arma e clipes">
+  <aside id="esq" aria-label="Arma, clipes e vídeo de referência">
+    <details id="painel-video" open>
+      <summary>Vídeo de referência</summary>
+      <p id="v-sem" class="nota-pequena" hidden>Sem vídeos: a pasta de vídeos de referência não existe ou está vazia.</p>
+      <div id="v-com" hidden>
+        <input id="v-busca" type="search" placeholder="Buscar na descrição (ex.: correr duas espadas)" aria-label="Buscar vídeo">
+        <select id="v-lista" size="6" aria-label="Vídeos"></select>
+        <div id="v-contagem"></div>
+        <div id="v-desc" class="nota-pequena">Escolha um vídeo. A descrição vem dos catálogos da pasta.</div>
+        <div id="v-trechos"></div>
+        <div id="v-erro" aria-live="polite"></div>
+        <div class="vlinha" role="group" aria-label="Como ver o vídeo">
+          <button id="v-lado" aria-pressed="true">Lado a lado</button><button id="v-sobre" aria-pressed="false">Sobreposto</button><button id="v-esconder" aria-pressed="false">Esconder</button><button id="v-camjogo" title="Põe a vista 3D no ângulo da câmera do jogo">Câmera do jogo</button>
+        </div>
+        <div id="v-sob" hidden>
+          <label>Opacidade <input id="v-opac" type="range" min="0.05" max="1" step="0.05"></label>
+          <label>Tamanho <input id="v-tam" type="range" min="0.2" max="3" step="0.02"></label>
+          <label>Posição x <input id="v-x" type="range" min="-0.5" max="1.5" step="0.005"></label>
+          <label>Posição y <input id="v-y" type="range" min="-0.5" max="1.5" step="0.005"></label>
+          <label>Espelhar <input id="v-espelhar" type="checkbox"></label>
+        </div>
+        <canvas id="v-faixa" aria-label="Tempo do vídeo (arraste para pular)"></canvas>
+        <div id="v-onde"></div>
+        <div class="vlinha">
+          <button id="v-tocar">Tocar</button>
+          <button id="v-antes" title="Volta 1/30 s (o vídeo não expõe quadros: 30 por segundo)">◀ 1/30 s</button>
+          <button id="v-depois" title="Avança 1/30 s">1/30 s ▶</button>
+          <span role="group" aria-label="Velocidade do vídeo"><button data-vvel="0.25">0,25×</button><button data-vvel="0.5">0,5×</button><button data-vvel="1" aria-pressed="true">1×</button></span>
+        </div>
+        <div class="vlinha">
+          <button id="v-entrada">Marcar entrada</button><button id="v-saida">Marcar saída</button>
+          <label class="nota-pequena"><input id="v-laco" type="checkbox" checked> repetir o trecho</label>
+        </div>
+        <div class="vlinha"><button id="v-impacto">Impacto aqui</button><button id="v-limpa-impacto">Sem impacto</button></div>
+        <div id="v-trecho"></div>
+        <div id="v-impacto-dif"></div>
+        <div class="vlinha"><button id="v-juntos" aria-pressed="false" disabled>Juntos com o clipe</button></div>
+        <textarea id="v-nota" placeholder="Nota do par (opcional)" rows="2" style="margin-top:5px"></textarea>
+        <div class="vlinha"><button id="v-ligar" disabled>Gravar par com o clipe</button></div>
+        <div id="v-gravado" aria-live="polite"></div>
+        <div id="v-pares"></div>
+        <p class="nota-pequena">Só para olhar: nada é tirado do vídeo. O quadro a quadro do vídeo anda 1/30 s. Em "juntos" o herói manda: o vídeo vai ao mesmo ponto do movimento (0–100% do clipe = entrada–saída).</p>
+      </div>
+    </details>
+    <details id="painel-efeitos">
+      <summary>Efeitos (composição)</summary>
+      <div class="linha-ef"><button id="ef-nova" title="A composição padrão do clipe na tela: proposta a partir das regras do jogo; cada valor diz se é regra (o jogo usa hoje neste clipe) ou proposta">Nova pelo padrão</button><button id="ef-desligar" disabled>Desligar</button><button id="ef-ancoras" aria-pressed="false" title="Tecla A: as âncoras com o nome">Âncoras</button></div>
+      <div id="ef-corpo"></div>
+      <div class="linha-ef"><input id="ef-nome" type="text" maxlength="60" aria-label="Nome da composição" placeholder="nome"><button id="ef-salvar">Salvar</button></div>
+      <div id="ef-msg" class="nota-pequena" aria-live="polite"></div>
+      <h2>Gravadas</h2>
+      <ul id="ef-lista"></ul>
+      <p class="nota-pequena">Tempos em % do clipe (escalam com a velocidade do golpe); persistência em segundos de tempo real (não escala). A velocidade de reprodução da bancada é só lente. "regra" = o jogo usa hoje neste clipe; "proposta" = tirado de outra regra do jogo ou sugerido pela bancada; "manual" = alguém mexeu. Arraste as alças nas trilhas embaixo da barra de quadros.</p>
+    </details>
     <h2>Arma</h2>
     <div class="campo"><label for="arma">Mão direita</label><select id="arma"></select></div>
     <div class="campo"><label for="esquerda">Mão esquerda</label><select id="esquerda"></select></div>
@@ -137,7 +337,8 @@
   </aside>
 
   <main id="cena">
-    <canvas id="tela" aria-label="Herói em 3D"></canvas>
+    <div id="vista"><canvas id="tela" aria-label="Herói em 3D"></canvas><div id="dica-junta" hidden></div><div id="legenda-malha" hidden></div><div id="ef-rotulos"></div></div>
+    <div id="vid-caixa" hidden><video id="video" preload="metadata" muted playsinline disablepictureinpicture></video></div>
     <div id="aviso-tela"></div>
     <div id="carregando"><div id="estado">Carregando a bancada…</div></div>
   </main>
@@ -145,6 +346,44 @@
   <aside id="dir" aria-label="Avisos e veredito">
     <h2>Avisos automáticos</h2>
     <div id="resumo"></div>
+    <section id="efeitos-avisos" hidden aria-label="Efeitos">
+      <h2>Efeitos (composição)</h2>
+      <ul id="efeitos-lista"></ul>
+      <p class="nota-pequena">Limites dos efeitos: provisórios (LIMITES_EFEITO em rastro.js).</p>
+    </section>
+    <section id="malha-bloco" hidden aria-label="Esqueleto e malha">
+      <h2>Esqueleto e malha</h2>
+      <div id="deform-quadro" hidden></div>
+      <div id="malha-tab"></div>
+      <p class="nota-pequena" id="malha-nota"></p>
+      <label class="nota-pequena" for="junta-escolhida">Osso escolhido (para "Pesos: osso escolhido")</label>
+      <select id="junta-escolhida"></select>
+      <div class="nota-pequena" id="junta-info"></div>
+      <p class="nota-pequena">Limites de esqueleto e malha: provisórios (LIMITES_MALHA em esqueleto.js).</p>
+    </section>
+    <section id="marcha" hidden aria-label="Marcha">
+      <h2>Marcha</h2>
+      <canvas id="joelho" aria-label="Dobra do joelho no ciclo (clique para ir ao quadro)"></canvas>
+      <div class="legenda" id="joelho-legenda"></div>
+      <p class="nota-pequena" id="marcha-nota"></p>
+      <div id="marcha-tab"></div>
+    </section>
+    <section id="golpe" hidden aria-label="Medidas do golpe">
+      <h2>Golpe: medidas <button id="golpe-ligar" aria-pressed="false" title="Tecla G: trajetória da arma na vista, velocidade da ponta, fases e registros (desligado, nada é calculado)">Medir</button></h2>
+      <div id="golpe-corpo" hidden>
+        <canvas id="golpe-vel" aria-label="Velocidade da ponta da lâmina no clipe (clique para ir ao quadro)"></canvas>
+        <div class="legenda" id="golpe-legenda"></div>
+        <p class="nota-pequena" id="golpe-fases"></p>
+        <div id="golpe-tab"></div>
+        <h2>Referência</h2>
+        <div class="linha-ef"><select id="golpe-refs" aria-label="Referência gravada"></select><button id="golpe-comparar">Comparar</button><button id="golpe-limpar">Limpar</button></div>
+        <div id="golpe-comp"></div>
+        <div class="linha-ef"><input id="golpe-ref-nome" type="text" maxlength="60" aria-label="Nome da referência" placeholder="nome"><button id="golpe-gravar" title="Grava as medidas e as curvas deste clipe, modelo e armas em referencias/medidas/ (só números)">Gravar como referência</button></div>
+        <input id="golpe-ref-origem" type="text" maxlength="200" aria-label="Origem da referência" placeholder="origem (de onde vem; aprovada ou não pelo Diretor)">
+        <div id="golpe-msg" class="nota-pequena" aria-live="polite"></div>
+        <p class="nota-pequena">Tudo descritivo, em m do jogo e ms a 1×. Esperado e tolerância só das regras do jogo e do perfil (perfis/), com a fonte; sem fonte = "medida" (só o valor, sem cor, fora da contagem). Com fonte: erro objetivo, aviso técnico; e a avaliação artística (só o Diretor). Velocidade e alcance máximos: grade de 1/120 s, até ~2% abaixo do real. Contas no LEIA.md.</p>
+      </div>
+    </section>
     <div id="medidas"></div>
     <h2>Veredito do clipe</h2>
     <div id="veredito">
@@ -167,8 +406,10 @@
     <div id="faixa">
       <canvas id="marcas" aria-label="Quadros com aviso (clique para ir ao quadro)"></canvas>
       <input id="quadro" type="range" min="0" max="0" step="1" value="0" aria-label="Quadro">
+      <div id="trilhas" hidden aria-label="Trilhas da composição"></div>
+      <div id="fases" hidden aria-label="Fases do golpe (medidas do golpe)"></div>
     </div>
-    <div class="legenda"><span><i style="background:var(--vermelho)"></i>aviso vermelho</span><span><i style="background:var(--amarelo)"></i>aviso amarelo</span><span><i style="background:var(--ouro)"></i>acerto do golpe</span><span><i style="background:#7aa7d9"></i>rastro (quando a tabela dá)</span></div>
+    <div class="legenda"><span><i style="background:var(--vermelho)"></i>aviso vermelho</span><span><i style="background:var(--amarelo)"></i>aviso amarelo</span><span><i style="background:var(--ouro)"></i>acerto do golpe</span><span><i style="background:#7aa7d9"></i>rastro (quando a tabela dá)</span><span><i style="background:#c77dd9"></i>marcha: quadro do pior valor</span><span><i style="background:#4fd1d9"></i>impacto no vídeo de referência</span></div>
   </footer>
 </div>
 <script type="module" src="app.js"></script>

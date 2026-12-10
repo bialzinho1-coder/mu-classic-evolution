@@ -5,14 +5,20 @@
 // A conferência destas contas contra os scripts está em Tools/Bancada/VALIDACAO.md (testes/validar.mjs).
 
 import { Glb, Skeleton, skinVerts, mul, inv, fromRows, pos, apply, applyR, applyRT } from './glb.js';
+import { LIMITES_MALHA } from './esqueleto.js';
 
 export const FPS = 30;                   // medir.py FPS: os quadros que a bancada mede e mostra
 export const CM = 1.8 * 100;             // medir.py SCALE: o jogo escala o modelo de 1 m para 1,8 m (Game.cs: hero.Scale = 1,8)
 
 // ==== LIMITES: o único lugar com os números dos avisos ====================================================================
-// amarelo = olhar com atenção; vermelho = defeito que o Diretor já reprovou antes. "provisorio: true" = número proposto
-// pela bancada, sem regra escrita na equipe; ajuste aqui quando o Diretor ou o crítico fixarem outro.
+// amarelo = olhar com atenção; vermelho = aviso mais forte. Só alguns vermelhos vêm de defeito que o Diretor já reprovou
+// (palma fora do cabo e ponta da arma no chão: relato de 2026-12-08); os demais são LIMITES PROVISÓRIOS à espera do
+// Diretor: punho > 40°, joelho para a frente < -1 cm, lâmina ao corpo < 2 cm, pé afunda < -2,5 cm, pés flutuam > 5 cm,
+// todos os de esqueleto, pesos e deformação (esqueleto.js) e todos os de marcha. "provisorio: true" = número proposto pela
+// bancada, sem regra escrita na equipe; ajuste aqui quando o Diretor ou o crítico fixarem outro.
 export const LIMITES = {
+  // esqueleto, pesos e deformação da malha (rodada 4): TODOS PROVISÓRIOS; os números moram em esqueleto.js
+  malha: LIMITES_MALHA,
   punho: {
     amarelo: 24, vermelho: 40, folga: 0.1, unidade: '°',
     motivo: '24° é o limite com que o gerador faz os clipes (rig.py WRIST_LIMIT) e o que o crítico conferiu em 2026-12-07 ("punho até 24 graus"); a folga de 0,1° é só para o arredondamento (o gerador para em 24,00). O vermelho (40°) é provisório.',
@@ -50,6 +56,50 @@ export const LIMITES = {
     amarelo_abaixo: 5, vermelho_abaixo: 2, unidade: 'cm',
     motivo: 'Menor distância do eixo da lâmina ao corpo sem mãos e antebraços (medir_armas.py blade_gap). Os números são provisórios: nos clipes aprovados ela fica acima de 11 cm.',
     provisorio: true,
+  },
+  // ---- marcha (só nos clipes Walk* e Run*, por perna) -------------------------------------------------------------------
+  // TODOS os números de marcha são PROVISÓRIOS: a equipe ainda não tem regra escrita de marcha. "gente" é a referência
+  // geral de marcha humana, não regra do projeto; só tem FONTE onde "fonte" está escrito (P9, P10 da lista de fontes de
+  // Documentation/Producao/LEIA.md: ~60% de apoio, ~15° de joelho logo depois do contato, ~60° no balanço, andar). O
+  // resto (saída do chão, tranco, contato, simetria, toda a corrida) é proposta da bancada, sem fonte: a página mostra
+  // "proposta da bancada (sem fonte)". A dobra do joelho é 0° com a perna reta (180° menos o ângulo de medir.py joelho_). Entrada sem amarelo nem
+  // vermelho = só mostra o valor (sem critério para avisar).
+  marcha: {
+    provisorio: true,
+    amostras: 200,             // amostras por ciclo, entre as chaves (como marcha2.mjs do coordenador)
+    apoio_tornozelo: 1.5,      // pé no chão: tornozelo até 1,5 cm acima do mais baixo dele no clipe...
+    apoio_ponta: 1.5,          // ...ou a junta dos dedos até 1,5 cm acima da mais baixa (medir.py stance_stats: a folga de 1,5 cm)
+    plano: 0.5,                // pé plano (onde a ponta deve andar à velocidade do chão): dedos até 0,5 cm do mais baixo (medir.py flat)
+    alcance: 0.995,            // quadril→tornozelo ÷ (coxa + canela): 1 = perna toda esticada; o gerador para em 0,9985 (rig.py max_ext)
+    motivo: 'Diretor, 2026-12-09: o herói "manca" andando, e a bancada dava 0 avisos no Walk. Os números vêm da marcha humana em geral; nenhum é regra aprovada.',
+    Walk: {
+      apoio_max: { amarelo_acima: 25, vermelho_acima: 35, gente: '15–20°', fonte: 'P9, P10', motivo: 'Gente dobra o joelho uns 15° logo depois do contato (absorve o peso) e estica de novo (fonte: P9, Kim et al. 2020, joelho ~15° na resposta à carga; P10, Neumann 2010, 10–15° a ~15% do ciclo); 23–37° no apoio é andar agachado. Os limites 25 e 35 são da bancada.' },
+      apoio_min: { gente: '≈ 5°', motivo: 'No meio do apoio a perna fica quase reta. Só o valor.' },
+      contato: { amarelo_acima: 15, gente: '0–10°', motivo: 'O calcanhar chega ao chão com a perna quase reta.' },
+      saida: { amarelo_abaixo: 25, vermelho_abaixo: 15, gente: '35–45°', motivo: 'O pé sai do chão com o joelho já dobrando; perna reta na saída (6,3° = alcance no limite do gerador) é o "andar de pau".' },
+      balanco: { amarelo_abaixo: 50, amarelo_acima: 75, gente: '60–65°', fonte: 'P10', motivo: 'Pico da dobra com o pé no ar, para o pé passar sem raspar (fonte: P10, Neumann 2010, ~60° no balanço). Os limites 50 e 75 são da bancada.' },
+      alcance: { gente: '≈ ¼ do ciclo', motivo: 'Gente também passa perto de reto no contato e no meio do apoio; o defeito aparece na saída do chão e no tranco. Só o valor.' },
+      tranco: { amarelo_acima: 500, vermelho_acima: 650, gente: '300–450 °/s', motivo: 'Velocidade máxima do joelho entre duas amostras. Gente andando depressa chega a uns 450 °/s; 700 °/s é um estalo.' },
+      deslize: { amarelo_acima: 5, vermelho_acima: 15, gente: '0% (pé parado no chão)', motivo: 'Com o pé plano no chão a ponta tem de andar para trás à velocidade do chão do clipe; diferença em % dessa velocidade (5% do andar = 11 cm/s de patinação).' },
+      apoio_pct: { gente: '≈ 60%', fonte: 'P9', motivo: 'Fração do ciclo com o pé no chão (fonte: P9, Kim et al. 2020, ~60% de apoio no andar). Só o valor.' },
+      simetria_joelho: { amarelo_acima: 3, vermelho_acima: 6, gente: 'poucos graus', motivo: 'A direita deve repetir a esquerda meio ciclo depois; diferença grande se vê como mancar.' },
+      simetria_tornozelo: { amarelo_acima: 1, vermelho_acima: 2.5, gente: '< 1 cm', motivo: 'Altura do tornozelo esquerdo × direito meio ciclo depois.' },
+      impar: { amarelo: true, motivo: 'Com número ímpar de quadros no ciclo, meio ciclo cai entre dois quadros: a perna direita não pode ser a esquerda atrasada.' },
+    },
+    Run: {
+      apoio_max: { amarelo_acima: 55, vermelho_acima: 65, gente: '40–45°', motivo: 'Correndo, o joelho absorve mais (40–45° no meio do apoio). Proposto pela bancada.' },
+      apoio_min: { gente: '15–20°', motivo: 'Só o valor.' },
+      contato: { gente: '15–25°', motivo: 'Correndo o pé chega com o joelho já um pouco dobrado. Só o valor.' },
+      saida: { amarelo_abaixo: 10, gente: '15–25°', motivo: 'O pé sai quase esticado, mas não travado no limite. Proposto pela bancada.' },
+      balanco: { gente: '90–110°', motivo: 'Depende muito da velocidade. Só o valor.' },
+      alcance: { gente: 'pouco', motivo: 'Só o valor.' },
+      tranco: { amarelo_acima: 1100, vermelho_acima: 1500, gente: '800–1000 °/s', motivo: 'Correndo o joelho é bem mais rápido. Proposto pela bancada.' },
+      deslize: { amarelo_acima: 5, vermelho_acima: 15, gente: '0% (pé parado no chão)', motivo: 'Como no andar.' },
+      apoio_pct: { gente: '≈ 35–40%', motivo: 'Só o valor.' },
+      simetria_joelho: { amarelo_acima: 3, vermelho_acima: 6, gente: 'poucos graus', motivo: 'Como no andar.' },
+      simetria_tornozelo: { amarelo_acima: 1, vermelho_acima: 2.5, gente: '< 1 cm', motivo: 'Como no andar.' },
+      impar: { amarelo: true, motivo: 'Como no andar.' },
+    },
   },
 };
 
@@ -455,6 +505,158 @@ export function pontoDa(medida, q) {
   if (id.startsWith('ponta_')) return q.armas[+id.slice(6)]?.ponta ?? null;
   if (id.startsWith('lamina_')) return q.armas[+id.slice(7)]?.lamina_corpo_em ?? null;
   return q.pontos[id] ?? null;
+}
+
+// ==== marcha: Walk* e Run* ===============================================================================================
+/** 'Walk', 'Run' ou nulo (o clipe não é de marcha). */
+export const tipoDeMarcha = (clipe) => (/^Run/.test(clipe) ? 'Run' : /^Walk/.test(clipe) ? 'Walk' : null);
+
+/**
+ * Curva da dobra do joelho (graus × % do ciclo, 0% = contato do calcanhar): referência geral, não regra. Walk: só dois
+ * pontos têm fonte, ~15° logo depois do contato (P9, P10) e ~60° no balanço (P10), de Documentation/Producao/LEIA.md; o
+ * resto da forma é proposta da bancada. Run: toda a curva é proposta da bancada, sem fonte.
+ */
+export const REF_JOELHO = {
+  Walk: { faixa: 7, fonte: 'P9, P10: só ~15° depois do contato e ~60° no balanço', pontos: [[0, 5], [5, 12], [12, 18], [20, 15], [30, 8], [40, 5], [50, 10], [55, 20], [62, 38], [70, 58], [73, 62], [80, 52], [87, 35], [93, 15], [100, 5]] },
+  Run: { faixa: 10, fonte: null, pontos: [[0, 20], [10, 38], [15, 42], [25, 30], [35, 18], [40, 20], [50, 50], [60, 80], [70, 95], [75, 95], [85, 60], [95, 25], [100, 20]] },
+};
+export function refJoelho(tipo, pct) {
+  const p = REF_JOELHO[tipo].pontos, x = ((pct % 100) + 100) % 100;
+  for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const [x0, y0] = p[i - 1], [x1, y1] = p[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+  return p[p.length - 1][1];
+}
+
+/** Maior trecho contínuo verdadeiro, com a volta do ciclo: { ini, n } (índices módulo M); nulo se não há nenhum. */
+function maiorTrecho(b) {
+  const M = b.length;
+  if (b.every(Boolean)) return { ini: 0, n: M };
+  let best = null;
+  for (let i = 0; i < M; i++) {
+    if (!b[i] || b[(i - 1 + M) % M]) continue;          // começo de trecho
+    let n = 0; while (n < M && b[(i + n) % M]) n++;
+    if (!best || n > best.n) best = { ini: i, n };
+  }
+  return best;
+}
+
+/** Aviso de um valor contra uma entrada de LIMITES.marcha (0 ok, 1 amarelo, 2 vermelho). */
+export function sevMarcha(lim, v) {
+  if (!lim || v === null || v === undefined || Number.isNaN(v)) return 0;
+  if ((lim.vermelho_acima !== undefined && v > lim.vermelho_acima) || (lim.vermelho_abaixo !== undefined && v < lim.vermelho_abaixo)) return 2;
+  if ((lim.amarelo_acima !== undefined && v > lim.amarelo_acima) || (lim.amarelo_abaixo !== undefined && v < lim.amarelo_abaixo)) return 1;
+  return 0;
+}
+const limiteTexto = (lim, un) => {
+  const p = [];
+  if (lim.amarelo_acima !== undefined) p.push(`amarelo > ${fmt(lim.amarelo_acima, 0)}${un}`);
+  if (lim.amarelo_abaixo !== undefined) p.push(`amarelo < ${fmt(lim.amarelo_abaixo, 0)}${un}`);
+  if (lim.vermelho_acima !== undefined) p.push(`vermelho > ${fmt(lim.vermelho_acima, 0)}${un}`);
+  if (lim.vermelho_abaixo !== undefined) p.push(`vermelho < ${fmt(lim.vermelho_abaixo, 0)}${un}`);
+  return p.length ? p.join(', ') + ' (provisório)' : 'só o valor, sem aviso';
+};
+
+/** As linhas do bloco Marcha, na ordem do painel. porPerna = um valor para cada perna. */
+export const LINHAS_MARCHA = [
+  { id: 'apoio_max', nome: 'Joelho no apoio (máx.)', un: '°', porPerna: true, conta: 'maior dobra nos primeiros 60% do apoio (antes de o joelho dobrar para o pé sair)' },
+  { id: 'apoio_min', nome: 'Joelho no apoio (mín.)', un: '°', porPerna: true, conta: 'menor dobra com o pé no chão' },
+  { id: 'contato', nome: 'Joelho no contato', un: '°', porPerna: true, conta: 'dobra na primeira amostra do apoio' },
+  { id: 'saida', nome: 'Joelho na saída do chão', un: '°', porPerna: true, conta: 'dobra na última amostra do apoio' },
+  { id: 'balanco', nome: 'Joelho: pico no balanço', un: '°', porPerna: true, conta: 'maior dobra com o pé no ar' },
+  { id: 'alcance', nome: 'Perna no limite de alcance', un: '%', porPerna: true, conta: 'quadril→tornozelo ÷ perna ≥ 0,995, em % do ciclo' },
+  { id: 'tranco', nome: 'Tranco do joelho', un: ' °/s', porPerna: true, conta: 'maior |Δdobra| ÷ Δt entre amostras vizinhas' },
+  { id: 'deslize', nome: 'Ponta do pé no apoio', un: '%', porPerna: true, conta: 'velocidade da junta dos dedos com o pé plano × velocidade do chão' },
+  { id: 'apoio_pct', nome: 'Pé no chão', un: '%', porPerna: true, conta: 'fração do ciclo no apoio' },
+  { id: 'simetria_joelho', nome: 'Simetria do joelho', un: '°', porPerna: false, conta: 'maior |esq(t) − dir(t + ½ ciclo)|' },
+  { id: 'simetria_tornozelo', nome: 'Simetria do tornozelo', un: ' cm', porPerna: false, conta: 'maior |altura esq(t) − dir(t + ½ ciclo)|' },
+  { id: 'impar', nome: 'Quadros no ciclo', un: '', porPerna: false, conta: 'round(duração × 30); ímpar = meio ciclo cai entre quadros' },
+];
+
+/**
+ * Mede a marcha de um clipe Walk… ou Run… com amostras finas entre as chaves (M por ciclo, t = i·T/M; o clipe é um ciclo).
+ * velocidade: m/s do chão no jogo (MovementRules, lida pelo servir.py). Devolve
+ * { tipo, M, duracao, ciclo (quadros), velocidade, curva: {Left, Right} (dobra por amostra), apoio: {Left, Right} ({ini, n}),
+ *   valores: { [id]: { Left: r, Right: r } | r }, marcas: [sev por quadro] }, com r = { v, i (amostra), k (quadro), sev, txt }.
+ */
+export function analisarMarcha(h, clipe, velocidade, M = LIMITES.marcha.amostras) {
+  const tipo = tipoDeMarcha(clipe);
+  if (!tipo) return null;
+  const c = h.clipes[clipe], T = c.duracao, L = LIMITES.marcha, LT = L[tipo], dt = T / M;
+  const { n } = quadrosDo(h, clipe), ciclo = n - 1;
+  const quadroDe = (i) => Math.min(ciclo, Math.round(((((i % M) + M) % M) * dt) * FPS));
+  const S = { Left: [], Right: [] };
+  for (let i = 0; i < M; i++) {
+    const w = h.sk.fk(h.sk.sample(c, i * dt));
+    const p = (nm) => h.sk.pos(w, nm);
+    for (const s of ['Left', 'Right']) {
+      const hip = p(s + 'UpLeg'), knee = p(s + 'Leg'), ank = p(s + 'Foot'), toe = p(s + 'ToeBase');
+      const perna = norm(sub(knee, hip)) + norm(sub(ank, knee));
+      S[s].push({ f: 180 - angle(sub(hip, knee), sub(ank, knee)), alc: norm(sub(ank, hip)) / perna, ankY: ank[1] * CM, toeY: toe[1] * CM, toeX: toe[0] * CM });
+    }
+  }
+  const r = (v, i, lim, txt) => ({ v, i, k: i === null ? null : quadroDe(i), sev: sevMarcha(lim, v), txt });
+  const valores = {}, apoio = {}, curva = {};
+  for (const id of LINHAS_MARCHA.filter((x) => x.porPerna).map((x) => x.id)) valores[id] = {};
+  for (const s of ['Left', 'Right']) {
+    const A = S[s], f = A.map((q) => q.f);
+    curva[s] = f;
+    const am = Math.min(...A.map((q) => q.ankY)), tm = Math.min(...A.map((q) => q.toeY));
+    const chao = A.map((q) => q.ankY < am + L.apoio_tornozelo || q.toeY < tm + L.apoio_ponta);
+    const tr = maiorTrecho(chao) || { ini: 0, n: 0 };
+    apoio[s] = tr;
+    const noApoio = new Array(M).fill(false);
+    for (let j = 0; j < tr.n; j++) noApoio[(tr.ini + j) % M] = true;
+    const arg = (sel, cmp) => { let b = null; for (let i = 0; i < M; i++) if (sel(i) && (b === null || cmp(f[i], f[b]))) b = i; return b; };
+    // apoio (máx.): só os primeiros 60% do apoio (receber o peso e passar por cima do pé). No fim do apoio o joelho
+    // dobra de propósito para o pé sair (é a medida "saída do chão"), e isso não é andar agachado.
+    const carga = new Array(M).fill(false);
+    for (let j = 0; j < Math.round(tr.n * 0.6); j++) carga[(tr.ini + j) % M] = true;
+    const iMax = arg((i) => carga[i], (a, b) => a > b), iMin = arg((i) => noApoio[i], (a, b) => a < b), iBal = arg((i) => !noApoio[i], (a, b) => a > b);
+    const iCont = tr.n ? tr.ini : null, iSai = tr.n ? (tr.ini + tr.n - 1) % M : null;
+    valores.apoio_max[s] = r(iMax === null ? null : f[iMax], iMax, LT.apoio_max);
+    valores.apoio_min[s] = r(iMin === null ? null : f[iMin], iMin, LT.apoio_min);
+    valores.contato[s] = r(iCont === null ? null : f[iCont], iCont, LT.contato);
+    valores.saida[s] = r(iSai === null ? null : f[iSai], iSai, LT.saida);
+    valores.balanco[s] = r(iBal === null ? null : f[iBal], iBal, LT.balanco);
+    const no = A.map((q) => q.alc >= L.alcance);
+    const iAlc = no.indexOf(true);
+    valores.alcance[s] = r((no.filter(Boolean).length / M) * 100, iAlc < 0 ? null : iAlc, LT.alcance, `reta até ${fmt(Math.max(...A.map((q) => q.alc)), 4)}`);
+    let vmax = 0, kv = 0;
+    for (let i = 0; i < M; i++) { const v = Math.abs(f[(i + 1) % M] - f[i]) / dt; if (v > vmax) { vmax = v; kv = i; } }
+    valores.tranco[s] = r(vmax, kv, LT.tranco);
+    // deslize: com o pé plano (dedos até 0,5 cm do mais baixo, nas duas pontas do passo) a ponta anda para trás (-X)
+    let vs = [], pior = null;
+    for (let i = 0; i < M; i++) {
+      const j = (i + 1) % M;
+      if (!(A[i].toeY < tm + L.plano && A[j].toeY < tm + L.plano)) continue;
+      const v = -(A[j].toeX - A[i].toeX) / dt / 100;
+      vs.push(v);
+      const d = Math.abs(v - velocidade) / velocidade * 100;
+      if (!pior || d > pior.d) pior = { d, i };
+    }
+    valores.deslize[s] = vs.length >= 2 && velocidade
+      ? r(pior.d, pior.i, LT.deslize, `${fmt(Math.min(...vs), 2)}..${fmt(Math.max(...vs), 2)} m/s (chão ${fmt(velocidade, 1)})`)
+      : r(null, null, null, velocidade ? 'pé plano em menos de 2 amostras' : 'sem velocidade do chão');
+    valores.apoio_pct[s] = r((tr.n / M) * 100, iCont, LT.apoio_pct);
+  }
+  // simetria: a direita deveria repetir a esquerda meio ciclo depois (M par: M/2 amostras exatas)
+  const meio = Math.round(M / 2);
+  let dj = 0, ij = 0, da = 0, ia = 0;
+  for (let i = 0; i < M; i++) {
+    const a = S.Left[i], b = S.Right[(i + meio) % M];
+    const x = Math.abs(a.f - b.f); if (x > dj) { dj = x; ij = i; }
+    const y = Math.abs(a.ankY - b.ankY); if (y > da) { da = y; ia = i; }
+  }
+  valores.simetria_joelho = r(dj, ij, LT.simetria_joelho);
+  valores.simetria_tornozelo = r(da, ia, LT.simetria_tornozelo);
+  valores.impar = { v: ciclo, i: null, k: null, sev: ciclo % 2 === 1 && LT.impar.amarelo ? 1 : 0, txt: ciclo % 2 ? 'ímpar' : 'par' };
+  // marcas por quadro: o quadro de cada valor com aviso
+  const marcas = new Array(n).fill(0);
+  for (const lin of LINHAS_MARCHA) {
+    const vals = lin.porPerna ? [valores[lin.id].Left, valores[lin.id].Right] : [valores[lin.id]];
+    for (const x of vals) if (x.sev && x.k !== null) marcas[x.k] = Math.max(marcas[x.k], x.sev);
+  }
+  const limites = Object.fromEntries(LINHAS_MARCHA.map((lin) => [lin.id, { ...LT[lin.id], texto: lin.id === 'impar' ? 'amarelo se ímpar' : limiteTexto(LT[lin.id], lin.un) }]));
+  return { tipo, M, duracao: T, ciclo, velocidade, curva, apoio, valores, marcas, limites };
 }
 
 export { fromRows };

@@ -1,0 +1,453 @@
+// Bancada de Animação: a COMPOSIÇÃO DE EFEITOS na página (painel, trilhas na linha do tempo, salvar e abrir, avisos).
+//
+// As contas são de composicao.js (formato), ancoras.js, rastro.js, alvo.js e rajada.js; o desenho é de vfx.js e os
+// editores do painel de editores.js. Sem composição ativa (e com as âncoras desligadas) nada disto calcula por quadro.
+// Tudo segue o relógio da bancada (E.t): tocando, quadro a quadro, para trás e em qualquer velocidade o rastro e as
+// partículas são os mesmos, porque são função do tempo do clipe.
+
+import * as C from './composicao.js';
+import * as Ed from './editores.js';
+import { armasDaMontagem, eixoDoArquivo, resolver, ESCALA } from './ancoras.js';
+import { contexto, poseEm, fitas, LIMITES_EFEITO } from './rastro.js';
+import { disparo, nascimentos, particulas, toques, instante, CORTE } from './rajada.js';
+import { medirEfeitos } from './efeitos_registro.js';
+import { criarDesenhoVfx } from './vfx.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = Ed.esc;
+const copia = (o) => JSON.parse(JSON.stringify(o));
+const eixoArq = new WeakMap();
+
+/**
+ * A: { THREE, camera, canvas, heroi, redesenha, estado() -> { h, indice, m, atual, ids, duracao, n, t, quadro, armadura, modelo },
+ *      eixos() -> { res -> eixo }, irParaFracao(f), aplicarComposicao(obj) -> Promise<{ok, erro}> }
+ */
+export function criarEfeitos(A) {
+  const vfx = criarDesenhoVfx(A.THREE, A.heroi);
+  const S = { comp: null, regra: null, ctx: null, armas: null, ancoras: false, diag: [], medEf: null, versao: 0, desenhado: '', disp: null, dispVersao: -1 };
+
+  // ---- contexto do clipe montado ----------------------------------------------------------------------------------------
+  function armasAgora(e) {
+    if (!eixoArq.has(e.h)) eixoArq.set(e.h, eixoDoArquivo(e.h));
+    return armasDaMontagem(e.indice, e.m, e.h, A.eixos(), eixoArq.get(e.h));
+  }
+  function aoMontar() {
+    const e = A.estado();
+    if (!e.atual || !e.h.clipes[e.atual.clipe]) { S.ctx = null; S.regra = null; return mudou(true); }
+    S.armas = armasAgora(e);
+    S.ctx = contexto(e.h.sk, e.h.clipes[e.atual.clipe], e.duracao, S.armas);
+    S.ctxClipe = e.atual.clipe;
+    const regra = C.regraDe(e.indice, e.m, e.atual, e.ids, { direita: !!S.armas.direita, esquerda: !!S.armas.esquerda }, e.armadura);
+    regra.toques = toques(S.ctx, C.composicaoPadrao(regra));      // quando cada lâmina avança mais (atraso proposto da 2ª)
+    S.regra = C.composicaoPadrao(regra);
+    mudou(true);
+  }
+  const ativo = () => !!(S.comp && S.ctx && S.ctxClipe === S.comp.clipe && A.estado().atual?.clipe === S.comp.clipe);
+
+  // ---- mudanças ---------------------------------------------------------------------------------------------------------
+  function mudou(estrutura = false) {
+    S.versao++;
+    S.diag = calcDiag();
+    if (estrutura) montaPainel(); else atualizaCampos();
+    montaTrilhas();
+    montaAvisos();
+    A.redesenha();
+    if (A.aoMudar) A.aoMudar();          // as medidas do golpe (rodada 7) refazem só se o alvo ou o clipe mudou
+  }
+  function calcDiag() {
+    S.medEf = null;
+    if (!S.comp) return [];
+    const e = A.estado();
+    if (!S.ctx || e.atual?.clipe !== S.comp.clipe) return [{ sev: 1, tipo: 'outro_clipe', texto: `A composição ${S.comp.nome} é do clipe ${S.comp.clipe}; o que está na tela é ${e.atual?.clipe || '–'}. Nada é desenhado.` }];
+    // rodada 8: a mesma passada dá os textos (iguais aos de antes) e as medidas cruas do registro de avaliação
+    const m = medirEfeitos(S.ctx, S.comp);
+    S.medEf = m.medidas;
+    const d = m.avisos;
+    for (const t of C.avisosDoFormato(S.comp)) d.unshift({ sev: 1, tipo: 'formato', texto: t[0].toUpperCase() + t.slice(1) + '.' });
+    for (const l of ['direita', 'esquerda']) if ((S.comp.armas[l] ?? null) !== (e.ids[l] ?? null))
+      d.unshift({ sev: 1, tipo: 'armas', texto: `Arma da ${l}: a composição pede ${S.comp.armas[l] ?? 'nada'}, está montada ${e.ids[l] ?? 'nada'}.` });
+    return d;
+  }
+  function manual(o, valor) { o.valor = valor; o.origem = 'manual'; delete o.ciclo; }
+  const rastros = () => S.comp.trilhas.filter((t) => t.bloco === 'rastro');      // os blocos desconhecidos não se desenham
+  const rajadas = () => S.comp.trilhas.filter((t) => t.bloco === 'rajada' && C.trilhaConhecida(t));   // valor desconhecido: conservada
+  const trilha = (id) => S.comp.trilhas.find((t) => t.id === id);
+  /** os disparos das rajadas (ponto, direção, nascimentos), refeitos só quando a composição muda */
+  function disparos() {
+    if (S.dispVersao !== S.versao) {
+      S.disp = new Map();
+      for (const rj of rajadas()) {
+        const d = disparo(S.ctx, S.comp, rj);
+        S.disp.set(rj.id, { d, nasc: d.erro ? [] : nascimentos(rj, d.dir) });
+      }
+      S.dispVersao = S.versao;
+    }
+    return S.disp;
+  }
+  function particulasEm(t) {
+    const out = [], D = disparos();
+    for (const rj of rajadas()) if (rj.ligado) { const x = D.get(rj.id); if (x) out.push(...particulas(x.d, rj, t, x.nasc)); }
+    return out;
+  }
+  /** o padrão desta trilha é todo "regra" (o jogo faz hoje) ou tem "proposta"? */
+  function rotuloVolta(id) {
+    const r = S.regra?.trilhas.find((t) => t.id === id);
+    const todosRegra = r && ['inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca'].every((k) => r[k].origem === 'regra');
+    return todosRegra ? '↺ voltar para a regra' : '↺ voltar para o padrão';
+  }
+
+  // ---- desenho (antes de cada quadro da tela) ------------------------------------------------------------------------------
+  const rotulos = $('ef-rotulos');
+  function antesDeDesenhar() {
+    const e = A.estado();
+    const mostrarFitas = ativo();
+    const fonteAnc = S.ancoras ? (S.comp || S.regra) : null;
+    if (!mostrarFitas && !(fonteAnc && S.ctx)) { if (S.desenhado) { vfx.esconder(); rotulos.innerHTML = ''; S.desenhado = ''; } return; }
+    const chave = `${S.versao}|${e.modelo}|${e.t.toFixed(6)}|${S.ancoras}`;
+    if (chave === S.desenhado) { if (fonteAnc) poeRotulos(); return; }
+    S.desenhado = chave;
+    if (mostrarFitas) {
+      vfx.poeFitas(fitas(S.ctx, S.comp, e.t), (id) => S.comp.trilhas.find((t) => t.id === id));
+      vfx.poeAlvo(S.comp.alvo, ESCALA);
+      vfx.poeParticulas(particulasEm(e.t), ESCALA);
+    } else { vfx.poeFitas([], () => null); vfx.poeAlvo(null); vfx.poeParticulas([], ESCALA); }
+    if (fonteAnc && S.ctx) {
+      const r = resolver(fonteAnc, S.ctx.sk, poseEm(S.ctx, e.t), S.armas);
+      S.ancPos = Object.entries(r).map(([id, x]) => ({ id, p: x.p, erro: x.erro }));
+      vfx.poeAncoras(S.ancPos);
+      poeRotulos();
+    } else { vfx.poeAncoras(null); rotulos.innerHTML = ''; S.ancPos = null; }
+  }
+  function poeRotulos() {
+    if (!S.ancPos) return;
+    const w = A.canvas.clientWidth, h = A.canvas.clientHeight;
+    vfx.grupo.updateMatrixWorld(true);
+    rotulos.innerHTML = S.ancPos.filter((a) => a.p).map((a) => {
+      const s = vfx.naTela(a.p, A.camera, w, h);
+      return s ? `<span style="left:${s[0] + 7}px;top:${s[1] - 7}px">${esc(a.id)}</span>` : '';
+    }).join('');
+  }
+
+  // ---- linha do tempo: uma linha por trilha + o acerto ------------------------------------------------------------------
+  const caixa = $('trilhas');
+  const xDe = (f) => { const n = Math.max(2, A.estado().n); return ((f * (n - 1) + 0.5) / n) * 100; };
+  const fDe = (px, largura) => { const n = Math.max(2, A.estado().n); return Math.round((((px / largura) * n - 0.5) / (n - 1)) * 1000) / 1000; };
+  function montaTrilhas() {
+    if (!S.comp) { caixa.hidden = true; caixa.innerHTML = ''; return; }
+    caixa.hidden = false;
+    const desenha = ativo();
+    const linhas = rastros().map((t) => {
+      const a = Math.min(t.inicio.valor, t.fim.valor), b = Math.max(t.inicio.valor, t.fim.valor);
+      const cor = t.cor.valor;
+      return `<div class="trilha${t.ligado ? '' : ' desligada'}" data-id="${esc(t.id)}" title="${t.no_jogo_hoje ? 'O jogo liga este rastro hoje' : 'O jogo hoje não liga este rastro (proposta)'}"><span class="rot">${esc(t.id)}${t.no_jogo_hoje ? '' : ' (proposta)'}${t.inicio.origem === 'manual' || t.fim.origem === 'manual' ? ' · manual' : ''}</span>` +
+        `<div class="faixa" style="left:${xDe(a)}%;width:${xDe(b) - xDe(a)}%;background:${cor}55;border-color:${cor}"></div>` +
+        `<div class="alca" data-k="inicio" title="início do rastro (arraste)" style="left:${xDe(t.inicio.valor)}%"></div>` +
+        `<div class="alca" data-k="fim" title="fim do rastro (arraste)" style="left:${xDe(t.fim.valor)}%"></div><div class="cabeca"></div></div>`;
+    });
+    const T = A.estado().duracao || 1;
+    for (const rj of rajadas()) {
+      const f = (instante(S.comp, rj, T) ?? 0) / T, w = rj.vida.valor / T, preso = !!rj.quando.evento;
+      const x0 = xDe(Math.max(0, Math.min(1, f))), x1 = xDe(Math.min(1, f + w)), passa = f + w > 1;
+      const cor = rj.cor_inicio.valor;
+      linhas.push(`<div class="trilha${rj.ligado ? '' : ' desligada'}" data-id="${esc(rj.id)}" title="rajada: o marcador é o disparo (arraste para soltar do acerto); a barra é a vida das partículas">` +
+        `<span class="rot">${esc(rj.id)}${rj.no_jogo_hoje ? '' : ' (proposta)'}${preso ? '' : ' · solta'}</span>` +
+        `<div class="vida${passa ? ' passa' : ''}" style="left:${x0}%;width:${Math.max(0, x1 - x0)}%;background:${cor}33;border-color:${cor}"></div>` +
+        `<div class="marca alca" data-k="disparo" title="disparo da rajada (arraste: solta do acerto)" style="left:${x0}%;background:${cor}"></div><div class="cabeca"></div>` +
+        (preso ? '' : `<button class="volta" data-prender="${esc(rj.id)}" title="a rajada volta a seguir o acerto">prender ao acerto</button>`) + '</div>');
+    }
+    const ac = C.acerto(S.comp);
+    if (ac) linhas.push(`<div class="trilha" data-id="acerto"><span class="rot">acerto${ac.em.origem === 'manual' ? ' · manual' : ''}</span>` +
+      `<div class="marca alca" data-k="em" title="acerto do golpe (arraste)" style="left:${xDe(ac.em.valor)}%"></div><div class="cabeca"></div>` +
+      `<button class="volta" data-volta="acerto" title="voltar para a regra do jogo">↺ regra</button></div>`);
+    caixa.innerHTML = linhas.join('') + (desenha ? '' : '<div class="nota-pequena">(outro clipe na tela: as trilhas não desenham)</div>');
+    aoQuadro();
+  }
+  function aoQuadro() {
+    if (!S.comp || caixa.hidden) return;
+    const e = A.estado();
+    const x = `${xDe(e.duracao ? e.t / e.duracao : 0)}%`;
+    for (const c of caixa.querySelectorAll('.cabeca')) c.style.left = x;
+  }
+  let arrasto = null;
+  caixa.addEventListener('pointerdown', (ev) => {
+    const lin = ev.target.closest('.trilha');
+    if (!lin || !S.comp || ev.target.closest('button')) return;
+    const r = lin.getBoundingClientRect();
+    if (ev.target.classList.contains('alca')) {
+      arrasto = { id: lin.dataset.id, k: ev.target.dataset.k, r };
+      caixa.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
+    } else A.irParaFracao(Math.max(0, Math.min(1, fDe(ev.clientX - r.left, r.width))));
+  });
+  caixa.addEventListener('pointermove', (ev) => {
+    if (!arrasto) return;
+    const f = Math.max(0, Math.min(1, fDe(ev.clientX - arrasto.r.left, arrasto.r.width)));
+    if (arrasto.id === 'acerto') manual(C.acerto(S.comp).em, f);
+    else if (arrasto.k === 'disparo') {
+      const rj = trilha(arrasto.id), solta = !rj.quando.em;
+      rj.quando = { em: { valor: f, origem: 'manual' } };
+      if (solta) return mudou(true);          // o painel troca o atraso pelo "dispara em"
+    } else manual(trilha(arrasto.id)[arrasto.k], f);
+    mudou();
+  });
+  const solta = () => { arrasto = null; };
+  caixa.addEventListener('pointerup', solta);
+  caixa.addEventListener('pointercancel', solta);
+  caixa.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-volta]'), p = ev.target.closest('[data-prender]');
+    if (b) voltaRegra(b.dataset.volta);
+    if (p) prender(p.dataset.prender);
+  });
+
+  // ---- volta para o padrão (a regra do jogo, ou a proposta onde o jogo não faz) -----------------------------------------
+  function voltaRegra(id) {
+    if (!S.comp || !S.regra) return;
+    if (id === 'acerto') {
+      const r = C.acerto(S.regra), c = C.acerto(S.comp);
+      if (r && c) c.em = copia(r.em);
+    } else if (id === 'alvo') {
+      S.comp.alvo = { ...(S.regra.alvo ? copia(S.regra.alvo) : C.alvoPadrao()), ligado: S.comp.alvo?.ligado ?? true };
+    } else if (trilha(id)?.bloco === 'rajada') {
+      const c = trilha(id), r = S.regra.trilhas.find((t) => t.id === id && t.bloco === 'rajada') || C.rajadaPadrao(id, c.onde);
+      for (const k of C.VALORES_RAJADA) c[k] = copia(r[k]);
+      c.quando = copia(r.quando);
+      c.onde = copia(r.onde);
+    } else {
+      const r = S.regra.trilhas.find((t) => t.id === id), c = S.comp.trilhas.find((t) => t.id === id);
+      if (r && c) {
+        for (const k of ['inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca']) c[k] = copia(r[k]);
+        const ra = C.ancora(S.regra, r.de), ca = C.ancora(S.comp, c.de);
+        if (ra?.fracao && ca?.fracao) ca.fracao = copia(ra.fracao);
+      }
+    }
+    mudou(true);
+  }
+
+    // ---- painel da composição (coluna da esquerda) ----------------------------------------------------------------------------
+  const painel = $('ef-corpo');
+  function montaPainel() {
+    const e = A.estado();
+    $('ef-ancoras').setAttribute('aria-pressed', String(S.ancoras));
+    $('ef-desligar').disabled = !S.comp;
+    if (!S.comp) {
+      painel.innerHTML = `<p class="nota-pequena">Sem composição ativa: nada de efeito é calculado. "Nova pelo padrão" monta a do clipe na tela (${esc(e.atual?.clipe || '–')}): proposta a partir das regras do jogo, com cada valor marcado "regra" (o jogo usa hoje neste clipe) ou "proposta".</p>`;
+      $('ef-nome').value = S.regra ? S.regra.nome : '';
+      return;
+    }
+    $('ef-nome').value = S.comp.nome;
+    const desconhecidas = S.comp.trilhas.filter((t) => !C.trilhaConhecida(t));
+    painel.innerHTML = `<p class="nota-pequena" id="ef-status"></p>` + Ed.htmlAlvo(S.comp) +
+      rastros().map((t) => Ed.htmlRastro(t, S.comp, rotuloVolta(t.id))).join('') +
+      rajadas().map((t) => Ed.htmlRajada(t, S.comp, '↺ voltar para o padrão')).join('') +
+      desconhecidas.map((t) => `<p class="nota-pequena">Trilha ${esc(t.id)}: ${C.BLOCOS.includes(t.bloco) ? esc(C.desconhecidoNaTrilha(t)) : `bloco "${esc(t.bloco)}" desconhecido`} nesta bancada; conservada no arquivo, não desenhada.</p>`).join('') +
+      Ed.htmlAcerto(S.comp) + Ed.htmlAdicionar();
+    atualizaCampos();
+  }
+  function atualizaCampos() {
+    if (!S.comp) return;
+    for (const inp of painel.querySelectorAll('input[data-t]')) {
+      if (inp === document.activeElement && inp.type === 'number') continue;
+      const { t, k } = inp.dataset;
+      if (k === 'ligado') { inp.checked = !!(t === 'alvo' ? S.comp.alvo?.ligado : trilha(t)?.ligado); continue; }
+      const o = Ed.objetoDo(S.comp, t, k);
+      if (o) inp.value = Ed.paraCampo(k, o.valor);
+    }
+    for (const s of painel.querySelectorAll('small[data-o]')) {
+      const [t, k] = s.dataset.o.split('|'), o = Ed.objetoDo(S.comp, t, k);
+      s.textContent = o ? ` ${o.origem}` : '';
+      s.className = o?.origem === 'manual' ? 'manual' : '';
+    }
+    const n = C.contarOrigens(S.comp);
+    const st = $('ef-status');
+    if (st) st.textContent = `${S.comp.nome} · clipe ${S.comp.clipe} · ${n.regra} regra · ${n.proposta} proposta · ${n.manual} manual${ativo() ? '' : ' · outro clipe na tela'}`;
+  }
+  /** aplica a mudança só se a composição continua válida (senão volta e diz por quê) */
+  function tenta(muda, estrutura = false) {
+    const antes = copia(S.comp);
+    muda();
+    const erros = C.validar(S.comp);
+    if (erros.length) { S.comp = antes; msg('Valor recusado: ' + erros[0]); return mudou(); }
+    msg('');
+    mudou(estrutura);
+  }
+  function doCampo(inp) {
+    const { t, k } = inp.dataset;
+    if (!S.comp || !t) return;
+    if (k === 'ligado') return tenta(() => { (t === 'alvo' ? S.comp.alvo : trilha(t)).ligado = inp.checked; });
+    if (inp.tagName === 'SELECT') {
+      const tr = trilha(t);
+      if (k === 'onde') {
+        const i = inp.value.indexOf(':'), tipo = inp.value.slice(0, i), x = inp.value.slice(i + 1);
+        const desde = tr.onde.desde || { valor: CORTE, origem: 'proposta' };          // a parte que corta fica ao trocar de lâmina
+        return tenta(() => { tr.onde = tipo === 'contato' ? { contato: x, desde } : { ancora: x }; }, true);
+      }
+      if (k === 'direcao') return tenta(() => manual(tr.direcao, inp.value));
+      return;
+    }
+    const o = Ed.objetoDo(S.comp, t, k);
+    const v = o ? Ed.doCampo(k, inp.type, inp.value) : null;
+    if (v === null) return;
+    tenta(() => manual(Ed.objetoDo(S.comp, t, k), v));
+  }
+  painel.addEventListener('input', (ev) => { if (ev.target.matches('input[type=range], input[type=color], input[type=number]')) doCampo(ev.target); });
+  painel.addEventListener('change', (ev) => { if (ev.target.matches('input[type=checkbox], select')) doCampo(ev.target); });
+  painel.addEventListener('click', (ev) => {
+    const q = (a) => ev.target.closest(`[${a}]`);
+    let b;
+    if ((b = q('data-volta'))) voltaRegra(b.dataset.volta);
+    else if ((b = q('data-prender'))) prender(b.dataset.prender);
+    else if ((b = q('data-soltar'))) soltar(b.dataset.soltar);
+    else if ((b = q('data-remove'))) { ev.preventDefault(); remover(b.dataset.remove); }
+    else if ((b = q('data-novo'))) novo(b.dataset.novo);
+    else if (q('data-alvo-novo')) tenta(() => { S.comp.alvo = S.regra?.alvo ? copia(S.regra.alvo) : C.alvoPadrao(); }, true);
+  });
+
+  // ---- prender, soltar, tirar e pôr efeitos ----------------------------------------------------------------------------------
+  function prender(id) {
+    const rj = trilha(id);
+    if (!rj || !C.acerto(S.comp)) return msg('Não há acerto para prender a rajada.');
+    const r = S.regra?.trilhas.find((t) => t.id === id && t.bloco === 'rajada');
+    tenta(() => { rj.quando = r ? copia(r.quando) : { evento: C.acerto(S.comp).id, atraso_s: { valor: 0, origem: 'proposta' } }; }, true);
+  }
+  function soltar(id) {
+    const rj = trilha(id), T = A.estado().duracao || 1;
+    const f = Math.round(((instante(S.comp, rj, T) ?? 0) / T) * 1000) / 1000;
+    tenta(() => { rj.quando = { em: { valor: f, origem: 'manual' } }; }, true);
+  }
+  function remover(id) { tenta(() => { S.comp.trilhas = S.comp.trilhas.filter((t) => t.id !== id); }, true); }
+  const usado = (id) => [...S.comp.ancoras, ...S.comp.trilhas, ...S.comp.eventos].some((x) => String(x.id).toLowerCase() === id.toLowerCase());
+  const idLivre = (base) => { let n = 2, id = base; while (usado(id)) id = `${base}_${n++}`; return id; };
+  function novo(bloco) {
+    if (S.comp.trilhas.length >= C.MAX.trilhas) return msg(`No máximo ${C.MAX.trilhas} efeitos.`);
+    const lado = S.armas?.direita ? 'direita' : S.armas?.esquerda ? 'esquerda' : null, s = lado === 'esquerda' ? 'esq' : 'dir';
+    if (bloco === 'rastro') {
+      const r = lado && S.regra?.trilhas.find((t) => t.id === `rastro_${s}`);
+      if (!r) return msg('Sem arma na mão: não há lâmina para o rastro.');
+      return tenta(() => {
+        for (const id of [r.de, r.ate]) if (!C.ancora(S.comp, id)) S.comp.ancoras.push(copia(C.ancora(S.regra, id)));
+        S.comp.trilhas.push({ ...copia(r), id: idLivre(`rastro_${s}`) });
+      }, true);
+    }
+    tenta(() => {
+      let onde = lado ? { contato: lado } : { ancora: 'alvo_peito' };
+      if (!S.comp.alvo) S.comp.alvo = S.regra?.alvo ? copia(S.regra.alvo) : C.alvoPadrao();
+      if (!lado && !C.ancora(S.comp, 'alvo_peito')) S.comp.ancoras.push({ id: idLivre('alvo_peito'), tipo: 'alvo', ponto: 'peito' });
+      if (!lado) onde = { ancora: S.comp.ancoras.find((a) => a.tipo === 'alvo').id };
+      const rj = C.rajadaPadrao(idLivre('rajada'), onde, 0, S.comp.trilhas.length + 1);
+      const ac = C.acerto(S.comp);
+      rj.quando = ac ? { evento: ac.id, atraso_s: { valor: 0, origem: 'proposta' } } : { em: { valor: 0.5, origem: 'manual' } };
+      S.comp.trilhas.push(rj);
+    }, true);
+  }
+
+  // ---- avisos de efeito (painel da direita) ----------------------------------------------------------------------------
+  function montaAvisos() {
+    const box = $('efeitos-avisos');
+    if (!S.comp) { box.hidden = true; return; }
+    box.hidden = false;
+    $('efeitos-lista').innerHTML = S.diag.length
+      ? S.diag.map((d) => `<li class="s${d.sev}">${esc(d.texto)}</li>`).join('')
+      : '<li class="s0">Nenhum aviso.</li>';
+  }
+
+  // ---- salvar, abrir, listar, apagar -----------------------------------------------------------------------------------
+  async function listar() {
+    const r = await fetch('/composicoes.json', { cache: 'no-store' }).then((x) => x.json());
+    $('ef-lista').innerHTML = r.composicoes.length ? r.composicoes.map((c) =>
+      `<li><span>${esc(c.nome)} <small>${esc(c.clipe || '')}${c.valida === false ? ' · inválida' : ''}${c.manual ? ` · ${c.manual} manual` : ''}</small></span>` +
+      `<button data-abrir="${esc(c.nome)}">Abrir</button><button data-apagar="${esc(c.nome)}">Apagar</button></li>`).join('')
+      : '<li class="nota-pequena">Nenhuma gravada.</li>';
+    return r.composicoes;
+  }
+  async function enviar(corpo) {
+    const r = await fetch('/composicao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.erro || `erro ${r.status}`); e.conflito = r.status === 409; e.travada = r.status === 423; throw e; }
+    return d;
+  }
+  /** grava; se o nome já existe (sem diferenciar maiúsculas), só com substituir = true (a página pergunta antes) */
+  async function salvar(nome, substituir = false, extra = {}) {
+    if (!S.comp) throw new Error('sem composição ativa');
+    const c = copia(S.comp);
+    if (nome) c.nome = nome;
+    const erros = C.validar(c);
+    if (erros.length) throw new Error(erros.join('; '));
+    // rodada 8: motivo e autorizado_pelo_diretor (só para composição com revisão aprovada) vão junto; o servidor numera a revisão
+    const d = await enviar({ acao: 'gravar', composicao: C.normalizar(c), substituir, ...(extra.motivo ? { motivo: extra.motivo } : {}),
+      ...(extra.autorizado ? { autorizado_pelo_diretor: extra.autorizado } : {}) });
+    S.comp.nome = c.nome;
+    if (d.composicao?.revisao) S.comp.revisao = d.composicao.revisao;
+    await listar();
+    mudou();
+    return d;
+  }
+  async function abrir(nome) {
+    const r = await fetch('/composicao/' + encodeURIComponent(nome), { cache: 'no-store' });
+    if (!r.ok) throw new Error('não achei ' + nome);
+    return A.aplicarComposicao(await r.json());
+  }
+  async function apagar(nome) { const d = await enviar({ acao: 'apagar', nome }); await listar(); return d; }
+  const msg = (t) => { $('ef-msg').textContent = t; };
+  $('ef-salvar').addEventListener('click', async () => {
+    const nome = $('ef-nome').value.trim();
+    try {
+      const lista = await listar();
+      const igual = lista.find((x) => x.nome.toLowerCase() === nome.toLowerCase());
+      if (igual && !window.confirm(`Já existe a composição ${igual.nome}. Gravar por cima?`)) return msg('Não gravou (já existe).');
+      await salvar(nome, !!igual);
+      msg('Gravada.');
+    } catch (e) { msg('Não gravou: ' + e.message); }
+  });
+  $('ef-lista').addEventListener('click', (ev) => {
+    const a = ev.target.closest('[data-abrir]'), d = ev.target.closest('[data-apagar]');
+    if (a) abrir(a.dataset.abrir).then((r) => msg(r.ok ? `Aberta: ${a.dataset.abrir}` : 'Não abriu: ' + r.erro), (e) => msg(e.message));
+    if (d && window.confirm(`Apagar a composição ${d.dataset.apagar}? O arquivo sai da pasta composicoes/.`)) apagar(d.dataset.apagar).then(() => msg('Apagada.'), (e) => msg(e.message));
+  });
+  $('ef-nova').addEventListener('click', () => api.novaPeloPadrao());
+  $('ef-desligar').addEventListener('click', () => api.desligar());
+  $('ef-ancoras').addEventListener('click', () => api.ancoras());
+
+  const api = {
+    aoMontar, antesDeDesenhar, aoQuadro, listar, salvar, abrir, apagar,
+    novaPeloPadrao() { if (!S.regra) return false; S.comp = copia(S.regra); mudou(true); return true; },
+    desligar() { S.comp = null; mudou(true); },
+    ancoras(on = !S.ancoras) { S.ancoras = on; S.desenhado = ''; $('ef-ancoras').setAttribute('aria-pressed', String(on)); A.redesenha(); },
+    /** põe a composição (já validada) como ativa; o app já montou armas e clipe */
+    ativar(c) { S.comp = C.normalizar(c); mudou(true); },
+    /** o alvo e as rajadas para estado(): o alvo e, por rajada, o disparo e quantas partículas estão vivas agora */
+    resumo() {
+      if (!S.comp) return { alvo: null, rajadas: [] };
+      const a = S.comp.alvo, D = ativo() ? disparos() : null, t = A.estado().t;
+      return {
+        alvo: a?.tipo === 'boneco' ? { ligado: a.ligado, distancia: a.distancia.valor, lateral: a.lateral.valor, altura: a.altura.valor, raio: a.raio.valor } : null,
+        rajadas: rajadas().map((rj) => {
+          const x = D?.get(rj.id), vivas = x && rj.ligado ? particulas(x.d, rj, t, x.nasc) : [];
+          const centro = vivas.length ? [0, 1, 2].map((k) => vivas.reduce((u, q) => u + q.p[k], 0) / vivas.length) : null;
+          return { id: rj.id, ligado: rj.ligado, disparo_s: x?.d.s ?? null, erro: x?.d.erro ?? null, ponto: x?.d.p ?? null, vivas: vivas.length, centro };
+        }),
+      };
+    },
+    atual: () => (S.comp ? C.normalizar(S.comp) : null),
+    /** o contexto do clipe montado e o alvo das medidas: o da composição ativa (se ligado), senão o padrão */
+    contexto() {
+      if (!S.ctx) return null;
+      const a = ativo() ? S.comp.alvo : S.regra?.alvo;
+      return { ctx: S.ctx, clipe: S.ctxClipe, alvo: a?.tipo === 'boneco' && a.ligado ? a : null };
+    },
+    regra: () => (S.regra ? copia(S.regra) : null),
+    avisos: () => S.diag.map((d) => ({ ...d })),
+    /** rodada 8: a composição está desenhada (é do clipe na tela)? */
+    ativa: () => ativo(),
+    /** rodada 8: as medidas cruas dos efeitos da composição ativa (da última passada do diagnóstico; nada recalcula) */
+    medidasEfeito: () => (S.medEf ? S.medEf.map((m) => ({ ...m })) : null),
+    /** rodada 8 (ciclo na página): mede OUTRA composição no clipe montado, num contexto novo (não mexe no que está na tela) */
+    medirEfeitosDe(c) {
+      const e = A.estado();
+      if (!S.ctx || !e.h.clipes[c.clipe] || c.clipe !== S.ctxClipe) return null;
+      return medirEfeitos(contexto(e.h.sk, e.h.clipes[c.clipe], e.duracao, S.armas), c);
+    },
+    limites: () => ({ ...LIMITES_EFEITO }),
+    escala: ESCALA,
+  };
+  return api;
+}

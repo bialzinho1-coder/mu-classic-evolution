@@ -1,0 +1,831 @@
+{
+ "_leia": "Casos da validação das referências de medidas (rodada 7): lidos por testes/validar_golpe.mjs (pagina/perfis.js validarReferencia) e testes/validar_medidas.py (medidas.py validar). Cada caso parte de \"base\" e aplica \"trocas\" ([caminho, valor]; \"@apagar\" tira o campo; caminho vazio troca tudo). Os dois validadores têm de dar o veredito escrito em todos.",
+ "base": {
+  "formato": "bancada-medidas",
+  "versao": 2,
+  "nome": "caso",
+  "data": "2026-12-10",
+  "origem": "caso de teste",
+  "modelo": "jogo",
+  "clipe": "AttackDual",
+  "nome_no_jogo": "Attack",
+  "postura": "Dual",
+  "armas_ids": {
+   "direita": 903,
+   "esquerda": 903
+  },
+  "perfil": "ataque_duplo",
+  "ferramenta": "Tools/Bancada",
+  "unidades": "m do jogo",
+  "duracao": 0.8,
+  "acerto_s": 0.256,
+  "parametros": {
+   "alfa_corte": 0.25,
+   "beta_segurar_ms": 1.5,
+   "segurar_min_s": 0.0667
+  },
+  "alvo": {
+   "ligado": true,
+   "distancia": 2,
+   "lateral": 0,
+   "altura": 1.8,
+   "raio": 0.3
+  },
+  "medidas": [
+   {
+    "chave": "trajetoria.comprimento|direita",
+    "metrica": "trajetoria.comprimento",
+    "valor": 8.9,
+    "evidencia": {
+     "arma": "direita"
+    }
+   }
+  ],
+  "curvas": {
+   "t": [
+    0,
+    0.4,
+    0.8
+   ],
+   "armas": {
+    "direita": {
+     "ponta": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ],
+     "base": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "vel": [
+      2.5,
+      2.5,
+      2.5
+     ]
+    }
+   }
+  }
+ },
+ "casos": [
+  {
+   "veredito": "aceita",
+   "motivo": "a base",
+   "trocas": []
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "alvo null (sem alvo ligado)",
+   "trocas": [
+    [
+     [
+      "alvo"
+     ],
+     null
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "perfil null e acerto_s null",
+   "trocas": [
+    [
+     [
+      "perfil"
+     ],
+     null
+    ],
+    [
+     [
+      "acerto_s"
+     ],
+     null
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "beta null nos parâmetros (sem perfil)",
+   "trocas": [
+    [
+     [
+      "parametros",
+      "beta_segurar_ms"
+     ],
+     null
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "sem arma: curvas.armas vazio e medidas vazias",
+   "trocas": [
+    [
+     [
+      "curvas",
+      "armas"
+     ],
+     {}
+    ],
+    [
+     [
+      "medidas"
+     ],
+     []
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "modelo candidato",
+   "trocas": [
+    [
+     [
+      "modelo"
+     ],
+     "candidato"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "data 2028-02-29 (bissexto)",
+   "trocas": [
+    [
+     [
+      "data"
+     ],
+     "2028-02-29"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "campo desconhecido no topo",
+   "trocas": [
+    [
+     [
+      "extra"
+     ],
+     "x"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "medida sem evidência",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "evidencia"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medidas: [\"qualquer\"]",
+   "trocas": [
+    [
+     [
+      "medidas"
+     ],
+     [
+      "qualquer"
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida sem chave",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "chave"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida com chave vazia",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "chave"
+     ],
+     ""
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida com métrica número",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "metrica"
+     ],
+     3
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida com valor null",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "valor"
+     ],
+     null
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida com valor texto",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "valor"
+     ],
+     "8.9"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida com valor true",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "valor"
+     ],
+     true
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida com valor 1e400",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "valor"
+     ],
+     1e400
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medida com valor de 400 dígitos",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "valor"
+     ],
+     1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "evidência lista",
+   "trocas": [
+    [
+     [
+      "medidas",
+      0,
+      "evidencia"
+     ],
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "medidas não é lista",
+   "trocas": [
+    [
+     [
+      "medidas"
+     ],
+     {}
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "sem curvas.armas",
+   "trocas": [
+    [
+     [
+      "curvas",
+      "armas"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "curvas.armas lista",
+   "trocas": [
+    [
+     [
+      "curvas",
+      "armas"
+     ],
+     []
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "curvas.t com 2 pontos",
+   "trocas": [
+    [
+     [
+      "curvas",
+      "t"
+     ],
+     [
+      0,
+      0.8
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "lado desconhecido nas curvas",
+   "trocas": [
+    [
+     [
+      "curvas",
+      "armas",
+      "meio"
+     ],
+     {
+      "ponta": [],
+      "base": [],
+      "vel": []
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "vel curta",
+   "trocas": [
+    [
+     [
+      "curvas",
+      "armas",
+      "direita",
+      "vel"
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "ponto com 2 coordenadas",
+   "trocas": [
+    [
+     [
+      "curvas",
+      "armas",
+      "direita",
+      "ponta",
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "origem vazia",
+   "trocas": [
+    [
+     [
+      "origem"
+     ],
+     "   "
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "origem com quebra de linha",
+   "trocas": [
+    [
+     [
+      "origem"
+     ],
+     "a\nb"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "origem com tabulação",
+   "trocas": [
+    [
+     [
+      "origem"
+     ],
+     "a\tb"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "origem com 301 caracteres",
+   "trocas": [
+    [
+     [
+      "origem"
+     ],
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "origem com 300 caracteres",
+   "trocas": [
+    [
+     [
+      "origem"
+     ],
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "origem com surrogate solto",
+   "trocas": [
+    [
+     [
+      "origem"
+     ],
+     "a\ud800"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome_no_jogo com DEL",
+   "trocas": [
+    [
+     [
+      "nome_no_jogo"
+     ],
+     "a"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "modelo outro",
+   "trocas": [
+    [
+     [
+      "modelo"
+     ],
+     "outro"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "modelo ausente",
+   "trocas": [
+    [
+     [
+      "modelo"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "data em outro formato",
+   "trocas": [
+    [
+     [
+      "data"
+     ],
+     "10/12/2026"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "data 2026-02-30",
+   "trocas": [
+    [
+     [
+      "data"
+     ],
+     "2026-02-30"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "data 2026-13-01",
+   "trocas": [
+    [
+     [
+      "data"
+     ],
+     "2026-13-01"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "data com hora",
+   "trocas": [
+    [
+     [
+      "data"
+     ],
+     "2026-12-10T10:00"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "clipe com ponto",
+   "trocas": [
+    [
+     [
+      "clipe"
+     ],
+     "Attack.Dual"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome com ../",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "../fora"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "nome reservado do Windows",
+   "trocas": [
+    [
+     [
+      "nome"
+     ],
+     "CON"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "formato errado",
+   "trocas": [
+    [
+     [
+      "formato"
+     ],
+     "outro"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versão 1 (antes das fases novas)",
+   "trocas": [
+    [
+     [
+      "versao"
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "versão true",
+   "trocas": [
+    [
+     [
+      "versao"
+     ],
+     true
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "duração 0",
+   "trocas": [
+    [
+     [
+      "duracao"
+     ],
+     0
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "parâmetro texto",
+   "trocas": [
+    [
+     [
+      "parametros",
+      "alfa_corte"
+     ],
+     "0.25"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "parâmetros ausentes",
+   "trocas": [
+    [
+     [
+      "parametros"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "alvo sem raio",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "raio"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "alvo ausente (tem de ser null ou objeto)",
+   "trocas": [
+    [
+     [
+      "alvo"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "alvo.ligado número",
+   "trocas": [
+    [
+     [
+      "alvo",
+      "ligado"
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "armas_ids sem esquerda",
+   "trocas": [
+    [
+     [
+      "armas_ids",
+      "esquerda"
+     ],
+     "@apagar"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "armas_ids com 903.5",
+   "trocas": [
+    [
+     [
+      "armas_ids",
+      "direita"
+     ],
+     903.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "perfil com espaço",
+   "trocas": [
+    [
+     [
+      "perfil"
+     ],
+     "ataque duplo"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "referência que não é objeto",
+   "trocas": [
+    [
+     [],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "inteiro de 400 dígitos num campo desconhecido",
+   "trocas": [
+    [
+     [
+      "extra"
+     ],
+     1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    ]
+   ]
+  }
+ ]
+}

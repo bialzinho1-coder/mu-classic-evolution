@@ -160,6 +160,38 @@ export class Glb {
   }
 }
 
+// ---- a LEI DE INTERPOLAÇÃO (uma só: Node, página e a reconstrução do Godot) ---------------------------------------
+// Como a especificação do glTF (LINEAR) e o tocador do Godot: rotação por slerp pelo caminho curto (q e −q são a mesma
+// rotação), posição e escala lineares; STEP = a chave anterior; fora do intervalo, a chave da ponta.
+// Até a correção de fidelidade da E4 a conta daqui fazia lerp normalizado na rotação (igual nos quadros inteiros, onde há
+// chave; entre quadros chegava a 3 cm na ponta da lâmina dos golpes rápidos).
+
+/** slerp de dois quatérnios [x, y, z, w] pelo caminho curto; perto de paralelos, lerp normalizado (erro < 1e-9). */
+export function slerp(a, b, f) {
+  let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], s = 1;
+  if (d < 0) { d = -d; s = -1; }
+  if (d > 0.9999999) {
+    const v = [0, 1, 2, 3].map((i) => a[i] + (s * b[i] - a[i]) * f), n = Math.hypot(v[0], v[1], v[2], v[3]);
+    return v.map((x) => x / n);
+  }
+  const th = Math.acos(d), sn = Math.sin(th), wa = Math.sin((1 - f) * th) / sn, wb = (s * Math.sin(f * th)) / sn;
+  return [0, 1, 2, 3].map((i) => wa * a[i] + wb * b[i]);
+}
+/**
+ * O valor de uma trilha no instante t. tempos: lista crescente; at(k): o valor da chave k; canal: 'rotation' |
+ * 'translation' | 'scale'; interp: 'LINEAR' | 'STEP' (glTF) ou 0 (anterior) / 1 (linear) do Godot.
+ */
+export function valorNaTrilha(tempos, at, canal, interp, t) {
+  const n = tempos.length;
+  if (n === 1 || t <= tempos[0]) return at(0);
+  if (t >= tempos[n - 1]) return at(n - 1);
+  let lo = 0, hi = n - 1;                              // maior k com tempos[k] <= t
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (tempos[mid] <= t) lo = mid; else hi = mid; }
+  if (interp === 'STEP' || interp === 0) return at(lo);
+  const f = (t - tempos[lo]) / (tempos[lo + 1] - tempos[lo]), a = at(lo), b = at(lo + 1);
+  return canal === 'rotation' ? slerp(a, b, f) : a.map((x, i) => x + (b[i] - x) * f);
+}
+
 // ---- esqueleto ----------------------------------------------------------------------------------------------------
 export class Skeleton {
   constructor(glb, skin = 0) {
@@ -194,40 +226,44 @@ export class Skeleton {
 
   pos(world, name) { return pos(world[this.index[name]]); }
 
-  /** Matrizes locais das juntas no instante t (interpolação igual à de glb.py: linear, e rotação por lerp normalizado). */
-  sample(clip, t) {
-    const local = this.restLocal.slice();
-    this.nodes.forEach((node, j) => {
-      const tr = clip.canais.get(node);
-      if (!tr) return;
+  /**
+   * TRS locais das juntas no instante t: [{ translation, rotation, scale }] (undefined = o do nó), pela lei de interpolação
+   * acima (valorNaTrilha). A página põe estes valores nos ossos do three.js (poseNosOssos): o mesmo número na tela e na conta.
+   */
+  sampleTRS(clip, t) {
+    return this.nodes.map((node) => {
       const nd = this.glb.doc.nodes[node];
       const vals = { translation: nd.translation, rotation: nd.rotation, scale: nd.scale };
-      for (const path of Object.keys(tr)) {
+      const tr = clip.canais.get(node);
+      if (tr) for (const path of Object.keys(tr)) {
         const [times, values, nc, interp] = tr[path];
-        const at = (k) => Array.from(values.subarray(k * nc, k * nc + nc));
-        if (times.length === 1 || t <= times[0]) vals[path] = at(0);
-        else if (t >= times[times.length - 1]) vals[path] = at(times.length - 1);
-        else {
-          let lo = 0, hi = times.length - 1;            // maior k com times[k] <= t
-          while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (times[mid] <= t) lo = mid; else hi = mid; }
-          const k = lo;
-          const f = interp === 'STEP' ? 0 : (t - times[k]) / (times[k + 1] - times[k]);
-          const a = at(k); let b = at(k + 1);
-          if (path === 'rotation') {
-            if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0) b = b.map((x) => -x);
-            const v = a.map((x, i) => x + (b[i] - x) * f);
-            const n = Math.hypot(...v);
-            vals[path] = v.map((x) => x / n);
-          } else vals[path] = a.map((x, i) => x + (b[i] - x) * f);
-        }
+        vals[path] = valorNaTrilha(times, (k) => Array.from(values.subarray(k * nc, k * nc + nc)), path, interp, t);
       }
-      local[j] = trs(vals.translation, vals.rotation, vals.scale);
+      return vals;
     });
-    return local;
+  }
+  /** Matrizes locais das juntas no instante t (a mesma lei; nos quadros inteiros, igual à de glb.py). */
+  sample(clip, t) {
+    return this.sampleTRS(clip, t).map((v, j) => (clip.canais.has(this.nodes[j]) ? trs(v.translation, v.rotation, v.scale) : this.restLocal[j]));
   }
 
   /** Matrizes de pele (mundo da junta × inversa da ligação) de uma pose. */
   skinMats(world) { return world.map((w, i) => mul(w, this.ibm[i])); }
+}
+
+/**
+ * Põe a pose do instante t nos ossos da página (objetos com position/quaternion/scale.fromArray, os do three.js), pela
+ * MESMA conta do Node (Skeleton.sampleTRS). ossos: { nome da junta (Skeleton.names) -> osso }.
+ */
+export function poseNosOssos(sk, clip, t, ossos) {
+  const L = sk.sampleTRS(clip, t);
+  sk.names.forEach((nm, i) => {
+    const o = ossos[nm], v = L[i];
+    if (!o) return;
+    o.position.fromArray(v.translation || [0, 0, 0]);
+    o.quaternion.fromArray(v.rotation || [0, 0, 0, 1]);
+    o.scale.fromArray(v.scale || [1, 1, 1]);
+  });
 }
 
 /** Posições (Float64Array n*3) dos vértices escolhidos (idx) com a pose dada. */

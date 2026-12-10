@@ -1,0 +1,135 @@
+{
+ "formato": "bancada-regressao-pico",
+ "versao": 1,
+ "lei_de_interpolacao": "glb.js valorNaTrilha (slerp na rotação)",
+ "data": "2026-12-10",
+ "nota": "Regressão, não esperado: o pico da velocidade da ponta e o alcance na grade de 1/120 s e na amostragem fina (1/2400 s) de cada golpe do alcance, armas padrão da postura. Ver validar_golpe.mjs, seção 2.",
+ "golpes": {
+  "Attack|direita": {
+   "pico_grade_ms": 63.03740469795912,
+   "pico_fino_ms": 64.83980768389202,
+   "alcance_grade_m": 1.4086398562099987,
+   "alcance_fino_m": 1.4329422496215387
+  },
+  "Attack2|direita": {
+   "pico_grade_ms": 49.18327061512665,
+   "pico_fino_ms": 50.97392136221784,
+   "alcance_grade_m": 1.4460264559400111,
+   "alcance_fino_m": 1.4478055878766602
+  },
+  "SkillDown|direita": {
+   "pico_grade_ms": 67.33949003365836,
+   "pico_fino_ms": 69.21134181225617,
+   "alcance_grade_m": 1.468687804508028,
+   "alcance_fino_m": 1.46928578231989
+  },
+  "SkillUp|direita": {
+   "pico_grade_ms": 47.64916929354079,
+   "pico_fino_ms": 49.02091537976342,
+   "alcance_grade_m": 1.3243083855922508,
+   "alcance_fino_m": 1.325572436130984
+  },
+  "SkillSpin|direita": {
+   "pico_grade_ms": 48.30607813187508,
+   "pico_fino_ms": 50.9325119689337,
+   "alcance_grade_m": 1.6829083932996278,
+   "alcance_fino_m": 1.6857533253473358
+  },
+  "SkillSlash|direita": {
+   "pico_grade_ms": 63.05897381857851,
+   "pico_fino_ms": 65.82399208824069,
+   "alcance_grade_m": 1.3977675933146185,
+   "alcance_fino_m": 1.3978495547752154
+  },
+  "SkillThrust|direita": {
+   "pico_grade_ms": 12.399619171473677,
+   "pico_fino_ms": 13.222059442846211,
+   "alcance_grade_m": 1.7197824016202357,
+   "alcance_fino_m": 1.7197824016202357
+  },
+  "SkillCyclone|direita": {
+   "pico_grade_ms": 67.04344023497227,
+   "pico_fino_ms": 69.8159708846261,
+   "alcance_grade_m": 1.3319742653323823,
+   "alcance_fino_m": 1.3519418317038725
+  },
+  "SkillRage|direita": {
+   "pico_grade_ms": 85.58394777378189,
+   "pico_fino_ms": 89.87074331611012,
+   "alcance_grade_m": 1.49187674302704,
+   "alcance_fino_m": 1.5129234457516323
+  },
+  "SkillDeathStab|direita": {
+   "pico_grade_ms": 18.614665021541672,
+   "pico_fino_ms": 20.288492121886268,
+   "alcance_grade_m": 1.5792039095120816,
+   "alcance_fino_m": 1.579259524225487
+  },
+  "SkillImpale|direita": {
+   "pico_grade_ms": 39.077697086901,
+   "pico_fino_ms": 44.185264726690136,
+   "alcance_grade_m": 1.5262803392454936,
+   "alcance_fino_m": 1.5263026291548139
+  },
+  "SkillSlash2H|direita": {
+   "pico_grade_ms": 51.997024839345855,
+   "pico_fino_ms": 55.19750541613105,
+   "alcance_grade_m": 1.7340475911438504,
+   "alcance_fino_m": 1.7340475911438504
+  },
+  "SkillImpale2H|direita": {
+   "pico_grade_ms": 22.77730706928374,
+   "pico_fino_ms": 23.005849543683127,
+   "alcance_grade_m": 1.8979453557701946,
+   "alcance_fino_m": 1.8979491525614394
+  },
+  "SkillDefense|direita": {
+   "pico_grade_ms": 25.85867702846641,
+   "pico_fino_ms": 26.16537849527862,
+   "alcance_grade_m": 1.1643667859136895,
+   "alcance_fino_m": 1.1664823542221268
+  },
+  "AttackDual|direita": {
+   "pico_grade_ms": 48.06581649134912,
+   "pico_fino_ms": 48.999303402565054,
+   "alcance_grade_m": 1.521149338478989,
+   "alcance_fino_m": 1.5304398462399968
+  },
+  "AttackDual|esquerda": {
+   "pico_grade_ms": 49.31329110132512,
+   "pico_fino_ms": 50.478270882791435,
+   "alcance_grade_m": 1.551983459511107,
+   "alcance_fino_m": 1.552260088248733
+  },
+  "AttackDual2|direita": {
+   "pico_grade_ms": 11.919359946174177,
+   "pico_fino_ms": 12.260050031209008,
+   "alcance_grade_m": 1.5136222847650291,
+   "alcance_fino_m": 1.5136222847650291
+  },
+  "AttackDual2|esquerda": {
+   "pico_grade_ms": 16.780483581308143,
+   "pico_fino_ms": 16.86246619085466,
+   "alcance_grade_m": 1.3447752234577564,
+   "alcance_fino_m": 1.3447752234577564
+  },
+  "Attack2H|direita": {
+   "pico_grade_ms": 88.06213200741439,
+   "pico_fino_ms": 102.37699937610496,
+   "alcance_grade_m": 1.7335788763472222,
+   "alcance_fino_m": 1.7346291209723452
+  },
+  "Attack2H2|direita": {
+   "pico_grade_ms": 36.02766074012505,
+   "pico_fino_ms": 37.756784785750654,
+   "alcance_grade_m": 1.6937069510389071,
+   "alcance_fino_m": 1.6939108149652533
+  },
+  "SkillSpin2H|direita": {
+   "pico_grade_ms": 45.40935367906645,
+   "pico_fino_ms": 47.06398315733214,
+   "alcance_grade_m": 1.697181382191674,
+   "alcance_fino_m": 1.702550887158065
+  }
+ }
+}

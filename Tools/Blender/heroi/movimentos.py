@@ -27,7 +27,8 @@ As duracoes e os nomes dos clipes sao contrato com o cliente (AnimationRules, Ga
     anda para tras exatamente a 2,2 m/s e 4,5 m/s (no tamanho do jogo, 1,8 m), entao o clipe toca a 1,0x e nao desliza.
     Os outros herois ainda contam com 1,75/3,5 no cliente: antes de gravar esta base neles, o cliente tem de passar a
     usar 2,2/4,5 para eles tambem.
-  - cadencia: Walk 0,833 s (144 passos/min), Run 0,70 s (171 passos/min, com voo): passada longa, nao passo rapido.
+  - cadencia: Walk 0,733 s (164 passos/min; era 0,833 s ate 2026-12-09), Run 0,70 s (171 passos/min, com voo).
+    O jogo entra no andar numa fase medida do clipe (Game.Players.cs, StartPhasesOf): se a passada mudar, medir de novo.
 """
 import copy
 import math
@@ -383,11 +384,27 @@ def _foot_cycle(q, S, beta, x_off, g):
 # Pes por baixo do quadril: z puxa cada tornozelo para dentro (em comprimentos de perna) a partir do descanso, que
 # no Dark Knight tem os tornozelos a 42 cm um do outro (pernas em A). z = -0,170 deixa 12 a 15 cm entre as linhas dos
 # tornozelos andando; -0,190, 8 a 12 cm correndo (gente anda com uns 10 cm entre as linhas dos pes).
-# Passada longa em vez de passo rapido: Walk 25 quadros (0,833 s = 144 passos/min), Run 21 quadros (0,70 s = 171
-# passos/min, com voo: cada pe fica no chao 30% do ciclo).
-WALK = dict(length=25 / FPS, beta=0.57, x_off=-0.070,
-            foot=dict(strike=18.0, strike_end=0.16, lift=56.0, lift_start=0.50, lift_pow=1.3, lift_end=0.62, clear=0.055, peak=0.42,
+# Run 21 quadros (0,70 s = 171 passos/min, com voo: cada pe fica no chao 30% do ciclo).
+# Walk (refeito em 2026-12-09; antes 25 quadros, 0,833 s, com o joelho travando reto quando o pe saia do chao): 22
+# quadros (0,733 s = 164 passos/min; par, para a perna direita ser a esquerda meio ciclo depois nas chaves). Com a
+# velocidade de 2,2 m/s fixa, a passada de 0,833 s (92 cm por passo) era longa demais para esta perna (84,6 cm do
+# quadril ao tornozelo, tornozelo a 13,7 cm do chao): o pe de tras so era alcancado com a perna travada esticada. Com
+# 0,733 s o passo fica em 81 cm.
+#   beta    fracao do ciclo com o pe no chao (o pe sai a 55%)
+#   x_off   centro do apoio (comprimentos de perna a partir do descanso): +0,02 = o pe toca um pouco mais a frente e
+#           sai menos atras (com -0,07, como era, o calcanhar teria de subir mais de 80 graus)
+#   drive   ate onde o joelho de apoio comanda a altura do quadril (_walk_hip_y)
+#   heel    subida minima do calcanhar (graus, potencia, desde onde) no fim do apoio (_walk_heel)
+#   pelvis_yaw  giro da bacia com a perna (graus), o mesmo de antes
+#   foot    os mesmos campos de _foot_cycle; na caminhada so valem os do rumo do pe (x, z, yaw, knee_out, strike,
+#           strike_end, strike_from, swing_z, lift_end): a altura do pe e o calcanhar sao resolvidos em walk()
+WALK = dict(length=22 / FPS, beta=0.55, x_off=0.02, drive=0.45, lift_max=80.0, pelvis_yaw=8.0, heel=(18.0, 1.8, 0.34),
+            foot=dict(strike=18.0, strike_end=0.16, lift=0.0, lift_start=0.50, lift_pow=1.3, lift_end=0.45, clear=0.055, peak=0.42,
                       strike_from=0.62, yaw=2.0, knee_out=1.0, z=-0.170, swing_z=0.012))
+# dobra do joelho (graus) ao longo do ciclo de uma perna, como gente anda: toca quase reto (8), dobra ao receber o peso
+# (17 a 13%), quase estica no meio do apoio (12 a 36%: menos que isso a perna fica no limite de alcance), dobra antes
+# de o pe sair (33 a 55%, quando o pe sai) e bem mais no balanco (60 a 70%), esticando de novo para tocar
+WALK_KNEE = [(0.0, 8.0), (0.13, 17.0), (0.36, 12.0), (0.55, 33.0), (0.70, 60.0), (0.85, 32.0)]
 RUN = dict(length=21 / FPS, beta=0.30, x_off=-0.24,
            foot=dict(strike=6.0, strike_end=0.18, lift=62.0, lift_start=0.40, lift_pow=1.2, lift_end=0.70, kick=0.45, clear=0.40, peak=0.40,
                      strike_from=0.75, yaw=1.0, knee_out=1.0, z=-0.190, swing_z=0.015))
@@ -455,7 +472,8 @@ def _gait_arms(P, w, T, ph, g, fist, shrug, back_max, clav=(0.0, 0.0, 0.0)):
     return a
 
 
-def walk(t, leg_len=0.47):
+def _walk_pose(t, leg_len):
+    """A caminhada sem a altura do quadril e sem o calcanhar/altura do pe resolvidos (walk() completa)."""
     cfg = WALK
     T = cfg["length"]
     p = (t / T) % 1.0
@@ -465,16 +483,156 @@ def walk(t, leg_len=0.47):
     P = stand()
     P["footL"] = _foot_cycle(p, S, cfg["beta"], cfg["x_off"], cfg["foot"])
     P["footR"] = _foot_cycle((p + 0.5) % 1.0, S, cfg["beta"], cfg["x_off"], cfg["foot"])
-    c2 = math.cos(2 * w - 0.35)                    # dois altos e baixos por ciclo: baixo logo depois do pe tocar
+    for k in ("footL", "footR"):
+        P[k]["pos"][1] = 0.0
+        P[k]["lift"] = 0.0
+    c2 = math.cos(2 * w - 0.35)
     lg = math.cos(w - ph)                          # + = pe esquerdo na frente
     # O quadril passa por cima do pe de apoio (de lado) e a bacia gira com a perna (+-8 graus: o lado da perna que vai
     # a frente vem junto); os ombros giram ao contrario (+-8 graus no mundo), entao o peito gira +-16 sobre a bacia.
     # O peito tomba contra a bacia (um ombro sobe quando o outro desce) e a cabeca balanca atrasada: nada de bloco.
-    P["hip"] = [0.006 * math.cos(2 * w + 0.6), -0.056 - 0.024 * c2, -0.014 * math.sin(w - 0.25)]
-    P["hip_rot"] = [-8.0 * lg, 4.0 + 0.8 * c2, 3.0 * math.sin(w - 0.2)]
+    # A altura do quadril (P["hip"][1]) e resolvida em walk() pela dobra do joelho de apoio.
+    P["hip"] = [0.006 * math.cos(2 * w + 0.6), 0.0, -0.014 * math.sin(w - 0.25)]
+    P["hip_rot"] = [-cfg["pelvis_yaw"] * lg, 4.0 + 0.8 * c2, 3.0 * math.sin(w - 0.2)]
     P["spine"] = [16.0 * math.cos(w - ph - 0.15), 2.0 - 0.8 * math.cos(2 * w - 0.9), -3.5 * math.sin(w - 0.35)]
     P["head"] = [-1.5 * math.cos(w - ph - 0.4), -2.0 + 1.0 * math.cos(2 * w - 1.6), 1.2 * math.sin(w - 0.6)]
     _gait_arms(P, w, T, ph, WALK_ARMS, 0.3, 0.0, 20.0, WALK_CLAV)
+    return P
+
+
+def _periodic_curve(keys, q):
+    """Curva periodica (periodo 1) por pontos (q, valor), cubica monotona entre eles (Fritsch-Carlson): passa pelos
+    pontos, nao passa dos extremos e tem derivada continua."""
+    q = q % 1.0
+    n = len(keys)
+    xs = [k[0] for k in keys] + [keys[0][0] + 1.0]
+    ys = [k[1] for k in keys] + [keys[0][1]]
+    d = [(ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]) for i in range(n)]
+    m = []
+    for i in range(n):
+        a, b = d[i - 1], d[i]
+        m.append(0.0 if a * b <= 0 else 2.0 / (1.0 / a + 1.0 / b))
+    m.append(m[0])
+    i = max(j for j in range(n) if xs[j] <= q)
+    h = xs[i + 1] - xs[i]
+    return _hermite(ys[i], ys[i + 1], m[i] * h, m[i + 1] * h, (q - xs[i]) / h)
+
+
+def walk_knee(q):
+    """Dobra do joelho pedida (graus) ao longo do ciclo de uma perna (q = 0: o calcanhar toca o chao)."""
+    return _periodic_curve(WALK_KNEE, q)
+
+
+def _walk_drive(t, side, rig):
+    """Altura do quadril (comprimentos de perna, a partir do descanso) que deixa o joelho de apoio do lado side com a
+    dobra pedida, o pe plano (ou so com a ponta erguida, no contato) onde a pose o pos."""
+    P = _walk_pose(t, rig.leg_len)
+    s = "Left" if side == "L" else "Right"
+    q = (t / WALK["length"] + (0.0 if side == "L" else 0.5)) % 1.0
+    hj = rig.hip_joint(P, s)
+    F = P["foot" + side]
+    F["lift"] = _walk_heel(q)
+    ank = rig.foot(s, F)[0]
+    d = rig.leg_reach(s, walk_knee(q))
+    h2 = d * d - (hj[0] - ank[0]) ** 2 - (hj[2] - ank[2]) ** 2
+    return (ank[1] + math.sqrt(max(h2, 0.0)) - hj[1]) / rig.leg_len
+
+
+def _walk_hip_y(t, rig):
+    """Altura do quadril. Do contato (q = 0) ate WALK["drive"] do ciclo, o joelho da perna de apoio manda (a dobra
+    pedida em walk_knee, pe plano); dai ate o outro pe tocar, uma curva suave (hermite) liga as duas pontas, com a
+    inclinacao de cada uma. Assim a perna que vai tocar o chao chega nele com a dobra pedida e o quadril nao da tranco."""
+    T = WALK["length"]
+    p = (t / T) % 1.0
+    qa = p % 0.5
+    side = "L" if p < 0.5 else "R"
+    other = "R" if side == "L" else "L"
+    qd = WALK["drive"]
+    if qa <= qd:
+        return _walk_drive(t, side, rig)
+    e = 0.002 * T
+    t0 = t - (qa - qd) * T
+    t1 = t0 + (0.5 - qd) * T
+    y0, y1 = _walk_drive(t0, side, rig), _walk_drive(t1, other, rig)
+    m0 = (y0 - _walk_drive(t0 - e, side, rig)) / e
+    m1 = (_walk_drive(t1 + e, other, rig) - y1) / e
+    return _hermite(y0, y1, m0 * (t1 - t0), m1 * (t1 - t0), (t - t0) / (t1 - t0))
+
+
+def _walk_lift(P, s, q, rig):
+    """Calcanhar do pe de apoio no fim do apoio: o quanto ele sobe (girando na ponta do pe) para o joelho dobrar o
+    que walk_knee pede. Se o pe plano ja deixa o joelho dobrado isso ou mais, o calcanhar fica no chao."""
+    F = dict(P["foot" + s[0]])
+    hj = rig.hip_joint(P, s)
+    d = rig.leg_reach(s, walk_knee(q))
+
+    def dist(lift):
+        F["lift"] = lift
+        return float(np.linalg.norm(rig.foot(s, F)[0] - hj))
+    if dist(0.0) <= d:
+        return 0.0
+    lo, hi = 0.0, WALK["lift_max"]
+    if dist(hi) > d:
+        return hi
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        if dist(mid) > d:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def _walk_heel(q):
+    """Subida minima do calcanhar no fim do apoio (graus): comeca devagar em WALK["drive"] e chega a WALK["heel"][0]
+    quando o pe sai, para o pe nao virar de uma vez na ultima hora (e o joelho comeca a dobrar junto)."""
+    h0, power, q0 = WALK["heel"]
+    x = (q - q0) / (WALK["beta"] - q0)
+    return 0.0 if x <= 0 else h0 * min(x, 1.0) ** power
+
+
+def _walk_lift_at(t, s, q, rig):
+    """Subida do calcanhar do pe de apoio numa pose completa (quadril resolvido) do instante t."""
+    P = _walk_pose(t, rig.leg_len)
+    P["hip"][1] = _walk_hip_y(t, rig)
+    return max(_walk_lift(P, s, q, rig), _walk_heel(q))
+
+
+def walk(t, leg_len=0.47, rig=None):
+    """Caminhada (refeita em 2026-12-09: o joelho travava reto ao tirar o pe do chao e parecia mancar).
+    O joelho segue uma curva de gente (walk_knee: toca o chao quase reto, dobra um pouco ao receber o peso, quase
+    estica no meio do apoio, dobra antes de o pe sair e bem mais no balanco) e o resto se ajusta a ela:
+      - pe de apoio plano no chao andando para tras a velocidade do chao (nao desliza);
+      - altura do quadril: a que da essa dobra ao joelho de apoio (_walk_hip_y);
+      - fim do apoio: o calcanhar sobe girando na ponta do pe o quanto o joelho pede (_walk_lift);
+      - balanco: o tornozelo vai para a frente como antes e a altura dele sai da dobra pedida do joelho.
+    Precisa do Rig (as contas usam o comprimento e o lugar de cada osso da perna)."""
+    if rig is None:
+        raise ValueError("walk() precisa do rig (gerar.py e trocar_clipes.py passam)")
+    cfg = WALK
+    T = cfg["length"]
+    p = (t / T) % 1.0
+    L = rig.leg_len
+    P = _walk_pose(t, L)
+    P["hip"][1] = _walk_hip_y(t, rig)
+    beta = cfg["beta"]
+    for side, q in (("L", p), ("R", (p + 0.5) % 1.0)):
+        s = "Left" if side == "L" else "Right"
+        F = P["foot" + side]
+        if q < beta:
+            F["lift"] = _walk_heel(q) if q < cfg["drive"] else max(_walk_lift(P, s, q, rig), _walk_heel(q))
+            continue
+        # balanco: o calcanhar que saiu erguido volta a ficar plano; a altura sai do joelho
+        u = (q - beta) / (1 - beta)
+        t_off = t - (q - beta) * T
+        F["lift"] = _walk_lift_at(t_off, s, beta - 1e-6, rig) * (1 - _smooth(u / cfg["foot"]["lift_end"]))
+        hj = rig.hip_joint(P, s)
+        F["pos"][1] = 0.0
+        ank = rig.foot(s, F)[0]
+        d = rig.leg_reach(s, walk_knee(q))
+        h2 = d * d - (hj[0] - ank[0]) ** 2 - (hj[2] - ank[2]) ** 2
+        y = hj[1] - math.sqrt(max(h2, 0.0))
+        F["pos"][1] = max(y - ank[1], 0.0) / L
     return P
 
 
@@ -1026,8 +1184,8 @@ def _counter_yaw(P, k, kr=0.0):
         P[key] = [float(x) for x in Rs @ np.array(P[key], float)]
 
 
-def walk_dual(t, leg_len=0.47):
-    P = walk(t, leg_len)
+def walk_dual(t, leg_len=0.47, rig=None):
+    P = walk(t, leg_len, rig)
     T = WALK["length"]
     return _gait_dual(P, 2 * math.pi * ((t / T) % 1.0), T, _leg_phase(WALK, _stride(WALK, WALK_CLIP_SPEED, leg_len)), WALK_DUAL, WALK_CLAV)
 
@@ -1136,8 +1294,8 @@ def idle_2h(t, length=6.0):
 
 
 # andando e correndo: o espadao fica em pe nas maos (video), so balanca um pouco com o passo (o peito ja gira com a bacia)
-def walk_2h(t, leg_len=0.47):
-    P = walk(t, leg_len)
+def walk_2h(t, leg_len=0.47, rig=None):
+    P = walk(t, leg_len, rig)
     P["handR"].pop("clav_up", None)      # espadao: as duas maos no cabo, os ombros nao alternam (fica de fora por ora)
     T = WALK["length"]
     w = 2 * math.pi * ((t / T) % 1.0)
@@ -1284,7 +1442,7 @@ SKILL_IMPALE_2H = [(0.0, stand_pole(), "s"), (0.07, _i_low, "in"), (0.15, _i_pul
 
 CLIPS = {
     "Idle": dict(length=6.0, pose=idle, loop=True),
-    "Walk": dict(length=WALK["length"], pose=walk, loop=True, gait=True),
+    "Walk": dict(length=WALK["length"], pose=walk, loop=True, gait=True, rig=True),
     "Run": dict(length=RUN["length"], pose=run, loop=True, gait=True),
     "Hit": dict(length=22 / FPS, pose=clip_keys(HIT, {"head": 0.03}, "Hit")),
     "Death": dict(length=70 / FPS, pose=clip_keys(DEATH, None, "Death")),
@@ -1307,12 +1465,12 @@ CLIPS = {
     "SkillDefense": dict(length=1.0, pose=clip_keys(SKILL_DEFENSE, {"head": 0.03}, "SkillDefense")),
     # por tipo de arma (nomes sao contrato com o cliente)
     "IdleDual": dict(length=6.0, pose=idle_dual, loop=True),
-    "WalkDual": dict(length=WALK["length"], pose=walk_dual, loop=True, gait=True),
+    "WalkDual": dict(length=WALK["length"], pose=walk_dual, loop=True, gait=True, rig=True),
     "RunDual": dict(length=RUN["length"], pose=run_dual, loop=True, gait=True),
     "AttackDual": dict(length=0.8, pose=clip_keys(ATTACK_DUAL, LAG, "AttackDual")),
     "AttackDual2": dict(length=0.8, pose=clip_keys(ATTACK_DUAL2, LAG, "AttackDual2")),
     "Idle2H": dict(length=6.0, pose=idle_2h, loop=True),
-    "Walk2H": dict(length=WALK["length"], pose=walk_2h, loop=True, gait=True),
+    "Walk2H": dict(length=WALK["length"], pose=walk_2h, loop=True, gait=True, rig=True),
     "Run2H": dict(length=RUN["length"], pose=run_2h, loop=True, gait=True),
     "Attack2H": dict(length=1.0, pose=clip_keys(ATTACK_2H, {"head": 0.03}, "Attack2H")),
     "Attack2H2": dict(length=1.0, pose=clip_keys(ATTACK_2H2, {"head": 0.03}, "Attack2H2")),

@@ -210,3 +210,14 @@
 | 198 | Habilidade em volta do personagem sai no ar, sem ninguém por perto, como no MU original | 🟡 Aguardando o Diretor | 235 |  |
 | 199 | Golpe de área no ar só fora da cidade | APROVADA | 236 | [`DEC-199_golpe_no_ar_na_zona_segura.md`](DEC-199_golpe_no_ar_na_zona_segura.md) |
 | 200 | Bancada de Animação: página para ver, medir e aprovar as animações do herói | 🟡 Aguardando o Diretor | 237 |  |
+| 201 | Bancada de Animação, rodadas 2 e 3: marcha medida, modelo candidato ao lado do jogo e painel de vídeo de referência | 🟡 Aguardando o Diretor | 238 |  |
+| 202 | Caminhada do herói: candidato corrigido, esperando o olho do Diretor; o jogo não mudou | 🟡 Aguardando o Diretor | 239 |  |
+| 203 | Bancada de Animação, rodada 4 (esqueleto, pesos e deformação) e o diagnóstico da calça que deforma na caminhada | 🟡 Aguardando o Diretor | 240 |  |
+| 204 | Bancada de Animação: plano de expansão aprovado (animação, VFX e habilidades numa ferramenta só) e a Entrega 1 (composição, âncoras, rastro, trilhas) | ✅ Aprovado | 241 |  |
+| 205 | Bancada de Animação, Entrega 2 do plano #204 (rodada 6): alvo de treinamento, rajada de partículas no acerto e formato 1.1 da composição | ✅ Aprovado | 242 |  |
+| 206 | Bancada de Animação, rodada 7: referências, perfis de movimento e sistema de qualidade (medidas do golpe), e o achado do alcance dos golpes | 🟡 Sistema ordenado; valores aguardam | 243 |  |
+| 207 | Bancada de Animação como possível produto: hipótese estratégica registrada, não decisão de implementação | 🟡 Hipótese; nada a implementar | 244 |  |
+| 208 | Bancada de Animação, Entrega 3 do plano #204 (rodada 8): efeitos no registro de avaliação, captura e folha de quadros, versões de composição,… | 🟡 Entrega feita; limites aguardam | 245 |  |
+| 209 | Alcance dos golpes: a lâmina não precisa chegar ao corpo do monstro, por enquanto | APROVADA (alternativa A, por enquanto) | 246 | [`DEC-209_alcance_dos_golpes.md`](DEC-209_alcance_dos_golpes.md) |
+| 210 | Bancada de Animação, Entrega 4 do plano #204: a composição lida no Godot e comparada em números com a bancada; o achado das chaves que a… | 🟡 Entrega feita; tolerâncias aguardam | 247 |  |
+| 211 | Otimizador de animação desligado na importação do modelo do herói | APROVADA (alternativa A) | 248 | [`DEC-211_otimizador_de_animacao_na_importacao.md`](DEC-211_otimizador_de_animacao_na_importacao.md) |
