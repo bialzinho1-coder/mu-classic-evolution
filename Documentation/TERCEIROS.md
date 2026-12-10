@@ -30,7 +30,7 @@ Anteriores à #165, de outra decisão: as imagens de folha e de raminho CC0 da c
 
 | Nome | Endereço | Licença | Versão | Uso |
 |---|---|---|---|---|
-| three.js | https://threejs.org (código em https://github.com/mrdoob/three.js) | MIT | 0.170.0 | **Só a página do visualizador** (`Tools/Visualizador/pagina/index.html`, decisão #166). A página carrega o three.js da rede (jsDelivr); nenhum arquivo dele entra no repositório nem no jogo. O cliente do jogo continua em Godot |
+| three.js | https://threejs.org (código em https://github.com/mrdoob/three.js) | MIT | 0.170.0 | **Só as páginas de ferramenta**: o visualizador de Lorencia (`Tools/Visualizador/pagina/index.html`, decisão #166) e a Bancada de Animação (`Tools/Bancada/pagina/`, 2026-12-09; usa também `GLTFLoader` e `OrbitControls` do mesmo pacote). As páginas carregam o three.js da rede (jsDelivr); nenhum arquivo dele entra no repositório nem no jogo. O cliente do jogo continua em Godot |
 
 ## Baixado e não usado
 

@@ -36,5 +36,6 @@ Thumbs.db
 *.blend
 *.blend1
 /Tools/Visualizador/saida/
+/Tools/Bancada/saida/
 # Vídeos do MU original gravados pelo Diretor como referência de movimento (só para olhar; nunca versionar).
 /Research/VideosMU/
