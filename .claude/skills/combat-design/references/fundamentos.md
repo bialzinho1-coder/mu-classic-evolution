@@ -22,7 +22,7 @@ Fonte: `Documentation/CLASSES_MODERNAS_LVL400.md` §1; `Documentation/SKILLS_CLA
 | Tipo | Função | Nível | MP (% máx.) | AG | Recarga base | Multiplicador | Observação de PvP |
 |---|---|---|---|---|---|---|---|
 | Básica | Alvo único | 1 | 5% | — | 1 s | 1,0 | Pipeline inteiro de PvP |
-| Área | Vários alvos | 60 | 12% | — | 6 s | 0,7 por alvo | Jogador só no Chaos Castle/cerco, ou com Ctrl (`H/SkillService.cs:513-536`) |
+| Área | Vários alvos | 60 | 12% | — | 6 s | 0,7 por alvo | Jogador só no Chaos Castle/cerco, ou com Ctrl (`H/SkillService.cs:522-545`) |
 | Mobilidade | Deslocar + efeito | 120 | 10% | — | 10 s | 0,5 | Deslocamento não implementado (#48); controle do catálogo não aplicado |
 | Buff | Próprio ou de grupo | 180 | 15% | — | 20 s | — | Alguns efeitos não valem no PvP (H-10) |
 | Avançada | Golpe forte | 250 | 18% | 30% | 15 s | 1,1 | Redução de PvP de 40% no catálogo, não aplicada (H-9) |
@@ -36,24 +36,24 @@ Valores do padrão das classes modernas (#36, #37, #39, #50). As habilidades do 
 - **AG:** fixo (`AgCost`, habilidades do original) ou fração do máximo (`P/SkillCatalog.cs:13`); máximo por classe e recarga a cada 3 s: 5% do máximo no DK, 3% nas outras, +2, +3 na cidade (`P/VitalsRules.cs:38-56`).
 - **Recarga:** `base × max(0,5; 1 − Agi/100)` (`P/CombatFormulas.cs:212-213`): com Agilidade 50 já se chega ao piso. Para desenhar, use a recarga base ÷ 2 como a real do jogo médio e alto.
 - **Sem recarga global:** cada habilidade tem a sua (`H/SkillCooldownRegistry.cs:15-26`), e o ataque normal a dele (`H/AttackCooldownRegistry.cs:14-24`). A janela de burst é a soma.
-- **Ordem da cobrança:** todas as checagens, depois a recarga, depois MP e AG (`H/SkillService.cs:66-192`; #66). Golpe que erra ou controle recusado pela imunidade **já pagou**.
+- **Ordem da cobrança:** todas as checagens, depois a recarga, depois MP e AG (`H/SkillService.cs:66-194`; #66). Golpe que erra ou controle recusado pela imunidade **já pagou**.
 
 ## 4. Alcance, área e formato
 
-Corpo a corpo 35, habilidade 70, área 60, arco 70, aliado 70 (`H/MonsterWorld.cs:9-11`; `P/ArcheryRules.cs:19`; `P/ClassicSkills.cs:72`). Formatos: alvo único, em volta de quem lança, na área do alvo, em linha, leque de 3 alvos (`P/ClassicSkills.cs:74-90`). Habilidade que atinge vários **não** se usa em jogador como alvo único (`H/SkillService.cs:486-487`); vai pelo caminho de área.
+Corpo a corpo 35, habilidade 70, área 60, arco 70, aliado 70 (`H/MonsterWorld.cs:9-11`; `P/ArcheryRules.cs:19`; `P/ClassicSkills.cs:72`). Formatos: alvo único, em volta de quem lança, na área do alvo, em linha, leque de 3 alvos (`P/ClassicSkills.cs:74-90`). Habilidade que atinge vários **não** se usa em jogador como alvo único (`H/SkillService.cs:495-496`); vai pelo caminho de área.
 
 ## 5. Controle
 
 - Tipos: atordoamento (bloqueia ataque, habilidade e buff) e lentidão (+magnitude na recarga do ataque normal) (`P/ControlType.cs`; `H/WorldPvpService.cs:58,66`).
 - Teto de 1,5 s; o mesmo tipo é recusado até 4,5 s depois da aplicação anterior (`H/ActiveControlRegistry.cs:16-17,28-45`). Tipos diferentes se somam.
-- Saídas: Antídoto (`H/ActiveControlRegistry.cs:51-57`; `H/ShopService.cs:156`); resistência por anel só no Gelo (`H/SkillService.cs:506`).
+- Saídas: Antídoto (`H/ActiveControlRegistry.cs:51-57`; `H/ShopService.cs:156`); resistência por anel só no Gelo (`H/SkillService.cs:515`).
 - Mercado: retorno decrescente por categoria 100/50/25/imune com janela de 18 s e teto de 6 s em PvP (WoW, R03 [3]); revisado para 100/50/imune e janelas de 16 s e 20 s em 2026 (R03 [3][14] (trecho: [14])); empurrões em área com imunidade própria de 10 s (R03 [3]). Lição: o número "certo" muda, o que fica é ter teto, imunidade e categoria.
 
 ## 6. Cura, buffs e mitigação
 
-- Curas instantâneas: Cura da elfa `5 + Energia/5` (`P/ClassicSkills.cs:141`); Bênção da Luz 15% do HP em grupo (`P/BuffEffectCatalog.cs:34`); Vida Crescente 20% só próprio (`:78`); Escudo Rúnico devolve 50% do SD (`:25`).
+- Curas instantâneas: Cura da elfa `5 + Energia/5` (`P/ClassicSkills.cs:167`); Bênção da Luz 15% do HP em grupo (`P/BuffEffectCatalog.cs:34`); Vida Crescente 20% só próprio (`:78`); Escudo Rúnico devolve 50% do SD (`:25`).
 - Buffs de dano em grupo: +15% (Alchemist, Summoner) e +20% (Lemuria) (`P/BuffEffectCatalog.cs:40,43,70`) — no PvP valem no ataque normal (`H/WorldPvpService.cs:71`), não nas habilidades (H-10).
-- Mitigação: Defesa do DK −50% por 4 s (`P/BuffEffectCatalog.cs:48`), Barreira de Alma até 90% gastando MP (`P/ClassicSkills.cs:155`; `H/WorldPvpService.cs:111-116`), Postura Defensiva +30% de defesa (`P/BuffEffectCatalog.cs:18`).
+- Mitigação: Defesa do DK −50% por 4 s (`P/BuffEffectCatalog.cs:48`), Barreira de Alma até 90% gastando MP (`P/ClassicSkills.cs:181`; `H/WorldPvpService.cs:111-116`), Postura Defensiva +30% de defesa (`P/BuffEffectCatalog.cs:18`).
 - Mercado: redução de cura em PvP que subiu de 15% a 60% e foi removida (Battle Fatigue, R03 [6]); relógio de redução de cura para lutas longas (Dampening, R03 [4]). Lição: cura forte gera luta que não acaba; a correção costuma ser um relógio, não um número que sobe a cada patch.
 
 ## 7. Counterplay e legibilidade

@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Como planejar, executar e relatar testes de PvP (com pessoas, por simulação e de carga) e converter o resultado em ajuste ou decisão |
 | Agentes responsáveis | `qa-security-engineer` (plano, execução, relatório), `mu-game-designer` (objetivo e leitura de design), `backend-multiplayer-engineer` (instrumentação, simulador, carga) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.4 |
+| Versão | 1.5 |
 
 ## Finalidade
 
@@ -132,3 +132,4 @@ Conferido em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server.Persistenc
 | 2026-12-09 | Versão 1.2: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
 | 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit; nenhum texto mudou | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
 | 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.5: Citações `arquivo:linha` recalculadas a partir do último commit (`5808e45`), cobrindo o código da #198 e da #199 sem commit (`SkillService.cs`, `ClassicSkills.cs`, `Game.Skills.cs`); nenhum texto mudou | Decisões #198 e #199 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

@@ -63,8 +63,10 @@ public sealed class SkillService(
     /// classe, tipo implementado, nível, atributo requerido, Mana, Ability Gauge e, por último,
     /// cooldown por habilidade (decisão #66) — nessa ordem.
     /// </summary>
-    private async Task<SkillValidation> ValidateAndConsumeAsync(MuDbContext db, Character character, int skillId, CancellationToken cancellationToken)
+    private async Task<SkillValidation> ValidateAndConsumeAsync(MuDbContext db, Character character, int skillId, CancellationToken cancellationToken,
+        bool intoAir = false)
     {
+        var effects = ClassicSkills.SideEffects(intoAir); // Diretor, 2026-12-09: no ar não conta Combo, não gasta arma nem flecha
         if (activeControlRegistry.IsStunned(character.Id))
         {
             return new SkillValidation(false, "Você está atordoado/confuso e não pode agir agora.", 0, 0);
@@ -178,11 +180,11 @@ public sealed class SkillService(
         var skillAttack = (int)((baseAttack + skill.BonusDamage) * ClassicSkills.Multiplier(skill, character.Class, character.TotalEnergy));
 
         // Decisão #87: o Combo do Blade Knight — golpe da arma e dois golpes de orbe diferentes em 3 s; o 3º ganha o dano do Combo.
-        if (QuestRules.HasCombo(character.Class, character.QuestState) && combos.Register(character.Id, skillId))
+        if (effects.CountsForCombo && QuestRules.HasCombo(character.Class, character.QuestState) && combos.Register(character.Id, skillId))
             skillAttack += QuestRules.ComboDamage(character.TotalStrength, character.TotalAgility, character.TotalEnergy);
 
         // Decisão #89: cada golpe de habilidade também gasta a arma, às vezes.
-        if (DurabilityRules.WearWeapon(equipped, _random) is not null) await db.SaveChangesAsync(cancellationToken); // duas armas: uma das duas, sorteada
+        if (effects.WearsWeapon && DurabilityRules.WearWeapon(equipped, _random) is not null) await db.SaveChangesAsync(cancellationToken); // duas armas: uma das duas, sorteada
 
         // Só consome Mana/AG depois de toda checagem passar — evita gastar recurso num pedido inválido.
         manaRegistry.TryConsume(character.Id, maxMana, manaCost);
@@ -191,7 +193,7 @@ public sealed class SkillService(
             abilityGauge.TryConsume(character.Id, agCost);
         }
 
-        if (archery is not null)
+        if (archery is not null && effects.SpendsArrow)
         {
             var (_, _, emptied) = InventoryRules.ShootArrow(archery,
                 consume: activeBuffRegistry.GetMagnitude(character.Id, BuffEffectType.InfiniteArrows) <= 0); // decisão #87: Flecha Infinita
@@ -216,13 +218,17 @@ public sealed class SkillService(
 
         // Decisão #65: com monstros vivos, confere alvo vivo e distância ANTES de cobrar MP/AG/cooldown.
         var living = monsterWorld.Manages(character.MapId);
+        var intoAir = false;
         if (living && SkillCatalog.Templates.TryGetValue(skillId, out var preCheck))
         {
             if (!ClassicSkills.NeedsTarget(skillId, preCheck.Type))
             {
-                if (!monsterWorld.Monsters(character.MapId).Any(m => m.Alive && InReach(character, m, PlayerReach.AreaRadius))
-                    && PlayersInShape(character, SkillShape.AroundCaster, character.PositionX, character.PositionY, forcePvp).Count == 0) // #106
-                    return Fail("Ninguém perto o bastante pra habilidade em área.");
+                // Diretor, 2026-12-09: sem ninguém na área a habilidade sai no ar (antes era recusada aqui, sem gastar nada).
+                intoAir = ClassicSkills.CastsIntoAir(skillId, preCheck.Type,
+                    monsterWorld.Monsters(character.MapId).Count(m => m.Alive && InReach(character, m, PlayerReach.AreaRadius)),
+                    PlayersInShape(character, SkillShape.AroundCaster, character.PositionX, character.PositionY, forcePvp).Count); // #106
+                // Diretor, 2026-12-09 ("Só fora"): no ar dentro da cidade é recusado antes de cobrar qualquer coisa.
+                if (ClassicSkills.AirCastProblem(intoAir, character.MapId, character.PositionX, character.PositionY) is { } inTown) return Fail(inTown);
             }
             else
             {
@@ -232,11 +238,14 @@ public sealed class SkillService(
             }
         }
 
-        var validation = await ValidateAndConsumeAsync(db, character, skillId, cancellationToken);
+        var validation = await ValidateAndConsumeAsync(db, character, skillId, cancellationToken, intoAir);
         if (!validation.Success)
         {
             return Fail(validation.ErrorMessage!);
         }
+
+        // No ar: MP, AG e recarga já foram cobrados; não acerta, não dá XP, Zen nem drop, não acorda monstro, não mexe no PK.
+        if (intoAir) return new AttackResult(true, "", 0, false, false, false, 0, 0, 0, 0, false, character.Level);
 
         SkillCatalog.Templates.TryGetValue(skillId, out var skillForTypeCheck);
         var shape = ClassicSkills.ShapeOf(skillId, skillForTypeCheck.Type);

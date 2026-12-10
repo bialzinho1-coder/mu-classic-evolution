@@ -37,8 +37,8 @@ Marcas nas citações: `(trecho)` = fonte lida só pelo trecho da busca no relat
 | Leituras de banco da consulta | ~4 a cada 2 s por jogador (cartas, personagem, equipados, guilda) | `H/MonsterService.cs:20-46` |
 | Movimento | 1 leitura + 1 gravação | `H/WorldService.cs:47,79` |
 | Golpe normal em jogador | ~5 leituras + 1 gravação (+ 1 consulta de hostilidade e gravação na morte) | `H/WorldPvpService.cs:55-64,82,138,157,166` |
-| Habilidade em jogador | leituras de validação (`H/SkillService.cs:99,119,137,170`) + o golpe acima | `H/SkillService.cs:488-496` |
-| Área em jogadores | por alvo: 1 leitura + golpe completo com gravação | `H/SkillService.cs:526-530` |
+| Habilidade em jogador | leituras de validação (`H/SkillService.cs:101,121,139,172`) + o golpe acima | `H/SkillService.cs:497-505` |
+| Área em jogadores | por alvo: 1 leitura + golpe completo com gravação | `H/SkillService.cs:535-539` |
 | Tamanho máximo de pacote | 65.535 bytes (2 bytes), conversão sem conferência; acima disso a cópia lança exceção e a conexão cai | `N/PacketHeader.cs:9`; `N/GameTcpListener.cs:938-941,126-129` |
 | Jogador na resposta (`PlayerView`) | 39 bytes fixos + nome + loja + guilda + emblema (64 caracteres) | `N/MonsterMessages.cs:166-179`; `P/GuildEmblemRules.cs:13-14` |
 | Monstro na resposta | 28 bytes + nome | `N/MonsterMessages.cs:139-148` |

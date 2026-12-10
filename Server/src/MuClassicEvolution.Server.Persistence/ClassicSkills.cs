@@ -90,6 +90,32 @@ public static class ClassicSkills
     public static bool NeedsTarget(int skillId, SkillType type) => ShapeOf(skillId, type) != SkillShape.AroundCaster;
 
     /// <summary>
+    /// Pedido do Diretor (2026-12-09): a habilidade "em volta de quem lança" sai no ar mesmo sem ninguém na área, como no
+    /// original — toca, gasta MP/AG e entra em recarga, mas não acerta nada. As que precisam de alvo continuam pedindo alvo.
+    /// </summary>
+    public static bool CastsIntoAir(int skillId, SkillType type, int monstersInArea, int playersInArea) =>
+        !NeedsTarget(skillId, type) && monstersInArea == 0 && playersInArea == 0;
+
+    /// <summary>
+    /// O que o golpe faz além do dano. No ar (<see cref="CastsIntoAir"/>) não acertou nada: não conta no Combo (#87), não gasta
+    /// a arma (#89) nem a flecha (#79). Custo e recarga valem sempre.
+    /// </summary>
+    public readonly record struct CastSideEffects(bool CountsForCombo, bool WearsWeapon, bool SpendsArrow);
+
+    public static CastSideEffects SideEffects(bool intoAir) => intoAir ? new(false, false, false) : new(true, true, true);
+
+    /// <summary>Recusa do golpe no ar dentro da cidade (Diretor, 2026-12-09: "Só fora").</summary>
+    public const string TownAirCastRefusal = "Não dá pra atacar dentro da cidade.";
+
+    /// <summary>
+    /// Diretor, 2026-12-09: o golpe no ar (<see cref="CastsIntoAir"/>) só sai fora da cidade. Na zona segura
+    /// (<see cref="PkRules.IsSafe"/>) ele é recusado antes de cobrar MP/AG e recarga. Com alguém na área nada muda: quem está
+    /// na borda da cidade segue acertando o monstro de fora, como antes. Mapas sem cidade (eventos, Chaos Castle, cerco) nunca recusam.
+    /// </summary>
+    public static string? AirCastProblem(bool intoAir, int mapId, float x, float y) =>
+        intoAir && PkRules.IsSafe(mapId, x, y) ? TownAirCastRefusal : null;
+
+    /// <summary>
     /// O monstro em (mx, my) é atingido? (cx, cy) = quem lançou, (tx, ty) = o alvo escolhido.
     /// <paramref name="areaRadius"/> é o raio do "em volta de quem lançou".
     /// </summary>

@@ -11,19 +11,19 @@ Cenário: um Dark Knight usa um golpe de arma (ex.: Estocada) num jogador fora d
 | 1 | `C/Network/ServerConnection.cs:597` | O cliente manda `UseSkillOnPlayerRequest` com **só** o id da habilidade e o nome do alvo | — | — |
 | 2 | `N/GameTcpListener.cs:169-180` | Lê o cabeçalho, decifra com a sequência do próprio pacote. **Sequência não conferida**, apesar de `Documentation/PROTOCOL.md:36`: divergência do protocolo, que serve a quem está na rede (ver abaixo), não ao jogador | Autenticidade da cifra | **Sem limite de taxa** (P-10) |
 | 3 | `N/GameTcpListener.cs:502-505,745-761` | Roteia; o personagem vem da sessão (`ActiveCharacterId`, definido no `EnterWorld`, `:803`, e solto só por `LeaveWorld`, `:154`, #192) | Identidade pela conexão, nunca pelo pacote | **Mesma conta/personagem em duas conexões** é aceita (P-01; `H/WorldService.cs:17-39` não confere se já está no mundo) |
-| 4 | `H/SkillService.cs:539-541,485-487` | Habilidade existe; não é buff, de aliado nem de área (área em jogador vai por outro caminho, com Ctrl, `N/GameTcpListener.cs:725,734`) | Tipo de habilidade | — |
-| 5 | `H/SkillService.cs:488-491` | Lê atacante (pela sessão) e alvo (pelo nome) no banco | Alvo existe | — |
-| 6 | `H/SkillService.cs:492` → `H/WorldPvpService.cs:33-48` | `Problem`: não é ele mesmo; os dois presentes; nenhum caído; mesmo mapa; nenhum na cidade; Chaos Castle começado; não é da party; não é Blood Castle/Devil Square; não é aliado no cerco; **distância ≤ 70 unidades (8,4 m)** (`H/MonsterWorld.cs:10`) | Estado e regras de onde há PvP; distância com a posição em memória | **As duas posições** vêm do movimento, validado só por 50 unidades por pedido, sem tempo, parede, portão nem controle (`H/WorldService.cs:15,65-74`; P-11, H-11, H-12). **Alcance do golpe de arma**: o servidor aceita 70; o de 2–3 casas (2,4–3,6 m) está só no cliente (`P/ClassicSkills.cs:58-63` usado só em `C/Game.Skills.cs:25`; #186). **Linha de visão**: não conferida |
-| 7 | `H/SkillService.cs:68` | Atordoado ou confuso não age | Controle no atacante | — |
-| 8 | `H/SkillService.cs:73-108` | Habilidade da classe, aprendida, golpe de arma só com a arma certa e com a opção Skill, Defesa só com escudo, tipo implementado | Requisitos | — |
-| 9 | `H/SkillService.cs:110-145` | Nível, atributo, arco e flecha (elfa), cavalo (Terremoto) | Requisitos | — |
-| 10 | `H/SkillService.cs:147-161` | Mana e AG suficientes (lidos dos registros em memória) | Recurso | — |
-| 11 | `H/SkillService.cs:165` → `H/SkillCooldownRegistry.cs:15-26` | Recarga da habilidade: confere e grava em dois passos | Tempo desde o último uso desta habilidade | **Não atômico**: duas conexões com o mesmo personagem podem passar juntas (a confirmar). Uma conexão só é processada em série, então o cliente normal não consegue |
-| 12 | `H/SkillService.cs:170-206` | Ataque calculado no servidor (arma sorteada, físico/mágico, multiplicador, Combo, opções); gasta a arma e a flecha; consome mana e AG | Todo número do golpe | Nada. Observação: o retorno de `manaRegistry.TryConsume` é ignorado (`:188`) — sob duas conexões, a mana pode não bastar para os dois (a confirmar) |
-| 13 | `H/SkillService.cs:495` | + dano fixo de buff | — | — (falta de buffs de dano no PvP é H-10, divergência de regra, fora deste exemplo) |
+| 4 | `H/SkillService.cs:548-550,494-496` | Habilidade existe; não é buff, de aliado nem de área (área em jogador vai por outro caminho, com Ctrl, `N/GameTcpListener.cs:725,734`) | Tipo de habilidade | — |
+| 5 | `H/SkillService.cs:497-500` | Lê atacante (pela sessão) e alvo (pelo nome) no banco | Alvo existe | — |
+| 6 | `H/SkillService.cs:501` → `H/WorldPvpService.cs:33-48` | `Problem`: não é ele mesmo; os dois presentes; nenhum caído; mesmo mapa; nenhum na cidade; Chaos Castle começado; não é da party; não é Blood Castle/Devil Square; não é aliado no cerco; **distância ≤ 70 unidades (8,4 m)** (`H/MonsterWorld.cs:10`) | Estado e regras de onde há PvP; distância com a posição em memória | **As duas posições** vêm do movimento, validado só por 50 unidades por pedido, sem tempo, parede, portão nem controle (`H/WorldService.cs:15,65-74`; P-11, H-11, H-12). **Alcance do golpe de arma**: o servidor aceita 70; o de 2–3 casas (2,4–3,6 m) está só no cliente (`P/ClassicSkills.cs:58-63` usado só em `C/Game.Skills.cs:25`; #186). **Linha de visão**: não conferida |
+| 7 | `H/SkillService.cs:70` | Atordoado ou confuso não age | Controle no atacante | — |
+| 8 | `H/SkillService.cs:75-110` | Habilidade da classe, aprendida, golpe de arma só com a arma certa e com a opção Skill, Defesa só com escudo, tipo implementado | Requisitos | — |
+| 9 | `H/SkillService.cs:112-147` | Nível, atributo, arco e flecha (elfa), cavalo (Terremoto) | Requisitos | — |
+| 10 | `H/SkillService.cs:149-163` | Mana e AG suficientes (lidos dos registros em memória) | Recurso | — |
+| 11 | `H/SkillService.cs:167` → `H/SkillCooldownRegistry.cs:15-26` | Recarga da habilidade: confere e grava em dois passos | Tempo desde o último uso desta habilidade | **Não atômico**: duas conexões com o mesmo personagem podem passar juntas (a confirmar). Uma conexão só é processada em série, então o cliente normal não consegue |
+| 12 | `H/SkillService.cs:172-208` | Ataque calculado no servidor (arma sorteada, físico/mágico, multiplicador, Combo, opções); gasta a arma e a flecha; consome mana e AG | Todo número do golpe | Nada. Observação: o retorno de `manaRegistry.TryConsume` é ignorado (`:188`) — sob duas conexões, a mana pode não bastar para os dois (a confirmar) |
+| 13 | `H/SkillService.cs:504` | + dano fixo de buff | — | — (falta de buffs de dano no PvP é H-10, divergência de regra, fora deste exemplo) |
 | 14 | `H/WorldPvpService.cs:82-125` | Defesa do alvo, esquiva, bloqueio, dano, crítico, Excelente, asas, cavalo, −4%, Defesa, Barreira de Alma, reflexo, SD, teto de 40%, HP | Tudo | Nada: o servidor não espera o cliente do alvo para aplicar o dano (`:127`) |
 | 15 | `H/WorldPvpService.cs:127-169` | Aviso ao alvo; reflexo; se morreu: renascer, penalidade, PK, guerra, hostilidade; grava | Tudo | — (corrida na gravação do alvo: `database-persistence`) |
-| 16 | `H/SkillService.cs:497,502-510` | Gelo deixa lento; Flecha de Gelo congela; Veneno | Teto e imunidade do controle (`H/ActiveControlRegistry.cs:28-45`) | **O alvo controlado continua andando para o servidor** (H-11: `H/WorldService.cs:42-83` não olha controle) — o cliente do alvo é quem decide parar |
+| 16 | `H/SkillService.cs:506,511-519` | Gelo deixa lento; Flecha de Gelo congela; Veneno | Teto e imunidade do controle (`H/ActiveControlRegistry.cs:28-45`) | **O alvo controlado continua andando para o servidor** (H-11: `H/WorldService.cs:42-83` não olha controle) — o cliente do alvo é quem decide parar |
 | 17 | `N/GameTcpListener.cs:764-765` | Resposta com sucesso, mensagem, dano e se derrubou | — | — |
 
 ## O que o servidor confere (resumo)
@@ -40,7 +40,7 @@ Identidade pela conexão; onde há PvP; estado (caído, atordoado, cidade, event
 
 Fora desta lista, porque não é confiança no cliente: a **sequência não conferida** (divergência com `PROTOCOL.md:36`) só ajuda quem está no meio da rede e repete um pacote capturado na mesma sessão. O jogador trapaceiro já tem as chaves e pode mandar um pedido novo quando quiser; contra ele, o que protege é a idempotência das operações de valor (`database-persistence`) — neste caminho, um golpe repetido continua limitado pela recarga.
 
-Observação para conferir com a #106 antes de chamar de defeito: a lentidão aumenta a recarga do ataque normal (`H/WorldPvpService.cs:66`), mas não entra na recarga da habilidade (`H/SkillService.cs:165`).
+Observação para conferir com a #106 antes de chamar de defeito: a lentidão aumenta a recarga do ataque normal (`H/WorldPvpService.cs:66`), mas não entra na recarga da habilidade (`H/SkillService.cs:167`).
 
 ## Testes que provariam cada item (nenhum foi rodado)
 

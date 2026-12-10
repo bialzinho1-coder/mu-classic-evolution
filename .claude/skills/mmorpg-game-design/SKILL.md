@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | O filtro das dez perguntas, a metodologia de 16 passos casada com o fluxo do projeto, a ficha de proposta de mecânica e o mapa de qual skill usar |
 | Agentes responsáveis | Game Director (aplica e leva ao Diretor), `mu-game-designer` (preenche a ficha), `software-architect` (pergunta 8), `project-critic` (confere a ficha) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.5 |
+| Versão | 1.6 |
 
 ## Finalidade
 
@@ -164,3 +164,4 @@ Pronta quando: a ficha tem os 16 passos até o 11 preenchidos ou marcados "não 
 | 2026-12-09 | Versão 1.3: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
 | 2026-12-09 | Versão 1.4: Citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit; nenhum texto mudou | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
 | 2026-12-09 | Versão 1.5: Citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão; nenhum texto mudou | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.6: Citações `arquivo:linha` recalculadas a partir do último commit (`5808e45`), cobrindo o código da #198 e da #199 sem commit (`SkillService.cs`, `ClassicSkills.cs`, `Game.Skills.cs`); nenhum texto mudou | Decisões #198 e #199 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

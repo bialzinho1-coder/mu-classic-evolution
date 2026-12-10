@@ -23,13 +23,13 @@ Não reescrever fórmula. As funções de `P/` são estáticas e chamáveis (`Co
 ### 2.2 Um golpe, na ordem do servidor
 1. Atordoado? não age (`H/WorldPvpService.cs:58`).
 2. Recarga: ataque normal `max(300, AttackCooldownMs − velocidade do item)`, × (1 + lentidão) (`:66-67`); habilidade `SkillCooldownMs` (`P/CombatFormulas.cs:212-213`).
-3. Ataque: `PhysicalAttack`/`MagicAttack` + arma sorteada + buffs + opções (`H/WorldPvpService.cs:70-73`; habilidade: `H/SkillService.cs:174-204`).
+3. Ataque: `PhysicalAttack`/`MagicAttack` + arma sorteada + buffs + opções (`H/WorldPvpService.cs:70-73`; habilidade: `H/SkillService.cs:176-206`).
 4. Erro: `RollsMiss` (`P/CombatFormulas.cs:117-123`); bloqueio do escudo (`H/WorldPvpService.cs:99-100`).
 5. Dano: `ComputeDamage` (crítico, Excelente) e `AfterHit` (`P/CombatFormulas.cs:160-174`; `P/ItemOptions.cs:267-273`).
 6. Redutores do alvo, na ordem: asas, cavalo, −4%, Defesa, Barreira de Alma (`H/WorldPvpService.cs:105-116`).
 7. SD: `VitalsRules.Split` (`P/VitalsRules.cs:25-31`); teto `ApplyPvpDamageCap` na parte do HP (`P/CombatFormulas.cs:204-205`).
 8. Reflexo volta para quem bateu, sem matar (`H/WorldPvpService.cs:117,130-135`).
-9. Controle, se for Gelo/Flecha de Gelo e o golpe tirou dano (`H/SkillService.cs:497,502-510`), respeitando `ActiveControlRegistry`.
+9. Controle, se for Gelo/Flecha de Gelo e o golpe tirou dano (`H/SkillService.cs:506,511-519`), respeitando `ActiveControlRegistry`.
 
 ### 2.3 Monte Carlo
 1. Declarar as fichas (como em `pvp-balancing`), o formato e a política de cada lado (ex.: "ataque normal sempre que a recarga deixa; Golpe Mortal quando disponível").

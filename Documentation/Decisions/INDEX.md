@@ -207,3 +207,5 @@
 | 195 | Lojas de Lorencia divididas: Ferreiro só com armas e escudos, Armeiro novo fora da cidade | 🟡 Aguardando o Diretor | 232 |  |
 | 196 | Arma quebrada não conta como segunda arma | APROVADA | 233 | [`DEC-196_arma_quebrada_na_mao_esquerda.md`](DEC-196_arma_quebrada_na_mao_esquerda.md) |
 | 197 | Duas armas: "Chance de Excelente" e "Dano + nível/20" das duas armas somam | APROVADA | 234 | [`DEC-197_opcoes_excelentes_com_duas_armas.md`](DEC-197_opcoes_excelentes_com_duas_armas.md) |
+| 198 | Habilidade em volta do personagem sai no ar, sem ninguém por perto, como no MU original | 🟡 Aguardando o Diretor | 235 |  |
+| 199 | Golpe de área no ar só fora da cidade | APROVADA | 236 | [`DEC-199_golpe_no_ar_na_zona_segura.md`](DEC-199_golpe_no_ar_na_zona_segura.md) |

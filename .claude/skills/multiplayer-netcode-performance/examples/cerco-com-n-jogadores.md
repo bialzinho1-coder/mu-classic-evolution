@@ -58,7 +58,7 @@ B ≈ 100 + 280 + 120·(N − 1) + 24
 
 ## 6. Banco por segundo
 
-Contado no código (§2 de `references/fundamentos.md`): movimento 2 operações (`H/WorldService.cs:47,79`); consulta ~4 leituras a cada 2 s (`H/MonsterService.cs:20-46`); golpe em jogador ~6 (`H/WorldPvpService.cs:55-64,82,138`); por alvo de área ~3 (`H/SkillService.cs:526-530`).
+Contado no código (§2 de `references/fundamentos.md`): movimento 2 operações (`H/WorldService.cs:47,79`); consulta ~4 leituras a cada 2 s (`H/MonsterService.cs:20-46`); golpe em jogador ~6 (`H/WorldPvpService.cs:55-64,82,138`); por alvo de área ~3 (`H/SkillService.cs:535-539`).
 
 D ≈ N·(2·r_m + 2 + 6·r_a + 3·r_A·K)
 

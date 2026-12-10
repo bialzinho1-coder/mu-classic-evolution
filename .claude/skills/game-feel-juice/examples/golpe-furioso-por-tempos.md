@@ -11,8 +11,8 @@
 | Área | raio de 60 unidades = 7,2 m | `Server/src/MuClassicEvolution.Server.Host/MonsterWorld.cs:7-11` |
 | Clipe e impacto | `SkillRage`, 1,2 s; bate aos 0,50 s (fração 0,4167): "o peso do golpe está nessa espera" | `P/AnimationRules.cs:20-23,56` |
 | Velocidade | duração ÷ janela, entre 0,85× e 1,8× | `P/AnimationRules.cs:27,37-41`; `C/Game.cs:1508,1520` |
-| Corte | andar ou outro golpe cortam a partir de 55% do clipe | `C/Game.cs:51`; `C/Game.Skills.cs:945-957` |
-| Rastro de lâmina | de 31% a 49% do clipe | `C/Game.Skills.cs:990` |
+| Corte | andar ou outro golpe cortam a partir de 55% do clipe | `C/Game.cs:51`; `C/Game.Skills.cs:952-964` |
+| Rastro de lâmina | de 31% a 49% do clipe | `C/Game.Skills.cs:997` |
 | Efeito | clarão pequeno e baixo e onda no chão em 0 s; fendas até a borda em 0,3 s; labaredas e lascas de 0,1 a 0,9 s; esfria de 0,8 a 1,3 s | `C/Effects/RagefulBlowVfx.cs:9-18,27` |
 
 ## 2. Tabela de tempos (calculada a partir do código)
@@ -29,7 +29,7 @@ Medido dentro do jogo na cópia de teste, a 1,00× (`Documentation/Reports/2026-
 
 **Três tempos.** A preparação é longa de propósito (a espada sobe e segura) e é a parte mais "MU" do golpe. Na velocidade real ela cai de 0,50 s para 0,31 s: o contraste continua, mas mais curto. Conferir no filme a 1,6× é o primeiro pedido.
 
-**Impacto.** Dano, número e efeito saem juntos no quadro do contato, nunca antes (`C/Game.Skills.cs:959-980`); clarão pequeno e baixo, que não cobre o corpo. **Faltam**: som (não existe nenhum no jogo), reação do alvo jogador (só a linha de texto `WorldPvpService.cs:127-128`), pausa de impacto e tremor (não existem). Com isso, o peso fica todo na espera da espada e nas fendas.
+**Impacto.** Dano, número e efeito saem juntos no quadro do contato, nunca antes (`C/Game.Skills.cs:966-987`); clarão pequeno e baixo, que não cobre o corpo. **Faltam**: som (não existe nenhum no jogo), reação do alvo jogador (só a linha de texto `WorldPvpService.cs:127-128`), pausa de impacto e tremor (não existem). Com isso, o peso fica todo na espera da espada e nas fendas.
 
 **Latência.** Até o impacto há 0,31 s. Se o tempo de ida e volta ao servidor passar disso, o efeito sai na resposta, depois da lâmina tocar o chão (`:769-770`). O projeto nunca mediu RTT (pesquisa 05, pergunta 8); o limiar a vigiar para este golpe é **0,31 s**.
 

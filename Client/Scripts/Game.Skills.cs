@@ -534,9 +534,15 @@ public partial class Game
         var forcePvp = Online && Input.IsKeyPressed(Key.Ctrl);
         var playersNear = Online && (forcePvp || ChaosCastleRules.IsChaosCastle(GameSession.MapId) || GameSession.MapId == CastleSiegeRules.MapId)
             && _others.Values.Any(o => !o.Dead && Flat(_player.GlobalPosition).DistanceTo(Flat(o.Position)) <= AreaReach);
-        if (inRange.Count == 0 && !playersNear)
+        // Diretor, 2026-12-09: sem ninguém por perto a habilidade sai no ar, como no original (gasta e entra em recarga, não
+        // acerta nada nem conta no Combo) — a mesma regra do servidor (ClassicSkills.CastsIntoAir).
+        var intoAir = inRange.Count == 0 && !playersNear;
+        // Diretor, 2026-12-09 ("Só fora"): no ar dentro da cidade não sai — sem animação, sem pedido, sem gasto (a mesma
+        // regra do servidor). Online e offline. SkillNotice não repete o aviso enquanto o botão fica apertado.
+        var here = WorldToLogical(_player.GlobalPosition);
+        if (ClassicSkills.AirCastProblem(intoAir, GameSession.MapId, here.X, here.Y) is { } inTown)
         {
-            SkillNotice($"Ninguém perto o bastante pra {s.Name}.");
+            SkillNotice(inTown);
             return;
         }
 
@@ -553,15 +559,15 @@ public partial class Game
                     SkillNotice(r.Message);
                     return;
                 }
-                SpendSkill(s);
+                SpendSkill(s, countsForCombo: !intoAir);
                 var comboOnline = TakeComboClose();
-                ConsumeSkillArrow(s);
+                if (!intoAir) ConsumeSkillArrow(s);
                 var showOnline = await ReachImpactAsync(swing); // VFX: o efeito sai quando a arma acerta (#126), não na resposta
                 if (!IsInstanceValid(this) || !IsInsideTree()) return;
-                // as marcas nos monstros: o mesmo círculo em que o servidor aplica o dano (PlayerReach.AreaRadius)
+                // as marcas nos monstros: o mesmo círculo em que o servidor aplica o dano (PlayerReach.AreaRadius); no ar, nenhuma
                 if (showOnline)
                 {
-                    var struckOnline = MonsterFeetWithin(AreaRadiusMeters);
+                    var struckOnline = intoAir ? new List<Vector3>() : MonsterFeetWithin(AreaRadiusMeters);
                     ShowAreaEffect(s, struckOnline);
                     if (comboOnline) ShowComboClose(struckOnline, area: true); // VFX lote 4: por cima do golpe que fechou
                 }
@@ -575,12 +581,12 @@ public partial class Game
                 return;
             }
 
-            SpendSkill(s);
+            SpendSkill(s, countsForCombo: !intoAir);
             var combo = TakeComboClose();
-            ConsumeSkillArrow(s);
+            if (!intoAir) ConsumeSkillArrow(s);
             var show = await ReachImpactAsync(swing);
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
-            // offline o dano vai para inRange (AreaReach): as marcas vão nos mesmos monstros
+            // offline o dano vai para inRange (AreaReach): as marcas vão nos mesmos monstros (no ar, nenhum)
             if (show)
             {
                 var struck = inRange.Where(m => m.Alive).Select(m => m.Position).ToList();
@@ -698,9 +704,10 @@ public partial class Game
         ComboVfx.Play(this, _player.GlobalPosition, struck, area, -_camera.GlobalTransform.Basis.Z);
 
     /// <summary>Começa a recarga e desconta MP/AG na hora (online, a ficha do servidor confirma em seguida).</summary>
-    private void SpendSkill(SkillTemplate s)
+    /// <param name="countsForCombo">Falso na área que saiu no ar (Diretor, 2026-12-09): não acertou nada, não conta no Combo.</param>
+    private void SpendSkill(SkillTemplate s, bool countsForCombo = true)
     {
-        if (Online) _comboClosing = NoteCombo(s); // só depois do servidor aceitar o golpe
+        if (Online) _comboClosing = countsForCombo && NoteCombo(s); // só depois do servidor aceitar o golpe
         _skillSpentAt = _clock; // a tentativa do botão direito segurado saiu (TickSkillHold)
         var total = CooldownSeconds(s);
         _skillCooldowns[s.SkillId] = (_clock + total, total);

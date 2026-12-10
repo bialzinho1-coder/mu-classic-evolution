@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método para medir e julgar o tempo, o peso e a leitura de um golpe ou efeito no cliente, contra a regra do servidor e contra o PvP |
 | Agentes responsáveis | `vfx-specialist` (efeito), `character-3d-specialist` (clipe), `mu-game-designer` (ficha da habilidade), `project-critic` (conferência), Game Director (pontos de chamada em `Game*.cs`) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.4 |
+| Versão | 1.5 |
 
 ## Finalidade
 
@@ -39,6 +39,8 @@ Não use quando (vá para):
 
 **Habilidades no clique (#193, só cliente; aguardando o Diretor ver no jogo):** a tecla 1–0 e o clique no atalho escolhem a habilidade; o botão direito no mundo usa; segurar repete (um pedido por vez; recusa espera 0,5 s, sucesso espera a recarga, cerca de 2 pedidos por segundo no pior caso); Ctrl + botão direito num jogador é PvP. O servidor valida cada golpe como antes.
 
+**Golpe de área no ar (#198; aplicada, sem commit, aguardando o Diretor ver no jogo):** Golpe Giratório, Golpe Furioso e as outras habilidades em volta do personagem tocam animação e efeito mesmo sem ninguém na área, como no original (`C/Game.Skills.cs:530-564`; dentro da cidade, com a área vazia, nem a animação toca: `:540-547`, #199); sem alvo não há número de dano nem fecho de Combo.
+
 Aprovado: **#126** (clipes curtos de preparação, golpe e recuperação; golpe cabe no intervalo do ataque; dano no quadro do golpe), **#168** e **#184** (Dark Knight como base de movimento), **#179** (posturas por arma), **#183** (`vfx-specialist`), **#185** (biblioteca de efeitos, rastro de lâmina, Golpe Giratório e Golpe Furioso), **#186** (as onze habilidades do Dark Knight com clipe e efeito próprios, ponto de impacto por clipe).
 
 Implementado (conferido em 2026-12-09; `C/` = `Client/Scripts/`, `P/` = `Server/src/MuClassicEvolution.Server.Persistence/`):
@@ -48,9 +50,9 @@ Implementado (conferido em 2026-12-09; `C/` = `Client/Scripts/`, `P/` = `Server/
 | Ponto de impacto: 32% do clipe; Golpe Furioso 0,50 s de 1,2 s | `P/AnimationRules.cs:17,23` |
 | Velocidade do golpe para caber no intervalo, entre 0,85× e 1,8× | `P/AnimationRules.cs:27,37-41`; uso em `C/Game.cs:1501-1521` |
 | Clipe por habilidade e queda para o genérico | `P/AnimationRules.cs:52-94` |
-| Gesto toca no clique, antes da resposta; efeito e número saem no quadro do impacto ou na resposta, o que vier depois; nunca adiantado | `C/Game.Skills.cs:477-497,959-980` |
-| Ponto a partir do qual andar ou o ataque automático pode cortar o golpe: 55% | `C/Game.cs:51,933`; `C/Game.Pvp.cs:32`; `C/Game.Skills.cs:945-957` |
-| Janela do rastro de lâmina por clipe | `C/Game.Skills.cs:983-995`; `C/Effects/WeaponTrail.cs` |
+| Gesto toca no clique, antes da resposta; efeito e número saem no quadro do impacto ou na resposta, o que vier depois; nunca adiantado | `C/Game.Skills.cs:477-497,966-987` |
+| Ponto a partir do qual andar ou o ataque automático pode cortar o golpe: 55% | `C/Game.cs:51,933`; `C/Game.Pvp.cs:32`; `C/Game.Skills.cs:952-964` |
+| Janela do rastro de lâmina por clipe | `C/Game.Skills.cs:990-1002`; `C/Effects/WeaponTrail.cs` |
 | Efeitos próprios do Dark Knight; clarões curtos com luz só em qualidade alta | `C/Effects/` (`RagefulBlowVfx.cs`, `TwistingSlashVfx.cs`, `DeathStabVfx.cs`, `WeaponStrikeVfx.cs`, `HeroBuffVfx.cs`, `ComboVfx.cs`, `Vfx.cs`) |
 | Medidas de #186: efeito nasce entre 32,6% e 43,1% do clipe; 10 heróis com buff: quadro de 9,56 para 9,89 ms; 10 Combos: 9,77 para 10,33 ms | `Documentation/Reports/2026-12-08_habilidades_bk_juntas/medidas.txt` (citado em #186) |
 
@@ -141,3 +143,4 @@ Pronto quando: a tabela de tempos está medida (não estimada) na velocidade mí
 | 2026-12-09 | Versão 1.2: armas e escudos no herói e postura de duas mãos em uso | Decisão #190 |
 | 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit; nenhum texto mudou | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
 | 2026-12-09 | Versão 1.4: "Estado no projeto" com as habilidades no clique (#193: a tecla escolhe, o botão direito usa, segurar repete); citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.5: "Estado no projeto" com o golpe de área no ar (#198) e a recusa do golpe no ar na zona segura (#199, `ClassicSkills.AirCastProblem`); citações `arquivo:linha` recalculadas a partir do último commit (`5808e45`), cobrindo o código da #198 e da #199 sem commit (`SkillService.cs`, `ClassicSkills.cs`, `Game.Skills.cs`) | Decisões #198 e #199 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |

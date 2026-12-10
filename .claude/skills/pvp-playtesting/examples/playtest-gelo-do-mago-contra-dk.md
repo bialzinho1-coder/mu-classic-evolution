@@ -10,10 +10,10 @@
 
 **O que o código diz:**
 - Gelo: Energia 120, MP 38, dano próprio 10, recarga base 1.000 ms → 500 ms com Agilidade ≥ 50 (`P/SkillCatalog.cs:151`; `P/CombatFormulas.cs:212-213`).
-- Em jogador, se o golpe tirou dano e não matou, e o alvo não resistiu pelo anel, aplica lentidão de 0,5 (`H/SkillService.cs:497,506`).
+- Em jogador, se o golpe tirou dano e não matou, e o alvo não resistiu pelo anel, aplica lentidão de 0,5 (`H/SkillService.cs:506,515`).
 - A lentidão dura 1,5 s e não se reaplica antes de 4,5 s da anterior (`H/ActiveControlRegistry.cs:16-17,28-45`).
-- Ela só aumenta a recarga do **ataque normal**: `recarga × 1,5` (`H/WorldPvpService.cs:65-66`); a validação de habilidade não lê lentidão (`H/SkillService.cs:66-168`). O movimento lento é só do cliente (H-11).
-- Em monstro, o mesmo Gelo deixa lento por 10 s (`P/ClassicSkills.cs:131`): o PvP usa o teto de 1,5 s (#106).
+- Ela só aumenta a recarga do **ataque normal**: `recarga × 1,5` (`H/WorldPvpService.cs:65-66`); a validação de habilidade não lê lentidão (`H/SkillService.cs:66-170`). O movimento lento é só do cliente (H-11).
+- Em monstro, o mesmo Gelo deixa lento por 10 s (`P/ClassicSkills.cs:157`): o PvP usa o teto de 1,5 s (#106).
 
 **Previsão (cálculo, ficha do DK do exemplo de `pvp-balancing`: recarga 400 ms):**
 - Sem Gelo: 2,5 ataques normais por segundo.
@@ -56,7 +56,7 @@ Cada luta: 30 s cronometrados ou até cair; renascer e repor SD na cidade entre 
 |---|---|---|
 | Ataques normais aceitos por segundo | Contar as linhas "acertou/esquivou" do DK em 30 s | Resposta do servidor (`H/WorldPvpService.cs:98,139`) |
 | Ataques recusados por recarga | Contar "Aguarde o cooldown de ataque." | `H/WorldPvpService.cs:67` |
-| Gelos que aplicaram lentidão | Contar "O Gelo te deixou lento!" no DK | `H/SkillService.cs:507` |
+| Gelos que aplicaram lentidão | Contar "O Gelo te deixou lento!" no DK | `H/SkillService.cs:516` |
 | Tempo com "Lento" no HUD | Observador, cronômetro | `H/MonsterService.cs:74` |
 | Dano no SD e no HP | Mensagens "−N SD, −N HP" | `H/WorldPvpService.cs:126-128` |
 | Percepção | Uma frase de cada jogador por rodada | — |
@@ -71,7 +71,7 @@ Margem: em 5 lutas de 30 s há cerca de 375 ataques normais na R1; uma diferenç
 | R2 ≈ −11% e R3 ≈ 0% | Código conforme a regra | Nada a corrigir; o efeito é dado para `pvp-balancing` |
 | R3 mostra redução | Comportamento diferente do código lido | Investigar como defeito, com teste que falha antes (`testes-automatizados`) |
 | Jogadores dizem que o DK "fica preso" | Travamento só no cliente (H-11) | Achado de autoridade para `server-authority-anticheat`; decisão do Diretor |
-| R4 sem diferença de R2 | Anel de Gelo não resistiu | Conferir `H/SkillService.cs:506` e a resistência do anel; se o código diverge do aprovado (#114), defeito |
+| R4 sem diferença de R2 | Anel de Gelo não resistiu | Conferir `H/SkillService.cs:515` e a resistência do anel; se o código diverge do aprovado (#114), defeito |
 | Equipe acha o Gelo fraco ou forte | Percepção | Ficha de opções em `pvp-balancing` → `decisao-estrategica`; nunca mudar número direto |
 
 ## 7. O que o plano não verifica

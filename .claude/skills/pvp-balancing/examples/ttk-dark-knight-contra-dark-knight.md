@@ -66,7 +66,7 @@ Simplificações declaradas: alvo parado e no alcance (35 unidades, `H/MonsterWo
 |---|---|---|---|
 | Ataque normal, alvo com SD cheio | acima | ≈ 5,5 | ≈ 2,9 s |
 | Ataque normal, alvo **sem SD** (ex.: saiu de outra luta; o SD só volta na cidade, #105) | 2.000 / 800 → 3 golpes | 3 | `3 / 0,75 × 0,4 ≈ 1,6 s` |
-| **Golpe Mortal** (908), alvo com SD cheio | `(1.750 + 70 × 9,6) × (2,0 + 100/1000) = 2.422 × 2,1 ≈ 5.086` de ataque (`P/SkillCatalog.cs:54-55,139`; `P/SkillCatalog.cs:19`; `P/ClassicSkills.cs:278-279`; `H/SkillService.cs:174-178`) → 4.386 por golpe sem crítico. 1º golpe: 3.947 SD, 439 HP; 2º: 246 SD e 800 HP (teto); 3º: 800 HP → cai | 3 | recarga `1000 × max(0,5; 1 − 400/100) = 500 ms` (`P/CombatFormulas.cs:212-213`) → `3 / 0,75 × 0,5 ≈ 2,0 s` |
+| **Golpe Mortal** (908), alvo com SD cheio | `(1.750 + 70 × 9,6) × (2,0 + 100/1000) = 2.422 × 2,1 ≈ 5.086` de ataque (`P/SkillCatalog.cs:54-55,139`; `P/SkillCatalog.cs:19`; `P/ClassicSkills.cs:304-305`; `H/SkillService.cs:176-180`) → 4.386 por golpe sem crítico. 1º golpe: 3.947 SD, 439 HP; 2º: 246 SD e 800 HP (teto); 3º: 800 HP → cai | 3 | recarga `1000 × max(0,5; 1 − 400/100) = 500 ms` (`P/CombatFormulas.cs:212-213`) → `3 / 0,75 × 0,5 ≈ 2,0 s` |
 
 Custos do Golpe Mortal na luta: MP 12, AG 12 (`P/SkillCatalog.cs:139`). AG máxima do DK: `100 + 0,3 × 500 + 0,2 × 400 + 0,15 × 800 = 450` (`P/VitalsRules.cs:44`), recarga `450 × 0,05 + 2 = 24` a cada 3 s (`P/VitalsRules.cs:38-39,52-56`): não limita uma luta de 2 s.
 

@@ -14,7 +14,7 @@ user-invocable: false
 | O que é | Método para medir o equilíbrio do PvP com as fórmulas do servidor e apresentar opções de ajuste, sem fixar valor |
 | Agentes responsáveis | `mu-game-designer` (análise e opções), `backend-multiplayer-engineer` (conferir a fórmula no código), `qa-security-engineer` (medição e simulação) |
 | Última revisão | 2026-12-09 |
-| Versão | 1.4 |
+| Versão | 1.5 |
 
 ## Finalidade
 
@@ -41,7 +41,7 @@ Conferido no código em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server
 
 **Aprovado e implementado (o pipeline de um golpe em jogador, na ordem):**
 1. Recusas: cidade, party, aliança de cerco, Blood Castle/Devil Square, distância (`H/WorldPvpService.cs:33-48`). Atordoado não age (`:58`).
-2. Ataque: físico pela classe + arma (`P/CombatFormulas.cs:84-85`, `P/ClassFormulas.cs:128-135`), buff de dano % só no ataque normal e dano fixo nos dois (`H/WorldPvpService.cs:70-73`; `H/SkillService.cs:495,525`); habilidade: `(ataque + dano próprio × 9,6) × multiplicador` (`H/SkillService.cs:174-178`) (#84, #85).
+2. Ataque: físico pela classe + arma (`P/CombatFormulas.cs:84-85`, `P/ClassFormulas.cs:128-135`), buff de dano % só no ataque normal e dano fixo nos dois (`H/WorldPvpService.cs:70-73`; `H/SkillService.cs:504,534`); habilidade: `(ataque + dano próprio × 9,6) × multiplicador` (`H/SkillService.cs:176-180`) (#84, #85).
 3. Recarga: ataque normal `max(300, 1000 − AgiVelocidade × 1,5)` ms menos a velocidade do item, piso 300 (`P/CombatFormulas.cs:180-181`, `H/WorldPvpService.cs:65-67`); habilidade `base × max(0,5; 1 − Agi/100)`, uma recarga por habilidade, sem recarga global (`P/CombatFormulas.cs:212-213`, `H/SkillCooldownRegistry.cs:15-26`) (#34, #44, #66).
 4. Acerto: taxa de ataque PvP `3 × nível + Agi × k` contra taxa de defesa PvP `2 × nível + Agi × k'`; acerto `1 − def/atq`, mínimo 3% (`P/ClassFormulas.cs:165-188`, `P/CombatFormulas.cs:117-123`, uso em `H/WorldPvpService.cs:95-98`) (#109). Depois, bloqueio do escudo (`:101-102`).
 5. Dano: `max(1, ataque − defesa)`, crítico ×2 com chance `min(30%, Agi/500)` + Sorte, Excelente ×1,3 só pela opção da arma (`P/CombatFormulas.cs:91,160-174`) (#25, #41, #90, #91).
@@ -54,8 +54,8 @@ Conferido no código em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server
 **Divergências conhecidas (auditoria, seção H — não corrigir aqui; a correção espera o Diretor):**
 - **H-1 e H-2:** GDD e `COMBAT_AND_ITEMS.md` dizem que SD e teto só valem no Chaos Castle e no cerco; o código aplica os dois em todo PvP. Para medir, vale o código.
 - **H-9:** o catálogo (#36 a #39) dá às habilidades Avançadas 40% e às de Assinatura 50% de redução de dano em PvP; o campo `PvpDamageReduction` (`P/SkillCatalog.cs:9,48,51`) **não é lido em lugar nenhum**. TTK calculado com o documento sai errado.
-- **H-10:** a #106 diz "PvP com tudo o que vale contra monstro", mas no PvP faltam a redução de recarga do ataque normal (`AttackCooldownReductionPercent`: lida em `H/CombatService.cs:111-116`, ausente em `H/WorldPvpService.cs:65`), o buff de dano crítico do Dark Lord (`H/CombatService.cs:197` e `H/SkillService.cs:293`, ausente em `HitAsync`) e o buff de dano % nas habilidades contra jogador (`H/SkillService.cs:283-287` contra `:505` e `:535`).
-- Observado nesta revisão, fora da seção H: `ControlEffectCatalog` (`P/ControlEffectCatalog.cs:20-28`, controles das habilidades de Mobilidade das classes modernas, #48/#50) só é lido por um teste; no PvP, controle hoje só sai do Gelo e da Flecha de Gelo (`H/SkillService.cs:502-510`). Levar ao Diretor junto com H-9/H-10.
+- **H-10:** a #106 diz "PvP com tudo o que vale contra monstro", mas no PvP faltam a redução de recarga do ataque normal (`AttackCooldownReductionPercent`: lida em `H/CombatService.cs:111-116`, ausente em `H/WorldPvpService.cs:65`), o buff de dano crítico do Dark Lord (`H/CombatService.cs:197` e `H/SkillService.cs:302`, ausente em `HitAsync`) e o buff de dano % nas habilidades contra jogador (`H/SkillService.cs:292-296` contra `:505` e `:535`).
+- Observado nesta revisão, fora da seção H: `ControlEffectCatalog` (`P/ControlEffectCatalog.cs:20-28`, controles das habilidades de Mobilidade das classes modernas, #48/#50) só é lido por um teste; no PvP, controle hoje só sai do Gelo e da Flecha de Gelo (`H/SkillService.cs:511-519`). Levar ao Diretor junto com H-9/H-10.
 
 **Não existe:** telemetria de combate (só `ILogger`, ex.: `H/WorldPvpService.cs:168`), simulador de combate, matriz de confrontos, taxa de vitória por classe, teste que chegue a `WorldPvpService`, `SkillService` ou `CombatService` (P-09). Nunca houve mais de 3 clientes juntos.
 
@@ -143,3 +143,4 @@ Conferido no código em 2026-12-09. `P/` = `Server/src/MuClassicEvolution.Server
 | 2026-12-09 | Versão 1.2: Citações `arquivo:linha` deslocadas pelo código das #189 a #191 (sem commit) corrigidas pela comparação linha a linha com o último commit; nenhum texto mudou | Decisão #191 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
 | 2026-12-09 | Versão 1.3: Citações `arquivo:linha` recalculadas a partir do último commit (comparação linha a linha, sem deslocar duas vezes), cobrindo o código das #189 a #192 sem commit; nenhum texto mudou | Decisão #192 (aplicada, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
 | 2026-12-09 | Versão 1.4: "Estado no projeto" com as duas armas (#194, #196, #197): × 1,1 sobre a média, arma quebrada fora, números do QA; pipeline do PvP com `DualWieldRules`; citações `arquivo:linha` recalculadas a partir do último commit, cobrindo o código das #193 a #196 sem commit (duas armas, habilidades no clique, lojas); as que caíram em linha mudada foram conferidas à mão | Decisões #193 a #197 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
+| 2026-12-09 | Versão 1.5: Citações `arquivo:linha` recalculadas a partir do último commit (`5808e45`), cobrindo o código da #198 e da #199 sem commit (`SkillService.cs`, `ClassicSkills.cs`, `Game.Skills.cs`); nenhum texto mudou | Decisões #198 e #199 (aplicadas, aguardando o Diretor ver no jogo); `Documentation/Skills/MANUTENCAO.md` §2, código citado mudou |
