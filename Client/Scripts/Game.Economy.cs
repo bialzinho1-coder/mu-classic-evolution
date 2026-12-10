@@ -562,9 +562,9 @@ public partial class Game
             [12] = ("marlon", new Color(0.75f, 0.75f, 0.80f)),       // Marlon (QuestRules.MarlonNpcId)
             [13] = ("vault_guardian", new Color(0.25f, 0.32f, 0.55f)), // o segundo baú de Lorencia (decisão #118)
             [41] = ("chaos_guard", new Color(0.35f, 0.12f, 0.12f)),  // Guarda do Caos
-            // O Armeiro de Lorencia (pedido do Diretor, 2026-12-09): sem arte nova, usa o modelo do Eo, o artesão de Noria
-            // (um artesão, e diferente do Hanzo para os dois não se confundirem lado a lado), até ganhar o dele.
-            [ShopCatalog.ArmorerNpcId] = ("eo", new Color(0.40f, 0.40f, 0.48f)),
+            // O Armeiro de Lorencia (pedido do Diretor, 2026-12-09): o mercador viajante da vendinha, arte nova do Tripo por
+            // texto (rig e Idle do Tripo, montado por Tools/Blender/npcs/montar_npc.py, 1,89 m como o Eo), com o búfalo de carga atrás.
+            [ShopCatalog.ArmorerNpcId] = ("mercador", new Color(0.40f, 0.40f, 0.48f)),
         };
 
         /// <summary>

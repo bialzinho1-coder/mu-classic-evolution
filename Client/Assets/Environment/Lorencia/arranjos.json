@@ -1674,28 +1674,28 @@
   ]
  },
  "vendinha_do_armeiro": {
-  "descricao": "Vendinha PROVISÓRIA do Armeiro (NPC 14, fora da ponte leste de Lorencia; pedido do Diretor, 2026-12-09): a ideia é a do mercador viajante, com a carroça no lugar do animal de carga que ainda vai ganhar arte própria, dois barris de um lado e um baú fechado e um aberto do outro. Só peças que o projeto já tem. A origem é o pé do NPC, que fica na frente, livre; +Z é a frente do conjunto, +X a direita. Nada fica no tile dele nem na frente dele. Ligado ao NPC em Assets/Models/Npcs/companheiros.json. Medidas pelas caixas dos .glb: 3,6 m de largura (x de -1,64 a 1,96) e 2,8 m de fundo (z de -2,58 a 0,21), até 1,25 m de altura; peças sem se tocar (folga mínima de 0,03 m entre a carroça e o barril de trás).",
+  "descricao": "Vendinha do Armeiro (NPC 14, fora da ponte leste de Lorencia; pedido do Diretor, 2026-12-09): o mercador viajante com o búfalo de carga que ele trouxe logo atrás, dois barris juntos do lado esquerdo e os dois baús do lado direito, na frente da cabeça do búfalo. O búfalo é arte nova do Tripo por texto (lor_bufalo_carga.glb, 2,5 m de comprimento no arquivo), aumentado aqui para escala 1,35 (3,4 m de comprimento, 2,56 m até o topo da carga) a pedido do Diretor (\"achei o búfalo muito pequeno\"). A origem é o pé do NPC, que fica na frente, livre; +Z é a frente do conjunto, +X a direita. Nada fica no tile dele nem na frente dele. Ligado ao NPC em Assets/Models/Npcs/companheiros.json. Medidas pelas caixas dos .glb: x de -2,45 a 3,28 e z de -2,85 a 0,20; peças sem se tocar (folga mínima de 0,077 m). Conferido com o giro -49 do NPC: nenhuma peça em célula bloqueada da grade do servidor (MapObstacles, Lorencia: o tronco a noroeste, as pedras e o pinheiro), nenhuma na estrada de terra (máscara do chão, tiles y <= 128), e a barreira de cada peça (caixa no espaço do arranjo, SpawnNpcCompanions) fora do tile do NPC e da frente dele.",
   "partes": [
    {
-    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_carroca.glb",
+    "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bufalo_carga.glb",
     "pos": [
+     0.45,
      0,
-     0,
-     -1.75
+     -1.78
     ],
     "rot": [
      0,
      0,
      0
     ],
-    "escala": 0.5
+    "escala": 1.35
    },
    {
     "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
     "pos": [
-     -1.3,
+     -1.75,
      0,
-     -1.45
+     -1.55
     ],
     "rot": [
      0,
@@ -1707,9 +1707,9 @@
    {
     "arquivo": "res://Assets/Environment/Lorencia/Props/lor_barril.glb",
     "pos": [
-     -1.1,
+     -2.05,
      0,
-     -0.4
+     -2.35
     ],
     "rot": [
      0,
@@ -1721,13 +1721,13 @@
    {
     "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_fechado.glb",
     "pos": [
-     1.42,
+     1.45,
      0,
-     -1.45
+     -0.22
     ],
     "rot": [
      0,
-     0,
+     -15,
      0
     ],
     "escala": 0.85
@@ -1735,13 +1735,13 @@
    {
     "arquivo": "res://Assets/Environment/Lorencia/Props/lor_bau_aberto.glb",
     "pos": [
-     1.38,
+     2.6,
      0,
-     -0.2
+     -0.45
     ],
     "rot": [
      0,
-     -20,
+     -35,
      0
     ],
     "escala": 0.8
