@@ -489,6 +489,24 @@ Declarada num lugar só, `pagina/glb.js` (`slerp`, `valorNaTrilha`), e usada por
 
 Até a correção de fidelidade (2026-12-10) a conta do Node fazia **lerp normalizado** na rotação (como `glb.py`) e a tela fazia slerp pelo three.js. Nos quadros inteiros (k/30 s, onde estão as chaves) nada muda; entre eles mudou até 0,66 cm numa junta e 3,06 cm na ponta da lâmina (SkillSpin2H). Antes e depois em `VALIDACAO.md`. Os scripts da equipe (`glb.py`) continuam com o lerp normalizado: o `validar.mjs` só compara quadros inteiros, onde os dois dão o mesmo número.
 
+## Rastro no jogo: criar e exportar composições (2026-12-10)
+
+O jogo amostra a lâmina ao vivo com o `WeaponTrail` que já existe; a composição só dá os **parâmetros** do rastro. O leitor do jogo (do vfx-specialist) lê `res://Assets/Efeitos/Composicoes/<clipe real>.json`, um arquivo por clipe, no formato `bancada-composicao` v1.1 como está, pelo mesmo `EffectComposition.Parse`.
+
+```
+node Tools/Bancada/cli.mjs criar-composicao --clipe Attack2H --direita 904 [--esquerda 903] [--pasta <dir>] [--json]
+node Tools/Bancada/cli.mjs exportar --composicao Attack2H_904 [--substituir] [--destino <pasta>] [--json]
+```
+
+- **criar-composicao** (`exportar.mjs criar`): a composição padrão do golpe (`composicao.js composicaoPadrao`: âncoras da lâmina, um rastro por mão que tem arma) com a janela pela regra abaixo, **sem rajada e sem alvo** (o contrato não pede, o jogo ignora). Tudo `proposta`; o acerto é `regra`. Grava pelo `composicoes.py gravar_revisao` (origem do pedido `cli`, linha "(criada)" no registro de alterações). Nunca por cima.
+- **exportar** (`exportar.mjs exportar`): mede a composição como o `medir --composicao` e **recusa se houver erro objetivo** pelo contrato de `perfis/efeito_ataque_fisico.json` (âncoras que não resolvem, janela fora do clipe ou invertida, rajada que não dispara). Grava `Client/Assets/Efeitos/Composicoes/<clipe>.json` (o caminho está só em `carregar.mjs COMPOSICOES_DO_JOGO`); arquivo que existe só com `--substituir`. O arquivo é a composição como está mais o campo `origem_bancada` (`composicao`, `revisao`, `sha256` do arquivo de origem, `exportado_em`, `contagem`), que o `Parse` não lê (ele só busca campos pelo nome: campo desconhecido não quebra, conferido no código). `--destino` serve só aos testes.
+
+**A regra da janela** (a mesma conta para todos os golpes; a mesma da correção `janela_na_execucao` do ciclo): para cada lâmina com rastro, a janela é o trecho de **execução daquela arma** medido no golpe (`golpe.js` fases, `porArma[lado]`): a velocidade da ponta ≥ alfa × o pico, no trecho que contém o acerto; alfa do perfil de movimento do clipe ou o padrão (0,25). Em fração do clipe, arredondada a 0,001. Nenhum número a olho: mudou a animação, recrie e a janela acompanha.
+
+**O que o jogo usa da composição:** de cada trilha `rastro` ligada, `de`/`ate` (as âncoras: fração da base na lâmina, ponta), `inicio`/`fim` (fração do clipe), `persistencia` (s de tempo real), `cor`, `opacidade`, `forca`. **O que ele ignora** para o rastro: rajadas, alvo, eventos (o acerto do jogo vem do servidor, `AnimationRules.ImpactFractionOf`), notas, `origem` dos valores, `unidades`, `origem_bancada`.
+
+**Diferença conhecida:** a bancada desenha a fita por retas na grade de 1/120 s e conta a persistência em segundos do clipe; o jogo amostra por quadro, alisa a curva e conta a persistência em tempo real (iguais só a 1×). Com o golpe acelerado (`ActionSpeed` até 1,8×), a janela encolhe junto com o clipe e a persistência não.
+
 ## O que a bancada NÃO faz
 
 - Não cria nem corrige animação; não grava nada no modelo.

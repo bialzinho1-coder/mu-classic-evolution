@@ -425,7 +425,7 @@ class Travada(Exception):
 # O numero do arquivo e SEMPRE a revisao de dentro. Teto de MAX_VERSOES por composicao: a mais velha sai, nunca a revisao
 # aprovada MAIS NOVA (uma aprovada mais velha pode sair). Toda gravacao que cria revisao escreve o registro de alteracoes
 # ao lado (historico/<nome>/alteracoes.json): a diferenca campo a campo calculada AQUI, contra a revisao anterior, com a
-# origem do pedido (pagina, ciclo, restaurar, apagar).
+# origem do pedido (pagina, ciclo, restaurar, apagar, cli).
 #
 # A TRAVA DE APROVACAO E PROTECAO CONTRA ACIDENTE, NAO CONTROLE DE ACESSO: autorizado_pelo_diretor aceita qualquer texto, o
 # POST /aprovar vale de qualquer processo local e um "reprovado" destrava. Regra de uso: o veredito e so do Diretor; agente
@@ -439,7 +439,7 @@ APROVACOES = AQUI / "aprovacoes.json"                   # o registro do Diretor 
 ARQUIVO_TRAVA = ".trava"                                # entre processos (servidor e cli.mjs): criacao exclusiva
 TRAVA_PRAZO = 30.0                                      # s: trava mais velha que isso e de um processo que morreu
 TRAVA_ESPERA = 15.0                                     # s: quanto se espera a trava do outro antes de desistir
-ORIGENS_DO_PEDIDO = ("pagina", "ciclo", "restaurar", "apagar")
+ORIGENS_DO_PEDIDO = ("pagina", "ciclo", "restaurar", "apagar", "cli")
 
 
 class AprovacoesIlegiveis(Exception):
@@ -742,7 +742,7 @@ def _escreve_registro(h, f, entradas, avisos):
     todas = (lista + entradas)[-MAX_ALTERACOES:]
     _escreve_json(h, f, {"formato": "bancada-alteracoes", "versao": 1, "nome": h.name,
                          "_leia": "toda gravacao que cria revisao: a diferenca campo a campo contra a revisao anterior, calculada por "
-                                  "quem grava (composicoes.py), com a origem do pedido (pagina, ciclo, restaurar, apagar)",
+                                  "quem grava (composicoes.py), com a origem do pedido (pagina, ciclo, restaurar, apagar, cli)",
                          "alteracoes": todas}, ".alteracoes")
     return anterior
 

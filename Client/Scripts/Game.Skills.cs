@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MUClassicEvolution.Client.Effects;
+using MUClassicEvolution.Client.Effects.Composicao;
 using MUClassicEvolution.Client.Ui;
 using MuClassicEvolution.Server.Persistence;
 
@@ -1034,6 +1035,46 @@ public partial class Game
         var (from, to) = TrailFor(_anim.CurrentAnimation);
         // o rastro acaba se o clipe for trocado (o golpe normal entrando aos 55%), sem ficar por cima do outro golpe (R2-L3)
         WeaponTrail.Follow(this, sword, color, seconds * from, seconds * to, whileClip: string.IsNullOrEmpty(onlyWhile) ? null : (_anim, onlyWhile), saturated: saturated);
+    }
+
+    // Rastro do ataque normal (Diretor, 2026-12-10): as fitas do golpe que está tocando, para cortá-las quando outro começa.
+    private readonly List<WeaponTrail> _attackTrails = new();
+
+    /// <summary>
+    /// Rastro da arma no ataque normal que acabou de começar (chamar logo depois do PlayAction do golpe). As fitas e os
+    /// valores vêm da composição da bancada para o clipe que toca por trás do nome (AttackTrailTable); quem desenha é o
+    /// WeaponTrail de sempre, seguindo a arma ao vivo, na velocidade em que o golpe toca. Só aparência: o dano continua
+    /// no instante da regra (ImpactDelay). Sem composição para o clipe, com arco ou besta, sem arma, ou num modelo que
+    /// não é o do cavaleiro (as composições foram medidas nos clipes dele): nada. Mão esquerda só com arma nela.
+    /// Nada roda por quadro aqui: fora do golpe o custo é zero.
+    /// </summary>
+    private void StartAttackTrails()
+    {
+        CutAttackTrails(); // o golpe anterior acabou aqui, mesmo que o clipe seja o mesmo
+        if (_gear is null || HasBow || _anim is null || !_anim.IsPlaying()) return;
+        var played = (string)_anim.CurrentAnimation;
+        if (played is not ("Attack" or "Attack2")) return; // o PlayAction não achou o clipe: nenhum golpe começou
+        if (AttackTrailTable.For(_gear.SourceClip(played)) is not { } trails) return;
+        var seconds = _anim.CurrentAnimationLength / Math.Max(0.01f, _anim.SpeedScale);
+        foreach (var t in trails)
+        {
+            Node3D? weapon = t.Right ? _sword : _gear.LeftWeapon;
+            if (weapon is null || !weapon.IsVisibleInTree()) continue; // mão vazia (ou escudo, na esquerda)
+            // a janela é fração do clipe (anda com a velocidade do golpe); a persistência é tempo real
+            if (WeaponTrail.Follow(this, weapon, t.Color, seconds * t.Start, seconds * t.End, t.Keep, t.From, (_anim, played), power: t.Power) is { } trail)
+                _attackTrails.Add(trail);
+        }
+    }
+
+    /// <summary>
+    /// Corta as fitas do ataque normal que ainda estiverem desenhando. A troca de clipe o próprio WeaponTrail já vê
+    /// (whileClip); isto cobre o golpe seguinte que toca o MESMO clipe: habilidade sem movimento próprio, que cai no "Attack".
+    /// </summary>
+    private void CutAttackTrails()
+    {
+        foreach (var trail in _attackTrails)
+            if (IsInstanceValid(trail)) trail.Cut();
+        _attackTrails.Clear();
     }
 
     /// <summary>Onde a ponta da arma está no chão agora (o golpe acabou de bater); sem arma, 1,3 m à frente do herói.</summary>

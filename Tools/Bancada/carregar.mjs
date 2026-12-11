@@ -131,3 +131,5 @@ export const perfilDoClipe = (todos, clipe) => [...todos].find(([, p]) => p.apli
 export const hoje = () => new Date().toISOString().slice(0, 10);
 /** A pasta das composições (padrão Tools/Bancada/composicoes; --pasta troca, para teste e para ensaiar numa cópia). */
 export const COMPOSICOES = path.join(AQUI, 'composicoes');
+/** Onde o JOGO lê as composições exportadas (um arquivo por clipe real): o único lugar com este caminho (regra da #207). */
+export const COMPOSICOES_DO_JOGO = path.join(RAIZ, 'Client', 'Assets', 'Efeitos', 'Composicoes');

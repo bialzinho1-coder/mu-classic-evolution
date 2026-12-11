@@ -1,0 +1,111 @@
+{
+ "formato": "bancada-composicao",
+ "versao": 1,
+ "versao_menor": 1,
+ "nome": "Attack_903",
+ "clipe": "Attack",
+ "nome_no_jogo": "Attack",
+ "postura": "",
+ "armas": {
+  "direita": 903,
+  "esquerda": null
+ },
+ "armadura": false,
+ "unidades": {
+  "tempo": "fracao do clipe (0 a 1); escala com a velocidade do golpe",
+  "persistencia": "s de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe",
+  "vida": "s de tempo real (a vida das particulas da rajada, como a persistencia); NAO escala com a velocidade do golpe",
+  "atraso": "atraso_s da rajada: s do clipe a 1x; escala com a velocidade do golpe (vida e persistencia NAO escalam)",
+  "comprimento": "m do jogo (modelo x 1,8)",
+  "eixos": "espaco do modelo do heroi (.glb), mao direita como glTF e Godot: +X = frente do heroi, +Y = alto, +Z = lado direito do heroi (esquerda = Z negativo)"
+ },
+ "ancoras": [
+  {
+   "id": "espada_dir_base",
+   "tipo": "arma",
+   "arma": "direita",
+   "ponto": "lamina",
+   "fracao": {
+    "valor": 0.35,
+    "origem": "proposta"
+   }
+  },
+  {
+   "id": "espada_dir_ponta",
+   "tipo": "arma",
+   "arma": "direita",
+   "ponto": "ponta"
+  },
+  {
+   "id": "mao_dir",
+   "tipo": "mao",
+   "mao": "direita"
+  },
+  {
+   "id": "mao_esq",
+   "tipo": "mao",
+   "mao": "esquerda"
+  }
+ ],
+ "trilhas": [
+  {
+   "id": "rastro_dir",
+   "bloco": "rastro",
+   "de": "espada_dir_base",
+   "ate": "espada_dir_ponta",
+   "ligado": true,
+   "no_jogo_hoje": false,
+   "inicio": {
+    "valor": 0.219,
+    "origem": "proposta"
+   },
+   "fim": {
+    "valor": 0.375,
+    "origem": "proposta"
+   },
+   "persistencia": {
+    "valor": 0.14,
+    "origem": "proposta"
+   },
+   "cor": {
+    "valor": "#cce6ff",
+    "origem": "proposta"
+   },
+   "opacidade": {
+    "valor": 0.85,
+    "origem": "proposta"
+   },
+   "forca": {
+    "valor": 1.6,
+    "origem": "proposta"
+   },
+   "nota": "Janela pela regra da bancada (exportar.mjs): a execução da arma da direita medida no golpe (ponta ≥ 0.25 × pico, o trecho que contém o acerto), 175–300 ms do clipe a 1×. O jogo hoje não liga rastro neste golpe. Persistência, início na lâmina, cor, opacidade e força: os do WeaponTrail do jogo (proposta)."
+  }
+ ],
+ "eventos": [
+  {
+   "id": "acerto",
+   "tipo": "acerto",
+   "em": {
+    "valor": 0.32,
+    "origem": "regra"
+   }
+  }
+ ],
+ "revisao": 1,
+ "origem_bancada": {
+  "nota": "De onde veio este arquivo (a bancada grava; o jogo não lê este campo).",
+  "composicao": "Attack_903",
+  "revisao": 1,
+  "sha256": "16616cb2215cc15288dff8b18b0cf319812f31b1f0c2048f8b27259b7a3045a3",
+  "exportado_em": "2026-12-10",
+  "contagem": {
+   "dentro": 8,
+   "fora": 0,
+   "erros_objetivos": 0,
+   "sem_valor": 0,
+   "medidas": 40,
+   "artistico": 2
+  }
+ }
+}

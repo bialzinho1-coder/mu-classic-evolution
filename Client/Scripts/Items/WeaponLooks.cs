@@ -6,8 +6,11 @@ using Godot;
 
 namespace MUClassicEvolution.Client.Items;
 
-/// <summary>Aparência de uma arma equipada: modelo, família (só informação), pegada (pegadas.json) e postura (clipes).</summary>
-internal readonly record struct WeaponLook(string Model, string Family, string Grip, string Posture);
+/// <summary>
+/// Aparência de uma arma equipada: modelo, família, pegada (pegadas.json), postura (clipes) e, se a linha da arma der, o
+/// encaixe próprio dela nas costas ("costas"; vazio = o da família, ver <see cref="WeaponLooks.BackFit"/>).
+/// </summary>
+internal readonly record struct WeaponLook(string Model, string Family, string Grip, string Posture, string Back = "");
 
 /// <summary>
 /// Instante próprio de um clipe de postura (rodada 3): fração do clipe em que a arma acerta e trecho do rastro. Nulo =
@@ -32,6 +35,7 @@ internal static class WeaponLooks
     private static readonly Dictionary<string, ClipTiming> Timings = new();
     private static readonly Dictionary<int, float> ShieldTilts = new();
     private static Dictionary<string, Transform3D>? _grips;
+    private static readonly Dictionary<string, string> GripBones = new(); // pegada -> osso em cujo espaço ela está ("osso")
     private static readonly Dictionary<string, Mesh?> Meshes = new();
     private static readonly Dictionary<string, Task<Mesh?>> Loading = new(); // leituras em segundo plano (Preload)
     private static readonly object Gate = new();
@@ -67,6 +71,57 @@ internal static class WeaponLooks
         return ShieldTilts.TryGetValue(templateId, out var tilt) ? tilt : null;
     }
 
+    // Arma nas costas na cidade (Diretor, 2026-12-10): que encaixe (chave de pegadas.json) cada tipo de arma usa guardada
+    // (seção "costas" da tabela; sem ela, os nomes abaixo). Os encaixes de verdade vêm do gerador do herói; enquanto uma
+    // chave não existe em pegadas.json, vale o encaixe provisório do HeroGearView.
+    public const string DefaultBackFit = "costas_uma_mao";
+    private const string TwoHandGrip = "duas_maos_direita"; // família "espada" com esta pegada = espadão
+    private static readonly Dictionary<string, string> BackFits = new();
+    private static string _backShield = "costas_escudo", _backDualRight = "costas_dual_direita", _backDualLeft = "costas_dual_esquerda";
+    // 2026-12-11: o escudo guardado SEM arma junto fica mais perto das costas (com arma ele vai por fora dela)
+    private static string _backShieldAlone = "costas_escudo_sem_arma";
+
+    /// <summary>Camada de clipes que cobre a postura da arma enquanto ela está guardada (Idle, Walk e Run de mãos vazias).</summary>
+    public const string CityLayer = "Cidade";
+
+    /// <summary>Postura com as duas mãos vazias (os socos; só vale sem nada em nenhuma das mãos).</summary>
+    public const string FistPosture = "Punho";
+
+    /// <summary>
+    /// Postura com escudo na esquerda e a mão direita vazia (2026-12-11): parado, andar e correr de mãos vazias e só o
+    /// soco de direita (o de esquerda levaria o escudo ao rosto).
+    /// </summary>
+    public const string ShieldPosture = "Escudo";
+
+    /// <summary>
+    /// Encaixe nas costas da arma da mão direita: o próprio da arma ("costas" na linha dela), senão o da família
+    /// ("espadao" para a família "espada" com pegada de duas mãos), senão o de uma mão. Item sem linha: o de uma mão.
+    /// </summary>
+    public static string BackFit(int templateId)
+    {
+        if (For(templateId) is not { } look) return DefaultBackFit;
+        if (look.Back.Length > 0) return look.Back;
+        var family = look.Family == "espada" && look.Grip == TwoHandGrip ? "espadao" : look.Family;
+        return BackFits.TryGetValue(family, out var fit) ? fit : DefaultBackFit;
+    }
+
+    /// <summary>
+    /// Encaixe do escudo guardado nas costas. Com arma guardada junto, o de sempre (por fora da arma). Sozinho
+    /// (<paramref name="alone"/>), o encaixe próprio, mais perto das costas — se a chave existe em pegadas.json; senão o
+    /// de sempre.
+    /// </summary>
+    public static string BackShieldFit(bool alone)
+    {
+        Table();
+        return alone && _backShieldAlone.Length > 0 && Grip(_backShieldAlone) is not null ? _backShieldAlone : _backShield;
+    }
+
+    /// <summary>Com arma na mão esquerda (duas armas, ou só a da esquerda): os encaixes da direita e da esquerda, em X.</summary>
+    public static (string Right, string Left) BackDualFits
+    {
+        get { Table(); return (_backDualRight, _backDualLeft); }
+    }
+
     /// <summary>
     /// Nome de sempre → clipes candidatos para tocar no lugar dele, na postura pedida (o primeiro que o modelo tiver;
     /// vazio se a postura não existe).
@@ -85,18 +140,28 @@ internal static class WeaponLooks
     }
 
     /// <summary>Encaixe local do nó da arma no osso, pela pegada do pegadas.json (nulo se não existe).</summary>
-    public static Transform3D? Grip(string name)
+    public static Transform3D? Grip(string name) => Grips().TryGetValue(name, out var grip) ? grip : null;
+
+    /// <summary>O osso em cujo espaço a pegada está ("osso" em pegadas.json); vazio se a pegada não existe ou não diz.</summary>
+    public static string GripBone(string name)
     {
-        if (_grips is null)
+        Grips();
+        return GripBones.TryGetValue(name, out var bone) ? bone : "";
+    }
+
+    private static Dictionary<string, Transform3D> Grips()
+    {
+        if (_grips is not null) return _grips;
+        _grips = new Dictionary<string, Transform3D>();
+        using var doc = Read(GripsPath);
+        if (doc is null) return _grips;
+        foreach (var p in doc.RootElement.EnumerateObject())
         {
-            _grips = new Dictionary<string, Transform3D>();
-            using var doc = Read(GripsPath);
-            if (doc is not null)
-                foreach (var p in doc.RootElement.EnumerateObject())
-                    if (p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("matriz", out var rows))
-                        _grips[p.Name] = Matrix(rows);
+            if (p.Value.ValueKind != JsonValueKind.Object || !p.Value.TryGetProperty("matriz", out var rows)) continue;
+            _grips[p.Name] = Matrix(rows);
+            if (p.Value.TryGetProperty("osso", out var bone) && bone.ValueKind == JsonValueKind.String) GripBones[p.Name] = bone.GetString() ?? "";
         }
-        return _grips.TryGetValue(name, out var grip) ? grip : null;
+        return _grips;
     }
 
     /// <summary>
@@ -174,7 +239,7 @@ internal static class WeaponLooks
         if (root.TryGetProperty("armas", out var weapons))
             foreach (var w in weapons.EnumerateObject())
                 if (int.TryParse(w.Name, out var id))
-                    _weapons[id] = new WeaponLook(Text(w.Value, "modelo"), Text(w.Value, "familia"), Text(w.Value, "pegada"), Text(w.Value, "postura"));
+                    _weapons[id] = new WeaponLook(Text(w.Value, "modelo"), Text(w.Value, "familia"), Text(w.Value, "pegada"), Text(w.Value, "postura"), Text(w.Value, "costas"));
         if (root.TryGetProperty("escudos", out var shields))
             foreach (var s in shields.EnumerateObject())
                 if (int.TryParse(s.Name, out var id))
@@ -197,6 +262,23 @@ internal static class WeaponLooks
             if (Text(dual, "pegada_esquerda") is { Length: > 0 } leftGrip) _leftGrip = leftGrip;
             if (Text(dual, "postura") is { Length: > 0 } dualPosture) _dualPosture = dualPosture;
         }
+        if (root.TryGetProperty("costas", out var back) && back.ValueKind == JsonValueKind.Object)
+            foreach (var b in back.EnumerateObject())
+            {
+                if (b.Name == "dual")
+                {
+                    // [direita, esquerda]
+                    if (b.Value.ValueKind != JsonValueKind.Array || b.Value.GetArrayLength() != 2) continue;
+                    if (TextOf(b.Value[0]) is { Length: > 0 } right) _backDualRight = right;
+                    if (TextOf(b.Value[1]) is { Length: > 0 } left) _backDualLeft = left;
+                }
+                else if (TextOf(b.Value) is { Length: > 0 } fit)
+                {
+                    if (b.Name == "escudo") _backShield = fit;
+                    else if (b.Name == "escudo_sem_arma") _backShieldAlone = fit;
+                    else BackFits[b.Name] = fit; // família -> encaixe
+                }
+            }
         if (root.TryGetProperty("tempos", out var timings))
             foreach (var t in timings.EnumerateObject())
             {
@@ -224,7 +306,9 @@ internal static class WeaponLooks
         }
     }
 
-    private static string Text(JsonElement e, string key) => e.TryGetProperty(key, out var v) ? v.GetString() ?? "" : "";
+    private static string Text(JsonElement e, string key) => e.TryGetProperty(key, out var v) ? TextOf(v) : "";
+
+    private static string TextOf(JsonElement v) => v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 
     /// <summary>4x4 em linhas (pegadas.json, "matriz") → Transform3D.</summary>
     private static Transform3D Matrix(JsonElement rows)

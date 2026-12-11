@@ -6,7 +6,9 @@ extends SceneTree
 ## Client/Scripts (só na cópia de teste, nunca no projeto).
 ## Tomadas: arrancada, clique_perto, para_e_volta, clique_seguido, golpe, entra_na_cidade, parede (um muro posto no
 ## caminho, que a malha de navegação não conhece: o caso da #133), outro_jogador e outro_ja_correndo (um outro jogador de
-## mentira que recebe a posição do herói a cada 0,25 s, como viria do servidor), morte (só no texto: o embalo zera).
+## mentira que recebe a posição do herói a cada 0,25 s, como viria do servidor), morte (só no texto: o embalo zera),
+## passarela (2026-12-10: o herói com a Armadura 1 vestida anda DENTRO da cidade num quadrado, dois ciclos de andar por
+## lado, câmera mais perto: visto de lado, de frente, do outro lado e de costas; para mostrar o andar ao Diretor).
 ## Uso (da cópia de teste, com timeout):
 ##   godot --path Client --resolution 1600x900 --fixed-fps 60 --script <este> -- <pasta de saída> [tomadas separadas por vírgula]
 const HELPER := "res://Scripts/AjudanteHeroi.cs"
@@ -91,6 +93,64 @@ func film(take: String, frames: int, events: Dictionary) -> void:
 			root.get_texture().get_image().save_jpg("%s/%s/%04d.jpg" % [out_dir, take, n], 0.9)
 			n += 1
 
+## Passarela: um quadrado dentro da cidade perto da praça, lados no rumo da câmera e de través. Cada lado tem dois ciclos
+## de andar (2 x 0,733 s x 2,2 m/s = 3,2 m) mais a saída do parado e a curva: 4,5 m. Procura, a partir da praça, um
+## quadrado com os quatro cantos na cidade; veste a Armadura 1 e põe a câmera mais perto em todo quadro (o jogo reveste o
+## herói e a roda do mouse da janela de teste mexe no zoom); a cada canto, manda para o próximo.
+const PASSARELA_LADO := 4.5
+const PASSARELA_ZOOM := 0.55
+func passarela(home: Vector3) -> void:
+	var a := across()
+	var c := toward_camera()
+	var start := Vector3.INF
+	for k: float in [3.0, 6.0, 0.0, 9.0, -3.0]:
+		for sx: float in [-1.0, 1.0]:
+			var base: Vector3 = home + c * k - a * (PASSARELA_LADO * 0.5 * sx)
+			var corners: Array[Vector3] = [base, base + a * PASSARELA_LADO * sx, base + a * PASSARELA_LADO * sx + c * PASSARELA_LADO, base + c * PASSARELA_LADO]
+			var ok := true
+			for q: Vector3 in corners:
+				put(q)
+				await wait_f(3)
+				if not helper.Info(game)["in_town"]:
+					ok = false
+					break
+			if ok:
+				start = base
+				a = a * sx
+				break
+		if start != Vector3.INF:
+			break
+	if start == Vector3.INF:
+		print("passarela: nenhum quadrado de %.1f m inteiro na cidade perto da praca: nao filmada" % PASSARELA_LADO)
+		return
+	# de lado (de través), de frente (vindo para a câmera), do outro lado, de costas (indo embora)
+	var path := [start + a * PASSARELA_LADO, start + a * PASSARELA_LADO + c * PASSARELA_LADO, start + c * PASSARELA_LADO, start]
+	put(start)
+	helper.Wear(game, 1, true)
+	helper.Zoom(game, PASSARELA_ZOOM)
+	await wait_f(90)
+	var state := {"leg": -1, "since": 0}
+	each_frame = func(f: int):
+		helper.Wear(game, 1, true)
+		helper.Zoom(game, PASSARELA_ZOOM)
+		state["since"] = int(state["since"]) + 1
+		var leg: int = state["leg"]
+		var next := leg < 0 and f >= 10
+		if leg >= 0 and leg < path.size() and not helper.Walking(game) and int(state["since"]) > 20:
+			var at: Vector3 = path[leg]
+			var miss := Vector2(player.global_position.x - at.x, player.global_position.z - at.z).length()
+			print("   passarela: canto %d no quadro %d, a %.2f m do alvo%s" % [leg + 1, f, miss, "" if miss < 0.5 else "  <-- NAO CHEGOU (obstaculo?)"])
+			next = true
+		if next and leg + 1 < path.size():
+			state["leg"] = leg + 1
+			state["since"] = 0
+			helper.WalkTo(game, path[leg + 1])
+	await film("passarela", 780, {})
+	each_frame = Callable()
+	helper.Wear(game, -1, true)
+	helper.Zoom(game, 1.0)
+	await wait_f(30)
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out_dir = String(args[0])
@@ -145,6 +205,9 @@ func _run() -> void:
 	var lane := toward_camera() * 7.0
 	var from := spot + lane - side * 9.0
 	var far := spot + lane + side * 9.0
+
+	if only.is_empty() or "passarela" in only:
+		await passarela(home)
 
 	if only.is_empty() or "arrancada" in only:
 		put(from)

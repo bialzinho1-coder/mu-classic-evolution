@@ -221,3 +221,8 @@
 | 209 | Alcance dos golpes: a lâmina não precisa chegar ao corpo do monstro, por enquanto | APROVADA (alternativa A, por enquanto) | 246 | [`DEC-209_alcance_dos_golpes.md`](DEC-209_alcance_dos_golpes.md) |
 | 210 | Bancada de Animação, Entrega 4 do plano #204: a composição lida no Godot e comparada em números com a bancada; o achado das chaves que a… | 🟡 Entrega feita; tolerâncias aguardam | 247 |  |
 | 211 | Otimizador de animação desligado na importação do modelo do herói | APROVADA (alternativa A) | 248 | [`DEC-211_otimizador_de_animacao_na_importacao.md`](DEC-211_otimizador_de_animacao_na_importacao.md) |
+| 212 | Herói candidato (andar novo e calça do conjunto 1 com os pesos corrigidos) posto no jogo para o Diretor testar | 🟡 No jogo para teste; veredito do Dir… | 249 |  |
+| 213 | Rastro da espada no ataque normal do Dark Knight, ligado no jogo para o Diretor ver | 🟡 No jogo para teste; veredito do Dir… | 250 |  |
+| 214 | Dentro da cidade o Dark Knight guarda a arma nas costas e fica de mãos vazias | 🟡 No jogo para teste; veredito do Dir… | 251 |  |
+| 215 | Armas de duas mãos: as cinco habilidades que soltavam a mão esquerda ganham variante de duas mãos | 🟡 No jogo para teste; veredito do Dir… | 252 |  |
+| 216 | Sem arma o Dark Knight dá soco, alternando as mãos, e anda de mãos vazias | 🟡 No jogo para teste; veredito do Dir… | 253 |  |

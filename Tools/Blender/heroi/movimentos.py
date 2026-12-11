@@ -401,10 +401,37 @@ def _foot_cycle(q, S, beta, x_off, g):
 WALK = dict(length=22 / FPS, beta=0.55, x_off=0.02, drive=0.45, lift_max=80.0, pelvis_yaw=8.0, heel=(18.0, 1.8, 0.34),
             foot=dict(strike=18.0, strike_end=0.16, lift=0.0, lift_start=0.50, lift_pow=1.3, lift_end=0.45, clear=0.055, peak=0.42,
                       strike_from=0.62, yaw=2.0, knee_out=1.0, z=-0.170, swing_z=0.012))
-# dobra do joelho (graus) ao longo do ciclo de uma perna, como gente anda: toca quase reto (8), dobra ao receber o peso
-# (17 a 13%), quase estica no meio do apoio (12 a 36%: menos que isso a perna fica no limite de alcance), dobra antes
-# de o pe sair (33 a 55%, quando o pe sai) e bem mais no balanco (60 a 70%), esticando de novo para tocar
-WALK_KNEE = [(0.0, 8.0), (0.13, 17.0), (0.36, 12.0), (0.55, 33.0), (0.70, 60.0), (0.85, 32.0)]
+# dobra do joelho (graus) ao longo do ciclo de uma perna, como gente anda: toca quase reto, dobra ao receber o peso
+# (a 13-14%), estica um pouco no meio do apoio (a 36%; abaixo de 12 a perna fica no limite de alcance), dobra antes de
+# o pe sair (a 55%, quando o pe sai) e bem mais no balanco (a 70%), esticando de novo para tocar
+# Soltura da caminhada (2026-12-10: o Diretor achou a "A" dura, "os joelhos quase nao flexionam"). A escolhida vai em
+# WALK_SOLTURA; cada uma da a curva do joelho e quanto o cotovelo dobra a mais (graus somados ao meio e a amplitude do
+# cotovelo do braco livre; o braco da arma e os da dupla levam metade). Os bracos ja estavam em fase com a perna oposta
+# (pico a frente 5% do ciclo depois de o pe oposto tocar) e com a amplitude da passada, que nao muda: so o cotovelo solta.
+#   A  2026-12-09: toca 8, recebe o peso 17, meio do apoio 12, sai 33, balanco 60
+#   B  um pouco mais: 10, 22, 17, 38, 64; cotovelo +3/+1
+#   C  bem mais: 12, 28, 22, 42, 68; cotovelo +6/+3
+#   D  "de jogo", para ler de cima: o apoio da C e o balanco exagerado (o joelho sobe 84 graus, o pe sobe ~25 cm, o
+#      calcanhar sobe antes atras e o pe sai a 43 graus, um nada antes: 52% em vez de 55%, porque com o quadril onde
+#      esta o pe nao sai com mais dobra sem ficar em pe na ponta, a 80 graus); carga mais rapida ao tocar (o quadril
+#      nao sobe logo depois do toque, que era o que segurava a dobra da saida); quadril balancando mais de lado
+#      (sway, metros de modelo; antes 0,014) e caindo mais do lado da perna no ar (list, graus; antes 3); braco
+#      livre com o cotovelo da C e um nada mais de balanco; dupla com o cotovelo da B (o antebraco ja torce perto
+#      do limite)
+#   Em cada uma: knee (curva do joelho), elbow (cotovelo: meio e amplitude a mais), elbow_dual (o mesmo na dupla; sem
+#   ele, metade de elbow), swing (graus a mais na amplitude do balanco do braco livre e do braco da arma) e walk (o
+#   que muda em WALK).
+WALK_SOLTURAS = {
+    "A": dict(knee=[(0.0, 8.0), (0.13, 17.0), (0.36, 12.0), (0.55, 33.0), (0.70, 60.0), (0.85, 32.0)], elbow=(0.0, 0.0)),
+    "B": dict(knee=[(0.0, 10.0), (0.13, 22.0), (0.36, 17.0), (0.55, 38.0), (0.70, 64.0), (0.85, 36.0)], elbow=(3.0, 1.0)),
+    "C": dict(knee=[(0.0, 12.0), (0.14, 28.0), (0.36, 22.0), (0.55, 42.0), (0.70, 68.0), (0.85, 40.0)], elbow=(6.0, 3.0)),
+    "D": dict(knee=[(0.0, 13.0), (0.06, 22.0), (0.14, 29.0), (0.35, 22.0), (0.52, 43.0), (0.665, 84.0), (0.85, 43.0)],
+              elbow=(6.0, 3.0), elbow_dual=(1.5, 0.5), swing=(2.0, 1.0),
+              walk=dict(beta=0.52, drive=0.43, heel=(28.0, 1.3, 0.28), sway=0.022, list=4.5)),
+}
+WALK_SOLTURA = "C"
+WALK_KNEE = list(WALK_SOLTURAS[WALK_SOLTURA]["knee"])
+WALK.update(WALK_SOLTURAS[WALK_SOLTURA].get("walk", {}))
 RUN = dict(length=21 / FPS, beta=0.30, x_off=-0.24,
            foot=dict(strike=6.0, strike_end=0.18, lift=62.0, lift_start=0.40, lift_pow=1.2, lift_end=0.70, kick=0.45, clear=0.40, peak=0.40,
                      strike_from=0.75, yaw=1.0, knee_out=1.0, z=-0.190, swing_z=0.015))
@@ -414,6 +441,21 @@ RUN = dict(length=21 / FPS, beta=0.30, x_off=-0.24,
 # que antes (de ~13 atras a ~9 na frente), pelo mesmo caminho junto ao corpo, e a lamina continua para o chao.
 WALK_ARMS = dict(sw=(3.0, 19.0), out=(18.5, 3.4), flex=(24.0, 9.0), rot=10.0,
                  sw_r=(-3.0, 11.0), out_r=(20.2, 1.7), flex_r=(21.0, 12.0), rot_r=6.0, blade=(38.0, 9.0))
+
+
+def _elbow_looser(flex, k, key="elbow"):
+    """(meio, amplitude) do cotovelo com a soltura escolhida (k = 1 braco livre, 0,5 braco com arma)."""
+    e = WALK_SOLTURAS[WALK_SOLTURA].get(key)
+    if e is None:
+        e, k = WALK_SOLTURAS[WALK_SOLTURA]["elbow"], 0.5
+    return (flex[0] + k * e[0], flex[1] + k * e[1])
+
+
+WALK_ARMS["flex"] = _elbow_looser(WALK_ARMS["flex"], 1.0)
+WALK_ARMS["flex_r"] = _elbow_looser(WALK_ARMS["flex_r"], 0.5)
+_swing = WALK_SOLTURAS[WALK_SOLTURA].get("swing", (0.0, 0.0))
+WALK_ARMS["sw"] = (WALK_ARMS["sw"][0], WALK_ARMS["sw"][1] + _swing[0])
+WALK_ARMS["sw_r"] = (WALK_ARMS["sw_r"][0], WALK_ARMS["sw_r"][1] + _swing[1])
 # correndo: cotovelo bem dobrado, braco livre de 28 graus atras a 34 na frente; a mao da arma mais baixa e balancando
 RUN_ARMS = dict(sw=(3.0, 31.0), out=(20.5, 5.4), flex=(84.0, 12.0), rot=8.0,
                 sw_r=(-2.0, 17.0), out_r=(22.6, 2.4), flex_r=(32.0, 9.0), rot_r=8.0, blade=(54.0, 10.0))
@@ -492,8 +534,8 @@ def _walk_pose(t, leg_len):
     # a frente vem junto); os ombros giram ao contrario (+-8 graus no mundo), entao o peito gira +-16 sobre a bacia.
     # O peito tomba contra a bacia (um ombro sobe quando o outro desce) e a cabeca balanca atrasada: nada de bloco.
     # A altura do quadril (P["hip"][1]) e resolvida em walk() pela dobra do joelho de apoio.
-    P["hip"] = [0.006 * math.cos(2 * w + 0.6), 0.0, -0.014 * math.sin(w - 0.25)]
-    P["hip_rot"] = [-cfg["pelvis_yaw"] * lg, 4.0 + 0.8 * c2, 3.0 * math.sin(w - 0.2)]
+    P["hip"] = [0.006 * math.cos(2 * w + 0.6), 0.0, -cfg.get("sway", 0.014) * math.sin(w - 0.25)]
+    P["hip_rot"] = [-cfg["pelvis_yaw"] * lg, 4.0 + 0.8 * c2, cfg.get("list", 3.0) * math.sin(w - 0.2)]
     P["spine"] = [16.0 * math.cos(w - ph - 0.15), 2.0 - 0.8 * math.cos(2 * w - 0.9), -3.5 * math.sin(w - 0.35)]
     P["head"] = [-1.5 * math.cos(w - ph - 0.4), -2.0 + 1.0 * math.cos(2 * w - 1.6), 1.2 * math.sin(w - 0.6)]
     _gait_arms(P, w, T, ph, WALK_ARMS, 0.3, 0.0, 20.0, WALK_CLAV)
@@ -1117,6 +1159,7 @@ def idle_dual(t, length=6.0):
 
 # andando: os dois bracos balancam como o braco da arma do andar base (cada um em oposicao a sua perna)
 WALK_DUAL = dict(sw=(-3.0, 11.0), out=(20.0, 1.7), flex=(22.0, 8.0), rot=6.0, blade=(34.0, 8.0), blade_out=26.0)
+WALK_DUAL["flex"] = _elbow_looser(WALK_DUAL["flex"], 1.0, "elbow_dual")
 # Correndo (escolhido pelo Diretor em 2026-12-08, opcao "C", refeita no mesmo dia: "as duas na mesma posicao", "retas",
 # "com leves movimentos"; videos 233838, 233829 e 233848, so referencia): as duas maos dos lados do corpo, espelhadas,
 # na altura da cintura, cotovelos dobrados, as duas laminas para a frente e para cima (~39 graus acima da horizontal),

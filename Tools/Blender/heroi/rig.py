@@ -461,7 +461,8 @@ class Rig:
         for bi in self.sk.order:
             name = self.names[bi]
             if name.startswith(s + "Hand") and name != s + "Hand":
-                c = sets.get(name) if name in sets else (self.curl.get(name) if s == "Right" else None)
+                # "free": mao direita vazia (sem arma): nao fecha na pegada do arquivo; so o fist vale
+                c = sets.get(name) if name in sets else (self.curl.get(name) if s == "Right" and not Hn.get("free") else None)
                 if c is not None:
                     D[ix[name]] = Dh @ c
                 elif fist > 1e-4 and name[-1] in "123" and "Thumb" not in name:

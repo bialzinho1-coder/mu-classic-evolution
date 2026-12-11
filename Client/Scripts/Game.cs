@@ -805,8 +805,10 @@ public partial class Game : Node3D
         _movingFor = moving ? _movingFor + delta : 0;
         // DEC-182: o embalo. Golpe e habilidade zeram (a morte zera em Die e Respawn); parar por um instante entre dois
         // cliques, não. Conta o corpo que saiu do lugar: empurrando uma parede (#133) ele está parado.
+        var town = InTown; // uma leitura por quadro: o embalo e a arma nas costas seguem o mesmo sinal
         if (_anim is not null && _anim.IsPlaying() && AnimationRules.IsAction(_anim.CurrentAnimation)) _momentum.Reset();
-        else _momentum.Advance((float)delta, moving && !stuck, InTown);
+        else _momentum.Advance((float)delta, moving && !stuck, town);
+        UpdateSheath(town, delta); // 2026-12-10: na cidade a arma vai para as costas (Game.Weapons.cs)
         if (moving)
         {
             var move = MoveAnimation;
@@ -1504,19 +1506,29 @@ public partial class Game : Node3D
         string? name = clip;
         while (name is not null && !_anim.HasAnimation(name)) name = AnimationRules.Fallback(name);
         if (name is null) return;
+        // 2026-12-10: a arma guardada nas costas volta à mão no começo de qualquer golpe, habilidade ou buff, antes de
+        // o rastro olhar para ela (StartAttackTrails e StartWeaponTrail só seguem arma visível). 2026-12-11: só as peças;
+        // os clipes de parado e andar ficam como estão até o golpe sair (trocar agora cortaria a mistura em curso)
+        _gear?.SetSheathed(false, clipsLater: true);
         var length = _anim.GetAnimation(name).Length;
         _actionSpeed = AnimationRules.ActionSpeed(length, window);
         _impactAtMs = melee ? Time.GetTicksMsec() + (ulong)(ImpactDelay(name, length, _actionSpeed) * 1000) : 0;
         Play(name, restart: true);
     }
 
-    /// <summary>Ataque normal: dois cortes que se alternam; o arco só tem o tiro (a flecha já mostra o tempo).</summary>
-    private void PlayAttack() => PlayAction(HasBow ? "Attack" : AnimationRules.AttackClip(_swing++), _attackCooldown, melee: !HasBow);
+    /// <summary>Ataque normal: dois cortes que se alternam; o arco só tem o tiro (a flecha já mostra o tempo).
+    /// Com arma de corpo a corpo, a lâmina deixa o rastro da composição do clipe (StartAttackTrails; só aparência).</summary>
+    private void PlayAttack()
+    {
+        PlayAction(HasBow ? "Attack" : AnimationRules.AttackClip(_swing++), _attackCooldown, melee: !HasBow);
+        StartAttackTrails();
+    }
 
     /// <summary>Cada habilidade com o seu golpe (AnimationRules.SkillClip), no ritmo da recarga dela.</summary>
     private void PlaySkill(SkillTemplate s)
     {
         var clip = AnimationRules.SkillClip(s);
+        CutAttackTrails(); // o rastro do ataque normal não passa para a habilidade (nem quando ela toca o mesmo clipe)
         PlayAction(clip, CooldownSeconds(s), melee: clip.StartsWith("Skill", StringComparison.Ordinal));
     }
 
@@ -1544,6 +1556,10 @@ public partial class Game : Node3D
         if (!restart && AnimationRules.IsAction(_anim.CurrentAnimation) && _anim.IsPlaying()
             && (name is not ("Walk" or "Run") || _anim.CurrentAnimationPosition < _anim.CurrentAnimationLength * ActionCutPoint)) return;
         var action = AnimationRules.IsAction(name);
+        // 2026-12-10: saindo de um golpe dentro da cidade, a arma volta às costas ANTES de o parado ou o andar começar
+        // (Game.Weapons.cs): o clipe novo já entra na versão de mãos vazias, misturando a partir do fim do golpe.
+        // 2026-12-11: com a luta em curso ela fica na mão; e é aqui que a volta à vida na cidade guarda a arma
+        if (!action) SheathBeforeClip(name);
         // DEC-182: do andar para a corrida (e de volta) o clipe novo entra no mesmo ponto do passo, com o mesmo pé no
         // chão: os pontos de entrada medidos dos dois clipes são o mesmo instante do passo. O ritmo não muda na troca:
         // quem o leva de um clipe ao outro é o TickMovement, junto com a mistura.

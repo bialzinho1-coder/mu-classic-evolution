@@ -28,9 +28,10 @@ public partial class WeaponTrail : MeshInstance3D
     /// (o golpe foi trocado por outro).
     /// <paramref name="saturated"/>: cor do golpe mais pura (mais saturada, miolo branco quase nenhum, força 1,0 em vez de 1,6): os
     /// golpes de arma do lote 1 e 2, cujas cores claras saíam quase brancas. Giratório e Furioso ficam como estavam.
+    /// <paramref name="power"/>: força do brilho (quanto a cor passa de 1); sem ela, a de sempre (1,6, ou 1,0 no saturado).
     /// </summary>
     public static WeaponTrail? Follow(Node parent, Node3D weapon, Color color, double start, double end, double keep = 0.14, float from = 0.35f,
-        (AnimationPlayer Player, string Clip)? whileClip = null, bool saturated = false)
+        (AnimationPlayer Player, string Clip)? whileClip = null, bool saturated = false, float? power = null)
     {
         if (!weapon.IsInsideTree() || end <= start) return null;
         var (grip, tip) = BladeAxis(weapon);
@@ -45,8 +46,8 @@ public partial class WeaponTrail : MeshInstance3D
         // brilho da tela pega): o rastro tem a cor da habilidade, não sai branco.
         trail.MaterialOverride = Vfx.Glow(1f, saturated ? 0.05f : 0.3f);
         parent.AddChild(trail);
-        var power = saturated ? 1.0f : 1.6f;
-        Vfx.Tint(trail, new Color(power, power, power, 1f));
+        var strength = power ?? (saturated ? 1.0f : 1.6f);
+        Vfx.Tint(trail, new Color(strength, strength, strength, 1f));
         trail.GlobalTransform = Transform3D.Identity;
         return trail;
     }
@@ -93,16 +94,25 @@ public partial class WeaponTrail : MeshInstance3D
         return (c with { Z = box.Position.Z }, c with { Z = box.End.Z });
     }
 
+    /// <summary>
+    /// Corta o rastro agora: não desenha mais e o que já tinha some logo. Sem efeito se a janela já acabou (aí o que
+    /// resta some no tempo normal). É o que acontece quando o clipe do golpe é trocado; quem começa outro golpe com o
+    /// MESMO clipe (que o <c>whileClip</c> não vê) chama por conta própria.
+    /// </summary>
+    public void Cut()
+    {
+        _whileClip = null;
+        if (_end <= _age) return;
+        _end = _age;
+        _keep = Math.Min(_keep, 0.06);
+    }
+
     public override void _Process(double delta)
     {
         _age += delta;
         if (_whileClip is { } w && _end > _age
             && (!IsInstanceValid(w.Player) || !w.Player.IsPlaying() || (string)w.Player.CurrentAnimation != w.Clip))
-        {
-            _end = _age;                     // o golpe foi trocado: não desenha mais
-            _keep = Math.Min(_keep, 0.06);   // e o que já tinha some logo
-            _whileClip = null;
-        }
+            Cut(); // o golpe foi trocado
         if (!IsInstanceValid(_weapon) || !_weapon.IsInsideTree() || _age > _end + _keep)
         {
             QueueFree();

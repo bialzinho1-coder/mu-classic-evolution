@@ -21,6 +21,11 @@
 //   node Tools/Bancada/cli.mjs comparar-godot <pasta> [--json]
 //   node Tools/Bancada/cli.mjs chaves-heroi <pasta> [--validacao <pasta do AttackDual_903_903>] [--json]
 //        (efeito das chaves que o Godot retirou, em todos os clipes da lista: <pasta>/efeito.json e efeito.md)
+// Rastro no jogo (exportar.mjs):
+//   node Tools/Bancada/cli.mjs criar-composicao --clipe Attack --direita 903 [--esquerda 903] [--pasta <dir>] [--json]
+//        (composição padrão do golpe com a janela pela regra da execução da arma; nunca por cima)
+//   node Tools/Bancada/cli.mjs exportar --composicao N [--substituir] [--destino <pasta>] [--json]
+//        (recusa com erro objetivo; grava Client/Assets/Efeitos/Composicoes/<clipe>.json; --destino: só para teste)
 //
 // Sai com código 0 quando mediu (medir não falha por medida fora: isso é informação), 1 em erro de uso ou de leitura
 // (arma que não existe, armas que não são da postura do clipe, perfil que não está em perfis/, número ≤ 0).
@@ -41,6 +46,7 @@ import * as K8 from './composicoes.mjs';
 import { tabelaMonstros, textoMonstros } from './monstros.mjs';
 import * as GD from './godot.mjs';
 import { quadroSeConta } from './pagina/efeito_chaves.js';
+import * as EX from './exportar.mjs';
 
 const num = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x) ? '–' : x.toFixed(d).replace('.', ','));
 
@@ -165,7 +171,7 @@ const real = (x, nome) => { if (x === undefined) return undefined; const n = Num
 
 function principal(argv) {
   const o = args(argv), cmd = o._[0];
-  if (!['medir', 'comparar', 'alcance', 'gravar-referencia', 'ciclo', 'versoes', 'diferenca', 'restaurar', 'godot-pedido', 'comparar-godot', 'chaves-heroi'].includes(cmd)) throw new Error('uso: medir | comparar <referencia> | alcance | gravar-referencia | ciclo | versoes | diferenca | restaurar | godot-pedido | comparar-godot <pasta> | chaves-heroi <pasta> (ver o topo de cli.mjs e o LEIA.md)');
+  if (!['medir', 'comparar', 'alcance', 'gravar-referencia', 'ciclo', 'versoes', 'diferenca', 'restaurar', 'godot-pedido', 'comparar-godot', 'chaves-heroi', 'criar-composicao', 'exportar'].includes(cmd)) throw new Error('uso: medir | comparar <referencia> | alcance | gravar-referencia | ciclo | versoes | diferenca | restaurar | godot-pedido | comparar-godot <pasta> | chaves-heroi <pasta> | criar-composicao | exportar (ver o topo de cli.mjs e o LEIA.md)');
   if (cmd === 'comparar-godot') return compararGodotCli(o);
   const modelo = o.modelo || undefined;
   if (modelo && !['jogo', 'candidato'].includes(modelo)) throw new Error('--modelo: jogo ou candidato');
@@ -173,6 +179,21 @@ function principal(argv) {
   if (['versoes', 'diferenca', 'restaurar'].includes(cmd)) return versoesCli(cmd, o, opP);
   const indice = L.lerIndice();
   if (cmd === 'godot-pedido') return godotPedidoCli(indice, o);
+  if (cmd === 'criar-composicao') {
+    if (!o.clipe) throw new Error('--clipe é obrigatório');
+    const r = EX.criar(indice, { clipe: o.clipe, direita: idArma(o.direita), esquerda: idArma(o.esquerda) }, opP);
+    const jan = Object.entries(r.janelas.janelas).map(([l, j]) => `${l} ${j.inicio}–${j.fim} (${(j.inicio_s * 1000).toFixed(0)}–${(j.fim_s * 1000).toFixed(0)} ms)`).join('; ');
+    console.log(o.json ? JSON.stringify({ ok: true, nome: r.nome, caminho: r.caminho, revisao: r.revisao, janelas: r.janelas, avisos: r.avisos }, null, 1)
+      : `Criada: ${r.nome} (revisão ${r.revisao}) em ${r.caminho}\nJanela pela regra (execução da arma, alfa ${r.janelas.alfa}): ${jan}${r.avisos.length ? '\nAvisos: ' + r.avisos.join('; ') : ''}`);
+    return 0;
+  }
+  if (cmd === 'exportar') {
+    if (!o.composicao) throw new Error('--composicao é obrigatório');
+    const r = EX.exportar(indice, o.composicao, { ...opP, substituir: !!o.substituir, destino: o.destino });
+    console.log(o.json ? JSON.stringify({ ok: true, ...r }, null, 1)
+      : `Exportada: ${r.composicao} (revisão ${r.revisao}) → ${r.arquivo}${r.substituiu ? ' (por cima)' : ''} · ${r.bytes} bytes · sha256 ${r.sha256} · ${P.textoContagem ? P.textoContagem(r.contagem) : JSON.stringify(r.contagem)}`);
+    return 0;
+  }
   if (cmd === 'chaves-heroi') {
     const r = GD.efeitoHeroi(indice, o._[1], { validacao: o.validacao });
     const ef = r.efeito, R = ef.resumo;

@@ -123,7 +123,7 @@ confere('janela padrão do AttackDual = TrailWindow do nome de base (Attack → 
 const corJogo = skills.match(/_ => new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\)/);
 const hex = corJogo ? '#' + [1, 2, 3].map((i) => Math.round(+corJogo[i] * 255).toString(16).padStart(2, '0')).join('') : null;
 confere('cor padrão = SkillTrailColor sem estilo do Game.Skills.cs (e opacidade = o alfa dela)', hex === C.RASTRO_JOGO.cor && +corJogo[4] === C.RASTRO_JOGO.opacidade, `${hex}, ${corJogo?.[4]}`);
-const forca = trail.match(/var power = saturated \? ([0-9.]+)f : ([0-9.]+)f/);
+const forca = trail.match(/= (?:power \?\? \()?saturated \? ([0-9.]+)f : ([0-9.]+)f\)?;/); // desde o rastro do ataque normal a força pode vir de fora: `power ?? (saturated ? … : …)`
 confere('força padrão = a do WeaponTrail sem "saturated"', forca && +forca[2] === C.RASTRO_JOGO.forca, forca ? `${forca[2]} (saturado ${forca[1]})` : 'não achei');
 const liga = skills.match(/clip\.StartsWith\("Skill", StringComparison\.Ordinal\) && clip != "(\w+)"/);
 confere('o jogo liga rastro só em "Skill…" menos a guarda (StartSkillTrail)', liga && liga[1] === 'SkillDefense' && C.jogoLigaRastro('SkillSlash') && !C.jogoLigaRastro('SkillDefense') && !C.jogoLigaRastro('Attack'));
