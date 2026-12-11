@@ -2192,6 +2192,2783 @@
      ]
     ]
    ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: rastro com saturar true e miolo 0,05 (o rastro saturado das habilidades)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "saturar"
+     ],
+     {
+      "valor": true,
+      "origem": "regra"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      0,
+      "miolo"
+     ],
+     {
+      "valor": 0.05,
+      "origem": "regra"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: saturar false e miolo 0,3 escritos (o que vale sem o campo)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "saturar"
+     ],
+     {
+      "valor": false,
+      "origem": "regra"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      0,
+      "miolo"
+     ],
+     {
+      "valor": 0.3,
+      "origem": "regra"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: miolo 0 e miolo 2 (as pontas da faixa do formato)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "miolo"
+     ],
+     {
+      "valor": 0,
+      "origem": "proposta"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      1,
+      "miolo"
+     ],
+     {
+      "valor": 2,
+      "origem": "proposta"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: habilidade 902 na raiz",
+   "trocas": [
+    [
+     [
+      "habilidade"
+     ],
+     902
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: habilidade 999999 (a ponta de cima da faixa)",
+   "trocas": [
+    [
+     [
+      "habilidade"
+     ],
+     999999
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: miolo 2,5 (acima da faixa)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "miolo"
+     ],
+     {
+      "valor": 2.5,
+      "origem": "proposta"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: miolo negativo",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "miolo"
+     ],
+     {
+      "valor": -0.1,
+      "origem": "proposta"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: miolo em texto",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "miolo"
+     ],
+     {
+      "valor": "0.3",
+      "origem": "proposta"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: miolo sem { valor, origem }",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "miolo"
+     ],
+     0.3
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: saturar \"sim\" (texto no lugar de true ou false)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "saturar"
+     ],
+     {
+      "valor": "sim",
+      "origem": "proposta"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: saturar 1 (número no lugar de true ou false)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "saturar"
+     ],
+     {
+      "valor": 1,
+      "origem": "proposta"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: saturar sem { valor, origem }",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      0,
+      "saturar"
+     ],
+     true
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: habilidade 0",
+   "trocas": [
+    [
+     [
+      "habilidade"
+     ],
+     0
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: habilidade 1000000 (acima da faixa)",
+   "trocas": [
+    [
+     [
+      "habilidade"
+     ],
+     1000000
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: habilidade 902,5",
+   "trocas": [
+    [
+     [
+      "habilidade"
+     ],
+     902.5
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: habilidade em texto",
+   "trocas": [
+    [
+     [
+      "habilidade"
+     ],
+     "902"
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: habilidade null",
+   "trocas": [
+    [
+     [
+      "habilidade"
+     ],
+     null
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: clarão válido, preso ao acerto",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: clarão solto (\"em\"), sem \"tempo\" na curva, com seguir false e nota",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "em": {
+        "valor": 0.5,
+        "origem": "manual"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito",
+       "seguir": {
+        "valor": false,
+        "origem": "proposta"
+       }
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "nota": "teste"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: clarão com uma chave só",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: clarão com trecho sai_cubica e trecho linear escrito",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          2,
+          "sai_cubica"
+         ],
+         [
+          0.2,
+          0.5,
+          "linear"
+         ],
+         [
+          0.45,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: clarão com 32 chaves",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.125,
+          1
+         ],
+         [
+          0.25,
+          0
+         ],
+         [
+          0.375,
+          1
+         ],
+         [
+          0.5,
+          0
+         ],
+         [
+          0.625,
+          1
+         ],
+         [
+          0.75,
+          0
+         ],
+         [
+          0.875,
+          1
+         ],
+         [
+          1,
+          0
+         ],
+         [
+          1.125,
+          1
+         ],
+         [
+          1.25,
+          0
+         ],
+         [
+          1.375,
+          1
+         ],
+         [
+          1.5,
+          0
+         ],
+         [
+          1.625,
+          1
+         ],
+         [
+          1.75,
+          0
+         ],
+         [
+          1.875,
+          1
+         ],
+         [
+          2,
+          0
+         ],
+         [
+          2.125,
+          1
+         ],
+         [
+          2.25,
+          0
+         ],
+         [
+          2.375,
+          1
+         ],
+         [
+          2.5,
+          0
+         ],
+         [
+          2.625,
+          1
+         ],
+         [
+          2.75,
+          0
+         ],
+         [
+          2.875,
+          1
+         ],
+         [
+          3,
+          0
+         ],
+         [
+          3.125,
+          1
+         ],
+         [
+          3.25,
+          0
+         ],
+         [
+          3.375,
+          1
+         ],
+         [
+          3.5,
+          0
+         ],
+         [
+          3.625,
+          1
+         ],
+         [
+          3.75,
+          0
+         ],
+         [
+          3.875,
+          1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: clarão nas pontas da faixa: energia 16, alcance 20, t = 5, atraso -2",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": -2,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 20,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          16
+         ],
+         [
+          5,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: reservado para a E3: onde.contato sozinho (conservado, não desenhado)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "contato": "direita"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: reservado para a E3: onde.seguir true (conservado, não desenhado)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito",
+       "seguir": {
+        "valor": true,
+        "origem": "manual"
+       }
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: reservado para a E3: curva com tempo \"fracao_clipe\" (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "fracao_clipe",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: forma de trecho desconhecida de nome simples (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6,
+          "degrau"
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: forma do \"onde\" do clarão desconhecida (conservada)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "osso": "Head"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.2: clarão desligado",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": false,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: chaves fora de ordem",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0.2,
+          1.6
+         ],
+         [
+          0,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: duas chaves no mesmo t",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.1,
+          1
+         ],
+         [
+          0.1,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: chaves vazias",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": []
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: energia negativa",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          -0.1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: energia 17 (acima da faixa)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          17
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: 33 chaves",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1
+         ],
+         [
+          0.125,
+          1
+         ],
+         [
+          0.25,
+          1
+         ],
+         [
+          0.375,
+          1
+         ],
+         [
+          0.5,
+          1
+         ],
+         [
+          0.625,
+          1
+         ],
+         [
+          0.75,
+          1
+         ],
+         [
+          0.875,
+          1
+         ],
+         [
+          1,
+          1
+         ],
+         [
+          1.125,
+          1
+         ],
+         [
+          1.25,
+          1
+         ],
+         [
+          1.375,
+          1
+         ],
+         [
+          1.5,
+          1
+         ],
+         [
+          1.625,
+          1
+         ],
+         [
+          1.75,
+          1
+         ],
+         [
+          1.875,
+          1
+         ],
+         [
+          2,
+          1
+         ],
+         [
+          2.125,
+          1
+         ],
+         [
+          2.25,
+          1
+         ],
+         [
+          2.375,
+          1
+         ],
+         [
+          2.5,
+          1
+         ],
+         [
+          2.625,
+          1
+         ],
+         [
+          2.75,
+          1
+         ],
+         [
+          2.875,
+          1
+         ],
+         [
+          3,
+          1
+         ],
+         [
+          3.125,
+          1
+         ],
+         [
+          3.25,
+          1
+         ],
+         [
+          3.375,
+          1
+         ],
+         [
+          3.5,
+          1
+         ],
+         [
+          3.625,
+          1
+         ],
+         [
+          3.75,
+          1
+         ],
+         [
+          3.875,
+          1
+         ],
+         [
+          4,
+          1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: t negativo",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          -0.1,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: t = 5,5 (acima da faixa)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          5.5,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: chave com um número só",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: chave com quatro elementos",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6,
+          "linear",
+          1
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: chave que não é lista",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         {
+          "t": 0,
+          "v": 1.6
+         }
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: t em texto",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          "0",
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: forma de trecho que não é nome simples (número)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6,
+          3
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: \"tempo\" da curva que não é nome simples",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": 5,
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: chaves que não são lista",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": "0 1.6"
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: energia.valor que não é uma curva (número)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": 1.6,
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: energia sem { valor, origem }",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "tempo": "real_s",
+       "chaves": [
+        [
+         0,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: falta a energia",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: falta o alcance",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: alcance 0",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 0,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: alcance 21 (acima da faixa)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 21,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: cor que não é \"#rrggbb\"",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "azul",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: âncora que não existe",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "nao_existe"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: âncora e contato juntos",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito",
+       "contato": "direita"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: contato (reservado) com lado que não é nome simples",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "contato": 3
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: onde.seguir \"sim\"",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito",
+       "seguir": {
+        "valor": "sim",
+        "origem": "proposta"
+       }
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: onde.seguir sem { valor, origem }",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito",
+       "seguir": false
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: evento que não existe",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "nao_existe",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: quando com as duas formas (evento e em)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       },
+       "em": {
+        "valor": 0.5,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: atraso_s 3 (acima da faixa)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 3,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: sem \"ligado\"",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "clarao",
+      "bloco": "clarao",
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.2: clarão: id repetido (o de um rastro)",
+   "trocas": [
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "rastro_dir",
+      "bloco": "clarao",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "alvo_peito"
+      },
+      "cor": {
+       "valor": "#cce6ff",
+       "origem": "proposta"
+      },
+      "alcance": {
+       "valor": 3,
+       "origem": "proposta"
+      },
+      "energia": {
+       "valor": {
+        "tempo": "real_s",
+        "chaves": [
+         [
+          0,
+          1.6
+         ],
+         [
+          0.2,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
   }
  ]
 }

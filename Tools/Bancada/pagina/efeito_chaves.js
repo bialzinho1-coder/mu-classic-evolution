@@ -9,6 +9,8 @@
 // SUPOSIÇÃO sobre o tocador do Godot (declarada, não conferida no código do Godot): a MESMA lei de glb.js (slerp na
 // rotação, linear na posição e na escala, a chave da ponta fora do intervalo) sobre as chaves dele; trilha que o Godot não
 // tem = a pose de descanso do osso (o TRS do nó no .glb). O .glb vai pela conta da bancada (glb.js sample, a mesma lei).
+// TEMPO: tudo aqui é tempo do CLIPE a 1× (instantes "s", quadros, "tempo acima de 1 cm"); a velocidade do golpe não entra
+// na conta. O resultado declara isso em "velocidade_do_golpe": 1. Com o golpe a v×, um tempo daqui dura ÷ v em tempo real.
 
 import { trs, slerp, valorNaTrilha } from './glb.js';
 import { nomeNoGodot, ossoDoCaminho, TIPOS, compararChaves, confereChaves } from './chaves_godot.js';
@@ -22,6 +24,8 @@ export const PONTOS = { punho_direito: 'RightHand', punho_esquerdo: 'LeftHand', 
 /** Limiar do "tempo acima de" (m do jogo): pedido do coordenador, não é limite de qualidade. */
 export const LIMIAR_M = 0.01;
 export const PASSO = 1 / 120;
+/** A velocidade do golpe em que este módulo mede: sempre o clipe a 1× (declarada no resultado, não é entrada). */
+export const VELOCIDADE_MEDIDA = 1;
 
 /** O formato da lista: null ou o erro. */
 export function confereLista(d) {
@@ -197,7 +201,7 @@ export function efeitoNoClipe({ sk, clip, godot, armas = null, fps = 30, base = 
   const maiorDe = (E) => { let m = null; for (const [n, p] of Object.entries(E.pontos)) if (!m || p.max_m > m.max_m) m = { ponto: n, ...p }; return m; };
   const resumo = (E) => ({ maior: maiorDe(E), acima_1cm_s: E.acima_1cm_s, max_quadros_inteiros_m: Math.max(0, ...Object.values(E.pontos).map((p) => p.max_quadros_m)) });
   return {
-    duracao_s: T, chaves, valores, a_mais, pontos: tot.pontos, maior: maiorDe(tot), acima_1cm_s: tot.acima_1cm_s,
+    duracao_s: T, velocidade_do_golpe: VELOCIDADE_MEDIDA, chaves, valores, a_mais, pontos: tot.pontos, maior: maiorDe(tot), acima_1cm_s: tot.acima_1cm_s,
     so_chaves: base ? { ...resumo(soCh), pontos: soCh.pontos } : null,
     so_interpolacao: base ? (({ maior, ...r }) => ({ max_m: maior?.max_m ?? 0, ponto: maior?.ponto ?? null, s: maior?.s ?? null, ...r }))(resumo(soIn)) : null,
     tocador: tocadorInfo(godot),

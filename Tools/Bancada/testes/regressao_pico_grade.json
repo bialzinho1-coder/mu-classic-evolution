@@ -2,7 +2,7 @@
  "formato": "bancada-regressao-pico",
  "versao": 1,
  "lei_de_interpolacao": "glb.js valorNaTrilha (slerp na rotação)",
- "data": "2026-12-10",
+ "data": "2026-12-11",
  "nota": "Regressão, não esperado: o pico da velocidade da ponta e o alcance na grade de 1/120 s e na amostragem fina (1/2400 s) de cada golpe do alcance, armas padrão da postura. Ver validar_golpe.mjs, seção 2.",
  "golpes": {
   "Attack|direita": {
@@ -130,6 +130,36 @@
    "pico_fino_ms": 47.06398315733214,
    "alcance_grade_m": 1.697181382191674,
    "alcance_fino_m": 1.702550887158065
+  },
+  "SkillDown2H|direita": {
+   "pico_grade_ms": 72.18451409505933,
+   "pico_fino_ms": 73.7629395690694,
+   "alcance_grade_m": 1.8385948999090325,
+   "alcance_fino_m": 1.8454088776666684
+  },
+  "SkillUp2H|direita": {
+   "pico_grade_ms": 47.782118326581525,
+   "pico_fino_ms": 49.32659577979795,
+   "alcance_grade_m": 1.6636981637002637,
+   "alcance_fino_m": 1.665138442023457
+  },
+  "SkillThrust2H|direita": {
+   "pico_grade_ms": 24.52286967943637,
+   "pico_fino_ms": 25.38560420578834,
+   "alcance_grade_m": 2.0148363441296344,
+   "alcance_fino_m": 2.0148363441296344
+  },
+  "SkillCyclone2H|direita": {
+   "pico_grade_ms": 67.90196064444274,
+   "pico_fino_ms": 70.11922225360374,
+   "alcance_grade_m": 1.7143742266296573,
+   "alcance_fino_m": 1.7273117316607203
+  },
+  "SkillDefense2H|direita": {
+   "pico_grade_ms": 14.258943611901646,
+   "pico_fino_ms": 14.46710586156992,
+   "alcance_grade_m": 0.9428161082422974,
+   "alcance_fino_m": 0.9428161082422974
   }
  }
 }

@@ -3,13 +3,23 @@ using System.Collections.Generic;
 
 namespace MUClassicEvolution.Client.Effects.Composicao;
 
-// Espelho de Tools/Bancada/pagina/rajada.js, rastro.js e alvo.js. Mudou aqui ou lá, rode os dois:
+// Espelho de Tools/Bancada/pagina/rajada.js, rastro.js, alvo.js, tempo.js e, desde a F2-E2, curvas.js e clarao.js (a
+// CURVA de chaves e o clarão). Mudou aqui ou lá, rode os dois:
 //  - o teste permanente desta conta, que não precisa do Godot: Tools/Efeitos/TesteComposicao (o comando está no cabeçalho
 //    de Program.cs; os números da bancada ficam em esperado.json, regravado por gerar_esperado.mjs);
 //  - `node Tools/Bancada/cli.mjs comparar-godot`, depois de medir de novo no Godot (Tools/Efeitos/composicao_godot.gd).
 //
 // Só contas, sem nó do Godot: tudo em double, nos eixos da composição (+X frente do herói, +Y alto, +Z direita), em
-// metros do jogo e segundos do clipe a 1×. A ordem das operações segue a do JavaScript, para dar o mesmo número.
+// metros do jogo. A ordem das operações segue a do JavaScript, para dar o mesmo número.
+//
+// TEMPO (F2-E0). Todo instante (t, disparo, duração, os instantes da fita) é segundo do CLIPE. A persistência do rastro
+// e a vida das partículas são segundos de TEMPO REAL (é o que o formato da composição diz), e as partículas voam no
+// tempo real (m/s, m/s²). Quem liga os dois é a VELOCIDADE DO GOLPE v, o fator com que o jogo toca o clipe
+// (AnimationRules.ActionSpeed; no cliente, o SpeedScale do AnimationPlayer): em 1 s de tempo real passam v s do clipe.
+// As funções que dependem disso recebem v no parâmetro strikeSpeed, padrão 1. A 1× dão os mesmos números de antes do
+// parâmetro, bit a bit (x · 1 e x ÷ 1 são exatos). Não há faixa de v aqui: a conta vale para qualquer v finito e maior
+// que 0, e o que não é isso é recusado (como o conferirVelocidade do tempo.js). A faixa que o jogo usa é a do
+// AnimationRules (MinActionSpeed a MaxActionSpeed) e não é conferida nestas contas.
 
 /// <summary>Ponto ou direção nos eixos da composição (double, como a bancada).</summary>
 public readonly record struct Vec3(double X, double Y, double Z)
@@ -79,6 +89,15 @@ public readonly record struct ParticleBirth(Vec3 Dir, double Speed, double Size)
 /// <summary>Uma partícula viva num instante: posição e tamanho (m, diâmetro).</summary>
 public readonly record struct ParticleAt(Vec3 P, double Size);
 
+/// <summary>A forma do trecho de uma CURVA que COMEÇA numa chave: reta ("linear", o padrão) ou "sai_cubica".</summary>
+public enum CurveShape { Linear, EaseOutCubic }
+
+/// <summary>
+/// Uma chave de uma CURVA da composição: no instante <c>T</c> (s de tempo real desde o disparo) a curva vale <c>V</c>;
+/// <c>Shape</c> vale para o trecho que começa aqui (na última chave não tem efeito).
+/// </summary>
+public readonly record struct CurveKey(double T, double V, CurveShape Shape = CurveShape.Linear);
+
 public static class CompositionMath
 {
     /// <summary>
@@ -92,17 +111,38 @@ public static class CompositionMath
     /// <summary>s do quadro k: k/fps, preso à duração do clipe (esperado.js <c>instanteDoQuadro</c>).</summary>
     public static double FrameTime(int frame, double fps, double duration) => Math.Min(frame / fps, duration);
 
+    // ---- tempo real × tempo do clipe (tempo.js) ------------------------------------------------------------------------
+
+    /// <summary>Sem velocidade dita, o golpe está a 1×: tempo do clipe = tempo real (<c>VELOCIDADE_PADRAO</c>).</summary>
+    public const double DefaultStrikeSpeed = 1;
+
+    /// <summary>
+    /// A velocidade do golpe conferida: número finito maior que 0 (1 = o clipe a 1×). O que não é isso não tem conta
+    /// (dividiria por zero ou andaria para trás): <see cref="ArgumentOutOfRangeException"/>. (<c>conferirVelocidade</c>)
+    /// </summary>
+    public static double CheckSpeed(double strikeSpeed) => double.IsFinite(strikeSpeed) && strikeSpeed > 0
+        ? strikeSpeed
+        : throw new ArgumentOutOfRangeException(nameof(strikeSpeed), strikeSpeed, "velocidade do golpe: número maior que 0 (1 = o clipe a 1×)");
+
+    /// <summary>Quantos segundos do CLIPE passam em <paramref name="realSeconds"/> de tempo real com o golpe a v×: s × v. (<c>paraClipe</c>)</summary>
+    public static double ToClip(double realSeconds, double strikeSpeed = DefaultStrikeSpeed) => realSeconds * CheckSpeed(strikeSpeed);
+
+    /// <summary>Quantos segundos de TEMPO REAL dura um trecho de <paramref name="clipSeconds"/> do clipe com o golpe a v×: s ÷ v. (<c>paraReal</c>)</summary>
+    public static double ToReal(double clipSeconds, double strikeSpeed = DefaultStrikeSpeed) => clipSeconds / CheckSpeed(strikeSpeed);
+
     // ---- rastro (rastro.js) --------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Os instantes amostrados do rastro em t: a grade fixa k·passo dentro de [a, b], mais as duas pontas, com
-    /// a = max(t − persistência, início·T) e b = min(t, fim·T). Vazio se b ≤ a. (<c>instantes</c>)
+    /// Os instantes amostrados do rastro em t (s do clipe): a grade fixa k·passo dentro de [a, b], mais as duas pontas,
+    /// com a = max(t − persistência·v, início·T) e b = min(t, fim·T). Vazio se b ≤ a. <paramref name="keep"/> é a
+    /// persistência em s de tempo real; com o golpe a v× ela cobre persistência·v segundos do clipe. (<c>instantes</c>)
     /// </summary>
-    public static List<double> Instants(double t, double startFraction, double endFraction, double keep, double duration, double step)
+    public static List<double> Instants(double t, double startFraction, double endFraction, double keep, double duration, double step,
+        double strikeSpeed = DefaultStrikeSpeed)
     {
         var ini = Math.Max(0, startFraction * duration);
         var fim = Math.Min(duration, endFraction * duration);
-        var a = Math.Max(t - keep, ini);
+        var a = Math.Max(t - ToClip(keep, strikeSpeed), ini);
         var b = Math.Min(t, fim);
         var instants = new List<double>();
         if (!(b > a)) return instants;
@@ -114,17 +154,21 @@ public static class CompositionMath
     }
 
     /// <summary>
-    /// A fita no instante t: uma amostra por instante, vida = 1 − idade/persistência (presa a 0–1), opacidade = vida².
+    /// A fita no instante t (s do clipe): uma amostra por instante, vida = 1 − (t − s) ÷ (persistência·v), presa a 0–1
+    /// ((t − s) ÷ v é a idade da amostra em tempo real); opacidade = vida². <paramref name="keep"/> é a persistência em s
+    /// de tempo real; <paramref name="instants"/> são os de <see cref="Instants"/> com a MESMA velocidade.
     /// <paramref name="blade"/> dá a base e a ponta no instante pedido; nulo em qualquer um = a fita não resolve (nulo).
     /// Entre amostras a fita é um segmento reto. (<c>fita</c>)
     /// </summary>
-    public static List<RibbonPoint>? Ribbon(IReadOnlyList<double> instants, double t, double keep, Func<double, (Vec3 Base, Vec3 Tip)?> blade)
+    public static List<RibbonPoint>? Ribbon(IReadOnlyList<double> instants, double t, double keep, Func<double, (Vec3 Base, Vec3 Tip)?> blade,
+        double strikeSpeed = DefaultStrikeSpeed)
     {
+        var keepInClip = ToClip(keep, strikeSpeed);
         var points = new List<RibbonPoint>(instants.Count);
         foreach (var s in instants)
         {
             if (blade(s) is not { } at) return null;
-            var life = Math.Max(0, Math.Min(1, 1 - (t - s) / keep));
+            var life = Math.Max(0, Math.Min(1, 1 - (t - s) / keepInClip));
             points.Add(new RibbonPoint(s, at.Base, at.Tip, life, life * life));
         }
         return points;
@@ -199,6 +243,54 @@ public static class CompositionMath
         return new BladeContact(f, q, Distance(q, k), p, n);
     }
 
+    // ---- disparo, curva e clarão (rajada.js instante; curvas.js; clarao.js) ---------------------------------------------
+
+    /// <summary>O disparo de um efeito preso a uma fração do clipe ("em"), em s do clipe: fração·duração.</summary>
+    public static double ShotTime(double fraction, double duration) => fraction * duration;
+
+    /// <summary>
+    /// O disparo de um efeito preso a um evento (o acerto), em s do clipe: fração do evento·duração + atraso. O atraso é s
+    /// do clipe a 1× (anda com o clipe). É a regra da rajada, que o clarão usa igual.
+    /// </summary>
+    public static double ShotTime(double eventFraction, double duration, double delaySeconds) => eventFraction * duration + delaySeconds;
+
+    /// <summary>
+    /// O valor de uma CURVA de chaves em u (a mesma unidade dos <c>T</c>; no clarão, s de tempo real desde o disparo).
+    /// u ≤ t₀ → v₀; u ≥ tₙ → vₙ; senão o trecho i com tᵢ ≤ u &lt; tᵢ₊₁: x = (u − tᵢ)/(tᵢ₊₁ − tᵢ), f = x (linear) ou
+    /// f = 1 − (1−x)·(1−x)·(1−x) (sai_cubica: o produto nessa ordem, sem potência), e o valor é vᵢ + (vᵢ₊₁ − vᵢ)·f.
+    /// As chaves vêm em ordem estritamente crescente de T e são pelo menos uma (quem lê a composição confere). (<c>curva</c>)
+    /// </summary>
+    public static double Curve(IReadOnlyList<CurveKey> keys, double u)
+    {
+        if (keys.Count == 0) throw new ArgumentException("a curva pede pelo menos uma chave", nameof(keys));
+        if (double.IsNaN(u)) return double.NaN;
+        if (u <= keys[0].T) return keys[0].V;
+        var last = keys[keys.Count - 1];
+        if (u >= last.T) return last.V;
+        var i = 0;
+        while (i < keys.Count - 2 && !(u < keys[i + 1].T)) i++;
+        var (a, b) = (keys[i], keys[i + 1]);
+        var x = (u - a.T) / (b.T - a.T);
+        var f = a.Shape == CurveShape.EaseOutCubic ? 1 - (1 - x) * (1 - x) * (1 - x) : x;
+        return a.V + (b.V - a.V) * f;
+    }
+
+    /// <summary>
+    /// O clarão está aceso em t (s do clipe)? Aceso enquanto 0 ≤ idade ≤ T da última chave, com idade = (t − disparo) ÷ v
+    /// em s de tempo real (<see cref="Age"/>). É a pergunta do <see cref="Alive"/> com a última chave no lugar da vida
+    /// (e com a mesma ressalva da ponta final fora de 1×).
+    /// </summary>
+    public static bool FlashLit(IReadOnlyList<CurveKey> keys, double shot, double t, double strikeSpeed = DefaultStrikeSpeed) =>
+        Alive(t, shot, keys[keys.Count - 1].T, strikeSpeed);
+
+    /// <summary>A energia da luz do clarão em t (s do clipe): a curva na idade real quando aceso, 0 quando não.</summary>
+    public static double FlashEnergy(IReadOnlyList<CurveKey> keys, double shot, double t, double strikeSpeed = DefaultStrikeSpeed) =>
+        FlashLit(keys, shot, t, strikeSpeed) ? Curve(keys, Age(t, shot, strikeSpeed)) : 0;
+
+    /// <summary>s do clipe em que o clarão acaba: disparo + T da última chave·v (o <see cref="BurstEnd"/> com essa vida).</summary>
+    public static double FlashEnd(IReadOnlyList<CurveKey> keys, double shot, double strikeSpeed = DefaultStrikeSpeed) =>
+        BurstEnd(shot, keys[keys.Count - 1].T, strikeSpeed);
+
     // ---- rajada (rajada.js) --------------------------------------------------------------------------------------------
 
     /// <summary>
@@ -229,22 +321,43 @@ public static class CompositionMath
         return births;
     }
 
-    /// <summary>A rajada está viva em t? Viva de disparo até disparo + vida, as duas pontas incluídas.</summary>
-    public static bool Alive(double t, double shot, double life) => t - shot >= 0 && t - shot <= life;
-
-    /// <summary>Quanto da vida já passou (0 no disparo, 1 no fim): a rampa de cor, opacidade e tamanho.</summary>
-    public static double LifeFraction(double t, double shot, double life) => life > 0 ? (t - shot) / life : 0;
+    /// <summary>
+    /// A idade da rajada em t, em s de TEMPO REAL: (t − disparo) ÷ v, com t e o disparo em s do clipe. O disparo anda com o
+    /// clipe (nasce no mesmo instante do clipe em qualquer velocidade); depois dele as partículas voam no tempo real.
+    /// </summary>
+    public static double Age(double t, double shot, double strikeSpeed = DefaultStrikeSpeed) => ToReal(t - shot, strikeSpeed);
 
     /// <summary>
-    /// As partículas vivas no instante t, em forma fechada, na ordem de nascimento:
-    /// p = ponto + direção·velocidade·idade − ½·gravidade·idade² (em Y); tamanho = tamanho₀·(1 + (tamanho_fim − 1)·idade/vida).
-    /// Antes do disparo ou depois da vida: nenhuma. (<c>particulas</c>)
+    /// A rajada está viva em t (s do clipe)? Viva enquanto 0 ≤ idade ≤ vida, as duas pontas incluídas; a vida é em s de
+    /// tempo real, então no clipe ela vai do disparo até disparo + vida·v. A ponta final só é exata a 1×: com v ≠ 1 o
+    /// arredondamento de (t − disparo) ÷ v pode passar da vida no último bit (disparo 0,25, vida 0,5, v 0,85: em
+    /// t = BurstEnd a idade dá 0,5000000000000001 e nada sobra). O rajada.js faz as mesmas operações e dá o mesmo.
     /// </summary>
-    public static ParticleAt[] Particles(Vec3 point, double shot, double t, double life, double gravity, double sizeEnd, ParticleBirth[] births)
+    public static bool Alive(double t, double shot, double life, double strikeSpeed = DefaultStrikeSpeed)
     {
-        if (!Alive(t, shot, life)) return [];
-        var age = t - shot;
-        var scale = 1 + (sizeEnd - 1) * LifeFraction(t, shot, life);
+        var age = Age(t, shot, strikeSpeed);
+        return age >= 0 && age <= life;
+    }
+
+    /// <summary>s do clipe em que a vida da rajada acaba: disparo + vida·v (a última partícula some aí).</summary>
+    public static double BurstEnd(double shot, double life, double strikeSpeed = DefaultStrikeSpeed) => shot + ToClip(life, strikeSpeed);
+
+    /// <summary>Quanto da vida já passou (0 no disparo, 1 no fim), idade ÷ vida: a rampa de cor, opacidade e tamanho.</summary>
+    public static double LifeFraction(double t, double shot, double life, double strikeSpeed = DefaultStrikeSpeed) =>
+        life > 0 ? Age(t, shot, strikeSpeed) / life : 0;
+
+    /// <summary>
+    /// As partículas vivas no instante t (s do clipe), em forma fechada, na ordem de nascimento, com idade = (t − disparo) ÷ v
+    /// (s de tempo real; <see cref="Age"/>):
+    /// p = ponto + direção·velocidade·idade − ½·gravidade·idade² (em Y); tamanho = tamanho₀·(1 + (tamanho_fim − 1)·idade/vida).
+    /// Antes do disparo ou depois da vida (s de tempo real): nenhuma. (<c>particulas</c>)
+    /// </summary>
+    public static ParticleAt[] Particles(Vec3 point, double shot, double t, double life, double gravity, double sizeEnd, ParticleBirth[] births,
+        double strikeSpeed = DefaultStrikeSpeed)
+    {
+        if (!Alive(t, shot, life, strikeSpeed)) return [];
+        var age = Age(t, shot, strikeSpeed);
+        var scale = 1 + (sizeEnd - 1) * LifeFraction(t, shot, life, strikeSpeed);
         var particles = new ParticleAt[births.Length];
         for (var i = 0; i < births.Length; i++)
         {

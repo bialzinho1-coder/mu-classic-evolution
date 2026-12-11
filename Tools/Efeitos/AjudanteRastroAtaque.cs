@@ -51,7 +51,10 @@ public partial class AjudanteRastroAtaque : Node
         foreach (var (clip, count) in AttackTrailTable.Clips) clips[clip] = count;
         var notes = new Godot.Collections.Array();
         foreach (var note in AttackTrailTable.LastNotes) notes.Add(note);
-        return new Godot.Collections.Dictionary { ["ligada"] = AttackTrailTable.Enabled, ["pasta_do_jogo"] = AttackTrailTable.Folder, ["clipes"] = clips, ["avisos"] = notes };
+        // F2-E0: o que os arquivos traziam além dos rastros e o jogo deixou de fora de propósito (rajadas, alvo)
+        var leftOut = new Godot.Collections.Array();
+        foreach (var line in AttackTrailTable.LeftOut) leftOut.Add(line);
+        return new Godot.Collections.Dictionary { ["ligada"] = AttackTrailTable.Enabled, ["pasta_do_jogo"] = AttackTrailTable.Folder, ["clipes"] = clips, ["avisos"] = notes, ["de_fora"] = leftOut };
     }
 
     /// <summary>Faz o jogo ler as composições desta pasta (vazio = a pasta do jogo). Só nesta execução.</summary>
@@ -260,6 +263,16 @@ public partial class AjudanteRastroAtaque : Node
                 ["arma"] = weapon is not null && IsInstanceValid(weapon) ? weapon.Name.ToString() : "",
             });
         }
-        return new Godot.Collections.Dictionary { ["nos"] = nodes, ["do_ataque"] = mine.Count, ["fitas"] = states };
+        // F2-E0: os desenhos de composição (rajada e fita compostas) são só do ajudante de comparação com a bancada;
+        // no jogo nenhum golpe pode criar um deles (as rajadas dos arquivos exportados são proposta que o Diretor não viu)
+        var composed = Count(game.GetTree().Root, n => n is ComposedBurstView or ComposedTrailMesh);
+        return new Godot.Collections.Dictionary { ["nos"] = nodes, ["do_ataque"] = mine.Count, ["fitas"] = states, ["compostos"] = composed };
+    }
+
+    private static int Count(Node from, Func<Node, bool> match)
+    {
+        var total = match(from) && !from.IsQueuedForDeletion() ? 1 : 0;
+        foreach (var child in from.GetChildren()) total += Count(child, match);
+        return total;
     }
 }

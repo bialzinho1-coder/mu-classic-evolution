@@ -36,12 +36,17 @@ export const METRICAS_GODOT = {
   'godot.particulas_vivas': ['particulas_vivas', 'Partículas vivas', 'viva se 0 ≤ idade ≤ vida (s do clipe, a 1×)'],
   'godot.particula_posicao': ['particula_posicao', 'Posição das partículas (além do erro do ponto)', 'a ordem dos 4 sorteios, a base do cone (ref, u, w) ou a gravidade'],
   'godot.particula_tamanho': ['particula_tamanho', 'Tamanho das partículas', 'tam₀ × (1 + (tamanho_fim − 1) × idade/vida), diâmetro em m'],
-  'godot.nos_no_fim': ['nos_no_fim', 'Nós de efeito depois do fim', 'o adaptador não libera os nós que criou'],
+  // F2-E2: só aparecem quando o esperado traz "claroes" (composição com clarão ligado)
+  'godot.clarao_instante': ['clarao_instante', 'Instante do clarão', 'acerto × duração + atraso_s (ou em × duração), em s do clipe'],
+  'godot.clarao_ponto': ['clarao_ponto', 'Ponto do clarão', 'a âncora no instante do disparo; depois a luz fica parada no mundo (não segue o herói); com luz no quadro, a pior entre a conta do adaptador e a posição do OmniLight3D'],
+  'godot.clarao_aceso': ['clarao_aceso', 'Clarão aceso ou apagado', 'aceso se 0 ≤ idade ≤ t da última chave, com idade = (s − disparo) ÷ velocidade do golpe (s reais)'],
+  'godot.clarao_energia': ['clarao_energia', 'Energia da luz do clarão', 'a curva na idade real (trecho linear ou sai_cubica: 1 − (1 − x)·(1 − x)·(1 − x)) quando aceso; 0 quando apagado; com luz no quadro, a pior entre a conta do adaptador (double) e a energia do OmniLight3D (float32)'],
+  'godot.nos_no_fim': ['nos_no_fim', 'Nós de efeito depois do fim', 'o adaptador não libera os nós que criou (as luzes dos clarões contam)'],
   'godot.chaves_retiradas': ['chaves_retiradas', 'Chaves do clipe que faltam no Godot (total)', SUGESTAO_CHAVES],
   'godot.chaves_do_osso': ['chaves_do_osso', 'Chaves que faltam no Godot, por osso', SUGESTAO_CHAVES],
 };
 /** As métricas de posição que dependem da pose do braço: a sugestão aponta a chave retirada mais perto (se houver). */
-const DA_POSE = new Set(['godot.ancora', 'godot.tela', 'godot.fita_amostras', 'godot.fita_ponto', 'godot.fita_s', 'godot.fita_alfa', 'godot.rajada_instante', 'godot.rajada_ponto', 'godot.rajada_direcao', 'godot.particulas_vivas', 'godot.particula_posicao']);
+const DA_POSE = new Set(['godot.ancora', 'godot.tela', 'godot.fita_amostras', 'godot.fita_ponto', 'godot.fita_s', 'godot.fita_alfa', 'godot.rajada_instante', 'godot.rajada_ponto', 'godot.rajada_direcao', 'godot.particulas_vivas', 'godot.particula_posicao', 'godot.clarao_ponto']);
 
 /**
  * O medido é da MESMA geração do esperado? Composição (nome, revisão, sha256 dos bytes) e clipe. null ou o texto do erro.
@@ -184,6 +189,26 @@ export function comparar(esp, med, tol, extra = {}) {
         pior('godot.particula_posicao', id, d === null || erroPonto === null ? null : Math.max(0, d - erroPonto), ev({ ...rj, particula: i, distancia_m: d, erro_do_ponto_m: erroPonto }));
         pior('godot.particula_tamanho', id, Array.isArray(b) ? dif(b[3], a[3]) : null, ev({ ...rj, particula: i }));
       }
+    }
+    // F2-E2: os clarões (só quando o esperado os traz); aceso é igualdade exata, o resto distância
+    for (const [id, ce] of Object.entries(qe.claroes || {})) {
+      const cm = qm.claroes?.[id];
+      if (ce?.erro) { if (cm?.erro) naoComparado('godot.clarao_instante', id, ce.erro, cm.erro); else pior('godot.clarao_instante', id, null, ev({ trilha: id, nota: `o esperado não acende (${ce.erro}); o medido sim` })); continue; }
+      if (!cm || cm.erro) { pior('godot.clarao_instante', id, null, ev({ trilha: id, nota: cm?.erro ? `o Godot deu erro: ${cm.erro}` : 'faltou no medido' })); continue; }
+      const cl = { trilha: id, disparo_s: ce.disparo_s };
+      pior('godot.clarao_instante', id, dif(cm.disparo_s, ce.disparo_s), ev(cl));
+      // "energia" e "p" do medido são a conta do adaptador (double); "luz" é o que o OmniLight3D tem de fato (float32).
+      // Com luz no quadro, vale a pior das duas diferenças. Sem luz: só a conta, e se a rodada tem luz (claroes_com_luz)
+      // e o clarão devia estar aceso, a luz que falta conta como falta.
+      const luz = cm.luz && typeof cm.luz === 'object' ? cm.luz : null;
+      const faltaLuz = !luz && med.claroes_com_luz === true && ce.aceso === true;
+      const maior = (a, b) => (a === null || b === null ? null : Math.max(a, b));
+      pior('godot.clarao_ponto', id, luz ? maior(dist(ce.p, cm.p), dist(ce.p, luz.p)) : dist(ce.p, cm.p), ev({ ...cl, ...(luz ? { ponto_da_luz: luz.p ?? null } : {}) }));
+      pior('godot.clarao_aceso', id, typeof cm.aceso === 'boolean' ? (cm.aceso === ce.aceso ? 0 : 1) : null, ev({ ...cl, medido: cm.aceso ?? null, esperado: ce.aceso }));
+      pior('godot.clarao_energia', id, faltaLuz ? null : luz ? maior(dif(cm.energia, ce.energia), dif(luz.energia, ce.energia)) : dif(cm.energia, ce.energia),
+        ev({ ...cl, medido: cm.energia ?? null, esperado: ce.energia, energia_da_luz: luz ? luz.energia ?? null : null,
+          ...(faltaLuz ? { nota: 'a rodada tem luz (claroes_com_luz), mas neste quadro o clarão devia estar aceso e não há luz no medido' }
+            : !luz && ce.aceso ? { nota: 'sem luz neste quadro (qualidade sem luz, ou medido sem o campo "luz"): só a conta foi comparada' } : {}) }));
     }
   }
   const kRuins = (med.quadros || []).filter((q) => !(q && Number.isInteger(q.k))).map((q) => (q && 'k' in q ? q.k : null));

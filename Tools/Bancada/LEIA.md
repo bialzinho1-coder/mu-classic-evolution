@@ -10,7 +10,7 @@ O servidor só escuta no próprio computador e lê o herói, as armas, `aparenci
 
 ## Na tela
 
-- **Esquerda:** arma da mão direita e o que vai na esquerda (escudo, segunda arma ou nada). A bancada monta como o jogo (`montagem.js`, traduzido de `Game.Weapons.cs` e `WeaponLooks.cs`): mesmos ossos, mesmas pegadas, mesma escolha de postura e de clipe por trás de cada nome. A lista mostra cada nome que o jogo pede (Idle, Attack...) com o clipe que toca de fato (→ Idle2H) e o veredito gravado. "Todos os clipes" lista os 34 do arquivo.
+- **Esquerda:** arma da mão direita e o que vai na esquerda (escudo, segunda arma ou nada). A bancada monta como o jogo (`montagem.js`, traduzido de `Game.Weapons.cs` e `WeaponLooks.cs`): mesmos ossos, mesmas pegadas, mesma escolha de postura e de clipe por trás de cada nome. A postura sai do que está nas mãos, na ordem de `HeroGearView.Show`: nada nas duas mãos = "Punho" (Idle, Walk, Run, Attack e Attack2 tocam IdleFist, WalkFist, RunFist, AttackFist e AttackFist2); escudo com a mão direita vazia = "Escudo" (os mesmos parado, andar e correr, e os dois golpes no AttackFist); arma nas duas = "Dual"; senão a da linha da arma em `aparencia.json` (vazio = de base). "Cidade" não é postura: é a camada da arma guardada nas costas, que a tela não mostra (ver "Limites conhecidos"). A lista mostra cada nome que o jogo pede (Idle, Attack...) com o clipe que toca de fato (→ Idle2H) e o veredito gravado. "Todos os clipes" lista todos os do arquivo (44 em 2026-12-11).
 - **Centro:** câmera livre, vistas rápidas (frente, lados, costas; ver abaixo), câmera do jogo (ângulo e distância de `Game.cs`, abertura de 45°) e câmera do jogo no zoom mais perto. "Girar herói 45°" vira o herói para ver de outros lados com a câmera do jogo. **Medidor de ângulos:** transferidor no chão (0° = frente do herói, + = para a direita dele) e arco em pé (0° = horizontal, + = para cima), de lado ou de frente. "Armadura 1" troca o corpo-base pelo set 1 (as medidas são sempre do corpo-base).
 - **Embaixo:** com uma composição ativa, as trilhas dos efeitos embaixo da barra de quadros (ver "Composição de efeitos"). Tocar/pausar (espaço), quadro a quadro (← →), velocidade de 0,25× a 1×, quadro e tempo. A faixa acima da barra marca os quadros com aviso (vermelho/amarelo), o acerto do golpe (dourado, regra do jogo: 32% do clipe, Golpe Furioso 0,50/1,2, ou o "tempos" de `aparencia.json`) e o rastro quando a tabela dá. Clicar na faixa vai ao quadro.
 - **Antes e depois:** se existir um herói candidato (`Tools/Bancada/saida/candidatos/hero_knight.glb`, ou o arquivo dado em `--candidato`), aparece no topo o botão **Modelo: jogo / candidato** (tecla **C**). Ele troca o boneco mantendo o clipe, a arma, a câmera e o ponto do ciclo (em % do clipe). Os dois ficam carregados; o painel de marcha e o gráfico mostram os dois. O candidato só é lido desse único arquivo (qualquer outro caminho dá 404). Lado a lado (os dois bonecos na tela ao mesmo tempo) **não** foi feito: só a troca rápida (ver Limites).
@@ -57,7 +57,7 @@ A **composição** é um arquivo JSON que diz, para um clipe montado, onde ficam
 
 - **Unidades** (escritas no próprio arquivo, em `unidades`):
   - Tempos (`inicio`, `fim`, `em`): **fração do clipe** (0 a 1), como `TrailWindow` e `ImpactFraction`; **escalam** com a velocidade do golpe.
-  - Persistência: **segundos de tempo real**, como o `keep` do `WeaponTrail`; **não escala** com a velocidade do golpe (um golpe 2× mais rápido tem a janela na metade do tempo e o mesmo rastro de 0,14 s). Na bancada, a velocidade de reprodução (0,25× a 1×) é só lente de ver e vale para tudo.
+  - Persistência: **segundos de tempo real**, como o `keep` do `WeaponTrail`; **não escala** com a velocidade do golpe (um golpe 2× mais rápido tem a janela na metade do tempo e o mesmo rastro de 0,14 s). Na bancada há duas velocidades diferentes: a **velocidade do golpe** (a do jogo; entra nas contas, ver "Velocidade do golpe" mais abaixo) e a velocidade de reprodução (0,25× a 1×), que é só lente de ver e não entra em conta nenhuma.
   - Vida das partículas da rajada (v1.1): **segundos de tempo real**, a mesma regra da persistência.
   - `atraso_s` da rajada (v1.1): **segundos do clipe a 1×; escala com a velocidade do golpe** (como as frações; um golpe 2× mais rápido tem o atraso na metade do tempo). Vida e persistência **não** escalam.
   - Comprimentos: **metros do jogo** (o modelo já na escala 1,8).
@@ -66,7 +66,7 @@ A **composição** é um arquivo JSON que diz, para um clipe montado, onde ficam
   - `"regra"`: o valor que o jogo usa **hoje, neste clipe**;
   - `"proposta"`: tirado de uma regra do jogo em outro contexto, ou sugerido pela bancada;
   - `"manual"`: alguém mexeu.
-- Cada rastro diz `no_jogo_hoje` (true/false): se o jogo liga esse rastro hoje.
+- Cada rastro diz `no_jogo_hoje` (true/false): se o jogo ligava esse rastro **quando o arquivo foi gravado**. O campo fica no arquivo como está; o que o jogo faz hoje é **calculado** a cada medida (ver "O rastro no jogo hoje" na seção "Rastro no jogo") e a diferença entre os dois é só informação (campo de registro vencido: não conta como "fora" nem muda o estado técnico).
 - Campos: `formato` ("bancada-composicao"), `versao` (1), `versao_menor` (1 desde a rodada 6; 0 nos arquivos sem nada da 1.1), `nome` (letras sem acento, números, `_`, `-`; até 60; não pode ser nome reservado do Windows: CON, PRN, AUX, NUL, COM1–9, LPT1–9, em qualquer caixa), `clipe` e `nome_no_jogo` (letras sem acento, números, `_`; até 60), `postura`, `armas` (`direita`, `esquerda`: id do item, inteiro, ou null), `armadura`, `unidades`, `alvo` (opcional, v1.1), `ancoras`, `trilhas`, `eventos`, `nota` (opcional, até 400 caracteres). Ids: letras sem acento, números, `_`, até 40, sem repetir (sem diferenciar maiúsculas).
 - **Âncoras:** `{ id, tipo: "osso", osso, deslocamento? }` (nome do osso sem `mixamorig:`; deslocamento [x, y, z] em m do jogo nos eixos do osso), `{ id, tipo: "mao", mao: "direita"|"esquerda" }` (a junta da mão), `{ id, tipo: "arma", arma: "direita"|"esquerda", ponto: "base"|"ponta"|"lamina", fracao? }`. A lâmina é a do `WeaponTrail.BladeAxis`: o eixo mais comprido da caixa da malha da arma, no meio da caixa nos outros dois eixos, base no lado negativo e ponta no positivo; `lamina` com `fracao` 0 (base) a 1 (ponta). Arma sem malha cai no padrão do jogo (0,1 a 1,0 no eixo Y da arma) e a bancada avisa. Desde a v1.1: `{ id, tipo: "alvo", ponto: "base"|"centro"|"peito"|"cabeca", deslocamento? }` (no eixo do boneco, a 0, 50, 72 e 92% da altura; deslocamento nos eixos da composição) e `{ id, tipo: "mundo", posicao: [x, y, z] }` (m do jogo, fixo). As duas não seguem o herói.
 - **Trilhas** (nesta versão só `bloco: "rastro"`): `{ id, bloco, de, ate (ids de âncora), ligado, no_jogo_hoje, inicio, fim, persistencia, cor ("#rrggbb"), opacidade (0–1), forca (0–4; 1,6 = a do jogo), nota? }`.
@@ -90,7 +90,7 @@ A **composição** é um arquivo JSON que diz, para um clipe montado, onde ficam
   "eventos": [ { "id": "acerto", "tipo": "acerto", "em": { "valor": 0.32, "origem": "regra" } } ] }
 ```
 
-**De onde vem o padrão (proposta a partir das regras do jogo):** janela = "tempos" de `aparencia.json` do clipe de postura, senão `TrailWindow` de `Game.Skills.cs` pelo nome de base (AttackDual → Attack → 0,12–0,50); persistência 0,14 s e começo na lâmina 0,35 (`WeaponTrail.Follow`); cor `SkillTrailColor` sem estilo (#cce6ff, 0,85) e força 1,6 (1,0 nos golpes de estilo); acerto = `ImpactFraction` (0,32). **O jogo hoje só liga rastro nos golpes "Skill…"** (menos a guarda, `StartSkillTrail`) e só na arma da mão direita. Então: num golpe Skill…, o rastro da direita sai `no_jogo_hoje: true` com janela, persistência e começo na lâmina como **regra**; no ataque normal (como o AttackDual) e na mão esquerda, `no_jogo_hoje: false` e tudo **proposta**. Cor e força são sempre **proposta**: no jogo dependem da cor e do estilo do golpe, que a bancada não sabe. O acerto é **regra** em todo golpe.
+**De onde vem o padrão (proposta a partir das regras do jogo):** janela = "tempos" de `aparencia.json` do clipe de postura, senão `TrailWindow` de `Game.Skills.cs` pelo nome de base (AttackDual → Attack → 0,12–0,50); persistência 0,14 s e começo na lâmina 0,35 (`WeaponTrail.Follow`); cor `SkillTrailColor` sem estilo (#cce6ff, 0,85) e força 1,6 (1,0 nos golpes de estilo); acerto = `ImpactFraction` (0,32). **O jogo liga rastro por dois caminhos:** (a) nas habilidades "Skill…" (menos a guarda), só na arma da mão direita, com a janela à mão de `TrailWindow` (`Game.Skills.cs StartSkillTrail`); (b) no ataque normal do Dark Knight (`Attack`, `Attack2`), em cada mão com arma, **quando existe o arquivo exportado do clipe real** em `Client/Assets/Efeitos/Composicoes/` (`StartAttackTrails` + `AttackTrailTable`; desde 2026-12-10). Então: num golpe Skill…, o rastro da direita sai `no_jogo_hoje: true` com janela, persistência e começo na lâmina como **regra**; no ataque normal, `no_jogo_hoje` sai pelo cálculo (true se o clipe já tem arquivo exportado com rastro naquela mão) e os valores continuam **proposta**, porque o jogo usa os do arquivo exportado, não os da composição padrão. Cor e força são sempre **proposta**: no jogo dependem da cor e do estilo do golpe, que a bancada não sabe. O acerto é **regra** em todo golpe.
 
 **Servidor.** `GET /composicoes.json` (lista), `GET /composicao/<nome>`, `POST /composicao` com `{ "acao": "gravar", "composicao": {...}, "substituir": false }` ou `{ "acao": "apagar", "nome": "..." }`. Gravar com um nome que já existe (sem diferenciar maiúsculas) só com `"substituir": true`; sem isso, 409. Mesmas travas das outras gravações (Host e Origin locais, só `application/json`, corpo até 32 KB), nome pela expressão regular antes de virar caminho, o esquema conferido no servidor (`composicoes.py`, as mesmas regras de `pagina/composicao.js`; `testes/casos_composicao.json` é lido pelos dois testes e os dois têm de dar o mesmo veredito), gravação atômica. Qualquer erro inesperado vira resposta JSON (400 ou 500), nunca conexão muda. A pasta `composicoes/` vai para o git.
 
@@ -151,11 +151,13 @@ Notas da tabela (correções da rodada 6):
 
 Contrato único: todo comando devolve `{ ok: true, ... }` ou `{ ok: false, erro: "..." }` e **nunca rejeita** a promessa. O que muda a montagem confere tudo antes de mexer em qualquer coisa: se falha, nada muda.
 
-- `estado()` → `{ ok, modelo, clipe, nome, postura, armas: {direita, esquerda}, armadura, quadro, quadros, t, duracao, fracao, tocando, vel, composicao, alvo, rajadas }`; `alvo` = `{ ligado, distancia, lateral, altura, raio }` ou null; `rajadas` = `[{ id, ligado, disparo_s, ponto (m do jogo), vivas (partículas vivas agora), centro (média delas), erro }]`
+- `estado()` → `{ ok, modelo, clipe, nome, postura, armas: {direita, esquerda}, armadura, quadro, quadros, t, duracao, fracao, tocando, vel, composicao, alvo, rajadas, velocidade_do_golpe }` (`vel` = a lente de reprodução; `velocidade_do_golpe` = a das contas dos efeitos); `alvo` = `{ ligado, distancia, lateral, altura, raio }` ou null; `rajadas` = `[{ id, ligado, disparo_s, ponto (m do jogo), vivas (partículas vivas agora), centro (média delas), erro }]`
 - `await escolherClipe(nome)` (o nome do clipe ou o nome no jogo; procura também em "todos os clipes"), `await escolherArmas(direita, esquerda)` (ids inteiros ou null; id fora da lista → erro e nada muda); os dois devolvem o estado
 - `irParaQuadro(q)` → `{ ok, quadro }`, `tocar()`, `parar()`
 - `await aplicarComposicao(objeto)` → confere o esquema, as armas e o clipe; só então monta armas, armadura e clipe e deixa ativa; `{ ok: true, avisos }` ou `{ ok: false, erro }`
 - `composicaoAtual()` → `{ ok, composicao }` (a ativa, normalizada, ou null)
+- `velocidadeDoGolpe()` → `{ ok, velocidade_do_golpe, faixa_do_jogo }`; `velocidadeDoGolpe(v)` (número maior que 0; 1 = os números de sempre) escolhe a velocidade do golpe das contas dos efeitos e devolve `{ ok, velocidade_do_golpe, faixa_do_jogo: { min, max, origem }, aviso (texto se v fica fora da faixa do jogo, senão null), avisos }`. Não mexe na reprodução. Número que não serve → `{ ok: false, erro }` e nada muda
+- `rastroNoJogoHoje()` → `{ ok, rastros: [{ trilha, lado, campo (o no_jogo_hoje do arquivo), calculado (true, false ou null), valor (1 = diverge), evidencia }], regra }`: o jogo liga hoje cada rastro da composição ativa? (calculado; ver "O rastro no jogo hoje")
 - `avisos()` → `{ ok, avisos }`: todos os avisos do clipe na tela, `{ origem: "corpo" | "marcha" | "efeito", sev (0 informação, 1 amarelo, 2 vermelho), texto, ... }`
 - `await medidas()` (rodada 7) → liga as medidas do golpe se preciso e devolve `{ ok, perfil, contagem, fases, registros }` (contagem: dentro, fora, erros_objetivos, sem_valor, medidas, artistico) do clipe na tela (o mesmo de `cli.mjs medir --json`)
 - `await compararCom(nome)` (rodada 7) → compara o clipe na tela com `referencias/medidas/<nome>.json`: `{ ok, referencia, avisos (alvo ou parâmetros diferentes), linhas: [{ chave, metrica, nome, unidade, atual, referencia, diferenca, motivo? }], curvas: { lado: { ponta_m, velocidade_ms } } }`; nunca lança; mostra a tabela, a trajetória da referência (tracejada, cinza) e a curva dela no gráfico. Referência de outro clipe → `ok: false`
@@ -285,10 +287,11 @@ Testes: `node testes/validar_golpe.mjs` e `python -B testes/validar_medidas.py` 
 
 ## Rodada 8: efeitos no registro, captura, versões, estado e ciclo controlado
 
-**Efeitos no mesmo registro.** Os diagnósticos do rastro e da rajada viram registros iguais aos do golpe (`pagina/efeitos_registro.js`, limites em `perfis/efeito_ataque_fisico.json`, formato `bancada-perfil-efeito`, versão 1).
+**Efeitos no mesmo registro.** Os diagnósticos do rastro e da rajada viram registros iguais aos do golpe (`pagina/efeitos_registro.js`, limites em `perfis/efeito_ataque_fisico.json`, formato `bancada-perfil-efeito`, versão 2; o campo `versoes` do próprio perfil diz o que mudou: na 2 nenhum limite mudou e nenhuma medida ganhou valor esperado; o registro passou a trazer a velocidade do golpe e a medida sem referência `rastro.no_jogo_hoje`).
 - "Erro objetivo" só nos itens de contrato: âncora que não resolve, janela fora do clipe ou invertida, rajada que não dispara. Um perfil que pedir erro objetivo para outro item é rebaixado a aviso técnico (com nota).
 - Limite cuja única fonte é "proposta da bancada" é aviso técnico, provisório.
-- `window.bancada.medidas()` e `node Tools/Bancada/cli.mjs medir --composicao <nome> [--json]` devolvem golpe + efeitos numa lista, com uma contagem e o estado. Os avisos em texto na tela continuam os mesmos.
+- `window.bancada.medidas()` e `node Tools/Bancada/cli.mjs medir --composicao <nome> [--velocidade v] [--json]` devolvem golpe + efeitos numa lista, com uma contagem e o estado. Os avisos em texto na tela continuam os mesmos. No `--json`, `avisos` traz os textos amarelos e vermelhos e `notas` as informações do campo `no_jogo_hoje` vencido (ver "O rastro no jogo hoje").
+- Cada registro de efeito declara `velocidade_do_golpe` (a velocidade em que foi medido; 1 no padrão) e, nas medidas de tempo, `tempo`: "tempo real na velocidade do golpe" (`rastro.sobra`, `rajada.sobra`, `rajada.atraso`) ou "tempo do clipe a 1×" (`rastro.ponta_lenta`, `alvo.atravessa_antes`, como as medidas do golpe). O resultado de `medidas()` e de `medir --json` traz `velocidade_do_golpe`; fora de 1× o texto do estado diz em que velocidade os efeitos foram medidos.
 
 **Captura** (só quando chamada; nenhuma conta nova por quadro):
 - `bancada.capturar({ quadro, vista, gravar, nome, diagnostico })` devolve o PNG do canvas 3D; com `gravar: true` o servidor grava `saida/capturas/<nome>.png` (se a escrita falhar, o temporário é apagado).
@@ -309,7 +312,7 @@ Testes: `node testes/validar_golpe.mjs` e `python -B testes/validar_medidas.py` 
 - Rotas: `GET /composicao-versoes/<nome>`, `GET /composicao-versao/<nome>/<n>`, `GET /composicao-alteracoes/<nome>`, `POST /composicao-restaurar`, `POST /captura`.
 - Página: `bancada.versoes(nome)`, `bancada.diferencaVersoes(nome, a, b?)`, `bancada.restaurarVersao(nome, n, { motivo })`.
 
-**Estado derivado** (`bancada.estadoComposicao()`, e no `medir --composicao`): "medida", "passou nos testes técnicos", "aprovada pelo Diretor" ou "reprovada pelo Diretor". O texto diz quanto tem referência: `28 de 33 métricas com referência dentro (5 fora, 0 erro objetivo); 48 medidas sem referência; artístico (2) espera o Diretor (regras versão …)`. Aprovada só por veredito em `aprovacoes.json` (o botão Aprovar/Reprovar leva a composição gravada ativa, a revisão, o conteúdo, o resumo e a versão das regras; o servidor confere que o conteúdo é igual ao arquivo). Passar nos testes técnicos NUNCA é aprovação.
+**Estado derivado** (`bancada.estadoComposicao()`, e no `medir --composicao`): "medida", "passou nos testes técnicos", "aprovada pelo Diretor" ou "reprovada pelo Diretor". O texto diz quanto tem referência: `28 de 33 métricas com referência dentro (5 fora, 0 erro objetivo); 50 medidas sem referência; artístico (2) espera o Diretor (regras versão …)`. Aprovada só por veredito em `aprovacoes.json` (o botão Aprovar/Reprovar leva a composição gravada ativa, a revisão, o conteúdo, o resumo e a versão das regras; o servidor confere que o conteúdo é igual ao arquivo). Passar nos testes técnicos NUNCA é aprovação.
 
 **Trava de aprovação.** Revisão aprovada: o ciclo, gravar por cima, restaurar e apagar recusam (HTTP 423) sem `autorizado_pelo_diretor`.
 - **A trava é proteção contra acidente, NÃO controle de acesso.** `autorizado_pelo_diretor` aceita qualquer texto; o `POST /aprovar` vale de qualquer processo desta máquina; um veredito "reprovado" depois do "aprovado" destrava. Não há autenticação (de propósito: complexidade não validada).
@@ -399,6 +402,7 @@ A bancada gera o **pedido** e os **números esperados**; o lado Godot (adaptador
 | `quadros[].tela` | `{ id: [px, py] | null }` | a mesma âncora projetada pela `camera` do pedido: px da esquerda, py de cima, na imagem de `largura × altura`; `null` = atrás da câmera |
 | `quadros[].fitas` | `{ id: [ { s, base: [x,y,z], ponta: [x,y,z], alfa } ] }` ou `{ id: { erro } }` | cada trilha de rastro ligada: as amostras da fita no instante s, em ordem de s; lista vazia = nada na tela; `{ erro }` = âncora que não resolve |
 | `quadros[].rajadas` | `{ id: { disparo_s, p: [x,y,z], dir: [x,y,z], vivas, particulas: [[x, y, z, tam]] } }` ou `{ id: { erro } }` | cada rajada ligada |
+| `quadros[].claroes` | `{ id: { disparo_s, p: [x,y,z], aceso, energia } }` ou `{ id: { erro } }` | **só quando a composição tem clarão** (F2-E2): ver "Clarão no contrato bancada × Godot" |
 | `quadros[].imagem` | texto ou `null` | a imagem do quadro (PNG, nome dentro da pasta de saída). `null` no esperado: as imagens da bancada ficam em `bancada_q<k>.png` |
 | `nos_de_efeito_no_fim` | inteiro | nós de efeito que o adaptador criou e que ainda existem depois de `fim_s` (+ 0,1 s). Esperado: `0` |
 
@@ -473,7 +477,7 @@ As tolerâncias ficam em `perfis/tolerancias_godot.json` (`formato: "bancada-tol
 
 **Não comparado** (estado próprio, contado à parte como "n não comparada(s)", nunca dentro): trilha de rastro ou rajada com `{erro}` **nos dois lados** (o registro traz o erro de cada lado) e as chaves do clipe sem `chaves.json`. Erro só de um lado continua "fora". Com falta no medido (null, NaN, campo ausente), a evidência é a **primeira falta** (quadro, amostra, campo) e o maior valor dos outros vai em `pior_dos_outros`. Quadro com `k` que não é inteiro conta como faltando, com o `k` na evidência.
 
-**Limite conhecido (anotado, não corrigido agora):** a composição diz que `persistencia` (rastro) e `vida` (rajada) são **segundos de tempo real**, mas a bancada as conta em **segundos do clipe** (`rastro.js` 55 e 73, `rajada.js` 126). As duas leituras só coincidem a 1×. A E4 compara só a 1×; com o golpe acelerado (velocidade de ataque) os números deixam de valer até a conta mudar.
+**Tempo real × tempo do clipe (corrigido na F2-E0):** `persistencia` (rastro) e `vida` (rajada) são **segundos de tempo real**, e a bancada agora as conta assim na velocidade do golpe escolhida (`pagina/tempo.js`; ver "Velocidade do golpe"). O pedido ao Godot continua sendo gerado **a 1×** (aí tempo real = tempo do clipe) e o `esperado.json` declara isso no campo novo `velocidade_do_golpe: 1` (campo a mais, o contrato segue na versão 1). A E4 compara só a 1×: a comparação bancada × Godot com o golpe acelerado ainda não existe.
 
 **A folha da bancada com a câmera do pedido:** `bancada.capturar({ quadro, vista: camera_do_pedido, largura: 1600, altura: 900, gravar: true, nome: "bancada_q8", pasta: "godot/AttackDual_903_903", pontos: { id: [x,y,z] } })` grava em `saida/godot/<composição>/` e devolve `tela` (os pontos projetados pela câmera real do three.js); `folhaDeQuadros` aceita a mesma `vista`, `pasta` e até 1600 px por quadro. Na E4 os px da página e os do `esperado.json` bateram com diferença máxima de 2·10⁻¹³ px nos 6 quadros.
 
@@ -488,6 +492,30 @@ Declarada num lugar só, `pagina/glb.js` (`slerp`, `valorNaTrilha`), e usada por
 - fora do intervalo das chaves, a chave da ponta.
 
 Até a correção de fidelidade (2026-12-10) a conta do Node fazia **lerp normalizado** na rotação (como `glb.py`) e a tela fazia slerp pelo three.js. Nos quadros inteiros (k/30 s, onde estão as chaves) nada muda; entre eles mudou até 0,66 cm numa junta e 3,06 cm na ponta da lâmina (SkillSpin2H). Antes e depois em `VALIDACAO.md`. Os scripts da equipe (`glb.py`) continuam com o lerp normalizado: o `validar.mjs` só compara quadros inteiros, onde os dois dão o mesmo número.
+
+## Velocidade do golpe: tempo real × tempo do clipe (F2-E0)
+
+O jogo toca o golpe mais depressa ou mais devagar conforme a velocidade de ataque (`AnimationRules.ActionSpeed`, de `MinActionSpeed` 0,85 a `MaxActionSpeed` 1,8; no cliente é o `SpeedScale` do tocador). A **velocidade do golpe** `v` é esse fator: em 1 s de tempo real passam `v` segundos do clipe (`s_real = s_clipe ÷ v`). Ela é uma **entrada das contas** dos efeitos (`pagina/tempo.js`), com padrão 1, que dá exatamente os números de antes.
+
+| O que a composição dá | Unidade | No tempo do clipe | No tempo real |
+|---|---|---|---|
+| janela do rastro, acerto, "em" da rajada | fração do clipe | não muda | ÷ v |
+| `atraso_s` da rajada | s do clipe a 1× | não muda | ÷ v |
+| `persistencia` do rastro | s de tempo real | × v | não muda |
+| `vida` das partículas | s de tempo real | × v | não muda |
+
+As contas (t e s em segundos do clipe, T = duração):
+
+- **Fita:** começo = `max(t − persistencia × v, inicio × T)`, fim = `min(t, fim × T)`; vida de cada amostra = `1 − (t − s) ÷ (persistencia × v)`; opacidade = vida². A 1,8× a fita de 0,14 s cobre 0,252 s do clipe; a 0,85×, 0,119 s.
+- **Partículas:** nascem no disparo (`acerto × T + atraso_s`, no tempo do clipe: não depende de v) e a idade é tempo real: `idade = (t − disparo) ÷ v`; vivem enquanto `0 ≤ idade ≤ vida`, ou seja, morrem em `disparo + vida × v` no tempo do clipe. Posição, cor, opacidade e tamanho são função dessa idade (as partículas voam em tempo real: m/s e m/s²).
+- **Medidas em tempo real** (declaradas assim no registro): `rastro.sobra = fim × T ÷ v + persistencia − T ÷ v`; `rajada.sobra = disparo ÷ v + vida − T ÷ v`; `rajada.atraso = |disparo − acerto × T| ÷ v`. No AttackDual, a 1,8× as partículas passam 0,048 s do fim do clipe; a 1× cabem.
+- **Ficam no tempo do clipe a 1×** (os limiares foram definidos a 1×): `rastro.ponta_lenta`, `alvo.atravessa_antes` e todas as medidas do golpe.
+
+**Onde escolher:** na tela, o campo "Velocidade do golpe" do painel de efeitos (com atalhos para a menor e a maior do jogo, lidas de `AnimationRules.cs` pelo servidor: nada é escrito à mão); no console, `bancada.velocidadeDoGolpe(1.8)`; na linha de comando, `node Tools/Bancada/cli.mjs medir --composicao <nome> --velocidade 1.8`. Qualquer número maior que 0 é aceito; fora da faixa do jogo a bancada mede e **avisa** (não recusa). A velocidade não é gravada na composição: é condição de medida, e cada medida declara a que usou.
+
+**O que não muda:** a reprodução da bancada anda no tempo do clipe (com a lente de 0,25× a 1×); o pedido ao Godot é sempre a 1×; o ciclo controlado (`ciclo`, na página e na linha de comando) e o `exportar` medem sempre a 1×; o efeito das chaves (`chaves-heroi`) mede o clipe a 1× e declara `velocidade_do_golpe: 1`.
+
+Teste: `node testes/validar_f2e0.mjs` (a conta escrita no teste; a 1× idêntico; 1,8× e 0,85×).
 
 ## Rastro no jogo: criar e exportar composições (2026-12-10)
 
@@ -505,7 +533,144 @@ node Tools/Bancada/cli.mjs exportar --composicao Attack2H_904 [--substituir] [--
 
 **O que o jogo usa da composição:** de cada trilha `rastro` ligada, `de`/`ate` (as âncoras: fração da base na lâmina, ponta), `inicio`/`fim` (fração do clipe), `persistencia` (s de tempo real), `cor`, `opacidade`, `forca`. **O que ele ignora** para o rastro: rajadas, alvo, eventos (o acerto do jogo vem do servidor, `AnimationRules.ImpactFractionOf`), notas, `origem` dos valores, `unidades`, `origem_bancada`.
 
-**Diferença conhecida:** a bancada desenha a fita por retas na grade de 1/120 s e conta a persistência em segundos do clipe; o jogo amostra por quadro, alisa a curva e conta a persistência em tempo real (iguais só a 1×). Com o golpe acelerado (`ActionSpeed` até 1,8×), a janela encolhe junto com o clipe e a persistência não.
+**Diferença conhecida:** a bancada desenha a fita por retas na grade de 1/120 s do clipe; o jogo amostra por quadro da tela e alisa a curva. A persistência é tempo real nos dois: com o golpe acelerado (`ActionSpeed` de 0,85× a 1,8×) a janela encolhe junto com o clipe e a persistência não, e a bancada mostra isso quando a "Velocidade do golpe" é a do jogo (a 1,8× a fita de 0,14 s cobre 0,252 s do clipe). A tela da bancada continua andando no tempo do clipe: ela mostra a fita certa em cada instante do clipe, não a duração real na tela.
+
+### O rastro no jogo hoje (calculado)
+
+O campo `no_jogo_hoje` de cada rastro foi gravado junto com a composição e ninguém o regrava sozinho. O que vale é o **estado calculado** (`pagina/composicao.js rastroNoJogoHoje`), feito com o que o servidor da bancada lê do código do jogo por expressão regular (`servir.py rastro_no_jogo`, no índice como `rastro_no_jogo`):
+
+- **habilidade** (`Game.Skills.cs StartSkillTrail`): o nome no jogo começa com "Skill" e não é "SkillDefense" → liga, só na mão direita;
+- **ataque normal** (`Game.Skills.cs StartAttackTrails`): o nome no jogo é "Attack" ou "Attack2" **e** existe, na pasta de `AttackTrailTable.Folder` (`Client/Assets/Efeitos/Composicoes`), um arquivo cujo `clipe` é o clipe real, com um rastro ligado que vai até a ponta da arma daquela mão → liga;
+- qualquer outro caso → não liga. Condição que o servidor não achou no `.cs` → "não calculado" (a tela diz isso e mostra o campo do arquivo, sem adivinhar).
+
+A tela (painel de efeitos e rótulo da trilha) mostra o calculado com o motivo. O campo do arquivo diferente do calculado é um **campo de registro vencido, não uma medida do efeito**: no registro, `rastro.no_jogo_hoje` sai como **medida sem referência** (valor 1 = diverge, 0 = bate, com o campo, o calculado e o arquivo exportado na evidência); o perfil não lhe dá valor esperado, então ele não conta como "dentro" nem "fora", não muda o estado derivado ("passou nos testes técnicos" continua valendo) e não impede exportar. A divergência aparece como informação: uma linha no painel de efeitos com a cor das linhas sem aviso (não amarela), a linha "nota:" do `medir --composicao` e o campo `notas` do `--json`. Hoje as seis composições gravadas dizem `false` (são de antes do rastro do ataque normal) e o cálculo diz `true` (as seis têm arquivo exportado): a nota aparece em todas e some quando a composição for regravada com o campo certo, o que só acontece numa gravação autorizada.
+
+O cálculo **não vê**: a chave que desliga o rastro do ataque (`MU_RASTRO_ATAQUE=0` ou `--sem-rastro-ataque`), arco ou besta na mão, o modelo do herói, se a arma está visível, e as outras recusas do leitor do jogo (`AttackTrailTable.Convert`: "de" fora da lâmina, deslocamento, janela vazia). A persistência fora da faixa do formato (mais de 0 e até 2 s) o jogo recusa pela mesma regra que a bancada já aplica ao gravar. As rajadas ficam de fora: o jogo não lê rajada de composição.
+
+## Formato 1.2: rastro de habilidade e bloco clarão (F2-E1 e F2-E2)
+
+**O que é.** Duas entregas de FERRAMENTA: a composição passa a saber descrever o rastro que o jogo liga nas habilidades (E1) e a luz de um clarão (E2). Nada muda no jogo e nada aqui é arte aprovada: o adaptador novo do cliente não é chamado pelo jogo, e o que o Diretor decidir sobre o Dark Knight (pouquíssimo efeito, a própria arma é o efeito) vem depois, golpe por golpe.
+
+**Versão.** A `versao_menor` do arquivo passa a 2 **só quando ele usa algo novo** (um dos campos ou o bloco abaixo). Arquivo 1.0 ou 1.1 aberto e regravado continua 1.0 ou 1.1, byte a byte. As seis composições gravadas e as seis exportadas não foram tocadas. Leitor antigo (bancada 1.1, `composicoes.py` 1.1, `EffectComposition.Parse` do jogo): campo novo é conservado ou ignorado, bloco `clarao` é conservado e não desenhado; nenhum deles lança erro. Nenhum campo que já existia mudou de tipo ou de sentido.
+
+**Atenção, leitor novo do jogo:** o `EffectComposition.Parse` desta entrega já entende o clarão, `saturar`, `miolo` e `habilidade`, e um deles **mal escrito** torna a composição inteira inválida (como já acontecia com a rajada): o jogo avisa no registro e o clipe fica sem rastro. Pela bancada isso não chega lá (os validadores em JS e em Python recusam antes; conferido com 23 casos de borda pela revisão independente); só um arquivo editado à mão. Se o que o jogo não desenha deve ou não derrubar o que ele desenha fica para a entrega que ligar esses blocos no jogo.
+
+### Campos novos do rastro e da raiz (F2-E1)
+
+| Campo | Onde | Tipo | Faixa de formato | Sem o campo |
+|---|---|---|---|---|
+| `saturar` | trilha `rastro` | `{ valor: true/false, origem }` | `true` ou `false` | `false` (o rastro do ataque de hoje) |
+| `miolo` | trilha `rastro` | `{ valor: número, origem }` | 0 a 2 (o `hint_range` de `core_white` no shader `vfx_brilho`) | 0,3 |
+| `habilidade` | raiz | inteiro | 1 a 999999 | ausente = golpe sem habilidade |
+
+- `saturar: true` = o jogo passa a cor pelo `WeaponTrail.Vivid` antes de desenhar: mesma matiz, saturação `min(1, s × 1,6 + 0,1)`, mesmo valor, mesmo alfa. A `cor` do arquivo continua sendo a cor **da habilidade** (sem saturar); quem desenha é que satura. A conta está em `pagina/cores.js corViva` (ver abaixo).
+- `miolo` = quanto a fita vai para o branco (o `core_white` do material do rastro). No shader do jogo (`vfx_brilho`) a mistura é `min(1, (1 − |UV.x·2 − 1|) × miolo × 0,5)`, e a fita do `WeaponTrail` tem UV.x = 0 no lado do cabo e 0,5 no lado da ponta: o branco é 0 na base da fita e `miolo × 0,5` na ponta, em linha reta entre os dois. A bancada desenha assim (`pagina/cores.js corDaFita`: 15% de branco na ponta com 0,3; 2,5% com 0,05); o brilho somado e o brilho de tela são do jogo e só se veem lá.
+- `habilidade` = o id da habilidade que a composição descreve (901…). É só registro: diz de que linha da tabela do jogo saíram a cor e o "saturar".
+- **Regra "rastro saturado"** (só no padrão, `criar-composicao --habilidade`): `saturar: true`, `miolo: 0,05`, `forca: 1,0`, os três com origem "regra". Vale para as habilidades de `StrikeStyleOf` (901 a 905 e 910) e para o Golpe Mortal (908), como `Game.Skills.cs StartSkillTrail` faz. As outras: `false`, 0,3 e 1,6.
+- O que continua sendo regra do jogo e **não** virou campo: a mão (só a direita), o corte da fita na troca de clipe e a borda (`edge_soft` 1).
+- **Cor em 8 bits.** O arquivo guarda a cor como `"#rrggbb"`; o jogo guarda em fração (por exemplo 0,72). A cor "regra" do arquivo é a do jogo arredondada para 1/255 (diferença de até 0,002 por canal).
+
+### Bloco `clarao` (F2-E2)
+
+Só a **luz** (um `OmniLight3D` no jogo: cor, alcance, energia no tempo, sem sombra). A esfera que brilha do "halo" é peça (fica para a F2-E3) e o brilho de tela é opção de gráficos, fora do formato. No jogo a luz só existe nas qualidades Alto e Ultra.
+
+| Campo | Tipo | Unidade | Faixa de formato | Sem o campo |
+|---|---|---|---|---|
+| `id`, `bloco: "clarao"`, `ligado`, `no_jogo_hoje`, `nota` | os de toda trilha | — | os de sempre | `nota` é opcional |
+| `quando` | `{ evento, atraso_s }` ou `{ em }` (a forma da rajada) | `atraso_s`: s do clipe a 1× (anda com o golpe); `em`: fração do clipe | −2 a 2; −1 a 2 | obrigatório |
+| `onde` | `{ ancora: id }` | — | âncora que existe | obrigatório |
+| `onde.seguir` | `{ valor: true/false, origem }` | — | só `false` funciona | `false` |
+| `cor` | `{ valor: "#rrggbb", origem }` | — | — | obrigatório |
+| `alcance` | `{ valor, origem }` | m do jogo | mais de 0 e até 20 | obrigatório |
+| `energia` | `{ valor: CURVA, origem }` | energia da luz (`light_energy`) | cada valor de 0 a 16 | obrigatório |
+
+As faixas acima são **faixas de formato** (o que o arquivo aceita), não limites de qualidade.
+
+**A CURVA** (a mesma forma vai servir à peça da E3): `{ "tempo": "real_s", "chaves": [[t, v], [t, v, "sai_cubica"], …] }`
+- `t`: segundos de **tempo real** desde o disparo, de 0 a 5, estritamente crescente; de 1 a 32 chaves. `v`: o valor naquele instante.
+- terceiro elemento, opcional: a forma do trecho que **começa** naquela chave: `"linear"` (padrão) ou `"sai_cubica"` (sai depressa e chega devagar: `1 − (1 − x)³`).
+- `tempo` ausente = `"real_s"`.
+
+**Reservado para a F2-E3** (o arquivo aceita, conserva ao regravar, **não desenha** a trilha e avisa): `onde.seguir: true` (a luz seguir a âncora), `onde: { contato }` (o ponto de contato da lâmina), `tempo: "fracao_clipe"` na curva. Só citado aqui, sem leitura nenhuma: o campo `repetir` da curva (laço) e a âncora de tipo `heroi`. Forma de trecho com outro nome também é conservada e não desenhada.
+
+**As contas** (`pagina/curvas.js` e `pagina/clarao.js`, sem tela; o adaptador em C# repete em `CompositionMath.cs`), com `v` = a velocidade do golpe:
+1. `curva(chaves, u)`: `u ≤ t₀` dá `v₀`; `u ≥ tₙ` dá `vₙ`; senão o trecho `i` com `tᵢ ≤ u < tᵢ₊₁`, `x = (u − tᵢ) ÷ (tᵢ₊₁ − tᵢ)`, `f = x` (linear) ou `f = 1 − (1 − x)·(1 − x)·(1 − x)` (o produto nessa ordem, sem potência) e o resultado `vᵢ + (vᵢ₊₁ − vᵢ)·f`;
+2. disparo (s do clipe): `acerto × duração + atraso_s`, ou `em × duração` (a regra da rajada);
+3. idade (s de tempo real): `(t − disparo) ÷ v`;
+4. aceso: `0 ≤ idade ≤ t da última chave`; energia: `curva(chaves, idade)` quando aceso, 0 quando não;
+5. fim (s do clipe): `disparo + t da última chave × v`.
+
+O ponto da luz é a âncora **no instante do disparo** e fica parado no mundo (não segue o herói), como a rajada.
+
+### `corViva` (`pagina/cores.js`)
+
+`corViva(r, g, b) → [r, g, b]`, canais de 0 a 1; o alfa não entra (passa sem mudar):
+- ida para HSV: `max`, `min`, `d = max − min`; `h = 0` se `d = 0`; senão `(g − b) ÷ d` se o máximo é o vermelho, `2 + (b − r) ÷ d` se é o verde, `4 + (r − g) ÷ d` se é o azul (no empate vale essa ordem); `h ÷ 6`; se ficou negativo, soma 1. `s = 0` se `max = 0`, senão `d ÷ max`. `v = max`;
+- ajuste: `s' = min(1, s × 1,6 + 0,1)`;
+- volta: se `s' = 0`, o cinza `(v, v, v)`; senão `h6 = (h × 6) mod 6`, `i = parte inteira de h6`, `f = h6 − i`, `p = v(1 − s')`, `q = v(1 − s'·f)`, `t = v(1 − s'(1 − f))` e, conforme `i` de 0 a 5: `(v, t, p)`, `(q, v, p)`, `(p, v, t)`, `(p, q, v)`, `(t, p, v)`, `(v, p, q)`.
+
+**No desenho da bancada** (`corDaFita`): com `saturar` a cor passa pelo `corViva`; depois é multiplicada por `forca ÷ 1,6` (1,6 = a força do rastro do ataque, que a bancada sempre desenhou como a cor cheia) e presa em 1; a ponta leva o branco do `miolo`. Isto é só desenho: nenhuma medida usa a cor.
+
+**A confirmar na rodada do Godot:** esta conta foi escrita a partir da descrição do `Color.ToHsv` / `Color.FromHsv` do Godot, não copiada do código dele. A referência é o `WeaponTrail.Vivid` do jogo; os casos do grupo `cor_viva` do `esperado.json` do adaptador estão prontos para essa conferência (até 1e-6, porque o Godot calcula em 32 bits).
+
+### `criar-composicao --habilidade` (F2-E1)
+
+```
+node Tools/Bancada/cli.mjs criar-composicao --habilidade 902 --direita 903 [--pasta <dir>] [--json]
+```
+
+Grava a composição padrão **da habilidade**: o clipe que o jogo toca nela (na postura da arma), um rastro só (a mão direita, como `StartSkillTrail`), sem alvo e sem rajada, raiz com `habilidade` e `versao_menor: 2`, todo valor com origem "regra". Com `--json` devolve também a composição gravada (`composicao`). Nunca grava por cima (como o `--clipe`). **O `exportar` recusa composição de habilidade** (campo `habilidade` na raiz): o jogo só lê da pasta dele o rastro do ataque normal (`AttackTrailTable`), então um `SkillThrust.json` lá não mudaria nada e passaria a constar entre os exportados; fica recusado até a entrega que ligar a habilidade no jogo. Numa composição de ataque com clarão, rajada, alvo ou `saturar`/`miolo`, o `exportar` grava e **diz o que o jogo de hoje ignora** (`o_jogo_ignora`, os mesmos itens que o `AttackTrailTable` anota em `LeftOut`).
+
+| Valor | De onde vem |
+|---|---|
+| clipe | `AnimationRules.SkillClip(id)`, trocado pelo da postura da arma (`aparencia.json` "posturas", como o `PostureClip` do jogo) |
+| janela (início, fim) | `TrailFor`: os "tempos" de `aparencia.json` do clipe tocado, quando há; senão `TrailWindow` do nome sem postura |
+| cor e opacidade | `Game.Skills.cs SkillTrailColor(id)`: a cor da habilidade (R, G, B arredondados para 1/255) e o alfa dela; sem cor própria, a padrão (0,8; 0,9; 1 com alfa 0,85) |
+| `saturar`, `miolo`, `forca` | a regra "rastro saturado" acima (lista de `StrikeStyleOf` mais a 908; números de `WeaponTrail.Follow`) |
+| persistência e início na lâmina | 0,14 s e 0,35 (os padrões de `WeaponTrail.Follow`) |
+
+Tudo isso é **lido dos `.cs` do jogo** por `servir.py habilidades()` e vai no índice em `habilidades`: `{ nomes, clipes, rastro: { padrao, cores, saturadas, saturado, comum, viva }, origem, nao_lido }`. Se alguma leitura não achar o trecho, o nome dela entra em `nao_lido` e `composicao.js habilidadeDe` **lança** em vez de inventar número (teste: `validar_f2e1e2.mjs` parte B, que confere também dois golpes com uma leitura própria do `.cs`).
+
+Recusa com erro claro: habilidade sem clipe próprio (toca o ataque comum: use `--clipe`), `SkillDefense` (o jogo não liga rastro), sem arma na mão direita, `--clipe` diferente do clipe da habilidade.
+
+Exemplos de hoje: `--habilidade 902 --direita 903` → `SkillThrust_903`, janela 0,18 a 0,40, cor `#73bfff`, opacidade 1, `saturar: true`, `miolo: 0,05`, `forca: 1,0`; `--habilidade 906 --direita 903` → `SkillSpin_903`, janela 0,15 a 0,72, cor `#4099ff`, opacidade 1, `saturar: false`, `miolo: 0,3`, `forca: 1,6`.
+
+### Na página (F2-E1 e F2-E2)
+
+- **Rastro:** caixa "saturar" e campo "miolo" no painel de cada rastro. Mexer cria o campo no arquivo (origem "manual") e o arquivo passa a 1.2; "voltar para a regra" tira os dois quando a composição não tem `habilidade`, e devolve os valores da habilidade quando tem.
+- **"+ clarão":** cria um clarão no acerto, no peito do alvo (se a composição não tem alvo nem âncora do peito, cria os dois), com a luz que os golpes de alvo do jogo já usam (`Vfx.Flash`: cor do rastro, alcance 3 m, energia 1,6 caindo a 0 em 0,2 s), tudo "proposta" e `no_jogo_hoje: false`.
+- **Campos do clarão:** ligado, evento ou "solto" com a fração, atraso, âncora, cor, alcance e a curva de energia em texto: `t v [forma]` separados por ponto e vírgula, por exemplo `0 1,6; 0,2 0` ou `0 2 sai_cubica; 0,45 0`. Texto que não fecha é recusado com o motivo e o valor anterior fica.
+- **Marcador na cena:** uma esfera translúcida no ponto do disparo, com o raio = `alcance`, a cor do clarão e a opacidade `min(0,5; energia × 0,12)`, visível só enquanto aceso. É um **marcador** de onde, quando e quanto: a bancada não ilumina a cena, e como a luz clareia o chão e o herói só se vê no jogo.
+- **Linha do tempo:** uma linha por clarão, do disparo ao fim (`disparo + t da última chave × velocidade do golpe`).
+- `window.bancada.estado()` traz `claroes: [{ id, ligado, erro, disparo_s, ponto, alcance, aceso, energia }]` do quadro na tela.
+- Clarão com algo reservado para a F2-E3 aparece na lista com o aviso e não é desenhado nem medido.
+
+### Registros do clarão (`medir --composicao`, perfil `efeito_ataque_fisico`)
+
+| Métrica | Conta | Classe | Referência |
+|---|---|---|---|
+| `clarao.dispara` | 1 se o evento não existe, a âncora não existe ou não resolve, a âncora é do alvo e o alvo está desligado, ou o instante cai fora do clipe | erro objetivo (contrato) | 0 |
+| `clarao.atraso` | `|disparo − acerto| ÷ v`, em ms de tempo real | aviso técnico, provisório | até 50 ms (proposta: o mesmo `LIMITES_EFEITO.atraso_max` da rajada) |
+| `clarao.sobra` | `disparo ÷ v + t da última chave − duração ÷ v`, em s reais (0 se cabe) | aviso técnico, provisório | 0 (proposta) |
+| `clarao.apaga_de_repente` | o valor da última chave da curva | aviso técnico, provisório | 0 (proposta) |
+| `clarao.energia_max` | a maior chave da curva | medida | sem referência |
+| `clarao.duracao_s` | `t` da última chave (s reais) | medida | sem referência |
+
+Nenhum destes números diz se o clarão está bonito: isso é avaliação do Diretor. As três propostas são tolerâncias configuráveis no perfil, não limites universais; `clarao.energia_max` e `clarao.duracao_s` ficam sem referência até haver uma decisão. O perfil **continua na versão 2** (o acréscimo está escrito em `acrescimos`): nenhum limite que já existia mudou e composição sem clarão dá os mesmos registros, byte a byte.
+
+### Clarão no contrato bancada × Godot
+
+- **Pedido:** não muda (`formato` e `versao` iguais).
+- **Esperado e medido:** quando a composição tem clarão ligado e conhecido, cada quadro ganha `claroes: { id: { disparo_s, p: [x, y, z], aceso, energia } }` (ou `{ id: { erro } }`), entre `rajadas` e `imagem`. `disparo_s` em s do clipe; `p` em m do jogo, a âncora no disparo, igual em todos os quadros; `aceso` booleano; `energia` = a curva na idade real, 0 quando apagado. Composição sem clarão não tem a chave (o esperado das seis de hoje não muda).
+- `fim_s` passa a contar a luz (`disparo + t da última chave × v`), e a luz conta em `nos_de_efeito_no_fim`.
+- **Comparação** (`perfis/tolerancias_godot.json`, todas "proposta"): `godot.clarao_instante` 0,0005 s, `godot.clarao_ponto` 0,01 m e `godot.clarao_energia` 0,00001 (avisos técnicos); `godot.clarao_aceso` tem de ser igual (erro objetivo). Medido sem `claroes`, ou sem um dos campos, conta como falta, não passa.
+- **A luz de fato:** além da conta (`energia` e `p`, em double), o medido traz em cada clarão `luz: { energia, p, alcance, cor }` com o que o `OmniLight3D` tem naquele quadro (float32), ou `null` sem luz. Com `luz` no quadro, `godot.clarao_energia` e `godot.clarao_ponto` valem a **pior** das duas diferenças (conta e luz). Rodada com luz (`claroes_com_luz: true` na raiz do medido) e clarão que devia estar aceso sem `luz`: conta como falta. Rodada sem luz (gráficos no Baixo ou no Médio): só a conta é comparada. A tolerância da energia é 1e-5 porque o float32 dá passos de até 1,9e-6 na maior energia do formato (16).
+- **Ressalva de ponto flutuante:** no instante exato do fim (`t = fim_s`), com velocidade do golpe diferente de 1×, `(t − disparo) ÷ v` pode passar um fio de `t da última chave` e o clarão sair apagado (na varredura da revisão, 596 de 2 000 casos); a bancada e o C# fazem as mesmas operações e dão o mesmo veredito. O ponto exato do fim só é garantido a 1×.
+- **Contas puras no adaptador:** `Tools/Efeitos/TesteComposicao/esperado.json` ganhou os grupos `curvas`, `clarao` e `cor_viva` (listas de `{ entrada, saida }`) e `contrato_f2_e1_e2`; os grupos que já existiam não mudaram.
+
+Teste: `node testes/validar_f2e1e2.mjs` (123 conferências: contas à mão, tabela lida do jogo, formato, `criar-composicao --habilidade`, registros, esperado, comparação com a luz de fato, e o `exportar` diante de habilidade e do que o jogo ignora).
+
+**Limites do texto dos avisos do clarão:** `LIMITES_EFEITO.atraso_max`, `clarao_sobra_max` e `clarao_fim_max` (`pagina/rastro.js`), cada um amarrado ao número do perfil pelo `validar_f2e0.mjs` (parte C). São propostas configuráveis, como os demais.
 
 ## O que a bancada NÃO faz
 
@@ -523,5 +688,7 @@ node Tools/Bancada/cli.mjs exportar --composicao Attack2H_904 [--substituir] [--
 - O candidato precisa ter os mesmos nomes de clipe; se faltar um, o botão de troca fica apagado naquele clipe.
 - Vídeo: os vídeos são de celular filmando o monitor (tremem, cortam o herói, ângulo da câmera do celular); a sobreposição é só para comparar de olho, nunca casa exatamente. O "juntos" estica o trecho do vídeo linearmente sobre o clipe (sem casar fase por fase). Numa tela estreita o painel fica na gaveta "Arma e clipes" e a faixa do vídeo só responde com a gaveta aberta.
 - Esqueleto, pesos e deformação: a deformação mede arestas (esticar/encolher), não mede volume perdido, malha atravessando malha nem dobra torta com arestas de tamanho certo. Os limites são provisórios. A pintura troca o material da malha só na bancada; desligar devolve o original.
-- Efeitos: só o rastro e o acerto nesta entrega. O rastro da bancada mostra tempo, posição e duração; a aparência (brilho, miolo branco, cor saturada, brilho de tela) é a do jogo e não é imitada. O herói não sai do lugar na bancada; no jogo o rastro fica no mundo.
+- Soco (clipes `AttackFist`, `AttackFist2`): a montagem dá a postura "Punho" com as duas mãos vazias e "Escudo" com escudo e a direita vazia, como o jogo. O soco não tem lâmina e por isso não entra na tabela de `alcance` nem na regressão do pico; com o escudo, o `AttackFist` é medido pelo `medir --clipe AttackFist --esquerda <escudo>` (o `alcance` e o `chaves-heroi` usam uma montagem por clipe: a do "Punho").
+- Arma guardada (cidade): a camada "Cidade" de `aparencia.json` está traduzida só na conta (`montagem.js clipesDaPostura(…, cidade)`, com teste). A tela não tem o estado "arma guardada": faltam os encaixes das costas (`costas_*` de `hero_knight.pegadas.json`, `HeroGearView.PlaceOnBack`) e desligar as medidas de mão no cabo enquanto a arma está nas costas. Os clipes que a camada usa (IdleFist, WalkFist, RunFist) são vistos e medidos com as mãos vazias.
+- Efeitos: rastro, alvo de treinamento, rajada de impacto e o acerto (o formato não tem outros blocos). No jogo, só o rastro sai da composição (habilidades pela janela à mão; ataque normal pelo arquivo exportado); a rajada e o alvo são só da bancada. O rastro da bancada mostra tempo, posição e duração; a aparência (brilho, miolo branco, cor saturada, brilho de tela) é a do jogo e não é imitada. O herói não sai do lugar na bancada; no jogo o rastro fica no mundo.
 - `saida/` fica fora do git (referência, tabelas e capturas). `aprovacoes.json` e `referencias.json` vão para o git. O histórico das composições (`composicoes/historico/`) e a trava `composicoes/.trava` são locais: a volta só existe nesta máquina.

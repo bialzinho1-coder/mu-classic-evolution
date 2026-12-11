@@ -55,6 +55,42 @@ A E4 é a única que mexe no código do cliente. Durante a captura, o jogo do Di
 | 4. Game Feel Lab | Antecipação, recuperação, pausa de impacto, tremor, clarão, legibilidade, comparação com os vídeos de referência |
 | 5. Automação em lote | Galeria de regressão |
 
+## Fase 2: VFX Lab (começada em 2026-12-11)
+
+**Pedido do Diretor (2026-12-11):** "Vamos começar a emplantar a parte do vfx dentro da plataforma vamos construir tudo que ficou pendente". "Plataforma" é a bancada.
+
+**Levantamento** (arquiteto e especialista de efeitos, só leitura; os dois chegaram à mesma primeira habilidade):
+- Da Fase 1, só o rastro chegou ao jogo (ataque normal, #213). A rajada existe na bancada e no adaptador, mas nada no jogo a chama. A bancada desenha dois dos cinco blocos do princípio 2 (rastro, rajada).
+- **Tremor de câmera e pausa de impacto não existem no jogo.** Criá-los muda a sensação do combate: é escolha do Diretor e fica para a Fase 4, como já estava. No formato são só nomes reservados.
+- Os efeitos de habilidade do Dark Knight são feitos de poucas peças: rastro, faíscas, clarão e **formas** (malha do catálogo do jogo com o shader do jogo e três curvas: revelar, apagar, escala). O jogo não usa textura nenhuma e só três curvas (rampa, envelope, saída suave).
+- A bancada conta persistência e vida em tempo do clipe; o formato e o jogo, em tempo real. Só coincidem a 1×, e o golpe toca de 0,85× a 1,8×.
+
+**Rumo dado pelo Diretor no mesmo dia (#217):** "os ataques do BK geralmente usa a própria arma dele como efeito o BK usa pouquíssimo efeito" — no Golpe Giratório "a arma que está equipada gira envolta dele e o corpo se movimenta fazendo o movimento". E a ordem: "vamos criar por partes cada animação e efeitos um por um quando terminar a bancada de animação e efeitos do vfx (...) cada uma que for criar mando a referência". Por isso:
+- a Fase 2 entrega a **ferramenta**; o conteúdo (cada animação e cada efeito) vem depois, um por vez, com a referência dele;
+- a peça de efeito aceita a **cópia da arma equipada** como malha (girar, orbitar em volta do herói, seguir o corpo), além das formas do catálogo;
+- a habilidade composta da F2-E4 é prova do caminho bancada → jogo, não arte aprovada.
+
+**Escolhas técnicas do Game Director** (dentro do plano aprovado; qualquer uma volta ao Diretor se ele quiser):
+- O formato ganha a versão menor 2, só com campos acrescentados: nunca muda o tipo nem o sentido de um campo existente (o leitor do jogo recusa a composição inteira e o ataque perderia o rastro).
+- Um bloco genérico de **peça** (forma) em vez de três blocos separados: marca no chão é a peça deitada, aura é a peça que segue o herói em laço, projétil é a peça com trajeto. Projétil e textura não têm uso no Dark Knight e não se constroem agora.
+- Material só por nome, da lista dos shaders que o jogo já tem; sem editor de shader. A geometria das malhas não é portada para a bancada como "igual": a bancada desenha um substituto com as medidas nominais, e a comparação com o Godot é em posição, orientação, escala e curvas no tempo.
+- Nenhuma função entra na conta do adaptador em C# sem caso no `esperado.json` gerado pela bancada.
+- O efeito composto de habilidade entra no jogo **atrás de uma chave, desligado por padrão**. Os efeitos aprovados (#185, #186) não são trocados nem apagados sem a palavra do Diretor.
+- Ficam à mão, sem bloco: o redemoinho do Golpe Giratório, as fendas e labaredas do Golpe Furioso e as regras que dependem do jogo ao vivo (câmera, avanço até o alvo).
+
+| Entrega | O que | Estado |
+|---|---|---|
+| F2-E0 | Fechar o pendente da Fase 1: velocidade do golpe na bancada (tempo real), "no jogo hoje" calculado, textos e testes vencidos (P-24), teste que amarra os limites provisórios, proteções no leitor do jogo | Feita e conferida em 2026-12-11 (#218): 12 suítes da bancada, teste de conta em C# com 23 conferências, página aberta a 0,85×, 1× e 1,8×, teste no jogo com a chave ligada e desligada. As seis composições não foram regravadas (esperam o critério da janela) |
+| F2-E1 | Rastro de habilidade descrito na composição como o jogo faz hoje (cor saturada, miolo fino) | Feita e conferida em 2026-12-11 (#219): `criar-composicao --habilidade N` com os valores lidos do código do jogo; a cor viva da bancada a 1,4e-7 da do jogo |
+| F2-E2 | Bloco clarão de ponta a ponta (bancada, conta, adaptador, comparação com o Godot) | Feita e conferida em 2026-12-11 (#219): 13 suítes, teste de conta em C# com 31 conferências, rodada no Godot com a luz de fato comparada, revisão independente aprovada com correções aplicadas. O jogo não acende clarão de composição: isso é a F2-E5 |
+| F2-E3 | Bloco peça com curvas e gradientes (catálogo de malhas e materiais por nome) | — |
+| F2-E4 | **Estocada (902)** composta na bancada reproduzindo a atual; três comparações em números: bancada × composto no Godot × feito à mão no Godot | — |
+| F2-E5 | Ligar no jogo atrás da chave, com alvo e acerto reais; fotos com a chave ligada e desligada; custo com dez cópias; veredito do Diretor | — |
+
+Ordem depois da Estocada: Empalar; Corte e Ciclone; Ascendente e Descendente (regra de câmera); Golpe Mortal; os dois buffs (aura); Combo (por alvo, pede vários alvos: Fase 3).
+
+**Espera o Diretor:** o critério da janela do rastro do ataque (as seis composições exportadas só se regravam depois); se o ataque normal ganha clarão e partículas no acerto; tremor e pausa (Fase 4); e, aprovada uma habilidade composta, se ela substitui a feita à mão.
+
 ## Riscos
 
 - **Bancada × jogo.** O que se vê no three.js pode não ser o que o Godot mostra. Por isso a aparência só se aprova no jogo (princípio 3) e a E4 compara os dois.

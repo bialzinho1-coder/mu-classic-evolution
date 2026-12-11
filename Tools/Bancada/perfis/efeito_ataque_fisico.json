@@ -1,6 +1,13 @@
 {
  "formato": "bancada-perfil-efeito",
- "versao": 1,
+ "versao": 2,
+ "versoes": {
+  "1": "rodada 8: os limites de LIMITES_EFEITO (pagina/rastro.js) com a fonte escrita",
+  "2": "F2-E0 (2026-12-11): nenhum limite mudou e nenhuma medida ganhou valor esperado. O registro passou a trazer a velocidade do golpe de cada medida e a medida sem referência rastro.no_jogo_hoje (ver sem_referencia)"
+ },
+ "acrescimos": {
+  "F2-E2 (2026-12-11)": "entraram as medidas do clarão (clarao.dispara, clarao.atraso, clarao.sobra, clarao.apaga_de_repente; clarao.energia_max e clarao.duracao_s sem referência). A versão continua 2: nenhum limite que já existia mudou e composição sem clarão dá exatamente os mesmos registros e o mesmo estado; antes desta data a bancada não media clarão"
+ },
  "perfil": "efeito_ataque_fisico",
  "descricao": "Os limites dos efeitos de um golpe de arma (rastro, rajada de impacto, alvo de treinamento), para o registro de avaliação (rodada 8). Os números são os de LIMITES_EFEITO (pagina/rastro.js, rodadas 5 e 6), agora com a fonte escrita aqui. Perfil PROVISÓRIO: nada aqui foi aprovado pelo Diretor.",
  "aplica_a": {
@@ -99,6 +106,30 @@
    "provisorio": true,
    "sugestao": "partícula maior (tamanho_min)"
   },
+  "clarao.dispara": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "erro objetivo",
+   "fonte": "contrato da composição (F2-E2): o evento do clarão existe, a âncora existe e resolve, âncora no alvo pede o alvo ligado e o instante cai dentro do clipe (clarao.js disparoDoClarao)",
+   "provisorio": false,
+   "sugestao": "apontar para um evento e uma âncora que existem, ligar o alvo, ou trazer o instante para dentro do clipe"
+  },
+  "clarao.atraso": {
+   "esperado": { "max": 50 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (F2-E2): o mesmo LIMITES_EFEITO.atraso_max = 0,05 s da rajada (pagina/rastro.js); nenhum vem do jogo (no Combo o jogo acende a luz 0,06 s depois, de propósito)",
+   "provisorio": true,
+   "sugestao": "prender o clarão ao acerto (atraso 0), se a intenção é a luz no impacto"
+  },
+  "clarao.sobra": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (F2-E2): a luz não deve continuar acesa depois do fim do clipe; a 1× e sem pausa o próximo golpe começaria aí",
+   "provisorio": true,
+   "sugestao": "encurtar a curva de energia (a última chave mais cedo) ou acender antes"
+  },
+  "clarao.apaga_de_repente": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (F2-E2): a curva de energia termina em 0, para a luz não sumir de um quadro para o outro; a tolerância daqui diz quanta energia no fim ainda conta como apagada",
+   "provisorio": true,
+   "sugestao": "terminar a curva com uma chave de valor 0, ou subir a tolerância deste perfil se o corte seco é a intenção"
+  },
   "efeito.soma_particulas": {
    "esperado": { "max": 1024 }, "tolerancia": 0, "classe": "aviso técnico",
    "fonte": "teto do desenho da bancada: rajada.js MAX_DESENHO = 1024 partículas vivas (vfx.js corta o resto); não é um limite do jogo",
@@ -112,5 +143,5 @@
    "provisorio": true
   }
  },
- "sem_referencia": "alvo: o instante em que cada lâmina avança mais e passa mais perto (texto 'toque', informativo); rajada que nasce dentro do corpo e quanto tempo as partículas levam para sair (informativo). A lâmina ao alvo no acerto está no registro do golpe (sincronia.lamina_alvo_no_acerto, perfis/ataque_duplo.json), não aqui, para não contar duas vezes."
+ "sem_referencia": "clarão (F2-E2): clarao.energia_max (o maior valor da curva) e clarao.duracao_s (o t da última chave) saem como medida, sem valor esperado: quanto a luz deve brilhar e durar é do Diretor, e a faixa do formato (energia até 16, 5 s) não é limite de qualidade. alvo: o instante em que cada lâmina avança mais e passa mais perto (texto 'toque', informativo); rajada que nasce dentro do corpo e quanto tempo as partículas levam para sair (informativo). A lâmina ao alvo no acerto está no registro do golpe (sincronia.lamina_alvo_no_acerto, perfis/ataque_duplo.json), não aqui, para não contar duas vezes. rastro.no_jogo_hoje (F2-E0): 1 quando o campo no_jogo_hoje gravado no rastro difere do que o jogo faz hoje, calculado do código do jogo (composicao.js rastroNoJogoHoje); é um campo de registro vencido, não uma medida do efeito: fica como medida sem referência (não conta como dentro nem fora e não muda o estado técnico da composição) e aparece como informação na tela e no medir."
 }

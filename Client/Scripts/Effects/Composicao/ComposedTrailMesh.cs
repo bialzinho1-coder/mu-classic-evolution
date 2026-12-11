@@ -11,6 +11,12 @@ namespace MUClassicEvolution.Client.Effects.Composicao;
 /// Fica no mundo (TopLevel): depois de desenhada a fita não anda com o herói. Material e força como o WeaponTrail
 /// (Vfx.Glow, a força no tint); cor, opacidade e força vêm da composição.
 /// Some sozinha: no primeiro <see cref="Show"/> com t depois de <see cref="End"/> o nó sai da cena.
+/// Tempo: t é s do clipe; a persistência é s de tempo real. Com o golpe a v× (<see cref="StrikeSpeed"/>, padrão 1) ela
+/// cobre persistência·v segundos do clipe: quem monta as amostras passa a MESMA velocidade ao
+/// <see cref="EffectComposition.Ribbon"/>.
+/// O JOGO NÃO USA ESTA MALHA: o rastro do ataque normal (#213) é o WeaponTrail, com os parâmetros que o
+/// <see cref="AttackTrailTable"/> tira da composição. Quem a desenha é o ajudante de teste
+/// (Tools/Efeitos/AjudanteComposicao.cs), para comparar com a bancada.
 /// </summary>
 public partial class ComposedTrailMesh : MeshInstance3D
 {
@@ -23,18 +29,26 @@ public partial class ComposedTrailMesh : MeshInstance3D
 
     public string TrailId { get; private set; } = "";
 
-    /// <summary>s do clipe em que a fita já apagou toda (fim da janela + persistência).</summary>
+    /// <summary>A velocidade do golpe com que a fita foi criada (1 = o clipe a 1×).</summary>
+    public double StrikeSpeed { get; private set; } = CompositionMath.DefaultStrikeSpeed;
+
+    /// <summary>s do clipe em que a fita já apagou toda: fim da janela + persistência·v (a persistência é tempo real).</summary>
     public double End { get; private set; }
 
     /// <summary>O que está desenhado agora: instante, base e ponta NO MUNDO (os vértices da malha) e a opacidade da ponta.</summary>
     public IReadOnlyList<(double S, Vector3 Base, Vector3 Tip, double Alpha)> Drawn => _drawn;
 
-    public static ComposedTrailMesh Create(Node parent, TrailDef trail, double duration)
+    /// <summary>
+    /// <paramref name="strikeSpeed"/>: a velocidade do golpe (o SpeedScale com que o clipe toca); tem de ser finita e
+    /// maior que 0. Sem dizer, 1×: o desenho de sempre.
+    /// </summary>
+    public static ComposedTrailMesh Create(Node parent, TrailDef trail, double duration, double strikeSpeed = CompositionMath.DefaultStrikeSpeed)
     {
+        strikeSpeed = CompositionMath.CheckSpeed(strikeSpeed); // antes de criar o nó: velocidade que não serve não deixa nó solto
         var view = new ComposedTrailMesh
         {
             Name = Vfx.Prefix + "ComposedTrail_" + trail.Id, TopLevel = true, CastShadow = ShadowCastingSetting.Off,
-            TrailId = trail.Id, End = EffectComposition.TrailEnd(trail, duration),
+            TrailId = trail.Id, StrikeSpeed = strikeSpeed, End = EffectComposition.TrailEnd(trail, duration, strikeSpeed),
             _color = new Color((float)trail.R, (float)trail.G, (float)trail.B, (float)trail.Opacity),
         };
         view.Mesh = view._mesh;
@@ -48,7 +62,8 @@ public partial class ComposedTrailMesh : MeshInstance3D
 
     /// <summary>
     /// Desenha a fita do instante t (s do clipe). <paramref name="points"/>: as amostras nos eixos da composição, em
-    /// ordem de instante; menos de duas = nada na tela. Devolve falso quando o rastro já acabou (o nó sai da cena).
+    /// ordem de instante (<see cref="EffectComposition.Ribbon"/> com a velocidade desta fita); menos de duas = nada na
+    /// tela. Devolve falso quando o rastro já acabou (o nó sai da cena).
     /// </summary>
     public bool Show(double t, IReadOnlyList<RibbonPoint>? points, CompositionSpace space)
     {

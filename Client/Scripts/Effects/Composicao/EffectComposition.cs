@@ -6,17 +6,34 @@ using Godot;
 
 namespace MUClassicEvolution.Client.Effects.Composicao;
 
-// Leitura de uma composição de efeitos da Bancada de Animação (Tools/Bancada/composicoes/<nome>.json, formato
-// "bancada-composicao" versão 1) e a passagem dela para o mundo do Godot. A composição diz onde ficam as âncoras, quando
-// cada efeito liga e quanto dura; a aparência final só se aprova no jogo.
+// Leitura de uma composição de efeitos da Bancada de Animação (formato "bancada-composicao" versão 1: os arquivos de
+// Tools/Bancada/composicoes/<nome>.json e os exportados para o jogo em Client/Assets/Efeitos/Composicoes/<clipe>.json) e
+// a passagem dela para o mundo do Godot. A composição diz onde ficam as âncoras, quando cada efeito liga e quanto dura;
+// a aparência final só se aprova no jogo.
 // Aqui se confere só o formato, a versão e os campos usados: a validação completa é da bancada (composicao.js validar).
 // Espelho de composicao.js (campos), ancoras.js (âncoras) e rajada.js (disparo): mudou aqui ou lá, rode
 // `node Tools/Bancada/cli.mjs comparar-godot` (as contas puras, de CompositionMath.cs, têm também um teste que não
 // precisa do Godot: Tools/Efeitos/TesteComposicao).
-// Ninguém no jogo chama estas classes ainda: quem as usa é o ajudante de teste (Tools/Efeitos/AjudanteComposicao.cs).
-// O que ele grava no medido.json como fitas e partículas é lido do que foi DESENHADO (os vértices do ComposedTrailMesh e
-// as instâncias do ComposedBurstView), em float32 no mundo do Godot: contra a conta em double da bancada, a diferença
-// esperada é da ordem de 1e-7 m. Só a parte de cima deste arquivo (até a marca da ponte) é conta em double.
+//
+// QUEM CHAMA O QUÊ (desde a #213):
+//  - NO JOGO, só a LEITURA: o AttackTrailTable chama EffectComposition.Parse para cada arquivo exportado e tira dele os
+//    RASTROS, que viram parâmetros do WeaponTrail no ataque normal (Game.Skills.cs StartAttackTrails). Nada mais do
+//    arquivo chega à tela: as rajadas e o alvo que a composição traz são lidos por Parse e ficam sem uso no jogo.
+//  - SÓ NO TESTE (Tools/Efeitos/AjudanteComposicao.cs): as contas que dependem da pose (Ribbon, Shot...), o desenho
+//    (ComposedTrailMesh, ComposedBurstView) e a ponte com o esqueleto (CompositionSpace, CompositionRig). O que o
+//    ajudante grava no medido.json como fitas e partículas é lido do que foi DESENHADO (os vértices do ComposedTrailMesh
+//    e as instâncias do ComposedBurstView), em float32 no mundo do Godot: contra a conta em double da bancada, a
+//    diferença esperada é da ordem de 1e-7 m.
+// Só a parte de cima deste arquivo (até a marca da ponte) é conta em double.
+//
+// VERSÃO MENOR 2 (F2-E1 e F2-E2): este leitor já lê, quando o arquivo os traz, os campos saturar e miolo do rastro,
+// habilidade na raiz e o bloco "clarao" (só a luz). A constante da versão menor continua 1 e o aviso de "versão menor
+// mais nova" continua saindo: ela só sobe quando o C# souber desenhar tudo da 2. NADA DISSO CHEGA AO JOGO: o
+// AttackTrailTable não usa saturar, miolo nem o clarão; quem os lê de volta é só o ajudante de teste.
+//
+// TEMPO (F2-E0): janela do rastro, acerto e "em" da rajada são fração do clipe; atraso_s é s do clipe a 1×;
+// persistência do rastro e vida das partículas são s de TEMPO REAL. As contas daqui que usam persistência ou vida recebem
+// a velocidade do golpe (strikeSpeed, padrão 1; ver o cabeçalho de CompositionMath.cs).
 
 /// <summary>A composição não pôde ser lida (formato, versão ou um campo usado).</summary>
 public sealed class CompositionException(string message) : Exception(message);
@@ -44,15 +61,32 @@ public sealed record TargetDef(bool On, double Distance, double Lateral, double 
     public TargetBody Body => new(Distance, Lateral, Radius, Height);
 }
 
-/// <summary>Rastro: fita entre duas âncoras durante a janela (frações do clipe), cada pedaço sumindo em <c>Keep</c> s.</summary>
+/// <summary>
+/// Rastro: fita entre duas âncoras durante a janela (frações do clipe), cada pedaço sumindo em <c>Keep</c> s de tempo
+/// real (não escala com a velocidade do golpe).
+/// </summary>
 public sealed record TrailDef(string Id, string From, string To, double Start, double End, double Keep,
-    double R, double G, double B, double Opacity, double Power);
+    double R, double G, double B, double Opacity, double Power)
+{
+    /// <summary>O miolo branco do rastro quando o arquivo não traz <c>miolo</c>: o do ataque de hoje (WeaponTrail, core_white 0,3).</summary>
+    public const double DefaultCore = 0.3;
+
+    /// <summary>
+    /// <c>saturar</c> (F2-E1): a cor passa pelo WeaponTrail.Vivid, como nos golpes de habilidade com estilo. Sem o campo:
+    /// falso (o ataque de hoje). O jogo não lê isto: o AttackTrailTable desenha sem saturar.
+    /// </summary>
+    public bool Saturate { get; init; }
+
+    /// <summary><c>miolo</c> (F2-E1): o core_white do shader do brilho. Sem o campo: <see cref="DefaultCore"/>. O jogo não lê isto.</summary>
+    public double Core { get; init; } = DefaultCore;
+}
 
 public enum BurstDirection { TargetNormal, AgainstBlade, Up, Vector }
 
 /// <summary>
-/// Rajada: disparo único de partículas. Quando: fração do clipe (<c>AtFraction</c>) ou um evento mais atraso em s.
-/// Onde: uma âncora, ou o contato da lâmina do lado com o alvo (de <c>CutFrom</c> da lâmina até a ponta).
+/// Rajada: disparo único de partículas. Quando: fração do clipe (<c>AtFraction</c>) ou um evento mais atraso em s do
+/// clipe a 1× (<c>DelaySeconds</c>: anda com o clipe). Onde: uma âncora, ou o contato da lâmina do lado com o alvo (de
+/// <c>CutFrom</c> da lâmina até a ponta). <c>Life</c>: s de tempo real (não escala com a velocidade do golpe).
 /// </summary>
 public sealed record BurstDef(string Id)
 {
@@ -80,11 +114,7 @@ public sealed record BurstDef(string Id)
     public uint Seed { get; init; }
 
     /// <summary>O instante do disparo em s do clipe (rajada.js <c>instante</c>); nulo se o evento não existe.</summary>
-    public double? ShotTime(EffectComposition c, double duration)
-    {
-        if (AtFraction is { } at) return at * duration;
-        return c.Events.FirstOrDefault(e => e.Id == EventId)?.At is { } ev ? ev * duration + DelaySeconds : null;
-    }
+    public double? ShotTime(EffectComposition c, double duration) => c.ShotTime(AtFraction, EventId, DelaySeconds, duration);
 
     public ParticleBirth[] Births(Vec3 dir) => CompositionMath.Births(Seed, Count, Opening, SpeedMin, SpeedMax, SizeMin, SizeMax, dir);
 }
@@ -94,6 +124,29 @@ public sealed record EventDef(string Id, string Kind, double? At);
 
 /// <summary>Onde e quando uma rajada dispara: instante, ponto, normal para fora do alvo e direção de base; ou o erro.</summary>
 public sealed record BurstShot(double S, Vec3 P, Vec3 N, Vec3 Dir, string? Error = null);
+
+/// <summary>
+/// Clarão (F2-E2): SÓ A LUZ de um disparo, num ponto fixo do mundo (a âncora no instante do disparo; não segue o herói).
+/// Quando: como a rajada (fração do clipe, ou um evento mais atraso em s do clipe a 1×). <c>Range</c>: alcance da luz em m
+/// do jogo. <c>Energy</c>: a CURVA da energia, chaves em s de TEMPO REAL desde o disparo (não escala com a velocidade do
+/// golpe); a última chave é o fim do clarão. A esfera do halo e o brilho de tela não são deste bloco.
+/// </summary>
+public sealed record FlashDef(string Id)
+{
+    public double? AtFraction { get; init; }
+    public string EventId { get; init; } = "";
+    public double DelaySeconds { get; init; }
+    public string AnchorId { get; init; } = "";
+    public Vec3 Color { get; init; }
+    public double Range { get; init; }
+    public IReadOnlyList<CurveKey> Energy { get; init; } = [];
+
+    /// <summary>O instante do disparo em s do clipe (a regra da rajada); nulo se o evento não existe.</summary>
+    public double? ShotTime(EffectComposition c, double duration) => c.ShotTime(AtFraction, EventId, DelaySeconds, duration);
+}
+
+/// <summary>Onde e quando um clarão dispara: instante (s do clipe) e ponto (eixos da composição); ou o erro.</summary>
+public sealed record FlashShot(double S, Vec3 P, string? Error = null);
 
 /// <summary>
 /// O herói num instante do clipe, já nos eixos da composição: cada âncora (nulo = não resolve) e a lâmina de cada mão
@@ -112,6 +165,15 @@ public sealed class EffectComposition
     public const int Version = 1;
     /// <summary>Teto de partículas por rajada (composicao.js <c>MAX.particulas</c>).</summary>
     public const int MaxParticles = 512;
+    /// <summary>
+    /// A maior persistência de rastro que o FORMATO aceita, em s de tempo real. Não é um teto do jogo: é a faixa da
+    /// validação da bancada, "segundos, mais de 0 e até 2" (Tools/Bancada/pagina/composicao.js, <c>validar</c>, o campo
+    /// <c>persistencia</c> das trilhas de rastro; a mesma regra em Tools/Bancada/composicoes.py). Mudou lá, mude aqui.
+    /// </summary>
+    public const double MaxTrailKeep = 2;
+
+    /// <summary>A persistência está na faixa do formato (mais de 0 e até <see cref="MaxTrailKeep"/> s)?</summary>
+    public static bool IsTrailKeep(double keep) => keep > 0 && keep <= MaxTrailKeep;
 
     public string Name { get; private init; } = "";
     public int Revision { get; private init; } = 1;
@@ -123,7 +185,22 @@ public sealed class EffectComposition
     public IReadOnlyList<AnchorDef> Anchors { get; private init; } = [];
     /// <summary>Só as trilhas ligadas e conhecidas (as outras são da bancada: conservadas lá, não desenhadas aqui).</summary>
     public IReadOnlyList<TrailDef> Trails { get; private init; } = [];
+    /// <summary>
+    /// As rajadas ligadas e conhecidas. NO JOGO NINGUÉM AS DISPARA: as que os arquivos exportados trazem são proposta
+    /// que o Diretor ainda não viu no jogo (o <see cref="AttackTrailTable"/> as deixa de fora de propósito e diz quantas
+    /// eram em <c>LeftOut</c>). Ligá-las é mudança de jogo: pede decisão dele, não só um leitor novo.
+    /// </summary>
     public IReadOnlyList<BurstDef> Bursts { get; private init; } = [];
+    /// <summary>
+    /// Os clarões ligados e conhecidos (F2-E2). NO JOGO NINGUÉM OS ACENDE, como as rajadas: é ferramenta da bancada; se o
+    /// ataque normal ou uma habilidade ganha clarão é decisão do Diretor.
+    /// </summary>
+    public IReadOnlyList<FlashDef> Flashes { get; private init; } = [];
+    /// <summary>
+    /// <c>habilidade</c> (F2-E1): o número da habilidade de que esta composição é o golpe; nulo = golpe sem habilidade (ou
+    /// arquivo anterior ao campo). Só informação: o jogo não lê isto.
+    /// </summary>
+    public int? Skill { get; private init; }
     public IReadOnlyList<EventDef> Events { get; private init; } = [];
     /// <summary>O que foi pulado ou lido com ressalva (bloco desconhecido, versão menor mais nova...).</summary>
     public IReadOnlyList<string> Warnings { get; private init; } = [];
@@ -132,6 +209,16 @@ public sealed class EffectComposition
     public double? Impact => Events.FirstOrDefault(e => e.Kind == "acerto")?.At;
 
     public AnchorDef? Anchor(string id) => Anchors.FirstOrDefault(a => a.Id == id);
+
+    /// <summary>
+    /// O disparo de uma rajada ou de um clarão, em s do clipe: "em" (fração do clipe) ou o evento mais o atraso; nulo se o
+    /// evento não existe. A conta é a do <see cref="CompositionMath.ShotTime(double, double)"/>.
+    /// </summary>
+    internal double? ShotTime(double? atFraction, string eventId, double delaySeconds, double duration)
+    {
+        if (atFraction is { } at) return CompositionMath.ShotTime(at, duration);
+        return Events.FirstOrDefault(e => e.Id == eventId)?.At is { } ev ? CompositionMath.ShotTime(ev, duration, delaySeconds) : null;
+    }
 
     /// <summary>O corpo do alvo, só se ele existe e está ligado (rajada.js <c>alvoLigado</c>).</summary>
     public TargetBody? LiveTarget => Target is { On: true } t ? t.Body : null;
@@ -166,6 +253,7 @@ public sealed class EffectComposition
             var anchors = Items(root, "ancoras").Select(ReadAnchor).ToList();
             var trails = new List<TrailDef>();
             var bursts = new List<BurstDef>();
+            var flashes = new List<FlashDef>();
             foreach (var t in Items(root, "trilhas"))
             {
                 var id = Text(t, "id");
@@ -177,6 +265,10 @@ public sealed class EffectComposition
                         if (ReadBurst(t, id, out var problem) is { } burst) bursts.Add(burst);
                         else warnings.Add($"rajada {id}: {problem} (conservada pela bancada, não desenhada)");
                         break;
+                    case "clarao":
+                        if (ReadFlash(t, id, out var reserved) is { } flash) flashes.Add(flash);
+                        else warnings.Add($"clarão {id}: {reserved} (conservado pela bancada, não desenhado)");
+                        break;
                     default: warnings.Add($"trilha {id}: bloco \"{Text(t, "bloco")}\" desconhecido, não desenhado"); break;
                 }
             }
@@ -187,7 +279,8 @@ public sealed class EffectComposition
                 GameName = Text(root, "nome_no_jogo") is { Length: > 0 } game ? game : clip,
                 Revision = root.TryGetProperty("revisao", out var rev) && rev.ValueKind == JsonValueKind.Number ? (int)Math.Round(rev.GetDouble()) : 1,
                 RightWeapon = Id(weapons, "direita"), LeftWeapon = Id(weapons, "esquerda"),
-                Target = ReadTarget(root), Anchors = anchors, Trails = trails, Bursts = bursts, Events = events, Warnings = warnings,
+                Target = ReadTarget(root), Anchors = anchors, Trails = trails, Bursts = bursts, Flashes = flashes, Events = events, Warnings = warnings,
+                Skill = ReadSkill(root),
             };
         }
     }
@@ -239,7 +332,87 @@ public sealed class EffectComposition
         var where = "rastro " + id;
         var color = Rgb(t, "cor", where);
         return new TrailDef(id, Text(t, "de"), Text(t, "ate"), Value(t, "inicio", where), Value(t, "fim", where), Value(t, "persistencia", where),
-            color.X, color.Y, color.Z, Value(t, "opacidade", where), Value(t, "forca", where));
+            color.X, color.Y, color.Z, Value(t, "opacidade", where), Value(t, "forca", where))
+        {
+            // os dois campos da versão menor 2: lidos só se o arquivo os traz; sem eles, o rastro de sempre
+            Saturate = t.TryGetProperty("saturar", out _) && Flag(t, "saturar", where),
+            Core = t.TryGetProperty("miolo", out _) ? Value(t, "miolo", where) : TrailDef.DefaultCore,
+        };
+    }
+
+    /// <summary>
+    /// <c>habilidade</c> na raiz: inteiro de 1 a 999999 (a faixa do formato, do contrato da F2-E1), ou ausente. Presente
+    /// com outro tipo ou fora da faixa é campo conhecido com valor errado: a composição não é lida.
+    /// </summary>
+    private static int? ReadSkill(JsonElement root)
+    {
+        if (!root.TryGetProperty("habilidade", out var s) || s.ValueKind == JsonValueKind.Null) return null;
+        if (s.ValueKind == JsonValueKind.Number && s.GetDouble() is var n && n == Math.Floor(n) && n >= 1 && n <= 999999) return (int)n;
+        throw new CompositionException("habilidade: esperava um número inteiro de 1 a 999999");
+    }
+
+    /// <summary>
+    /// O clarão, ou nulo com o motivo se usa uma forma que este leitor não desenha: "quando" ou "onde" de outra forma
+    /// (<c>contato</c> fica reservado), <c>seguir: true</c> e <c>tempo</c> diferente de "real_s" (reservados para a
+    /// F2-E3) e forma de trecho desconhecida. Nesses casos sai aviso, sem erro. Falta ou tipo errado num campo lido: erro.
+    /// </summary>
+    private static FlashDef? ReadFlash(JsonElement t, string id, out string? problem)
+    {
+        var where = "clarão " + id;
+        problem = null;
+        var when = t.TryGetProperty("quando", out var q) && q.ValueKind == JsonValueKind.Object ? q : throw new CompositionException(where + ": falta o quando");
+        var place = t.TryGetProperty("onde", out var o) && o.ValueKind == JsonValueKind.Object ? o : throw new CompositionException(where + ": falta o onde");
+        bool hasAt = when.TryGetProperty("em", out _), hasEvent = when.TryGetProperty("evento", out _);
+        var anchor = Text(place, "ancora");
+        if (!hasAt && !hasEvent) problem = "forma do \"quando\" desconhecida";
+        else if (anchor.Length == 0) problem = place.TryGetProperty("contato", out _) ? "\"onde\" por contato é reservado" : "forma do \"onde\" desconhecida";
+        else if (place.TryGetProperty("seguir", out _) && Flag(place, "seguir", where)) problem = "seguir: true é reservado para a F2-E3";
+
+        if (!t.TryGetProperty("energia", out var energy) || energy.ValueKind != JsonValueKind.Object
+            || !energy.TryGetProperty("valor", out var curve) || curve.ValueKind != JsonValueKind.Object)
+            throw new CompositionException(where + ": falta a curva energia.valor");
+        if (curve.TryGetProperty("tempo", out var time) && !(time.ValueKind == JsonValueKind.String && time.GetString() == "real_s"))
+            problem ??= $"tempo \"{(time.ValueKind == JsonValueKind.String ? time.GetString() : time.GetRawText())}\" da curva é reservado para a F2-E3 (este leitor só conta \"real_s\")";
+        var keys = ReadKeys(curve, where + ": energia", ref problem);
+        if (problem is not null) return null;
+
+        var color = Rgb(t, "cor", where);
+        return new FlashDef(id)
+        {
+            AtFraction = hasAt ? Value(when, "em", where) : null,
+            EventId = hasAt ? "" : Text(when, "evento"),
+            DelaySeconds = hasAt ? 0 : Value(when, "atraso_s", where),
+            AnchorId = anchor, Color = color, Range = Value(t, "alcance", where), Energy = keys,
+        };
+    }
+
+    /// <summary>
+    /// As chaves de uma CURVA: <c>chaves: [[t, v], [t, v, "sai_cubica"], …]</c>, pelo menos uma, t estritamente crescente
+    /// (a conta divide por tᵢ₊₁ − tᵢ). O terceiro elemento é a forma do trecho que começa na chave: "linear" (padrão) ou
+    /// "sai_cubica"; outra palavra vira <paramref name="problem"/> (não desenhada, com aviso).
+    /// </summary>
+    private static List<CurveKey> ReadKeys(JsonElement curve, string where, ref string? problem)
+    {
+        if (!curve.TryGetProperty("chaves", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0)
+            throw new CompositionException(where + ": falta a lista chaves (pelo menos uma chave [t, v])");
+        var keys = new List<CurveKey>(list.GetArrayLength());
+        foreach (var k in list.EnumerateArray())
+        {
+            if (k.ValueKind != JsonValueKind.Array || k.GetArrayLength() is not (2 or 3) || k[0].ValueKind != JsonValueKind.Number || k[1].ValueKind != JsonValueKind.Number
+                || (k.GetArrayLength() == 3 && k[2].ValueKind != JsonValueKind.String))
+                throw new CompositionException(where + ": cada chave é [t, v] ou [t, v, forma]");
+            var shape = CurveShape.Linear;
+            switch (k.GetArrayLength() == 3 ? k[2].GetString() : "linear")
+            {
+                case "linear": break;
+                case "sai_cubica": shape = CurveShape.EaseOutCubic; break;
+                default: problem ??= $"forma de trecho \"{k[2].GetString()}\" desconhecida"; break;
+            }
+            var at = k[0].GetDouble();
+            if (keys.Count > 0 && !(at > keys[^1].T)) throw new CompositionException(where + ": os instantes das chaves têm de crescer");
+            keys.Add(new CurveKey(at, k[1].GetDouble(), shape));
+        }
+        return keys;
     }
 
     /// <summary>A rajada, ou nulo com o motivo se tem um valor que este leitor não conhece (composicao.js <c>desconhecidoNaTrilha</c>).</summary>
@@ -306,6 +479,15 @@ public sealed class EffectComposition
     private static int? Id(JsonElement e, string key) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? (int)Math.Round(v.GetDouble()) : null;
 
+    /// <summary>O sim ou não de um campo { valor, origem }.</summary>
+    private static bool Flag(JsonElement owner, string key, string where)
+    {
+        if (owner.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Object && v.TryGetProperty("valor", out var b)
+            && b.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            return b.GetBoolean();
+        throw new CompositionException($"{where}: falta o sim ou não {key}.valor (true ou false)");
+    }
+
     /// <summary>O número de um campo { valor, origem }.</summary>
     private static double Value(JsonElement owner, string key, string where)
     {
@@ -332,20 +514,58 @@ public sealed class EffectComposition
 
     // ---- as contas que dependem da pose (a pose vem de fora: quem chama amostra o clipe) ----------------------------------
 
+    // strikeSpeed: a velocidade do golpe (padrão 1 = o clipe a 1×, os números de sempre); t, duração e os instantes são s do clipe.
+
     /// <summary>Os instantes da fita do rastro em t (rastro.js <c>instantes</c>).</summary>
-    public static List<double> TrailInstants(TrailDef trail, double t, double duration, double step) =>
-        CompositionMath.Instants(t, trail.Start, trail.End, trail.Keep, duration, step);
+    public static List<double> TrailInstants(TrailDef trail, double t, double duration, double step, double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
+        CompositionMath.Instants(t, trail.Start, trail.End, trail.Keep, duration, step, strikeSpeed);
 
     /// <summary>A fita do rastro em t, ou nulo se uma das âncoras não resolve (rastro.js <c>fita</c>).</summary>
-    public static List<RibbonPoint>? Ribbon(TrailDef trail, double t, double duration, double step, Func<double, PoseSample> poseAt) =>
-        CompositionMath.Ribbon(TrailInstants(trail, t, duration, step), t, trail.Keep, s =>
+    public static List<RibbonPoint>? Ribbon(TrailDef trail, double t, double duration, double step, Func<double, PoseSample> poseAt,
+        double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
+        CompositionMath.Ribbon(TrailInstants(trail, t, duration, step, strikeSpeed), t, trail.Keep, s =>
         {
             var pose = poseAt(s);
             return pose.Anchors.GetValueOrDefault(trail.From) is { } from && pose.Anchors.GetValueOrDefault(trail.To) is { } to ? (from, to) : null;
-        });
+        }, strikeSpeed);
 
-    /// <summary>O instante em que o rastro já apagou todo: fim da janela (preso ao clipe) + persistência.</summary>
-    public static double TrailEnd(TrailDef trail, double duration) => Math.Min(duration, trail.End * duration) + trail.Keep;
+    /// <summary>
+    /// O instante do clipe em que o rastro já apagou todo: fim da janela (preso ao clipe) + persistência·v (a
+    /// persistência é tempo real; em s do clipe ela vale persistência × velocidade do golpe).
+    /// </summary>
+    public static double TrailEnd(TrailDef trail, double duration, double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
+        Math.Min(duration, trail.End * duration) + CompositionMath.ToClip(trail.Keep, strikeSpeed);
+
+    /// <summary>O instante do clipe em que o clarão acaba: disparo + T da última chave·v (as chaves são tempo real).</summary>
+    public static double FlashEnd(FlashDef flash, FlashShot shot, double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
+        CompositionMath.FlashEnd(flash.Energy, shot.S, strikeSpeed);
+
+    /// <summary>Em que instante do clipe o disparo deste clarão precisa da pose (para quem amostra antes de calcular).</summary>
+    public IEnumerable<double> ShotInstants(FlashDef flash, double duration)
+    {
+        if (flash.ShotTime(this, duration) is { } s) yield return Math.Clamp(s, 0, duration);
+    }
+
+    /// <summary>
+    /// Onde e quando o clarão dispara: o instante da regra da rajada e a posição da âncora nesse instante (preso ao
+    /// clipe, como no disparo da rajada). Depois disso o ponto fica parado no mundo. <paramref name="poseAt"/> recebe o
+    /// instante já preso ao clipe.
+    /// </summary>
+    public FlashShot Flash(FlashDef flash, double duration, Func<double, PoseSample> poseAt)
+    {
+        if (flash.ShotTime(this, duration) is not { } shot) return new FlashShot(double.NaN, Vec3.Zero, $"o evento {flash.EventId} não existe");
+        var anchor = Anchor(flash.AnchorId);
+        if (anchor is null) return new FlashShot(shot, Vec3.Zero, "âncora que não existe");
+        if (anchor is { Kind: AnchorKind.Target } && Target is not null && LiveTarget is null)
+            return new FlashShot(shot, Vec3.Zero, $"a âncora {anchor.Id} está no alvo: pede o alvo ligado");
+        return poseAt(Math.Clamp(shot, 0, duration)).Anchors.GetValueOrDefault(anchor.Id) is { } p
+            ? new FlashShot(shot, p)
+            : new FlashShot(shot, Vec3.Zero, anchor.Problem ?? $"a âncora {anchor.Id} não resolve");
+    }
+
+    /// <summary>O instante do clipe em que a última partícula da rajada some: disparo + vida·v (a vida é tempo real).</summary>
+    public static double BurstEnd(BurstDef burst, BurstShot shot, double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
+        CompositionMath.BurstEnd(shot.S, burst.Life, strikeSpeed);
 
     /// <summary>Em que instantes do clipe o disparo desta rajada precisa da pose (para quem amostra antes de calcular).</summary>
     public IEnumerable<double> ShotInstants(BurstDef burst, double duration, double step)

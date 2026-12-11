@@ -42,7 +42,7 @@ export function gerarPedido(indice, op) {
   const caminho = path.resolve(op.pasta || PASTA_REAL, comp.nome + '.json');
   const bytes = readFileSync(caminho);
   const g = L.golpe(indice, { clipe: comp.clipe, direita: comp.armas.direita ?? null, esquerda: comp.armas.esquerda ?? null, modelo: 'jogo' });
-  if (g.m.postura !== g.postura) throw new Error(`${comp.clipe} é da postura "${g.postura || 'de base'}", as armas ${comp.armas.direita ?? '–'}/${comp.armas.esquerda ?? '–'} dão a postura "${g.m.postura || 'de base'}"`);
+  if (!g.toca) throw new Error(`${comp.clipe} é da postura "${g.postura || 'de base'}", as armas ${comp.armas.direita ?? '–'}/${comp.armas.esquerda ?? '–'} dão a postura "${g.m.postura || 'de base'}"`);
   const n = Math.round(g.ctx.duracao * FPS) + 1;
   const quadros = lerQuadros(op.quadros, n);
   const saida = path.resolve(op.saida || path.join(L.AQUI, 'saida', 'godot', comp.nome));
@@ -206,7 +206,7 @@ export function efeitoHeroi(indice, pastaTxt, op = {}) {
     }
     const e = EC.efeitoNoClipe({ sk: h.sk, clip: h.clipes[c], godot: d, armas, fps: FPS });
     const registros = Object.entries(e.pontos).map(([p, x]) => ({ metrica: 'chaves.afastamento', id: p, valor: x.max_m, unidade: 'm', esperado: null, tolerancia: null,
-      classe: 'medida', gravidade: null, estado: 'sem referência', evidencia: { s: x.s, quadro: x.quadro, max_nos_quadros_inteiros_m: x.max_quadros_m, quadro_inteiro: x.quadro_max_quadros, acima_1cm_s: x.acima_s }, sugestao: null, origem: 'medida' }));
+      classe: 'medida', gravidade: null, estado: 'sem referência', velocidade_do_golpe: e.velocidade_do_golpe, evidencia: { s: x.s, quadro: x.quadro, max_nos_quadros_inteiros_m: x.max_quadros_m, quadro_inteiro: x.quadro_max_quadros, acima_1cm_s: x.acima_s }, sugestao: null, origem: 'medida' }));
     clipes.push({ clipe: c, golpe: golpes.has(c), armas: ids, duracao_s: e.duracao_s,
       chaves: { total_glb: e.chaves.total_glb, total_godot: e.chaves.total_godot, retiradas: e.chaves.retiradas, a_mais: e.chaves.a_mais, trilhas_afetadas: e.chaves.trilhas.length,
         por_trilha: e.chaves.trilhas.map((t) => ({ osso: t.osso, canal: t.canal, quadros: t.faltam.map((f) => f.quadro) })), trilhas_ausentes: e.chaves.ausentes.length },
@@ -220,6 +220,7 @@ export function efeitoHeroi(indice, pastaTxt, op = {}) {
   }, { rotacao_max_graus: 0, onde_rotacao: '–', posicao_max_mm: 0, escala_max: 0, com_sinal_trocado: 0, comparadas: 0 });
   const ef = {
     formato: EC.FORMATO_EFEITO, versao: EC.VERSAO_EFEITO, ok: true, modelo: lista.modelo, versao_godot: lista.versao_godot ?? null, data: L.hoje(),
+    velocidade_do_golpe: EC.VELOCIDADE_MEDIDA,
     confiavel: validacao.ok, validacao, valores: V, resumo: EC.resumoDoEfeito(clipes),
     suposicoes: [
       'tocador do Godot reconstruído: entre as chaves que ele guardou, rotação por slerp e posição/escala linear (interpolacao 1); 0 = a chave anterior; antes da primeira e depois da última, a chave da ponta (sugerido pela execução real da E4, não lido no código do Godot)',
@@ -228,6 +229,7 @@ export function efeitoHeroi(indice, pastaTxt, op = {}) {
       'os valores do Godot são os da importação do jogo: a pasta .godot/imported da cópia de teste é uma junção para a do jogo (conferido pelo coordenador)',
       'pontos: juntas RightHand/LeftHand (punhos), RightFoot/LeftFoot, Head, Hips; nos golpes, a ponta da lâmina com a arma padrão da postura (uma mão e duas armas 903, duas mãos 904)',
       'grade de 1/120 s; "tempo acima de 1 cm" é contado na grade (resolução 8,3 ms); 1 cm é o limiar pedido, não um limite de qualidade',
+      'tempos em s do clipe a 1× (velocidade_do_golpe: 1): com o golpe a v×, cada tempo daqui dura ÷ v em tempo real; a distância não muda',
     ],
     clipes,
   };

@@ -20,7 +20,7 @@ AQUI = Path(__file__).resolve().parent
 PASTA = AQUI / "composicoes"
 FORMATO = "bancada-composicao"
 VERSAO = 1
-VERSAO_MENOR = 1
+VERSAO_MENOR = 2
 UNIDADES = {
     "tempo": "fracao do clipe (0 a 1); escala com a velocidade do golpe",
     "persistencia": "s de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe",
@@ -29,6 +29,11 @@ UNIDADES = {
     "comprimento": "m do jogo (modelo x 1,8)",
     "eixos": "espaco do modelo do heroi (.glb), mao direita como glTF e Godot: +X = frente do heroi, +Y = alto, +Z = lado direito do heroi (esquerda = Z negativo)",
 }
+# v1.2 (F2-E1 e F2-E2): as unidades que so entram no arquivo que tem um bloco "clarao" (as mesmas de composicao.js)
+UNIDADES_CLARAO = {
+    "curva": "chaves [t, v, forma?]: t em s de tempo real desde o disparo; NAO escala com a velocidade do golpe; forma do trecho que comeca na chave: linear (padrao) ou sai_cubica",
+    "energia": "energia da luz do clarao (light_energy do OmniLight3D do jogo); alcance em m do jogo",
+}
 NOME = re.compile(r"[A-Za-z0-9_-]{1,60}")          # sempre com fullmatch (re.match com $ aceita "\n" no fim)
 ID = re.compile(r"[A-Za-z0-9_]{1,40}")
 CLIPE = re.compile(r"[A-Za-z0-9_]{1,60}")
@@ -36,7 +41,11 @@ POSTURA = re.compile(r"[A-Za-z0-9_]{0,20}")
 COR = re.compile(r"#[0-9a-fA-F]{6}")
 DISPOSITIVOS = re.compile(r"(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", re.I)
 ORIGENS = ("regra", "proposta", "manual", "ajuste_do_ciclo")
-BLOCOS = ("rastro", "rajada")
+BLOCOS = ("rastro", "rajada", "clarao")
+FORMAS = ("linear", "sai_cubica")                       # as formas de trecho da CURVA (pagina/curvas.js)
+TEMPOS = ("real_s",)                                    # "fracao_clipe": reservado para a F2-E3 (conservado)
+FAIXA_DA_CURVA = {"t_min": 0, "t_max": 5, "chaves_min": 1, "chaves_max": 32}
+FAIXA_V12 = {"miolo": (0, 2), "alcance_max": 20, "energia": (0, 16)}      # faixas de FORMATO, nao de qualidade
 TIPOS_ANCORA = ("osso", "mao", "arma", "alvo", "mundo")
 PONTOS_ALVO = ("base", "centro", "peito", "cabeca")
 TIPOS_ALVO = ("boneco",)
@@ -46,9 +55,10 @@ LADOS = ("direita", "esquerda")
 PONTOS_ARMA = ("base", "ponta", "lamina")
 MAIOR_INTEIRO = 9007199254740991                        # 2^53 - 1, o mesmo de composicao.js
 MAIOR_DOUBLE = 1.7976931348623157e308
-MAX = {"ancoras": 16, "trilhas": 8, "eventos": 8, "texto": 400, "particulas": 512, "semente": 2147483647, "revisao": 1000000000}
+MAX = {"ancoras": 16, "trilhas": 8, "eventos": 8, "texto": 400, "particulas": 512, "semente": 2147483647, "revisao": 1000000000,
+       "habilidade": 999999}
 CAMPOS = {
-    "raiz": ["formato", "versao", "versao_menor", "nome", "clipe", "nome_no_jogo", "postura", "armas", "armadura", "unidades",
+    "raiz": ["formato", "versao", "versao_menor", "nome", "clipe", "nome_no_jogo", "habilidade", "postura", "armas", "armadura", "unidades",
              "alvo", "ancoras", "trilhas", "eventos", "nota", "revisao"],
     "alvo": ["tipo", "ligado", "distancia", "lateral", "altura", "raio"],
     "armas": ["direita", "esquerda"],
@@ -60,11 +70,16 @@ CAMPOS = {
                "opacidade_fim", "semente", "nota"],
     "quando": ["evento", "atraso_s", "em"],
     "onde": ["ancora", "contato", "desde"],
-    "rastro": ["id", "bloco", "de", "ate", "ligado", "no_jogo_hoje", "inicio", "fim", "persistencia", "cor", "opacidade", "forca", "nota"],
+    "rastro": ["id", "bloco", "de", "ate", "ligado", "no_jogo_hoje", "inicio", "fim", "persistencia", "cor", "opacidade", "forca",
+               "saturar", "miolo", "nota"],
+    "clarao": ["id", "bloco", "ligado", "no_jogo_hoje", "quando", "onde", "cor", "alcance", "energia", "nota"],
+    "onde_clarao": ["ancora", "seguir", "contato"],
+    "curva": ["tempo", "chaves"],
     "acerto": ["id", "tipo", "em"],
     "valor": ["valor", "origem", "ciclo"],
 }
 VALORES_RASTRO = ("inicio", "fim", "persistencia", "cor", "opacidade", "forca")
+VALORES_RASTRO_V12 = ("saturar", "miolo")               # opcionais: sem eles vale false e 0,3
 VALORES_RAJADA = ("quantidade", "vida", "direcao", "abertura", "velocidade_min", "velocidade_max", "gravidade", "tamanho_min", "tamanho_max",
                   "tamanho_fim", "cor_inicio", "cor_fim", "opacidade_inicio", "opacidade_fim", "semente")
 VALORES_ALVO = ("distancia", "lateral", "altura", "raio")
@@ -156,6 +171,8 @@ def validar(c):
     ok(_texto(c.get("clipe"), CLIPE), "clipe: 1 a 60 letras sem acento, numeros ou _")
     if "nome_no_jogo" in c:
         ok(_texto(c["nome_no_jogo"], CLIPE), "nome_no_jogo: 1 a 60 letras sem acento, numeros ou _")
+    if "habilidade" in c:
+        ok(_int(c["habilidade"]) and 1 <= c["habilidade"] <= MAX["habilidade"], "habilidade: id da habilidade, inteiro de 1 a %d" % MAX["habilidade"])
     ok(_texto(c.get("postura"), POSTURA), "postura: ate 20 letras sem acento, numeros ou _")
     armas = c.get("armas")
     if ok(_obj(armas), "armas: { direita, esquerda }"):
@@ -233,8 +250,7 @@ def validar(c):
     def fr(x):
         return _num(x) and -1 <= x <= 2
 
-    def rajada(t, onde):
-        q, w = t.get("quando"), t.get("onde")
+    def quando(q, onde):
         # forma desconhecida (nenhuma chave conhecida): conservada; as duas formas juntas: erro
         if ok(_obj(q) and not ("evento" in q and "em" in q), "%s.quando: { evento, atraso_s } ou { em }" % onde):
             if "evento" in q:
@@ -242,6 +258,46 @@ def validar(c):
                 valor(q.get("atraso_s"), onde + ".quando.atraso_s", entre(-2, 2), "s do clipe a 1x, de -2 a 2")
             elif "em" in q:
                 valor(q.get("em"), onde + ".quando.em", fr, "fracao do clipe")
+
+    def curva(cv, onde, vmin, vmax):
+        """Uma CURVA (pagina/curvas.js): { tempo?, chaves: [[t, v, forma?]] }, t estritamente crescente; v de vmin a vmax."""
+        F = FAIXA_DA_CURVA
+        if "tempo" in cv:
+            fechado(cv["tempo"], TEMPOS, '%s.tempo: "real_s" (outro nome simples e conservado e nao desenhado)' % onde)
+        ch = cv.get("chaves")
+        if not ok(isinstance(ch, list) and F["chaves_min"] <= len(ch) <= F["chaves_max"], "%s.chaves: lista de %d a %d chaves [t, valor] ou [t, valor, forma]" % (onde, F["chaves_min"], F["chaves_max"])):
+            return
+        antes = None
+        for i, k in enumerate(ch):
+            if not ok(isinstance(k, list) and len(k) in (2, 3) and _num(k[0]) and F["t_min"] <= k[0] <= F["t_max"] and _num(k[1]) and vmin <= k[1] <= vmax,
+                      "%s.chaves[%d]: [t, valor] ou [t, valor, forma], t em s de %s a %s, valor de %s a %s" % (onde, i, F["t_min"], F["t_max"], vmin, vmax)):
+                antes = None
+                continue
+            if len(k) == 3:
+                fechado(k[2], FORMAS, '%s.chaves[%d]: forma "linear" ou "sai_cubica" (outro nome simples e conservado e nao desenhado)' % (onde, i))
+            if antes is not None:
+                ok(k[0] > antes, "%s.chaves[%d]: o t de cada chave tem de ser maior que o da anterior" % (onde, i))
+            antes = k[0]
+
+    def clarao(t, onde):
+        w = t.get("onde")
+        quando(t.get("quando"), onde)
+        # { ancora, seguir? }; "contato" e reservado para a F2-E3 (conservado); os dois juntos: erro
+        if ok(_obj(w) and not ("ancora" in w and "contato" in w), "%s.onde: { ancora, seguir? } (contato: reservado, sozinho)" % onde):
+            if "ancora" in w:
+                ok(isinstance(w["ancora"], str) and w["ancora"] in anc, "%s.onde.ancora: ancora que nao existe" % onde)
+            elif "contato" in w:
+                fechado(w["contato"], LADOS, '%s.onde.contato: "direita" ou "esquerda" (reservado)' % onde)
+            if "seguir" in w:
+                valor(w["seguir"], onde + ".onde.seguir", lambda x: isinstance(x, bool), "true ou false (true: reservado)")
+        valor(t.get("cor"), onde + ".cor", lambda x: _texto(x, COR), '"#rrggbb"')
+        valor(t.get("alcance"), onde + ".alcance", lambda x: _num(x) and 0 < x <= FAIXA_V12["alcance_max"], "m do jogo, mais de 0 e ate %d" % FAIXA_V12["alcance_max"])
+        if valor(t.get("energia"), onde + ".energia", _obj, "uma curva { tempo?, chaves }"):
+            curva(t["energia"]["valor"], onde + ".energia.valor", FAIXA_V12["energia"][0], FAIXA_V12["energia"][1])
+
+    def rajada(t, onde):
+        w = t.get("onde")
+        quando(t.get("quando"), onde)
         if ok(_obj(w) and not ("ancora" in w and "contato" in w), "%s.onde: { ancora } ou { contato, desde? }" % onde):
             if "ancora" in w:
                 ok(isinstance(w["ancora"], str) and w["ancora"] in anc, "%s.onde.ancora: ancora que nao existe" % onde)
@@ -288,6 +344,9 @@ def validar(c):
             if b == "rajada":
                 rajada(t, onde)
                 continue
+            if b == "clarao":
+                clarao(t, onde)
+                continue
             for k in ("de", "ate"):
                 ok(isinstance(t.get(k), str) and t[k] in anc, "%s.%s: ancora que nao existe" % (onde, k))
             valor(t.get("inicio"), onde + ".inicio", fr, "fracao do clipe")
@@ -296,6 +355,10 @@ def validar(c):
             valor(t.get("cor"), onde + ".cor", lambda x: _texto(x, COR), '"#rrggbb"')
             valor(t.get("opacidade"), onde + ".opacidade", lambda x: _num(x) and 0 <= x <= 1, "de 0 a 1")
             valor(t.get("forca"), onde + ".forca", lambda x: _num(x) and 0 <= x <= 4, "de 0 a 4")
+            if "saturar" in t:
+                valor(t["saturar"], onde + ".saturar", lambda x: isinstance(x, bool), "true ou false")
+            if "miolo" in t:
+                valor(t["miolo"], onde + ".miolo", entre(FAIXA_V12["miolo"][0], FAIXA_V12["miolo"][1]), "de %d a %d" % FAIXA_V12["miolo"])
     lista = c.get("eventos")
     acertos = 0
     if ok(isinstance(lista, list) and len(lista) <= MAX["eventos"], "eventos: lista de ate %d" % MAX["eventos"]):
@@ -331,7 +394,7 @@ def normalizar(c):
 
     val = lambda o: ordena(o, CAMPOS["valor"])
     inteiro = lambda x: None if x is None else int(x)
-    vr = {k: val for k in VALORES_RASTRO}
+    vr = {k: val for k in VALORES_RASTRO + VALORES_RASTRO_V12}
 
     def val_int(o):
         n = val(o)
@@ -339,17 +402,27 @@ def normalizar(c):
         return n
 
     vj = {k: (val_int if k in ("quantidade", "semente") else val) for k in VALORES_RAJADA}
-    vj["quando"] = lambda q: ordena(q, CAMPOS["quando"], {"atraso_s": val, "em": val})
+    quando = lambda q: ordena(q, CAMPOS["quando"], {"atraso_s": val, "em": val})
+    vj["quando"] = quando
     vj["onde"] = lambda w: ordena(w, CAMPOS["onde"], {"desde": val})
+
+    def energia(o):
+        n = val(o)
+        n["valor"] = ordena(o["valor"], CAMPOS["curva"])
+        return n
+
+    vc = {"quando": quando, "onde": lambda w: ordena(w, CAMPOS["onde_clarao"], {"seguir": val}), "cor": val, "alcance": val, "energia": energia}
 
     def trilha(t):
         if t.get("bloco") == "rastro":
             return ordena(t, CAMPOS["rastro"], vr)
         if t.get("bloco") == "rajada":
             return ordena(t, CAMPOS["rajada"], vj)
+        if t.get("bloco") == "clarao":
+            return ordena(t, CAMPOS["clarao"], vc)
         return cp(t)
     out = ordena(c, CAMPOS["raiz"], {
-        "versao": inteiro, "versao_menor": inteiro, "revisao": inteiro,
+        "versao": inteiro, "versao_menor": inteiro, "revisao": inteiro, "habilidade": inteiro,
         "armas": lambda a: ordena(a, CAMPOS["armas"], {"direita": inteiro, "esquerda": inteiro}),
         "unidades": lambda u: dict(UNIDADES, **{k: cp(x) for k, x in u.items() if k not in UNIDADES}),
         "alvo": lambda a: ordena(a, CAMPOS["alvo"], {k: val for k in VALORES_ALVO}) if a.get("tipo") in TIPOS_ALVO else cp(a),
@@ -359,9 +432,22 @@ def normalizar(c):
     })
     out.setdefault("unidades", dict(UNIDADES))
     out.setdefault("nome_no_jogo", out["clipe"])
-    if usa_v11(out):
+    # as unidades do clarao so entram no arquivo que tem um clarao (depois das de sempre, antes das desconhecidas)
+    if any(t.get("bloco") == "clarao" for t in out["trilhas"]):
+        fora = {k: x for k, x in out["unidades"].items() if k not in UNIDADES and k not in UNIDADES_CLARAO}
+        out["unidades"] = dict(dict(UNIDADES, **UNIDADES_CLARAO), **fora)
+    if usa_v12(out):
+        out["versao_menor"] = max(out.get("versao_menor", 0), 2)
+    elif usa_v11(out):
         out["versao_menor"] = max(out.get("versao_menor", 0), 1)
     return ordena(out, CAMPOS["raiz"])
+
+
+def usa_v12(c):
+    """Usa algo da v1.2 (habilidade na raiz, saturar ou miolo num rastro, bloco clarao)? Entao a versao_menor gravada e
+    pelo menos 2. Sem nada disso o arquivo continua na versao que tinha."""
+    return "habilidade" in c or any(t.get("bloco") == "clarao" or (t.get("bloco") == "rastro" and any(k in t for k in VALORES_RASTRO_V12))
+                                    for t in c["trilhas"])
 
 
 def usa_v11(c):
@@ -793,6 +879,13 @@ def gravar_revisao(nome, c, substituir=False, motivo=None, aprov=None, autorizad
         avisos = _confere_origens(c, antigo, registro, novos_ciclo, nova)
         if antigo is not None:
             nova = max(nova, _guarda(h, antigo, motivo, autorizado, ap) + 1)
+        # quem chama ja manda a composicao normalizada (a rota HTTP, o restaurar, o ciclo, o exportar criar); a versao menor
+        # e conferida aqui tambem, para um roteiro que chame direto nao gravar arquivo 1.2 dizendo que e 1.1
+        if isinstance(c.get("trilhas"), list) and isinstance(c.get("ancoras"), list):
+            if usa_v12(c):
+                c["versao_menor"] = max(c.get("versao_menor", 0), 2)
+            elif usa_v11(c):
+                c["versao_menor"] = max(c.get("versao_menor", 0), 1)
         c["revisao"] = nova
         data = _agora()
         base = {"data": data, "origem": origem, "revisao_anterior": revisao_de(antigo) if antigo is not None else None, "revisao_nova": nova}

@@ -5,22 +5,40 @@ extends SceneTree
 ## Nao abre a cena do jogo nem liga no servidor: uma cena so com o heroi (mesmo modelo, giro e escala do jogo), as armas
 ## pelo HeroGearView, a camera do pedido e o alvo de treino. Quem monta e mede e o ajudante de teste
 ## Tools/Efeitos/AjudanteComposicao.cs, que so e copiado para Client/Scripts na copia de teste (e compilado la); os
-## efeitos sao desenhados pelas classes de Client/Scripts/Effects/Composicao. Tudo a 1x, sem mistura de clipes.
+## efeitos sao desenhados pelas classes de Client/Scripts/Effects/Composicao. Sem mistura de clipes; a velocidade do
+## golpe e a do pedido (campo opcional "velocidade_do_golpe"; sem ele, 1x).
+## Desde a F2-E2 o medido traz, em cada quadro, "claroes" (a luz de cada clarao da composicao: disparo, ponto, aceso,
+## energia calculada e o que o OmniLight3D tem de fato), e o "nos_de_efeito_no_fim" conta tambem os claroes e as luzes.
 ## Uso (sempre com timeout, a partir da copia de teste, nunca no jogo aberto):
 ##   godot --path Client --resolution 1600x900 --script <este arquivo> -- <pedido.json>
 ## O pedido (formato "bancada-pedido-godot", versao 1) sai de: node Tools/Bancada/cli.mjs godot-pedido --composicao <nome>
 ## Saida, na pasta "saida" do pedido: godot_q<k>.png (um por quadro), folha_godot.png (os quadros lado a lado, com
 ## rotulo) e medido.json (formato "godot-medido", versao 1). Erro: medido.json = { ok: false, erro } e codigo de saida 1.
 ## Nunca fica aberto: passa do tempo-limite, grava o erro e sai.
+##
+## SEGUNDO USO, sem pedido e sem montar o heroi (F2-E1 e F2-E2, o formato 1.2 da composicao):
+##   godot --path Client --resolution 1600x900 --script <este arquivo> -- --formato-1.2 <esperado.json> <pasta de saida>
+## <esperado.json> = Tools/Efeitos/TesteComposicao/esperado.json (o grupo "cor_viva" dele). Confere, dentro do Godot:
+##   - a cor viva: o WeaponTrail.Vivid do jogo contra cada cor do grupo, ate 1e-6 por canal;
+##   - o arquivo 1.2 contra o 1.1: cada composicao exportada do jogo e a versao 1.2 dela (versao_menor 2, habilidade,
+##     saturar e miolo nos rastros e um clarao a mais), lidas pela tabela do jogo, dao os mesmos rastros, os mesmos
+##     avisos e nenhuma "composicao invalida"; e as formas reservadas do clarao sao lidas sem erro, com aviso;
+##   - o clarao com os graficos no Baixo (sem luz) e no Alto (com luz), e depois do fim nenhum no nem luz sobrando.
+## Saida: uma linha por conferencia terminando em "ok" ou "FALHA", e <pasta de saida>/formato_1_2.json (formato
+## "godot-formato-1-2", versao 1), com as pastas composicoes_1_1 e composicoes_1_2 ao lado. Codigo de saida 0 = tudo ok.
 
 const HELPER := "res://Scripts/AjudanteComposicao.cs"
 const REQUEST_FORMAT := "bancada-pedido-godot"
 const REPORT_FORMAT := "godot-medido"
+const FORMAT_12_FLAG := "--formato-1.2"
+const FORMAT_12_REPORT := "godot-formato-1-2"
 const VERSION := 1
 const TIME_LIMIT_S := 150.0
 const SHEET_COLUMNS := 3
 
 var out_dir := ""
+var report_name := "medido.json"
+var report_format := REPORT_FORMAT
 var helper: Node
 var started := 0
 var done := false
@@ -50,7 +68,7 @@ func fail(message: String) -> void:
 	done = true
 	printerr("ERRO: ", message)
 	if out_dir != "":
-		write("%s/medido.json" % out_dir, JSON.stringify({"formato": REPORT_FORMAT, "versao": VERSION, "ok": false, "erro": message}, " ", false))
+		write("%s/%s" % [out_dir, report_name], JSON.stringify({"formato": report_format, "versao": VERSION, "ok": false, "erro": message}, " ", false))
 	quit(1)
 
 ## a resposta do ajudante deu certo? (sem resposta = o C# falhou: o erro esta na saida do Godot)
@@ -72,10 +90,65 @@ func capture() -> Image:
 	await RenderingServer.frame_post_draw
 	return root.get_texture().get_image()
 
+## poe o ajudante de teste na arvore; falso = nao deu (o erro ja foi gravado)
+func load_helper() -> bool:
+	var missing := "falta o ajudante na copia de teste: copie Tools/Efeitos/AjudanteComposicao.cs para Client/Scripts e compile la"
+	if not FileAccess.file_exists(HELPER):
+		fail(missing)
+		return false
+	var helper_script: Variant = load(HELPER)
+	if helper_script == null:
+		fail(missing)
+		return false
+	helper = helper_script.new()
+	if helper == null or not helper.has_method("Prepare") or not helper.has_method("Format12"):
+		fail("o ajudante nao esta compilado na copia de teste, ou e o de antes da F2-E2 (copie o de hoje e rode dotnet build na pasta Client da copia)")
+		return false
+	root.add_child(helper)
+	return true
+
+## o segundo uso: o formato 1.2 da composicao, sem pedido e sem heroi
+func run_format_12(args: PackedStringArray) -> void:
+	if args.size() < 3:
+		printerr("uso: -- %s <esperado.json do teste de conta> <pasta de saida>" % FORMAT_12_FLAG)
+		done = true
+		quit(1)
+		return
+	report_name = "formato_1_2.json"
+	report_format = FORMAT_12_REPORT
+	out_dir = str(args[2]).replace("\\", "/").trim_suffix("/")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	if not FileAccess.file_exists(args[1]):
+		fail("nao achei o esperado.json: %s" % args[1])
+		return
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)  # nao rouba o foco de quem esta jogando
+	if not load_helper():
+		return
+	await frames(2)
+	if not good(helper.Format12(args[1], out_dir), "formato 1.2"):
+		return
+	await frames(3)  # os nos que sairam da cena somem de vez
+	var close: Variant = helper.Format12Close()
+	if not good(close, "formato 1.2, fim"):
+		return
+	if not write("%s/%s" % [out_dir, report_name], str(close["texto"])):
+		fail("nao gravei o %s" % report_name)
+		return
+	for line in close["linhas"]:
+		print(line)
+	var all_ok: bool = close.get("tudo_ok", false)
+	print("formato 1.2: ", "tudo ok" if all_ok else "HA FALHA")
+	print("FIM: ", out_dir, "/", report_name)
+	done = true
+	quit(0 if all_ok else 1)
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args.size() >= 1 and args[0] == FORMAT_12_FLAG:
+		await run_format_12(args)
+		return
 	if args.size() < 1:
-		printerr("uso: -- <pedido.json>")
+		printerr("uso: -- <pedido.json>   ou   -- %s <esperado.json> <pasta de saida>" % FORMAT_12_FLAG)
 		done = true
 		quit(1)
 		return
@@ -93,19 +166,8 @@ func _run() -> void:
 
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)  # nao rouba o foco de quem esta jogando
 	root.msaa_3d = Viewport.MSAA_4X
-	var missing := "falta o ajudante na copia de teste: copie Tools/Efeitos/AjudanteComposicao.cs para Client/Scripts e compile la"
-	if not FileAccess.file_exists(HELPER):
-		fail(missing)
+	if not load_helper():
 		return
-	var helper_script: Variant = load(HELPER)
-	if helper_script == null:
-		fail(missing)
-		return
-	helper = helper_script.new()
-	if helper == null or not helper.has_method("Prepare"):
-		fail("o ajudante nao esta compilado na copia de teste (dotnet build na pasta Client da copia)")
-		return
-	root.add_child(helper)
 
 	# 1. o pedido, a composicao e a cena
 	var prep: Variant = helper.Prepare(args[0])
@@ -168,7 +230,7 @@ func _run() -> void:
 	if not write("%s/medido.json" % out_dir, report):
 		fail("nao gravei o medido.json")
 		return
-	print("nos de efeito no fim: ", left)
+	print("nos de efeito no fim: ", left, " (fitas, rajadas, claroes e luzes a mais)")
 	print("FIM: ", out_dir, "/medido.json")
 	done = true
 	quit(0)

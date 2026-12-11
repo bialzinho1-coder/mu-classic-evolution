@@ -4,13 +4,20 @@
 // âncoras (ancoras.js posicao), fita e instantes (rastro.js), disparo, nascimentos e partículas (rajada.js), o alvo (alvo.js,
 // por dentro do disparo) e a projeção pela câmera do pedido (vista.js). Não lê arquivo nenhum: recebe a composição
 // (normalizada), o contexto do clipe montado (rastro.js contexto) e o pedido.
-// Saída em m do jogo, eixos da composição (+X frente, +Y cima, +Z direita do herói); tempo em s do clipe a 1×.
+// Saída em m do jogo, eixos da composição (+X frente, +Y cima, +Z direita do herói); tempo em s do CLIPE.
+// A velocidade do golpe (tempo.js) é a do contexto e vai declarada no esperado ("velocidade_do_golpe"; campo novo, o
+// contrato segue na versão 1). O pedido ao Godot é sempre gerado a 1×: aí s do clipe = s de tempo real, como antes.
+// F2-E2: composição com clarão ligado ganha, em cada quadro, "claroes": { id: { disparo_s, p, aceso, energia } } (ou
+// { erro }), e o fim_s passa a contar a luz. Composição sem clarão: o esperado sai igual ao de antes, sem o campo (campo
+// novo e opcional; o contrato segue na versão 1). O pedido não muda: o Godot lê o clarão do arquivo da composição.
 
 import { posicao, ESCALA } from './ancoras.js';
 import { poseEm, fita, PASSO } from './rastro.js';
 import { disparo, nascimentos, particulas, sorteio } from './rajada.js';
 import { acerto, trilhaConhecida } from './composicao.js';
 import { vistaDoLado, projetar } from './vista.js';
+import { velocidadeDe, paraClipe } from './tempo.js';
+import { disparoDoClarao, claraoEm, chavesDoClarao, fimDoClarao } from './clarao.js';
 
 export const FORMATO_PEDIDO = 'bancada-pedido-godot';
 export const FORMATO_ESPERADO = 'bancada-esperado';
@@ -34,11 +41,16 @@ export function cameraDoPedido(comp, cam = CAMERA_PEDIDO) {
   return { posicao: v.posicao, alvo: v.alvo, fov_vertical_graus: v.fov_vertical_graus, largura: cam.largura, altura: cam.altura, como: v.como };
 }
 
-/** O instante em que tudo já apagou: max(duração, fim·duração + persistência, disparo + vida). */
+/**
+ * O instante do CLIPE em que tudo já apagou: max(duração, fim·duração + persistência × v, disparo + vida × v), com v = a
+ * velocidade do golpe do contexto (persistência e vida são tempo real: no clipe valem × v). Em tempo real: ÷ v.
+ */
 export function fimDosEfeitos(ctx, comp) {
   let f = ctx.duracao;
-  for (const t of ligadas(comp, 'rastro')) f = Math.max(f, t.fim.valor * ctx.duracao + t.persistencia.valor);
-  for (const t of ligadas(comp, 'rajada')) { const d = disparo(ctx, comp, t); if (!d.erro) f = Math.max(f, d.s + t.vida.valor); }
+  const v = velocidadeDe(ctx);
+  for (const t of ligadas(comp, 'rastro')) f = Math.max(f, t.fim.valor * ctx.duracao + paraClipe(t.persistencia.valor, v));
+  for (const t of ligadas(comp, 'rajada')) { const d = disparo(ctx, comp, t); if (!d.erro) f = Math.max(f, d.s + paraClipe(t.vida.valor, v)); }
+  for (const t of ligadas(comp, 'clarao')) { const d = disparoDoClarao(ctx, comp, t); if (!d.erro) f = Math.max(f, fimDoClarao(chavesDoClarao(t), d.s, v)); }
   return f;
 }
 
@@ -53,6 +65,7 @@ function ladosDe(comp, disparos) {
   for (const a of comp.ancoras) ancoras[a.id] = ladoDaAncora(a);
   for (const t of ligadas(comp, 'rastro')) trilhas[t.id] = ancoras[t.ate] ?? ancoras[t.de] ?? null;
   for (const [id, { d }] of disparos) trilhas[id] = d.lado ?? null;
+  for (const t of ligadas(comp, 'clarao')) trilhas[t.id] = ancoras[t.onde.ancora] ?? null;
   return { ancoras, trilhas };
 }
 
@@ -72,13 +85,17 @@ export function pedido(comp, { arquivo, saida, quadros = QUADROS_PADRAO, fps, ar
 
 /**
  * O corpo do esperado.json: { formato, versao, ok, composicao, composicao_revisao, clipe, eixos, sorteio_semente_1, fim_s,
- * quadros: [{ k, s, ancoras, tela, fitas, rajadas, imagem: null }], nos_de_efeito_no_fim: 0 }.
+ * quadros: [{ k, s, ancoras, tela, fitas, rajadas, claroes?, imagem: null }], nos_de_efeito_no_fim: 0 }.
+ * claroes (só quando a composição tem clarão ligado): { id: { disparo_s (s do clipe), p (m do jogo, o ponto da âncora no
+ * disparo, parado no mundo), aceso (0 ≤ idade ≤ t da última chave), energia (a curva na idade real; 0 apagado) } | { erro } }.
+ * nos_de_efeito_no_fim continua 0: as luzes dos clarões contam como nós de efeito.
  * ctx: rastro.js contexto do clipe montado com as armas; ped: o pedido (quadros, fps, camera).
  */
 export function esperado(ctx, comp, ped) {
   const T = ctx.duracao, ac = acerto(comp);
   const rastros = ligadas(comp, 'rastro'), rajadas = ligadas(comp, 'rajada');
   const disparos = new Map(rajadas.map((t) => { const d = disparo(ctx, comp, t); return [t.id, { d, nasc: d.erro ? null : nascimentos(t, d.dir), t }]; }));
+  const luzes = ligadas(comp, 'clarao').map((t) => ({ t, d: disparoDoClarao(ctx, comp, t) }));
   const eixo = (lado) => (ctx.armas?.[lado] ? { base: [...ctx.armas[lado].eixo.base], ponta: [...ctx.armas[lado].eixo.ponta] } : null);
   const quadros = ped.quadros.map((k) => {
     const s = instanteDoQuadro(k, ped.fps, T), w = poseEm(ctx, s);
@@ -97,12 +114,23 @@ export function esperado(ctx, comp, ped) {
       const ps = particulas(d, t, s, nasc);
       raj[id] = { disparo_s: d.s, p: [...d.p], dir: [...d.dir], vivas: ps.length, particulas: ps.map((x) => [x.p[0], x.p[1], x.p[2], x.tam]) };
     }
-    return { k, s, ancoras, tela, fitas, rajadas: raj, imagem: null };
+    const q = { k, s, ancoras, tela, fitas, rajadas: raj, imagem: null };
+    if (luzes.length) {
+      // depois de "rajadas" e antes de "imagem"; composição sem clarão não ganha o campo
+      const cl = {};
+      for (const { t, d } of luzes) {
+        const x = claraoEm(d, t, s);
+        cl[t.id] = x ? { disparo_s: d.s, p: [...d.p], aceso: x.aceso, energia: x.energia } : { erro: d.erro };
+      }
+      return { k, s, ancoras, tela, fitas, rajadas: raj, claroes: cl, imagem: null };
+    }
+    return q;
   });
   return {
     formato: FORMATO_ESPERADO, versao: VERSAO_CONTRATO, ok: true,
     composicao: comp.nome, composicao_revisao: comp.revisao ?? 1, composicao_sha256: ped.composicao_sha256 ?? null,
     clipe: { nome: comp.clipe, duracao_s: T, acerto_fracao: ac?.em ? ac.em.valor : null },
+    velocidade_do_golpe: velocidadeDe(ctx),
     eixos: { direita: eixo('direita'), esquerda: eixo('esquerda') },
     lados: ladosDe(comp, disparos),
     sorteio_semente_1: sorteioSemente1(),

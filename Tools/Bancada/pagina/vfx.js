@@ -5,8 +5,15 @@
 // Tudo fica dentro do grupo do herói (espaço do modelo; o grupo já tem a escala 1,8 e o giro).
 // Rodada 6: o boneco de treino (formas simples feitas aqui, arte própria) com o contorno do corpo usado nas contas, e as
 // partículas das rajadas (cubinhos aditivos, um por partícula, no tamanho da conta). A aparência não imita o jogo.
+// F2-E1: a cor da fita vem de cores.js corDaFita (saturar, força e miolo: branco só para o lado da ponta, como o material
+// do jogo). F2-E2: o MARCADOR do clarão, uma esfera do raio do alcance no ponto do disparo, na cor da luz, com a
+// opacidade proporcional à energia. É um marcador: a bancada não ilumina a cena e não imita a luz do jogo.
 
 import { MAX_DESENHO } from './rajada.js';
+import { corDaFita } from './cores.js';
+
+/** O marcador do clarão: opacidade = energia × por_energia, presa a "max" (para a esfera não esconder o golpe). */
+export const MARCADOR_DO_CLARAO = { por_energia: 0.12, max: 0.5 };
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
@@ -41,14 +48,14 @@ export function criarDesenhoVfx(THREE, pai) {
       vivos.add(f.id);
       const P = m.geometry.attributes.position, C = m.geometry.attributes.color;
       const n = Math.min(MAXP, f.pontos.length);
-      const rgb = hexRgb(tr.cor.valor).map((x) => Math.min(1, x * tr.forca.valor / 1.6));
+      const { base: rgb, ponta: rgp } = corDaFita({ cor: tr.cor.valor, forca: tr.forca.valor, saturar: tr.saturar?.valor ?? false, miolo: tr.miolo?.valor ?? 0.3 });
       const op = tr.opacidade.valor;
       for (let i = 0; i < n; i++) {
         const p = f.pontos[f.pontos.length - n + i];
         P.setXYZ(i * 2, p.base[0], p.base[1], p.base[2]);
         P.setXYZ(i * 2 + 1, p.ponta[0], p.ponta[1], p.ponta[2]);
         C.setXYZW(i * 2, rgb[0], rgb[1], rgb[2], op * p.alfa * 0.25);
-        C.setXYZW(i * 2 + 1, rgb[0], rgb[1], rgb[2], op * p.alfa);
+        C.setXYZW(i * 2 + 1, rgp[0], rgp[1], rgp[2], op * p.alfa);
       }
       P.needsUpdate = C.needsUpdate = true;
       m.geometry.setDrawRange(0, n >= 2 ? (n - 1) * 6 : 0);
@@ -136,6 +143,30 @@ export function criarDesenhoVfx(THREE, pai) {
     if (cubo.instanceColor) cubo.instanceColor.needsUpdate = true;
   }
 
-  function esconder() { for (const m of fitas.values()) m.visible = false; pontos.visible = false; boneco.visible = false; cubo.count = 0; }
-  return { grupo, poeFitas, poeAncoras, poeAlvo, poeParticulas, naTela, esconder };
+  // ---- clarões: o marcador (esfera do alcance, aditiva; a opacidade segue a energia) -------------------------------------------
+  const luzes = [];                    // uma esfera por clarão desenhado, reaproveitadas
+  const geoLuz = new THREE.SphereGeometry(1, 24, 12);
+  /** lista de { p (m do jogo), alcance (m), cor [r,g,b], energia, aceso }; escala: m do jogo por unidade do modelo */
+  function poeClaroes(lista, escala) {
+    const acesos = lista.filter((c) => c && c.aceso && c.energia > 0);
+    while (luzes.length < acesos.length) {
+      const m = new THREE.Mesh(geoLuz, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.BackSide }));
+      m.frustumCulled = false;
+      m.renderOrder = 14;
+      grupo.add(m);
+      luzes.push(m);
+    }
+    luzes.forEach((m, i) => {
+      const c = acesos[i];
+      m.visible = !!c;
+      if (!c) return;
+      m.position.set(c.p[0] / escala, c.p[1] / escala, c.p[2] / escala);
+      m.scale.setScalar(c.alcance / escala);
+      m.material.color.setRGB(c.cor[0], c.cor[1], c.cor[2]);
+      m.material.opacity = Math.min(MARCADOR_DO_CLARAO.max, c.energia * MARCADOR_DO_CLARAO.por_energia);
+    });
+  }
+
+  function esconder() { for (const m of fitas.values()) m.visible = false; pontos.visible = false; boneco.visible = false; cubo.count = 0; for (const m of luzes) m.visible = false; }
+  return { grupo, poeFitas, poeAncoras, poeAlvo, poeParticulas, poeClaroes, naTela, esconder };
 }

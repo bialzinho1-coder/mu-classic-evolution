@@ -9,7 +9,9 @@
 //   node Tools/Bancada/cli.mjs gravar-referencia --clipe AttackDual --direita 903 --esquerda 903 --nome N --origem "texto"
 //        [--modelo jogo] [--substituir]   (grava em referencias/medidas/ pelo servidor da bancada: medidas.py gravar)
 // Rodada 8 (composicoes.mjs; --pasta <dir> troca a pasta das composições, com o histórico dentro):
-//   node Tools/Bancada/cli.mjs medir --composicao AttackDual_903_903 [--json]   (golpe + efeitos numa lista, mesma contagem)
+//   node Tools/Bancada/cli.mjs medir --composicao AttackDual_903_903 [--velocidade 1.8] [--json]
+//        (golpe + efeitos numa lista, mesma contagem; --velocidade: a velocidade do golpe para os EFEITOS, padrão 1 =
+//         os números de sempre; persistência, vida e atraso contam em tempo real nessa velocidade; o golpe segue a 1×)
 //   node Tools/Bancada/cli.mjs ciclo --composicao N [--max 3] [--aplicar] [--autorizado-pelo-diretor "texto"] [--json]
 //        (sem --aplicar é ENSAIO: não grava nada; com --aplicar grava UMA revisão nova e diz como voltar)
 //   node Tools/Bancada/cli.mjs versoes --composicao N
@@ -23,6 +25,8 @@
 //        (efeito das chaves que o Godot retirou, em todos os clipes da lista: <pasta>/efeito.json e efeito.md)
 // Rastro no jogo (exportar.mjs):
 //   node Tools/Bancada/cli.mjs criar-composicao --clipe Attack --direita 903 [--esquerda 903] [--pasta <dir>] [--json]
+//   node Tools/Bancada/cli.mjs criar-composicao --habilidade 902 --direita 903 [--pasta <dir>] [--json]
+//       (F2-E1: o rastro que o jogo liga na habilidade, com os valores lidos dos .cs; o clipe sai da habilidade)
 //        (composição padrão do golpe com a janela pela regra da execução da arma; nunca por cima)
 //   node Tools/Bancada/cli.mjs exportar --composicao N [--substituir] [--destino <pasta>] [--json]
 //        (recusa com erro objetivo; grava Client/Assets/Efeitos/Composicoes/<clipe>.json; --destino: só para teste)
@@ -56,7 +60,7 @@ const num = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x) ? '�
  */
 export function medirClipe(indice, op) {
   const g = L.golpe(indice, op);
-  if (g.m.postura !== g.postura) throw new Error(`${op.clipe} é da postura "${g.postura || 'de base'}", as armas ${op.direita ?? '–'}/${op.esquerda ?? '–'} dão a postura "${g.m.postura || 'de base'}"`);
+  if (!g.toca) throw new Error(`${op.clipe} é da postura "${g.postura || 'de base'}", as armas ${op.direita ?? '–'}/${op.esquerda ?? '–'} dão a postura "${g.m.postura || 'de base'}"`);
   const todos = L.perfis();
   if (op.perfil !== undefined && !todos.has(op.perfil)) throw new Error(`não há o perfil "${op.perfil}" em perfis/ (há: ${[...todos.keys()].join(', ') || 'nenhum'})`);
   const [nomePerfil, perfil] = op.perfil !== undefined ? [op.perfil, todos.get(op.perfil)] : L.perfilDoClipe(todos, op.clipe);
@@ -93,6 +97,7 @@ export function alcance(indice, modelo = 'jogo') {
     const [d, e] = L.ARMAS_DA_POSTURA[postura] ?? L.ARMAS_DA_POSTURA[''];
     const g = L.golpe(indice, { clipe, direita: d, esquerda: e, modelo });
     if (g.m.postura !== postura) throw new Error(`${clipe}: as armas ${d}/${e} dão a postura "${g.m.postura}", o clipe é de "${postura}"`);
+    // soco (mãos vazias): não há lâmina, o golpe não entra na tabela (uma linha por golpe E arma)
     const tr = G.trajetoria(g.ctx), T = g.ctx.duracao, s0 = g.acerto === null ? null : g.acerto * T;
     for (const [lado, a] of Object.entries(tr.armas)) {
       const lin = { clipe, nome_no_jogo: nome, postura: postura || '(uma mão)', arma: lado === 'direita' ? d : e, lado, duracao_s: T,
@@ -180,18 +185,22 @@ function principal(argv) {
   const indice = L.lerIndice();
   if (cmd === 'godot-pedido') return godotPedidoCli(indice, o);
   if (cmd === 'criar-composicao') {
-    if (!o.clipe) throw new Error('--clipe é obrigatório');
-    const r = EX.criar(indice, { clipe: o.clipe, direita: idArma(o.direita), esquerda: idArma(o.esquerda) }, opP);
+    const hab = o.habilidade === undefined ? null : Number(o.habilidade);
+    if (hab !== null && (!Number.isInteger(hab) || hab < 1)) throw new Error(`--habilidade: id inteiro da habilidade (${o.habilidade})`);
+    if (hab === null && !o.clipe) throw new Error('--clipe ou --habilidade é obrigatório');
+    const r = EX.criar(indice, { clipe: o.clipe ?? null, direita: idArma(o.direita), esquerda: idArma(o.esquerda), habilidade: hab }, opP);
     const jan = Object.entries(r.janelas.janelas).map(([l, j]) => `${l} ${j.inicio}–${j.fim} (${(j.inicio_s * 1000).toFixed(0)}–${(j.fim_s * 1000).toFixed(0)} ms)`).join('; ');
-    console.log(o.json ? JSON.stringify({ ok: true, nome: r.nome, caminho: r.caminho, revisao: r.revisao, janelas: r.janelas, avisos: r.avisos }, null, 1)
-      : `Criada: ${r.nome} (revisão ${r.revisao}) em ${r.caminho}\nJanela pela regra (execução da arma, alfa ${r.janelas.alfa}): ${jan}${r.avisos.length ? '\nAvisos: ' + r.avisos.join('; ') : ''}`);
+    console.log(o.json ? JSON.stringify({ ok: true, nome: r.nome, caminho: r.caminho, revisao: r.revisao, janelas: r.janelas, avisos: r.avisos, composicao: r.comp }, null, 1)
+      : `Criada: ${r.nome} (revisão ${r.revisao}) em ${r.caminho}\n${hab === null ? `Janela pela regra (execução da arma, alfa ${r.janelas.alfa})` : `Rastro da habilidade ${hab} como o jogo liga hoje (tudo "regra"); janela do jogo`}: ${jan}${r.avisos.length ? '\nAvisos: ' + r.avisos.join('; ') : ''}`);
     return 0;
   }
   if (cmd === 'exportar') {
     if (!o.composicao) throw new Error('--composicao é obrigatório');
     const r = EX.exportar(indice, o.composicao, { ...opP, substituir: !!o.substituir, destino: o.destino });
     console.log(o.json ? JSON.stringify({ ok: true, ...r }, null, 1)
-      : `Exportada: ${r.composicao} (revisão ${r.revisao}) → ${r.arquivo}${r.substituiu ? ' (por cima)' : ''} · ${r.bytes} bytes · sha256 ${r.sha256} · ${P.textoContagem ? P.textoContagem(r.contagem) : JSON.stringify(r.contagem)}`);
+      : `Exportada: ${r.composicao} (revisão ${r.revisao}) → ${r.arquivo}${r.substituiu ? ' (por cima)' : ''} · ${r.bytes} bytes · sha256 ${r.sha256} · ${P.textoContagem ? P.textoContagem(r.contagem) : JSON.stringify(r.contagem)}`
+        + (r.o_jogo_ignora.length ? `
+O jogo de hoje lê deste arquivo só os rastros; ficam de fora: ${r.o_jogo_ignora.join('; ')}.` : ''));
     return 0;
   }
   if (cmd === 'chaves-heroi') {
@@ -217,13 +226,18 @@ function principal(argv) {
     return r.ok ? 0 : 1;
   }
   if (cmd === 'medir' && o.composicao) {
-    const m = K8.medirComposicao(indice, K8.lerComposicao(o.composicao, opP), modelo || 'jogo');
+    const m = K8.medirComposicao(indice, K8.lerComposicao(o.composicao, opP), modelo || 'jogo', { velocidade: real(o.velocidade, '--velocidade') });
     const est = K8.estado(m, opP);
-    if (o.json) { console.log(JSON.stringify({ ok: true, composicao: m.comp.nome, revisao: m.comp.revisao ?? 1, perfil: m.r.perfil, perfil_efeito: m.perfilEfeito, regras: m.regras, estado: est, contagem: m.contagem, fases: m.r.med.fases, registros: m.registros }, null, 1)); return 0; }
+    const vTxt = `${String(m.velocidade).replace('.', ',')}×`;
+    // o estado é derivado da contagem: fora de 1× ele diz em que velocidade os efeitos foram medidos
+    if (m.velocidade !== 1) est.texto += ` Efeitos medidos com o golpe a ${vTxt} (o golpe, a 1×).`;
+    if (o.json) { console.log(JSON.stringify({ ok: true, composicao: m.comp.nome, revisao: m.comp.revisao ?? 1, velocidade_do_golpe: m.velocidade, avisos: m.avisos.filter((a) => a.sev > 0).map((a) => a.texto), notas: m.avisos.filter((a) => a.tipo === 'no_jogo_hoje').map((a) => a.texto), perfil: m.r.perfil, perfil_efeito: m.perfilEfeito, regras: m.regras, estado: est, contagem: m.contagem, fases: m.r.med.fases, registros: m.registros }, null, 1)); return 0; }
     console.log(`Composição ${m.comp.nome} (revisão ${m.comp.revisao ?? 1}) · perfil de efeito ${m.perfilEfeito || 'nenhum'}`);
     console.log(textoRegistros(m.r));
-    console.log('Efeitos:');
+    console.log(`Efeitos (velocidade do golpe ${vTxt}${m.velocidade === 1 ? '' : ': persistência, vida e atraso em tempo real nessa velocidade'}):`);
     for (const x of m.registros.filter((y) => y.grupo === 'efeito')) console.log(linhaDoRegistro(x));
+    // o campo no_jogo_hoje vencido é informação (não medida do efeito): aparece como nota e não entra na contagem
+    for (const a of m.avisos.filter((y) => y.tipo === 'velocidade_fora_da_faixa' || y.tipo === 'no_jogo_hoje')) console.log(`  ${a.tipo === 'no_jogo_hoje' ? 'nota' : 'aviso'}: ${a.texto}`);
     console.log('Golpe + efeitos: ' + P.textoContagem(m.contagem));
     console.log('Estado: ' + est.texto);
     return 0;

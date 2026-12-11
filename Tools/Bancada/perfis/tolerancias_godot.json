@@ -21,7 +21,11 @@
   "particula_posicao": { "valor": 0.01, "unidade": "m além do erro do ponto", "classe": "aviso técnico", "origem": "proposta", "motivo": "cada partícula a até 1 cm + o erro do ponto de disparo naquele quadro" },
   "particula_tamanho": { "valor": 0.001, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "1 mm no tamanho (diâmetro) de cada partícula (campo a mais da bancada)" },
   "tela": { "valor": 2, "unidade": "px", "classe": "aviso técnico", "origem": "proposta", "motivo": "2 px na projeção de cada âncora pela câmera do pedido" },
-  "nos_no_fim": { "valor": 0, "unidade": "nós", "classe": "erro objetivo", "origem": "proposta", "motivo": "nenhum nó de efeito do adaptador depois que tudo apagou" },
+  "clarao_instante": { "valor": 0.0005, "unidade": "s", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E2: 0,5 ms no instante em que a luz acende (s do clipe), como o disparo da rajada" },
+  "clarao_ponto": { "valor": 0.01, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E2: 1 cm no ponto da luz (a âncora no disparo, parada no mundo); com luz no quadro, a pior entre a conta do adaptador e a posição do OmniLight3D" },
+  "clarao_aceso": { "valor": 0, "unidade": "quadros diferentes", "classe": "erro objetivo", "origem": "proposta", "motivo": "F2-E2: aceso ou apagado igual em cada quadro (0 ≤ idade ≤ t da última chave)" },
+  "clarao_energia": { "valor": 0.00001, "unidade": "energia da luz", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E2: a energia em cada quadro, a pior entre a conta do adaptador (double) e o que o OmniLight3D tem de fato (float32, quando há luz no quadro). 1e-5 cobre o arredondamento do float32 até a maior energia do formato (16: passo de 1,9e-6)" },
+  "nos_no_fim": { "valor": 0, "unidade": "nós", "classe": "erro objetivo", "origem": "proposta", "motivo": "nenhum nó de efeito do adaptador depois que tudo apagou (as luzes dos clarões contam)" },
   "chaves_retiradas": { "valor": 0, "unidade": "chaves", "classe": "aviso técnico", "origem": "proposta", "motivo": "chaves do .glb que faltam no clipe importado pelo Godot (chaves.json), nas trilhas que existem nos dois" },
   "chaves_do_osso": { "valor": 0, "unidade": "chaves", "classe": "aviso técnico", "origem": "proposta", "motivo": "por trilha de osso: as chaves do .glb que faltam no clipe importado, com os quadros" }
  }

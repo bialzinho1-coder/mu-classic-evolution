@@ -19,12 +19,19 @@
 // desconhecida: conservada e tratada como "manual". Uma única "acerto" por composição. Texto com substituto solto
 // (UTF-16 quebrado) e número que não cabe num double são recusados em qualquer lugar do arquivo, inclusive nos campos
 // desconhecidos.
+// v1.2 (F2-E1 e F2-E2; LEIA.md, "Formato 1.2"): no rastro, "saturar" e "miolo" (opcionais); na raiz, "habilidade"
+// (opcional); o bloco "clarao" (a luz: quando, onde, cor, alcance e a energia numa CURVA em s de tempo real). A
+// versao_menor do arquivo só passa a 2 quando ele usa uma dessas coisas: arquivo 1.0 ou 1.1 regravado continua igual.
+// Reservado para a F2-E3 (aceito, conservado, não desenhado, com aviso): onde.seguir true, onde.contato e a curva com
+// tempo "fracao_clipe" no clarão.
 
 import { impactoDe, rastroDe, nomeDoTempo, origemDoClipe } from './montagem.js';
+import { FORMAS, TEMPOS, TEMPOS_RESERVADOS, FAIXA_DA_CURVA } from './curvas.js';
+import { rgbParaHex } from './cores.js';
 
 export const FORMATO = 'bancada-composicao';
 export const VERSAO = 1;
-export const VERSAO_MENOR = 1;
+export const VERSAO_MENOR = 2;
 export const UNIDADES = {
   tempo: 'fracao do clipe (0 a 1); escala com a velocidade do golpe',
   persistencia: 's de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe',
@@ -32,6 +39,11 @@ export const UNIDADES = {
   atraso: 'atraso_s da rajada: s do clipe a 1x; escala com a velocidade do golpe (vida e persistencia NAO escalam)',
   comprimento: 'm do jogo (modelo x 1,8)',
   eixos: 'espaco do modelo do heroi (.glb), mao direita como glTF e Godot: +X = frente do heroi, +Y = alto, +Z = lado direito do heroi (esquerda = Z negativo)',
+};
+/** As unidades que só entram no arquivo que tem um bloco "clarao" (o arquivo sem clarão fica com as de sempre). */
+export const UNIDADES_CLARAO = {
+  curva: 'chaves [t, v, forma?]: t em s de tempo real desde o disparo; NAO escala com a velocidade do golpe; forma do trecho que comeca na chave: linear (padrao) ou sai_cubica',
+  energia: 'energia da luz do clarao (light_energy do OmniLight3D do jogo); alcance em m do jogo',
 };
 // textos curtos e ASCII simples (contam igual no JavaScript e no Python); texto livre conta pontos de código
 export const NOME_VALIDO = /^[A-Za-z0-9_-]{1,60}$/;
@@ -41,7 +53,7 @@ const POSTURA_VALIDA = /^[A-Za-z0-9_]{0,20}$/;
 const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
 export const DISPOSITIVOS = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;     // nomes que o Windows não deixa virar arquivo
 export const ORIGENS = ['regra', 'proposta', 'manual', 'ajuste_do_ciclo'];   // ajuste_do_ciclo: rodada 8 (cli.mjs ciclo), com { ciclo: { revisao, rodada, correcao } } ao lado
-export const BLOCOS = ['rastro', 'rajada'];  // os outros são conservados, não desenhados
+export const BLOCOS = ['rastro', 'rajada', 'clarao'];  // os outros são conservados, não desenhados
 export const TIPOS_ANCORA = ['osso', 'mao', 'arma', 'alvo', 'mundo'];
 export const PONTOS_ALVO = ['base', 'centro', 'peito', 'cabeca'];
 export const TIPOS_ALVO = ['boneco'];
@@ -50,14 +62,23 @@ export const EVENTOS = ['acerto'];
 export const LADOS = ['direita', 'esquerda'];
 const PONTOS_ARMA = ['base', 'ponta', 'lamina'];
 export const MAIOR_INTEIRO = 9007199254740991;           // 2^53 − 1: o maior inteiro exato no JavaScript (e no double)
-export const MAX = { ancoras: 16, trilhas: 8, eventos: 8, texto: 400, particulas: 512, semente: 2147483647, revisao: 1000000000 };
+export const MAX = { ancoras: 16, trilhas: 8, eventos: 8, texto: 400, particulas: 512, semente: 2147483647, revisao: 1000000000, habilidade: 999999 };
+/**
+ * Faixas de FORMATO da v1.2 (o que o arquivo aceita; NÃO são limites de qualidade): miolo = o hint_range de core_white
+ * no shader vfx_brilho; alcance em m do jogo; energia = cada valor da curva. O que vale quando o rastro não traz o campo.
+ */
+export const FAIXA_V12 = { miolo: [0, 2], alcance_max: 20, energia: [0, 16] };
+export const RASTRO_SEM_CAMPO = { saturar: false, miolo: 0.3 };
 const CAMPOS = {
-  raiz: ['formato', 'versao', 'versao_menor', 'nome', 'clipe', 'nome_no_jogo', 'postura', 'armas', 'armadura', 'unidades', 'alvo', 'ancoras', 'trilhas', 'eventos', 'nota', 'revisao'],
+  raiz: ['formato', 'versao', 'versao_menor', 'nome', 'clipe', 'nome_no_jogo', 'habilidade', 'postura', 'armas', 'armadura', 'unidades', 'alvo', 'ancoras', 'trilhas', 'eventos', 'nota', 'revisao'],
   alvo: ['tipo', 'ligado', 'distancia', 'lateral', 'altura', 'raio'],
   armas: ['direita', 'esquerda'],
   osso: ['id', 'tipo', 'osso', 'deslocamento'], mao: ['id', 'tipo', 'mao', 'deslocamento'], arma: ['id', 'tipo', 'arma', 'ponto', 'fracao', 'deslocamento'],
   alvo_ancora: ['id', 'tipo', 'ponto', 'deslocamento'], mundo: ['id', 'tipo', 'posicao'],
-  rastro: ['id', 'bloco', 'de', 'ate', 'ligado', 'no_jogo_hoje', 'inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca', 'nota'],
+  rastro: ['id', 'bloco', 'de', 'ate', 'ligado', 'no_jogo_hoje', 'inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca', 'saturar', 'miolo', 'nota'],
+  clarao: ['id', 'bloco', 'ligado', 'no_jogo_hoje', 'quando', 'onde', 'cor', 'alcance', 'energia', 'nota'],
+  onde_clarao: ['ancora', 'seguir', 'contato'],
+  curva: ['tempo', 'chaves'],
   rajada: ['id', 'bloco', 'ligado', 'no_jogo_hoje', 'quando', 'onde', 'quantidade', 'vida', 'direcao', 'abertura', 'velocidade_min', 'velocidade_max',
     'gravidade', 'tamanho_min', 'tamanho_max', 'tamanho_fim', 'cor_inicio', 'cor_fim', 'opacidade_inicio', 'opacidade_fim', 'semente', 'nota'],
   quando: ['evento', 'atraso_s', 'em'],
@@ -66,6 +87,8 @@ const CAMPOS = {
   valor: ['valor', 'origem', 'ciclo'],
 };
 const VALORES_RASTRO = ['inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca'];
+const VALORES_RASTRO_V12 = ['saturar', 'miolo'];            // opcionais: sem eles vale RASTRO_SEM_CAMPO
+export const VALORES_CLARAO = ['cor', 'alcance', 'energia'];
 export const VALORES_RAJADA = ['quantidade', 'vida', 'direcao', 'abertura', 'velocidade_min', 'velocidade_max', 'gravidade', 'tamanho_min', 'tamanho_max',
   'tamanho_fim', 'cor_inicio', 'cor_fim', 'opacidade_inicio', 'opacidade_fim', 'semente'];
 const VALORES_ALVO = ['distancia', 'lateral', 'altura', 'raio'];
@@ -84,8 +107,69 @@ export const TRAIL_WINDOW = {
  * força entram como "proposta".
  */
 export const RASTRO_JOGO = { keep: 0.14, from: 0.35, cor: '#cce6ff', opacidade: 0.85, forca: 1.6 };
-/** Game.Skills.cs StartSkillTrail: o jogo liga o rastro só nos golpes "Skill…" (não na guarda), só na arma da mão direita. */
+/**
+ * O caminho das HABILIDADES (Game.Skills.cs StartSkillTrail): o jogo liga o rastro nos golpes "Skill…" (não na guarda),
+ * só na arma da mão direita, com a janela à mão de TrailWindow. NÃO é o único caminho: desde 2026-12-10 o ataque normal
+ * também liga rastro quando existe o arquivo exportado do clipe (StartAttackTrails; ver rastroNoJogoHoje abaixo).
+ */
 export const jogoLigaRastro = (nomeNoJogo) => /^Skill/.test(nomeNoJogo || '') && nomeNoJogo !== 'SkillDefense';
+
+/** O que o cálculo do "no jogo hoje" NÃO vê (vale para todo resultado de rastroNoJogoHoje). */
+export const NO_JOGO_HOJE_NAO_VE = 'o cálculo não vê: a chave que desliga o rastro do ataque (MU_RASTRO_ATAQUE=0 ou --sem-rastro-ataque), arco ou besta na mão, '
+  + 'o modelo do herói, se a arma está visível, e as recusas do leitor do jogo que a bancada não refaz (AttackTrailTable.Convert: o "de" fora da lâmina, deslocamento, janela vazia; a persistência fora da faixa o jogo recusa pela mesma regra do validar daqui)';
+/**
+ * P-24: o jogo liga HOJE o rastro desta mão neste clipe? CALCULADO, não lido do arquivo da composição.
+ * regraJogo: indice.rastro_no_jogo (servir.py rastro_no_jogo: as duas condições lidas de Game.Skills.cs por expressão
+ * regular e os arquivos exportados da pasta de AttackTrailTable.Folder). clipe: o clipe real (AttackDual…); nome: o nome
+ * no jogo (Attack, SkillSlash…); lado: 'direita' | 'esquerda'.
+ *   (a) habilidade: nome começa com o prefixo e não é a exceção (StartSkillTrail) → liga só na mão direita;
+ *   (b) ataque normal: nome está na lista de StartAttackTrails E há arquivo exportado cujo "clipe" é este, com um rastro
+ *       ligado que vai até a ponta da arma desta mão → liga.
+ * Devolve { liga: true | false | null (não deu para calcular), como: 'habilidade' | 'ataque_normal' | null, motivo,
+ * arquivo?, composicao?, revisao? }.
+ */
+export function rastroNoJogoHoje(regraJogo, { clipe, nome, lado }) {
+  if (!regraJogo) return { liga: null, como: null, motivo: 'a regra do jogo não foi lida (índice sem rastro_no_jogo)' };
+  const h = regraJogo.habilidade, a = regraJogo.ataque_normal, n = nome || clipe || '';
+  if (h && n.startsWith(h.prefixo) && n !== h.excecao)
+    return lado === h.mao
+      ? { liga: true, como: 'habilidade', motivo: `habilidade: o jogo liga o rastro nos golpes "${h.prefixo}…" (menos ${h.excecao}) na mão ${h.mao} (${h.origem})` }
+      : { liga: false, como: 'habilidade', motivo: `habilidade: o jogo só liga o rastro na mão ${h.mao} (${h.origem})` };
+  if (a && a.nomes.includes(n)) {
+    const x = (regraJogo.exportados || []).find((f) => f.clipe === clipe && !f.erro);
+    if (!x) return { liga: false, como: 'ataque_normal', motivo: `ataque normal: não há arquivo exportado para o clipe ${clipe} em ${a.pasta} (${a.origem})` };
+    const base = { como: 'ataque_normal', arquivo: x.arquivo, composicao: x.composicao ?? null, revisao: x.revisao ?? null };
+    return x.rastros.includes(lado)
+      ? { ...base, liga: true, motivo: `ataque normal: existe ${a.pasta}/${x.arquivo} com rastro ligado na arma da ${lado} (${a.origem})` }
+      : { ...base, liga: false, motivo: `ataque normal: ${a.pasta}/${x.arquivo} não tem rastro ligado até a ponta da arma da ${lado}` };
+  }
+  if (!h || !a) return { liga: null, como: null, motivo: `não deu para ler a condição do jogo (${(regraJogo.nao_lido || []).join('; ') || 'sem detalhe'})` };
+  return { liga: false, como: null, motivo: `o jogo não liga rastro em "${n}": não é habilidade "${h.prefixo}…" nem ataque normal (${a.nomes.join(', ')})` };
+}
+/** A mão da arma de um rastro (pela âncora "ate"), ou null. */
+export const ladoDoRastro = (comp, t) => { const p = ancora(comp, t.ate); return p?.tipo === 'arma' && LADOS.includes(p.arma) ? p.arma : null; };
+/**
+ * Confere o campo no_jogo_hoje de cada RASTRO da composição contra o estado calculado. O campo do arquivo é conservado
+ * como está (ninguém o regrava aqui). A diferença é um campo de registro vencido, não uma medida do efeito: vira
+ * INFORMAÇÃO (aviso de sev 0) e uma medida sem referência no registro; nunca conta como "fora" nem muda o estado técnico.
+ * Devolve, por rastro:
+ * { trilha, lado, campo, calculado, valor (1 diverge, 0 bate, null não calculado), evidencia, aviso (sev 0, ou null) }.
+ * As rajadas ficam de fora: o jogo não lê rajada de composição, e isso a bancada não tem como calcular do código.
+ */
+export function conferirNoJogoHoje(regraJogo, comp) {
+  const out = [];
+  for (const t of comp?.trilhas || []) {
+    if (t.bloco !== 'rastro') continue;
+    const lado = ladoDoRastro(comp, t);
+    const r = lado ? rastroNoJogoHoje(regraJogo, { clipe: comp.clipe, nome: comp.nome_no_jogo, lado }) : { liga: null, como: null, motivo: 'o rastro não termina numa âncora de arma: não dá para saber a mão' };
+    const valor = r.liga === null || typeof t.no_jogo_hoje !== 'boolean' ? null : r.liga === t.no_jogo_hoje ? 0 : 1;
+    out.push({ trilha: t.id, lado, campo: t.no_jogo_hoje, calculado: r.liga, valor,
+      evidencia: { trilha: t.id, quadro: null, pct: null, s: null, no_arquivo: t.no_jogo_hoje, calculado: r.liga, como: r.como, motivo: r.motivo, arquivo_exportado: r.arquivo ?? null, nao_ve: NO_JOGO_HOJE_NAO_VE },
+      aviso: valor === 1 ? { sev: 0, tipo: 'no_jogo_hoje', trilha: t.id, valor: 1,
+        texto: `Rastro ${t.id}: o arquivo diz no_jogo_hoje ${t.no_jogo_hoje}, mas pelo jogo de hoje o certo é ${r.liga} (${r.motivo}). O campo do arquivo fica como está; vale o calculado.` } : null });
+  }
+  return out;
+}
 
 /**
  * O alvo de treinamento. distância: Game.cs, AttackRange 2,4 − ChaseSlack 0,4: o herói que persegue para a 2,0 m do
@@ -125,30 +209,73 @@ export function rajadaPadrao(id, onde, atraso = 0, semente = 1, nota) {
 }
 
 /**
- * A regra do jogo para o clipe montado (o que composicaoPadrao recebe). c: item da lista do app ({ nome, clipe, todos });
+ * O clarão padrão (F2-E2), tudo "proposta": alcance e energia são os da luz dos golpes de alvo do jogo (WeaponStrikeVfx:
+ * Vfx.Flash com alcance 3, energia 1,6 caindo em linha reta a 0 em 0,2 s de tempo real); a cor é a do rastro padrão.
+ * O ataque normal do jogo hoje NÃO acende luz: pôr um clarão nele é decisão do Diretor, por isso nada aqui é "regra".
+ */
+export const CLARAO_PADRAO = { cor: RASTRO_JOGO.cor, alcance: 3, chaves: [[0, 1.6], [0.2, 0]] };
+/** Um clarão padrão numa âncora, preso ao acerto (ou solto em "em", fração do clipe, se não há acerto). */
+export function claraoPadrao(id, ancora, evento = 'acerto', em = null, nota) {
+  const r = { id, bloco: 'clarao', ligado: true, no_jogo_hoje: false,
+    quando: em === null ? { evento, atraso_s: v(0, 'proposta') } : { em: v(em, 'manual') }, onde: { ancora },
+    cor: v(CLARAO_PADRAO.cor, 'proposta'), alcance: v(CLARAO_PADRAO.alcance, 'proposta'),
+    energia: v({ tempo: 'real_s', chaves: CLARAO_PADRAO.chaves.map((k) => [...k]) }, 'proposta') };
+  if (nota) r.nota = nota;
+  return r;
+}
+
+/**
+ * O que o jogo faz no rastro de uma habilidade (F2-E1), tirado da tabela que o servidor da bancada lê dos .cs do jogo
+ * (servir.py habilidades(): ClassicSkills, AnimationRules.SkillClip, Game.Skills.cs StrikeStyleOf, SkillTrailColor e
+ * StartSkillTrail, WeaponTrail.Follow). Nada aqui é escrito à mão: sem a tabela no índice, ou sem a habilidade nela, lança.
+ * Devolve { id, nome, clipe (o nome que o jogo pede: "SkillThrust"), liga (o jogo liga rastro neste clipe?), cor [r, g, b]
+ * de 0 a 1 (a da habilidade, SEM saturar), alfa, cor_de (de onde veio), saturar, miolo, forca }.
+ * A regra "rastro saturado": saturar true, miolo e força do saturado; as outras, os valores do rastro comum.
+ */
+export function habilidadeDe(indice, id) {
+  const H = indice?.habilidades, r = H?.rastro;
+  if (!H || !r || !r.padrao || !r.saturado || !r.comum || !Array.isArray(r.saturadas)) throw new Error(`a tabela das habilidades não foi lida do jogo${H?.nao_lido?.length ? ` (${H.nao_lido.join('; ')})` : ''}`);
+  const clipe = H.clipes?.[id];
+  if (!clipe) throw new Error(`a habilidade ${id} não tem clipe próprio em AnimationRules.SkillClip (as que têm: ${Object.keys(H.clipes || {}).join(', ') || 'nenhuma lida'})`);
+  const cor = r.cores?.[id] || r.padrao, saturar = r.saturadas.includes(Number(id)), q = saturar ? r.saturado : r.comum;
+  const lig = indice.rastro_no_jogo?.habilidade;
+  return { id: Number(id), nome: H.nomes?.[id] ?? null, clipe, liga: lig ? clipe.startsWith(lig.prefixo) && clipe !== lig.excecao : null,
+    cor: cor.cor, alfa: cor.alfa, cor_de: cor.de, saturar, miolo: q.miolo, forca: q.forca };
+}
+
+/**
+ * A regra do jogo para o clipe montado (o que composicaoPadrao recebe). habilidade (opcional): o id da habilidade do
+ * golpe; a regra passa a trazer o que o jogo faz no rastro dela (habilidadeDe). c: item da lista do app ({ nome, clipe, todos });
  * m: montagem.js montar(); ids: { direita, esquerda } (ids dos itens); temArma: { direita, esquerda } (há lâmina na mão).
  */
-export function regraDe(indice, m, c, ids, temArma, armadura) {
-  const org = c.todos ? origemDoClipe(indice.aparencia, c.clipe) : { postura: m.postura, nome: c.nome };
+export function regraDe(indice, m, c, ids, temArma, armadura, habilidade = null) {
+  const org = c.todos ? origemDoClipe(indice.aparencia, c.clipe, m.postura) : { postura: m.postura, nome: c.nome };
   return {
+    habilidade: habilidade === null || habilidade === undefined ? null : habilidadeDe(indice, habilidade),
     clipe: c.clipe, nome: org.nome || c.clipe, postura: org.postura || '',
     nomeDoTempo: nomeDoTempo(org.postura, org.nome || c.clipe, c.clipe),
     impacto: impactoDe(indice, org.postura, org.nome || c.clipe, c.clipe)?.fracao ?? null,
     rastroTabela: rastroDe(indice, org.postura, org.nome || c.clipe, c.clipe),
+    rastroNoJogo: indice.rastro_no_jogo ?? null,
     armas: { direita: ids.direita ?? null, esquerda: ids.esquerda ?? null }, temArma, armadura,
   };
 }
 
 /**
  * A composição padrão de um clipe de golpe: proposta a partir das regras do jogo. Cada valor diz de onde veio: "regra"
- * só quando o jogo usa esse valor HOJE neste clipe (rastro da mão direita nos golpes Skill…, acerto de todo golpe);
- * "proposta" no resto (o ataque normal e a mão esquerda, onde o jogo não liga rastro; a cor e a força do golpe).
+ * só quando o valor escrito aqui é o que o jogo usa HOJE neste clipe (rastro da mão direita nos golpes Skill…, que usa
+ * TrailWindow e WeaponTrail.Follow; acerto de todo golpe); "proposta" no resto (a cor e a força do golpe; a mão esquerda;
+ * e o ataque normal, onde o jogo liga o rastro com os valores do ARQUIVO EXPORTADO do clipe, não com estes).
+ * no_jogo_hoje de cada rastro: o estado calculado (rastroNoJogoHoje) quando a regra traz regra.rastroNoJogo (do índice);
+ * sem ela, só o caminho das habilidades é conhecido (jogoLigaRastro) e a nota diz isso.
  */
 export function composicaoPadrao(regra) {
   const janela = regra.rastroTabela || TRAIL_WINDOW[regra.nomeDoTempo] || TRAIL_WINDOW._;
   const ancoras = [], trilhas = [];
-  const lados = [['direita', 'dir'], ['esquerda', 'esq']].filter(([l]) => regra.temArma[l]);
+  const hab = regra.habilidade || null;   // F2-E1: o rastro que o jogo liga nesta habilidade (uma fita só, na mão direita)
+  const lados = [['direita', 'dir'], ['esquerda', 'esq']].filter(([l]) => regra.temArma[l] && (!hab || l === 'direita'));
   const liga = jogoLigaRastro(regra.nome);
+  const calc = (lado) => (regra.rastroNoJogo ? rastroNoJogoHoje(regra.rastroNoJogo, { clipe: regra.clipe, nome: regra.nome, lado }) : null);
   for (const [lado, s] of lados) {
     const hoje = liga && lado === 'direita';
     ancoras.push({ id: `espada_${s}_base`, tipo: 'arma', arma: lado, ponto: 'lamina', fracao: v(RASTRO_JOGO.from, hoje ? 'regra' : 'proposta') });
@@ -157,15 +284,30 @@ export function composicaoPadrao(regra) {
   ancoras.push({ id: 'mao_dir', tipo: 'mao', mao: 'direita' }, { id: 'mao_esq', tipo: 'mao', mao: 'esquerda' });
   for (const [lado, s] of lados) {
     const hoje = liga && lado === 'direita', o = hoje ? 'regra' : 'proposta';
+    const c = hoje ? null : calc(lado);     // habilidade na mão direita: já respondido; o resto, pelo cálculo (se há regra lida)
+    if (hab && hoje) {
+      // a habilidade: tudo é o que o jogo faz hoje ("regra"); a cor é a da habilidade, quem satura é quem desenha
+      trilhas.push({
+        id: `rastro_${s}`, bloco: 'rastro', de: `espada_${s}_base`, ate: `espada_${s}_ponta`, ligado: true, no_jogo_hoje: true,
+        inicio: v(janela[0], 'regra'), fim: v(janela[1], 'regra'), persistencia: v(RASTRO_JOGO.keep, 'regra'),
+        cor: v(rgbParaHex(hab.cor), 'regra'), opacidade: v(hab.alfa, 'regra'), forca: v(hab.forca, 'regra'),
+        saturar: v(hab.saturar, 'regra'), miolo: v(hab.miolo, 'regra'),
+        nota: `O rastro que o jogo liga na habilidade ${hab.id}${hab.nome ? ` (${hab.nome})` : ''}: StartSkillTrail, só a mão direita. Cor de ${hab.cor_de}, arredondada para 1/255; `
+          + (hab.saturar ? 'o jogo a satura ao desenhar (WeaponTrail.Vivid), com o miolo e a força do rastro saturado.' : 'sem saturar, com o miolo e a força do rastro comum.'),
+      });
+      continue;
+    }
     trilhas.push({
-      id: `rastro_${s}`, bloco: 'rastro', de: `espada_${s}_base`, ate: `espada_${s}_ponta`, ligado: true, no_jogo_hoje: hoje,
+      id: `rastro_${s}`, bloco: 'rastro', de: `espada_${s}_base`, ate: `espada_${s}_ponta`, ligado: true, no_jogo_hoje: hoje || c?.liga === true,
       inicio: v(janela[0], o), fim: v(janela[1], o), persistencia: v(RASTRO_JOGO.keep, o),
       cor: v(RASTRO_JOGO.cor, 'proposta'), opacidade: v(RASTRO_JOGO.opacidade, 'proposta'), forca: v(RASTRO_JOGO.forca, 'proposta'),
       nota: hoje
         ? 'O jogo liga este rastro hoje (StartSkillTrail, mão direita). Janela, persistência e início na lâmina são os dele; cor e força dependem do golpe e são proposta.'
-        : lado === 'direita'
-          ? 'O jogo hoje NÃO liga rastro neste clipe (só nos golpes Skill…). Valores propostos a partir de TrailWindow e WeaponTrail.Follow.'
-          : 'O jogo hoje NÃO liga rastro na arma da mão esquerda. Mesmos valores propostos da direita.',
+        : c?.liga === true
+          ? `O jogo liga rastro nesta arma hoje (${c.motivo}), com os valores do arquivo exportado, não com estes. Valores daqui: proposta a partir de TrailWindow e WeaponTrail.Follow.`
+          : c
+            ? `O jogo hoje não liga rastro nesta arma (${c.motivo}). Valores propostos a partir de TrailWindow e WeaponTrail.Follow.`
+            : 'Não calculado aqui se o jogo liga este rastro (falta a regra lida do jogo): nas habilidades "Skill…" ele liga só na mão direita; no ataque normal, quando existe o arquivo exportado do clipe (StartAttackTrails). Valores propostos a partir de TrailWindow e WeaponTrail.Follow.',
     });
   }
   const eventos = regra.impacto === null || regra.impacto === undefined ? [] : [{ id: 'acerto', tipo: 'acerto', em: v(regra.impacto, 'regra') }];
@@ -178,8 +320,10 @@ export function composicaoPadrao(regra) {
       'O ataque normal do jogo hoje não solta partícula no acerto. Proposta: valores de SkillEffects.Burst; sai do ponto do alvo mais perto da parte que corta da lâmina (de 0,35 à ponta), para fora do alvo.' +
       (atraso ? ` A lâmina ${lado === 'direita' ? 'direita' : 'esquerda'} chega mais adiante (na linha herói → alvo) ${Math.round(Math.abs(atraso) * 1000)} ms ${atraso > 0 ? 'depois' : 'antes'} da direita: daí o atraso.` : '')));
   }
+  // versao_menor: 1 (alvo e rajada); só a composição de habilidade usa algo da 1.2 e sobe para 2
   return {
-    formato: FORMATO, versao: VERSAO, versao_menor: VERSAO_MENOR, nome: nomePadrao(regra), clipe: regra.clipe, nome_no_jogo: regra.nome || regra.clipe,
+    formato: FORMATO, versao: VERSAO, versao_menor: hab ? 2 : 1, nome: nomePadrao(regra), clipe: regra.clipe, nome_no_jogo: regra.nome || regra.clipe,
+    ...(hab ? { habilidade: hab.id } : {}),
     postura: regra.postura || '', armas: { direita: regra.armas.direita ?? null, esquerda: regra.armas.esquerda ?? null },
     armadura: !!regra.armadura, unidades: { ...UNIDADES }, alvo: alvoPadrao(), ancoras, trilhas, eventos,
   };
@@ -229,6 +373,7 @@ export function validar(c) {
   ok(ehTexto(c.nome, NOME_VALIDO) && !DISPOSITIVOS.test(c.nome), 'nome: 1 a 60 letras sem acento, números, _ ou - (e não um nome reservado do Windows)');
   ok(ehTexto(c.clipe, CLIPE_VALIDO), 'clipe: 1 a 60 letras sem acento, números ou _');
   if ('nome_no_jogo' in c) ok(ehTexto(c.nome_no_jogo, CLIPE_VALIDO), 'nome_no_jogo: 1 a 60 letras sem acento, números ou _');
+  if ('habilidade' in c) ok(ehInteiro(c.habilidade) && c.habilidade >= 1 && c.habilidade <= MAX.habilidade, `habilidade: id da habilidade, inteiro de 1 a ${MAX.habilidade}`);
   ok(ehTexto(c.postura, POSTURA_VALIDA), 'postura: até 20 letras sem acento, números ou _ (vazio = de base)');
   if (ok(ehObj(c.armas), 'armas: { direita, esquerda }'))
     for (const l of ['direita', 'esquerda']) ok(c.armas[l] === null || (ehInteiro(c.armas[l]) && c.armas[l] >= 0 && c.armas[l] < 1e6), `armas.${l}: id do item ou null`);
@@ -286,6 +431,7 @@ export function validar(c) {
     ok(typeof t.no_jogo_hoje === 'boolean', `${onde}.no_jogo_hoje: true ou false (o jogo faz isto hoje?)`);
     if ('nota' in t) ok(typeof t.nota === 'string' && tamanho(t.nota) <= MAX.texto, `${onde}.nota: texto até ${MAX.texto}`);
     if (t.bloco === 'rajada') return validarRajada(t, onde);
+    if (t.bloco === 'clarao') return validarClarao(t, onde);
     for (const k of ['de', 'ate']) ok(typeof t[k] === 'string' && anc.has(t[k]), `${onde}.${k}: âncora que não existe`);
     valor(t.inicio, `${onde}.inicio`, fr, 'fração do clipe (número)');
     valor(t.fim, `${onde}.fim`, fr, 'fração do clipe (número)');
@@ -293,9 +439,10 @@ export function validar(c) {
     valor(t.cor, `${onde}.cor`, (x) => ehTexto(x, COR_VALIDA), '"#rrggbb"');
     valor(t.opacidade, `${onde}.opacidade`, (x) => ehNum(x) && x >= 0 && x <= 1, 'de 0 a 1');
     valor(t.forca, `${onde}.forca`, (x) => ehNum(x) && x >= 0 && x <= 4, 'de 0 a 4');
+    if ('saturar' in t) valor(t.saturar, `${onde}.saturar`, (x) => typeof x === 'boolean', 'true ou false');
+    if ('miolo' in t) valor(t.miolo, `${onde}.miolo`, entre(FAIXA_V12.miolo[0], FAIXA_V12.miolo[1]), `de ${FAIXA_V12.miolo[0]} a ${FAIXA_V12.miolo[1]}`);
   });
-  function validarRajada(t, onde) {
-    const q = t.quando, w = t.onde;
+  function validarQuando(q, onde) {
     // forma desconhecida (nenhuma das chaves conhecidas): conservada, não desenhada; as duas formas juntas: erro
     if (ok(ehObj(q) && !('evento' in q && 'em' in q), `${onde}.quando: { evento, atraso_s } ou { em }`)) {
       if ('evento' in q) {
@@ -303,6 +450,37 @@ export function validar(c) {
         valor(q.atraso_s, `${onde}.quando.atraso_s`, entre(-2, 2), 's do clipe a 1×, de -2 a 2');
       } else if ('em' in q) valor(q.em, `${onde}.quando.em`, fr, 'fração do clipe (número)');
     }
+  }
+  /** Uma CURVA (curvas.js): { tempo?, chaves: [[t, v, forma?]] }, t estritamente crescente; v entre vmin e vmax. */
+  function validarCurva(cv, onde, vmin, vmax) {
+    const F = FAIXA_DA_CURVA;
+    if ('tempo' in cv) fechado(cv.tempo, TEMPOS, `${onde}.tempo: "real_s" (outro nome simples é conservado e não desenhado)`);
+    if (!ok(Array.isArray(cv.chaves) && cv.chaves.length >= F.chaves_min && cv.chaves.length <= F.chaves_max, `${onde}.chaves: lista de ${F.chaves_min} a ${F.chaves_max} chaves [t, valor] ou [t, valor, forma]`)) return;
+    let antes = null;
+    cv.chaves.forEach((k, i) => {
+      if (!ok(Array.isArray(k) && (k.length === 2 || k.length === 3) && ehNum(k[0]) && k[0] >= F.t_min && k[0] <= F.t_max && ehNum(k[1]) && k[1] >= vmin && k[1] <= vmax,
+        `${onde}.chaves[${i}]: [t, valor] ou [t, valor, forma], t em s de ${F.t_min} a ${F.t_max}, valor de ${vmin} a ${vmax}`)) { antes = null; return; }
+      if (k.length === 3) fechado(k[2], FORMAS, `${onde}.chaves[${i}]: forma "linear" ou "sai_cubica" (outro nome simples é conservado e não desenhado)`);
+      if (antes !== null) ok(k[0] > antes, `${onde}.chaves[${i}]: o t de cada chave tem de ser maior que o da anterior`);
+      antes = k[0];
+    });
+  }
+  function validarClarao(t, onde) {
+    const w = t.onde;
+    validarQuando(t.quando, onde);
+    // { ancora, seguir? }; "contato" é reservado para a F2-E3 (conservado, não desenhado); os dois juntos: erro
+    if (ok(ehObj(w) && !('ancora' in w && 'contato' in w), `${onde}.onde: { ancora, seguir? } (contato: reservado, sozinho)`)) {
+      if ('ancora' in w) ok(typeof w.ancora === 'string' && anc.has(w.ancora), `${onde}.onde.ancora: âncora que não existe`);
+      else if ('contato' in w) fechado(w.contato, LADOS, `${onde}.onde.contato: "direita" ou "esquerda" (reservado)`);
+      if ('seguir' in w) valor(w.seguir, `${onde}.onde.seguir`, (x) => typeof x === 'boolean', 'true ou false (true: reservado)');
+    }
+    valor(t.cor, `${onde}.cor`, (x) => ehTexto(x, COR_VALIDA), '"#rrggbb"');
+    valor(t.alcance, `${onde}.alcance`, (x) => ehNum(x) && x > 0 && x <= FAIXA_V12.alcance_max, `m do jogo, mais de 0 e até ${FAIXA_V12.alcance_max}`);
+    if (valor(t.energia, `${onde}.energia`, ehObj, 'uma curva { tempo?, chaves }')) validarCurva(t.energia.valor, `${onde}.energia.valor`, FAIXA_V12.energia[0], FAIXA_V12.energia[1]);
+  }
+  function validarRajada(t, onde) {
+    const w = t.onde;
+    validarQuando(t.quando, onde);
     if (ok(ehObj(w) && !('ancora' in w && 'contato' in w), `${onde}.onde: { ancora } ou { contato, desde? }`)) {
       if ('ancora' in w) {
         ok(typeof w.ancora === 'string' && anc.has(w.ancora), `${onde}.onde.ancora: âncora que não existe`);
@@ -363,6 +541,18 @@ export function avisosDoFormato(c) {
   }
   for (const t of c.trilhas) {
     if (!BLOCOS.includes(t.bloco)) { out.push(`bloco "${t.bloco}" desconhecido (trilha ${t.id}), conservado`); continue; }
+    if (t.bloco === 'clarao') {
+      const dv = desconhecidoNaTrilha(t);
+      if (dv) out.push(`clarão "${t.id}": ${dv}; conservado, não desenhado`);
+      extras(t, CAMPOS.clarao, `clarão ${t.id}`);
+      extras(t.quando, CAMPOS.quando, `clarão ${t.id}.quando`);
+      extras(t.onde, CAMPOS.onde_clarao, `clarão ${t.id}.onde`);
+      for (const k of VALORES_CLARAO) extras(t[k], CAMPOS.valor, `clarão ${t.id}.${k}`);
+      for (const k of ['atraso_s', 'em']) if (t.quando[k]) extras(t.quando[k], CAMPOS.valor, `clarão ${t.id}.quando.${k}`);
+      if (t.onde.seguir) extras(t.onde.seguir, CAMPOS.valor, `clarão ${t.id}.onde.seguir`);
+      extras(t.energia.valor, CAMPOS.curva, `clarão ${t.id}.energia.valor`);
+      continue;
+    }
     if (t.bloco === 'rajada') {
       const dv = desconhecidoNaTrilha(t);
       if (dv) out.push(`rajada "${t.id}": ${dv}; conservada, não desenhada`);
@@ -376,6 +566,7 @@ export function avisosDoFormato(c) {
     }
     extras(t, CAMPOS.rastro, `trilha ${t.id}`);
     for (const k of VALORES_RASTRO) extras(t[k], CAMPOS.valor, `trilha ${t.id}.${k}`);
+    for (const k of VALORES_RASTRO_V12) if (k in t) extras(t[k], CAMPOS.valor, `trilha ${t.id}.${k}`);
   }
   for (const ev of c.eventos) {
     if (!EVENTOS.includes(ev.tipo)) { out.push(`evento "${ev.id}" de tipo "${ev.tipo}" desconhecido, conservado`); continue; }
@@ -394,8 +585,21 @@ export function desconhecidoNaAncora(a) {
   if (a.tipo === 'arma' && !PONTOS_ARMA.includes(a.ponto)) return `ponto da arma "${a.ponto}" desconhecido`;
   return null;
 }
-/** O valor desconhecido de uma trilha de bloco conhecido (a rajada: direção, lado do contato, forma do quando/onde), ou null. */
+/**
+ * O que impede esta bancada de desenhar uma trilha de bloco conhecido, em texto, ou null. Rajada: direção, lado do
+ * contato, forma do quando/onde desconhecidos. Clarão: o mesmo "quando", mais o que está RESERVADO para a F2-E3
+ * (onde.contato, onde.seguir true, tempo "fracao_clipe") e forma de trecho ou relógio de curva desconhecidos.
+ */
 export function desconhecidoNaTrilha(t) {
+  if (t.bloco === 'clarao') {
+    const q = t.quando, w = t.onde, cv = t.energia.valor;
+    if (!('evento' in q) && !('em' in q)) return `forma do "quando" desconhecida (${Object.keys(q).join(', ') || 'vazia'})`;
+    if (!('ancora' in w)) return 'contato' in w ? '"onde.contato" está reservado para a F2-E3 (o clarão desta versão só nasce numa âncora)' : `forma do "onde" desconhecida (${Object.keys(w).join(', ') || 'vazia'})`;
+    if (w.seguir?.valor === true) return '"onde.seguir: true" está reservado para a F2-E3 (nesta versão a luz fica parada no ponto do disparo)';
+    if ('tempo' in cv && !TEMPOS.includes(cv.tempo)) return TEMPOS_RESERVADOS.includes(cv.tempo) ? `o relógio "${cv.tempo}" da curva está reservado para a F2-E3 (nesta versão só "real_s")` : `relógio "${cv.tempo}" da curva desconhecido`;
+    const forma = cv.chaves.find((k) => k.length === 3 && !FORMAS.includes(k[2]));
+    return forma ? `forma de trecho "${forma[2]}" desconhecida na curva` : null;
+  }
   if (t.bloco !== 'rajada') return null;
   const q = t.quando, w = t.onde, d = t.direcao?.valor;
   if (!('evento' in q) && !('em' in q)) return `forma do "quando" desconhecida (${Object.keys(q).join(', ') || 'vazia'})`;
@@ -432,26 +636,43 @@ export function normalizar(c) {
   };
   const val = (o) => ordena(o, CAMPOS.valor);
   const int = (x) => (x === null ? null : Math.round(x));
+  const quando = (q) => ordena(q, CAMPOS.quando, { atraso_s: val, em: val });
   const out = ordena(c, CAMPOS.raiz, {
+    habilidade: int,
     armas: (a) => ordena(a, CAMPOS.armas, { direita: int, esquerda: int }),
     unidades: (u) => ({ ...UNIDADES, ...Object.fromEntries(Object.entries(u).filter(([k]) => !(k in UNIDADES))) }),
     alvo: (a) => (TIPOS_ALVO.includes(a.tipo) ? ordena(a, CAMPOS.alvo, Object.fromEntries(VALORES_ALVO.map((k) => [k, val]))) : cp(a)),
     ancoras: (l) => l.map((a) => (TIPOS_ANCORA.includes(a.tipo) ? ordena(a, camposDaAncora(a.tipo), { fracao: val }) : cp(a))),
-    trilhas: (l) => l.map((t) => (t.bloco === 'rastro' ? ordena(t, CAMPOS.rastro, Object.fromEntries(VALORES_RASTRO.map((k) => [k, val])))
+    trilhas: (l) => l.map((t) => (t.bloco === 'rastro' ? ordena(t, CAMPOS.rastro, Object.fromEntries([...VALORES_RASTRO, ...VALORES_RASTRO_V12].map((k) => [k, val])))
+      : t.bloco === 'clarao' ? ordena(t, CAMPOS.clarao, {
+        quando, onde: (w) => ordena(w, CAMPOS.onde_clarao, { seguir: val }), cor: val, alcance: val,
+        energia: (o) => ({ ...val(o), valor: ordena(o.valor, CAMPOS.curva) }),
+      })
       : t.bloco === 'rajada' ? ordena(t, CAMPOS.rajada, {
-        quando: (q) => ordena(q, CAMPOS.quando, { atraso_s: val, em: val }), onde: (w) => ordena(w, CAMPOS.onde, { desde: val }),
+        quando, onde: (w) => ordena(w, CAMPOS.onde, { desde: val }),
         ...Object.fromEntries(VALORES_RAJADA.map((k) => [k, (o) => (k === 'quantidade' || k === 'semente' ? { ...val(o), valor: Math.round(o.valor) } : val(o))])),
       }) : cp(t))),
     eventos: (l) => l.map((ev) => (EVENTOS.includes(ev.tipo) ? ordena(ev, CAMPOS.acerto, { em: val }) : cp(ev))),
   });
   out.unidades = out.unidades || { ...UNIDADES };
   if (!('nome_no_jogo' in out)) out.nome_no_jogo = out.clipe;
-  if (usaV11(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 1);
+  // as unidades do clarão só entram no arquivo que tem um clarão (depois das de sempre, antes das desconhecidas)
+  if (out.trilhas.some((t) => t.bloco === 'clarao')) {
+    const fora = Object.fromEntries(Object.entries(out.unidades).filter(([k]) => !(k in UNIDADES) && !(k in UNIDADES_CLARAO)));
+    out.unidades = { ...UNIDADES, ...UNIDADES_CLARAO, ...fora };
+  }
+  if (usaV12(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 2);
+  else if (usaV11(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 1);
   return ordena(out, CAMPOS.raiz);
 }
 
 /** A composição usa algo da v1.1 (alvo, âncora alvo/mundo, rajada)? Então a versao_menor gravada é pelo menos 1. */
 const usaV11 = (c) => 'alvo' in c || c.ancoras.some((a) => a.tipo === 'alvo' || a.tipo === 'mundo') || c.trilhas.some((t) => t.bloco === 'rajada');
+/**
+ * A composição usa algo da v1.2 (habilidade na raiz, saturar ou miolo num rastro, bloco clarao)? Então a versao_menor
+ * gravada é pelo menos 2. Sem nada disso o arquivo continua na versão que tinha.
+ */
+export const usaV12 = (c) => 'habilidade' in c || c.trilhas.some((t) => t.bloco === 'clarao' || (t.bloco === 'rastro' && VALORES_RASTRO_V12.some((k) => k in t)));
 /** Texto JSON (o mesmo que o servidor grava: 1 espaço de recuo, chaves na ordem do formato). */
 export const paraTexto = (c) => JSON.stringify(normalizar(c), null, 1);
 /** Lê um texto JSON e confere. Devolve { composicao, erros, avisos }. */

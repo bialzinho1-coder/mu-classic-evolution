@@ -7,13 +7,17 @@
 // Depois de disparada a rajada fica no MUNDO (não segue a lâmina). Cada partícula nasce com direção, velocidade e
 // tamanho sorteados por semente (sempre a mesma sequência) e a posição no instante t é fórmula fechada:
 //     p(t) = ponto + direção·velocidade·idade + ½·gravidade·idade²,   idade = t − disparo (s)
-// Por isso dá o mesmo quadro a quadro, para trás, em qualquer velocidade e no Node. Vida em s de tempo real (como a
-// persistência do rastro). Unidades: m do jogo, eixos da composição (+X frente do herói, +Y alto, +Z direita).
+// Por isso dá o mesmo quadro a quadro, para trás, em qualquer velocidade de reprodução e no Node.
+// TEMPO (tempo.js): t e o disparo são s do CLIPE; a idade da partícula é TEMPO REAL: idade = (t − disparo) ÷ v, com v = a
+// velocidade do golpe (padrão 1: os números de sempre). A vida é em s de tempo real (como a persistência do rastro) e as
+// partículas voam em tempo real (m/s, m/s²). O atraso_s é s do clipe a 1× (o formato): no tempo real vale atraso_s ÷ v.
+// Unidades: m do jogo, eixos da composição (+X frente do herói, +Y alto, +Z direita).
 
 import { posicao, ESCALA } from './ancoras.js';
 import { corpo, distancia, superficie, maisPerto } from './alvo.js';
 import { poseEm, PASSO, LIMITES_EFEITO } from './rastro.js';
 import { acerto, RASTRO_JOGO, trilhaConhecida } from './composicao.js';
+import { velocidadeDe, conferirVelocidade, paraReal, paraClipe, textoDaVelocidade } from './tempo.js';
 
 /** Teto do desenho (vfx.js): partículas vivas ao mesmo tempo. A soma das quantidades acima disto é avisada. */
 export const MAX_DESENHO = 1024;
@@ -57,7 +61,8 @@ export function lamina(ctx, lado, s, desde = 0) {
 }
 
 /**
- * Onde e quando a rajada dispara: { s, p (m do jogo), n (normal para fora do alvo), dir (direção de base), lado?, erro? }.
+ * Onde e quando a rajada dispara: { s (s do clipe), p (m do jogo), n (normal para fora do alvo), dir (direção de base),
+ * lado?, velocidade (a do golpe no contexto: particulas() a usa), erro? }.
  * Direção: "normal_do_alvo" (para fora do alvo no ponto: sempre visível, nunca para dentro do corpo; é a padrão),
  * "contra_a_lamina" (contra a velocidade da ponta da lâmina), "para_cima", ou [x, y, z].
  */
@@ -93,7 +98,7 @@ export function disparo(ctx, comp, rj) {
     const a = lamina(ctx, lado, Math.max(0, s - PASSO)), b = lamina(ctx, lado, Math.min(ctx.duracao, s + PASSO));
     dir = (a && b && norm(a.ponta.map((x, i) => x - b.ponta[i]))) || n;
   }
-  return { s, p, n, dir, lado };
+  return { s, p, n, dir, lado, velocidade: velocidadeDe(ctx) };
 }
 
 /**
@@ -120,10 +125,12 @@ const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255
 /**
  * As partículas vivas no instante t (s do clipe): [{ p (m do jogo), tam (m), cor [r,g,b], alfa }]. Antes do disparo ou
  * depois da vida: nenhuma. nasc: nascimentos(rj, disp.dir) (pode vir do cache).
+ * velocidade: a do golpe (padrão: a do disparo, senão 1). idade = (t − disparo) ÷ velocidade, em s de TEMPO REAL; viva
+ * se 0 ≤ idade ≤ vida; posição, cor, opacidade e tamanho são função dessa idade. No tempo do clipe a rajada dura vida × v.
  */
-export function particulas(disp, rj, t, nasc = nascimentos(rj, disp.dir)) {
+export function particulas(disp, rj, t, nasc = nascimentos(rj, disp.dir), velocidade = disp?.velocidade) {
   if (!disp || disp.erro) return [];
-  const idade = t - disp.s, vida = rj.vida.valor;
+  const idade = paraReal(t - disp.s, conferirVelocidade(velocidade)), vida = rj.vida.valor;
   if (idade < 0 || idade > vida) return [];
   const l = idade / vida, g = rj.gravidade.valor;
   const c0 = hexRgb(rj.cor_inicio.valor), c1 = hexRgb(rj.cor_fim.valor);
@@ -193,8 +200,9 @@ const ms = (s) => `${Math.round(s * 1000)} ms`;
  * acerto NÃO entra aqui: é a mesma conta de sincronia.lamina_alvo_no_acerto (golpe), que já está no registro do golpe.
  */
 export function diagnosticarRajadas(ctx, comp, med = null) {
-  const out = [], L = LIMITES_EFEITO, T = ctx.duracao;
-  const poe = (metrica, valor, evidencia) => { if (med) med.push({ metrica, valor, evidencia }); };
+  const out = [], L = LIMITES_EFEITO, T = ctx.duracao, golpeV = velocidadeDe(ctx);
+  const poe = (metrica, valor, evidencia) => { if (med) med.push({ metrica, valor, evidencia, velocidade: golpeV }); };
+  const noReal = golpeV === 1 ? '' : ` de tempo real, com o golpe a ${textoDaVelocidade(golpeV)}`;
   const ev = (s, extra) => ({ quadro: null, pct: s === null ? null : (s / T) * 100, s, ...extra });
   const ac = acerto(comp), alvo = alvoLigado(comp), k = alvo ? corpo(alvo) : null;
   if (ac && k) for (const lado of ['direita', 'esquerda']) {
@@ -226,10 +234,11 @@ export function diagnosticarRajadas(ctx, comp, med = null) {
     if (d.erro) { out.push({ sev: 2, tipo: 'rajada_erro', trilha: rj.id, texto: `${quem}: não dispara (${d.erro}).` }); continue; }
     if (d.s < 0 || d.s > T) out.push({ sev: 2, tipo: 'rajada_fora', trilha: rj.id, valor: d.s, texto: `${quem}: dispara fora do clipe (${num(d.s, 3)} s; o clipe tem ${num(T, 3)} s).` });
     if (ac) {
-      const at = d.s - ac.em.valor * T;
-      poe('rajada.atraso', Math.abs(at) * 1000, ev(d.s, { trilha: rj.id, atraso_ms: at * 1000, acerto_pct: ac.em.valor * 100 }));
+      // tempo real na velocidade do golpe: o disparo e o acerto andam com o clipe, a distância entre eles fica ÷ v
+      const noClipe = d.s - ac.em.valor * T, at = paraReal(noClipe, golpeV);
+      poe('rajada.atraso', Math.abs(at) * 1000, ev(d.s, { trilha: rj.id, atraso_ms: at * 1000, atraso_no_clipe_ms: noClipe * 1000, acerto_pct: ac.em.valor * 100 }));
       out.push({ sev: Math.abs(at) > L.atraso_max ? 1 : 0, tipo: 'atraso', trilha: rj.id, valor: at,
-        texto: `${quem}: ${Math.abs(at) < 0.0005 ? 'dispara junto com o acerto' : `dispara ${ms(Math.abs(at))} ${at > 0 ? 'depois' : 'antes'} do acerto`}.` });
+        texto: `${quem}: ${Math.abs(at) < 0.0005 ? 'dispara junto com o acerto' : `dispara ${ms(Math.abs(at))}${noReal} ${at > 0 ? 'depois' : 'antes'} do acerto`}.` });
     }
     const lados = d.lado ? [d.lado] : ['direita', 'esquerda'];
     const dl = lados.map((l) => lamina(ctx, l, d.s, 0)).filter(Boolean).map((La) => segDist(d.p, La.base, La.ponta));
@@ -248,13 +257,14 @@ export function diagnosticarRajadas(ctx, comp, med = null) {
       }
       else if (dd > L.fora_do_alvo) out.push({ sev: 1, tipo: 'fora_do_alvo', trilha: rj.id, valor: dd, texto: `${quem}: nasce a ${num(dd)} m da superfície do alvo.` });
     }
-    const sobra = d.s + rj.vida.valor - T;
-    poe('rajada.sobra', Math.max(0, sobra), ev(d.s, { trilha: rj.id, vida_s: rj.vida.valor, disparo_s: d.s }));
+    // tempo real na velocidade do golpe: dispara em disparo ÷ v, vive "vida" segundos, o clipe acaba em T ÷ v
+    const sobra = paraReal(d.s, golpeV) + rj.vida.valor - paraReal(T, golpeV);
+    poe('rajada.sobra', Math.max(0, sobra), ev(d.s, { trilha: rj.id, vida_s: rj.vida.valor, vida_no_clipe_s: paraClipe(rj.vida.valor, golpeV), disparo_s: d.s }));
     poe('rajada.quantidade', rj.quantidade.valor, ev(d.s, { trilha: rj.id }));
     poe('rajada.tamanho_max', rj.tamanho_max.valor * Math.max(1, rj.tamanho_fim.valor), ev(d.s, { trilha: rj.id }));
     poe('rajada.tamanho_min', rj.tamanho_min.valor, ev(d.s, { trilha: rj.id }));
     if (sobra > 1e-6) out.push({ sev: 1, tipo: 'rajada_sobra', trilha: rj.id, valor: sobra,
-      texto: `${quem}: ainda há partículas quando o clipe acaba (sobram ${num(sobra, 3)} s); o próximo golpe, a 1× e sem pausa, começaria aí.` });
+      texto: `${quem}: ainda há partículas quando o clipe acaba (sobram ${num(sobra, 3)} s${golpeV === 1 ? '' : ' de tempo real'}); o próximo golpe, a ${textoDaVelocidade(golpeV)} e sem pausa, começaria aí.` });
     if (rj.quantidade.valor > L.particulas_max) out.push({ sev: 1, tipo: 'quantidade', trilha: rj.id, valor: rj.quantidade.valor, texto: `${quem}: ${rj.quantidade.valor} partículas (teto provisório ${L.particulas_max}).` });
     const maior = rj.tamanho_max.valor * Math.max(1, rj.tamanho_fim.valor);
     if (maior > L.tamanho_max) out.push({ sev: 1, tipo: 'tamanho', trilha: rj.id, valor: maior, texto: `${quem}: partícula de até ${num(maior)} m (mais de ${Math.round((L.tamanho_max / 1.8) * 100)}% da altura do herói).` });

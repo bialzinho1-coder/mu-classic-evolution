@@ -63,8 +63,12 @@ export function criarAutomacao(A) {
     const j = juntar(golpe, ef);
     const regras = await regrasDe(g.perfil, nomeEf);
     const aprov = await json('/aprovacoes.json');
-    return { ok: true, composicao: c.nome, revisao: c.revisao ?? null, perfil: g.perfil, perfil_efeito: nomeEf, regras, contagem: j.contagem, fases: g.fases, registros: j.registros,
-      estado: estadoDaComposicao(c.nome, c.revisao ?? 1, aprov, j.contagem, regras) };
+    // a velocidade do golpe em que os EFEITOS foram medidos (o golpe é sempre do clipe a 1×); fora de 1× o estado diz
+    const v = A.F.velocidadeDoGolpe();
+    const estado = estadoDaComposicao(c.nome, c.revisao ?? 1, aprov, j.contagem, regras);
+    if (v !== 1) estado.texto += ` Efeitos medidos com o golpe a ${String(v).replace('.', ',')}× (o golpe, a 1×).`;
+    return { ok: true, composicao: c.nome, revisao: c.revisao ?? null, velocidade_do_golpe: v, perfil: g.perfil, perfil_efeito: nomeEf, regras, contagem: j.contagem, fases: g.fases, registros: j.registros,
+      estado };
   }
 
   // ---- captura -------------------------------------------------------------------------------------------------------------
@@ -310,7 +314,8 @@ export function criarAutomacao(A) {
     const fora = m?.ok ? m.registros.filter((r) => r.estado === 'fora').map((r) => `${r.metrica}${r.evidencia?.trilha ? ' ' + r.evidencia.trilha : ''}${r.evidencia?.arma ? ' ' + r.evidencia.arma : ''}`) : [];
     const k = m?.contagem;
     return { composicao: c.nome, revisao: c.revisao, conteudo: c, regras: m?.regras || '',
-      resumo: k ? `${k.dentro} dentro, ${k.fora} fora (${k.erros_objetivos} erro objetivo), ${k.medidas} medidas, ${k.artistico} artístico; fora: ${fora.join(', ') || 'nenhum'}` : 'não medida' };
+      resumo: k ? `${k.dentro} dentro, ${k.fora} fora (${k.erros_objetivos} erro objetivo), ${k.medidas} medidas, ${k.artistico} artístico; fora: ${fora.join(', ') || 'nenhum'}`
+        + (m.velocidade_do_golpe && m.velocidade_do_golpe !== 1 ? `; efeitos medidos com o golpe a ${String(m.velocidade_do_golpe).replace('.', ',')}×` : '') : 'não medida' };
   }
 
   return { dadosDoVeredito, medidas, capturar, folhaDeQuadros, quadrosPadrao, versoes, diferencaVersoes, restaurarVersao, estadoComposicao, ciclo };

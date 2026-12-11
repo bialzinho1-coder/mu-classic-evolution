@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { Glb } from './pagina/glb.js';
 import { prepararHeroi, verticesDaArma, quadrosDo } from './pagina/contas.js';
-import { montar, origemDoClipe, impactoDe } from './pagina/montagem.js';
+import { montar, origemDoClipe, clipeTocaNaPostura, impactoDe } from './pagina/montagem.js';
 import { armasDaMontagem, eixoDaLamina, eixoDoArquivo } from './pagina/ancoras.js';
 import { contexto } from './pagina/rastro.js';
 import { ALVO_JOGO, alvoPadrao } from './pagina/composicao.js';
@@ -18,8 +18,11 @@ export const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const RAIZ = path.resolve(AQUI, '..', '..');
 export const MODELOS = path.join(RAIZ, 'Client', 'Assets', 'Models');
 export const HEROIS = { jogo: path.join(MODELOS, 'hero_knight.glb'), candidato: path.join(AQUI, 'saida', 'candidatos', 'hero_knight.glb') };
-/** As armas de cada postura para as medidas sem tela (a espada de uma mão 903; duas 903; a de duas mãos 904). */
-export const ARMAS_DA_POSTURA = { '': [903, null], Dual: [903, 903], '2H': [904, null] };
+/**
+ * As armas de cada postura para as medidas sem tela (a espada de uma mão 903; duas 903; a de duas mãos 904; "Punho", a
+ * dos socos: as duas mãos vazias, como montagem.js montar() e o jogo dão desde a #216).
+ */
+export const ARMAS_DA_POSTURA = { '': [903, null], Dual: [903, 903], '2H': [904, null], Punho: [null, null] };
 
 const buf = (f) => { const b = readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 
@@ -90,18 +93,20 @@ export function alvo(distancia = ALVO_JOGO.distancia, raio = ALVO_JOGO.raio) {
 
 /**
  * Tudo para medir um clipe: { h, ctx, m, armas, postura, nome, acerto (fração da regra), idle: {clip, nome} }.
- * O nome no jogo e a postura vêm de aparencia.json (origemDoClipe); o acerto, da regra (impactoDe).
+ * O nome no jogo e a postura vêm de aparencia.json (origemDoClipe, com a postura das armas montadas na frente); o acerto,
+ * da regra (impactoDe).
  */
 export function golpe(indice, { clipe, direita = null, esquerda = null, modelo = 'jogo' }) {
   const h = heroi(modelo);
   if (!h.clipes[clipe]) throw new Error(`o clipe ${clipe} não existe no modelo ${modelo}`);
   const { m, armas } = armasMontadas(indice, h, direita, esquerda);
-  const org = origemDoClipe(indice.aparencia, clipe);
+  const org = origemDoClipe(indice.aparencia, clipe, m.postura);
   const imp = impactoDe(indice, org.postura, org.nome, clipe);
   const { duracao } = quadrosDo(h, clipe);
   const nomeIdle = idleDaPostura(indice.aparencia, org.postura);
   return {
     h, m, armas, postura: org.postura, nome: org.nome, modelo, clipe, ids: { direita, esquerda },
+    toca: clipeTocaNaPostura(indice.aparencia, clipe, m.postura, org),   // o jogo toca este clipe com estas armas?
     acerto: imp ? imp.fracao : null, acertoDe: imp?.de ?? null,
     ctx: contexto(h.sk, h.clipes[clipe], duracao, armas),
     idle: h.clipes[nomeIdle] ? { clip: h.clipes[nomeIdle], nome: nomeIdle } : null,

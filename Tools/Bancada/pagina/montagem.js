@@ -10,6 +10,17 @@ export const ehDuasMaos = (indice, id) => id !== null && indice.duas_maos.includ
 /** DualWieldRules.IsPairableWeapon: as armas que vão na mão esquerda. */
 export const vaiNaEsquerda = (indice, id) => id !== null && indice.mao_esquerda_armas.includes(Number(id));
 
+// As posturas que o jogo escolhe pelo que está nas mãos, e não pela linha da arma (WeaponLooks.cs, constantes):
+/** WeaponLooks.FistPosture: as duas mãos vazias (os socos). */
+export const POSTURA_PUNHO = 'Punho';
+/** WeaponLooks.ShieldPosture: escudo na esquerda e a mão direita vazia (só o soco de direita). */
+export const POSTURA_ESCUDO = 'Escudo';
+/**
+ * WeaponLooks.CityLayer: NÃO é postura. É a camada que cobre a postura da arma enquanto ela está guardada na cidade
+ * (parado, andar e correr de mãos vazias). Na camada, um nome que aponta para ele mesmo ("Hit": "Hit") é o clipe de base.
+ */
+export const CAMADA_CIDADE = 'Cidade';
+
 /**
  * O que o jogo põe no herói para (direita, esquerda) — HeroGearView.Show. Ids numéricos ou nulo.
  * Devolve { direita: {modelo|null, pegada (chave de pegadas.json)|null(=a do arquivo), visivel},
@@ -30,7 +41,11 @@ export function montar(indice, direita, esquerda) {
     const ll = ap.armas[String(leftWeapon)];
     esquerdaArma = { modelo: ll ? ll.modelo : null, pegada: pegadaEsq };
   }
-  const postura = leftWeapon !== null && direita !== null && ehArma(indice, direita) ? posturaDual
+  // A mesma ordem de HeroGearView.Show: nada nas duas mãos = "Punho"; direita vazia e a esquerda sem arma (um escudo) =
+  // "Escudo"; arma nas duas = a de duas armas; senão a da linha da arma (só arma na esquerda: a de base)
+  const postura = direita === null && esquerda === null ? POSTURA_PUNHO
+    : direita === null && leftWeapon === null ? POSTURA_ESCUDO
+    : leftWeapon !== null && direita !== null && ehArma(indice, direita) ? posturaDual
     : modelo && look ? look.postura : '';
   let escudo = null;
   if (esquerda !== null && leftWeapon === null) {
@@ -48,10 +63,13 @@ export function montar(indice, direita, esquerda) {
 /** res://Assets/Models/... -> endereço do servidor da bancada (/modelos/...). */
 export const endereco = (res) => '/modelos/' + res.replace(/^res:\/\/Assets\/Models\//, '');
 
-/** Os clipes de postura nunca são pedidos pelo nome: são os valores das tabelas de "posturas". */
+/**
+ * Os clipes de postura nunca são pedidos pelo nome: são os valores das tabelas de "posturas". Um nome que aponta para ele
+ * mesmo ("Hit": "Hit" na camada "Cidade") é o clipe de base e continua na lista dos nomes de sempre.
+ */
 export function clipesDePostura(aparencia) {
   const s = new Set();
-  for (const tabela of Object.values(aparencia.posturas || {})) for (const v of Object.values(tabela)) for (const c of [].concat(v)) s.add(c);
+  for (const tabela of Object.values(aparencia.posturas || {})) for (const [nome, v] of Object.entries(tabela)) for (const c of [].concat(v)) if (c !== nome) s.add(c);
   return s;
 }
 
@@ -59,11 +77,13 @@ export function clipesDePostura(aparencia) {
  * A lista que a bancada mostra para uma postura: cada nome de sempre (os clipes que o jogo pede: Idle, Walk, Attack,
  * SkillSlash...) com o clipe que toca por trás dele — o primeiro candidato da tabela que o modelo tem, senão o de base
  * (HeroGearView.UsePosture). [{ nome, clipe }]
+ * cidade (a arma guardada nas costas): a camada "Cidade" cobre a postura nos nomes que ela traz, como no jogo; os golpes,
+ * habilidades e buffs seguem os da postura. A página não usa: ela não mostra a arma nas costas (ver LEIA.md).
  */
-export function clipesDaPostura(aparencia, postura, clipesDoModelo) {
+export function clipesDaPostura(aparencia, postura, clipesDoModelo, cidade = false) {
   const tem = new Set(clipesDoModelo);
   const dePostura = clipesDePostura(aparencia);
-  const tabela = (aparencia.posturas || {})[postura] || {};
+  const tabela = { ...((aparencia.posturas || {})[postura] || {}), ...(cidade ? (aparencia.posturas || {})[CAMADA_CIDADE] || {} : {}) };
   return clipesDoModelo.filter((c) => !dePostura.has(c)).map((nome) => {
     const cand = [].concat(tabela[nome] || []);
     const clipe = cand.find((c) => tem.has(c)) || nome;
@@ -71,12 +91,34 @@ export function clipesDaPostura(aparencia, postura, clipesDoModelo) {
   });
 }
 
-/** Para a lista "todos os clipes": de que postura e por trás de que nome de sempre um clipe toca (o primeiro achado). */
-export function origemDoClipe(aparencia, clipe) {
-  for (const [postura, tabela] of Object.entries(aparencia.posturas || {})) {
-    for (const [nome, v] of Object.entries(tabela)) if ([].concat(v)[0] === clipe) return { postura, nome };
+/**
+ * De que postura e por trás de que nome de sempre um clipe toca (para a lista "todos os clipes" e as medidas sem tela).
+ * Um clipe pode estar em mais de uma tabela (AttackFist: "Punho" e "Escudo"; IdleFist: "Punho", "Escudo" e a camada
+ * "Cidade"): vale a postura MONTADA (posturaMontada, de montar()) se ela traz o clipe; senão a primeira postura da
+ * tabela; a camada "Cidade" só por último (não é postura). Nome que aponta para ele mesmo é o clipe de base, não conta.
+ */
+export function origemDoClipe(aparencia, clipe, posturaMontada = null) {
+  const posturas = aparencia.posturas || {};
+  const ordem = Object.keys(posturas).filter((p) => p !== CAMADA_CIDADE && p !== posturaMontada);
+  if (posturaMontada && posturaMontada !== CAMADA_CIDADE && posturas[posturaMontada]) ordem.unshift(posturaMontada);
+  if (posturas[CAMADA_CIDADE]) ordem.push(CAMADA_CIDADE);
+  for (const postura of ordem) {
+    for (const [nome, v] of Object.entries(posturas[postura])) if (nome !== clipe && [].concat(v)[0] === clipe) return { postura, nome };
   }
   return { postura: '', nome: clipe };
+}
+
+/**
+ * O jogo toca este clipe com esta postura montada? Sim se o clipe é da própria postura; e sim também se é um clipe de base
+ * (origem sem postura) cujo nome a postura montada NÃO troca: de mãos vazias a tabela "Punho" só troca Idle, Walk, Run,
+ * Attack e Attack2, então Hit, Death e os golpes de habilidade tocam os de base. Attack de mãos vazias não: o jogo toca o
+ * AttackFist. `origem` é o que origemDoClipe devolveu para a mesma postura montada.
+ */
+export function clipeTocaNaPostura(aparencia, clipe, posturaMontada, origem) {
+  if ((origem.postura || '') === (posturaMontada || '')) return true;
+  if (origem.postura) return false;
+  const troca = ((aparencia.posturas || {})[posturaMontada] || {})[clipe];
+  return troca === undefined || [].concat(troca)[0] === clipe;
 }
 
 /**

@@ -4,7 +4,7 @@
 //   node Tools/Bancada/testes/validar_composicao.mjs
 //
 // 1. a composição de exemplo (composicoes/AttackDual_903_903.json) valida, com os valores escritos aqui: as duas fitas
-//    "proposta" (o jogo hoje não liga rastro no AttackDual), o acerto 0,32 "regra";
+//    "proposta" (o campo no_jogo_hoje gravado diz false, de antes do rastro do ataque normal; o estado de hoje é calculado), o acerto 0,32 "regra";
 // 2. ida e volta do formato (texto -> objeto -> texto), também com valores manuais;
 // 3. a regra: TrailWindow, WeaponTrail.Follow (keep, from, força), SkillTrailColor e StartSkillTrail lidos dos .cs do
 //    cliente (só leitura), ImpactFraction do servidor; um golpe Skill… sai com o rastro da direita "regra";
@@ -66,7 +66,9 @@ confere('composicoes/AttackDual_903_903.json valida', ex.erros.length === 0, ex.
 const exc = ex.composicao;
 const TR = (lado) => exc?.trilhas.find((t) => t.id === `rastro_${lado}`);
 const valOri = (o, valor, origem) => o && o.valor === valor && o.origem === origem;
-confere('exemplo: nenhum valor manual; as duas fitas não existem no jogo hoje (no_jogo_hoje: false)', exc && !txtEx.includes('"manual"') && TR('dir').no_jogo_hoje === false && TR('esq').no_jogo_hoje === false);
+// o campo gravado é de antes do rastro do ataque normal (2026-12-10) e NÃO foi regravado: continua false no arquivo; o que o
+// jogo faz hoje é calculado (parte 3, rastroNoJogoHoje) e a diferença é informação (sev 0), sem pesar no estado técnico
+confere('exemplo: nenhum valor manual; o campo no_jogo_hoje GRAVADO diz false nas duas fitas (conservado, não regravado)', exc && !txtEx.includes('"manual"') && TR('dir').no_jogo_hoje === false && TR('esq').no_jogo_hoje === false);
 for (const lado of ['dir', 'esq']) {
   const t = TR(lado);
   confere(`exemplo rastro_${lado}: janela 0,12–0,50, persistência 0,14, começo 0,35 da lâmina, tudo "proposta"`,
@@ -87,7 +89,12 @@ for (const [lado, nome, atraso, semente] of [['dir', 'direita', 0, 1], ['esq', '
     valOri(r.gravidade, 4, 'proposta') && valOri(r.tamanho_min, 0.06, 'proposta') && valOri(r.tamanho_max, 0.14, 'proposta') && valOri(r.semente, semente, 'proposta') &&
     valOri(r.direcao, 'normal_do_alvo', 'proposta'));
 }
-confere('a padrão gerada agora é igual ao exemplo gravado', exc && JSON.stringify(exc) === JSON.stringify(C.normalizar(padrao)));
+// o exemplo gravado guarda a nota de quando foi feito ("só nos golpes Skill…": vencida, e conservada: o arquivo não se regrava
+// sozinho); a padrão de agora diz o estado verdadeiro. Fora a nota dos dois rastros, as duas são iguais campo a campo.
+const semNotaDoRastro = (c) => ({ ...c, trilhas: c.trilhas.map((t) => (t.bloco === 'rastro' ? { ...t, nota: '' } : t)) });
+confere('a padrão gerada agora é igual ao exemplo gravado, fora a nota dos dois rastros', exc && JSON.stringify(semNotaDoRastro(exc)) === JSON.stringify(semNotaDoRastro(C.normalizar(padrao))));
+confere('a nota de rastro da padrão de agora não diz mais que o jogo só liga rastro em habilidade (a do exemplo gravado dizia)',
+  exc && /só nos golpes Skill/.test(TR('dir').nota) && padrao.trilhas.filter((t) => t.bloco === 'rastro').every((t) => !/só nos golpes Skill|NÃO liga rastro/.test(t.nota) && /arquivo exportado/.test(t.nota)));
 confere('postura Dual, armas 903 + 903, nome no jogo Attack', padrao.postura === 'Dual' && padrao.armas.direita === 903 && padrao.armas.esquerda === 903 && padrao.nome_no_jogo === 'Attack');
 confere('duas espadas: dois pontos em cada (lâmina 0,35 e ponta) e um rastro por espada',
   ['espada_dir_base', 'espada_dir_ponta', 'espada_esq_base', 'espada_esq_ponta'].every((id) => C.ancora(padrao, id)) && padrao.trilhas.filter((t) => t.bloco === 'rastro').length === 2);
@@ -126,7 +133,30 @@ confere('cor padrão = SkillTrailColor sem estilo do Game.Skills.cs (e opacidade
 const forca = trail.match(/= (?:power \?\? \()?saturated \? ([0-9.]+)f : ([0-9.]+)f\)?;/); // desde o rastro do ataque normal a força pode vir de fora: `power ?? (saturated ? … : …)`
 confere('força padrão = a do WeaponTrail sem "saturated"', forca && +forca[2] === C.RASTRO_JOGO.forca, forca ? `${forca[2]} (saturado ${forca[1]})` : 'não achei');
 const liga = skills.match(/clip\.StartsWith\("Skill", StringComparison\.Ordinal\) && clip != "(\w+)"/);
-confere('o jogo liga rastro só em "Skill…" menos a guarda (StartSkillTrail)', liga && liga[1] === 'SkillDefense' && C.jogoLigaRastro('SkillSlash') && !C.jogoLigaRastro('SkillDefense') && !C.jogoLigaRastro('Attack'));
+confere('caminho das habilidades: o jogo liga rastro em "Skill…" menos a guarda (StartSkillTrail); jogoLigaRastro é só este caminho', liga && liga[1] === 'SkillDefense' && C.jogoLigaRastro('SkillSlash') && !C.jogoLigaRastro('SkillDefense') && !C.jogoLigaRastro('Attack'));
+// o outro caminho (2026-12-10): o ataque normal liga rastro quando há composição exportada para o clipe real
+const ligaAtaque = skills.match(/played is not \(("\w+"(?: or "\w+")*)\)/);
+confere('caminho do ataque normal: StartAttackTrails só em "Attack"/"Attack2" e só com AttackTrailTable.For(clipe real)',
+  ligaAtaque && JSON.stringify(ligaAtaque[1].match(/\w+/g).filter((x) => x !== 'or')) === '["Attack","Attack2"]' && /AttackTrailTable\.For\(_gear\.SourceClip\(played\)\)/.test(skills));
+// o "no jogo hoje" CALCULADO, com a regra escrita aqui (a lida do código pelo servidor é conferida em validar_f2e0.mjs)
+const RJ0 = { habilidade: { prefixo: 'Skill', excecao: 'SkillDefense', mao: 'direita', origem: 'teste' }, ataque_normal: { nomes: ['Attack', 'Attack2'], pasta: 'P', origem: 'teste' },
+  exportados: [{ arquivo: 'AttackDual.json', clipe: 'AttackDual', rastros: ['direita', 'esquerda'] }, { arquivo: 'Attack.json', clipe: 'Attack', rastros: ['direita'] }], nao_lido: [] };
+const nj = (clipe, nome, lado, r = RJ0) => C.rastroNoJogoHoje(r, { clipe, nome, lado }).liga;
+confere('calculado: ataque normal com arquivo exportado liga (as duas mãos do AttackDual; só a direita do Attack); sem arquivo não liga',
+  nj('AttackDual', 'Attack', 'direita') === true && nj('AttackDual', 'Attack', 'esquerda') === true && nj('Attack', 'Attack', 'direita') === true && nj('Attack', 'Attack', 'esquerda') === false &&
+  nj('Attack2H', 'Attack', 'direita') === false && nj('AttackDual', 'Attack', 'direita', { ...RJ0, exportados: [] }) === false);
+confere('calculado: habilidade liga só na mão direita, a guarda não; clipe que não é golpe não liga; sem a regra lida = null (não calculado)',
+  nj('SkillSlash', 'SkillSlash', 'direita') === true && nj('SkillSlash', 'SkillSlash', 'esquerda') === false && nj('SkillDefense', 'SkillDefense', 'direita') === false &&
+  nj('Walk', 'Walk', 'direita') === false && nj('AttackDual', 'Attack', 'direita', null) === null && nj('AttackDual', 'Attack', 'direita', { ...RJ0, ataque_normal: null }) === null);
+const cnj = exc ? C.conferirNoJogoHoje(RJ0, exc) : [];
+confere('exemplo gravado × calculado: campo false, calculado true nas duas fitas: divergência 1 com a nota (aviso de sev 0: informação, nunca erro nem fora); o arquivo não muda',
+  cnj.length === 2 && cnj.every((x) => x.campo === false && x.calculado === true && x.valor === 1 && x.aviso?.sev === 0 && x.aviso.tipo === 'no_jogo_hoje') && JSON.stringify(exc) === JSON.stringify(C.deTexto(txtEx).composicao));
+confere('sem arquivo exportado o campo false bate com o calculado: divergência 0, sem aviso; sem a regra: sem valor',
+  exc && C.conferirNoJogoHoje({ ...RJ0, exportados: [] }, exc).every((x) => x.valor === 0 && x.aviso === null) && C.conferirNoJogoHoje(null, exc).every((x) => x.valor === null && x.aviso === null));
+const padraoHoje = C.composicaoPadrao({ ...regra, rastroNoJogo: RJ0 });
+confere('padrão com a regra lida: rastros do AttackDual no_jogo_hoje true; os valores seguem "proposta" (o jogo usa os do arquivo exportado); rajadas false',
+  padraoHoje.trilhas.filter((t) => t.bloco === 'rastro').every((t) => t.no_jogo_hoje === true && t.inicio.origem === 'proposta' && t.persistencia.origem === 'proposta' && /arquivo exportado/.test(t.nota)) &&
+  padraoHoje.trilhas.filter((t) => t.bloco === 'rajada').every((t) => t.no_jogo_hoje === false) && C.validar(padraoHoje).length === 0);
 // um golpe que o jogo faz hoje: SkillSlash com a 903 só na direita
 const m1 = montar(indice, 903, null);
 const skill = C.composicaoPadrao(C.regraDe(indice, m1, { nome: 'SkillSlash', clipe: 'SkillSlash' }, { direita: 903, esquerda: null }, { direita: true, esquerda: false }, false));

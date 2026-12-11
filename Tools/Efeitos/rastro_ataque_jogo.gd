@@ -52,6 +52,8 @@ var enabled := true
 var test_folder := ""
 var failures: Array = []
 var result := {}
+# F2-E0: o maior numero de desenhos de composicao (rajada/fita compostas) visto em cena em qualquer quadro; tem de ser 0
+var composed_max := 0
 # o golpe neste quadro e no anterior (para ver quando um golpe comeca)
 var st: Dictionary = {}
 var prev_attack := false
@@ -74,6 +76,9 @@ func finish() -> void:
 	if done:
 		return
 	done = true
+	result["compostos_em_cena_max"] = composed_max
+	if composed_max > 0:
+		failures.append("apareceu desenho de composicao (rajada ou fita composta) em cena: %d; o jogo so pode ligar o rastro da arma" % composed_max)
 	result["falhas"] = failures
 	result["ok"] = failures.is_empty()
 	if out_dir != "":
@@ -172,6 +177,7 @@ func basic_case(c: Dictionary) -> Dictionary:
 	for f in 900:
 		var began: bool = await tick()
 		var tr: Dictionary = helper.Trails(game)
+		composed_max = maxi(composed_max, int(tr.get("compostos", 0)))
 		worst = maxf(worst, overstay(tr))
 		if began and swings.size() < SWINGS:
 			cur = {"n": swings.size() + 1, "clipe": st["clipe"], "clipe_real": st["clipe_real"], "velocidade": st["velocidade"],
@@ -238,6 +244,7 @@ func long_window_case(source: String) -> Dictionary:
 	for f in 600:
 		var began: bool = await tick()
 		var tr: Dictionary = helper.Trails(game)
+		composed_max = maxi(composed_max, int(tr.get("compostos", 0)))
 		if began and began_at < 0:
 			began_at = f
 			out["fitas"] = tr["do_ataque"]
@@ -286,6 +293,7 @@ func hurt_and_die_case() -> Dictionary:
 	for f in 700:
 		var began: bool = await tick()
 		var tr: Dictionary = helper.Trails(game)
+		composed_max = maxi(composed_max, int(tr.get("compostos", 0)))
 		if stage == 0 and began:
 			stage = 1
 		elif stage == 1 and phase() >= 0.22 and int(tr["do_ataque"]) > 0:
@@ -379,6 +387,17 @@ func _run() -> void:
 		helper.UseFolder(test_folder)
 	result["composicoes_de_teste"] = source != ""
 	result["tabela"] = helper.Table()
+	# F2-E0: com as composicoes do proprio jogo, o AttackDual.json traz 2 rajadas e o alvo, e o leitor anota que ficaram
+	# de fora. A linha descreve o ARQUIVO, nao o que o leitor usa: se ela sumir, o arquivo exportado mudou e isso pede
+	# olhar. Quem prova que nenhuma rajada de composicao nasce no golpe e a contagem "compostos" (tem de ser 0 em todo
+	# quadro); ela so ve os desenhos de composicao (ComposedBurstView, ComposedTrailMesh), nao um efeito ligado a mao.
+	if source == "":
+		var dual_left := ""
+		for line in result["tabela"].get("de_fora", []):
+			if str(line).begins_with("AttackDual.json:"):
+				dual_left = str(line)
+		if not dual_left.contains("2 rajada"):
+			failures.append("o leitor do jogo nao anotou as 2 rajadas do AttackDual.json como deixadas de fora (anotado: '%s')" % dual_left)
 	print("chave %s; clipes com fita: %s" % ["ligada" if enabled else "DESLIGADA", str(result["tabela"]["clipes"])])
 
 	# um trecho de campo livre: ao lado de um monstro fora da cidade, com os vizinhos adormecidos

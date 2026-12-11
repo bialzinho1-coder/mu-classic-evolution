@@ -2,12 +2,15 @@
 //
 // Tudo é função do tempo do clipe (determinístico): o rastro no instante t se calcula amostrando o clipe em passos fixos
 // dentro de [t − persistência, t] ∩ janela, pelas contas de glb.js (sample → fk → âncora). Não usa o relógio da tela:
-// dá o mesmo resultado tocando, quadro a quadro, para trás, em qualquer velocidade, e no Node.
+// dá o mesmo resultado tocando, quadro a quadro, para trás, em qualquer velocidade de reprodução, e no Node.
 // A fita segue WeaponTrail.cs: uma amostra (base, ponta) por instante; cada uma apaga em "persistência" segundos com
 // vida = 1 − idade/persistência e opacidade = vida² (a base com 25% da opacidade da ponta).
+// A persistência é em segundos de TEMPO REAL (formato da composição; o keep do WeaponTrail): com o golpe a v× ela cobre
+// persistência × v segundos do CLIPE (tempo.js). v é a "velocidade do golpe" do contexto (padrão 1: os números de sempre).
 
 import { posicao, ESCALA } from './ancoras.js';
 import { acerto, TIPOS_ANCORA, BLOCOS } from './composicao.js';
+import { conferirVelocidade, velocidadeDe, paraClipe, paraReal, textoDaVelocidade } from './tempo.js';
 
 export const PASSO = 1 / 120;          // s do clipe entre amostras (o jogo amostra a cada quadro da tela, ~1/60, e alisa)
 
@@ -25,13 +28,23 @@ export const LIMITES_EFEITO = {
   particulas_max: 64,      // por rajada (amarelo): teto provisório de custo e de leitura
   tamanho_max: 0.27,       // m: partícula maior que 15% da altura do herói (1,8 m) (amarelo)
   tamanho_min: 0.01,       // m: partícula menor que isto some na tela (amarelo)
+  // F2-E2: clarão (clarao.js); os dois têm par em perfis/efeito_ataque_fisico.json (clarao.sobra e clarao.apaga_de_repente)
+  clarao_sobra_max: 0,     // s de tempo real: luz acesa mais que isto depois do fim do clipe (amarelo)
+  clarao_fim_max: 0,       // energia: curva que termina acima disto = a luz some de um quadro para o outro (amarelo)
   motivo: 'Propostos pela bancada (rodadas 5 e 6). Nenhum vem do jogo; ajustar quando o Diretor julgar os primeiros golpes.',
 };
 
-/** Contexto de um clipe montado: { sk, clip, duracao, armas, cache } (cache das poses por instante). */
-export function contexto(sk, clip, duracao, armas) {
-  return { sk, clip, duracao, armas, cache: new Map() };
+/**
+ * Contexto de um clipe montado: { sk, clip, duracao, armas, velocidade, cache } (cache das poses por instante do clipe).
+ * velocidade: a velocidade do golpe (tempo.js; padrão 1 = o clipe a 1×). Número que não é finito e maior que 0: erro.
+ */
+export function contexto(sk, clip, duracao, armas, velocidade) {
+  return { sk, clip, duracao, armas, velocidade: conferirVelocidade(velocidade), cache: new Map() };
 }
+/** O mesmo clipe montado com outra velocidade do golpe (as poses por instante do clipe são as mesmas: o cache é o mesmo). */
+export const naVelocidade = (ctx, velocidade) => ({ ...ctx, velocidade: conferirVelocidade(velocidade) });
+/** A persistência da trilha em s do CLIPE na velocidade do golpe do contexto: persistência (s reais) × v. */
+export const persistenciaNoClipe = (ctx, trilha) => paraClipe(trilha.persistencia.valor, velocidadeDe(ctx));
 /** Pose (mundo das juntas) no instante s do clipe, com cache. */
 export function poseEm(ctx, s) {
   const k = Math.round(s * 1e6);
@@ -48,11 +61,14 @@ const pontoEm = (ctx, comp, id, s) => {
   return a ? posicao(a, ctx.sk, poseEm(ctx, s), ctx.armas, comp.alvo).p : null;
 };
 
-/** Os instantes amostrados da trilha em t: grade fixa k·PASSO dentro de [a, b], mais as duas pontas. */
+/**
+ * Os instantes amostrados da trilha em t (s do clipe): grade fixa k·PASSO dentro de [a, b], mais as duas pontas, com
+ * a = max(t − persistência × v, início·T) e b = min(t, fim·T); v = a velocidade do golpe do contexto.
+ */
 export function instantes(ctx, trilha, t) {
   const T = ctx.duracao;
   const ini = Math.max(0, trilha.inicio.valor * T), fim = Math.min(T, trilha.fim.valor * T);
-  const a = Math.max(t - trilha.persistencia.valor, ini), b = Math.min(t, fim);
+  const a = Math.max(t - persistenciaNoClipe(ctx, trilha), ini), b = Math.min(t, fim);
   if (!(b > a)) return [];
   const out = [a];
   for (let k = Math.floor(a / PASSO) + 1; k * PASSO < b - 1e-9; k++) if (k * PASSO > a + 1e-9) out.push(k * PASSO);
@@ -62,10 +78,11 @@ export function instantes(ctx, trilha, t) {
 
 /**
  * A fita de uma trilha no instante t (s do clipe): { id, pontos: [{ s, base, ponta, vida, alfa }] } em espaço do modelo.
+ * vida = 1 − (t − s) ÷ (persistência × v), presa a 0–1: (t − s) ÷ v é a idade da amostra em tempo real.
  * Menos de 2 pontos = nada na tela.
  */
 export function fita(ctx, comp, trilha, t) {
-  const keep = trilha.persistencia.valor;
+  const keep = persistenciaNoClipe(ctx, trilha);
   const pontos = [];
   for (const s of instantes(ctx, trilha, t)) {
     const base = pontoEm(ctx, comp, trilha.de, s), ponta = pontoEm(ctx, comp, trilha.ate, s);
@@ -87,8 +104,8 @@ export const fitas = (ctx, comp, t) => comp.trilhas.filter((tr) => tr.ligado && 
  * (efeitos_registro.js): [{ metrica, valor, evidencia }]. Os textos (out) não mudam; nada a mais é calculado.
  */
 export function diagnosticar(ctx, comp, med = null) {
-  const out = [], L = LIMITES_EFEITO, T = ctx.duracao;
-  const poe = (metrica, valor, evidencia) => { if (med) med.push({ metrica, valor, evidencia }); };
+  const out = [], L = LIMITES_EFEITO, T = ctx.duracao, golpeV = velocidadeDe(ctx);
+  const poe = (metrica, valor, evidencia) => { if (med) med.push({ metrica, valor, evidencia, velocidade: golpeV }); };
   const naoResolvem = [];
   const w0 = poseEm(ctx, 0);
   const usadas = new Set(comp.trilhas.filter((t) => BLOCOS.includes(t.bloco) && t.ligado).flatMap((t) => (t.bloco === 'rastro' ? [t.de, t.ate] : [t.onde?.ancora])));
@@ -150,9 +167,11 @@ export function diagnosticar(ctx, comp, med = null) {
           (lento > 0 ? `quase parada (< ${num(L.ponta_lenta)} m/s) em ${Math.round(frac * 100)}% da janela (${trechos}).` : 'nunca quase parada.'),
       });
     }
-    const sobra = fim * T + keep - T;
-    poe('rastro.sobra', Math.max(0, sobra), { trilha: tr.id, quadro: null, pct: Math.min(100, fim * 100), s: Math.min(T, fim * T), persistencia_s: keep });
-    if (sobra > 1e-6) out.push({ sev: 1, tipo: 'sobra', trilha: tr.id, valor: sobra, texto: `${quem}: ainda está sumindo quando o clipe acaba (sobram ${num(sobra, 3)} s).` });
+    // tempo real na velocidade do golpe: a janela fecha em fim·T ÷ v, a fita some persistência depois, o clipe acaba em T ÷ v
+    const sobra = paraReal(fim * T, golpeV) + keep - paraReal(T, golpeV);
+    poe('rastro.sobra', Math.max(0, sobra), { trilha: tr.id, quadro: null, pct: Math.min(100, fim * 100), s: Math.min(T, fim * T), persistencia_s: keep, persistencia_no_clipe_s: paraClipe(keep, golpeV) });
+    if (sobra > 1e-6) out.push({ sev: 1, tipo: 'sobra', trilha: tr.id, valor: sobra,
+      texto: `${quem}: ainda está sumindo quando o clipe acaba (sobram ${num(sobra, 3)} s${golpeV === 1 ? '' : ` de tempo real, com o golpe a ${textoDaVelocidade(golpeV)}`}).` });
   }
   return out;
 }

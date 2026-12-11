@@ -226,3 +226,6 @@
 | 214 | Dentro da cidade o Dark Knight guarda a arma nas costas e fica de mãos vazias | 🟡 No jogo para teste; veredito do Dir… | 251 |  |
 | 215 | Armas de duas mãos: as cinco habilidades que soltavam a mão esquerda ganham variante de duas mãos | 🟡 No jogo para teste; veredito do Dir… | 252 |  |
 | 216 | Sem arma o Dark Knight dá soco, alternando as mãos, e anda de mãos vazias | 🟡 No jogo para teste; veredito do Dir… | 253 |  |
+| 217 | Rumo dos efeitos e das animações do Dark Knight: a própria arma como efeito, uma criação por vez com a referência do Diretor, depois da bancada… | 🟡 Rumo registrado; Fase 2 em andamento | 254 |  |
+| 218 | Bancada, Fase 2, Entrega 0 (F2-E0): a velocidade do golpe entra nas contas dos efeitos e o pendente da Fase 1 fica fechado | ✅ Aprovado | 255 |  |
+| 219 | Bancada, Fase 2, Entregas 1 e 2 (F2-E1 e F2-E2): o rastro de habilidade e o clarão passam a caber na composição (formato 1.2) | ✅ Aprovado | 256 |  |

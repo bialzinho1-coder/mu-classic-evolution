@@ -317,12 +317,15 @@
     <details id="painel-efeitos">
       <summary>Efeitos (composição)</summary>
       <div class="linha-ef"><button id="ef-nova" title="A composição padrão do clipe na tela: proposta a partir das regras do jogo; cada valor diz se é regra (o jogo usa hoje neste clipe) ou proposta">Nova pelo padrão</button><button id="ef-desligar" disabled>Desligar</button><button id="ef-ancoras" aria-pressed="false" title="Tecla A: as âncoras com o nome">Âncoras</button></div>
+      <div class="campo"><label for="ef-velocidade" title="A velocidade em que o JOGO tocaria este golpe (velocidade de ataque). Entra nas contas dos efeitos: persistência e vida são segundos de tempo real, o atraso da rajada anda com o clipe. 1 = os números de sempre. Não muda a reprodução da bancada.">Velocidade do golpe (×, entra nas contas)</label>
+        <div class="linha-ef"><input id="ef-velocidade" type="number" step="any" value="1" inputmode="decimal" style="width:6em" aria-describedby="ef-velocidade-nota"><span id="ef-velocidade-atalhos"></span></div>
+        <p id="ef-velocidade-nota" class="nota-pequena" aria-live="polite"></p></div>
       <div id="ef-corpo"></div>
       <div class="linha-ef"><input id="ef-nome" type="text" maxlength="60" aria-label="Nome da composição" placeholder="nome"><button id="ef-salvar">Salvar</button></div>
       <div id="ef-msg" class="nota-pequena" aria-live="polite"></div>
       <h2>Gravadas</h2>
       <ul id="ef-lista"></ul>
-      <p class="nota-pequena">Tempos em % do clipe (escalam com a velocidade do golpe); persistência em segundos de tempo real (não escala). A velocidade de reprodução da bancada é só lente. "regra" = o jogo usa hoje neste clipe; "proposta" = tirado de outra regra do jogo ou sugerido pela bancada; "manual" = alguém mexeu. Arraste as alças nas trilhas embaixo da barra de quadros.</p>
+      <p class="nota-pequena">Tempos em % do clipe (escalam com a velocidade do golpe); persistência e vida em segundos de tempo real (não escalam); o atraso da rajada em segundos do clipe a 1×. "Velocidade do golpe" é a do jogo e entra nas contas (a 1× nada muda); a velocidade de reprodução da bancada (0,25× a 1×, embaixo) é só lente e não entra em conta nenhuma. "regra" = o jogo usa hoje neste clipe; "proposta" = tirado de outra regra do jogo ou sugerido pela bancada; "manual" = alguém mexeu. Arraste as alças nas trilhas embaixo da barra de quadros.</p>
     </details>
     <h2>Arma</h2>
     <div class="campo"><label for="arma">Mão direita</label><select id="arma"></select></div>

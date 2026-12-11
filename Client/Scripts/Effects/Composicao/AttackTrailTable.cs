@@ -22,6 +22,16 @@ internal readonly record struct AttackTrail(string Id, bool Right, double Start,
 /// composição é só conferido contra a regra (aviso se diferir); o instante do dano continua sendo o do jogo.
 /// Sem a pasta, sem arquivo para o clipe ou com a composição inválida: sem rastro naquele clipe, nunca erro no meio do jogo.
 /// Desliga tudo: <c>MU_RASTRO_ATAQUE=0</c> no ambiente, ou <c>-- --sem-rastro-ataque</c> na linha de comando.
+/// <para>
+/// SÓ RASTROS, DE PROPÓSITO. Do arquivo esta tabela tira as trilhas de bloco "rastro" ligadas e mais nada. As RAJADAS, o
+/// ALVO de treino e qualquer bloco que este leitor não conhece ficam de fora, mesmo vindo ligados no arquivo: os arquivos
+/// exportados carregam a composição inteira da bancada (o AttackDual.json traz duas rajadas e o alvo), e isso é proposta
+/// que o Diretor nunca viu no jogo. A garantia está no tipo: um <see cref="AttackTrail"/> só tem campos de fita, e
+/// <see cref="Load"/> só percorre <c>Trails</c>. O que cada arquivo trazia e ficou de fora fica anotado em
+/// <see cref="LeftOut"/> (informação para os testes e o registro; não é aviso e não vai para o log do jogo).
+/// Quem for ligar rajada no jogo NÃO deve fazê-lo só porque estes arquivos já as trazem: é mudança de jogo (identidade
+/// visual do combate) e pede decisão do Diretor.
+/// </para>
 /// </summary>
 internal static class AttackTrailTable
 {
@@ -33,6 +43,7 @@ internal static class AttackTrailTable
 
     private static Dictionary<string, AttackTrail[]>? _byClip;
     private static readonly List<string> Notes = new();
+    private static readonly List<string> Unused = new();
 
     /// <summary>
     /// As fitas do clipe real (o que toca por trás do nome, HeroGearView.SourceClip); nulo se não há, ou com a chave
@@ -55,6 +66,21 @@ internal static class AttackTrailTable
     internal static IReadOnlyList<string> LastNotes => Notes;
 
     /// <summary>
+    /// O que os arquivos da última leitura traziam ALÉM dos rastros e esta tabela deixou de fora de propósito: uma linha
+    /// por arquivo que tinha algo (quantas rajadas, o alvo, e o que o leitor da composição pulou). Vazio = todos os
+    /// arquivos só tinham rastros. É a conferência de que daqui não sai rajada: um teste pode exigir, por exemplo, que
+    /// o AttackDual.json apareça aqui com 2 rajadas e que nenhum nó de rajada nasça no golpe.
+    /// </summary>
+    internal static IReadOnlyList<string> LeftOut
+    {
+        get
+        {
+            _byClip ??= LoadSafely(Folder);
+            return Unused;
+        }
+    }
+
+    /// <summary>
     /// A leitura que o jogo usa: o rastro é só aparência e é chamado no meio do ataque (antes de o golpe ir ao servidor),
     /// então nenhuma falha de leitura pode passar daqui. Se falhar, o jogo fica sem rastro e não tenta de novo a cada golpe.
     /// </summary>
@@ -72,6 +98,7 @@ internal static class AttackTrailTable
     {
         var table = new Dictionary<string, AttackTrail[]>();
         Notes.Clear();
+        Unused.Clear();
         using var dir = DirAccess.Open(folder);
         if (dir is null) return table; // sem a pasta: sem rastro, sem aviso
         foreach (var file in dir.GetFiles().Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.Ordinal))
@@ -85,6 +112,8 @@ internal static class AttackTrailTable
                     Note($"{file}: já há uma composição para o clipe {c.Clip}; esta fica de fora");
                     continue;
                 }
+                // Só os rastros (c.Trails). Rajadas, alvo e blocos desconhecidos ficam de fora de propósito: ver o
+                // comentário da classe. Não acrescente aqui a leitura de c.Bursts sem decisão do Diretor.
                 var trails = new List<AttackTrail>();
                 foreach (var t in c.Trails)
                 {
@@ -92,6 +121,7 @@ internal static class AttackTrailTable
                     else Note($"{file}: rastro {t.Id} fica de fora ({why})");
                 }
                 table[c.Clip] = trails.ToArray();
+                if (Rest(c) is { Length: > 0 } rest) Unused.Add($"{file}: {rest}");
                 // o dano sai no instante da regra do jogo; a composição só diz onde a bancada supôs que ele estava
                 var rule = WeaponLooks.TimingOf(c.Clip)?.Impact ?? AnimationRules.ImpactFractionOf(c.Clip);
                 if (c.Impact is { } impact && Math.Abs(impact - rule) > 1e-4)
@@ -120,14 +150,28 @@ internal static class AttackTrailTable
             why = $"o \"de\" ({t.From}) tem de ser um ponto da lâmina da mesma arma";
         else if (!(Math.Min(1, t.End) > Math.Max(0, t.Start)))
             why = "a janela é vazia";
-        else if (!(t.Keep > 0))
-            why = "a persistência tem de ser maior que zero";
+        else if (!EffectComposition.IsTrailKeep(t.Keep))
+            // a mesma faixa que a bancada exige para gravar a composição: o jogo não aceita o que ela recusa
+            why = $"a persistência ({t.Keep} s) está fora da faixa do formato: mais de 0 e até {EffectComposition.MaxTrailKeep} s";
         if (why.Length > 0) return null;
         return new AttackTrail(t.Id, to!.Right, Math.Max(0, t.Start), Math.Min(1, t.End), t.Keep, (float)from!.Fraction,
             new Color((float)t.R, (float)t.G, (float)t.B, (float)t.Opacity), (float)t.Power);
     }
 
     private static bool Shifted(AnchorDef a) => a.Offset is { } o && o.Length > 1e-9;
+
+    /// <summary>O que a composição traz além dos rastros (e que esta tabela não usa); vazio se não traz nada.</summary>
+    private static string Rest(EffectComposition c)
+    {
+        var parts = new List<string>();
+        if (c.Bursts.Count > 0) parts.Add($"{c.Bursts.Count} rajada(s) ligada(s) ({string.Join(", ", c.Bursts.Select(b => b.Id))})");
+        // F2-E1/E2: o leitor já entende o clarão e o rastro saturado, mas o jogo não os desenha; continuam anotados aqui
+        if (c.Flashes.Count > 0) parts.Add($"{c.Flashes.Count} clarão(ões) ligado(s) ({string.Join(", ", c.Flashes.Select(f => f.Id))})");
+        if (c.Trails.Any(t => t.Saturate || t.Core != TrailDef.DefaultCore)) parts.Add("saturar e miolo dos rastros (o jogo desenha sem eles)");
+        if (c.Target is not null) parts.Add("o alvo de treino");
+        parts.AddRange(c.Warnings);
+        return parts.Count == 0 ? "" : string.Join("; ", parts) + ": de fora, daqui só saem rastros";
+    }
 
     private static void Note(string text)
     {

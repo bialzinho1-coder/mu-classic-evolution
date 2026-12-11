@@ -39,8 +39,18 @@ const tabela = L.correcoes();
 console.log('== 1. efeitos no mesmo registro');
 const m = medirComposicao(indice, base);
 const ef = m.registros.filter((r) => r.grupo === 'efeito');
-confere('golpe + efeitos numa lista, com a mesma contagem (28 dentro, 5 fora, 48 medidas, 2 artístico)',
-  m.contagem.dentro === 28 && m.contagem.fora === 5 && m.contagem.medidas === 48 && m.contagem.artistico === 2, JSON.stringify(m.contagem));
+// F2-E0: dentro e fora são os de antes (28 e 5). As medidas sem referência passam de 48 a 50: o campo no_jogo_hoje (false,
+// gravado antes do rastro do ataque normal) dos dois rastros diverge do jogo de hoje (há AttackDual.json exportado), mas é
+// campo de registro vencido, não medida do efeito: não conta como fora nem muda o estado; o arquivo não é regravado
+confere('golpe + efeitos numa lista, com a mesma contagem (28 dentro, 5 fora, 50 medidas, 2 artístico)',
+  m.contagem.dentro === 28 && m.contagem.fora === 5 && m.contagem.medidas === 50 && m.contagem.artistico === 2 && m.contagem.erros_objetivos === 0, JSON.stringify(m.contagem));
+const njs = ef.filter((r) => r.metrica === 'rastro.no_jogo_hoje');
+confere('no_jogo_hoje × jogo de hoje: um registro por rastro, medida sem referência (sem esperado, sem gravidade, nem dentro nem fora), com o campo, o calculado e o arquivo exportado na evidência',
+  njs.length === 2 && njs.every((r) => r.classe === 'medida' && r.estado === 'sem referência' && r.gravidade === null && r.esperado === null && r.valor === 1 && r.evidencia.no_arquivo === false && r.evidencia.calculado === true &&
+    r.evidencia.como === 'ataque_normal' && r.evidencia.arquivo_exportado === 'AttackDual.json'), JSON.stringify(njs.map((r) => [r.classe, r.estado, r.gravidade, r.evidencia.calculado])));
+confere('todo registro de efeito declara a velocidade do golpe (1 no padrão) e as medidas de tempo dizem em que tempo estão',
+  ef.every((r) => r.velocidade_do_golpe === 1) && m.velocidade === 1 && ef.filter((r) => ['rastro.sobra', 'rajada.sobra', 'rajada.atraso'].includes(r.metrica)).every((r) => /tempo real/.test(r.tempo)) &&
+  ef.filter((r) => ['rastro.ponta_lenta', 'alvo.atravessa_antes'].includes(r.metrica)).every((r) => /clipe a 1×/.test(r.tempo)));
 confere('todo registro de efeito tem os campos do registro', ef.every((r) => ['metrica', 'valor', 'esperado', 'tolerancia', 'classe', 'gravidade', 'evidencia', 'sugestao', 'origem_do_limite', 'data', 'ferramenta'].every((k) => k in r)));
 confere('"erro objetivo" só nos itens de contrato', ef.filter((r) => r.classe === 'erro objetivo').every((r) => CONTRATO.has(r.metrica)) && ef.some((r) => r.classe === 'erro objetivo'));
 confere('limite só "proposta da bancada" nunca é erro objetivo (perfil de efeito)', Object.values(L.perfisDeEfeito().get('efeito_ataque_fisico').metricas).every((e) => !(e.classe === 'erro objetivo' && /^proposta/.test(e.fonte))));
@@ -157,7 +167,9 @@ const ra2 = ciclo({ comp: base, tabela, contexto: cxr, max: 3, medir: medirDe })
 const pa = ra2.mudancas.map((x) => `${x.trilha}.${x.campo}:${x.antes}→${x.depois}`).join(' ');
 confere('(a) AttackDual: a janela do rastro_dir vai para a execução da direita (0,12→0,25, 0,5→0,365)', pa === 'rastro_dir.inicio:0.12→0.25 rastro_dir.fim:0.5→0.365', pa);
 confere('(a) ponta quase parada do rastro_dir: fora → dentro; nada que estava dentro saiu', ra2.rodadas[0].comparacao.some((c) => c.chave === 'rastro.ponta_lenta|rastro_dir' && c.estado_depois === 'dentro') && !ra2.rodadas[0].desfeita);
-confere('(a) AttackDual: 29 de 33 dentro, 4 sem correção conhecida (lâminas ao alvo, rajadas longe da lâmina)', ra2.resumo.dentro === 29 && ra2.resumo.n === 33 && ra2.resumo.sem_correcao.length === 4 && /decisão do Diretor/.test(ra2.resumo.sem_correcao[0].motivo));
+confere('(a) AttackDual: 29 de 33 dentro, 4 sem correção conhecida (lâminas ao alvo, rajadas longe da lâmina); o campo no_jogo_hoje não entra na conta e o ciclo nunca o toca',
+  ra2.resumo.dentro === 29 && ra2.resumo.n === 33 && ra2.resumo.sem_correcao.length === 4 && /decisão do Diretor/.test(ra2.resumo.sem_correcao[0].motivo) &&
+  !ra2.resumo.sem_correcao.some((x) => /no_jogo_hoje/.test(x.chave)) && ra2.final.trilhas.filter((t) => t.bloco === 'rastro').every((t) => t.no_jogo_hoje === false));
 confere('(a) o valor mudado leva origem ajuste_do_ciclo e a rodada', ra2.final.trilhas[0].inicio.origem === 'ajuste_do_ciclo' && ra2.final.trilhas[0].inicio.ciclo.rodada === 1 && ra2.final.trilhas[0].inicio.ciclo.correcao === 'janela_na_execucao');
 confere('(a) a composição do ciclo continua válida (os dois validadores: JS aqui)', C.validar(ra2.final).length === 0);
 const b = copia(base); b.trilhas[3].quando.atraso_s.valor = 0.2;

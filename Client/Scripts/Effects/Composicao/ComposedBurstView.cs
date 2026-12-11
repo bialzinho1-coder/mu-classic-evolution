@@ -12,6 +12,10 @@ namespace MUClassicEvolution.Client.Effects.Composicao;
 /// Uma MultiMesh com uma esfera de 1 m de diâmetro: a escala de cada instância é o tamanho da partícula em metros.
 /// Fica no mundo (TopLevel): depois de nascer, as partículas não acompanham a arma nem o herói.
 /// Some sozinha: no primeiro <see cref="Show"/> com t depois de <see cref="End"/> o nó sai da cena.
+/// Tempo: t e o disparo são s do clipe; a vida é s de tempo real. Com o golpe a v× (<see cref="StrikeSpeed"/>, padrão 1)
+/// a idade é (t − disparo) ÷ v: a rajada nasce no mesmo instante do clipe e dura vida·v segundos dele.
+/// NINGUÉM NO JOGO DISPARA ESTA RAJADA: só o ajudante de teste (Tools/Efeitos/AjudanteComposicao.cs). As rajadas que as
+/// composições exportadas trazem são proposta que o Diretor ainda não viu no jogo; ligá-las é mudança de jogo, decisão dele.
 /// </summary>
 public partial class ComposedBurstView : MultiMeshInstance3D
 {
@@ -23,8 +27,11 @@ public partial class ComposedBurstView : MultiMeshInstance3D
 
     public string BurstId => _burst.Id;
 
-    /// <summary>s do clipe em que a última partícula some (disparo + vida).</summary>
-    public double End => _shot.S + _burst.Life;
+    /// <summary>A velocidade do golpe com que a rajada foi armada (1 = o clipe a 1×).</summary>
+    public double StrikeSpeed { get; private set; } = CompositionMath.DefaultStrikeSpeed;
+
+    /// <summary>s do clipe em que a última partícula some: disparo + vida·v (a vida é tempo real).</summary>
+    public double End => EffectComposition.BurstEnd(_burst, _shot, StrikeSpeed);
 
     /// <summary>Quantas partículas estão desenhadas agora (0 antes do disparo e depois da vida).</summary>
     public int Alive => Multimesh.VisibleInstanceCount;
@@ -36,14 +43,19 @@ public partial class ComposedBurstView : MultiMeshInstance3D
     /// até o <see cref="Show"/> de um instante dentro da vida.
     /// <paramref name="amount"/>: fração das partículas a desenhar (as opções de gráficos, <see cref="Vfx.Amount"/>); as
     /// que ficam são as primeiras da mesma sequência, então a conta de cada uma não muda.
+    /// <paramref name="strikeSpeed"/>: a velocidade do golpe (o SpeedScale com que o clipe toca); tem de ser finita e
+    /// maior que 0. Sem dizer, 1×: o desenho de sempre.
     /// </summary>
-    public static ComposedBurstView Fire(Node parent, BurstDef burst, BurstShot shot, CompositionSpace space, float amount = 1f)
+    public static ComposedBurstView Fire(Node parent, BurstDef burst, BurstShot shot, CompositionSpace space, float amount = 1f,
+        double strikeSpeed = CompositionMath.DefaultStrikeSpeed)
     {
+        strikeSpeed = CompositionMath.CheckSpeed(strikeSpeed); // antes de criar o nó: velocidade que não serve não deixa nó solto
         var view = new ComposedBurstView
         {
             Name = Vfx.Prefix + "ComposedBurst_" + burst.Id, TopLevel = true, CastShadow = ShadowCastingSetting.Off,
             MaterialOverride = Vfx.Glow(0f, 0f),
             _burst = burst, _shot = shot, _space = space, _births = burst.Births(shot.Dir), _amount = Math.Clamp(amount, 0f, 1f),
+            StrikeSpeed = strikeSpeed,
             Multimesh = new MultiMesh
             {
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = UnitSpark,
@@ -66,11 +78,11 @@ public partial class ComposedBurstView : MultiMeshInstance3D
             QueueFree();
             return false;
         }
-        var particles = CompositionMath.Particles(_shot.P, _shot.S, t, _burst.Life, _burst.Gravity, _burst.SizeEnd, _births);
+        var particles = CompositionMath.Particles(_shot.P, _shot.S, t, _burst.Life, _burst.Gravity, _burst.SizeEnd, _births, StrikeSpeed);
         var shown = Math.Min(particles.Length, (int)MathF.Round(particles.Length * _amount));
         Multimesh.VisibleInstanceCount = shown;
         if (shown == 0) return true;
-        var l = CompositionMath.LifeFraction(t, _shot.S, _burst.Life);
+        var l = CompositionMath.LifeFraction(t, _shot.S, _burst.Life, StrikeSpeed);
         var rgb = _burst.ColorStart.Lerp(_burst.ColorEnd, l);
         var color = new Color((float)rgb.X, (float)rgb.Y, (float)rgb.Z, (float)(_burst.OpacityStart + (_burst.OpacityEnd - _burst.OpacityStart) * l));
         for (var i = 0; i < shown; i++)

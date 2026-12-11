@@ -160,6 +160,183 @@ def velocidades():
             "origem": "MovementRules.cs (TownWalkSpeed, RunSpeed) e Tools/Blender/heroi/movimentos.py (WALK_CLIP_SPEED, RUN_CLIP_SPEED)"}
 
 
+def velocidade_do_golpe():
+    """A faixa da velocidade do golpe que o jogo usa (AnimationRules.MinActionSpeed / MaxActionSpeed: o ActionSpeed do
+    servidor e o SpeedScale do cliente ficam dentro dela). Sem conseguir ler: None (a bancada nao inventa a faixa; a conta
+    de tempo real vale para qualquer velocidade maior que 0 e so o aviso de "fora da faixa" deixa de existir)."""
+    m = re.search(r"const float MinActionSpeed\s*=\s*([0-9.]+)f?\s*,\s*MaxActionSpeed\s*=\s*([0-9.]+)f?", ler(PERSIST / "AnimationRules.cs"))
+    if not m:
+        return None
+    return {"min": float(m.group(1)), "max": float(m.group(2)), "padrao": 1.0,
+            "origem": "AnimationRules.cs (MinActionSpeed, MaxActionSpeed)"}
+
+
+def _lado_do_rastro(comp, trilha):
+    """A mao da arma se a trilha e um rastro LIGADO que vai ate a PONTA de uma arma; senao None."""
+    if not isinstance(trilha, dict) or trilha.get("bloco") != "rastro" or trilha.get("ligado") is not True:
+        return None
+    for a in comp.get("ancoras") or []:
+        if isinstance(a, dict) and a.get("id") == trilha.get("ate"):
+            return a.get("arma") if a.get("tipo") == "arma" and a.get("ponto") == "ponta" and a.get("arma") in ("direita", "esquerda") else None
+    return None
+
+
+def rastro_no_jogo():
+    """Quando o jogo liga rastro de arma HOJE (P-24), lido do codigo do cliente por expressao regular, mais os arquivos
+    exportados que o ataque normal le. Nada aqui e escrito a mao: condicao que nao foi achada fica None e entra em
+    nao_lido (a pagina diz "nao calculado" em vez de adivinhar).
+      habilidade     Game.Skills.cs StartSkillTrail: clip.StartsWith("Skill") && clip != "SkillDefense"; so a mao direita
+                     (StartWeaponTrail segue _sword).
+      ataque_normal  Game.Skills.cs StartAttackTrails: played is ("Attack" or "Attack2") e AttackTrailTable.For(clipe real);
+                     a pasta e a de AttackTrailTable.Folder.
+      exportados     um por arquivo .json da pasta, na ordem em que o jogo le (nome, ordinal; o primeiro de cada clipe
+                     vence): arquivo, clipe, a composicao de origem e as maos com rastro ligado ate a ponta da arma.
+    Nao refaz as outras recusas do leitor do jogo (AttackTrailTable.Convert, EffectComposition.Parse)."""
+    cliente = RAIZ / "Client"
+    skills = ler(cliente / "Scripts" / "Game.Skills.cs")
+    tabela = ler(cliente / "Scripts" / "Effects" / "Composicao" / "AttackTrailTable.cs")
+    nao_lido = []
+    h = re.search(r'clip\.StartsWith\("(\w+)", StringComparison\.Ordinal\) && clip != "(\w+)"', skills)
+    habilidade = {"prefixo": h.group(1), "excecao": h.group(2), "mao": "direita",
+                  "origem": "Game.Skills.cs StartSkillTrail"} if h else None
+    if not h:
+        nao_lido.append("Game.Skills.cs: nao achei a condicao de StartSkillTrail")
+    a = re.search(r'played is not \(("\w+"(?: or "\w+")*)\)', skills)
+    f = re.search(r'public const string Folder = "res://([A-Za-z0-9_/]+)"', tabela)
+    ataque, exportados = None, []
+    if a and f and "AttackTrailTable.For(" in skills:
+        ataque = {"nomes": re.findall(r'"(\w+)"', a.group(1)), "pasta": "Client/" + f.group(1),
+                  "origem": "Game.Skills.cs StartAttackTrails; AttackTrailTable.cs Folder"}
+        pasta = cliente.joinpath(*f.group(1).split("/"))
+        vistos = set()
+        for arq in sorted((p for p in pasta.iterdir() if p.is_file() and p.name.lower().endswith(".json")), key=lambda p: p.name) if pasta.is_dir() else []:
+            item = {"arquivo": arq.name}
+            try:
+                c = json.loads(arq.read_text(encoding="utf-8-sig"))
+                clipe = c.get("clipe") if isinstance(c, dict) else None
+                if not isinstance(clipe, str) or c.get("formato") != "bancada-composicao":
+                    raise ValueError("nao e uma composicao da bancada")
+                o = c.get("origem_bancada") if isinstance(c.get("origem_bancada"), dict) else {}
+                item.update({"clipe": clipe, "composicao": o.get("composicao"), "revisao": o.get("revisao"), "sha256_origem": o.get("sha256"),
+                             "rastros": sorted({l for l in (_lado_do_rastro(c, t) for t in c.get("trilhas") or []) if l})})
+                if clipe in vistos:
+                    item["erro"] = "ja ha um arquivo para o clipe %s: o jogo fica com o primeiro" % clipe
+                vistos.add(clipe)
+            except (OSError, ValueError, TypeError, AttributeError, KeyError) as err:   # arquivo com forma errada ("trilhas": 5) nao derruba o indice
+                item = {"arquivo": arq.name, "erro": "nao deu para ler: %s" % (str(err)[:120] or type(err).__name__)}
+            exportados.append(item)
+    else:
+        nao_lido.append("Game.Skills.cs / AttackTrailTable.cs: nao achei a condicao de StartAttackTrails ou a pasta (Folder)")
+    return {"habilidade": habilidade, "ataque_normal": ataque, "exportados": exportados, "nao_lido": nao_lido}
+
+
+def _cor_cs(args):
+    """Os argumentos de um new Color(...) do C# ("1f, 0.72f, 0.2f" ou com alfa): ([r, g, b], alfa) ou None."""
+    try:
+        n = [float(x.strip().rstrip("fF")) for x in args.split(",")]
+    except ValueError:
+        return None
+    if len(n) not in (3, 4) or not all(0 <= x <= 1 for x in n):
+        return None
+    return n[:3], (n[3] if len(n) == 4 else 1.0)
+
+
+def habilidades():
+    """O que o jogo faz no rastro de cada habilidade (F2-E1), lido dos .cs por expressao regular. Nada aqui e escrito a
+    mao: o que nao foi achado fica vazio ou None e entra em nao_lido (quem usa recusa em vez de adivinhar).
+      nomes      id -> nome da constante (ClassicSkills.cs), so as habilidades que aparecem abaixo
+      clipes     id -> o clipe que o jogo pede (AnimationRules.SkillClip, as linhas "901 => \"SkillDown\"")
+      rastro.padrao    a cor e o alfa de quem nao tem cor propria (Game.Skills.cs SkillTrailColor, a ultima linha)
+      rastro.cores     id -> { cor [r, g, b], alfa, de }: SkillTrailColor (cor propria) e StrikeStyleOf (a cor do estilo
+                       em WeaponStrikeVfx.cs); cor sem alfa escrito = alfa 1
+      rastro.saturadas os ids que o jogo satura (StartSkillTrail: StrikeStyleOf nao nulo, ou a habilidade citada)
+      rastro.saturado / rastro.comum   { miolo, forca } de WeaponTrail.Follow (Vfx.Glow e strength)
+      rastro.viva      { fator, soma } de WeaponTrail.Vivid"""
+    efeitos = RAIZ / "Client" / "Scripts" / "Effects"
+    cs = ler(PERSIST / "ClassicSkills.cs")
+    regras = ler(PERSIST / "AnimationRules.cs")
+    skills = ler(RAIZ / "Client" / "Scripts" / "Game.Skills.cs")
+    golpes = ler(efeitos / "WeaponStrikeVfx.cs")
+    fita = ler(efeitos / "WeaponTrail.cs")
+    nao_lido = []
+    # ClassicSkills: "public const int A = 901, B = 902, ...;" (com comentarios no meio)
+    ids = {}
+    for decl in re.findall(r"public const int ([^;]+);", cs):
+        for nome, num in re.findall(r"(\w+)\s*=\s*(\d+)", re.sub(r"//[^\n]*", "", decl)):
+            ids[nome] = int(num)
+    if not ids:
+        nao_lido.append("ClassicSkills.cs: nao achei as constantes das habilidades")
+    # AnimationRules.SkillClip: as linhas com numero do switch de fora
+    clipes = {}
+    m = re.search(r"static string SkillClip\(SkillTemplate s\) => s\.SkillId switch\s*\{(.*?)\n\s*_ =>", regras, re.S)
+    for nums, clipe in re.findall(r'^\s*(\d+(?: or \d+)*) => "(\w+)"', m.group(1), re.M) if m else []:
+        for n in nums.split(" or "):
+            clipes[n] = clipe
+    if not clipes:
+        nao_lido.append("AnimationRules.cs: nao achei as linhas de SkillClip")
+    # StrikeStyleOf: habilidade -> estilo; a cor do estilo em WeaponStrikeVfx.cs
+    cores, estilos = {}, {}
+    m = re.search(r"StrikeStyleOf\(int skillId\) => skillId switch\s*\{(.*?)\};", skills, re.S)
+    for nome, estilo in re.findall(r"ClassicSkills\.(\w+) => WeaponStrikeVfx\.(\w+)", m.group(1)) if m else []:
+        c = re.search(r"public static readonly StrikeStyle %s = new\([^;]*?new Color\(([^)]*)\)" % re.escape(estilo), golpes)
+        cor = _cor_cs(c.group(1)) if c else None
+        if nome in ids and cor:
+            estilos[ids[nome]] = {"cor": cor[0], "alfa": cor[1], "de": "WeaponStrikeVfx.%s" % estilo}
+        else:
+            nao_lido.append("StrikeStyleOf: nao achei a habilidade %s ou a cor de WeaponStrikeVfx.%s" % (nome, estilo))
+    if not estilos:
+        nao_lido.append("Game.Skills.cs: nao achei StrikeStyleOf")
+    # SkillTrailColor: cor propria (Classe.Membro, lida do arquivo da classe), depois a do estilo, depois a padrao
+    padrao = None
+    m = re.search(r"Color SkillTrailColor\(SkillTemplate s\) => s\.SkillId switch\s*\{(.*?)\};", skills, re.S)
+    if m:
+        for nome, classe, membro in re.findall(r"ClassicSkills\.(\w+) => (\w+)\.(\w+),", m.group(1)):
+            c = re.search(r"public static readonly Color %s = new(?: Color)?\(([^)]*)\)" % re.escape(membro), ler(efeitos / (classe + ".cs")))
+            cor = _cor_cs(c.group(1)) if c else None
+            if nome in ids and cor:
+                cores[str(ids[nome])] = {"cor": cor[0], "alfa": cor[1], "de": "%s.%s" % (classe, membro)}
+            else:
+                nao_lido.append("SkillTrailColor: nao achei a habilidade %s ou a cor %s.%s" % (nome, classe, membro))
+        if "StrikeStyleOf(s.SkillId) is { } strike => strike.Color" in m.group(1):
+            for i, e in estilos.items():
+                cores.setdefault(str(i), e)
+        else:
+            nao_lido.append("SkillTrailColor: nao achei a linha que usa a cor do estilo (StrikeStyleOf)")
+        d = re.search(r"_ => new Color\(([^)]*)\)", m.group(1))
+        cor = _cor_cs(d.group(1)) if d else None
+        if cor:
+            padrao = {"cor": cor[0], "alfa": cor[1], "de": "Game.Skills.cs SkillTrailColor (padrao)"}
+    if padrao is None:
+        nao_lido.append("Game.Skills.cs: nao achei a cor padrao de SkillTrailColor")
+    # StartSkillTrail: quem e saturado
+    saturadas = []
+    m = re.search(r"saturated: StrikeStyleOf\(s\.SkillId\) is not null \|\| s\.SkillId == ClassicSkills\.(\w+)\)", skills)
+    if m and m.group(1) in ids and estilos:
+        saturadas = sorted(set(estilos) | {ids[m.group(1)]})
+    else:
+        nao_lido.append("Game.Skills.cs: nao achei a condicao de saturado em StartSkillTrail")
+    # WeaponTrail.Follow: miolo (Vfx.Glow) e forca; WeaponTrail.Vivid: o ajuste da saturacao
+    g = re.search(r"Vfx\.Glow\(1f, saturated \? ([0-9.]+)f : ([0-9.]+)f\)", fita)
+    f = re.search(r"power \?\? \(saturated \? ([0-9.]+)f : ([0-9.]+)f\)", fita)
+    vv = re.search(r"sat \* ([0-9.]+)f \+ ([0-9.]+)f", fita)
+    saturado = {"miolo": float(g.group(1)), "forca": float(f.group(1))} if g and f else None
+    comum = {"miolo": float(g.group(2)), "forca": float(f.group(2))} if g and f else None
+    if not (g and f):
+        nao_lido.append("WeaponTrail.cs: nao achei o miolo (Vfx.Glow) ou a forca do rastro")
+    if not vv:
+        nao_lido.append("WeaponTrail.cs: nao achei o ajuste da saturacao em Vivid")
+    usados = set(clipes) | set(cores) | {str(i) for i in saturadas}
+    return {
+        "nomes": {str(i): n for n, i in sorted(ids.items(), key=lambda x: x[1]) if str(i) in usados},
+        "clipes": clipes,
+        "rastro": {"padrao": padrao, "cores": cores, "saturadas": saturadas, "saturado": saturado, "comum": comum,
+                   "viva": {"fator": float(vv.group(1)), "soma": float(vv.group(2))} if vv else None},
+        "origem": "ClassicSkills.cs; AnimationRules.cs SkillClip; Game.Skills.cs StrikeStyleOf, SkillTrailColor, StartSkillTrail; "
+                  "WeaponStrikeVfx.cs; WeaponTrail.cs Follow e Vivid",
+        "nao_lido": nao_lido,
+    }
+
+
 def candidato():
     """O arquivo do candidato, se existe (o caminho completo nunca sai daqui: a pagina so ve o nome)."""
     c = CANDIDATO
@@ -178,6 +355,9 @@ def indice():
         "mao_esquerda_armas": mao_esquerda(),
         "impacto": {"padrao": impacto_padrao()},
         "velocidades": velocidades(),
+        "velocidade_do_golpe": velocidade_do_golpe(),
+        "rastro_no_jogo": rastro_no_jogo(),
+        "habilidades": habilidades(),
         "candidato": {"nome": cand.name, "clipes": clipes_do_glb(cand)} if cand else None,
     }
 

@@ -61,7 +61,7 @@ export function criarGolpe(A) {
     S.info = { clipe, nome_no_jogo: org.nome, postura: org.postura, armas: { ...e.ids }, modelo: e.modelo, perfil: nomePerfil, alvo };
     return true;
   }
-  const origem = (e, clipe) => origemDoClipe(e.indice.aparencia, clipe);
+  const origem = (e, clipe) => origemDoClipe(e.indice.aparencia, clipe, e.m?.postura);
   const impacto = (e, org, clipe) => impactoDe(e.indice, org.postura, org.nome, clipe)?.fracao ?? null;
 
   // ---- 3D: trajetória da ponta e da base, a da referência e o ponto da ponta agora ----------------------------------------

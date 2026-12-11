@@ -11,6 +11,7 @@ import * as L from './carregar.mjs';
 import * as C from './pagina/composicao.js';
 import * as P from './pagina/perfis.js';
 import { contexto } from './pagina/rastro.js';
+import { conferirVelocidade, faixaDoJogo, foraDaFaixa } from './pagina/tempo.js';
 import { medirEfeitos, registrosDeEfeito, perfilDeEfeito, juntar } from './pagina/efeitos_registro.js';
 import { ciclo as cicloPuro, textoDoCiclo } from './pagina/ciclo.js';
 import { diferenca, textoDaDiferenca, estadoDaComposicao, versaoDasRegras } from './pagina/versoes.js';
@@ -63,20 +64,24 @@ export function regrasUsadas(nomePerfil, nomeEf) {
  * Mede uma composição: golpe (com o alvo DELA) + efeitos, numa lista só. Devolve { r (golpe), comp, perfilEfeito,
  * medirEf(c) → { avisos, regs }, registros, contagem, regras }.
  */
-export function medirComposicao(indice, comp, modelo = 'jogo') {
+export function medirComposicao(indice, comp, modelo = 'jogo', op = {}) {
+  // op.velocidade: a velocidade do golpe (padrão 1). Vale para os EFEITOS (persistência, vida e atraso em tempo real);
+  // as medidas do golpe são sempre do clipe a 1×. Fora da faixa do jogo (índice): mede e avisa, não recusa.
+  const velocidade = conferirVelocidade(op.velocidade);
+  const foraFaixa = foraDaFaixa(velocidade, faixaDoJogo(indice));
   const alvo = comp.alvo?.tipo === 'boneco' && comp.alvo.ligado ? comp.alvo : null;
   const r = medirClipe(indice, { clipe: comp.clipe, direita: comp.armas.direita, esquerda: comp.armas.esquerda, modelo, alvoObj: alvo,
     extraAlvo: { composicao: comp.nome, revisao: comp.revisao ?? null } });
   const [nomeEf, perfilEf] = perfilDeEfeito(L.perfisDeEfeito(), comp.clipe);
   const info = { ...r.registros[0]?.alvo };
   const medirEf = (c) => {
-    const ctx = contexto(r.g.h.sk, r.g.ctx.clip, r.g.ctx.duracao, r.g.ctx.armas);   // contexto novo: nada de cache de outra conta
-    const m = medirEfeitos(ctx, c);
-    return { avisos: m.avisos, regs: registrosDeEfeito(m.medidas, perfilEf, { ...info, composicao: c.nome, revisao: c.revisao ?? null }, L.hoje()) };
+    const ctx = contexto(r.g.h.sk, r.g.ctx.clip, r.g.ctx.duracao, r.g.ctx.armas, velocidade);   // contexto novo: nada de cache de outra conta
+    const m = medirEfeitos(ctx, c, { rastroNoJogo: indice.rastro_no_jogo ?? null });
+    return { avisos: foraFaixa ? [...m.avisos, { sev: 1, tipo: 'velocidade_fora_da_faixa', valor: velocidade, texto: foraFaixa[0].toUpperCase() + foraFaixa.slice(1) + '.' }] : m.avisos, regs: registrosDeEfeito(m.medidas, perfilEf, { ...info, composicao: c.nome, revisao: c.revisao ?? null }, L.hoje()) };
   };
   const ef = medirEf(comp);
   const j = juntar(r.registros, ef.regs);
-  return { r, comp, perfilEfeito: nomeEf, medirEf, avisos: ef.avisos, registros: j.registros, contagem: j.contagem, regras: regrasUsadas(r.perfil, nomeEf) };
+  return { r, comp, perfilEfeito: nomeEf, medirEf, avisos: ef.avisos, registros: j.registros, contagem: j.contagem, regras: regrasUsadas(r.perfil, nomeEf), velocidade };
 }
 
 /** O estado derivado (versoes.js estadoDaComposicao), com o aprovacoes.json lido pelo Python (o mesmo arquivo do servidor). */

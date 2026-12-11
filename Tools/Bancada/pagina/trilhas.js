@@ -2,16 +2,22 @@
 //
 // As contas são de composicao.js (formato), ancoras.js, rastro.js, alvo.js e rajada.js; o desenho é de vfx.js e os
 // editores do painel de editores.js. Sem composição ativa (e com as âncoras desligadas) nada disto calcula por quadro.
-// Tudo segue o relógio da bancada (E.t): tocando, quadro a quadro, para trás e em qualquer velocidade o rastro e as
-// partículas são os mesmos, porque são função do tempo do clipe.
+// Tudo segue o relógio da bancada (E.t): tocando, quadro a quadro, para trás e em qualquer velocidade de reprodução o
+// rastro e as partículas são os mesmos, porque são função do tempo do clipe.
+// A VELOCIDADE DO GOLPE (tempo.js; campo "Velocidade do golpe" do painel, comando velocidadeDoGolpe) é outra coisa: é a
+// velocidade em que o JOGO tocaria o clipe. Ela muda as contas (persistência, vida e atraso valem em tempo real), não a
+// reprodução da bancada, que segue no tempo do clipe com a lente de sempre.
 
 import * as C from './composicao.js';
 import * as Ed from './editores.js';
 import { armasDaMontagem, eixoDoArquivo, resolver, ESCALA } from './ancoras.js';
-import { contexto, poseEm, fitas, LIMITES_EFEITO } from './rastro.js';
+import { contexto, naVelocidade, poseEm, fitas, LIMITES_EFEITO } from './rastro.js';
+import { VELOCIDADE_PADRAO, erroDeVelocidade, paraClipe, faixaDoJogo, foraDaFaixa, textoDaVelocidade } from './tempo.js';
 import { disparo, nascimentos, particulas, toques, instante, CORTE } from './rajada.js';
 import { medirEfeitos } from './efeitos_registro.js';
 import { criarDesenhoVfx } from './vfx.js';
+import { disparoDoClarao, claraoEm, chavesDoClarao } from './clarao.js';
+import { duracaoDaCurva } from './curvas.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = Ed.esc;
@@ -24,7 +30,11 @@ const eixoArq = new WeakMap();
  */
 export function criarEfeitos(A) {
   const vfx = criarDesenhoVfx(A.THREE, A.heroi);
-  const S = { comp: null, regra: null, ctx: null, armas: null, ancoras: false, diag: [], medEf: null, versao: 0, desenhado: '', disp: null, dispVersao: -1 };
+  const S = { comp: null, regra: null, ctx: null, armas: null, ancoras: false, diag: [], medEf: null, versao: 0, desenhado: '', disp: null, dispVersao: -1, velocidade: VELOCIDADE_PADRAO };
+  /** a regra de quando o jogo liga rastro, como o servidor a leu (índice); null se o índice não a traz */
+  const regraDoJogo = () => A.estado().indice?.rastro_no_jogo ?? null;
+  /** o jogo liga hoje este rastro? calculado (composicao.js rastroNoJogoHoje); null se não dá para saber a mão */
+  const noJogo = (t) => { const lado = C.ladoDoRastro(S.comp, t); return lado ? C.rastroNoJogoHoje(regraDoJogo(), { clipe: S.comp.clipe, nome: S.comp.nome_no_jogo, lado }) : null; };
 
   // ---- contexto do clipe montado ----------------------------------------------------------------------------------------
   function armasAgora(e) {
@@ -35,12 +45,13 @@ export function criarEfeitos(A) {
     const e = A.estado();
     if (!e.atual || !e.h.clipes[e.atual.clipe]) { S.ctx = null; S.regra = null; return mudou(true); }
     S.armas = armasAgora(e);
-    S.ctx = contexto(e.h.sk, e.h.clipes[e.atual.clipe], e.duracao, S.armas);
+    S.ctx = contexto(e.h.sk, e.h.clipes[e.atual.clipe], e.duracao, S.armas, S.velocidade);
     S.ctxClipe = e.atual.clipe;
     const regra = C.regraDe(e.indice, e.m, e.atual, e.ids, { direita: !!S.armas.direita, esquerda: !!S.armas.esquerda }, e.armadura);
     regra.toques = toques(S.ctx, C.composicaoPadrao(regra));      // quando cada lâmina avança mais (atraso proposto da 2ª)
     S.regra = C.composicaoPadrao(regra);
     mudou(true);
+    mostraVelocidade();
   }
   const ativo = () => !!(S.comp && S.ctx && S.ctxClipe === S.comp.clipe && A.estado().atual?.clipe === S.comp.clipe);
 
@@ -60,9 +71,11 @@ export function criarEfeitos(A) {
     const e = A.estado();
     if (!S.ctx || e.atual?.clipe !== S.comp.clipe) return [{ sev: 1, tipo: 'outro_clipe', texto: `A composição ${S.comp.nome} é do clipe ${S.comp.clipe}; o que está na tela é ${e.atual?.clipe || '–'}. Nada é desenhado.` }];
     // rodada 8: a mesma passada dá os textos (iguais aos de antes) e as medidas cruas do registro de avaliação
-    const m = medirEfeitos(S.ctx, S.comp);
+    const m = medirEfeitos(S.ctx, S.comp, { rastroNoJogo: regraDoJogo() });
     S.medEf = m.medidas;
     const d = m.avisos;
+    const fora = foraDaFaixa(S.velocidade, faixaDoJogo(e.indice));
+    if (fora) d.unshift({ sev: 1, tipo: 'velocidade_fora_da_faixa', valor: S.velocidade, texto: fora[0].toUpperCase() + fora.slice(1) + '.' });
     for (const t of C.avisosDoFormato(S.comp)) d.unshift({ sev: 1, tipo: 'formato', texto: t[0].toUpperCase() + t.slice(1) + '.' });
     for (const l of ['direita', 'esquerda']) if ((S.comp.armas[l] ?? null) !== (e.ids[l] ?? null))
       d.unshift({ sev: 1, tipo: 'armas', texto: `Arma da ${l}: a composição pede ${S.comp.armas[l] ?? 'nada'}, está montada ${e.ids[l] ?? 'nada'}.` });
@@ -71,7 +84,19 @@ export function criarEfeitos(A) {
   function manual(o, valor) { o.valor = valor; o.origem = 'manual'; delete o.ciclo; }
   const rastros = () => S.comp.trilhas.filter((t) => t.bloco === 'rastro');      // os blocos desconhecidos não se desenham
   const rajadas = () => S.comp.trilhas.filter((t) => t.bloco === 'rajada' && C.trilhaConhecida(t));   // valor desconhecido: conservada
+  const claroes = () => S.comp.trilhas.filter((t) => t.bloco === 'clarao' && C.trilhaConhecida(t));   // reservado da F2-E3: conservado
   const trilha = (id) => S.comp.trilhas.find((t) => t.id === id);
+  /**
+   * O padrão da composição ativa: o do clipe na tela (S.regra) ou, se a composição diz a habilidade, o rastro que o jogo
+   * liga nela (composicao.js habilidadeDe: tabela lida do jogo). Sem a tabela, ou com habilidade que ela não tem: S.regra.
+   */
+  function regraDaComp() {
+    if (!S.comp || S.comp.habilidade === undefined || !S.regra) return S.regra;
+    try {
+      const e = A.estado();
+      return C.composicaoPadrao(C.regraDe(e.indice, e.m, e.atual, e.ids, { direita: !!S.armas.direita, esquerda: !!S.armas.esquerda }, e.armadura, S.comp.habilidade));
+    } catch { return S.regra; }
+  }
   /** os disparos das rajadas (ponto, direção, nascimentos), refeitos só quando a composição muda */
   function disparos() {
     if (S.dispVersao !== S.versao) {
@@ -80,6 +105,7 @@ export function criarEfeitos(A) {
         const d = disparo(S.ctx, S.comp, rj);
         S.disp.set(rj.id, { d, nasc: d.erro ? [] : nascimentos(rj, d.dir) });
       }
+      for (const cl of claroes()) S.disp.set(cl.id, { d: disparoDoClarao(S.ctx, S.comp, cl) });
       S.dispVersao = S.versao;
     }
     return S.disp;
@@ -89,9 +115,14 @@ export function criarEfeitos(A) {
     for (const rj of rajadas()) if (rj.ligado) { const x = D.get(rj.id); if (x) out.push(...particulas(x.d, rj, t, x.nasc)); }
     return out;
   }
+  /** os clarões ligados no instante t: { p, alcance, cor, energia, aceso } (clarao.js claraoEm) */
+  function claroesEm(t) {
+    const D = disparos();
+    return claroes().filter((cl) => cl.ligado).map((cl) => claraoEm(D.get(cl.id)?.d, cl, t)).filter(Boolean);
+  }
   /** o padrão desta trilha é todo "regra" (o jogo faz hoje) ou tem "proposta"? */
   function rotuloVolta(id) {
-    const r = S.regra?.trilhas.find((t) => t.id === id);
+    const r = regraDaComp()?.trilhas.find((t) => t.id === id);
     const todosRegra = r && ['inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca'].every((k) => r[k].origem === 'regra');
     return todosRegra ? '↺ voltar para a regra' : '↺ voltar para o padrão';
   }
@@ -110,7 +141,8 @@ export function criarEfeitos(A) {
       vfx.poeFitas(fitas(S.ctx, S.comp, e.t), (id) => S.comp.trilhas.find((t) => t.id === id));
       vfx.poeAlvo(S.comp.alvo, ESCALA);
       vfx.poeParticulas(particulasEm(e.t), ESCALA);
-    } else { vfx.poeFitas([], () => null); vfx.poeAlvo(null); vfx.poeParticulas([], ESCALA); }
+      vfx.poeClaroes(claroesEm(e.t), ESCALA);
+    } else { vfx.poeFitas([], () => null); vfx.poeAlvo(null); vfx.poeParticulas([], ESCALA); vfx.poeClaroes([], ESCALA); }
     if (fonteAnc && S.ctx) {
       const r = resolver(fonteAnc, S.ctx.sk, poseEm(S.ctx, e.t), S.armas);
       S.ancPos = Object.entries(r).map(([id, x]) => ({ id, p: x.p, erro: x.erro }));
@@ -139,14 +171,16 @@ export function criarEfeitos(A) {
     const linhas = rastros().map((t) => {
       const a = Math.min(t.inicio.valor, t.fim.valor), b = Math.max(t.inicio.valor, t.fim.valor);
       const cor = t.cor.valor;
-      return `<div class="trilha${t.ligado ? '' : ' desligada'}" data-id="${esc(t.id)}" title="${t.no_jogo_hoje ? 'O jogo liga este rastro hoje' : 'O jogo hoje não liga este rastro (proposta)'}"><span class="rot">${esc(t.id)}${t.no_jogo_hoje ? '' : ' (proposta)'}${t.inicio.origem === 'manual' || t.fim.origem === 'manual' ? ' · manual' : ''}</span>` +
+      const nj = noJogo(t), liga = nj && nj.liga !== null ? nj.liga : t.no_jogo_hoje;       // o calculado; sem cálculo, o campo do arquivo
+      return `<div class="trilha${t.ligado ? '' : ' desligada'}" data-id="${esc(t.id)}" title="${esc((liga ? 'O jogo liga este rastro hoje' : 'O jogo hoje não liga este rastro (proposta)') + (nj?.motivo ? ': ' + nj.motivo : ''))}"><span class="rot">${esc(t.id)}${liga ? '' : ' (proposta)'}${t.inicio.origem === 'manual' || t.fim.origem === 'manual' ? ' · manual' : ''}</span>` +
         `<div class="faixa" style="left:${xDe(a)}%;width:${xDe(b) - xDe(a)}%;background:${cor}55;border-color:${cor}"></div>` +
         `<div class="alca" data-k="inicio" title="início do rastro (arraste)" style="left:${xDe(t.inicio.valor)}%"></div>` +
         `<div class="alca" data-k="fim" title="fim do rastro (arraste)" style="left:${xDe(t.fim.valor)}%"></div><div class="cabeca"></div></div>`;
     });
     const T = A.estado().duracao || 1;
     for (const rj of rajadas()) {
-      const f = (instante(S.comp, rj, T) ?? 0) / T, w = rj.vida.valor / T, preso = !!rj.quando.evento;
+      // a barra é a vida no tempo do CLIPE: vida (s reais) × velocidade do golpe
+      const f = (instante(S.comp, rj, T) ?? 0) / T, w = paraClipe(rj.vida.valor, S.velocidade) / T, preso = !!rj.quando.evento;
       const x0 = xDe(Math.max(0, Math.min(1, f))), x1 = xDe(Math.min(1, f + w)), passa = f + w > 1;
       const cor = rj.cor_inicio.valor;
       linhas.push(`<div class="trilha${rj.ligado ? '' : ' desligada'}" data-id="${esc(rj.id)}" title="rajada: o marcador é o disparo (arraste para soltar do acerto); a barra é a vida das partículas">` +
@@ -154,6 +188,17 @@ export function criarEfeitos(A) {
         `<div class="vida${passa ? ' passa' : ''}" style="left:${x0}%;width:${Math.max(0, x1 - x0)}%;background:${cor}33;border-color:${cor}"></div>` +
         `<div class="marca alca" data-k="disparo" title="disparo da rajada (arraste: solta do acerto)" style="left:${x0}%;background:${cor}"></div><div class="cabeca"></div>` +
         (preso ? '' : `<button class="volta" data-prender="${esc(rj.id)}" title="a rajada volta a seguir o acerto">prender ao acerto</button>`) + '</div>');
+    }
+    for (const cl of claroes()) {
+      // a barra é a duração da curva no tempo do CLIPE: t da última chave (s reais) × velocidade do golpe
+      const f = (instante(S.comp, cl, T) ?? 0) / T, w = paraClipe(duracaoDaCurva(chavesDoClarao(cl)), S.velocidade) / T, preso = !!cl.quando.evento;
+      const x0 = xDe(Math.max(0, Math.min(1, f))), x1 = xDe(Math.min(1, f + w)), passa = f + w > 1;
+      const cor = cl.cor.valor;
+      linhas.push(`<div class="trilha${cl.ligado ? '' : ' desligada'}" data-id="${esc(cl.id)}" title="clarão: o marcador é o instante em que a luz acende (arraste para soltar do acerto); a barra é quanto a curva de energia dura">` +
+        `<span class="rot">${esc(cl.id)}${cl.no_jogo_hoje ? '' : ' (proposta)'}${preso ? '' : ' · solto'}</span>` +
+        `<div class="vida${passa ? ' passa' : ''}" style="left:${x0}%;width:${Math.max(0, x1 - x0)}%;background:${cor}33;border-color:${cor}"></div>` +
+        `<div class="marca alca" data-k="disparo" title="instante do clarão (arraste: solta do acerto)" style="left:${x0}%;background:${cor}"></div><div class="cabeca"></div>` +
+        (preso ? '' : `<button class="volta" data-prender="${esc(cl.id)}" title="o clarão volta a seguir o acerto">prender ao acerto</button>`) + '</div>');
     }
     const ac = C.acerto(S.comp);
     if (ac) linhas.push(`<div class="trilha" data-id="acerto"><span class="rot">acerto${ac.em.origem === 'manual' ? ' · manual' : ''}</span>` +
@@ -212,10 +257,16 @@ export function criarEfeitos(A) {
       for (const k of C.VALORES_RAJADA) c[k] = copia(r[k]);
       c.quando = copia(r.quando);
       c.onde = copia(r.onde);
+    } else if (trilha(id)?.bloco === 'clarao') {
+      // o padrão do clarão (proposta): cor, alcance e energia; o instante e a âncora ficam como estão
+      const c = trilha(id), r = C.claraoPadrao(id, c.onde.ancora);
+      for (const k of C.VALORES_CLARAO) c[k] = copia(r[k]);
     } else {
-      const r = S.regra.trilhas.find((t) => t.id === id), c = S.comp.trilhas.find((t) => t.id === id);
+      const r = regraDaComp().trilhas.find((t) => t.id === id), c = S.comp.trilhas.find((t) => t.id === id);
       if (r && c) {
         for (const k of ['inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca']) c[k] = copia(r[k]);
+        // saturar e miolo (v1.2): os do padrão; se o padrão não os traz, saem (vale false e 0,3)
+        for (const k of ['saturar', 'miolo']) { if (r[k]) c[k] = copia(r[k]); else delete c[k]; }
         const ra = C.ancora(S.regra, r.de), ca = C.ancora(S.comp, c.de);
         if (ra?.fracao && ca?.fracao) ca.fracao = copia(ra.fracao);
       }
@@ -237,8 +288,9 @@ export function criarEfeitos(A) {
     $('ef-nome').value = S.comp.nome;
     const desconhecidas = S.comp.trilhas.filter((t) => !C.trilhaConhecida(t));
     painel.innerHTML = `<p class="nota-pequena" id="ef-status"></p>` + Ed.htmlAlvo(S.comp) +
-      rastros().map((t) => Ed.htmlRastro(t, S.comp, rotuloVolta(t.id))).join('') +
+      rastros().map((t) => Ed.htmlRastro(t, S.comp, rotuloVolta(t.id), noJogo(t))).join('') +
       rajadas().map((t) => Ed.htmlRajada(t, S.comp, '↺ voltar para o padrão')).join('') +
+      claroes().map((t) => Ed.htmlClarao(t, S.comp, '↺ voltar para o padrão')).join('') +
       desconhecidas.map((t) => `<p class="nota-pequena">Trilha ${esc(t.id)}: ${C.BLOCOS.includes(t.bloco) ? esc(C.desconhecidoNaTrilha(t)) : `bloco "${esc(t.bloco)}" desconhecido`} nesta bancada; conservada no arquivo, não desenhada.</p>`).join('') +
       Ed.htmlAcerto(S.comp) + Ed.htmlAdicionar();
     atualizaCampos();
@@ -250,6 +302,10 @@ export function criarEfeitos(A) {
       const { t, k } = inp.dataset;
       if (k === 'ligado') { inp.checked = !!(t === 'alvo' ? S.comp.alvo?.ligado : trilha(t)?.ligado); continue; }
       const o = Ed.objetoDo(S.comp, t, k);
+      // v1.2: sem o campo no arquivo, o editor mostra o que vale (saturar false, miolo 0,3)
+      if (k === 'saturar') { inp.checked = o ? !!o.valor : C.RASTRO_SEM_CAMPO.saturar; continue; }
+      if (k === 'energia') { if (o && inp !== document.activeElement) inp.value = Ed.curvaParaTexto(o.valor.chaves); continue; }
+      if (k === 'miolo' && !o) { inp.value = String(C.RASTRO_SEM_CAMPO.miolo); continue; }
       if (o) inp.value = Ed.paraCampo(k, o.valor);
     }
     for (const s of painel.querySelectorAll('small[data-o]')) {
@@ -274,8 +330,20 @@ export function criarEfeitos(A) {
     const { t, k } = inp.dataset;
     if (!S.comp || !t) return;
     if (k === 'ligado') return tenta(() => { (t === 'alvo' ? S.comp.alvo : trilha(t)).ligado = inp.checked; });
+    // v1.2: saturar e miolo podem não existir no arquivo; mexer neles cria o campo (e o arquivo passa a 1.2 ao gravar)
+    if (k === 'saturar') return tenta(() => { trilha(t).saturar = { valor: inp.checked, origem: 'manual' }; });
+    if (k === 'miolo' && !trilha(t)?.miolo) {
+      const v = Ed.doCampo(k, inp.type, inp.value);
+      return v === null ? undefined : tenta(() => { trilha(t).miolo = { valor: v, origem: 'manual' }; });
+    }
+    if (k === 'energia') {
+      const chaves = Ed.textoParaCurva(inp.value);
+      if (!chaves) { msg('Energia: escreva "segundos valor" separados por ponto e vírgula, por exemplo "0 1,6; 0,2 0" (forma opcional: sai_cubica).'); return atualizaCampos(); }
+      return tenta(() => { const o = trilha(t).energia; o.valor = { ...o.valor, chaves }; o.origem = 'manual'; delete o.ciclo; });
+    }
     if (inp.tagName === 'SELECT') {
       const tr = trilha(t);
+      if (k === 'onde_ancora') return tenta(() => { tr.onde = { ...tr.onde, ancora: inp.value }; }, true);
       if (k === 'onde') {
         const i = inp.value.indexOf(':'), tipo = inp.value.slice(0, i), x = inp.value.slice(i + 1);
         const desde = tr.onde.desde || { valor: CORTE, origem: 'proposta' };          // a parte que corta fica ao trocar de lâmina
@@ -290,7 +358,7 @@ export function criarEfeitos(A) {
     tenta(() => manual(Ed.objetoDo(S.comp, t, k), v));
   }
   painel.addEventListener('input', (ev) => { if (ev.target.matches('input[type=range], input[type=color], input[type=number]')) doCampo(ev.target); });
-  painel.addEventListener('change', (ev) => { if (ev.target.matches('input[type=checkbox], select')) doCampo(ev.target); });
+  painel.addEventListener('change', (ev) => { if (ev.target.matches('input[type=checkbox], input[type=text], select')) doCampo(ev.target); });
   painel.addEventListener('click', (ev) => {
     const q = (a) => ev.target.closest(`[${a}]`);
     let b;
@@ -305,7 +373,7 @@ export function criarEfeitos(A) {
   // ---- prender, soltar, tirar e pôr efeitos ----------------------------------------------------------------------------------
   function prender(id) {
     const rj = trilha(id);
-    if (!rj || !C.acerto(S.comp)) return msg('Não há acerto para prender a rajada.');
+    if (!rj || !C.acerto(S.comp)) return msg('Não há acerto para prender o efeito.');
     const r = S.regra?.trilhas.find((t) => t.id === id && t.bloco === 'rajada');
     tenta(() => { rj.quando = r ? copia(r.quando) : { evento: C.acerto(S.comp).id, atraso_s: { valor: 0, origem: 'proposta' } }; }, true);
   }
@@ -328,6 +396,15 @@ export function criarEfeitos(A) {
         S.comp.trilhas.push({ ...copia(r), id: idLivre(`rastro_${s}`) });
       }, true);
     }
+    if (bloco === 'clarao') return tenta(() => {
+      // no peito do alvo (onde os golpes de alvo do jogo acendem a luz); sem âncora de alvo, cria a do peito e o alvo
+      if (!S.comp.alvo) S.comp.alvo = S.regra?.alvo ? copia(S.regra.alvo) : C.alvoPadrao();
+      let anc = S.comp.ancoras.find((a) => a.tipo === 'alvo');
+      if (!anc) { anc = { id: idLivre('alvo_peito'), tipo: 'alvo', ponto: 'peito' }; S.comp.ancoras.push(anc); }
+      const ac = C.acerto(S.comp);
+      S.comp.trilhas.push(C.claraoPadrao(idLivre('clarao'), anc.id, ac?.id ?? 'acerto', ac ? null : 0.5,
+        'Proposta: o ataque normal do jogo hoje não acende luz. Alcance e energia são os da luz dos golpes de alvo do jogo (alcance 3 m, 1,6 caindo a 0 em 0,2 s).'));
+    }, true);
     tenta(() => {
       let onde = lado ? { contato: lado } : { ancora: 'alvo_peito' };
       if (!S.comp.alvo) S.comp.alvo = S.regra?.alvo ? copia(S.regra.alvo) : C.alvoPadrao();
@@ -403,6 +480,35 @@ export function criarEfeitos(A) {
     if (a) abrir(a.dataset.abrir).then((r) => msg(r.ok ? `Aberta: ${a.dataset.abrir}` : 'Não abriu: ' + r.erro), (e) => msg(e.message));
     if (d && window.confirm(`Apagar a composição ${d.dataset.apagar}? O arquivo sai da pasta composicoes/.`)) apagar(d.dataset.apagar).then(() => msg('Apagada.'), (e) => msg(e.message));
   });
+  // ---- a velocidade do golpe (entrada das contas; não é a velocidade de reprodução) ------------------------------------
+  const campoV = $('ef-velocidade'), notaV = $('ef-velocidade-nota'), atalhosV = $('ef-velocidade-atalhos');
+  function mostraVelocidade() {
+    if (!campoV) return;
+    const faixa = faixaDoJogo(A.estado().indice), v = S.velocidade;
+    if (campoV !== document.activeElement) campoV.value = String(v);
+    if (atalhosV && !atalhosV.dataset.feito) {
+      const vs = faixa ? [...new Set([faixa.min, VELOCIDADE_PADRAO, faixa.max])].sort((a, b) => a - b) : [VELOCIDADE_PADRAO];
+      atalhosV.innerHTML = vs.map((x) => `<button data-golpe-v="${x}" title="${x === VELOCIDADE_PADRAO ? 'o clipe a 1×: os números de sempre' : `${x === faixa.min ? 'a menor' : 'a maior'} velocidade do golpe no jogo (${esc(faixa.origem)})`}">${textoDaVelocidade(x)}</button>`).join('');
+      if (faixa) atalhosV.dataset.feito = '1';
+    }
+    if (notaV) notaV.textContent = (v === VELOCIDADE_PADRAO
+      ? 'A 1× o tempo do clipe é o tempo real.'
+      : `A ${textoDaVelocidade(v)}: 1 s do clipe dura ${(1 / v).toFixed(3).replace('.', ',')} s reais; persistência e vida (s reais) cobrem × ${String(v).replace('.', ',')} do clipe; o atraso da rajada dura ÷ ${String(v).replace('.', ',')}.`)
+      + (faixa ? ` Faixa do jogo: ${textoDaVelocidade(faixa.min)} a ${textoDaVelocidade(faixa.max)} (${faixa.origem}).` : ' Faixa do jogo: não lida.')
+      + (foraDaFaixa(v, faixa) ? ' FORA da faixa do jogo.' : '');
+  }
+  /** escolhe a velocidade do golpe: { ok, velocidade_do_golpe, aviso } ou { ok: false, erro }; nada muda se v não serve */
+  function porVelocidade(v) {
+    const erro = erroDeVelocidade(v);
+    if (erro) return { ok: false, erro };
+    S.velocidade = v;
+    if (S.ctx) S.ctx = naVelocidade(S.ctx, v);       // as poses por instante do clipe são as mesmas: o cache fica
+    mudou(false);
+    mostraVelocidade();
+    return { ok: true, velocidade_do_golpe: v, faixa_do_jogo: faixaDoJogo(A.estado().indice), aviso: foraDaFaixa(v, faixaDoJogo(A.estado().indice)) };
+  }
+  if (campoV) campoV.addEventListener('change', () => { const r = porVelocidade(Number(campoV.value)); if (!r.ok) { campoV.value = String(S.velocidade); if (notaV) notaV.textContent = r.erro; } });
+  if (atalhosV) atalhosV.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-golpe-v]'); if (b) porVelocidade(Number(b.dataset.golpeV)); });
   $('ef-nova').addEventListener('click', () => api.novaPeloPadrao());
   $('ef-desligar').addEventListener('click', () => api.desligar());
   $('ef-ancoras').addEventListener('click', () => api.ancoras());
@@ -416,7 +522,7 @@ export function criarEfeitos(A) {
     ativar(c) { S.comp = C.normalizar(c); mudou(true); },
     /** o alvo e as rajadas para estado(): o alvo e, por rajada, o disparo e quantas partículas estão vivas agora */
     resumo() {
-      if (!S.comp) return { alvo: null, rajadas: [] };
+      if (!S.comp) return { alvo: null, rajadas: [], claroes: [] };
       const a = S.comp.alvo, D = ativo() ? disparos() : null, t = A.estado().t;
       return {
         alvo: a?.tipo === 'boneco' ? { ligado: a.ligado, distancia: a.distancia.valor, lateral: a.lateral.valor, altura: a.altura.valor, raio: a.raio.valor } : null,
@@ -424,6 +530,12 @@ export function criarEfeitos(A) {
           const x = D?.get(rj.id), vivas = x && rj.ligado ? particulas(x.d, rj, t, x.nasc) : [];
           const centro = vivas.length ? [0, 1, 2].map((k) => vivas.reduce((u, q) => u + q.p[k], 0) / vivas.length) : null;
           return { id: rj.id, ligado: rj.ligado, disparo_s: x?.d.s ?? null, erro: x?.d.erro ?? null, ponto: x?.d.p ?? null, vivas: vivas.length, centro };
+        }),
+        // F2-E2: por clarão, o disparo e como ele está agora (aceso, energia); null fora do clipe da composição
+        claroes: claroes().map((cl) => {
+          const d = D?.get(cl.id)?.d, agora = d && cl.ligado ? claraoEm(d, cl, t) : null;
+          return { id: cl.id, ligado: cl.ligado, disparo_s: d?.s ?? null, erro: d?.erro ?? null, ponto: d?.p ?? null, alcance: cl.alcance.valor,
+            aceso: agora ? agora.aceso : false, energia: agora ? agora.energia : 0 };
         }),
       };
     },
@@ -435,6 +547,12 @@ export function criarEfeitos(A) {
       return { ctx: S.ctx, clipe: S.ctxClipe, alvo: a?.tipo === 'boneco' && a.ligado ? a : null };
     },
     regra: () => (S.regra ? copia(S.regra) : null),
+    /** F2-E0: sem argumento devolve a velocidade do golpe das contas; com número (> 0) escolhe (ver porVelocidade) */
+    velocidadeDoGolpe: (v) => (v === undefined ? S.velocidade : porVelocidade(v)),
+    /** mostra a velocidade e a faixa do jogo no painel (o app chama depois de carregar o índice) */
+    mostraVelocidade,
+    /** o jogo liga hoje cada rastro da composição ativa? [{ trilha, lado, campo, calculado, ... }] (composicao.js conferirNoJogoHoje) */
+    noJogoHoje: () => (S.comp ? C.conferirNoJogoHoje(regraDoJogo(), S.comp).map(({ aviso, ...x }) => x) : []),
     avisos: () => S.diag.map((d) => ({ ...d })),
     /** rodada 8: a composição está desenhada (é do clipe na tela)? */
     ativa: () => ativo(),
@@ -444,7 +562,8 @@ export function criarEfeitos(A) {
     medirEfeitosDe(c) {
       const e = A.estado();
       if (!S.ctx || !e.h.clipes[c.clipe] || c.clipe !== S.ctxClipe) return null;
-      return medirEfeitos(contexto(e.h.sk, e.h.clipes[c.clipe], e.duracao, S.armas), c);
+      // sempre a 1× (não na velocidade do golpe escolhida no painel): o ciclo só propõe correção pelos números padrão
+      return medirEfeitos(contexto(e.h.sk, e.h.clipes[c.clipe], e.duracao, S.armas), c, { rastroNoJogo: regraDoJogo() });
     },
     limites: () => ({ ...LIMITES_EFEITO }),
     escala: ESCALA,

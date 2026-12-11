@@ -238,7 +238,7 @@ async function escolherClipe(c, fracao = null) {
   E.duracao = duracao; E.n = n;
   $('quadro').max = String(n - 1);
   // instante do acerto e rastro pela regra do jogo (na lista "todos", pela postura de onde o clipe vem)
-  const org = c.todos ? R.origemDoClipe(E.indice.aparencia, c.clipe) : { postura: E.m.postura, nome: c.nome };
+  const org = c.todos ? R.origemDoClipe(E.indice.aparencia, c.clipe, E.m.postura) : { postura: E.m.postura, nome: c.nome };
   E.impacto = R.impactoDe(E.indice, org.postura, org.nome, c.clipe);
   E.rastro = R.rastroDe(E.indice, org.postura, org.nome, c.clipe);
   montaLista();
@@ -583,7 +583,7 @@ async function veredito(v) {
   const I = E.indice, nome = (id) => (id === null ? 'nada' : `${I.itens[id]?.nome || 'item'} (${id})`);
   const an = E.analise;
   const corpo = {
-    clipe: E.atual.clipe, nome: E.atual.nome, postura: E.atual.todos ? R.origemDoClipe(I.aparencia, E.atual.clipe).postura : E.m.postura,
+    clipe: E.atual.clipe, nome: E.atual.nome, postura: E.atual.todos ? R.origemDoClipe(I.aparencia, E.atual.clipe, E.m.postura).postura : E.m.postura,
     arma: nome(E.direita), mao_esquerda: nome(E.esquerda), veredito: v, nota: $('nota').value,
     avisos: [...(marchaAtiva() ? avisosDaMarcha(marchaAtiva()).sort((a, b) => b.sev - a.sev).map((x) => `${x.nome}${x.perna ? ' ' + x.perna : ''}: ${fmt(x.v)}${x.un}${x.k === null ? '' : ` (q ${x.k})`}`) : []),
       ...an.medidas.filter((m) => m.foraQuadros).map((m) => `${m.nome}: pior ${fmt(m.pior.v)} ${m.un} (q ${m.pior.k})`)].join('; ') || 'nenhum',
@@ -765,7 +765,7 @@ const nomeItem = (id) => (id === null ? 'nada' : `${E.indice.itens[id]?.nome || 
 const H = {
   estado: () => ({
     clipe: E.atual?.clipe || null, nome: E.atual?.nome || null,
-    postura: E.atual ? (E.atual.todos ? R.origemDoClipe(E.indice.aparencia, E.atual.clipe).postura : E.m?.postura) || '' : '',
+    postura: E.atual ? (E.atual.todos ? R.origemDoClipe(E.indice.aparencia, E.atual.clipe, E.m?.postura).postura : E.m?.postura) || '' : '',
     arma: E.indice ? nomeItem(E.direita) : '', mao_esquerda: E.indice ? nomeItem(E.esquerda) : '',
     duracao: E.duracao, t: E.t, tocando: E.tocando, vel: E.vel, impacto: E.impacto ? E.impacto.fracao : null,
   }),
@@ -913,7 +913,8 @@ const estadoAgora = () => ({
   modelo: E.modelo, clipe: E.atual?.clipe ?? null, nome: E.atual?.nome ?? null, postura: E.m?.postura ?? '',
   armas: { direita: E.direita, esquerda: E.esquerda }, armadura: E.armaduraCom, quadro: E.quadro, quadros: E.n,
   t: E.t, duracao: E.duracao, fracao: E.duracao ? E.t / E.duracao : 0, tocando: E.tocando, vel: E.vel,
-  composicao: F?.atual()?.nome ?? null, ...(F ? F.resumo() : { alvo: null, rajadas: [] }),
+  composicao: F?.atual()?.nome ?? null, ...(F ? F.resumo() : { alvo: null, rajadas: [], claroes: [] }),
+  velocidade_do_golpe: F ? F.velocidadeDoGolpe() : 1,     // a das contas dos efeitos (tempo.js); "vel" é só a lente de reprodução
 });
 const bancada = {
   estado: comandoJa(() => ({ ok: true, ...estadoAgora() })),
@@ -949,6 +950,17 @@ const bancada = {
     return { ok: true, avisos: F.avisos() };
   }),
   composicaoAtual: comandoJa(() => ({ ok: true, composicao: F.atual() })),
+  /**
+   * F2-E0: a velocidade do golpe das contas dos efeitos (a do jogo; 1 = os números de sempre). Sem argumento só lê.
+   * Número maior que 0; fora da faixa do jogo (índice) aceita e devolve o aviso. Não muda a reprodução (isso é "vel").
+   */
+  velocidadeDoGolpe: comandoJa((v) => {
+    if (v === undefined) return { ok: true, velocidade_do_golpe: F.velocidadeDoGolpe(), faixa_do_jogo: E.indice?.velocidade_do_golpe ?? null };
+    const r = F.velocidadeDoGolpe(v);
+    return r.ok ? { ...r, avisos: F.avisos() } : r;
+  }),
+  /** P-24: o jogo liga hoje cada rastro da composição ativa? Calculado (código do jogo + arquivo exportado), ao lado do campo do arquivo */
+  rastroNoJogoHoje: comandoJa(() => ({ ok: true, rastros: F.noJogoHoje(), regra: E.indice?.rastro_no_jogo ?? null })),
   /** rodada 7: os registros das medidas do golpe na tela (liga as medidas se preciso); o mesmo de cli.mjs medir --json */
   medidas: comando(() => Gp.medidas()),
   /** rodada 7: compara o clipe na tela com uma referência de referencias/medidas/ (tabela, curvas e trajetória na tela) */
