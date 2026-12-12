@@ -37,5 +37,38 @@
   "nos_no_fim": { "valor": 0, "unidade": "nós", "classe": "erro objetivo", "origem": "proposta", "motivo": "nenhum nó de efeito do adaptador depois que tudo apagou (as luzes dos clarões e os nós das peças, inclusive as cópias da arma, contam)" },
   "chaves_retiradas": { "valor": 0, "unidade": "chaves", "classe": "aviso técnico", "origem": "proposta", "motivo": "chaves do .glb que faltam no clipe importado pelo Godot (chaves.json), nas trilhas que existem nos dois" },
   "chaves_do_osso": { "valor": 0, "unidade": "chaves", "classe": "aviso técnico", "origem": "proposta", "motivo": "por trilha de osso: as chaves do .glb que faltam no clipe importado, com os quadros" }
+ },
+ "a_mao": {
+  "_leia": "F2-E4: tolerâncias das comparações com o efeito FEITO À MÃO (C2: composto no Godot × feito à mão; C3: bancada × feito à mão; pagina/comparar_godot.js compararLados). Todas PROPOSTAS, nenhuma vem do jogo nem foi aprovada pelo Diretor. Classe: erro objetivo só em mapeamento, quadros e sha; o resto é aviso técnico. O fora que uma lacuna do formato 1.3 explica (LEIA.md, lacunas L1 a L11) não é julgado por esta tolerância: sai como medida sem referência, com o número da lacuna.",
+  "tolerancias": {
+   "mapeamento": { "valor": 0, "unidade": "ids diferentes", "classe": "erro objetivo", "origem": "proposta", "motivo": "F2-E4: cada id da composição (9 peças, luz, faíscas) tem de existir no feito à mão, e nenhum a mais; ok: false no medido conta como 1" },
+   "quadros": { "valor": 0, "unidade": "quadros faltando", "classe": "erro objetivo", "origem": "proposta", "motivo": "F2-E4: cada quadro do lado da composição tem de existir no feito à mão" },
+   "sha": { "valor": 0, "unidade": "diferente (0 ou 1)", "classe": "erro objetivo", "origem": "proposta", "motivo": "F2-E4: os dois lados têm de ser da mesma composição (sha256 dos bytes do arquivo do pedido)" },
+   "condicoes": { "valor": 0, "unidade": "condições diferentes", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: alvo à distância da composição, golpe a 1× e gráficos no Alto; fora disso a comparação não vale" },
+   "nos_no_fim": { "valor": 0, "unidade": "nós", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: o efeito feito à mão tem de morrer sozinho (nenhum nó depois da vida dele)" },
+   "peca_visivel": { "valor": 0, "unidade": "diferente (0 ou 1)", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: visível ou não tem de ser igual em cada quadro (contrato, seção 5)" },
+   "peca_origem": { "valor": 0.005, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 5 mm na origem da peça, a folga da origem na F2-E3 (contrato, seção 5)" },
+   "peca_giro": { "valor": 0.5, "unidade": "graus", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: meio grau entre as orientações (contrato, seção 5)" },
+   "peca_escala": { "valor": 0.0001, "unidade": "relativo", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-4 relativo no comprimento das colunas; cobre o float32 da escala do jogo (contrato, seção 5)" },
+   "peca_alfa": { "valor": 1e-05, "unidade": "alfa", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-5 no alfa efetivo (tint.a × fade); cobre o float32 do produto (contrato, seção 5)" },
+   "peca_fade_cru": { "valor": 1e-05, "unidade": "alfa", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-5 no fade e no alfa da cor, um a um; a diferença com o alfa efetivo igual é a lacuna L9" },
+   "peca_cor": { "valor": 0.0025, "unidade": "cor", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 0,0025 por canal: o \"#rrggbb\" da composição arredonda a cor do jogo em até 0,5/255 (contrato, seção 5)" },
+   "peca_revelar": { "valor": 1e-05, "unidade": "revelar", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-5 no revelar; cobre o float32 de 1,05 × EaseOut (contrato, seção 5)" },
+   "peca_malha": { "valor": 1e-06, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-6 m em cada número da caixa da malha; cobre o float32 das medidas até 10 m (contrato, seção 5). Contra a caixa do catálogo da bancada, o eixo de tamanho 0 (malha plana) é comparado com a espessura que o Godot dá à caixa (0,00001 m, medida na rodada real: comparar_godot.js, ESPESSURA_DA_CAIXA_PLANA_NO_GODOT_M); entre duas caixas lidas do Godot nada é ajustado" },
+   "peca_vertices": { "valor": 0, "unidade": "vértices", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: a mesma malha tem o mesmo número de vértices; a diferença nos anéis é a lacuna L3" },
+   "peca_material": { "valor": 1e-06, "unidade": "parâmetro", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-6 nos parâmetros do material (float32 de 0,6 e 0,5); a diferença com o mesmo tipo de material é a lacuna L1" },
+   "luz_aceso": { "valor": 0, "unidade": "diferente (0 ou 1)", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: acesa ou apagada tem de ser igual em cada quadro (contrato, seção 5)" },
+   "luz_energia": { "valor": 1e-05, "unidade": "energia", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-5 na energia; cobre o float32 de 1,6 × (1 − rampa) (contrato, seção 5)" },
+   "luz_alcance": { "valor": 0, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: o alcance tem de ser igual (contrato, seção 5); 3 é exato em float32" },
+   "luz_ponto": { "valor": 0.005, "unidade": "m", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 5 mm no ponto da luz, a folga da origem das peças (grandeza além da tabela do contrato)" },
+   "luz_cor": { "valor": 0.0025, "unidade": "cor", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 0,0025 por canal, como na cor das peças (grandeza além da tabela do contrato)" },
+   "faiscas_quantidade": { "valor": 0, "unidade": "partículas", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: a quantidade é inteira e tem de ser igual (no Alto o jogo usa a quantidade cheia)" },
+   "faiscas_vida": { "valor": 1e-06, "unidade": "s", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-6 s; cobre o float32 de 0,3" },
+   "faiscas_direcao": { "valor": 0.01, "unidade": "graus", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 0,01 grau; a composição escreve a direção com 4 casas (erro de 0,001 grau)" },
+   "faiscas_abertura": { "valor": 0.0001, "unidade": "graus", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-4 grau; 45 é exato em float32" },
+   "faiscas_velocidade": { "valor": 1e-05, "unidade": "m/s", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-5 m/s na mínima e na máxima; 4 e 7 são exatos em float32" },
+   "faiscas_gravidade": { "valor": 1e-05, "unidade": "m/s²", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: 1e-5 m/s²; 5 é exato em float32" },
+   "faiscas_sem_par": { "valor": 0, "unidade": "", "classe": "aviso técnico", "origem": "proposta", "motivo": "F2-E4: sem comparação (a rajada não tem amortecimento nem malha de partícula): sai sempre como medida sem referência, lacuna L5" }
+  }
  }
 }

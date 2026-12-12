@@ -1,0 +1,1188 @@
+{
+ "formato": "bancada-composicao",
+ "versao": 1,
+ "versao_menor": 3,
+ "nome": "Prova_Estocada_902_903",
+ "clipe": "SkillThrust",
+ "nome_no_jogo": "SkillThrust",
+ "habilidade": 902,
+ "postura": "",
+ "armas": {
+  "direita": 903,
+  "esquerda": null
+ },
+ "armadura": false,
+ "unidades": {
+  "tempo": "fracao do clipe (0 a 1); escala com a velocidade do golpe",
+  "persistencia": "s de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe",
+  "vida": "s de tempo real (a vida das particulas da rajada, como a persistencia); NAO escala com a velocidade do golpe",
+  "atraso": "atraso_s da rajada: s do clipe a 1x; escala com a velocidade do golpe (vida e persistencia NAO escalam)",
+  "comprimento": "m do jogo (modelo x 1,8)",
+  "eixos": "espaco do modelo do heroi (.glb), mao direita como glTF e Godot: +X = frente do heroi, +Y = alto, +Z = lado direito do heroi (esquerda = Z negativo)",
+  "curva": "chaves [t, v, forma?]: t em s de tempo real desde o disparo; NAO escala com a velocidade do golpe; forma do trecho que comeca na chave: linear (padrao) ou sai_cubica",
+  "energia": "energia da luz do clarao (light_energy do OmniLight3D do jogo); alcance em m do jogo",
+  "peca": "raio e altura em m do jogo; angulo, giro e base em graus (angulo: em volta do eixo vertical do heroi, 0 = frente (+X), positivo vai para a direita (+Z); base: [rx, ry, rz] na ordem YXZ); escala: fator; opacidade de 0 a 1",
+  "relogio_da_peca": "o campo tempo da peca vale para duracao e para o t das chaves de todas as curvas dela: real_s = s de tempo real desde o disparo (NAO escala com a velocidade do golpe); fracao_clipe = fracao do clipe desde o disparo (escala com o golpe)"
+ },
+ "alvo": {
+  "tipo": "boneco",
+  "ligado": true,
+  "distancia": {
+   "valor": 2,
+   "origem": "regra"
+  },
+  "lateral": {
+   "valor": 0,
+   "origem": "regra"
+  },
+  "altura": {
+   "valor": 1.8,
+   "origem": "proposta"
+  },
+  "raio": {
+   "valor": 0.3,
+   "origem": "proposta"
+  }
+ },
+ "ancoras": [
+  {
+   "id": "espada_dir_base",
+   "tipo": "arma",
+   "arma": "direita",
+   "ponto": "lamina",
+   "fracao": {
+    "valor": 0.35,
+    "origem": "regra"
+   }
+  },
+  {
+   "id": "espada_dir_ponta",
+   "tipo": "arma",
+   "arma": "direita",
+   "ponto": "ponta"
+  },
+  {
+   "id": "mao_dir",
+   "tipo": "mao",
+   "mao": "direita"
+  },
+  {
+   "id": "mao_esq",
+   "tipo": "mao",
+   "mao": "esquerda"
+  },
+  {
+   "id": "lanca_cauda",
+   "tipo": "heroi",
+   "deslocamento": [
+    0.95,
+    1.15,
+    0.15
+   ]
+  },
+  {
+   "id": "lanca_xray_cauda",
+   "tipo": "heroi",
+   "deslocamento": [
+    1,
+    1.15,
+    0.15
+   ]
+  },
+  {
+   "id": "sulco",
+   "tipo": "heroi",
+   "deslocamento": [
+    0.85,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "alvo_golpe",
+   "tipo": "alvo",
+   "ponto": "base",
+   "deslocamento": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "alvo_pulso",
+   "tipo": "alvo",
+   "ponto": "base",
+   "deslocamento": [
+    -0.35,
+    1,
+    0
+   ]
+  }
+ ],
+ "trilhas": [
+  {
+   "id": "rastro_dir",
+   "bloco": "rastro",
+   "de": "espada_dir_base",
+   "ate": "espada_dir_ponta",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "inicio": {
+    "valor": 0.18,
+    "origem": "regra"
+   },
+   "fim": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "persistencia": {
+    "valor": 0.14,
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": "#73bfff",
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": 1,
+    "origem": "regra"
+   },
+   "forca": {
+    "valor": 1,
+    "origem": "regra"
+   },
+   "saturar": {
+    "valor": true,
+    "origem": "regra"
+   },
+   "miolo": {
+    "valor": 0.05,
+    "origem": "regra"
+   },
+   "nota": "O rastro que o jogo liga na habilidade 902 (Lunge): StartSkillTrail, só a mão direita. Cor de WeaponStrikeVfx.Lunge, arredondada para 1/255; o jogo a satura ao desenhar (WeaponTrail.Vivid), com o miolo e a força do rastro saturado."
+  },
+  {
+   "id": "clarao",
+   "bloco": "clarao",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "onde": {
+    "ancora": "alvo_golpe"
+   },
+   "cor": {
+    "valor": "#73bfff",
+    "origem": "regra"
+   },
+   "alcance": {
+    "valor": 3,
+    "origem": "regra"
+   },
+   "energia": {
+    "valor": {
+     "tempo": "real_s",
+     "chaves": [
+      [
+       0,
+       1.6
+      ],
+      [
+       0.2,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Luz do golpe: WeaponStrikeVfx.cs:259 (Vfx.Flash no ponto do acerto, cor do estilo, alcance 3) e :320 (energia 1,6 × (1 − Ramp(t, 0, 0,2))). Só existe no Alto e no Ultra (Vfx.cs:27)."
+  },
+  {
+   "id": "faiscas",
+   "bloco": "rajada",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "onde": {
+    "ancora": "alvo_golpe"
+   },
+   "quantidade": {
+    "valor": 8,
+    "origem": "regra"
+   },
+   "vida": {
+    "valor": 0.3,
+    "origem": "regra"
+   },
+   "direcao": {
+    "valor": [
+     -0.8944,
+     0.4472,
+     0
+    ],
+    "origem": "regra"
+   },
+   "abertura": {
+    "valor": 45,
+    "origem": "regra"
+   },
+   "velocidade_min": {
+    "valor": 4,
+    "origem": "regra"
+   },
+   "velocidade_max": {
+    "valor": 7,
+    "origem": "regra"
+   },
+   "gravidade": {
+    "valor": 5,
+    "origem": "regra"
+   },
+   "tamanho_min": {
+    "valor": 0.06,
+    "origem": "proposta"
+   },
+   "tamanho_max": {
+    "valor": 0.14,
+    "origem": "proposta"
+   },
+   "tamanho_fim": {
+    "valor": 1,
+    "origem": "proposta"
+   },
+   "cor_inicio": {
+    "valor": "#ffffff",
+    "origem": "regra"
+   },
+   "cor_fim": {
+    "valor": "#73bfff",
+    "origem": "regra"
+   },
+   "opacidade_inicio": {
+    "valor": 1,
+    "origem": "regra"
+   },
+   "opacidade_fim": {
+    "valor": 0,
+    "origem": "regra"
+   },
+   "semente": {
+    "valor": 1,
+    "origem": "proposta"
+   },
+   "nota": "Faíscas: WeaponStrikeVfx.cs:50 (8), :261-271 (vida 0,3; direção (−f + 0,5·u) normalizada, :136; abertura 45; velocidade 4 a 7; gravidade 5). Lacuna L5: o sorteio do jogo, o amortecimento 4 a 6, a malha Streak alinhada e a cor do meio da rampa não cabem; tamanho e semente são proposta."
+  },
+  {
+   "id": "lanca",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "lanca",
+    "parametros": {
+     "comprimento": {
+      "valor": 1.2,
+      "origem": "regra"
+     },
+     "largura": {
+      "valor": 0.42,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "lanca_cauda",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "escala": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       1
+      ],
+      [
+       0.28,
+       1.08
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       1
+      ],
+      [
+       0.08,
+       1
+      ],
+      [
+       0.28,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#73bfff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "revelar": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0,
+       "sai_cubica"
+      ],
+      [
+       0.05,
+       1.05
+      ],
+      [
+       0.050001,
+       2
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Lança: WeaponStrikeVfx.cs:128-135 (ponta 2,15; cauda 0,95; comprimento 1,2; largura 0,42; altura 1,15; 0,15 para a direita) e :299-304 (revelar, opacidade, escala). Vida :109. Lacunas L1 (Glow 0,4; 0,5; 0,9), L6 e L8 (o degrau do revelar em 0,05 s virou rampa de 1 µs)."
+  },
+  {
+   "id": "lanca_xray",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "lanca",
+    "parametros": {
+     "comprimento": {
+      "valor": 1.2,
+      "origem": "proposta"
+     },
+     "largura": {
+      "valor": 0.42,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "lanca_xray_cauda",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "escala": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       1
+      ],
+      [
+       0.28,
+       1.08
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.25
+      ],
+      [
+       0.08,
+       0.25
+      ],
+      [
+       0.28,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho_frente",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#73bfff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "revelar": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0,
+       "sai_cubica"
+      ],
+      [
+       0.05,
+       1.05
+      ],
+      [
+       0.050001,
+       2
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Raio-x da lança: Vfx.cs:143-156 (filho \"Xray\", 0,05 adiante, alfa × 0,25 de WeaponStrikeVfx.cs:83). Lacuna L2: o comprimento é snapped(1,15; 0,1), que em float32 fica na fronteira entre 1,1 e 1,2 (proposta 1,2 até a medida no Godot), e o filho herda a escala do pai (o 0,05 cresce até 0,054)."
+  },
+  {
+   "id": "pulso",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "anel",
+    "parametros": {
+     "raio": {
+      "valor": 0.26,
+      "origem": "regra"
+     },
+     "largura": {
+      "valor": 0.09,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0.029167,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.370833,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "alvo_pulso",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "base": {
+    "valor": [
+     -90,
+     0,
+     -90
+    ],
+    "origem": "regra"
+   },
+   "escala": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.5,
+       "sai_cubica"
+      ],
+      [
+       0.2,
+       2.2
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       1
+      ],
+      [
+       0.2,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#73bfff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Pulso: WeaponStrikeVfx.cs:138-140 (anel 0,26 × 0,09 a 0,35 antes do acerto, de pé; nasce em 0,05 × 0,7 ÷ 1,2 s) e :307-313 (escala 0,5 a 2,2 e opacidade em 0,2 s). Lacunas L1, L3 (32 segmentos no jogo), L6 e L7 (o atraso aqui anda com o clipe; no jogo é tempo real)."
+  },
+  {
+   "id": "pulso_xray",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "anel",
+    "parametros": {
+     "raio": {
+      "valor": 0.26,
+      "origem": "regra"
+     },
+     "largura": {
+      "valor": 0.09,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0.029167,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.370833,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "alvo_pulso",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "base": {
+    "valor": [
+     -90,
+     0,
+     -90
+    ],
+    "origem": "regra"
+   },
+   "escala": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.5,
+       "sai_cubica"
+      ],
+      [
+       0.2,
+       2.2
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.25
+      ],
+      [
+       0.2,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho_frente",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#73bfff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Raio-x do pulso: Vfx.cs:143-156 (filho \"Xray\" no mesmo lugar, alfa × 0,25 de WeaponStrikeVfx.cs:83); as curvas são as do pulso (Vfx.cs:159-170). Lacunas L1, L3, L6, L7 e L9."
+  },
+  {
+   "id": "sulco_escuro",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "risco_chao",
+    "parametros": {
+     "comprimento": {
+      "valor": 1.25,
+      "origem": "regra"
+     },
+     "largura": {
+      "valor": 0.34,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "sulco",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "altura": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.03
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.55
+      ],
+      [
+       0.08,
+       0.55
+      ],
+      [
+       0.36,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "sombra",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#0f0d0a"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "revelar": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0,
+       "sai_cubica"
+      ],
+      [
+       0.05,
+       1.05
+      ],
+      [
+       0.050001,
+       2
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Sulco escuro: WeaponStrikeVfx.cs:143-145 (de 0,85 à frente, comprimento 1,25, largura 0,34, altura 0,03; Dark (0,06; 0,05; 0,04; 0,55)) e :322-326 (revelar; opacidade até 0,36 s). Lacunas L1 (borda 0,6), L4 (SortingOffset −1, :362), L6, L8 e L9 (o alfa 0,55 da cor está na opacidade)."
+  },
+  {
+   "id": "sulco_luz",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "risco_chao",
+    "parametros": {
+     "comprimento": {
+      "valor": 1.25,
+      "origem": "regra"
+     },
+     "largura": {
+      "valor": 0.12,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "sulco",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "altura": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.04
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.8
+      ],
+      [
+       0.08,
+       0.8
+      ],
+      [
+       0.36,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#73bfff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "revelar": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0,
+       "sai_cubica"
+      ],
+      [
+       0.05,
+       1.05
+      ],
+      [
+       0.050001,
+       2
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Sulco de luz: WeaponStrikeVfx.cs:147 (comprimento 1,25, largura 0,12, altura 0,04, cor do estilo com alfa 0,8, Glow 0,7; 0,6) e :322-326. Lacunas L1, L6, L8 e L9 (o alfa 0,8 da cor está na opacidade)."
+  },
+  {
+   "id": "marca",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "anel",
+    "parametros": {
+     "raio": {
+      "valor": 0.22,
+      "origem": "regra"
+     },
+     "largura": {
+      "valor": 0.06,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "alvo_golpe",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "base": {
+    "valor": [
+     -90,
+     0,
+     -90
+    ],
+    "origem": "regra"
+   },
+   "escala": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.6,
+       "sai_cubica"
+      ],
+      [
+       0.2,
+       1.8
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       1
+      ],
+      [
+       0.06,
+       1
+      ],
+      [
+       0.24,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#9dd2ff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Marca: WeaponStrikeVfx.cs:153-155 (anel 0,22 × 0,06 no ponto do acerto, de pé, cor do estilo a 30% do branco; escala 0,6 a 1,8 em 0,2 s) e :316 (opacidade 1 − Ramp(t; 0,06; 0,24)). Lacunas L1 (Glow 0,8; 0,8; 0) e L3."
+  },
+  {
+   "id": "marca_xray",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "anel",
+    "parametros": {
+     "raio": {
+      "valor": 0.22,
+      "origem": "regra"
+     },
+     "largura": {
+      "valor": 0.06,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "alvo_golpe",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "base": {
+    "valor": [
+     -90,
+     0,
+     -90
+    ],
+    "origem": "regra"
+   },
+   "escala": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.6,
+       "sai_cubica"
+      ],
+      [
+       0.2,
+       1.8
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.25
+      ],
+      [
+       0.06,
+       0.25
+      ],
+      [
+       0.24,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho_frente",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#9dd2ff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Raio-x da marca: Vfx.cs:143-156 (filho \"Xray\" no mesmo lugar, alfa × 0,25 de WeaponStrikeVfx.cs:83). Lacunas L1, L3 e L9."
+  },
+  {
+   "id": "halo",
+   "bloco": "peca",
+   "ligado": true,
+   "no_jogo_hoje": true,
+   "fonte": {
+    "catalogo": "esfera",
+    "parametros": {
+     "raio": {
+      "valor": 0.15,
+      "origem": "regra"
+     }
+    }
+   },
+   "quando": {
+    "evento": "acerto",
+    "atraso_s": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
+   "duracao": {
+    "valor": 0.4,
+    "origem": "regra"
+   },
+   "tempo": "real_s",
+   "onde": {
+    "ancora": "alvo_golpe",
+    "seguir": {
+     "valor": false,
+     "origem": "regra"
+    }
+   },
+   "escala": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.5,
+       "sai_cubica"
+      ],
+      [
+       0.12,
+       1.1
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "opacidade": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       0.8
+      ],
+      [
+       0.02,
+       0.8
+      ],
+      [
+       0.12,
+       0
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "material": {
+    "valor": "brilho",
+    "origem": "regra"
+   },
+   "cor": {
+    "valor": {
+     "chaves": [
+      [
+       0,
+       "#9dd2ff"
+      ]
+     ]
+    },
+    "origem": "regra"
+   },
+   "nota": "Halo: WeaponStrikeVfx.cs:258 (esfera de raio 0,15 no ponto do acerto, cor do estilo a 30% do branco com alfa 0,8, Glow 0; 0,6) e :318-319 (escala 0,5 a 1,1 em 0,12 s; opacidade 1 − Ramp(t; 0,02; 0,12)). Lacunas L1 e L9 (o alfa 0,8 da cor está na opacidade)."
+  }
+ ],
+ "eventos": [
+  {
+   "id": "acerto",
+   "tipo": "acerto",
+   "em": {
+    "valor": 0.32,
+    "origem": "regra"
+   }
+  }
+ ],
+ "nota": "prova de ferramenta, F2-E4; não é arte nem efeito aprovado (#217). Descreve a Estocada feita à mão (WeaponStrikeVfx.cs, estilo Lunge) para alvo a 2,0 m, golpe a 1×, gráficos no Alto. O que o formato 1.3 não descreve são as lacunas L1 a L10 do LEIA.md.",
+ "revisao": 2
+}

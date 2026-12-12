@@ -170,14 +170,15 @@ try {
   // ==== C. formato ===========================================================================================================
   console.log('== C. formato 1.2: versão menor, reservados, página × servidor');
   confere('a bancada lê a versão menor 2 (hoje vai até a 3: F2-E3) e o bloco clarao', C.VERSAO_MENOR >= 2 && C.BLOCOS.includes('clarao'));
-  const nomes6 = readdirSync(PASTA_BANCADA).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+  // as provas de ferramenta ("Prova_*.json", da F2-E4 em diante) são da 1.3 de propósito e têm o teste delas (validar_f2e4.mjs)
+  const nomes6 = readdirSync(PASTA_BANCADA).filter((f) => f.endsWith('.json') && !f.startsWith('Prova_')).map((f) => f.slice(0, -5));
   let iguais = 0, menores = [];
   for (const n of nomes6) {
     const c = JSON.parse(readFileSync(path.join(PASTA_BANCADA, n + '.json'), 'utf8'));
     menores.push(c.versao_menor);
     if (igual(C.normalizar(c), c) && igual(pyNormalizar(c), c) && C.validar(c).length === 0 && C.avisosDoFormato(c).length === 0 && !C.usaV12(c)) iguais++;
   }
-  confere(`as ${nomes6.length} composições gravadas: normalizar (página e servidor) devolve o mesmo arquivo, sem aviso; continuam na versão menor ${[...new Set(menores)].join(', ')}`, nomes6.length === 6 && iguais === 6 && menores.every((m) => m < 2));
+  confere(`as ${nomes6.length} composições de ataque gravadas: normalizar (página e servidor) devolve o mesmo arquivo, sem aviso; continuam na versão menor ${[...new Set(menores)].join(', ')}`, nomes6.length === 6 && iguais === 6 && menores.every((m) => m < 2));
   const exportadas = existsSync(PASTA_JOGO) ? readdirSync(PASTA_JOGO).filter((f) => f.endsWith('.json')) : [];
   let expOk = 0;
   for (const f of exportadas) {

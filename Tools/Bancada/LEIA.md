@@ -343,7 +343,7 @@ Testes: `node testes/validar_rodada8.mjs` e `python -B testes/validar_versoes.py
 
 A bancada gera o **pedido** e os **números esperados**; o lado Godot (adaptador e roteiro de teste, de outro dono) lê a composição e o pedido, mede no jogo e escreve o **medido**; a bancada compara. Tudo fica em `Tools/Bancada/saida/godot/<nome>/` (fora do git). Comandos:
 
-    node Tools/Bancada/cli.mjs godot-pedido --composicao AttackDual_903_903 [--quadros 0,6,8,9,14,24] [--json]
+    node Tools/Bancada/cli.mjs godot-pedido --composicao AttackDual_903_903 [--quadros 0,6,8,9,14,24 | --quadros todos] [--json]
     node Tools/Bancada/cli.mjs comparar-godot Tools/Bancada/saida/godot/AttackDual_903_903 [--json]
 
 **Desenho.** O Godot lê o JSON **da própria composição** (caminho absoluto no pedido; nada de cópia nem de arquivo derivado em `Client/`). As partículas no Godot são uma malha própria (MultiMesh) com a **mesma fórmula fechada e o mesmo mulberry32** do `rajada.js`, para comparar partícula a partícula. O rastro segue a **lei da bancada** (segmentos retos entre as amostras de `instantes()`), não a curva do `WeaponTrail` do jogo. Tudo a **1×**, sem mistura de clipes.
@@ -824,6 +824,150 @@ Os três limites e o cilindro do herói estão em `LIMITES_EFEITO` (`pagina/rast
 13. **Peça a mais no medido** não estava no contrato: a comparação a conta como `godot.peca_visivel` fora (ver "Peça no contrato bancada × Godot").
 
 Teste: `node testes/validar_f2e3.mjs` (contas à mão e por uma conta à parte, catálogo contra o `Vfx.cs`, formato nos dois validadores, registros, esperado e comparação, editor sem navegador) e os casos "v1.3:" de `testes/casos_composicao.json`, lidos pelos dois validadores.
+
+## F2-E4: a Estocada (902) como prova de ferramenta
+
+**O que é.** `composicoes/Prova_Estocada_902_903.json` descreve, no formato 1.3, o efeito que o jogo já faz à mão para a Estocada (`Client/Scripts/Effects/WeaponStrikeVfx.cs`, estilo `Lunge`), com alvo a 2,0 m, golpe a 1× e gráficos no Alto. Serve para medir se a ferramenta (formato, bancada, adaptador) consegue reproduzir em números um efeito que existe. **Não é arte nem efeito aprovado (#217): reproduzir em números não é aprovação**, e o jogo continua usando o efeito feito à mão (nada chama o adaptador). As seis composições de ataque e as seis exportadas não mudaram.
+
+**A composição.** Versão menor 3, 12 trilhas (o teto é 16). Os 12 ids são interface fechada com o ajudante do Godot:
+
+| Id | Bloco | O que é no jogo | De onde vêm os números |
+|---|---|---|---|
+| `rastro_dir` | rastro | o rastro da habilidade (janela 0,18 a 0,40) | o `criar-composicao --habilidade 902 --direita 903`, sem mexer |
+| `clarao` | clarão | a luz do acerto: cor do estilo, alcance 3, energia 1,6 → 0 em 0,2 s | `WeaponStrikeVfx.cs:259, :320` |
+| `faiscas` | rajada | 8 faíscas, vida 0,3, direção (−1; 0,5; 0), abertura 45, velocidade 4 a 7, gravidade 5 | `:50, :136, :261-269` |
+| `lanca`, `lanca_xray` | peça `lanca` {1,2; 0,42} | a lança e o raio-x dela (opacidade × 0,25, material `brilho_frente`, 0,05 m adiante) | `:128-135, :299-304`; `Vfx.cs:143-156` |
+| `pulso`, `pulso_xray` | peça `anel` {0,26; 0,09} | o anel 0,35 m antes do acerto, de pé, que nasce 0,029167 s depois do acerto | `:138-140, :307-313` |
+| `sulco_escuro`, `sulco_luz` | peça `risco_chao` {1,25; 0,34} e {1,25; 0,12} | os dois riscos no chão, de 0,85 m à frente do herói | `:143-147, :322-326` |
+| `marca`, `marca_xray` | peça `anel` {0,22; 0,06} | o anel do acerto | `:153-155, :316` |
+| `halo` | peça `esfera` {0,15} | a esfera do acerto | `:258, :318-319` |
+
+Todas as peças usam o relógio `real_s`, `seguir: false`, disparo no `acerto` e a vida do efeito (0,40 s). Cada valor que vem do código do jogo tem a origem "regra" e a nota da trilha cita arquivo e linha; são "proposta": o comprimento do `lanca_xray` (até a medida no Godot, ver L2), o tamanho e a semente das faíscas (a rajada não tem a malha `Streak` nem o sorteio do Godot, ver L5), a altura e o raio do alvo. Âncoras: as quatro do `criar-composicao`, mais `lanca_cauda` e `lanca_xray_cauda` (herói), `sulco` (herói), `alvo_golpe` e `alvo_pulso` (alvo). O anel de pé usa `base [−90, 0, −90]`, que é a `Basis(direita, frente, cima)` do jogo.
+
+`medir --composicao Prova_Estocada_902_903`: 0 erro objetivo; `peca.aparece` dentro nas 9 peças; 57 dentro, 1 fora, 79 medidas, 2 artísticos. O "fora" é o aviso técnico `rajada.longe_da_lamina` (0,43 m contra 0,30): é um fato do efeito do jogo (as faíscas nascem no peito do alvo, e a Estocada passa a ponta 0,15 m do alvo), não um defeito da prova.
+
+### Pedido com todos os quadros do clipe
+
+    node Tools/Bancada/cli.mjs godot-pedido --composicao Prova_Estocada_902_903 --quadros todos [--saida <pasta>]
+
+`--quadros todos` pede os quadros de 0 ao último do clipe (na Estocada, 25: de 0 a 24), para cobrir a vida inteira do efeito. O padrão (`0,6,8,9,14,24`) e o limite de 24 quadros da lista escrita não mudaram; o pedido e o esperado têm a mesma forma de sempre.
+
+### As três comparações (`comparar-a-mao`)
+
+    node Tools/Bancada/cli.mjs comparar-a-mao <pasta> [--pasta <composições>] [--json]
+
+Lê, da pasta, `esperado.json` (a bancada), `medido.json` (o adaptador no Godot, modo composto) e `medido_a_mao.json` (o efeito do jogo instanciado no Godot, modo feito à mão), mais a própria composição (tem de ser a do pedido: sha256 igual, senão recusa) e grava `comparacao_a_mao.json` (`formato: "bancada-comparacao-a-mao"`, `versao: 1`) e `comparacao_a_mao.md`:
+
+- **C1: bancada × composto no Godot.** A comparação de sempre (`comparar-godot`), com as tolerâncias de sempre.
+- **C2: composto no Godot × feito à mão no Godot.** Os dois são nós de verdade no mesmo motor.
+- **C3: bancada × feito à mão no Godot.** A conta da bancada contra o efeito do jogo.
+
+Cada uma tem a sua contagem e os seus registros. **Não há nota agregada**: nenhuma soma as três, e "fora" é informação (o comando sai 0 quando comparou).
+
+**Forma lida do `medido_a_mao.json`** (`formato: "godot-medido-a-mao"`, `versao: 1`; quem escreve é o ajudante do Godot):
+
+- na raiz: `ok`, `composicao_sha256`, `alcance_m`, `qualidade`, `velocidade_do_golpe`, `nos_de_efeito_no_fim`, `quadros`, `faiscas` e, opcional, `malhas_da_composicao`;
+- por quadro: `k`, `s`, `pecas: { id: {...} }` e `claroes: { id: { aceso, energia, alcance, cor, ponto } }`;
+- por peça visível: `visivel`, `origem`, `colunas`, `tint [r, g, b, a]`, `fade`, `alfa_efetivo`, `revelar`, `malha: { aabb: [canto mínimo, tamanho], vertices }` e `material: { shader, edge_soft, core_white, tip_boost }` (na sombra, `material.cor` no lugar do `tint`). Peça escondida pode vir só com `visivel: false`;
+- `faiscas`: `quantidade`, `vida`, `direcao`, `abertura`, `vel_min`, `vel_max`, `gravidade` (número para baixo, ou o vetor do Godot), `amortecimento`, `malha`;
+- `malhas_da_composicao: { id: { aabb, vertices } }`: a malha que o **adaptador** monta para cada peça da composição. É o par da caixa e dos vértices na C2 (o `medido.json` não traz a caixa); sem ela, a C2 usa a caixa do catálogo da bancada, e o arquivo de saída diz qual foi usada;
+- `ok: false` com `erro: "mapeamento"` e `posicoes`: o ajudante não achou as peças onde esperava. Vira o erro objetivo de mapeamento, sem nenhuma medida de peça.
+
+O `shader` pode vir como caminho, com ou sem o prefixo (`res://…/vfx_brilho_frente.gdshader`, `vfx_brilho_frente`, `brilho_frente`).
+
+**Os dois lados numa forma só.** `compararLados(A, B, tolerâncias, contexto)` em `pagina/comparar_godot.js`: o lado A vem da composição (`ladoDaBancada` ou `ladoComposto`), o lado B é o feito à mão (`ladoAMao`). Grandezas:
+
+| Métrica | Conta | Tolerância (bloco `a_mao`, todas "proposta") |
+|---|---|---|
+| `a_mao.mapeamento` | ids da composição (peças, luz, faíscas) que faltam no feito à mão, mais os que sobram; `ok: false` conta | 0 · **erro objetivo** |
+| `a_mao.quadros` | quadros do lado A que o feito à mão não tem | 0 · **erro objetivo** |
+| `a_mao.sha` | `composicao_sha256` igual nos dois lados | 0 · **erro objetivo** |
+| `a_mao.condicoes` | alvo à distância da composição, golpe a 1×, gráficos no Alto: quantas o medido não declara igual | 0 |
+| `a_mao.nos_no_fim` | `nos_de_efeito_no_fim` do feito à mão | 0 |
+| `a_mao.peca_visivel` | visível igual, quadro a quadro | igual |
+| `a_mao.peca_origem` | distância entre as origens | 0,005 m |
+| `a_mao.peca_giro` | ângulo entre as orientações (colunas normalizadas); na esfera, ver L11 | 0,5° |
+| `a_mao.peca_escala` | maior diferença relativa de comprimento das colunas | 0,0001 |
+| `a_mao.peca_alfa` | **alfa efetivo**: `alfa da cor × opacidade` (lado A) contra `tint.a × fade` (feito à mão) | 0,00001 |
+| `a_mao.peca_fade_cru` | `max(|opacidade − fade|, |alfa da cor de um lado − do outro|)`: onde o alfa está guardado | 0,00001 |
+| `a_mao.peca_cor` | maior diferença entre r, g, b (na sombra, a cor do material) | 0,0025 |
+| `a_mao.peca_revelar` | diferença do revelar | 0,00001 |
+| `a_mao.peca_malha` | maior diferença entre os 6 números da caixa `[canto mínimo, tamanho]`; a caixa do catálogo da bancada entra com a espessura que o Godot dá à malha plana (ver "A rodada real") | 0,000001 m |
+| `a_mao.peca_vertices` | diferença do número de vértices | 0 |
+| `a_mao.peca_material` | 1 se o tipo é outro; senão a maior diferença entre os parâmetros e os padrões do catálogo (`MATERIAL_DO_CATALOGO`) | 0,000001 |
+| `a_mao.luz_aceso`, `luz_energia`, `luz_alcance`, `luz_ponto`, `luz_cor` | acesa = `aceso` e energia > 0 (luz com energia 0 não ilumina); energia só onde os dois lados têm a luz acesa | igual · 0,00001 · 0 · 0,005 m · 0,0025 |
+| `a_mao.faiscas_quantidade`, `_vida`, `_direcao`, `_abertura`, `_velocidade`, `_gravidade` | a configuração da rajada contra a das partículas | 0 · 0,000001 s · 0,01° · 0,0001° · 0,00001 · 0,00001 |
+| `a_mao.faiscas_sem_par` | o amortecimento e a malha das partículas, que a rajada não tem | medida (L5) |
+
+Origem, giro, escala, alfa, cor, revelar, malha, vértices e material só são comparados nos quadros em que **os dois lados** mostram a peça; visível de um lado e não do outro conta em `a_mao.peca_visivel`. Num quadro visível, campo que falta no feito à mão conta como falta (fora). `luz_ponto` e `luz_cor` não estão na tabela do contrato: entraram porque o medido os traz.
+
+**Classes.** Por (métrica, id): se algum quadro está fora **sem** lacuna que o explique, o registro sai "fora" (aviso técnico; erro objetivo só nas três de cima) e vira um **achado** numerado (A1, A2…); senão, se algum quadro está fora **explicado** por lacuna, sai como **medida sem referência** com o número da lacuna, sem julgamento; senão "dentro". Os vértices da esfera contra o substituto da bancada (C3) saem como medida sem lacuna: a esfera do jogo é uma `SphereMesh` com índice e o substituto é de triângulos soltos; na C2, contra a malha que o adaptador monta, são comparados como os outros.
+
+### Lacunas do formato 1.3 (L1 a L11) e a regra de cada uma
+
+Uma lacuna é uma diferença **prevista** entre o efeito do jogo e o que o formato 1.3 consegue descrever. Para um "fora" sair como medida, a regra da lacuna tem de valer **para aquela grandeza, naquela peça, naquele quadro** (`REGRAS_DE_LACUNA`); um fora qualquer não serve.
+
+| Lacuna | O que é | Regra (grandeza · peças · condição) |
+|---|---|---|
+| L1 | os parâmetros do material por peça (edge, core e tip do `Glow`; a borda do `Dark`) | `a_mao.peca_material` · todas · o **tipo** é o mesmo nos dois lados (tipo trocado continua fora) |
+| L2 | o filho do raio-x herda a escala do pai (os 0,05 m crescem até 0,054) e o comprimento da malha do raio-x é arredondado pelo jogo | `a_mao.peca_origem` · as `_xray` com o pai visível · tirando `(escala do pai no feito à mão − 1) × (origem do raio-x − origem do pai, no lado A)`, o resto cabe na tolerância · e `a_mao.peca_malha` · as `_xray` de `lanca` · a caixa é a da mesma lança com 0,1 m a mais ou a menos |
+| L3 | o anel do jogo tem 32 fatias; o catálogo, 64 | `a_mao.peca_vertices` · as de `anel` · o feito à mão tem os vértices de 32 fatias (192, 6 por fatia), o lado da composição os de 64 (384), **e** a caixa da malha é igual; outro número de fatias (48, por exemplo) sai fora. A evidência traz as fatias dos dois lados |
+| L4 | `SortingOffset −1` do sulco escuro | sem número: o medido não o lê |
+| L5 | faíscas: o sorteio do Godot, o amortecimento, a malha `Streak`, a rampa de 3 cores | `a_mao.faiscas_sem_par` sai sempre como medida, com o amortecimento e a malha na evidência |
+| L6 | comprimento da lança, instante do pulso e sulco dependem da distância do alvo | sem número: as comparações são de uma distância só (2,0 m) |
+| L7 | o `atraso_s` do pulso é contado no clipe; no jogo é tempo real | sem número: as comparações são a 1×, onde os dois coincidem |
+| L8 | o degrau do revelar (1,05 → 2) em 0,05 s | `a_mao.peca_revelar` · as peças com duas chaves do revelar a 0,00001 s ou menos · o quadro cai **dentro** do degrau |
+| L9 | o alfa da cor dobrado na opacidade | `a_mao.peca_fade_cru` · todas · o alfa efetivo é igual dentro da tolerância |
+| L10 | o rastro nasce no `Game`, não no efeito | sem número: o medido feito à mão não lê o rastro |
+| L11 | peça sem orientação própria fica nos eixos do **mundo**, não nos do herói (na Estocada, só o halo, que é esfera: sem efeito visível). Achada na rodada real | `a_mao.peca_giro` · as de `esfera` (na Estocada, só o `halo`) · as duas coisas, dentro da tolerância de orientação: no feito à mão a orientação é a da raiz do efeito (`efeito.colunas` do medido) **e** no lado da composição a peça está nos eixos do herói (sem giro). A peça composta girada sai fora. A evidência traz os dois giros |
+
+`comparacao_a_mao.json` traz `lacunas`: as onze, com as regras, quantos registros cada comparação marcou com ela e, nas quatro sem número, o porquê.
+
+### A rodada real no Godot (2026-12-11)
+
+Godot 4.7.2, os 25 quadros do clipe, alvo a 2,0 m, 1×, gráficos no Alto; o efeito feito à mão ficou vivo em 12 quadros (8 a 19), as 8 posições foram mapeadas e o raio-x da lança deu 1,2 m. Resultado do `comparar-a-mao`:
+
+| Comparação | Dentro | Fora | Medidas sem referência |
+|---|---|---|---|
+| C1: bancada × composto | 111 | 0 | 0 (1 artístico, 1 não comparada) |
+| C2: composto × feito à mão | 95 | 0 | 21: L1 em 9 peças, L3 nos 4 anéis, L9 em 6 peças, L11 no halo, L5 nas faíscas |
+| C3: bancada × feito à mão | 94 | 0 | 22: as mesmas 21 e os vértices da esfera (sem lacuna) |
+
+Nenhum erro objetivo. As maiores diferenças entre o feito à mão e a composição: origem 4,0 mm (o raio-x da lança, L2, dentro dos 5 mm); alfa efetivo 0,0000017 (o pulso, pelo atraso arredondado a 0,029167 s); cor 0,0015 (o `#rrggbb`); escala 0,0000087; revelar 0,00000007; energia da luz 0,00000006; caixa da malha 0 na C2 e 0,00000005 m na C3.
+
+A primeira passada da rodada deu 1 fora na C2 e 11 na C3. Nenhum era diferença do efeito; os três ajustes foram no comparador, e a composição não mudou:
+
+1. **Orientação do halo (90°).** O jogo cria o halo com `Vfx.Piece` sem orientação própria e a raiz do efeito não gira: a esfera fica nos eixos do mundo. A peça composta fica nos eixos da composição (frente do herói = +X). No ajudante o herói olha para o +Z do mundo, daí os 90° em torno de Y; no jogo o ângulo seria o da direção do herói. Virou a **L11**. A regra não é "qualquer orientação fora": só vale em esfera e só quando a orientação medida é a da raiz do efeito.
+2. **Caixa da malha plana.** O Godot guarda a caixa (AABB) de uma malha plana com 0,00001 m de espessura (tamanho Y = 9,999999747378752e-06), nas malhas do jogo e nas que o adaptador monta; a caixa geométrica do catálogo da bancada tem 0. Não é lacuna do formato nem diferença do efeito. Onde a caixa do lado da composição vem do **catálogo** (C3, ou C2 sem `malhas_da_composicao`), o eixo de tamanho 0 entra com essa espessura (`ESPESSURA_DA_CAIXA_PLANA_NO_GODOT_M`); a tolerância continua 0,000001 m, e uma malha plana com outra espessura (0 ou 1 mm) sai fora. **A C2 não mudou:** as duas caixas vêm do Godot e têm de bater em 0,000001 m.
+3. **Vértices dos anéis na C3.** A regra da L3 pede a mesma caixa; com a caixa da bancada sem a espessura ela não valia na C3 e os 192 vértices de diferença saíam como fora. Com o ajuste 2, saem como L3 nas duas.
+
+**O que a forma real do `medido_a_mao.json` trouxe além do que o teste fabricava:** a espessura da caixa plana; o halo nos eixos do mundo e `efeito.colunas` (a orientação da raiz); com o efeito morto, a luz vem só com `{ aceso: false, energia: 0 }`; o material traz também `nome`, e a sombra traz `core_white` e `tip_boost` nulos; a malha traz `classe`; na raiz há ainda `efeito`, `mapeamento`, `nao_lido`, `catalogo_pecas` e outros campos de registro, que a comparação não usa (fora `efeito.colunas`). O medido fabricado do teste passou a imitar tudo isso.
+
+### O que nenhuma das três comparações prova
+
+A aparência (material, raio-x, partícula em voo: só o Diretor); outra distância de alvo; outra velocidade do golpe; que o jogo chame o adaptador (não chama); que o efeito esteja aprovado.
+
+**O material do lado composto, na C2.** O `medido.json` do modo composto traz só o **nome** do material de cada peça; os parâmetros desse lado vêm das constantes do catálogo (`MATERIAL_DO_CATALOGO`), não do nó que o adaptador montou. A grandeza `a_mao.peca_material` mede, na prática, "catálogo × jogo" nas duas comparações: se o adaptador criasse um material com outros parâmetros, a C2 não veria.
+
+**As fotos da rodada.** As `a_mao_q*.png` e a `folha_a_mao.png` saem **sem faíscas** (o relógio do efeito fica parado para medir; no jogo elas existem) e **sem rastro** (L10: o rastro nasce no `Game`, não no efeito). Quem comparar as folhas a olho vê uma diferença que não é do efeito.
+
+### Onde o contrato da F2-E4 não fecha (registrado, sem mudar o formato)
+
+1. **Âncora do raio-x da lança.** Ids de âncoras e de trilhas dividem um espaço de nomes: a âncora não pode se chamar `lanca_xray`, que é uma das 12 trilhas. Ficou `lanca_xray_cauda`.
+2. **Cor do pulso.** A tabela do contrato não a traz; vale o código (`WeaponStrikeVfx.cs:138`: a cor do estilo, `#73bfff`).
+3. **L2 na origem.** O deslocamento do raio-x chega a 4 mm, abaixo da tolerância de 5 mm: com a tolerância do perfil a origem do `lanca_xray` sai "dentro" e a regra L2 de origem só é usada com tolerância mais apertada (o teste a exercita com 1 mm). O formato conseguiria descrever o deslocamento com uma curva de raio na âncora; segui o contrato.
+4. **L2 no comprimento.** Com alcance 2,0 exato, o jogo dá `snapped(1,2 − 0,05; 0,1) = 1,2` em float32, a 0,000001 da fronteira com 1,1. Por isso o comprimento do `lanca_xray` é "proposta" até a medida no Godot.
+5. **Caixa da malha na C2.** O `medido.json` do modo composto não traz a caixa: o par é `malhas_da_composicao`, que vem no `medido_a_mao.json`.
+6. **`luz_ponto` e `luz_cor`** são grandezas além da tabela do contrato.
+7. **Luz "acesa".** Depois de 0,2 s a energia é 0 e o nó pode continuar visível: a comparação trata como apagada.
+8. **`rajada.longe_da_lamina` fora** no `medir` da prova (ver acima).
+9. **Âncoras do `criar-composicao`.** A prova conserva as quatro (inclui `mao_dir` e `mao_esq`, que nenhuma trilha dela usa), para o rastro ser igual ao gerado.
+10. **L4, L6, L7 e L10** não têm número em nenhuma das três comparações.
+11. **L11** não estava no contrato: entrou depois da rodada real, por decisão da sessão principal.
+    **A `nota` da composição está vencida nesse ponto:** ela diz "lacunas L1 a L10" e já são L1 a L11. Não foi regravada de propósito: o sha256 do arquivo está preso ao pedido e à rodada real no Godot. Será acertada na próxima regravação, que pede novo pedido e nova rodada (F2-E5).
+12. **Espessura da caixa plana no Godot:** não é lacuna (o formato não tem nada a descrever); é um ajuste da comparação com a caixa do catálogo, com o número medido na rodada. Se outra versão do Godot guardar a caixa de outro jeito, a C3 acusa (fora) e o número tem de ser medido de novo.
+
+Teste: `node testes/validar_f2e4.mjs`.
 
 ## O que a bancada NÃO faz
 

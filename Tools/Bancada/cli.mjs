@@ -20,7 +20,10 @@
 //        (a revisão volta como revisão NOVA; a atual vai para o histórico: nada se perde)
 // Entrega 4 (godot.mjs; contrato no LEIA.md, "Contrato bancada × Godot"):
 //   node Tools/Bancada/cli.mjs godot-pedido --composicao AttackDual_903_903 [--quadros 0,6,8,9,14,24] [--saida <pasta>] [--json]
+//        (--quadros todos: todos os quadros do clipe; F2-E4)
 //   node Tools/Bancada/cli.mjs comparar-godot <pasta> [--json]
+//   node Tools/Bancada/cli.mjs comparar-a-mao <pasta> [--pasta <composições>] [--json]
+//        (F2-E4: esperado.json, medido.json e medido_a_mao.json → comparacao_a_mao.json e .md com C1, C2 e C3; sem nota agregada)
 //   node Tools/Bancada/cli.mjs chaves-heroi <pasta> [--validacao <pasta do AttackDual_903_903>] [--json]
 //        (efeito das chaves que o Godot retirou, em todos os clipes da lista: <pasta>/efeito.json e efeito.md)
 // Rastro no jogo (exportar.mjs):
@@ -176,8 +179,9 @@ const real = (x, nome) => { if (x === undefined) return undefined; const n = Num
 
 function principal(argv) {
   const o = args(argv), cmd = o._[0];
-  if (!['medir', 'comparar', 'alcance', 'gravar-referencia', 'ciclo', 'versoes', 'diferenca', 'restaurar', 'godot-pedido', 'comparar-godot', 'chaves-heroi', 'criar-composicao', 'exportar'].includes(cmd)) throw new Error('uso: medir | comparar <referencia> | alcance | gravar-referencia | ciclo | versoes | diferenca | restaurar | godot-pedido | comparar-godot <pasta> | chaves-heroi <pasta> | criar-composicao | exportar (ver o topo de cli.mjs e o LEIA.md)');
+  if (!['medir', 'comparar', 'alcance', 'gravar-referencia', 'ciclo', 'versoes', 'diferenca', 'restaurar', 'godot-pedido', 'comparar-godot', 'comparar-a-mao', 'chaves-heroi', 'criar-composicao', 'exportar'].includes(cmd)) throw new Error('uso: medir | comparar <referencia> | alcance | gravar-referencia | ciclo | versoes | diferenca | restaurar | godot-pedido | comparar-godot <pasta> | comparar-a-mao <pasta> | chaves-heroi <pasta> | criar-composicao | exportar (ver o topo de cli.mjs e o LEIA.md)');
   if (cmd === 'comparar-godot') return compararGodotCli(o);
+  if (cmd === 'comparar-a-mao') return compararAMaoCli(o);
   const modelo = o.modelo || undefined;
   if (modelo && !['jogo', 'candidato'].includes(modelo)) throw new Error('--modelo: jogo ou candidato');
   const opP = { pasta: o.pasta, aprovacoes: o.aprovacoes, autorizado: o['autorizado-pelo-diretor'], motivo: o.motivo };
@@ -308,6 +312,23 @@ function compararGodotCli(o) {
   console.log(`Gravado: ${r.arquivos.json}
          ${r.arquivos.md}
          ${r.arquivos.html}`);
+  return 0;
+}
+
+/** F2-E4: as três comparações com o efeito feito à mão. Sai 0 quando comparou (fora é informação, como no comparar-godot). */
+function compararAMaoCli(o) {
+  const r = GD.compararAMao(o._[1], { pasta: o.pasta });
+  if (o.json) { console.log(JSON.stringify({ ...r.resultado, arquivos: r.arquivos }, null, 1)); return 0; }
+  const R = r.resultado;
+  console.log(`Comparações com o efeito feito à mão: ${R.composicao} (revisão ${R.composicao_revisao}) · sem nota agregada`);
+  for (const n of ['C1', 'C2', 'C3']) {
+    const c = R[n];
+    console.log(`${n} ${c.lados[0]} × ${c.lados[1]}: ${c.texto_contagem}`);
+    for (const x of c.registros.filter((y) => y.estado === 'fora')) console.log(`  [fora] ${x.classe} · ${x.nome}${x.id ? ' · ' + x.id : ''}: ${typeof x.valor === 'number' ? x.valor.toPrecision(4) : '–'} (tolerância ${x.tolerancia ?? '–'} ${x.unidade})${x.evidencia?.quadro !== undefined ? ` · quadro ${x.evidencia.quadro}` : ''}${x.evidencia?.nota ? ' · ' + x.evidencia.nota : ''}`);
+    if (n !== 'C1') for (const x of c.registros.filter((y) => y.lacuna)) console.log(`  [lacuna ${x.lacuna}] ${x.nome}${x.id ? ' · ' + x.id : ''}: ${typeof x.valor === 'number' ? x.valor.toPrecision(4) + ' ' + x.unidade : 'sem número'}`);
+  }
+  console.log(`Gravado: ${r.arquivos.json}
+         ${r.arquivos.md}`);
   return 0;
 }
 

@@ -346,9 +346,10 @@ try {
       confere(`versão menor: ${nome} → ${vm} (página e servidor iguais; usaV13 ${vm === 3})`, C.validar(c).length === 0 && a.versao_menor === vm && JSON.stringify(a) === JSON.stringify(b) && C.usaV13(a) === (vm === 3), `página ${a.versao_menor}, servidor ${b.versao_menor}; ${C.validar(c)[0] || ''}`);
     }
     // as seis gravadas e as seis exportadas: regravam iguais e ficam na versão que tinham
-    const arquivos = [PASTA_BANCADA, PASTA_JOGO].flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => path.join(d, f)));
+    // (as provas de ferramenta, "Prova_*.json", são da 1.3 de propósito e têm o teste delas: a da F2-E4 está em validar_f2e4.mjs)
+    const arquivos = [PASTA_BANCADA, PASTA_JOGO].flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.json') && !f.startsWith('Prova_')).map((f) => path.join(d, f)));
     const mudou = arquivos.filter((f) => { const t = readFileSync(f, 'utf8'), o = JSON.parse(t), semOrigem = copia(o); return !(igual(C.normalizar(o), semOrigem) && igual(pyNormalizar(o), semOrigem) && C.validar(o).length === 0 && !C.usaV13(o) && o.versao_menor < 3); });
-    confere(`as ${arquivos.length} composições gravadas e exportadas: válidas, nenhuma usa a 1.3, e normalizar (página e servidor) devolve exatamente o que está no arquivo (a versão menor não sobe)`, arquivos.length === 12 && mudou.length === 0, mudou.map((f) => path.basename(f)).join(', '));
+    confere(`as ${arquivos.length} composições de ataque gravadas e exportadas: válidas, nenhuma usa a 1.3, e normalizar (página e servidor) devolve exatamente o que está no arquivo (a versão menor não sobe)`, arquivos.length === 12 && mudou.length === 0, mudou.map((f) => path.basename(f)).join(', '));
     // teto de trilhas
     const muitas = (k) => com(Array.from({ length: k }, (_, i) => pecaCat({ id: `p${i}` })));
     confere('teto de trilhas: 16 aceita, 17 recusa, na página e no servidor (a composição de teste tem 4 + as peças)', base.trilhas.length === 4 && C.validar(muitas(12)).length === 0 && pyValidar(muitas(12)).length === 0 && C.validar(muitas(13)).length > 0 && pyValidar(muitas(13)).length > 0);

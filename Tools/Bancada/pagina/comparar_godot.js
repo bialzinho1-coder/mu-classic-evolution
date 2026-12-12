@@ -9,6 +9,11 @@
 import { contagem, textoContagem } from './perfis.js';
 import { FORMATO_ESPERADO, FORMATO_MEDIDO, VERSAO_CONTRATO } from './esperado.js';
 import { registrosDasChaves, chaveMaisPerto, textoDaChave, SUGESTAO_CHAVES } from './chaves_godot.js';
+import { substituto, FATIAS } from './vfx_pecas.js';
+import { pecasLigadas, parametrosDa } from './peca.js';
+import { claroesLigados } from './clarao.js';
+import { materialDaPeca } from './composicao.js';
+import { canaisDoHex } from './curvas.js';
 
 export const FORMATO_TOLERANCIAS = 'bancada-tolerancias-godot';
 export const VERSAO_TOLERANCIAS = 1;
@@ -392,4 +397,497 @@ ${quadros}
 ${linhas}
 </table></body></html>
 `;
+}
+
+// ==== F2-E4: a comparação entre DOIS LADOS, com o efeito FEITO À MÃO ========================================================
+// Três comparações da mesma composição (contrato da F2-E4, seção 5):
+//   C1  bancada × composto no Godot            → comparar() acima, sem mudança
+//   C2  composto no Godot × feito à mão        → compararLados(ladoComposto, ladoAMao)
+//   C3  bancada × feito à mão                  → compararLados(ladoDaBancada, ladoAMao)
+// O "lado" é uma forma só para os três: por quadro, cada peça com visível, origem, colunas, ALFA EFETIVO, cor, revelar,
+// caixa e vértices da malha e material; cada luz com aceso, energia, alcance, cor e ponto; e a configuração das faíscas.
+//   alfa efetivo   o que o shader usa: tint.a × fade. Do lado da composição (bancada ou composto) é alfa da cor × opacidade
+//                  (o tint da peça composta tem alfa 1; a sombra traz a cor do material). O jogo feito à mão guarda parte
+//                  do alfa na COR (0,8; 0,55; × 0,25 no raio-x); a composição guarda tudo na opacidade (lacuna L9).
+// Classes (contrato, seção 5): cada "fora" é AVISO TÉCNICO; o fora explicado por uma lacuna vira MEDIDA SEM REFERÊNCIA
+// com o número da lacuna; ERRO OBJETIVO só para mapeamento, quadro faltando ou sha diferente. A regra de qual fora cada
+// lacuna explica está escrita em REGRAS_DE_LACUNA, por grandeza e por peça, com a condição que tem de valer NO QUADRO:
+// fora que não passa na condição continua aviso técnico (achado). Sem nota agregada.
+
+export const FORMATO_MEDIDO_A_MAO = 'godot-medido-a-mao';
+export const VERSAO_MEDIDO_A_MAO = 1;
+export const FORMATO_COMPARACAO_A_MAO = 'bancada-comparacao-a-mao';
+export const VERSAO_COMPARACAO_A_MAO = 1;
+
+/** O que o formato 1.3 não descreve (contrato da F2-E4, seção 3). medida: como a lacuna aparece nas comparações. */
+export const LACUNAS = {
+  L1: { o_que: 'Parâmetros do material por peça (edge, core e tip do Glow; borda do Dark)', medida: 'a_mao.peca_material: os parâmetros do material do feito à mão contra os padrões do material do catálogo' },
+  L2: { o_que: 'O filho do raio-x herda a escala do pai (o deslocamento de 0,05 cresce até 0,054); comprimento da malha do raio-x', medida: 'a_mao.peca_origem e a_mao.peca_malha, só na peça de raio-x (id terminado em _xray)' },
+  L3: { o_que: 'Anel com 32 segmentos no jogo e 64 no catálogo', medida: 'a_mao.peca_vertices, só nas peças "anel", e só com os vértices de 32 fatias contra os de 64' },
+  L4: { o_que: 'SortingOffset −1 do sulco escuro', medida: null },
+  L5: { o_que: 'Faíscas: sorteio da partícula, amortecimento, malha Streak alinhada, rampa de 3 cores', medida: 'a_mao.faiscas_sem_par: amortecimento e malha do feito à mão, que a rajada não tem' },
+  L6: { o_que: 'Comprimento da lança, instante do pulso e sulco dependem da distância do alvo (a composição vale para 2,0 m)', medida: null },
+  L7: { o_que: 'O atraso_s do pulso é contado no clipe; no jogo é tempo real (só é igual a 1×)', medida: null },
+  L8: { o_que: 'O degrau do revelar (1,05 → 2) em 0,05 s', medida: 'a_mao.peca_revelar, só no quadro que cai dentro do degrau da curva' },
+  L9: { o_que: 'O alfa da cor dobrado na opacidade', medida: 'a_mao.peca_fade_cru: o fade e o alfa da cor, cada um do seu lado, quando o produto (alfa efetivo) é igual' },
+  L10: { o_que: 'O rastro nasce no Game, não no efeito (fora das comparações com o feito à mão; a prova dele é a da #219)', medida: null },
+  // L11: achada na rodada real da F2-E4 (2026-12-11) e acrescentada por decisão da sessão principal
+  L11: { o_que: 'Peça sem orientação própria fica nos eixos do mundo e não nos do herói (na Estocada, só o halo, que é esfera: sem efeito visível)', medida: 'a_mao.peca_giro, só nas peças "esfera", quando a orientação do feito à mão é a da raiz do efeito e a do lado da composição é a dos eixos do herói' },
+};
+/** Por que a lacuna sem "medida" não tem número aqui (vai escrito no relatório, para ninguém ler "medida" onde não há). */
+export const LACUNA_SEM_NUMERO = {
+  L4: 'o medido feito à mão não traz o SortingOffset (o contrato não o lê)',
+  L6: 'as três comparações são de uma distância só (2,0 m)',
+  L7: 'as três comparações são a 1×, onde clipe e tempo real coincidem',
+  L10: 'o medido feito à mão não lê o rastro',
+};
+
+/** As métricas das comparações com o feito à mão: [chave da tolerância (bloco a_mao), nome, a conta]. */
+export const METRICAS_A_MAO = {
+  'a_mao.mapeamento': ['mapeamento', 'Mapeamento das peças do feito à mão', 'cada id da composição (peças, luz, faíscas) tem de existir no feito à mão, e nenhum a mais; ok: false no medido conta como mapeamento errado'],
+  'a_mao.quadros': ['quadros', 'Quadros do lado da composição no feito à mão', 'cada quadro do lado da composição tem de existir no feito à mão (mesmo k)'],
+  'a_mao.sha': ['sha', 'Mesma composição nos dois lados (sha256)', 'composicao_sha256 igual nos dois lados (os bytes do arquivo do pedido)'],
+  'a_mao.condicoes': ['condicoes', 'Condições da medida (alvo, velocidade, gráficos)', 'alvo à distância da composição, golpe a 1× e gráficos no Alto: quantas dessas o feito à mão não declara igual'],
+  'a_mao.nos_no_fim': ['nos_no_fim', 'Nós do efeito feito à mão depois do fim', 'nos_de_efeito_no_fim do medido feito à mão, que tem de ser 0'],
+  'a_mao.peca_visivel': ['peca_visivel', 'Peça visível ou não', '0 se os dois lados dizem o mesmo, 1 se não'],
+  'a_mao.peca_origem': ['peca_origem', 'Origem da peça', 'distância entre as origens (m do jogo, eixos da composição), nos quadros em que os dois lados mostram a peça'],
+  'a_mao.peca_giro': ['peca_giro', 'Orientação da peça', 'ângulo entre as orientações (colunas normalizadas): acos((traço − 1) ÷ 2)'],
+  'a_mao.peca_escala': ['peca_escala', 'Tamanho da peça', 'maior diferença relativa de comprimento entre as colunas'],
+  'a_mao.peca_alfa': ['peca_alfa', 'Alfa efetivo da peça', '|alfa da cor × opacidade (lado da composição) − tint.a × fade (feito à mão)|'],
+  'a_mao.peca_fade_cru': ['peca_fade_cru', 'Fade e alfa da cor, um a um', 'max(|opacidade − fade|, |alfa da cor de um lado − do outro|): onde o alfa está guardado, não quanto ele vale'],
+  'a_mao.peca_cor': ['peca_cor', 'Cor da peça (r, g, b)', 'a maior diferença entre os três canais (0 a 1); na sombra, a cor do material'],
+  'a_mao.peca_revelar': ['peca_revelar', 'Revelar da peça', '|revelar de um lado − do outro|'],
+  'a_mao.peca_malha': ['peca_malha', 'Caixa da malha', 'a maior diferença entre os 6 números da caixa [canto mínimo, tamanho] no espaço da malha; do lado da bancada é a caixa da malha do catálogo com os parâmetros do arquivo (vfx_pecas.js substituto), com a espessura de 0,00001 m que o Godot dá à caixa de malha plana no eixo em que a do catálogo tem 0; do lado composto, a da malha que o adaptador monta no Godot (malhas_da_composicao)'],
+  'a_mao.peca_vertices': ['peca_vertices', 'Vértices da malha', '|vértices de um lado − do outro| (triângulos soltos: 6 por quadrilátero); do lado da bancada, os do substituto do catálogo; do lado composto, os da malha que o adaptador monta'],
+  'a_mao.peca_material': ['peca_material', 'Material da peça', '1 se o tipo (brilho, brilho_frente, sombra) é outro; senão a maior diferença entre os parâmetros (edge_soft, core_white, tip_boost) e os padrões do material do catálogo'],
+  'a_mao.luz_aceso': ['luz_aceso', 'Luz acesa ou apagada', '0 se os dois lados dizem o mesmo, 1 se não; acesa = aceso e energia > 0 (luz com energia 0 não ilumina)'],
+  'a_mao.luz_energia': ['luz_energia', 'Energia da luz', '|energia de um lado − do outro|, nos quadros em que os dois lados têm a luz acesa'],
+  'a_mao.luz_alcance': ['luz_alcance', 'Alcance da luz', '|alcance de um lado − do outro| (m)'],
+  'a_mao.luz_ponto': ['luz_ponto', 'Ponto da luz', 'distância entre os pontos (m do jogo)'],
+  'a_mao.luz_cor': ['luz_cor', 'Cor da luz', 'a maior diferença entre os três canais (0 a 1)'],
+  'a_mao.faiscas_quantidade': ['faiscas_quantidade', 'Faíscas: quantidade', '|quantidade da rajada − Amount das partículas|'],
+  'a_mao.faiscas_vida': ['faiscas_vida', 'Faíscas: vida', '|vida da rajada − Lifetime| (s)'],
+  'a_mao.faiscas_direcao': ['faiscas_direcao', 'Faíscas: direção', 'ângulo (graus) entre a direção da rajada e a Direction das partículas, nos eixos da composição'],
+  'a_mao.faiscas_abertura': ['faiscas_abertura', 'Faíscas: abertura', '|abertura da rajada − Spread| (graus)'],
+  'a_mao.faiscas_velocidade': ['faiscas_velocidade', 'Faíscas: velocidade inicial', 'max(|velocidade_min − InitialVelocityMin|, |velocidade_max − InitialVelocityMax|) (m/s)'],
+  'a_mao.faiscas_gravidade': ['faiscas_gravidade', 'Faíscas: gravidade', '|gravidade da rajada − a gravidade para baixo das partículas| (m/s²)'],
+  'a_mao.faiscas_sem_par': ['faiscas_sem_par', 'Faíscas: o que a rajada não descreve', 'o amortecimento e a malha das partículas do feito à mão; a rajada da composição não tem campo para eles'],
+};
+/** As métricas que são erro objetivo quando fora (as únicas três do contrato). */
+export const ERROS_OBJETIVOS_A_MAO = ['a_mao.mapeamento', 'a_mao.quadros', 'a_mao.sha'];
+
+/**
+ * Os parâmetros do material de cada nome do catálogo, como o adaptador os cria (os padrões das fábricas do jogo):
+ * Vfx.Glow(edgeSoft = 0.6, core = 0.6, tipBoost = 0) e Vfx.Dark(color, edgeSoft = 0.5). testes/validar_f2e4.mjs confere
+ * contra o texto de Vfx.cs. O formato não tem onde escrever outro valor por peça (lacuna L1).
+ */
+export const MATERIAL_DO_CATALOGO = {
+  brilho: { edge_soft: 0.6, core_white: 0.6, tip_boost: 0 },
+  brilho_frente: { edge_soft: 0.6, core_white: 0.6, tip_boost: 0 },
+  sombra: { edge_soft: 0.5 },
+};
+/** Duas chaves do revelar a menos disto uma da outra (s) são um DEGRAU escrito como rampa (lacuna L8). */
+export const DEGRAU_MAX_S = 1e-5;
+/** O passo do arredondamento do comprimento do raio-x da lança no jogo (Vfx.XrayPiece: snapped(…, 0.1)). */
+export const PASSO_DO_RAIO_X_M = 0.1;
+/** As fatias do anel no efeito feito à mão: Vfx.Ring(…, 32) em WeaponStrikeVfx.cs:138 e :153 (lacuna L3; o catálogo usa as 64 do padrão da fábrica). */
+export const FATIAS_DO_ANEL_NO_JOGO = 32;
+const VERTICES_POR_FATIA_DO_ANEL = 6;
+const EIXOS_DO_HEROI = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const SUFIXO_RAIO_X = '_xray';
+/**
+ * A espessura que o Godot dá à caixa (AABB) de uma malha PLANA: medida na rodada real da F2-E4 (Godot 4.7.2), nas duas
+ * malhas, a do efeito feito à mão e a que o adaptador monta (tamanho Y = 9,999999747378752e-06, o float32 de 0,00001).
+ * A caixa geométrica do catálogo da bancada tem espessura 0 nesse eixo. Não é lacuna do formato nem diferença do efeito:
+ * é como o motor guarda a caixa. Vale só onde a caixa do lado da composição vem do CATÁLOGO (C3, ou C2 sem
+ * malhas_da_composicao); entre duas caixas lidas do Godot (C2) nada é ajustado e a tolerância é a mesma.
+ */
+export const ESPESSURA_DA_CAIXA_PLANA_NO_GODOT_M = Math.fround(1e-5);
+/** A caixa do catálogo como o Godot a guarda: cada eixo de tamanho exatamente 0 passa a ter a espessura de cima. */
+export function caixaComoNoGodot(caixa) {
+  if (!Array.isArray(caixa) || !Array.isArray(caixa[1])) return caixa ?? null;
+  return [[...caixa[0]], caixa[1].map((t) => (t === 0 ? ESPESSURA_DA_CAIXA_PLANA_NO_GODOT_M : t))];
+}
+
+/** A caixa [canto mínimo, tamanho] e o número de vértices da malha do catálogo (o substituto: os mesmos vértices da fábrica). */
+export function caixaDoCatalogo(nome, par) {
+  const s = substituto(nome, par);
+  if (!s) return null;
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < s.p.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], s.p[i + k]); mx[k] = Math.max(mx[k], s.p[i + k]); }
+  return { caixa: [mn, mx.map((x, k) => x - mn[k])], vertices: s.p.length / 3 };
+}
+const unit = (v) => { const n = Math.hypot(v[0], v[1], v[2]); return n > 0 ? v.map((x) => x / n) : null; };
+/** "res://Shaders/vfx_brilho_frente.gdshader", "vfx_brilho", "brilho" → "brilho_frente", "brilho", "brilho"; outro texto fica como veio. */
+export const tipoDoShader = (x) => (typeof x === 'string' ? x.replace(/^.*[\\/]/, '').replace(/\.gdshader$/, '').replace(/^vfx_/, '') : null);
+
+/**
+ * O que a COMPOSIÇÃO diz e os arquivos por quadro não trazem: por peça, a malha do catálogo (caixa e vértices), o material
+ * e os degraus do revelar; por luz, alcance e cor; por rajada, a configuração. comp: a composição normalizada;
+ * relogio: { acerto_s } (acerto × duração do clipe, do esperado.json). Só serve a 1× (as comparações são a 1×).
+ */
+export function contextoDaComposicao(comp, relogio) {
+  const pecas = {}, luzes = {}, faiscas = {};
+  for (const t of pecasLigadas(comp)) {
+    const cat = 'catalogo' in t.fonte ? t.fonte.catalogo : null, par = cat ? parametrosDa(t) : null, m = cat ? caixaDoCatalogo(cat, par) : null;
+    const rv = t.revelar?.valor?.chaves ?? [], degraus = [];
+    for (let i = 0; i + 1 < rv.length; i++) if (rv[i + 1][0] - rv[i][0] <= DEGRAU_MAX_S) degraus.push([rv[i][0], rv[i + 1][0]]);
+    const q = t.quando;
+    pecas[t.id] = { catalogo: cat, par, material: materialDaPeca(t), caixa: m?.caixa ?? null, vertices: m?.vertices ?? null, degraus,
+      disparo_s: 'em' in q ? null : relogio.acerto_s + (q.atraso_s?.valor ?? 0) };
+  }
+  for (const t of claroesLigados(comp)) luzes[t.id] = { alcance: t.alcance.valor, cor: canaisDoHex(t.cor.valor) };
+  for (const t of comp.trilhas) if (t.bloco === 'rajada' && t.ligado) {
+    const d = t.direcao.valor;
+    faiscas[t.id] = { quantidade: t.quantidade.valor, vida: t.vida.valor, direcao: Array.isArray(d) ? unit(d) : null, abertura: t.abertura.valor,
+      velocidade_min: t.velocidade_min.valor, velocidade_max: t.velocidade_max.valor, gravidade: t.gravidade.valor };
+  }
+  return { pecas, luzes, faiscas, alvo_m: comp.alvo?.distancia?.valor ?? null, acerto_s: relogio.acerto_s };
+}
+
+const rgbDe = (c) => (Array.isArray(c) && c.length >= 3 && c.slice(0, 3).every(ehNum) ? c.slice(0, 3) : null);
+/** A peça de um lado da composição (bancada ou composto) na forma comum. */
+function pecaDaComposicao(p, c, malha = null) {
+  if (!p || typeof p !== 'object') return null;
+  if (typeof p.erro === 'string') return { erro: p.erro };
+  const ac = Array.isArray(p.tint) && ehNum(p.tint[3]) ? p.tint[3] : 1, tipo = typeof p.material === 'string' ? p.material : c?.material ?? null;
+  return { visivel: p.visivel, origem: p.origem ?? null, colunas: p.colunas ?? null, fade: p.opacidade ?? null, alfa_da_cor: ac,
+    alfa: ehNum(p.opacidade) ? ac * p.opacidade : null, rgb: rgbDe(p.tint), revelar: p.revelar ?? null,
+    caixa: malha ? malha.aabb ?? null : caixaComoNoGodot(c?.caixa), vertices: malha ? malha.vertices ?? null : c?.vertices ?? null, malha_de: malha ? 'godot' : 'catalogo',
+    material: tipo ? { tipo, ...(MATERIAL_DO_CATALOGO[tipo] ?? {}) } : null };
+}
+/** O lado da BANCADA: o esperado.json mais o contexto da composição. */
+export function ladoDaBancada(esp, ctx) {
+  return { nome: 'bancada', da_composicao: true, sha: esp.composicao_sha256 ?? null, velocidade: esp.velocidade_do_golpe ?? 1,
+    quadros: esp.quadros.map((q) => ({ k: q.k, s: q.s,
+      pecas: Object.fromEntries(Object.entries(q.pecas || {}).map(([id, p]) => [id, pecaDaComposicao(p, ctx.pecas[id])])),
+      luzes: Object.fromEntries(Object.entries(q.claroes || {}).map(([id, c]) => [id, c?.erro ? { erro: c.erro }
+        : { aceso: c.aceso, energia: c.energia, alcance: ctx.luzes[id]?.alcance ?? null, cor: ctx.luzes[id]?.cor ?? null, ponto: c.p ?? null }])),
+      direcoes: Object.fromEntries(Object.entries(q.rajadas || {}).filter(([, r]) => r && !r.erro).map(([id, r]) => [id, r.dir])) })),
+    faiscas: ctx.faiscas };
+}
+/**
+ * O lado COMPOSTO NO GODOT: o medido.json (o que o nó e a luz têm de fato) mais o contexto da composição. O medido.json do
+ * modo composto não traz a caixa da malha; malhas: { id: { aabb: [canto mínimo, tamanho], vertices } } é a malha que o
+ * ADAPTADOR monta para cada peça da composição (vem no medido_a_mao.json, em "malhas_da_composicao"). Sem ela, vale a do
+ * catálogo (o substituto da bancada), como no lado da bancada.
+ */
+export function ladoComposto(med, ctx, malhas = null) {
+  const malhaDe = (id) => (malhas && malhas[id] && typeof malhas[id] === 'object' && Array.isArray(malhas[id].aabb) ? malhas[id] : null);
+  return { nome: 'composto no Godot', da_composicao: true, sha: med.composicao_sha256 ?? null, velocidade: med.velocidade_do_golpe ?? 1,
+    quadros: (med.quadros || []).filter((q) => q && Number.isInteger(q.k)).map((q) => ({ k: q.k, s: q.s,
+      pecas: Object.fromEntries(Object.entries(q.pecas || {}).map(([id, p]) => [id, pecaDaComposicao(p, ctx.pecas[id], malhaDe(id))])),
+      luzes: Object.fromEntries(Object.entries(q.claroes || {}).map(([id, c]) => {
+        if (!c || c.erro) return [id, { erro: c?.erro ?? 'sem o clarão no medido' }];
+        const luz = c.luz && typeof c.luz === 'object' ? c.luz : null;
+        return [id, { aceso: c.aceso, energia: luz && ehNum(luz.energia) ? luz.energia : c.energia, alcance: luz && ehNum(luz.alcance) ? luz.alcance : ctx.luzes[id]?.alcance ?? null,
+          cor: rgbDe(luz?.cor) ?? ctx.luzes[id]?.cor ?? null, ponto: luz?.p ?? c.p ?? null }];
+      })),
+      direcoes: Object.fromEntries(Object.entries(q.rajadas || {}).filter(([, r]) => r && !r.erro).map(([id, r]) => [id, r.dir])) })),
+    faiscas: ctx.faiscas };
+}
+/**
+ * O lado FEITO À MÃO: o medido_a_mao.json (contrato da F2-E4, seção 4). alfa efetivo = alfa_efetivo do arquivo; sem ele,
+ * tint.a × fade (na sombra, sem tint de instância, o alfa e a cor são os de material.cor). Gravidade: número (m/s² para
+ * baixo, como na composição) ou o vetor do Godot [x, y, z] (para baixo = −y).
+ */
+export function ladoAMao(mao) {
+  const peca = (p) => {
+    if (!p || typeof p !== 'object') return null;
+    if (typeof p.erro === 'string') return { erro: p.erro };
+    const m = p.material && typeof p.material === 'object' ? p.material : null, cor = Array.isArray(p.tint) ? p.tint : Array.isArray(m?.cor) ? m.cor : null;
+    const ac = cor && ehNum(cor[3]) ? cor[3] : cor ? 1 : null;
+    return { visivel: p.visivel, origem: p.origem ?? null, colunas: p.colunas ?? null, fade: p.fade ?? null, alfa_da_cor: ac,
+      alfa: ehNum(p.alfa_efetivo) ? p.alfa_efetivo : ehNum(ac) && ehNum(p.fade) ? ac * p.fade : null, rgb: rgbDe(cor), revelar: p.revelar ?? null,
+      caixa: Array.isArray(p.malha?.aabb) ? p.malha.aabb : null, vertices: p.malha?.vertices ?? null,
+      material: m ? { tipo: tipoDoShader(m.shader), edge_soft: m.edge_soft ?? null, core_white: m.core_white ?? null, tip_boost: m.tip_boost ?? null } : null };
+  };
+  const f = mao.faiscas && typeof mao.faiscas === 'object' ? mao.faiscas : null, g = f?.gravidade;
+  return { nome: 'feito à mão no Godot', da_composicao: false, sha: mao.composicao_sha256 ?? null, velocidade: mao.velocidade_do_golpe ?? null,
+    quadros: (mao.quadros || []).filter((q) => q && Number.isInteger(q.k)).map((q) => ({ k: q.k, s: q.s, t_real: q.t_real ?? null,
+      pecas: Object.fromEntries(Object.entries(q.pecas || {}).map(([id, p]) => [id, peca(p)])),
+      luzes: Object.fromEntries(Object.entries(q.claroes || {}).map(([id, c]) => [id, c && !c.erro
+        ? { aceso: c.aceso, energia: c.energia ?? null, alcance: c.alcance ?? null, cor: rgbDe(c.cor), ponto: c.ponto ?? c.p ?? null } : { erro: c?.erro ?? 'sem a luz no medido' }])),
+      direcoes: {} })),
+    faiscas_a_mao: f ? { quantidade: f.quantidade ?? null, vida: f.vida ?? null, direcao: ehV3(f.direcao) ? unit(f.direcao) : null, abertura: f.abertura ?? null,
+      velocidade_min: f.vel_min ?? null, velocidade_max: f.vel_max ?? null, gravidade: ehNum(g) ? g : ehV3(g) ? -g[1] : null,
+      amortecimento: f.amortecimento ?? null, malha: f.malha ?? null } : null,
+    ok: mao.ok === true, erro: mao.erro ?? null, posicoes: mao.posicoes ?? null, declarado: { alcance_m: mao.alcance_m ?? null, velocidade_do_golpe: mao.velocidade_do_golpe ?? null, qualidade: mao.qualidade ?? null, estilo: mao.estilo ?? null },
+    nos_de_efeito_no_fim: mao.nos_de_efeito_no_fim ?? null,
+    // a orientação da raiz do efeito nos eixos da composição (efeito.colunas): a raiz não gira, são os eixos do MUNDO (lacuna L11)
+    raiz_colunas: ehM3(mao.efeito?.colunas) ? mao.efeito.colunas : null };
+}
+
+/** Confere o medido_a_mao.json: null ou o texto do erro. ok: false é aceito (vira o registro de mapeamento). */
+export function confereMedidoAMao(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'medido_a_mao.json: não é um objeto JSON';
+  if (d.formato !== FORMATO_MEDIDO_A_MAO) return `medido_a_mao.json: formato "${d.formato}" (esperado "${FORMATO_MEDIDO_A_MAO}")`;
+  if (d.versao !== VERSAO_MEDIDO_A_MAO) return `medido_a_mao.json: versão ${JSON.stringify(d.versao)} desconhecida (esta bancada lê a ${VERSAO_MEDIDO_A_MAO})`;
+  if (typeof d.ok !== 'boolean') return 'medido_a_mao.json: falta "ok": true ou false';
+  if (d.ok && !Array.isArray(d.quadros)) return 'medido_a_mao.json: falta a lista "quadros"';
+  return null;
+}
+/** Confere o bloco "a_mao" das tolerâncias: toda métrica com valor, classe, origem "proposta" e motivo. null ou o erro. */
+export function confereToleranciasAMao(t) {
+  const b = t?.a_mao?.tolerancias;
+  if (!b || typeof b !== 'object') return 'tolerâncias: falta o bloco "a_mao" (comparações com o feito à mão)';
+  for (const [metrica, [chave]] of Object.entries(METRICAS_A_MAO)) {
+    const x = b[chave];
+    if (!x || typeof x.valor !== 'number' || !Number.isFinite(x.valor) || x.valor < 0) return `tolerâncias a_mao: "${chave}" sem valor (número ≥ 0)`;
+    const classe = ERROS_OBJETIVOS_A_MAO.includes(metrica) ? 'erro objetivo' : 'aviso técnico';
+    if (x.classe !== classe) return `tolerâncias a_mao: "${chave}" com classe "${x.classe}" (tem de ser ${classe}: só mapeamento, quadros e sha são erro objetivo)`;
+    if (x.origem !== 'proposta') return `tolerâncias a_mao: "${chave}" com origem "${x.origem}" (todas são "proposta")`;
+    if (typeof x.motivo !== 'string' || !x.motivo) return `tolerâncias a_mao: "${chave}" sem motivo`;
+  }
+  return null;
+}
+
+const difCaixa = (a, b) => {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 2 || b.length !== 2 || !ehV3(a[0]) || !ehV3(a[1]) || !ehV3(b[0]) || !ehV3(b[1])) return null;
+  let m = 0;
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 3; k++) m = Math.max(m, Math.abs(a[i][k] - b[i][k]));
+  return m;
+};
+const difRgb = (a, b) => (a && b ? Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) : null);
+
+/**
+ * QUAL FORA CADA LACUNA EXPLICA: por métrica (grandeza), por peça e com a condição que tem de valer naquele quadro.
+ * x: { id, c (contexto da peça), a, b (a peça de cada lado, na forma comum), q (o quadro do lado da composição),
+ * paiA, paiB (a peça "pai" de um raio-x: o id sem _xray, de cada lado), tol (as tolerâncias a_mao), valores (as
+ * diferenças já medidas neste quadro) }. Devolve true só quando a diferença é a que a lacuna prevê.
+ */
+export const REGRAS_DE_LACUNA = [
+  { lacuna: 'L1', metrica: 'a_mao.peca_material', pecas: 'todas',
+    regra: 'o tipo do material é o mesmo nos dois lados; só os parâmetros (edge_soft, core_white, tip_boost) diferem dos padrões do catálogo',
+    vale: (x) => !!x.a.material && !!x.b.material && x.a.material.tipo === x.b.material.tipo },
+  { lacuna: 'L2', metrica: 'a_mao.peca_origem', pecas: 'as de raio-x (id terminado em _xray, com a peça de mesmo nome sem o sufixo)',
+    regra: 'tirando o deslocamento previsto, sobra menos que a tolerância: previsto = (escala do pai no feito à mão − 1) × (origem do raio-x − origem do pai, no lado da composição)',
+    vale: (x) => {
+      if (!x.id.endsWith(SUFIXO_RAIO_X) || !x.paiA?.visivel || !x.paiB?.visivel || !ehV3(x.paiA.origem) || !ehM3(x.paiB.colunas)) return false;
+      const s = norma(x.paiB.colunas[0]), d0 = x.a.origem.map((v, k) => v - x.paiA.origem[k]);
+      const resto = Math.hypot(...x.b.origem.map((v, k) => v - x.a.origem[k] - (s - 1) * d0[k]));
+      return norma(d0) > 0 && resto <= x.tol.peca_origem.valor + 1e-12;
+    } },
+  { lacuna: 'L2', metrica: 'a_mao.peca_malha', pecas: 'as de raio-x da "lanca" do catálogo',
+    regra: `a caixa do feito à mão é a da mesma lança com a mesma largura e o comprimento ${PASSO_DO_RAIO_X_M} m acima ou abaixo do da composição (o arredondamento do jogo)`,
+    vale: (x) => x.id.endsWith(SUFIXO_RAIO_X) && x.c?.catalogo === 'lanca' && [-1, 1].some((sinal) => {
+      const cx = caixaDoCatalogo('lanca', { ...x.c.par, comprimento: x.c.par.comprimento + sinal * PASSO_DO_RAIO_X_M });
+      const d = cx ? difCaixa(cx.caixa, x.b.caixa) : null;
+      return d !== null && d <= x.tol.peca_malha.valor + 1e-12;
+    }) },
+  { lacuna: 'L3', metrica: 'a_mao.peca_vertices', pecas: 'as de "anel" do catálogo',
+    regra: `o feito à mão tem os vértices de ${FATIAS_DO_ANEL_NO_JOGO} fatias (${FATIAS_DO_ANEL_NO_JOGO * VERTICES_POR_FATIA_DO_ANEL}: ${VERTICES_POR_FATIA_DO_ANEL} por fatia), o lado da composição os de ${FATIAS.anel} (${FATIAS.anel * VERTICES_POR_FATIA_DO_ANEL}), e a caixa da malha é igual; outro número de fatias não é esta lacuna`,
+    vale: (x) => x.c?.catalogo === 'anel' && x.b.vertices === FATIAS_DO_ANEL_NO_JOGO * VERTICES_POR_FATIA_DO_ANEL && x.a.vertices === FATIAS.anel * VERTICES_POR_FATIA_DO_ANEL
+      && x.valores.malha !== null && x.valores.malha <= x.tol.peca_malha.valor + 1e-12,
+    evidencia: (x) => ({ vertices_por_fatia: VERTICES_POR_FATIA_DO_ANEL, fatias_no_lado_da_composicao: x.a.vertices / VERTICES_POR_FATIA_DO_ANEL, fatias_no_feito_a_mao: x.b.vertices / VERTICES_POR_FATIA_DO_ANEL }) },
+  { lacuna: 'L8', metrica: 'a_mao.peca_revelar', pecas: 'as que têm um degrau na curva de revelar (duas chaves a 0,00001 s ou menos)',
+    regra: 'o quadro cai dentro do degrau: o tempo real desde o disparo da peça está entre as duas chaves do degrau',
+    vale: (x) => { const u = x.c?.disparo_s === null || x.c?.disparo_s === undefined ? null : x.q.s - x.c.disparo_s; return u !== null && (x.c.degraus || []).some(([t0, t1]) => u >= t0 - 1e-9 && u <= t1 + 1e-9); } },
+  { lacuna: 'L9', metrica: 'a_mao.peca_fade_cru', pecas: 'todas',
+    regra: 'o alfa efetivo (alfa da cor × fade) é igual dentro da tolerância: só muda onde o alfa está guardado',
+    vale: (x) => x.valores.alfa !== null && x.valores.alfa <= x.tol.peca_alfa.valor + 1e-12 },
+  { lacuna: 'L11', metrica: 'a_mao.peca_giro', pecas: 'as de "esfera" do catálogo (na Estocada, só o halo)',
+    regra: 'as duas coisas, dentro da tolerância de orientação: no feito à mão a orientação da peça é a da raiz do efeito (efeito.colunas do medido: os eixos do mundo vistos nos eixos da composição; a peça não tem orientação própria), E no lado da composição a peça está nos eixos do herói (sem giro)',
+    vale: (x) => {
+      if (x.c?.catalogo !== 'esfera' || !ehM3(x.raizB) || !ehM3(x.b.colunas) || !ehM3(x.a.colunas)) return false;
+      const gB = giroEntre(x.raizB, x.b.colunas), gA = giroEntre(EIXOS_DO_HEROI, x.a.colunas), t = x.tol.peca_giro.valor + 1e-12;
+      return gB !== null && gB <= t && gA !== null && gA <= t;
+    },
+    evidencia: (x) => ({ giro_do_feito_a_mao_ate_a_raiz_do_efeito: giroEntre(x.raizB, x.b.colunas), giro_do_lado_da_composicao_ate_os_eixos_do_heroi: giroEntre(EIXOS_DO_HEROI, x.a.colunas) }) },
+];
+const regraDe = (metrica, x) => REGRAS_DE_LACUNA.find((r) => r.metrica === metrica && r.vale(x)) || null;
+
+/**
+ * Compara DOIS LADOS: A (da composição: bancada ou composto no Godot) × B (o feito à mão). tolAMao: o bloco a_mao das
+ * tolerâncias (confereToleranciasAMao); ctx: contextoDaComposicao. Devolve { registros, contagem, texto_contagem, achados }.
+ * Um registro por métrica e por id, com o PIOR quadro: fora sem lacuna em algum quadro → "fora" (aviso técnico; erro
+ * objetivo só nas três do contrato); senão, fora explicado por lacuna → "sem referência" (medida, com o número da
+ * lacuna); senão "dentro". Peça: origem, giro e o resto só nos quadros em que os DOIS lados a mostram.
+ */
+export function compararLados(A, B, tolAMao, ctx) {
+  const T = tolAMao.tolerancias, acc = new Map();
+  const tolDe = (metrica) => T[METRICAS_A_MAO[metrica][0]];
+  /** valor null = faltou de um lado; lacuna = a regra que explica (só olhada se o valor passa da tolerância) */
+  const poe = (metrica, id, valor, evid, x = null) => {
+    const k = metrica + '|' + (id ?? '');
+    let a = acc.get(k);
+    if (!a) { a = { metrica, id, dentro: null, explicado: null, fora: null, faltas: [], lacunas: new Set(), n_explicados: 0 }; acc.set(k, a); }
+    if (valor === null) { a.faltas.push(evid); return; }
+    const guarda = (campo, extra) => { if (!a[campo] || valor > a[campo].valor) a[campo] = { valor, evidencia: { ...evid, ...extra } }; };
+    if (valor <= tolDe(metrica).valor + 1e-12) { guarda('dentro'); return; }
+    const r = x ? regraDe(metrica, x) : null;
+    if (r) { a.lacunas.add(r.lacuna); a.n_explicados++; guarda('explicado', { lacuna: r.lacuna, regra: r.regra, ...(r.evidencia ? r.evidencia(x) : {}) }); } else guarda('fora');
+  };
+  const medidas = [];                                        // medidas sem par do outro lado (sempre "sem referência")
+
+  // ---- o que só o feito à mão declara: ok/mapeamento, condições, sha, nós no fim
+  const idsA = { pecas: new Set(), luzes: new Set() }, idsB = { pecas: new Set(), luzes: new Set() };
+  for (const q of A.quadros) { for (const id of Object.keys(q.pecas)) if (!q.pecas[id]?.erro) idsA.pecas.add(id); for (const id of Object.keys(q.luzes)) if (!q.luzes[id]?.erro) idsA.luzes.add(id); }
+  for (const q of B.quadros) { for (const id of Object.keys(q.pecas)) idsB.pecas.add(id); for (const id of Object.keys(q.luzes)) idsB.luzes.add(id); }
+  const idsFaiscas = Object.keys(A.faiscas || {});
+  const errados = [];
+  if (!B.ok) errados.push({ id: null, nota: `o medido feito à mão veio com ok: false (${B.erro ?? 'sem texto'})` });
+  else {
+    for (const tipo of ['pecas', 'luzes']) {
+      for (const id of idsA[tipo]) if (!idsB[tipo].has(id)) errados.push({ id, nota: `"${id}" (${tipo === 'pecas' ? 'peça' : 'luz'}) está na composição e não existe no feito à mão` });
+      for (const id of idsB[tipo]) if (!idsA[tipo].has(id)) errados.push({ id, nota: `"${id}" (${tipo === 'pecas' ? 'peça' : 'luz'}) está no feito à mão e não existe na composição` });
+    }
+    if (idsFaiscas.length !== 1) errados.push({ id: null, nota: `a composição tem ${idsFaiscas.length} rajada(s) ligada(s); o feito à mão tem uma configuração de faíscas só` });
+    else if (!B.faiscas_a_mao) errados.push({ id: idsFaiscas[0], nota: 'o feito à mão não traz a configuração das faíscas ("faiscas")' });
+  }
+  poe('a_mao.mapeamento', null, errados.length, { errados, ...(B.ok ? {} : { erro: B.erro, posicoes: B.posicoes }), nota: errados.map((e) => e.nota).join('; ') || undefined });
+  poe('a_mao.sha', null, typeof A.sha === 'string' && A.sha === B.sha ? 0 : 1, { [A.nome]: A.sha, [B.nome]: B.sha });
+  if (B.ok) {
+    const d = B.declarado, falhas = [];
+    if (!(ehNum(d.alcance_m) && ehNum(ctx.alvo_m) && Math.abs(d.alcance_m - ctx.alvo_m) <= 1e-6)) falhas.push(`alvo: ${JSON.stringify(d.alcance_m)} m no feito à mão, ${JSON.stringify(ctx.alvo_m)} m na composição`);
+    if (d.velocidade_do_golpe !== 1 || A.velocidade !== 1) falhas.push(`velocidade do golpe: ${JSON.stringify(d.velocidade_do_golpe)} no feito à mão, ${JSON.stringify(A.velocidade)} no outro lado (as duas têm de ser 1)`);
+    if (d.qualidade !== 'Alto') falhas.push(`gráficos: ${JSON.stringify(d.qualidade)} (tem de ser "Alto")`);
+    poe('a_mao.condicoes', null, falhas.length, { declarado: d, nota: falhas.join('; ') || undefined });
+    poe('a_mao.nos_no_fim', null, ehNum(B.nos_de_efeito_no_fim) ? Math.abs(B.nos_de_efeito_no_fim) : null, { campo: 'nos_de_efeito_no_fim', medido: B.nos_de_efeito_no_fim });
+  }
+
+  // ---- por quadro
+  const porK = new Map(B.quadros.map((q) => [q.k, q]));
+  const faltando = [];
+  if (B.ok) for (const qa of A.quadros) {
+    const qb = porK.get(qa.k);
+    if (!qb) { faltando.push(qa.k); continue; }
+    const ev = (extra) => ({ quadro: qa.k, s: qa.s, ...extra });
+    for (const [id, a] of Object.entries(qa.pecas)) {
+      const b = qb.pecas[id];
+      if (!a || a.erro || !idsB.pecas.has(id)) continue;                              // peça que o lado A não desenha, ou sem par (já está no mapeamento)
+      const pc = { trilha: id };
+      if (!b || b.erro) { poe('a_mao.peca_visivel', id, null, ev({ ...pc, nota: b?.erro ? `o feito à mão deu erro: ${b.erro}` : 'faltou neste quadro do feito à mão' })); continue; }
+      poe('a_mao.peca_visivel', id, typeof a.visivel === 'boolean' && typeof b.visivel === 'boolean' ? (a.visivel === b.visivel ? 0 : 1) : null, ev({ ...pc, [A.nome]: a.visivel ?? null, [B.nome]: b.visivel ?? null }));
+      if (a.visivel !== true || b.visivel !== true) continue;
+      const c = ctx.pecas[id] ?? null, pai = id.endsWith(SUFIXO_RAIO_X) ? id.slice(0, -SUFIXO_RAIO_X.length) : null;
+      const valores = { alfa: dif(a.alfa, b.alfa), malha: difCaixa(a.caixa, b.caixa) };
+      const x = { id, c, a, b, q: qa, paiA: pai ? qa.pecas[pai] : null, paiB: pai ? qb.pecas[pai] : null, raizB: B.raiz_colunas ?? null, tol: T, valores };
+      const dois = (campo) => ({ ...pc, [A.nome]: a[campo] ?? null, [B.nome]: b[campo] ?? null });
+      poe('a_mao.peca_origem', id, dist(a.origem, b.origem), ev(dois('origem')), x);
+      const g = giroEntre(a.colunas, b.colunas);
+      if (g !== null || !ehM3(b.colunas)) poe('a_mao.peca_giro', id, g, ev(dois('colunas')), x);
+      poe('a_mao.peca_escala', id, escalaEntre(a.colunas, b.colunas), ev(dois('colunas')), x);
+      poe('a_mao.peca_alfa', id, valores.alfa, ev(dois('alfa')), x);
+      const cru = [dif(a.fade, b.fade), dif(a.alfa_da_cor, b.alfa_da_cor)];
+      poe('a_mao.peca_fade_cru', id, cru.includes(null) ? null : Math.max(...cru),
+        ev({ ...pc, [A.nome]: { fade: a.fade, alfa_da_cor: a.alfa_da_cor, alfa_efetivo: a.alfa }, [B.nome]: { fade: b.fade, alfa_da_cor: b.alfa_da_cor, alfa_efetivo: b.alfa } }), x);
+      poe('a_mao.peca_cor', id, difRgb(a.rgb, b.rgb), ev(dois('rgb')), x);
+      if (a.revelar !== null || b.revelar !== null) poe('a_mao.peca_revelar', id, dif(a.revelar, b.revelar), ev(dois('revelar')), x);
+      poe('a_mao.peca_malha', id, valores.malha, ev(dois('caixa')), x);
+      // a esfera do jogo é uma malha primitiva do Godot (SphereMesh, com índice): a bancada não conta os vértices do mesmo
+      // jeito (o substituto é de triângulos soltos). Contra o substituto fica como medida, sem lacuna e sem julgamento;
+      // contra a malha que o adaptador monta no Godot (a mesma fábrica) os vértices são comparados como nas outras peças.
+      if (c?.catalogo === 'esfera' && a.malha_de === 'catalogo') { if (!medidas.some((m) => m.metrica === 'a_mao.peca_vertices' && m.id === id)) medidas.push({ metrica: 'a_mao.peca_vertices', id, valor: b.vertices ?? null, lacuna: null,
+        texto: 'malha primitiva do Godot (SphereMesh, com índice): os vértices não se contam como os do substituto de triângulos soltos; só a caixa é comparada', evidencia: ev(dois('vertices')) }); }
+      else poe('a_mao.peca_vertices', id, Number.isInteger(a.vertices) && Number.isInteger(b.vertices) ? Math.abs(a.vertices - b.vertices) : null, ev(dois('vertices')), x);
+      const ma = a.material, mb = b.material;
+      let dm = null;
+      if (ma && mb && typeof mb.tipo === 'string') {
+        if (ma.tipo !== mb.tipo) dm = 1;
+        else {
+          const ds = ['edge_soft', 'core_white', 'tip_boost'].filter((k) => k in ma).map((k) => dif(ma[k], mb[k]));
+          dm = ds.includes(null) ? null : Math.max(0, ...ds);
+        }
+      }
+      poe('a_mao.peca_material', id, dm, ev(dois('material')), x);
+    }
+    for (const [id, a] of Object.entries(qa.luzes)) {
+      const b = qb.luzes[id];
+      if (!a || a.erro || !idsB.luzes.has(id)) continue;
+      const lz = { trilha: id };
+      if (!b || b.erro) { poe('a_mao.luz_aceso', id, null, ev({ ...lz, nota: b?.erro ? `o feito à mão deu erro: ${b.erro}` : 'faltou neste quadro do feito à mão' })); continue; }
+      const acesa = (l) => (typeof l.aceso === 'boolean' && (!l.aceso || ehNum(l.energia)) ? l.aceso && l.energia > 0 : null);
+      const la = acesa(a), lb = acesa(b), dois = (campo) => ({ ...lz, [A.nome]: a[campo] ?? null, [B.nome]: b[campo] ?? null });
+      poe('a_mao.luz_aceso', id, la === null || lb === null ? null : la === lb ? 0 : 1, ev({ ...lz, [A.nome]: { aceso: a.aceso, energia: a.energia }, [B.nome]: { aceso: b.aceso, energia: b.energia } }));
+      if (la !== true || lb !== true) continue;
+      poe('a_mao.luz_energia', id, dif(a.energia, b.energia), ev(dois('energia')));
+      poe('a_mao.luz_alcance', id, dif(a.alcance, b.alcance), ev(dois('alcance')));
+      poe('a_mao.luz_ponto', id, dist(a.ponto, b.ponto), ev(dois('ponto')));
+      poe('a_mao.luz_cor', id, difRgb(a.cor, b.cor), ev(dois('cor')));
+    }
+  }
+  // com ok: false não há medida nenhuma: o erro é o do mapeamento, e os quadros não são contados como faltando
+  if (B.ok) poe('a_mao.quadros', null, faltando.length, { pedidos: A.quadros.map((q) => q.k), medidos: [...porK.keys()], ...(faltando.length ? { quadros_faltando: faltando } : {}) });
+
+  // ---- a configuração das faíscas (uma vez): a rajada da composição × as partículas do feito à mão
+  if (B.ok && idsFaiscas.length === 1 && B.faiscas_a_mao) {
+    const id = idsFaiscas[0], a = A.faiscas[id], b = B.faiscas_a_mao;
+    // a direção do lado A: a que aquele lado calculou no disparo (esperado ou medido); sem ela, o vetor da composição
+    const dirA = A.quadros.map((q) => q.direcoes?.[id]).find(ehV3) ?? a.direcao;
+    const fz = { trilha: id }, dois = (campo, va = a[campo], vb = b[campo]) => ({ ...fz, [A.nome]: va ?? null, [B.nome]: vb ?? null });
+    poe('a_mao.faiscas_quantidade', id, dif(a.quantidade, b.quantidade), dois('quantidade'));
+    poe('a_mao.faiscas_vida', id, dif(a.vida, b.vida), dois('vida'));
+    poe('a_mao.faiscas_direcao', id, angulo(dirA, b.direcao), dois('direcao', dirA ?? null));
+    poe('a_mao.faiscas_abertura', id, dif(a.abertura, b.abertura), dois('abertura'));
+    const dv = [dif(a.velocidade_min, b.velocidade_min), dif(a.velocidade_max, b.velocidade_max)];
+    poe('a_mao.faiscas_velocidade', id, dv.includes(null) ? null : Math.max(...dv), dois('velocidade', [a.velocidade_min, a.velocidade_max], [b.velocidade_min, b.velocidade_max]));
+    poe('a_mao.faiscas_gravidade', id, dif(a.gravidade, b.gravidade), dois('gravidade'));
+    medidas.push({ metrica: 'a_mao.faiscas_sem_par', id, valor: null, lacuna: 'L5',
+      texto: 'a rajada da composição não tem amortecimento nem malha de partícula: o sorteio do Godot, a malha alinhada e a rampa de 3 cores ficam de fora',
+      evidencia: { ...fz, [B.nome]: { amortecimento: b.amortecimento, malha: b.malha } } });
+  }
+
+  // ---- os registros
+  const registros = [];
+  for (const a of acc.values()) {
+    const [chave, nome, conta] = METRICAS_A_MAO[a.metrica], t = T[chave];
+    const base = { metrica: a.metrica, nome, id: a.id, unidade: t.unidade, esperado: { valor: 0 }, tolerancia: t.valor };
+    const idEv = a.id ? { id: a.id } : {};
+    if (a.faltas.length || a.fora) {
+      const falta = a.faltas.length > 0 && !a.fora;
+      registros.push({ ...base, valor: a.fora ? a.fora.valor : null, classe: t.classe, gravidade: t.classe === 'erro objetivo' ? 2 : 1, estado: 'fora',
+        evidencia: { ...(a.fora ? a.fora.evidencia : a.faltas[0]), ...(a.faltas.length ? { faltou: a.faltas.length } : {}), ...(a.n_explicados ? { quadros_explicados_por_lacuna: a.n_explicados, lacunas: [...a.lacunas] } : {}), ...idEv },
+        sugestao: (falta ? 'faltou de um dos lados: ' : '') + conta + (ERROS_OBJETIVOS_A_MAO.includes(a.metrica) ? '' : ' · fora sem lacuna que o explique: é um achado'), origem: t.origem });
+    } else if (a.explicado) {
+      const ls = [...a.lacunas].sort();
+      registros.push({ ...base, valor: a.explicado.valor, classe: 'medida', gravidade: null, estado: 'sem referência', lacuna: ls.join(', '),
+        texto: `fora da tolerância em ${a.n_explicados} quadro(s), explicado pela lacuna ${ls.join(', ')}: ${a.explicado.evidencia.regra}`,
+        evidencia: { ...a.explicado.evidencia, ...idEv }, sugestao: null, origem: 'contrato da F2-E4, seção 3' });
+    } else {
+      registros.push({ ...base, valor: a.dentro ? a.dentro.valor : null, classe: t.classe, gravidade: a.dentro ? 0 : null, estado: a.dentro ? 'dentro' : 'sem valor',
+        evidencia: { ...(a.dentro?.evidencia || {}), ...idEv }, sugestao: null, origem: t.origem });
+    }
+  }
+  for (const m of medidas) {
+    const [chave, nome] = METRICAS_A_MAO[m.metrica], t = T[chave];
+    registros.push({ metrica: m.metrica, nome, id: m.id, valor: m.valor, unidade: t.unidade, esperado: null, tolerancia: null, classe: 'medida', gravidade: null, estado: 'sem referência',
+      ...(m.lacuna ? { lacuna: m.lacuna } : {}), texto: m.texto, evidencia: { ...m.evidencia, id: m.id }, sugestao: null, origem: m.lacuna ? 'contrato da F2-E4, seção 3' : 'medida' });
+  }
+  const c = contagem(registros);
+  const achados = registros.filter((r) => r.estado === 'fora' && r.classe === 'aviso técnico').map((r, i) => ({ numero: i + 1, metrica: r.metrica, nome: r.nome, id: r.id, valor: r.valor, tolerancia: r.tolerancia, unidade: r.unidade, quadro: r.evidencia?.quadro ?? null }));
+  return { lados: [A.nome, B.nome], registros, contagem: c, texto_contagem: textoContagem(c), achados };
+}
+
+/** As lacunas (L1 a L11) com o que cada comparação registrou nelas: [{ id, o_que, medida, sem_numero?, registros: { C2: n, C3: n } }]. */
+export function lacunasDasComparacoes(porNome) {
+  return Object.entries(LACUNAS).map(([id, l]) => ({ id, o_que: l.o_que, medida: l.medida, ...(l.medida ? {} : { sem_numero: LACUNA_SEM_NUMERO[id] }),
+    regras: REGRAS_DE_LACUNA.filter((r) => r.lacuna === id).map((r) => ({ metrica: r.metrica, pecas: r.pecas, regra: r.regra })),
+    registros: Object.fromEntries(Object.entries(porNome).map(([n, res]) => [n, res.registros.filter((r) => (r.lacuna || '').split(', ').includes(id)).length])) }));
+}
+
+/** O texto (comparacao_a_mao.md): as três comparações, cada uma com a sua contagem; nenhuma soma entre elas. */
+export function textoDaComparacaoAMao(corpo) {
+  const lin = [`# Comparações com o efeito feito à mão: ${corpo.composicao}`, '',
+    `Composição revisão ${corpo.composicao_revisao} · alvo a ${num(corpo.condicoes.alvo_m, 1)} m · golpe a 1× · gráficos no Alto · tolerâncias: perfis/tolerancias_godot.json, bloco "a_mao" (todas "proposta").`, '',
+    'Prova de ferramenta: reproduzir em números não é aprovação. Sem nota agregada: cada comparação tem a sua contagem e nenhuma soma as três.', ''];
+  const tabela = (regs) => {
+    lin.push('| Estado | Classe | Lacuna | Métrica | Id | Valor | Tolerância | Unidade | Onde | Nota |', '|---|---|---|---|---|---|---|---|---|---|');
+    for (const r of regs) lin.push(`| ${r.estado} | ${r.classe} | ${r.lacuna ?? ''} | ${r.nome} | ${r.id ?? ''} | ${num(r.valor, 6)} | ${num(r.tolerancia, 6)} | ${r.unidade ?? ''} | ${onde(r)} | ${r.sugestao ?? ''} |`);
+    lin.push('');
+  };
+  for (const n of ['C1', 'C2', 'C3']) {
+    const c = corpo[n];
+    lin.push(`## ${n}: ${c.lados[0]} × ${c.lados[1]}`, '', `**${c.texto_contagem}**`, '');
+    if (n !== 'C1') {
+      lin.push(c.achados.length ? `Achados (fora sem lacuna que o explique): ${c.achados.map((a) => `A${a.numero} ${a.nome}${a.id ? ' · ' + a.id : ''} = ${num(a.valor, 6)} ${a.unidade} (tolerância ${num(a.tolerancia, 6)}${a.quadro !== null ? `, quadro ${a.quadro}` : ''})`).join('; ')}.`
+        : 'Nenhum fora sem lacuna.', '');
+    }
+    tabela(c.registros);
+  }
+  lin.push('## Lacunas do formato 1.3 (contrato da F2-E4, seção 3)', '', '| # | O que o formato não descreve | Como aparece nas comparações | Registros em C2 | Registros em C3 |', '|---|---|---|---|---|');
+  for (const l of corpo.lacunas) lin.push(`| ${l.id} | ${l.o_que} | ${l.medida ?? 'sem número aqui: ' + l.sem_numero} | ${l.registros.C2} | ${l.registros.C3} |`);
+  lin.push('', '## O que nenhuma das três prova', '');
+  for (const x of corpo.nao_prova) lin.push(`- ${x}`);
+  return lin.join('\n') + '\n';
 }

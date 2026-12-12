@@ -55,6 +55,13 @@ namespace MUClassicEvolution.Client;
 /// (<see cref="UseCatalog"/>): o jogo não lê esse arquivo.
 /// FORMATO 1.3 SEM PEDIDO (<see cref="Format13"/>): o catálogo de peças contra as fábricas do Vfx, o arquivo 1.3 e a
 /// peça mal escrita pela tabela do jogo, a peça no nó (os três materiais), a cópia da arma e a foto da Transparency.
+/// FEITO À MÃO (F2-E4, <see cref="AMao"/>): com o herói do pedido montado, chama o efeito REAL do jogo
+/// (WeaponStrikeVfx.Play com o estilo Lunge, a Estocada), tira o relógio do nó, mapeia os filhos da raiz para os ids da
+/// composição de prova (conferindo tipo, malha e material de cada posição) e, em cada quadro do pedido, chama o Tick da
+/// raiz e lê o que cada nó tem: transformação, visível, tint, fade e reveal por instância, os parâmetros do material, a
+/// caixa e os vértices da malha, a luz e a configuração das partículas. Sai em medido_a_mao.json (formato
+/// "godot-medido-a-mao"), para a bancada comparar o composto com o feito à mão. Não cria nem muda efeito nenhum, e não
+/// lê a posição das partículas em voo nem o rastro (<c>nao_lido</c>).
 /// </summary>
 public partial class AjudanteComposicao : Node
 {
@@ -1674,6 +1681,580 @@ public partial class AjudanteComposicao : Node
         });
         return c.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace('"' + Huge + '"', "1e400");
     }
+
+    // ---- 7. o efeito FEITO À MÃO medido no nó (F2-E4): a Estocada do WeaponStrikeVfx como prova de ferramenta ------------------
+
+    private const string ByHandReport = "godot-medido-a-mao";
+    private const double ByHandReach = 2.0;   // m: o contrato da F2-E4 vale para o alvo a 2,0 m, 1× e gráficos no Alto
+    private const int ByHandSkill = 902;      // a habilidade da composição de prova (só para avisar se o pedido for de outra)
+
+    private enum HandKind { Piece, Light, Sparks }
+
+    /// <summary>
+    /// Uma posição do ramo Thrust do WeaponStrikeVfx.Play, pela ordem de AddChild, com o id da composição de prova e o
+    /// que o inventário do contrato diz que está lá (malha e material pelas fábricas guardadas do Vfx: o mesmo recurso).
+    /// </summary>
+    private sealed record HandSlot(string Id, string? XrayId, HandKind Kind, string MeshName, Func<Mesh>? Mesh, string MaterialName, Func<Material>? Material, Func<Material>? XrayMaterial);
+
+    private static readonly HandSlot[] HandSlots =
+    [
+        new("lanca", "lanca_xray", HandKind.Piece, "Lance(1,2; 0,42)", () => Vfx.Lance(1.2f, 0.42f), "Glow(0,4; 0,5; 0,9)", () => Vfx.Glow(0.4f, 0.5f, 0.9f), () => Vfx.Glow(0.4f, 0.5f, 0.9f, onTop: true)),
+        new("pulso", "pulso_xray", HandKind.Piece, "Ring(0,26; 0,09; 32)", () => Vfx.Ring(0.26f, 0.09f, 32), "Glow(0,8; 0,6; 0)", () => Vfx.Glow(0.8f, 0.6f, 0f), () => Vfx.Glow(0.8f, 0.6f, 0f, onTop: true)),
+        new("sulco_escuro", null, HandKind.Piece, "GroundStreak(1,25; 0,34)", () => Vfx.GroundStreak(1.25f, 0.34f), "Dark((0,06; 0,05; 0,04; 0,55); 0,6)", () => Vfx.Dark(new Color(0.06f, 0.05f, 0.04f, 0.55f), 0.6f), null),
+        new("sulco_luz", null, HandKind.Piece, "GroundStreak(1,25; 0,12)", () => Vfx.GroundStreak(1.25f, 0.12f), "Glow(0,7; 0,6; 0)", () => Vfx.Glow(0.7f, 0.6f), null),
+        new("marca", "marca_xray", HandKind.Piece, "Ring(0,22; 0,06; 32)", () => Vfx.Ring(0.22f, 0.06f, 32), "Glow(0,8; 0,8; 0)", () => Vfx.Glow(0.8f, 0.8f, 0f), () => Vfx.Glow(0.8f, 0.8f, 0f, onTop: true)),
+        new("halo", null, HandKind.Piece, "Sphere(0,15)", () => Vfx.Sphere(0.15f), "Glow(0; 0,6; 0)", () => Vfx.Glow(0f, 0.6f), null),
+        new("clarao", null, HandKind.Light, "", null, "", null, null),
+        new("faiscas", null, HandKind.Sparks, "Streak", () => Vfx.Streak, "Glow(0; 0,8; 0)", () => Vfx.Glow(0f, 0.8f), null),
+    ];
+
+    /// <summary>O que o modo "a mão" NÃO lê (vai na raiz do medido, em <c>nao_lido</c>).</summary>
+    private static readonly string[] ByHandNotRead =
+    [
+        "faiscas: a posição, a cor e o tamanho de cada partícula em voo (o CpuParticles3D sorteia por conta própria e o relógio do nó fica parado durante a medida); só a configuração, uma vez, em \"faiscas\"; nas fotos as faíscas não aparecem",
+        "rastro_dir: o rastro da lâmina nasce no Game (Game.Skills.cs), não no WeaponStrikeVfx; a prova dele é a da #219; nas fotos não há rastro",
+        "o desenho na tela: o que o shader faz com edge_soft, core_white, tip_boost e front_soft (só os parâmetros do material são lidos)",
+        "a ordem de desenho entre as peças, fora o SortingOffset de cada nó (ordem_de_desenho)",
+        "antes do acerto e depois da vida do efeito o nó não existe no jogo: aqui a raiz fica escondida e as peças saem só com visivel: false",
+    ];
+
+    private VfxNode? _hand;
+    private Node.ProcessModeEnum _handMode;
+    private GraphicsQuality _handQualityBefore;
+    private bool _handQualitySet;
+    private readonly List<(string Id, MeshInstance3D Node)> _handPieces = new();
+    private OmniLight3D? _handLight;
+    private double _handLife, _handHit, _handAgeBeforeClock = double.NaN;
+    private string _handHitFrom = "";
+    private bool _handOk = true;
+    private readonly List<string> _handLines = new();
+    private readonly List<object?> _handMap = new();
+    private readonly List<Dictionary<string, object?>> _handFrames = new();
+    private readonly Dictionary<string, object?> _handEffect = new();
+    private Dictionary<string, object?> _handSparks = new();
+    private Dictionary<string, object?> _handComposed = new();
+    private readonly Dictionary<ulong, Dictionary<string, object?>> _meshJson = new();
+    private readonly Dictionary<(ulong Shader, string Name), double?> _shaderDefaults = new();
+
+    private void HandLine(string what, bool ok, string detail)
+    {
+        _handOk &= ok;
+        _handLines.Add($"{what}: {detail}: {(ok ? "ok" : "FALHA")}");
+    }
+
+    private static double[] Xyz(Vector3 v) => [v.X, v.Y, v.Z];
+
+    private static double[] Rgba(Color c) => [c.R, c.G, c.B, c.A];
+
+    private double[][] Columns(Basis b) => [_space.DirectionFromWorld(b.X).ToArray(), _space.DirectionFromWorld(b.Y).ToArray(), _space.DirectionFromWorld(b.Z).ToArray()];
+
+    /// <summary>A malha como ela é: a classe, a caixa (posição e tamanho, nos eixos da própria malha, sem a escala do nó) e quantos vértices tem.</summary>
+    private Dictionary<string, object?> MeshJson(Mesh? mesh)
+    {
+        if (mesh is null) return new() { ["classe"] = null };
+        if (_meshJson.TryGetValue(mesh.GetInstanceId(), out var known)) return known;
+        var box = mesh.GetAabb();
+        var vertices = 0;
+        for (var s = 0; s < mesh.GetSurfaceCount(); s++)
+            vertices += mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
+        return _meshJson[mesh.GetInstanceId()] = new() { ["classe"] = mesh.GetClass(), ["aabb"] = new[] { Xyz(box.Position), Xyz(box.Size) }, ["vertices"] = vertices };
+    }
+
+    /// <summary>O material como ele é: o shader (o nome do arquivo) e os parâmetros que ele guarda (float32); "cor" só no vfx_sombra.</summary>
+    private static Dictionary<string, object?> MaterialJson(Material? material)
+    {
+        if (material is not ShaderMaterial { Shader: { } shader } m) return new() { ["shader"] = null, ["classe"] = material?.GetClass() };
+        var name = System.IO.Path.GetFileNameWithoutExtension(shader.ResourcePath);
+        double? F(string p) => m.GetShaderParameter(p) is { VariantType: Variant.Type.Float } v ? v.AsDouble() : null;
+        var d = new Dictionary<string, object?>
+        {
+            ["shader"] = name,
+            ["nome"] = name switch { "vfx_brilho" => "brilho", "vfx_brilho_frente" => "brilho_frente", "vfx_sombra" => "sombra", _ => null },
+            ["edge_soft"] = F("edge_soft"), ["core_white"] = F("core_white"), ["tip_boost"] = F("tip_boost"),
+        };
+        if (m.GetShaderParameter("color") is { VariantType: Variant.Type.Color } color) d["cor"] = Rgba(color.AsColor());
+        return d;
+    }
+
+    /// <summary>
+    /// O valor que o shader declara para um parâmetro por instância que o nó não definiu (lido do texto do shader:
+    /// <c>instance uniform float nome = valor;</c>); nulo se o shader não o declara assim.
+    /// </summary>
+    private double? ShaderDefault(ShaderMaterial? material, string name)
+    {
+        if (material?.Shader is not { } shader) return null;
+        var key = (shader.GetInstanceId(), name);
+        if (_shaderDefaults.TryGetValue(key, out var known)) return known;
+        var found = System.Text.RegularExpressions.Regex.Match(shader.Code, @"instance\s+uniform\s+float\s+" + name + @"\s*=\s*([-+0-9.eE]+)\s*;");
+        return _shaderDefaults[key] = found.Success && double.TryParse(found.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var x) ? x : null;
+    }
+
+    /// <summary>
+    /// O que o NÓ de uma peça do efeito feito à mão tem agora, nos eixos da composição. <c>visivel</c> é
+    /// IsVisibleInTree (o filho "Xray" some com o pai); <c>origem</c> e <c>colunas</c> são o GlobalTransform (o filho
+    /// "Xray" já vem com a escala do pai); <c>tint</c>, <c>fade</c> e <c>revelar</c> são os parâmetros por instância
+    /// lidos de volta (GetInstanceShaderParameter). Onde o efeito não define o parâmetro (o "reveal" do pulso, da marca
+    /// e do halo) vale o padrão que o shader declara: o motor devolve esse padrão depois de ligar a peça ao material e,
+    /// enquanto não devolve nada, o ajudante o lê do texto do shader e põe o nome em <c>lido_do_texto_do_shader</c>.
+    /// No vfx_sombra (sem tint por instância) o <c>tint</c> é a cor do material, e <c>tint_vem_de</c> diz isso.
+    /// <c>alfa_efetivo</c> = tint.a × fade (o que o shader multiplica).
+    /// </summary>
+    private Dictionary<string, object?> HandPiece(MeshInstance3D node)
+    {
+        var g = node.GlobalTransform;
+        var material = node.MaterialOverride as ShaderMaterial;
+        var fromShader = new List<string>();
+        double? Instance(string name)
+        {
+            if (node.GetInstanceShaderParameter(name) is { VariantType: Variant.Type.Float } v) return v.AsSingle();
+            if (ShaderDefault(material, name) is not { } standard) return null;
+            fromShader.Add(name == "reveal" ? "revelar" : name);
+            return standard;
+        }
+        double[]? tint = null;
+        var tintFrom = "nenhum";
+        if (node.GetInstanceShaderParameter("tint") is { VariantType: Variant.Type.Color } own) (tint, tintFrom) = (Rgba(own.AsColor()), "instancia");
+        else if (material?.GetShaderParameter("color") is { VariantType: Variant.Type.Color } shared) (tint, tintFrom) = (Rgba(shared.AsColor()), "material (o vfx_sombra nao tem tint por instancia)");
+        var (fade, reveal) = (Instance("fade"), Instance("reveal"));
+        var entry = new Dictionary<string, object?>
+        {
+            ["visivel"] = node.IsVisibleInTree(),
+            ["origem"] = _space.FromWorld(g.Origin).ToArray(),
+            ["colunas"] = Columns(g.Basis),
+            ["tint"] = tint, ["fade"] = fade,
+            ["alfa_efetivo"] = tint is not null && fade is { } f ? tint[3] * f : null,
+            ["revelar"] = reveal,
+            ["material"] = MaterialJson(node.MaterialOverride),
+            ["malha"] = MeshJson(node.Mesh),
+            ["tint_vem_de"] = tintFrom,
+            ["ordem_de_desenho"] = (double)node.SortingOffset,
+        };
+        if (fromShader.Count > 0) entry["lido_do_texto_do_shader"] = fromShader;
+        return entry;
+    }
+
+    /// <summary>
+    /// Confere uma posição da raiz contra o inventário: o tipo do nó, a malha e o material (o mesmo recurso das fábricas
+    /// guardadas do Vfx) e o filho "Xray". Devolve o que ACHOU, com os problemas escritos; não adivinha nada.
+    /// O raio-x da lança é a exceção prevista no contrato: a malha dele pode ser a da lança ou outra lança mais curta
+    /// (o arredondamento de Vfx.XrayPiece); aí vale a forma (mesmos vértices, mesma seção), e o comprimento fica anotado.
+    /// </summary>
+    private (bool Ok, Dictionary<string, object?> Found) CheckSlot(int index, HandSlot slot, Node? child)
+    {
+        var problems = new List<string>();
+        var expected = slot.Kind switch
+        {
+            HandKind.Light => "OmniLight3D",
+            HandKind.Sparks => $"CpuParticles3D com a malha {slot.MeshName} e o material {slot.MaterialName}",
+            _ => $"MeshInstance3D com a malha {slot.MeshName} e o material {slot.MaterialName}" + (slot.XrayId is null ? ", sem filho" : ", com um filho \"Xray\" de brilho_frente"),
+        };
+        var found = new Dictionary<string, object?> { ["posicao"] = index, ["id"] = slot.Id, ["esperado"] = expected };
+        if (child is null)
+        {
+            found["tipo"] = null;
+            problems.Add("não há nó nesta posição");
+        }
+        else
+        {
+            found["tipo"] = child.GetClass();
+            found["nome"] = child.Name.ToString();
+            found["filhos"] = child.GetChildren().Select(c => $"{c.Name} ({c.GetClass()})").ToArray();
+        }
+        static bool Same(GodotObject? a, GodotObject? b) => a is not null && b is not null && a.GetInstanceId() == b.GetInstanceId();
+        switch (slot.Kind)
+        {
+            case HandKind.Light when child is OmniLight3D light:
+                found["alcance"] = (double)light.OmniRange;
+                found["cor"] = new[] { (double)light.LightColor.R, light.LightColor.G, light.LightColor.B };
+                break;
+            case HandKind.Sparks when child is CpuParticles3D sparks:
+                found["malha"] = MeshJson(sparks.Mesh);
+                found["material"] = MaterialJson(sparks.MaterialOverride);
+                if (!Same(sparks.Mesh, slot.Mesh!())) problems.Add($"a malha das partículas não é o recurso {slot.MeshName} do Vfx");
+                if (!Same(sparks.MaterialOverride, slot.Material!())) problems.Add($"o material das partículas não é o recurso {slot.MaterialName} do Vfx");
+                break;
+            case HandKind.Piece when child is MeshInstance3D piece:
+                found["malha"] = MeshJson(piece.Mesh);
+                found["material"] = MaterialJson(piece.MaterialOverride);
+                found["ordem_de_desenho"] = (double)piece.SortingOffset;
+                if (!Same(piece.Mesh, slot.Mesh!())) problems.Add($"a malha não é o recurso {slot.MeshName} do Vfx");
+                if (!Same(piece.MaterialOverride, slot.Material!())) problems.Add($"o material não é o recurso {slot.MaterialName} do Vfx");
+                if (slot.XrayId is null)
+                {
+                    if (piece.GetChildCount() != 0) problems.Add("não esperava filho nesta peça");
+                    break;
+                }
+                if (piece.GetChildCount() != 1 || piece.GetChild(0) is not MeshInstance3D xray || xray.Name != "Xray")
+                {
+                    problems.Add("esperava um único filho MeshInstance3D chamado \"Xray\"");
+                    break;
+                }
+                var sameMesh = Same(xray.Mesh, piece.Mesh);
+                found["xray"] = new Dictionary<string, object?>
+                {
+                    ["id"] = slot.XrayId, ["tipo"] = xray.GetClass(), ["malha"] = MeshJson(xray.Mesh), ["material"] = MaterialJson(xray.MaterialOverride),
+                    ["posicao_no_pai"] = Xyz(xray.Position), ["mesma_malha_do_pai"] = sameMesh,
+                };
+                if (!Same(xray.MaterialOverride, slot.XrayMaterial!())) problems.Add($"o material do \"Xray\" não é o {slot.MaterialName} de brilho_frente do Vfx");
+                if (sameMesh) break;
+                if (slot.Id != "lanca")
+                {
+                    problems.Add("a malha do \"Xray\" não é a mesma do pai");
+                    break;
+                }
+                // a lança: outra lança, mais curta, com a mesma seção (mesmos vértices, mesma altura e largura da caixa)
+                var (a, b) = (piece.Mesh, xray.Mesh);
+                var alike = a is not null && b is not null && Equals(MeshJson(a)["vertices"], MeshJson(b)["vertices"])
+                    && Math.Abs(a.GetAabb().Size.Y - b.GetAabb().Size.Y) <= 1e-6 && Math.Abs(a.GetAabb().Size.Z - b.GetAabb().Size.Z) <= 1e-6;
+                if (!alike) problems.Add("a malha do \"Xray\" da lança não é uma lança com a mesma seção da lança");
+                break;
+            default:
+                if (child is not null) problems.Add($"o tipo do nó não é o esperado ({expected})");
+                break;
+        }
+        found["ok"] = problems.Count == 0;
+        if (problems.Count > 0) found["problemas"] = problems;
+        return (problems.Count == 0, found);
+    }
+
+    /// <summary>As raízes de efeito do jogo (VfxNode) vivas na árvore inteira; as que já estão na fila para sair não contam.</summary>
+    private int CountVfxRoots()
+    {
+        var count = 0;
+        void Walk(Node n)
+        {
+            if (n is VfxNode && !n.IsQueuedForDeletion()) count++;
+            foreach (var child in n.GetChildren()) Walk(child);
+        }
+        Walk(GetTree().Root);
+        return count;
+    }
+
+    private Dictionary<string, object?> HandHeader(bool ok) => new()
+    {
+        ["formato"] = ByHandReport, ["versao"] = ContractVersion, ["ok"] = ok,
+        ["estilo"] = WeaponStrikeVfx.Lunge.Name, ["alcance_m"] = ByHandReach, ["qualidade"] = GraphicsSettings.Level.Name,
+        ["velocidade_do_golpe"] = _speed, ["composicao"] = _c.Name, ["composicao_sha256"] = _sha,
+    };
+
+    private static string HandText(Dictionary<string, object?> body) =>
+        JsonSerializer.Serialize(body, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+
+    private void RestoreQuality()
+    {
+        if (_handQualitySet) GraphicsSettings.Quality = _handQualityBefore;
+        _handQualitySet = false;
+    }
+
+    /// <summary>
+    /// O MODO "A MÃO" (F2-E4), depois do <see cref="Prepare"/> (o herói, as armas, a câmera e o alvo do pedido): põe os
+    /// gráficos no Alto (a opção é só da memória deste processo: nada é gravado, e ela volta no <see cref="AMaoClose"/>),
+    /// chama o efeito REAL do jogo, <c>WeaponStrikeVfx.Play(pai, pés, frente, alvo, WeaponStrikeVfx.Lunge, view: null)</c>,
+    /// com os pés na origem dos eixos da composição, a frente em +X e o alvo a 2,0 m, e tira o relógio do nó
+    /// (ProcessMode = Disabled): daí em diante só o <see cref="AMaoFrame"/> anda o tempo, chamando o Tick da raiz.
+    /// Mapeia os filhos da raiz pela ordem de AddChild (0 lança, 1 pulso, 2 sulco escuro, 3 sulco de luz, 4 marca,
+    /// 5 halo, 6 luz, 7 faíscas) e CONFERE o tipo, a malha e o material de cada posição. Se não bater, devolve
+    /// { ok: false, erro: "mapeamento", texto, linhas } com o que achou em cada posição, e não mede nada.
+    /// Não cria efeito, não muda o WeaponStrikeVfx e não faz conta: lê o que os nós têm.
+    /// </summary>
+    public Godot.Collections.Dictionary AMao() => Guard(() =>
+    {
+        try { return StartByHand(); }
+        catch
+        {
+            RestoreQuality();
+            throw;
+        }
+    });
+
+    private Godot.Collections.Dictionary StartByHand()
+    {
+        if (_scene is null) throw new InvalidOperationException("a mão: o pedido não foi preparado (Prepare vem antes)");
+        if (_hand is not null) throw new InvalidOperationException("a mão: o efeito já foi chamado");
+        (_handQualityBefore, _handQualitySet) = (GraphicsSettings.Quality, true);
+        GraphicsSettings.Quality = GraphicsQuality.High;
+        HandLine("a mao, graficos", GraphicsSettings.Quality == GraphicsQuality.High && Vfx.Lights,
+            $"{GraphicsSettings.Level.Name} (antes: {GraphicsSettings.Levels[(int)_handQualityBefore].Name}), luz de clarao {(Vfx.Lights ? "ligada" : "desligada")}");
+        _lightsBefore = CountLights();
+        var rootsBefore = CountVfxRoots();
+
+        // o efeito real, como o Game o chama no acerto (Game.Skills.cs): pés, frente e alvo no mundo, em float32
+        var feet = _space.ToWorld(Vec3.Zero);
+        var forward = _space.DirectionToWorld(new Vec3(1, 0, 0));
+        var target = feet + forward * (float)ByHandReach;
+        var style = WeaponStrikeVfx.Lunge;
+        var root = _hand = WeaponStrikeVfx.Play(_scene, feet, forward, target, style, view: null);
+        _handMode = root.ProcessMode;
+        root.ProcessMode = ProcessModeEnum.Disabled; // sem relógio: nem a raiz conta a idade, nem as partículas andam
+        _handLife = root.Life;
+        _handAgeBeforeClock = root.Age;
+        var impact = _c.Impact;
+        _handHit = (impact ?? AnimationRules.ImpactFractionOf(_c.GameName)) * _duration;
+        _handHitFrom = impact is null ? "a regra do nome do clipe (AnimationRules.ImpactFractionOf): a composicao nao tem o evento de acerto" : "o evento de acerto da composicao";
+
+        // o mapa nó → id, conferido
+        var children = root.GetChildren();
+        var mapped = root.Tick is not null;
+        for (var i = 0; i < Math.Max(HandSlots.Length, children.Count); i++)
+        {
+            if (i >= HandSlots.Length)
+            {
+                mapped = false;
+                _handMap.Add(new Dictionary<string, object?>
+                {
+                    ["posicao"] = i, ["id"] = null, ["esperado"] = "nada: o inventário tem 8 posições", ["tipo"] = children[i].GetClass(), ["nome"] = children[i].Name.ToString(), ["ok"] = false,
+                });
+                continue;
+            }
+            var (ok, found) = CheckSlot(i, HandSlots[i], i < children.Count ? children[i] : null);
+            mapped &= ok;
+            _handMap.Add(found);
+        }
+        var reach = new Vector2(target.X - feet.X, target.Z - feet.Z).Length(); // a mesma expressão do Play, só para o registro
+        _handEffect["raiz"] = root.Name.ToString();
+        _handEffect["vida_s"] = _handLife;
+        _handEffect["tem_tick"] = root.Tick is not null;
+        _handEffect["filhos_da_raiz"] = children.Count;
+        _handEffect["origem"] = _space.FromWorld(root.GlobalTransform.Origin).ToArray();
+        _handEffect["colunas"] = Columns(root.GlobalTransform.Basis);
+        _handEffect["pes_no_mundo"] = Xyz(feet);
+        _handEffect["frente_no_mundo"] = Xyz(forward);
+        _handEffect["alvo_no_mundo"] = Xyz(target);
+        _handEffect["alcance_float32"] = (double)reach;
+        _handEffect["idade_com_o_relogio_parado_s"] = Number(_handAgeBeforeClock);
+        _handEffect["estilo"] = new Dictionary<string, object?>
+        {
+            ["nome"] = style.Name, ["forma"] = style.Form.ToString(), ["cor"] = Rgba(style.Color), ["raio"] = (double)style.Radius, ["largura"] = (double)style.Width,
+            ["correr_s"] = style.Sweep, ["segurar_s"] = style.Hold, ["sumir_s"] = style.Out, ["faiscas"] = style.Sparks, ["pulsos"] = style.Pulses, ["altura"] = (double)style.Height,
+        };
+        _handEffect["raizes_de_efeito_antes"] = rootsBefore;
+        var good = _handMap.Count(m => m is Dictionary<string, object?> d && d["ok"] is true);
+        if (!mapped)
+        {
+            HandLine("a mao, mapeamento", false, $"{children.Count} filhos na raiz, {good} de {HandSlots.Length} posicoes como no inventario, Tick {(root.Tick is null ? "AUSENTE" : "presente")}");
+            var body = HandHeader(false);
+            body["erro"] = "mapeamento";
+            body["efeito"] = _handEffect;
+            body["posicoes"] = _handMap;
+            body["linhas"] = _handLines;
+            RestoreQuality();
+            return new Godot.Collections.Dictionary { ["ok"] = false, ["erro"] = "mapeamento", ["texto"] = HandText(body), ["linhas"] = new Godot.Collections.Array<string>(_handLines) };
+        }
+
+        for (var i = 0; i < HandSlots.Length; i++)
+        {
+            var slot = HandSlots[i];
+            switch (children[i])
+            {
+                case MeshInstance3D piece when slot.Kind == HandKind.Piece:
+                    _handPieces.Add((slot.Id, piece));
+                    if (slot.XrayId is not null) _handPieces.Add((slot.XrayId, (MeshInstance3D)piece.GetChild(0)));
+                    break;
+                case OmniLight3D light:
+                    _handLight = light;
+                    break;
+                case CpuParticles3D sparks:
+                    _handSparks = SparksJson(sparks);
+                    break;
+            }
+        }
+        var lanceLength = (double)(_handPieces.First(p => p.Id == "lanca_xray").Node.Mesh?.GetAabb().Size.X ?? float.NaN);
+        _handEffect["raio_x_da_lanca_comprimento_m"] = Number(lanceLength);
+        HandLine("a mao, mapeamento", true,
+            $"{children.Count} filhos na raiz, as {HandSlots.Length} posicoes como no inventario, {_handPieces.Count} pecas com id; raio-x da lanca com {R13(lanceLength)} m (alcance em float32: {R13(reach)} m)");
+
+        // quando o pulso aparece: o Visible do nó muda de falso para verdadeiro num instante do Tick; acha-se por bisseção
+        // (é medida do nó, não conta: aqui ninguém sabe a fórmula). No fim o nó volta ao primeiro quadro.
+        var tick = root.Tick!;
+        var ring = _handPieces.First(p => p.Id == "pulso").Node;
+        double? pulse = null;
+        tick(root, 0);
+        if (ring.Visible) pulse = 0;
+        else
+        {
+            var (lo, hi) = (0.0, Math.BitDecrement(_handLife));
+            tick(root, hi);
+            if (ring.Visible)
+            {
+                for (var i = 0; i < 60; i++)
+                {
+                    var mid = (lo + hi) / 2;
+                    tick(root, mid);
+                    if (ring.Visible) hi = mid;
+                    else lo = mid;
+                }
+                pulse = hi;
+            }
+        }
+        tick(root, 0);
+        _handEffect["pulso_visivel_a_partir_de_s"] = pulse;
+
+        // o que a composição do pedido tem a ver com isto (só avisos: o medido usa os 12 ids do contrato)
+        if (_c.Skill != ByHandSkill) _warnings.Add($"a mão: a composição do pedido é da habilidade {_c.Skill?.ToString() ?? "nenhuma"}, e este modo mede a Estocada ({ByHandSkill})");
+        if (_speed != 1) _warnings.Add($"a mão: o pedido pede o golpe a {R13(_speed)}×; o contrato da F2-E4 vale para 1× (aqui t_real = (s − acerto) ÷ velocidade)");
+        if (_c.Target is not { On: true } aim || aim.Distance != ByHandReach || aim.Lateral != 0)
+            _warnings.Add($"a mão: o alvo da composição não está ligado a {R13(ByHandReach)} m com lateral 0; o efeito feito à mão foi chamado com o alvo a {R13(ByHandReach)} m à frente");
+        var ids = _c.Pieces.Select(p => p.Id).Concat(_c.Flashes.Select(f => f.Id)).Concat(_c.Bursts.Select(b => b.Id)).Concat(_c.Trails.Select(t => t.Id)).ToHashSet();
+        var missing = HandSlots.SelectMany(s => s.XrayId is null ? new[] { s.Id } : new[] { s.Id, s.XrayId }).Append("rastro_dir").Where(id => !ids.Contains(id)).ToList();
+        if (missing.Count > 0) _warnings.Add($"a mão: a composição do pedido não tem (ligado e lido) o id {string.Join(", ", missing)}");
+
+        // a malha que o lado composto usa em cada peça do catálogo (a mesma função do adaptador), para a caixa ter par
+        foreach (var piece in _c.Pieces)
+        {
+            if (piece.Catalog is not { } name)
+            {
+                _handComposed[piece.Id] = new Dictionary<string, object?> { ["peca"] = null, ["nota"] = "cópia da arma" };
+                continue;
+            }
+            var mesh = ComposedPieceView.CatalogMesh(name, piece.Parameters, CatalogDefaults(piece).Parameters, out var why);
+            var entry = mesh is null ? new Dictionary<string, object?> { ["erro"] = why } : new Dictionary<string, object?>(MeshJson(mesh));
+            entry["peca"] = name;
+            entry["parametros"] = piece.Parameters;
+            _handComposed[piece.Id] = entry;
+        }
+
+        return new Godot.Collections.Dictionary
+        {
+            ["ok"] = true, ["quadros"] = _frames.Length, ["vida_s"] = _handLife, ["acerto_s"] = _handHit, ["espera"] = WaitFrames,
+        };
+    }
+
+    /// <summary>A configuração das faíscas, uma vez (o que o CpuParticles3D tem; direção e gravidade nos eixos da composição).</summary>
+    private Dictionary<string, object?> SparksJson(CpuParticles3D p)
+    {
+        var gravity = _space.DirectionFromWorld(p.Gravity);
+        var ramp = p.ColorRamp is { } r
+            ? Enumerable.Range(0, r.GetPointCount()).Select(i => (object?)new Dictionary<string, object?> { ["em"] = (double)r.GetOffset(i), ["cor"] = Rgba(r.GetColor(i)) }).ToList()
+            : null;
+        var mesh = new Dictionary<string, object?>(MeshJson(p.Mesh)) { ["nome"] = p.Mesh is { } m && m.GetInstanceId() == Vfx.Streak.GetInstanceId() ? "Streak" : null };
+        if (p.Mesh is BoxMesh box) mesh["tamanho"] = Xyz(box.Size);
+        return new()
+        {
+            ["quantidade"] = p.Amount, ["vida"] = p.Lifetime,
+            ["direcao"] = _space.DirectionFromWorld(p.GlobalTransform.Basis * p.Direction).ToArray(), ["abertura"] = (double)p.Spread,
+            ["vel_min"] = (double)p.InitialVelocityMin, ["vel_max"] = (double)p.InitialVelocityMax,
+            ["gravidade"] = -gravity.Y, ["gravidade_vetor"] = gravity.ToArray(),
+            ["amortecimento"] = new[] { (double)p.DampingMin, p.DampingMax },
+            ["malha"] = mesh,
+            ["material"] = MaterialJson(p.MaterialOverride),
+            ["ponto"] = _space.FromWorld(p.GlobalTransform.Origin).ToArray(),
+            ["um_tiro"] = p.OneShot, ["explosividade"] = (double)p.Explosiveness, ["alinhar_y"] = p.ParticleFlagAlignY, ["coordenadas_locais"] = p.LocalCoords,
+            ["rampa_de_cor"] = ramp,
+        };
+    }
+
+    /// <summary>
+    /// O quadro i do pedido, com o clipe já parado no instante dele: t_real = (s − acerto) ÷ velocidade do golpe (a 1×,
+    /// s − acerto·T). Com 0 ≤ t_real &lt; vida, a raiz aparece e o Tick dela é chamado com t_real; fora disso o efeito não
+    /// existe no jogo (não nasceu, ou já se apagou): a raiz fica escondida, o Tick não é chamado e cada peça sai só com
+    /// <c>visivel: false</c>. Devolve { ok, k, s, t_real, rotulo }.
+    /// </summary>
+    public Godot.Collections.Dictionary AMaoFrame(int index) => Guard(() =>
+    {
+        if (_hand is not { } root || !IsInstanceValid(root)) throw new InvalidOperationException("a mão: o efeito não está na cena");
+        var k = _frames[index];
+        var s = CompositionMath.FrameTime(k, _fps, _duration);
+        var t = CompositionMath.Age(s, _handHit, _speed);
+        var alive = t >= 0 && t < _handLife;
+        root.Visible = alive;
+        if (alive) root.Tick!(root, t);
+        var pieces = new Dictionary<string, object?>();
+        foreach (var (id, node) in _handPieces)
+            pieces[id] = alive ? HandPiece(node) : new Dictionary<string, object?> { ["visivel"] = false };
+        var flash = new Dictionary<string, object?> { ["aceso"] = false, ["energia"] = 0.0 };
+        if (alive && _handLight is { } light)
+        {
+            flash = new()
+            {
+                ["aceso"] = light.IsVisibleInTree() && light.LightEnergy > 0, ["energia"] = (double)light.LightEnergy, ["alcance"] = (double)light.OmniRange,
+                ["cor"] = new[] { (double)light.LightColor.R, light.LightColor.G, light.LightColor.B },
+                ["ponto"] = _space.FromWorld(light.GlobalTransform.Origin).ToArray(),
+            };
+        }
+        while (_handFrames.Count <= index) _handFrames.Add(new());
+        _handFrames[index] = new()
+        {
+            ["k"] = k, ["s"] = s, ["t_real"] = t, ["efeito_vivo"] = alive, ["pecas"] = pieces,
+            ["claroes"] = new Dictionary<string, object?> { ["clarao"] = flash }, ["imagem"] = null,
+        };
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return new Godot.Collections.Dictionary
+        {
+            ["ok"] = true, ["k"] = k, ["s"] = s, ["t_real"] = t,
+            ["rotulo"] = $"Godot · feito à mão · {_c.Clip} · quadro {k} · {s.ToString("0.000", inv)} s · t {t.ToString("+0.000;-0.000", inv)} s",
+        };
+    });
+
+    /// <summary>O nome do arquivo da imagem do quadro i do modo "a mão" (dentro da pasta de saída).</summary>
+    public void AMaoImage(int index, string name)
+    {
+        if (index >= 0 && index < _handFrames.Count) _handFrames[index]["imagem"] = name;
+    }
+
+    /// <summary>
+    /// Religa o relógio do nó como estava e mostra a raiz: daqui em diante o efeito toca sozinho, em tempo real, da
+    /// idade em que ficou (0), e se apaga na vida dele. Devolve quantos segundos o roteiro tem de esperar (a vida).
+    /// </summary>
+    public double AMaoFinish()
+    {
+        if (_hand is not { } root || !IsInstanceValid(root)) return 0;
+        _handAgeBeforeClock = root.Age;
+        root.Visible = true;
+        root.ProcessMode = _handMode;
+        return _handLife;
+    }
+
+    /// <summary>
+    /// Fecha o modo "a mão", depois da espera: conta o que sobrou na árvore inteira (as raízes de efeito VfxNode, os nós
+    /// de efeito composto e as luzes pontuais que a cena não tinha), devolve a opção de gráficos ao que era e monta o
+    /// medido_a_mao.json. <paramref name="missingPhotos"/>: quantos quadros ficaram sem foto (sem tela não há imagem).
+    /// Devolve { ok, texto, linhas, tudo_ok, nos }.
+    /// </summary>
+    public Godot.Collections.Dictionary AMaoClose(int missingPhotos) => Guard(() =>
+    {
+        var gone = _hand is null || !IsInstanceValid(_hand) || _hand.IsQueuedForDeletion();
+        var roots = CountVfxRoots();
+        var composed = CountEffectNodes(); // os nós de efeito composto (aqui, nenhum) mais as luzes a mais
+        var left = roots + composed;
+        var body = HandHeader(true); // com a opção de gráficos ainda como a medida foi feita
+
+        var alive = _handFrames.Where(f => f.GetValueOrDefault("efeito_vivo") is true).Select(f => (double)f["t_real"]!).ToList();
+        HandLine("a mao, relogio do no", _handAgeBeforeClock == 0 && _handLife > 0,
+            $"idade {R13(_handAgeBeforeClock)} s com o relogio parado, vida {R13(_handLife)} s, acerto em {R13(_handHit)} s do clipe ({_handHitFrom})");
+        HandLine("a mao, quadros", _handFrames.Count == _frames.Length && _handFrames.All(f => f.ContainsKey("k")) && alive.Count > 0,
+            $"{_handFrames.Count(f => f.ContainsKey("k"))} de {_frames.Length} medidos, {alive.Count} com o efeito vivo" + (alive.Count > 0 ? $" (t de {R13(alive.Min())} a {R13(alive.Max())} s)" : ""));
+        HandLine("a mao, nos de efeito no fim", left == 0 && gone,
+            $"{left} ({roots} raizes de efeito, {composed} nos compostos e luzes a mais); a raiz {(gone ? "saiu sozinha" : "AINDA esta na cena")}");
+        if (missingPhotos > 0) _warnings.Add($"a mão: {missingPhotos} quadro(s) sem foto (sem tela o Godot não dá imagem); os números não dependem da foto");
+
+        body["nos_de_efeito_no_fim"] = left;
+        body["luzes_a_mais_no_fim"] = _report.GetValueOrDefault("luzes_a_mais_no_fim");
+        body["raizes_de_efeito_no_fim"] = roots;
+        body["luz_de_clarao"] = Vfx.Lights;
+        body["unidades"] = "m do jogo nos eixos da composição (+X frente do herói, +Y cima, +Z direita; origem no pé); s = s do clipe; t_real = s de tempo real desde o acerto; aabb = [posição, tamanho] nos eixos da própria malha, sem a escala do nó; os números lidos do nó são float32";
+        body["clipe"] = new Dictionary<string, object?>
+        {
+            ["nome"] = _c.Clip, ["nome_no_jogo"] = _c.GameName, ["duracao_s"] = _duration, ["acerto_fracao"] = _handHit / _duration, ["acerto_s"] = _handHit, ["acerto_vem_de"] = _handHitFrom,
+        };
+        body["efeito"] = _handEffect;
+        body["mapeamento"] = _handMap;
+        body["quadros"] = _handFrames;
+        body["faiscas"] = _handSparks;
+        body["malhas_da_composicao"] = _handComposed;
+        body["catalogo_pecas"] = _catalog is null ? null : new Dictionary<string, object?> { ["sha256"] = _catalogSha, ["pecas"] = _catalog.Count };
+        body["nao_lido"] = ByHandNotRead;
+        body["tudo_ok"] = _handOk;
+        body["linhas"] = _handLines;
+        body["versao_godot"] = Engine.GetVersionInfo()["string"].AsString();
+        var screen = GetViewport().GetVisibleRect().Size;
+        body["tela_px"] = new[] { (int)screen.X, (int)screen.Y };
+        body["avisos"] = _warnings.Concat(_c.Warnings).ToList();
+        RestoreQuality();
+        return new Godot.Collections.Dictionary
+        {
+            ["ok"] = true, ["texto"] = HandText(body), ["linhas"] = new Godot.Collections.Array<string>(_handLines), ["tudo_ok"] = _handOk, ["nos"] = left,
+        };
+    });
 
     // ---- miudezas ------------------------------------------------------------------------------------------------------------
 

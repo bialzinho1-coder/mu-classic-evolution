@@ -3,8 +3,12 @@
 //
 //   node Tools/Bancada/cli.mjs godot-pedido --composicao AttackDual_903_903 [--quadros 0,6,8,9,14,24] [--saida <pasta>] [--json]
 //        → <saida>/pedido.json e esperado.json (padrão: Tools/Bancada/saida/godot/<composição>/)
+//        (--quadros todos: todos os quadros do clipe, de 0 ao último; F2-E4, para cobrir a vida inteira de um efeito)
 //   node Tools/Bancada/cli.mjs comparar-godot <pasta> [--json]
 //        → lê esperado.json e medido.json da pasta; escreve comparacao.json, comparacao.md e comparacao.html
+//   node Tools/Bancada/cli.mjs comparar-a-mao <pasta> [--pasta <composições>] [--json]
+//        → lê esperado.json, medido.json (composto) e medido_a_mao.json (o efeito feito à mão, medido no Godot); escreve
+//          comparacao_a_mao.json e comparacao_a_mao.md com C1, C2 e C3 (F2-E4), cada uma com a sua contagem
 // O contrato, campo a campo, está no LEIA.md ("Contrato bancada × Godot").
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
@@ -21,10 +25,16 @@ export const TOLERANCIAS = path.join(L.AQUI, 'perfis', 'tolerancias_godot.json')
 const MAX_QUADROS = 24;
 const escreve = (f, d) => writeFileSync(f, JSON.stringify(d, null, 1) + '\n');
 
-/** "0,6,8" → [0, 6, 8], conferidos contra o número de quadros do clipe (n). */
+/** A palavra que pede TODOS os quadros do clipe em --quadros (F2-E4). */
+export const TODOS_OS_QUADROS = 'todos';
+/**
+ * "0,6,8" → [0, 6, 8], conferidos contra o número de quadros do clipe (n). Sem o texto: os quadros padrão (como sempre).
+ * "todos" (F2-E4): os n quadros do clipe, de 0 a n − 1; é o único caso que passa do máximo da lista escrita à mão.
+ */
 export function lerQuadros(txt, n) {
   if (txt === undefined) return E.QUADROS_PADRAO.filter((k) => k < n);
-  if (typeof txt !== 'string' || !/^[0-9]{1,4}(,[0-9]{1,4})*$/.test(txt)) throw new Error('--quadros: números de quadro separados por vírgula (ex. 0,6,8,9,14,24)');
+  if (txt === TODOS_OS_QUADROS) return Array.from({ length: n }, (_, k) => k);
+  if (typeof txt !== 'string' || !/^[0-9]{1,4}(,[0-9]{1,4})*$/.test(txt)) throw new Error('--quadros: números de quadro separados por vírgula (ex. 0,6,8,9,14,24), ou "todos"');
   const q = txt.split(',').map(Number);
   if (q.length > MAX_QUADROS) throw new Error(`--quadros: no máximo ${MAX_QUADROS}`);
   if (new Set(q).size !== q.length) throw new Error('--quadros: quadro repetido');
@@ -112,6 +122,58 @@ export function compararPasta(pastaTxt, op = {}) {
   escreve(arquivos.json, corpo);
   writeFileSync(arquivos.md, CG.textoDaComparacao(res, info));
   writeFileSync(arquivos.html, CG.paginaDaComparacao(res, info, imagens));
+  return { pasta, resultado: corpo, arquivos };
+}
+
+// ==== F2-E4: as três comparações com o efeito feito à mão (comparar-a-mao) ====================================================
+/**
+ * Compara a pasta com o efeito FEITO À MÃO: { pasta, resultado, arquivos }. Lê esperado.json, medido.json (o modo composto)
+ * e medido_a_mao.json, mais a composição gravada (pelo nome do esperado; op.pasta troca a pasta das composições), que tem
+ * de ser a MESMA do pedido (sha256 dos bytes). Grava comparacao_a_mao.json e comparacao_a_mao.md com C1 (bancada ×
+ * composto, a conta de sempre), C2 (composto × feito à mão) e C3 (bancada × feito à mão). Erro de arquivo, de formato,
+ * de versão ou de geração → lança com o texto. Sem nota agregada: cada comparação tem a sua contagem.
+ */
+export function compararAMao(pastaTxt, op = {}) {
+  if (!pastaTxt) throw new Error('uso: comparar-a-mao <pasta com esperado.json, medido.json e medido_a_mao.json>');
+  const pasta = path.resolve(pastaTxt);
+  if (!existsSync(pasta) || !statSync(pasta).isDirectory()) throw new Error(`a pasta ${pasta} não existe`);
+  const esp = lerJson(path.join(pasta, 'esperado.json'), 'esperado.json');
+  let erro = CG.confereEsperado(esp);
+  if (erro) throw new Error(erro);
+  const med = lerJson(path.join(pasta, 'medido.json'), 'medido.json');
+  erro = CG.confereMedido(med) || CG.confereMesmaGeracao(esp, med);
+  if (erro) throw new Error(erro);
+  const mao = lerJson(path.join(pasta, 'medido_a_mao.json'), 'medido_a_mao.json');
+  erro = CG.confereMedidoAMao(mao);
+  if (erro) throw new Error(erro);
+  const tol = lerJson(op.tolerancias || TOLERANCIAS, 'tolerancias_godot.json');
+  erro = CG.confereTolerancias(tol) || CG.confereToleranciasAMao(tol);
+  if (erro) throw new Error(erro);
+  // a composição: o que os arquivos por quadro não trazem (malha do catálogo, material, alcance da luz, faíscas)
+  const comp = lerComposicao(esp.composicao, { pasta: op.pasta });
+  const sha = createHash('sha256').update(readFileSync(path.resolve(op.pasta || PASTA_REAL, comp.nome + '.json'))).digest('hex');
+  if (sha !== esp.composicao_sha256) throw new Error(`a composição ${comp.nome} gravada não é a do esperado.json (sha256 ${sha.slice(0, 12)}… no disco, ${String(esp.composicao_sha256).slice(0, 12)}… no esperado): gere o pedido de novo e rode o Godot de novo`);
+  const ac = esp.clipe?.acerto_fracao, T = esp.clipe?.duracao_s;
+  const ctx = CG.contextoDaComposicao(comp, { acerto_s: typeof ac === 'number' && typeof T === 'number' ? ac * T : null });
+  const c1 = CG.comparar(esp, med, tol, { chaves: chavesDaPasta(pasta, esp.clipe?.nome) });
+  const B = CG.ladoAMao(mao);
+  const malhas = mao.malhas_da_composicao && typeof mao.malhas_da_composicao === 'object' ? mao.malhas_da_composicao : null;
+  const c2 = CG.compararLados(CG.ladoComposto(med, ctx, malhas), B, tol.a_mao, ctx);
+  const c3 = CG.compararLados(CG.ladoDaBancada(esp, ctx), B, tol.a_mao, ctx);
+  const corpo = { formato: CG.FORMATO_COMPARACAO_A_MAO, versao: CG.VERSAO_COMPARACAO_A_MAO, ok: true, composicao: esp.composicao, composicao_revisao: esp.composicao_revisao,
+    composicao_sha256: esp.composicao_sha256, tolerancias: { formato: tol.formato, versao: tol.versao, bloco: 'a_mao' },
+    condicoes: { alvo_m: ctx.alvo_m, velocidade_do_golpe: 1, qualidade: 'Alto', feito_a_mao: B.declarado },
+    caixa_da_malha_do_lado_composto: malhas ? 'a da malha que o adaptador monta no Godot (malhas_da_composicao do medido_a_mao.json)' : 'a do catálogo da bancada (o medido_a_mao.json não traz malhas_da_composicao)',
+    C1: { lados: ['bancada', 'composto no Godot'], contagem: c1.contagem, texto_contagem: c1.texto_contagem, registros: c1.registros },
+    C2: c2, C3: c3,
+    lacunas: CG.lacunasDasComparacoes({ C2: c2, C3: c3 }),
+    nao_prova: ['a aparência (material, raio-x, partícula em voo): só o Diretor', 'outra distância de alvo (vale para a da composição)', 'outra velocidade do golpe (vale a 1×)',
+      'que o jogo chame o adaptador (não chama: o efeito do jogo continua o feito à mão)', 'que o efeito esteja aprovado: reproduzir em números não é aprovação',
+      'os parâmetros do material que o adaptador montou: na C2 o material do lado composto vem das constantes do catálogo (MATERIAL_DO_CATALOGO), não do nó; a grandeza mede "catálogo × jogo"',
+      'as fotos do feito à mão (a_mao_q*.png, folha_a_mao.png) saem sem faíscas (o relógio do efeito fica parado para medir; no jogo elas existem) e sem rastro (L10): a diferença a olho entre as folhas não é do efeito'] };
+  const arquivos = { json: path.join(pasta, 'comparacao_a_mao.json'), md: path.join(pasta, 'comparacao_a_mao.md') };
+  escreve(arquivos.json, corpo);
+  writeFileSync(arquivos.md, CG.textoDaComparacaoAMao(corpo));
   return { pasta, resultado: corpo, arquivos };
 }
 

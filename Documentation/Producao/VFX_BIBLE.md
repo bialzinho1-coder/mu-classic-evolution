@@ -70,6 +70,8 @@ Todos os limites de `LIMITES_EFEITO` são declarados "propostos pela bancada (ro
 
 **Peça na composição, com a cópia da arma (F2-E3, #220).** A bancada passou a descrever uma peça: uma forma do catálogo (as oito que o `Vfx.cs` já tem) ou uma cópia da arma equipada, que nasce num instante, dura um tempo e se move por curvas (órbita em volta de uma âncora, giro próprio, escala, opacidade, cor por gradiente, com laço). É a peça de ferramenta que o rumo da #217 pede: o efeito do Dark Knight é a arma dele. A bancada mede o que é objetivo (a peça aparece; sobra depois do clipe; atravessa o herói, de forma aproximada; salta no laço) e deixa como medida sem referência o que é olho do Diretor (quantas voltas, com que velocidade, de que tamanho). **Nenhum golpe foi criado com ela**: o Giratório e os outros entram um por um, com a referência do Diretor. Se a arma sai da mão enquanto a cópia gira é decisão dele, na hora do golpe.
 
+**Um efeito que já existe, escrito e medido (F2-E4, #221).** A Estocada atual foi escrita como composição (rastro, clarão, faíscas e nove peças) e comparada em números com o efeito real rodando no Godot. Serviu para provar a ferramenta e para listar o que o formato ainda não descreve (onze lacunas, com medida). **Não é a Estocada nova**: pelo rumo da #217 ela será refeita com a referência do Diretor, e o que ele vê na imagem lado a lado não é pedido de aprovação.
+
 ## 5. Áreas para a próxima leva
 
 | Área | Achado curto | Marca |

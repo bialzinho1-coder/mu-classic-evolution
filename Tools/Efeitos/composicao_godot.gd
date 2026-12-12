@@ -50,6 +50,24 @@ extends SceneTree
 ## "godot-formato-1-3", versao 1), as fotos formato_1_3_<nome>.png e as pastas composicoes_do_jogo, composicoes_1_3 e
 ## composicoes_1_3_peca_mal_escrita ao lado (e composicoes_versao_menor_4). Codigo de saida 0 = tudo ok. Nada disso e efeito de habilidade: sao valores
 ## de teste, que nunca sao gravados no jogo nem na bancada.
+##
+## QUARTO USO (F2-E4, a Estocada feita a mao como prova de ferramenta). COM JANELA, nunca --headless (tira fotos):
+##   godot --path Client --resolution 1600x900 --script <este arquivo> -- --a-mao <pedido.json> <catalogo_pecas.json>
+## O MESMO pedido do primeiro uso (o da composicao de prova, com todos os quadros do clipe). Em vez de desenhar a
+## composicao, monta o heroi do pedido com os graficos no Alto e chama o efeito REAL do jogo,
+## WeaponStrikeVfx.Play(pai, pes, frente, alvo, WeaponStrikeVfx.Lunge, view: null), com os pes na origem dos eixos da
+## composicao, a frente em +X e o alvo a 2,0 m. O relogio do no fica parado (ProcessMode = Disabled) e, em cada quadro
+## do pedido, o Tick da raiz e chamado com t_real = (s - acerto) / velocidade do golpe; antes do acerto e depois da
+## vida do efeito a raiz fica escondida (no jogo o no nao existe) e as pecas saem com visivel: false.
+## Os filhos da raiz sao mapeados pela ordem de AddChild (0 lanca, 1 pulso, 2 sulco escuro, 3 sulco de luz, 4 marca,
+## 5 halo, 6 luz, 7 faiscas; o filho "Xray" de cada um e o id com _xray) e o tipo, a malha e o material de cada
+## posicao sao conferidos: se nao baterem, o medido sai com ok: false, erro: "mapeamento" e o que foi achado em cada
+## posicao, e nada e medido. No fim o relogio e religado, o efeito se apaga sozinho e os nos que sobraram sao contados.
+## Saida, na pasta "saida" do pedido: medido_a_mao.json (formato "godot-medido-a-mao", versao 1), a_mao_q<k>.png (um
+## por quadro) e folha_a_mao.png (os quadros com rotulo, na mesma grade da folha_godot.png). Uma linha por conferencia
+## terminando em "ok" ou "FALHA"; codigo de saida 0 = tudo ok. Nao le a posicao das particulas em voo nem o rastro (o
+## rastro nasce no Game): a lista esta em "nao_lido", na raiz do medido. O catalogo so serve para anotar a caixa da
+## malha que o lado composto usa em cada peca ("malhas_da_composicao").
 
 const HELPER := "res://Scripts/AjudanteComposicao.cs"
 const REQUEST_FORMAT := "bancada-pedido-godot"
@@ -58,6 +76,9 @@ const FORMAT_12_FLAG := "--formato-1.2"
 const FORMAT_12_REPORT := "godot-formato-1-2"
 const FORMAT_13_FLAG := "--formato-1.3"
 const FORMAT_13_REPORT := "godot-formato-1-3"
+const BY_HAND_FLAG := "--a-mao"
+const BY_HAND_REPORT := "godot-medido-a-mao"
+const BY_HAND_MARGIN_S := 0.6  # espera alem da vida do efeito, para ele se apagar sozinho antes da contagem
 const VERSION := 1
 const TIME_LIMIT_S := 150.0
 const SHEET_COLUMNS := 3
@@ -127,8 +148,8 @@ func load_helper() -> bool:
 		fail(missing)
 		return false
 	helper = helper_script.new()
-	if helper == null or not helper.has_method("Prepare") or not helper.has_method("Format12") or not helper.has_method("Format13"):
-		fail("o ajudante nao esta compilado na copia de teste, ou e o de antes da F2-E3 (copie o de hoje e rode dotnet build na pasta Client da copia)")
+	if helper == null or not helper.has_method("Prepare") or not helper.has_method("Format12") or not helper.has_method("Format13") or not helper.has_method("AMao"):
+		fail("o ajudante nao esta compilado na copia de teste, ou e o de antes da F2-E4 (copie o de hoje e rode dotnet build na pasta Client da copia)")
 		return false
 	root.add_child(helper)
 	return true
@@ -220,6 +241,100 @@ func run_format_13(args: PackedStringArray) -> void:
 	done = true
 	quit(0 if all_ok else 1)
 
+## o quarto uso: o efeito feito a mao (a Estocada do WeaponStrikeVfx) medido no no, com o pedido da composicao de prova
+func run_by_hand(args: PackedStringArray) -> void:
+	if args.size() < 3:
+		printerr("uso: -- %s <pedido.json> <catalogo_pecas.json da bancada>" % BY_HAND_FLAG)
+		done = true
+		quit(1)
+		return
+	var request: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
+	if typeof(request) != TYPE_DICTIONARY or typeof(request.get("saida")) != TYPE_STRING or request["saida"] == "":
+		printerr("ERRO: nao li o pedido (ou ele nao diz a pasta de saida): ", args[1])
+		done = true
+		quit(1)
+		return
+	report_name = "medido_a_mao.json"
+	report_format = BY_HAND_REPORT
+	out_dir = str(request["saida"]).replace("\\", "/").trim_suffix("/")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	if str(request.get("formato", "")) != REQUEST_FORMAT or str(request.get("versao", "")).to_float() != float(VERSION):
+		fail("pedido: esperava o formato \"%s\", versao %d" % [REQUEST_FORMAT, VERSION])
+		return
+	if not FileAccess.file_exists(args[2]):
+		fail("nao achei o catalogo_pecas.json: %s" % args[2])
+		return
+
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)  # nao rouba o foco de quem esta jogando
+	root.msaa_3d = Viewport.MSAA_4X
+	if not load_helper():
+		return
+	if not good(helper.UseCatalog(args[2]), "catalogo de pecas"):
+		return
+
+	# 1. o pedido, a composicao e a cena (o heroi, as armas, a camera e o alvo), como no primeiro uso
+	var prep: Variant = helper.Prepare(args[1])
+	if not good(prep, "preparar"):
+		return
+	var wait_frames := int(prep["espera"])
+	await frames(8)
+
+	# 2. o efeito real do jogo, com o relogio do no parado, e o mapa no -> id conferido
+	var start: Variant = helper.AMao()
+	if typeof(start) == TYPE_DICTIONARY and not start.get("ok", false) and start.has("texto"):
+		# o mapeamento nao bateu: grava o que foi achado em cada posicao e sai (nada e medido)
+		write("%s/%s" % [out_dir, report_name], str(start["texto"]))
+		for line in start.get("linhas", []):
+			print(line)
+		printerr("ERRO: ", start.get("erro", "mapeamento"), " (o que foi achado em cada posicao esta em ", out_dir, "/", report_name, ")")
+		done = true
+		quit(1)
+		return
+	if not good(start, "a mao"):
+		return
+
+	# 3. cada quadro: o clipe no instante, o Tick do efeito, a medida e a foto (a limpa; a da folha com o rotulo)
+	var cells: Array[Image] = []
+	var missing := 0
+	var count: int = prep["quadros"].size()
+	for i in count:
+		helper.Seek(float(helper.FrameTime(i)))
+		await frames(wait_frames)
+		var info: Variant = helper.AMaoFrame(i)
+		if not good(info, "a mao, quadro %d" % i):
+			return
+		var file_name := "a_mao_q%d.png" % int(info["k"])
+		var photo: Image = await capture()
+		if photo == null or photo.is_empty() or photo.save_png("%s/%s" % [out_dir, file_name]) != OK:
+			missing += 1  # sem tela nao ha imagem: os numeros nao dependem dela
+			continue
+		helper.AMaoImage(i, file_name)
+		helper.ShowLabel(str(info["rotulo"]))
+		var labeled: Image = await capture()
+		helper.ShowLabel("")
+		if labeled != null and not labeled.is_empty():
+			cells.append(small(labeled))
+		print("quadro ", info["k"], " (", snappedf(float(info["s"]), 0.001), " s, t ", snappedf(float(info["t_real"]), 0.001), " s): ", file_name)
+	save_sheet(cells, "folha_a_mao.png")
+
+	# 4. o relogio volta: o efeito toca e se apaga sozinho; depois conta o que sobrou
+	var life := float(helper.AMaoFinish())
+	await create_timer(life + BY_HAND_MARGIN_S).timeout
+	await frames(3)
+	var close: Variant = helper.AMaoClose(missing)
+	if not good(close, "a mao, fim"):
+		return
+	if not write("%s/%s" % [out_dir, report_name], str(close["texto"])):
+		fail("nao gravei o %s" % report_name)
+		return
+	for line in close["linhas"]:
+		print(line)
+	var all_ok: bool = close.get("tudo_ok", false)
+	print("a mao: ", "tudo ok" if all_ok else "HA FALHA")
+	print("FIM: ", out_dir, "/", report_name)
+	done = true
+	quit(0 if all_ok else 1)
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() >= 1 and args[0] == FORMAT_12_FLAG:
@@ -228,8 +343,11 @@ func _run() -> void:
 	if args.size() >= 1 and args[0] == FORMAT_13_FLAG:
 		await run_format_13(args)
 		return
+	if args.size() >= 1 and args[0] == BY_HAND_FLAG:
+		await run_by_hand(args)
+		return
 	if args.size() < 1:
-		printerr("uso: -- <pedido.json> [<catalogo_pecas.json>]   ou   -- %s <esperado.json> <pasta de saida>   ou   -- %s <catalogo_pecas.json> <pasta de saida>" % [FORMAT_12_FLAG, FORMAT_13_FLAG])
+		printerr("uso: -- <pedido.json> [<catalogo_pecas.json>]   ou   -- %s <esperado.json> <pasta de saida>   ou   -- %s <catalogo_pecas.json> <pasta de saida>   ou   -- %s <pedido.json> <catalogo_pecas.json>" % [FORMAT_12_FLAG, FORMAT_13_FLAG, BY_HAND_FLAG])
 		done = true
 		quit(1)
 		return
@@ -301,9 +419,9 @@ func _run() -> void:
 		var labeled: Image = await capture()
 		helper.ShowLabel("")
 		if labeled != null:
-			cells.append(labeled)
+			cells.append(small(labeled))
 		print("quadro ", info["k"], " (", snappedf(float(info["s"]), 0.001), " s): ", file_name, " ", photo.get_width(), "x", photo.get_height())
-	save_sheet(cells)
+	save_sheet(cells, "folha_godot.png")
 
 	# 5. depois do fim cada efeito sai da cena sozinho: conta o que sobrou
 	helper.Finish()
@@ -321,20 +439,24 @@ func _run() -> void:
 	done = true
 	quit(0)
 
-## a folha de quadros: as fotos com rotulo, reduzidas a metade, lado a lado
-func save_sheet(cells: Array[Image]) -> void:
+## uma foto com rotulo reduzida a metade, ja na hora da foto: com todos os quadros do clipe (F2-E4), guardar as fotos
+## inteiras ate a folha custava memoria a toa (a folha sai igual: a mesma conversao e a mesma reducao, foto a foto)
+func small(cell: Image) -> Image:
+	cell.convert(Image.FORMAT_RGB8)
+	cell.resize(int(cell.get_width() / 2.0), int(cell.get_height() / 2.0), Image.INTERPOLATE_LANCZOS)
+	return cell
+
+## a folha de quadros: as fotos com rotulo (ja reduzidas a metade por small), lado a lado
+func save_sheet(cells: Array[Image], file_name: String) -> void:
 	if cells.is_empty():
 		return
-	var cw := int(cells[0].get_width() / 2.0)
-	var ch := int(cells[0].get_height() / 2.0)
+	var cw := cells[0].get_width()
+	var ch := cells[0].get_height()
 	var columns := mini(SHEET_COLUMNS, cells.size())
 	var rows := int(ceil(float(cells.size()) / columns))
 	var sheet := Image.create_empty(columns * cw, rows * ch, false, Image.FORMAT_RGB8)
 	sheet.fill(Color(0.08, 0.08, 0.1))
 	for i in cells.size():
-		var cell: Image = cells[i]
-		cell.convert(Image.FORMAT_RGB8)
-		cell.resize(cw, ch, Image.INTERPOLATE_LANCZOS)
-		sheet.blit_rect(cell, Rect2i(0, 0, cw, ch), Vector2i((i % columns) * cw, int(i / float(columns)) * ch))
-	if sheet.save_png("%s/folha_godot.png" % out_dir) != OK:
-		printerr("ERRO: nao gravei a folha de quadros")
+		sheet.blit_rect(cells[i], Rect2i(0, 0, cw, ch), Vector2i((i % columns) * cw, int(i / float(columns)) * ch))
+	if sheet.save_png("%s/%s" % [out_dir, file_name]) != OK:
+		printerr("ERRO: nao gravei a folha de quadros ", file_name)
