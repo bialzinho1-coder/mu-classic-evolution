@@ -20,7 +20,7 @@ AQUI = Path(__file__).resolve().parent
 PASTA = AQUI / "composicoes"
 FORMATO = "bancada-composicao"
 VERSAO = 1
-VERSAO_MENOR = 2
+VERSAO_MENOR = 3
 UNIDADES = {
     "tempo": "fracao do clipe (0 a 1); escala com a velocidade do golpe",
     "persistencia": "s de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe",
@@ -41,12 +41,12 @@ POSTURA = re.compile(r"[A-Za-z0-9_]{0,20}")
 COR = re.compile(r"#[0-9a-fA-F]{6}")
 DISPOSITIVOS = re.compile(r"(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", re.I)
 ORIGENS = ("regra", "proposta", "manual", "ajuste_do_ciclo")
-BLOCOS = ("rastro", "rajada", "clarao")
+BLOCOS = ("rastro", "rajada", "clarao", "peca")
 FORMAS = ("linear", "sai_cubica")                       # as formas de trecho da CURVA (pagina/curvas.js)
-TEMPOS = ("real_s",)                                    # "fracao_clipe": reservado para a F2-E3 (conservado)
+TEMPOS = ("real_s",)                                    # "fracao_clipe" na curva do clarao: forma reservada (conservada no arquivo e ainda nao desenhada)
 FAIXA_DA_CURVA = {"t_min": 0, "t_max": 5, "chaves_min": 1, "chaves_max": 32}
 FAIXA_V12 = {"miolo": (0, 2), "alcance_max": 20, "energia": (0, 16)}      # faixas de FORMATO, nao de qualidade
-TIPOS_ANCORA = ("osso", "mao", "arma", "alvo", "mundo")
+TIPOS_ANCORA = ("osso", "mao", "arma", "alvo", "mundo", "heroi")
 PONTOS_ALVO = ("base", "centro", "peito", "cabeca")
 TIPOS_ALVO = ("boneco",)
 DIRECOES = ("normal_do_alvo", "contra_a_lamina", "para_cima")
@@ -55,7 +55,7 @@ LADOS = ("direita", "esquerda")
 PONTOS_ARMA = ("base", "ponta", "lamina")
 MAIOR_INTEIRO = 9007199254740991                        # 2^53 - 1, o mesmo de composicao.js
 MAIOR_DOUBLE = 1.7976931348623157e308
-MAX = {"ancoras": 16, "trilhas": 8, "eventos": 8, "texto": 400, "particulas": 512, "semente": 2147483647, "revisao": 1000000000,
+MAX = {"ancoras": 16, "trilhas": 16, "eventos": 8, "texto": 400, "particulas": 512, "semente": 2147483647, "revisao": 1000000000,
        "habilidade": 999999}
 CAMPOS = {
     "raiz": ["formato", "versao", "versao_menor", "nome", "clipe", "nome_no_jogo", "habilidade", "postura", "armas", "armadura", "unidades",
@@ -64,7 +64,11 @@ CAMPOS = {
     "armas": ["direita", "esquerda"],
     "osso": ["id", "tipo", "osso", "deslocamento"], "mao": ["id", "tipo", "mao", "deslocamento"],
     "arma": ["id", "tipo", "arma", "ponto", "fracao", "deslocamento"],
-    "alvo_ancora": ["id", "tipo", "ponto", "deslocamento"], "mundo": ["id", "tipo", "posicao"],
+    "alvo_ancora": ["id", "tipo", "ponto", "deslocamento"], "mundo": ["id", "tipo", "posicao"], "heroi": ["id", "tipo", "deslocamento"],
+    "peca": ["id", "bloco", "ligado", "no_jogo_hoje", "fonte", "quando", "duracao", "tempo", "onde", "raio", "altura", "angulo", "base",
+             "eixo_do_giro", "giro", "escala", "opacidade", "material", "cor", "forca", "revelar", "esconder_original", "nota"],
+    "fonte_catalogo": ["catalogo", "parametros"], "fonte_arma": ["arma", "pivo"], "onde_peca": ["ancora", "seguir"],
+    "curva_peca": ["tempo", "chaves", "repetir"],
     "rajada": ["id", "bloco", "ligado", "no_jogo_hoje", "quando", "onde", "quantidade", "vida", "direcao", "abertura", "velocidade_min",
                "velocidade_max", "gravidade", "tamanho_min", "tamanho_max", "tamanho_fim", "cor_inicio", "cor_fim", "opacidade_inicio",
                "opacidade_fim", "semente", "nota"],
@@ -83,6 +87,27 @@ VALORES_RASTRO_V12 = ("saturar", "miolo")               # opcionais: sem eles va
 VALORES_RAJADA = ("quantidade", "vida", "direcao", "abertura", "velocidade_min", "velocidade_max", "gravidade", "tamanho_min", "tamanho_max",
                   "tamanho_fim", "cor_inicio", "cor_fim", "opacidade_inicio", "opacidade_fim", "semente")
 VALORES_ALVO = ("distancia", "lateral", "altura", "raio")
+# ---- v1.3 (F2-E3): o bloco "peca". As mesmas regras de pagina/composicao.js (validarPeca); o catalogo e o mesmo arquivo. ----
+UNIDADES_PECA = {
+    "peca": "raio e altura em m do jogo; angulo, giro e base em graus (angulo: em volta do eixo vertical do heroi, 0 = frente (+X), positivo vai para a direita (+Z); base: [rx, ry, rz] na ordem YXZ); escala: fator; opacidade de 0 a 1",
+    "relogio_da_peca": "o campo tempo da peca vale para duracao e para o t das chaves de todas as curvas dela: real_s = s de tempo real desde o disparo (NAO escala com a velocidade do golpe); fracao_clipe = fracao do clipe desde o disparo (escala com o golpe)",
+}
+RELOGIOS = ("real_s", "fracao_clipe")
+FAIXA_DA_FRACAO = {"t_min": 0, "t_max": 2}
+FAIXA_V13 = {"duracao": {"real_s": 10, "fracao_clipe": 2}, "pivo": (0, 1), "base": 360,
+             "curvas": {"raio": (-10, 10), "altura": (-10, 10), "angulo": (-36000, 36000), "giro": (-36000, 36000), "escala": (0, 10),
+                        "opacidade": (0, 1), "forca": (0, 4), "revelar": (0, 2)}}
+MATERIAIS = ("brilho", "brilho_frente", "sombra", "proprio")
+EIXOS = ("x", "y", "z")
+VALORES_PECA = ("duracao", "base", "eixo_do_giro", "material", "esconder_original")
+CURVAS_PECA = ("raio", "altura", "angulo", "giro", "escala", "opacidade", "cor", "forca", "revelar")
+CATALOGO = json.loads((AQUI / "perfis" / "catalogo_pecas.json").read_text(encoding="utf-8"))
+NOMES_DO_CATALOGO = tuple(e["nome"] for e in CATALOGO["pecas"])
+
+
+def entrada_do_catalogo(nome):
+    """A entrada de perfis/catalogo_pecas.json com esse nome, ou None."""
+    return next((e for e in CATALOGO["pecas"] if isinstance(nome, str) and e["nome"] == nome), None)
 
 
 def _campos_ancora(tipo):
@@ -242,6 +267,8 @@ def validar(c):
             elif t == "mundo":
                 d = a.get("posicao")
                 ok(isinstance(d, list) and len(d) == 3 and all(_num(x) and abs(x) <= 50 for x in d), "%s.posicao: [x, y, z] em m do jogo (ate 50)" % onde)
+            elif t == "heroi":
+                pass                                            # o chao sob a raiz do heroi: so o deslocamento opcional
             else:
                 fechado(a.get("arma"), LADOS, '%s.arma: "direita" ou "esquerda"' % onde)
                 if fechado(a.get("ponto"), PONTOS_ARMA, '%s.ponto: "base", "ponta" ou "lamina"' % onde) and a["ponto"] == "lamina":
@@ -282,7 +309,7 @@ def validar(c):
     def clarao(t, onde):
         w = t.get("onde")
         quando(t.get("quando"), onde)
-        # { ancora, seguir? }; "contato" e reservado para a F2-E3 (conservado); os dois juntos: erro
+        # { ancora, seguir? }; "contato" e forma reservada (conservada no arquivo e ainda nao desenhada); os dois juntos: erro
         if ok(_obj(w) and not ("ancora" in w and "contato" in w), "%s.onde: { ancora, seguir? } (contato: reservado, sozinho)" % onde):
             if "ancora" in w:
                 ok(isinstance(w["ancora"], str) and w["ancora"] in anc, "%s.onde.ancora: ancora que nao existe" % onde)
@@ -294,6 +321,92 @@ def validar(c):
         valor(t.get("alcance"), onde + ".alcance", lambda x: _num(x) and 0 < x <= FAIXA_V12["alcance_max"], "m do jogo, mais de 0 e ate %d" % FAIXA_V12["alcance_max"])
         if valor(t.get("energia"), onde + ".energia", _obj, "uma curva { tempo?, chaves }"):
             curva(t["energia"]["valor"], onde + ".energia.valor", FAIXA_V12["energia"][0], FAIXA_V12["energia"][1])
+
+    def curva_da_peca(cv, onde, relogio, chave, msg_valor):
+        """Uma CURVA da peca: { tempo?, chaves, repetir? }; o tempo, quando escrito, e o relogio da peca."""
+        F = FAIXA_DA_CURVA
+        tmax = FAIXA_DA_FRACAO["t_max"] if relogio == "fracao_clipe" else F["t_max"]
+        if "tempo" in cv:
+            ok(isinstance(cv["tempo"], str) and cv["tempo"] == relogio, '%s.tempo: tem de ser o relogio da peca ("%s")' % (onde, relogio))
+        if "repetir" in cv:
+            ok(isinstance(cv["repetir"], bool), "%s.repetir: true ou false" % onde)
+        ch = cv.get("chaves")
+        if not ok(isinstance(ch, list) and F["chaves_min"] <= len(ch) <= F["chaves_max"], "%s.chaves: lista de %d a %d chaves" % (onde, F["chaves_min"], F["chaves_max"])):
+            return
+        antes = None
+        inteira = True
+        for i, k in enumerate(ch):
+            if not ok(isinstance(k, list) and len(k) in (2, 3) and _num(k[0]) and 0 <= k[0] <= tmax and chave(k[1]),
+                      "%s.chaves[%d]: [t, valor] ou [t, valor, forma], t de 0 a %s no relogio da peca, valor %s" % (onde, i, tmax, msg_valor)):
+                antes = None
+                inteira = False
+                continue
+            if len(k) == 3:
+                fechado(k[2], FORMAS, '%s.chaves[%d]: forma "linear" ou "sai_cubica"' % (onde, i))
+            if antes is not None:
+                ok(k[0] > antes, "%s.chaves[%d]: o t de cada chave tem de ser maior que o da anterior" % (onde, i))
+            antes = k[0]
+        if inteira and cv.get("repetir") is True:
+            ok(len(ch) >= 2, "%s.repetir: o laco pede pelo menos duas chaves" % onde)
+
+    def peca(t, onde):
+        f = t.get("fonte")
+        w = t.get("onde")
+        entrada = None
+        arma = False
+        # { catalogo, parametros? } ou { arma, pivo? }; as duas juntas: erro; nenhuma: conservada, nao desenhada
+        if ok(_obj(f) and not ("catalogo" in f and "arma" in f), "%s.fonte: { catalogo, parametros? } ou { arma, pivo? }" % onde):
+            if "catalogo" in f:
+                ok("pivo" not in f, "%s.fonte.pivo: so com arma" % onde)
+                if fechado(f["catalogo"], NOMES_DO_CATALOGO, "%s.fonte.catalogo: nome do catalogo de pecas" % onde):
+                    entrada = entrada_do_catalogo(f["catalogo"])
+                if "parametros" in f and ok(_obj(f["parametros"]), "%s.fonte.parametros: objeto { nome: { valor, origem } }" % onde) and entrada:
+                    for pr in entrada["parametros"]:
+                        if pr["nome"] in f["parametros"]:
+                            valor(f["parametros"][pr["nome"]], "%s.fonte.parametros.%s" % (onde, pr["nome"]),
+                                  lambda x, pr=pr: _num(x) and pr["maior_que"] < x <= pr["ate"], "%s, mais de %s e ate %s" % (pr["unidade"], pr["maior_que"], pr["ate"]))
+            elif "arma" in f:
+                arma = True
+                ok("parametros" not in f, "%s.fonte.parametros: so com catalogo" % onde)
+                fechado(f["arma"], LADOS, '%s.fonte.arma: "direita" ou "esquerda"' % onde)
+                if "pivo" in f:
+                    valor(f["pivo"], onde + ".fonte.pivo", entre(FAIXA_V13["pivo"][0], FAIXA_V13["pivo"][1]), "fracao da lamina, de 0 (base) a 1 (ponta)")
+        quando(t.get("quando"), onde)
+        relogio = "real_s"
+        if "tempo" in t:
+            if ok(isinstance(t["tempo"], str) and (t["tempo"] in RELOGIOS or _nome(t["tempo"])), '%s.tempo: "real_s" ou "fracao_clipe"' % onde):
+                relogio = t["tempo"]
+        dmax = FAIXA_V13["duracao"].get(relogio, FAIXA_V13["duracao"]["real_s"])
+        valor(t.get("duracao"), onde + ".duracao", lambda x: _num(x) and 0 < x <= dmax, "no relogio da peca, mais de 0 e ate %s" % dmax)
+        if ok(_obj(w), "%s.onde: { ancora, seguir? }" % onde):
+            if "ancora" in w:
+                ok(isinstance(w["ancora"], str) and w["ancora"] in anc, "%s.onde.ancora: ancora que nao existe" % onde)
+            if "seguir" in w:
+                valor(w["seguir"], onde + ".onde.seguir", lambda x: isinstance(x, bool), "true ou false")
+        if "base" in t:
+            valor(t["base"], onde + ".base", lambda x: isinstance(x, list) and len(x) == 3 and all(_num(y) and abs(y) <= FAIXA_V13["base"] for y in x), "[rx, ry, rz] em graus")
+        if "eixo_do_giro" in t:
+            valor(t["eixo_do_giro"], onde + ".eixo_do_giro", lambda x: (isinstance(x, str) and x in EIXOS) or _nome(x), '"x", "y" ou "z"')
+        material = "proprio" if arma else (entrada["material_padrao"] if entrada else None)
+        if "material" in t and valor(t["material"], onde + ".material", lambda x: (isinstance(x, str) and x in MATERIAIS) or _nome(x), '"brilho", "brilho_frente", "sombra" ou "proprio"'):
+            material = t["material"]["valor"]
+            if material == "proprio":
+                ok(arma or not _obj(f) or "catalogo" not in f, '%s.material: "proprio" so com a copia da arma' % onde)
+            elif entrada and material in MATERIAIS:
+                ok(material in entrada["materiais"], '%s.material: "%s" nao e material da peca "%s" no catalogo' % (onde, material, entrada["nome"]))
+        for k, (a, b) in FAIXA_V13["curvas"].items():
+            if k not in t:
+                continue
+            if k == "forca":
+                ok(material != "proprio", '%s.forca: nao pode existir com material "proprio"' % onde)
+            if valor(t[k], "%s.%s" % (onde, k), _obj, "uma curva { tempo?, chaves, repetir? }"):
+                curva_da_peca(t[k]["valor"], "%s.%s.valor" % (onde, k), relogio, entre(a, b), "de %s a %s" % (a, b))
+        if "cor" in t:
+            ok(material != "proprio", '%s.cor: nao pode existir com material "proprio"' % onde)
+            if valor(t["cor"], onde + ".cor", _obj, "um gradiente { tempo?, chaves, repetir? }"):
+                curva_da_peca(t["cor"]["valor"], onde + ".cor.valor", relogio, lambda x: _texto(x, COR), '"#rrggbb"')
+        if "esconder_original" in t:
+            valor(t["esconder_original"], onde + ".esconder_original", lambda x: isinstance(x, bool), "true ou false (reservado)")
 
     def rajada(t, onde):
         w = t.get("onde")
@@ -341,6 +454,9 @@ def validar(c):
             ok(isinstance(t.get("no_jogo_hoje"), bool), "%s.no_jogo_hoje: true ou false" % onde)
             if "nota" in t:
                 ok(isinstance(t["nota"], str) and len(t["nota"]) <= MAX["texto"], "%s.nota: texto ate %d" % (onde, MAX["texto"]))
+            if b == "peca":
+                peca(t, onde)
+                continue
             if b == "rajada":
                 rajada(t, onde)
                 continue
@@ -375,6 +491,36 @@ def validar(c):
                 acertos += 1
                 ok(acertos == 1, '%s: so um evento "acerto" por composicao' % onde)
     return e
+
+
+def completar_peca(t):
+    """A peca completa sozinha (a mesma de composicao.js completarPeca): o jogo nao le o catalogo da bancada, entao o
+    arquivo gravado traz sempre fonte.parametros com todos os parametros da entrada (o que falta entra com o padrao do
+    catalogo, origem "proposta") e material (o material_padrao da entrada; "proprio" na copia da arma). O que o arquivo ja
+    diz fica como esta; nome fora do catalogo: nada a completar. Devolve outra trilha."""
+    f = t.get("fonte") if isinstance(t, dict) else None
+    if not isinstance(f, dict):
+        return t
+    proposta = lambda valor: {"valor": valor, "origem": "proposta"}
+
+    def na_ordem(o, campos):
+        # os campos na ordem do formato (os desconhecidos depois, como vieram): o que entra agora nao vai para o fim
+        return dict([(k, o[k]) for k in campos if k in o] + [(k, x) for k, x in o.items() if k not in campos])
+    if "catalogo" in f:
+        e = entrada_do_catalogo(f["catalogo"])
+        if not e:
+            return t
+        p = f["parametros"] if isinstance(f.get("parametros"), dict) else {}
+        nomes = [x["nome"] for x in e["parametros"]]
+        par = dict([(x["nome"], p[x["nome"]] if p.get(x["nome"]) is not None else proposta(x["padrao"])) for x in e["parametros"]] +
+                   [(k, x) for k, x in p.items() if k not in nomes])
+        out = dict(t, fonte=na_ordem(dict(f, parametros=par), CAMPOS["fonte_catalogo"]))
+        if "material" not in t:
+            out["material"] = proposta(e["material_padrao"])
+        return na_ordem(out, CAMPOS["peca"])
+    if "arma" in f and "material" not in t:
+        return na_ordem(dict(t, material=proposta("proprio")), CAMPOS["peca"])
+    return t
 
 
 def normalizar(c):
@@ -413,6 +559,24 @@ def normalizar(c):
 
     vc = {"quando": quando, "onde": lambda w: ordena(w, CAMPOS["onde_clarao"], {"seguir": val}), "cor": val, "alcance": val, "energia": energia}
 
+    def curva_da_peca(o):
+        n = val(o)
+        n["valor"] = ordena(o["valor"], CAMPOS["curva_peca"])
+        return n
+
+    def fonte(f):
+        if "catalogo" in f:
+            e = entrada_do_catalogo(f["catalogo"])
+            nomes = [x["nome"] for x in e["parametros"]] if e else None
+            return ordena(f, CAMPOS["fonte_catalogo"], {"parametros": (lambda p: ordena(p, nomes, {k: val for k in nomes})) if e else cp})
+        if "arma" in f:
+            return ordena(f, CAMPOS["fonte_arma"], {"pivo": val})
+        return cp(f)
+
+    vp = {"fonte": fonte, "quando": quando, "onde": lambda w: ordena(w, CAMPOS["onde_peca"], {"seguir": val})}
+    vp.update({k: val for k in VALORES_PECA})
+    vp.update({k: curva_da_peca for k in CURVAS_PECA})
+
     def trilha(t):
         if t.get("bloco") == "rastro":
             return ordena(t, CAMPOS["rastro"], vr)
@@ -420,6 +584,8 @@ def normalizar(c):
             return ordena(t, CAMPOS["rajada"], vj)
         if t.get("bloco") == "clarao":
             return ordena(t, CAMPOS["clarao"], vc)
+        if t.get("bloco") == "peca":
+            return ordena(completar_peca(t), CAMPOS["peca"], vp)
         return cp(t)
     out = ordena(c, CAMPOS["raiz"], {
         "versao": inteiro, "versao_menor": inteiro, "revisao": inteiro, "habilidade": inteiro,
@@ -436,11 +602,29 @@ def normalizar(c):
     if any(t.get("bloco") == "clarao" for t in out["trilhas"]):
         fora = {k: x for k, x in out["unidades"].items() if k not in UNIDADES and k not in UNIDADES_CLARAO}
         out["unidades"] = dict(dict(UNIDADES, **UNIDADES_CLARAO), **fora)
-    if usa_v12(out):
+    # as da peca, do mesmo jeito: so no arquivo que tem uma peca (depois das do clarao, antes das desconhecidas)
+    if any(t.get("bloco") == "peca" for t in out["trilhas"]):
+        tem_clarao = any(t.get("bloco") == "clarao" for t in out["trilhas"])
+        fora = {k: x for k, x in out["unidades"].items() if k not in UNIDADES and k not in UNIDADES_CLARAO and k not in UNIDADES_PECA}
+        base = dict(UNIDADES, **UNIDADES_CLARAO) if tem_clarao else dict(UNIDADES)
+        out["unidades"] = dict(dict(base, **UNIDADES_PECA), **fora)
+    if usa_v13(out):
+        out["versao_menor"] = max(out.get("versao_menor", 0), 3)
+    elif usa_v12(out):
         out["versao_menor"] = max(out.get("versao_menor", 0), 2)
     elif usa_v11(out):
         out["versao_menor"] = max(out.get("versao_menor", 0), 1)
     return ordena(out, CAMPOS["raiz"])
+
+
+def usa_v13(c):
+    """Usa algo da v1.3 (bloco peca, ancora heroi, "repetir" numa curva ou o relogio "fracao_clipe")? Entao a versao_menor
+    gravada e pelo menos 3. A mesma regra de composicao.js usaV13."""
+    def curva_nova(t):
+        e = t.get("energia")
+        cv = e.get("valor") if isinstance(e, dict) else None
+        return isinstance(cv, dict) and ("repetir" in cv or cv.get("tempo") == "fracao_clipe")
+    return any(a.get("tipo") == "heroi" for a in c["ancoras"]) or any(t.get("bloco") == "peca" or (t.get("bloco") == "clarao" and curva_nova(t)) for t in c["trilhas"])
 
 
 def usa_v12(c):
@@ -882,7 +1066,11 @@ def gravar_revisao(nome, c, substituir=False, motivo=None, aprov=None, autorizad
         # quem chama ja manda a composicao normalizada (a rota HTTP, o restaurar, o ciclo, o exportar criar); a versao menor
         # e conferida aqui tambem, para um roteiro que chame direto nao gravar arquivo 1.2 dizendo que e 1.1
         if isinstance(c.get("trilhas"), list) and isinstance(c.get("ancoras"), list):
-            if usa_v12(c):
+            # a peca gravada e completa sozinha (parametros do catalogo e material), mesmo num roteiro que chame direto
+            c["trilhas"] = [completar_peca(t) if isinstance(t, dict) and t.get("bloco") == "peca" else t for t in c["trilhas"]]
+            if usa_v13(c):
+                c["versao_menor"] = max(c.get("versao_menor", 0), 3)
+            elif usa_v12(c):
                 c["versao_menor"] = max(c.get("versao_menor", 0), 2)
             elif usa_v11(c):
                 c["versao_menor"] = max(c.get("versao_menor", 0), 1)

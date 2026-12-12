@@ -12,7 +12,7 @@
 // B. A TABELA DAS HABILIDADES vem dos .cs do jogo pelo índice (servir.py habilidades()): o teste quebra se a leitura não
 //    achar nada, e confere alguns valores com uma leitura própria do .cs, feita aqui de outro jeito.
 // C. FORMATO: o que usa algo novo grava versao_menor 2; o que não usa continua como estava (as seis composições gravadas e
-//    as seis exportadas regravam iguais); o reservado para a F2-E3 é conservado, não desenhado, com aviso; página e
+//    as seis exportadas regravam iguais); a forma reservada do clarão é conservada, não desenhada, com aviso; página e
 //    servidor normalizam igual. (Os casos de aceita/recusa estão em casos_composicao.json, lidos pelos dois validadores.)
 // D. criar-composicao --habilidade: o rastro que o jogo liga na habilidade, com os valores lidos do jogo, tudo "regra".
 // E. O CLARÃO no registro (classes e contas), no desenho da fita (cores.js corDaFita) e no esperado para o Godot.
@@ -169,7 +169,7 @@ try {
 
   // ==== C. formato ===========================================================================================================
   console.log('== C. formato 1.2: versão menor, reservados, página × servidor');
-  confere('a bancada lê a versão menor 2 e o bloco clarao', C.VERSAO_MENOR === 2 && C.BLOCOS.includes('clarao'));
+  confere('a bancada lê a versão menor 2 (hoje vai até a 3: F2-E3) e o bloco clarao', C.VERSAO_MENOR >= 2 && C.BLOCOS.includes('clarao'));
   const nomes6 = readdirSync(PASTA_BANCADA).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
   let iguais = 0, menores = [];
   for (const n of nomes6) {

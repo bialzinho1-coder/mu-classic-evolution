@@ -370,7 +370,7 @@
      [
       "versao_menor"
      ],
-     3
+     99
     ]
    ]
   },
@@ -4965,6 +4965,3988 @@
         ]
        },
        "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: âncora heroi sozinha (o chão sob a raiz do herói)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: âncora heroi com deslocamento",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "ancoras",
+      7,
+      "deslocamento"
+     ],
+     [
+      0,
+      1.0,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: âncora heroi com deslocamento maior que 5 m",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "ancoras",
+      7,
+      "deslocamento"
+     ],
+     [
+      0,
+      6,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: peça do catálogo com o mínimo (fonte, quando, duracao, onde)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: peça do catálogo completa (parâmetros, todas as curvas, gradiente, material, base, eixo, seguir, repetir)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "meia_lua",
+       "parametros": {
+        "raio": {
+         "valor": 1.2,
+         "origem": "proposta"
+        },
+        "largura": {
+         "valor": 0.3,
+         "origem": "proposta"
+        },
+        "graus": {
+         "valor": 140,
+         "origem": "proposta"
+        }
+       }
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi",
+       "seguir": {
+        "valor": true,
+        "origem": "proposta"
+       }
+      },
+      "tempo": "real_s",
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0.2
+         ],
+         [
+          0.3,
+          0.9,
+          "sai_cubica"
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "altura": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          1.0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "angulo": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.15,
+          360
+         ]
+        ],
+        "repetir": true,
+        "tempo": "real_s"
+       },
+       "origem": "proposta"
+      },
+      "base": {
+       "valor": [
+        90,
+        0,
+        -45
+       ],
+       "origem": "proposta"
+      },
+      "eixo_do_giro": {
+       "valor": "z",
+       "origem": "proposta"
+      },
+      "giro": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          -180
+         ],
+         [
+          0.3,
+          180
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "escala": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0.5
+         ],
+         [
+          0.3,
+          1.5
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "opacidade": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          1
+         ],
+         [
+          0.3,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "material": {
+       "valor": "brilho_frente",
+       "origem": "proposta"
+      },
+      "cor": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          "#ffffff"
+         ],
+         [
+          0.3,
+          "#4099ff"
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "forca": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          2
+         ],
+         [
+          0.3,
+          0.5
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "revelar": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.1,
+          1.2
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "esconder_original": {
+       "valor": false,
+       "origem": "proposta"
+      },
+      "nota": "teste"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: cópia da arma com pivô, relógio fracao_clipe e órbita que repete",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita",
+       "pivo": {
+        "valor": 0.25,
+        "origem": "proposta"
+       }
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0.6
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "altura": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          1.0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "angulo": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.3,
+          360
+         ]
+        ],
+        "repetir": true,
+        "tempo": "fracao_clipe"
+       },
+       "origem": "proposta"
+      },
+      "giro": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.15,
+          360
+         ]
+        ],
+        "repetir": true
+       },
+       "origem": "proposta"
+      },
+      "opacidade": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.05,
+          1
+         ],
+         [
+          0.55,
+          1
+         ],
+         [
+          0.6,
+          0
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: cópia da arma com material brilho, cor e força (o material deixa de ser o da arma)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "material": {
+       "valor": "brilho",
+       "origem": "proposta"
+      },
+      "cor": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          "#ff8000"
+         ]
+        ]
+       },
+       "origem": "proposta"
+      },
+      "forca": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          2
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: cópia da arma com revelar e material proprio (sem efeito: conservado, com aviso)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "revelar": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.5,
+          1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: catálogo com nome desconhecido (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "cometa"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: fonte de forma desconhecida (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "malha": "res_qualquer"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: relógio desconhecido (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "tempo": "batida"
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: eixo do giro desconhecido (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "eixo_do_giro": {
+       "valor": "w",
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: material desconhecido (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "material": {
+       "valor": "vidro",
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: esconder_original true (reservado: conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "esconder_original": {
+       "valor": true,
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: onde sem âncora (forma desconhecida: conservada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "contato": "direita"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: forma de trecho desconhecida numa curva (conservada, não desenhada)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0,
+          "mola"
+         ],
+         [
+          0.3,
+          1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: duração de 10 s no relógio real_s (o teto)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 10,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: duração de 2 no relógio fracao_clipe (o teto)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 2,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "aceita",
+   "motivo": "v1.3: 16 trilhas (o teto novo)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca_0",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      5
+     ],
+     {
+      "id": "peca_1",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      6
+     ],
+     {
+      "id": "peca_2",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      7
+     ],
+     {
+      "id": "peca_3",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      8
+     ],
+     {
+      "id": "peca_4",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      9
+     ],
+     {
+      "id": "peca_5",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      10
+     ],
+     {
+      "id": "peca_6",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      11
+     ],
+     {
+      "id": "peca_7",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      12
+     ],
+     {
+      "id": "peca_8",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      13
+     ],
+     {
+      "id": "peca_9",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      14
+     ],
+     {
+      "id": "peca_10",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      15
+     ],
+     {
+      "id": "peca_11",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: 17 trilhas",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca_0",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      5
+     ],
+     {
+      "id": "peca_1",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      6
+     ],
+     {
+      "id": "peca_2",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      7
+     ],
+     {
+      "id": "peca_3",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      8
+     ],
+     {
+      "id": "peca_4",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      9
+     ],
+     {
+      "id": "peca_5",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      10
+     ],
+     {
+      "id": "peca_6",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      11
+     ],
+     {
+      "id": "peca_7",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      12
+     ],
+     {
+      "id": "peca_8",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      13
+     ],
+     {
+      "id": "peca_9",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      14
+     ],
+     {
+      "id": "peca_10",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      15
+     ],
+     {
+      "id": "peca_11",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ],
+    [
+     [
+      "trilhas",
+      16
+     ],
+     {
+      "id": "peca_12",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: peça sem fonte",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: fonte com catalogo e arma juntos",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel",
+       "arma": "direita"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: pivô numa peça do catálogo",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel",
+       "pivo": {
+        "valor": 0.5,
+        "origem": "proposta"
+       }
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: parâmetros numa cópia da arma",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita",
+       "parametros": {
+        "raio": {
+         "valor": 1,
+         "origem": "proposta"
+        }
+       }
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: parâmetro do catálogo igual a 0 (tem de ser maior que 0)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel",
+       "parametros": {
+        "raio": {
+         "valor": 0,
+         "origem": "proposta"
+        }
+       }
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: parâmetro do catálogo acima do teto",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel",
+       "parametros": {
+        "largura": {
+         "valor": 11,
+         "origem": "proposta"
+        }
+       }
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: parâmetro do catálogo sem { valor, origem }",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel",
+       "parametros": {
+        "raio": 0.5
+       }
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: arma de lado que não é nome simples",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": 3
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: pivô fora de 0 a 1",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita",
+       "pivo": {
+        "valor": 1.5,
+        "origem": "proposta"
+       }
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: peça sem duracao",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: duração 0",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: duração acima de 10 s no relógio real_s",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 10.5,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: duração acima de 2 no relógio fracao_clipe",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 2.5,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: âncora que não existe",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "nao_existe"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: seguir que não é true ou false",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi",
+       "seguir": {
+        "valor": "sim",
+        "origem": "proposta"
+       }
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: evento que não existe",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "nao_existe",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: relógio que não é texto",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "tempo": 3
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: curva com relógio diferente do da peça (a peça tem um relógio só)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0.5
+         ]
+        ],
+        "tempo": "fracao_clipe"
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: curva real_s numa peça fracao_clipe",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "angulo": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.3,
+          360
+         ]
+        ],
+        "tempo": "real_s"
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: chave com t acima de 2 numa peça fracao_clipe",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0.5
+         ],
+         [
+          2.5,
+          1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: chave com t negativo",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          -0.1,
+          0.5
+         ],
+         [
+          0.2,
+          1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: chaves fora de ordem",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          0.2,
+          0.5
+         ],
+         [
+          0.1,
+          1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: repetir com uma chave só (o laço pede duas)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "angulo": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          90
+         ]
+        ],
+        "repetir": true
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: repetir que não é true ou false",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "angulo": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          0
+         ],
+         [
+          0.3,
+          360
+         ]
+        ],
+        "repetir": "sim"
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: raio fora de -10 a 10",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          11
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: escala negativa",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "escala": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          -1
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: opacidade acima de 1",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "opacidade": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          1.5
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: força acima de 4",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "forca": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          5
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: revelar acima de 2",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "revelar": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          2.5
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: ângulo acima de 36000 graus",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "angulo": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          36001
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: cor que não é #rrggbb numa chave do gradiente",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "cor": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          "vermelho"
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: cor escrita como valor solto (tem de ser gradiente)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "cor": {
+       "valor": "#ffffff",
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: curva escrita como número solto",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "raio": {
+       "valor": 0.5,
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: base com dois ângulos",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "base": {
+       "valor": [
+        0,
+        90
+       ],
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: base com ângulo acima de 360",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "base": {
+       "valor": [
+        0,
+        400,
+        0
+       ],
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: eixo do giro que não é texto",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "eixo_do_giro": {
+       "valor": 2,
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: material proprio numa peça do catálogo",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      },
+      "material": {
+       "valor": "proprio",
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: cor na cópia da arma com o material dela (proprio)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "cor": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          "#ffffff"
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: força na cópia da arma com o material dela (proprio)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "forca": {
+       "valor": {
+        "chaves": [
+         [
+          0,
+          2
+         ]
+        ]
+       },
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: esconder_original que não é true ou false",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "copia",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "arma": "direita"
+      },
+      "quando": {
+       "em": {
+        "valor": 0.15,
+        "origem": "manual"
+       }
+      },
+      "duracao": {
+       "valor": 0.6,
+       "origem": "proposta"
+      },
+      "tempo": "fracao_clipe",
+      "onde": {
+       "ancora": "heroi"
+      },
+      "esconder_original": {
+       "valor": "sim",
+       "origem": "proposta"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: id repetido (o de um rastro)",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "rastro_dir",
+      "bloco": "peca",
+      "ligado": true,
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "veredito": "recusa",
+   "motivo": "v1.3: peça sem ligado",
+   "trocas": [
+    [
+     [
+      "ancoras",
+      7
+     ],
+     {
+      "id": "heroi",
+      "tipo": "heroi"
+     }
+    ],
+    [
+     [
+      "trilhas",
+      4
+     ],
+     {
+      "id": "peca",
+      "bloco": "peca",
+      "no_jogo_hoje": false,
+      "fonte": {
+       "catalogo": "anel"
+      },
+      "quando": {
+       "evento": "acerto",
+       "atraso_s": {
+        "valor": 0,
+        "origem": "proposta"
+       }
+      },
+      "duracao": {
+       "valor": 0.3,
+       "origem": "proposta"
+      },
+      "onde": {
+       "ancora": "heroi"
       }
      }
     ]

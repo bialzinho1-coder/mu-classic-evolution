@@ -259,7 +259,8 @@ for (const caso of casos.casos) {
 confere(`página: ${bateu} de ${casos.casos.length} casos com o veredito escrito`, bateu === casos.casos.length);
 const r = spawnSync('python', ['-B', path.join(aqui, 'validar_composicao.py')], { encoding: 'utf8' });
 confere('servidor (testes/validar_composicao.py): os mesmos casos com o mesmo veredito', r.status === 0, (r.stdout || r.stderr || '').trim().split('\n').pop());
-const comNovo = aplicaCaso(casos.base, [[['versao_menor'], 3], [['trilhas', 2], { id: 'faiscas', bloco: 'particulas' }], [['autor'], 'x']]);
+const comNovo = aplicaCaso(casos.base, [[['versao_menor'], C.VERSAO_MENOR + 1],     // uma versão menor que esta bancada ainda não lê
+  [['trilhas', 2], { id: 'faiscas', bloco: 'particulas' }], [['autor'], 'x']]);
 const av = C.avisosDoFormato(comNovo);
 confere('desconhecido gera aviso (versao_menor, bloco, campo) e é conservado ao regravar', av.length === 3 && C.deTexto(C.paraTexto(comNovo)).composicao?.trilhas[2].bloco === 'particulas' && C.normalizar(comNovo).autor === 'x', av.join(' | '));
 const pyNorm = spawnSync('python', ['-I', '-B', '-c', 'import json,sys; sys.path.insert(0, sys.argv[1]); import composicoes as K; print(json.dumps(K.normalizar(json.loads(sys.stdin.buffer.read().decode("utf-8")))))', path.join(raiz, 'Tools', 'Bancada')],

@@ -9,8 +9,14 @@ extends SceneTree
 ## golpe e a do pedido (campo opcional "velocidade_do_golpe"; sem ele, 1x).
 ## Desde a F2-E2 o medido traz, em cada quadro, "claroes" (a luz de cada clarao da composicao: disparo, ponto, aceso,
 ## energia calculada e o que o OmniLight3D tem de fato), e o "nos_de_efeito_no_fim" conta tambem os claroes e as luzes.
+## Desde a F2-E3 o medido traz tambem, em cada quadro de composicao com peca ligada, "pecas" (o que o NO de cada peca
+## tem: visivel, origem e colunas do GlobalTransform, opacidade, revelar, tint, ponta e malha_da_arma), e o
+## "nos_de_efeito_no_fim" conta os nos de peca, inclusive as copias da arma.
 ## Uso (sempre com timeout, a partir da copia de teste, nunca no jogo aberto):
-##   godot --path Client --resolution 1600x900 --script <este arquivo> -- <pedido.json>
+##   godot --path Client --resolution 1600x900 --script <este arquivo> -- <pedido.json> [<catalogo_pecas.json>]
+## <catalogo_pecas.json> = Tools/Bancada/perfis/catalogo_pecas.json. So e preciso quando uma peca da composicao deixa
+## parametro da malha ou material para o padrao do catalogo: o jogo nao le esse arquivo, e sem ele essa peca sai com
+## "erro" no medido (e um aviso). O pedido nao muda.
 ## O pedido (formato "bancada-pedido-godot", versao 1) sai de: node Tools/Bancada/cli.mjs godot-pedido --composicao <nome>
 ## Saida, na pasta "saida" do pedido: godot_q<k>.png (um por quadro), folha_godot.png (os quadros lado a lado, com
 ## rotulo) e medido.json (formato "godot-medido", versao 1). Erro: medido.json = { ok: false, erro } e codigo de saida 1.
@@ -26,12 +32,32 @@ extends SceneTree
 ##   - o clarao com os graficos no Baixo (sem luz) e no Alto (com luz), e depois do fim nenhum no nem luz sobrando.
 ## Saida: uma linha por conferencia terminando em "ok" ou "FALHA", e <pasta de saida>/formato_1_2.json (formato
 ## "godot-formato-1-2", versao 1), com as pastas composicoes_1_1 e composicoes_1_2 ao lado. Codigo de saida 0 = tudo ok.
+##
+## TERCEIRO USO, sem pedido (F2-E3, o formato 1.3 da composicao: o bloco "peca"). COM JANELA, nunca --headless (tira fotos):
+##   godot --path Client --resolution 1600x900 --script <este arquivo> -- --formato-1.3 <catalogo_pecas.json> <pasta de saida>
+## Confere, dentro do Godot:
+##   - o catalogo: os nomes e os parametros sao os do adaptador, e cada nome monta a mesma malha da fabrica do Vfx que o
+##     catalogo aponta (a caixa e os triangulos de cada uma ficam anotados);
+##   - o arquivo 1.3 contra o do jogo: cada composicao exportada do jogo e a versao 1.3 dela (versao_menor 3, a ancora
+##     "heroi", um anel do catalogo e a copia da arma), lidas pela tabela do jogo, dao os mesmos rastros, com as pecas
+##     anotadas de fora e sem aviso de versao mais nova (o leitor conhece ate a versao_menor 3; com 4 o aviso sai); e
+##     com a peca escrita de um jeito errado o rastro do clipe continua la;
+##   - a peca no no (brilho, brilho_frente, sombra): transformacao, fade, reveal e tint lidos de volta batem com a conta;
+##   - a copia da arma: a mesma Mesh da arma da mao, no lugar, no quadro e no tamanho da conta;
+##   - a Transparency na copia da arma: quatro fotos (sem a copia, opacidade 1, 0,5 e 0) e quanto da copia sobra em cada;
+##   - depois do fim nenhum no de efeito sobrando.
+## Saida: uma linha por conferencia terminando em "ok" ou "FALHA", <pasta de saida>/formato_1_3.json (formato
+## "godot-formato-1-3", versao 1), as fotos formato_1_3_<nome>.png e as pastas composicoes_do_jogo, composicoes_1_3 e
+## composicoes_1_3_peca_mal_escrita ao lado (e composicoes_versao_menor_4). Codigo de saida 0 = tudo ok. Nada disso e efeito de habilidade: sao valores
+## de teste, que nunca sao gravados no jogo nem na bancada.
 
 const HELPER := "res://Scripts/AjudanteComposicao.cs"
 const REQUEST_FORMAT := "bancada-pedido-godot"
 const REPORT_FORMAT := "godot-medido"
 const FORMAT_12_FLAG := "--formato-1.2"
 const FORMAT_12_REPORT := "godot-formato-1-2"
+const FORMAT_13_FLAG := "--formato-1.3"
+const FORMAT_13_REPORT := "godot-formato-1-3"
 const VERSION := 1
 const TIME_LIMIT_S := 150.0
 const SHEET_COLUMNS := 3
@@ -101,8 +127,8 @@ func load_helper() -> bool:
 		fail(missing)
 		return false
 	helper = helper_script.new()
-	if helper == null or not helper.has_method("Prepare") or not helper.has_method("Format12"):
-		fail("o ajudante nao esta compilado na copia de teste, ou e o de antes da F2-E2 (copie o de hoje e rode dotnet build na pasta Client da copia)")
+	if helper == null or not helper.has_method("Prepare") or not helper.has_method("Format12") or not helper.has_method("Format13"):
+		fail("o ajudante nao esta compilado na copia de teste, ou e o de antes da F2-E3 (copie o de hoje e rode dotnet build na pasta Client da copia)")
 		return false
 	root.add_child(helper)
 	return true
@@ -142,13 +168,68 @@ func run_format_12(args: PackedStringArray) -> void:
 	done = true
 	quit(0 if all_ok else 1)
 
+## o terceiro uso: o formato 1.3 da composicao (a peca), sem pedido; monta o heroi e tira fotos
+func run_format_13(args: PackedStringArray) -> void:
+	if args.size() < 3:
+		printerr("uso: -- %s <catalogo_pecas.json da bancada> <pasta de saida>" % FORMAT_13_FLAG)
+		done = true
+		quit(1)
+		return
+	report_name = "formato_1_3.json"
+	report_format = FORMAT_13_REPORT
+	out_dir = str(args[2]).replace("\\", "/").trim_suffix("/")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	if not FileAccess.file_exists(args[1]):
+		fail("nao achei o catalogo_pecas.json: %s" % args[1])
+		return
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)  # nao rouba o foco de quem esta jogando
+	if not load_helper():
+		return
+	await frames(2)
+	# 1. o catalogo, o leitor e a tabela do jogo; no fim a cena com o heroi e a arma
+	if not good(helper.Format13(args[1], out_dir), "formato 1.3"):
+		return
+	await frames(8)  # a pose do heroi assenta
+	# 2. a peca no no, o que nao pode aparecer e a copia da arma
+	var fired: Variant = helper.Format13Fire()
+	if not good(fired, "formato 1.3, pecas"):
+		return
+	# 3. as fotos da Transparency (sem tela o Godot nao da imagem: o ajudante registra a falta)
+	for i in int(fired.get("fotos", 0)):
+		var photo_name := str(helper.Format13Pose(i))
+		await frames(2)
+		var photo: Image = await capture()
+		if photo != null and not photo.is_empty():
+			if photo.save_png("%s/formato_1_3_%s.png" % [out_dir, photo_name]) != OK:
+				printerr("ERRO: nao gravei a foto ", photo_name)
+			helper.Format13Photo(i, photo)
+	# 4. depois do fim a copia sai da cena sozinha
+	helper.Format13Finish()
+	await frames(3)
+	var close: Variant = helper.Format13Close()
+	if not good(close, "formato 1.3, fim"):
+		return
+	if not write("%s/%s" % [out_dir, report_name], str(close["texto"])):
+		fail("nao gravei o %s" % report_name)
+		return
+	for line in close["linhas"]:
+		print(line)
+	var all_ok: bool = close.get("tudo_ok", false)
+	print("formato 1.3: ", "tudo ok" if all_ok else "HA FALHA")
+	print("FIM: ", out_dir, "/", report_name)
+	done = true
+	quit(0 if all_ok else 1)
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() >= 1 and args[0] == FORMAT_12_FLAG:
 		await run_format_12(args)
 		return
+	if args.size() >= 1 and args[0] == FORMAT_13_FLAG:
+		await run_format_13(args)
+		return
 	if args.size() < 1:
-		printerr("uso: -- <pedido.json>   ou   -- %s <esperado.json> <pasta de saida>" % FORMAT_12_FLAG)
+		printerr("uso: -- <pedido.json> [<catalogo_pecas.json>]   ou   -- %s <esperado.json> <pasta de saida>   ou   -- %s <catalogo_pecas.json> <pasta de saida>" % [FORMAT_12_FLAG, FORMAT_13_FLAG])
 		done = true
 		quit(1)
 		return
@@ -168,6 +249,11 @@ func _run() -> void:
 	root.msaa_3d = Viewport.MSAA_4X
 	if not load_helper():
 		return
+
+	# o catalogo de pecas da bancada, se veio: os padroes que a composicao nao escreve (o jogo nao le esse arquivo)
+	if args.size() >= 2:
+		if not good(helper.UseCatalog(args[1]), "catalogo de pecas"):
+			return
 
 	# 1. o pedido, a composicao e a cena
 	var prep: Variant = helper.Prepare(args[0])
@@ -230,7 +316,7 @@ func _run() -> void:
 	if not write("%s/medido.json" % out_dir, report):
 		fail("nao gravei o medido.json")
 		return
-	print("nos de efeito no fim: ", left, " (fitas, rajadas, claroes e luzes a mais)")
+	print("nos de efeito no fim: ", left, " (fitas, rajadas, claroes, pecas e luzes a mais)")
 	print("FIM: ", out_dir, "/medido.json")
 	done = true
 	quit(0)

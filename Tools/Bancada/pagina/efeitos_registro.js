@@ -20,15 +20,18 @@ import { FPS } from './golpe.js';
 import { diagnosticar } from './rastro.js';
 import { diagnosticarRajadas } from './rajada.js';
 import { diagnosticarClaroes } from './clarao.js';
+import { diagnosticarPecas } from './peca.js';
 import { conferirNoJogoHoje } from './composicao.js';
 import { velocidadeDe } from './tempo.js';
 
 export const FERRAMENTA_EFEITO = 'Tools/Bancada rodada 8 (pagina/efeitos_registro.js, rastro.js, rajada.js)';   // o clarão (clarao.js) entra pela mesma passada
 /** Em que tempo está o valor de uma medida de tempo (o campo "tempo" do registro). */
-export const TEMPO = { real: 'tempo real na velocidade do golpe', clipe: 'tempo do clipe a 1× (não usa a velocidade do golpe)' };
+export const TEMPO = { real: 'tempo real na velocidade do golpe', clipe: 'tempo do clipe a 1× (não usa a velocidade do golpe)',
+  // F2-E3: a sobra da peça é contada na régua do clipe (como o fim_s do esperado), mas a peça de relógio "real_s" estica com o golpe
+  clipe_v: 's do clipe com o golpe na velocidade do contexto (÷ v = s de tempo real); a peça de relógio "real_s" ocupa mais clipe quanto mais rápido o golpe' };
 export const FORMATO_PERFIL_EFEITO = 'bancada-perfil-efeito';
 /** Itens de contrato da composição: os únicos que podem ser "erro objetivo". */
-export const CONTRATO = new Set(['efeito.ancoras_resolvem', 'efeito.janela_no_clipe', 'rajada.dispara', 'clarao.dispara']);
+export const CONTRATO = new Set(['efeito.ancoras_resolvem', 'efeito.janela_no_clipe', 'rajada.dispara', 'clarao.dispara', 'peca.aparece']);
 
 /** O catálogo das medidas de efeito: nome, unidade, a conta e o que ela NÃO prova. */
 export const METRICAS_EFEITO = {
@@ -55,6 +58,16 @@ export const METRICAS_EFEITO = {
   'clarao.apaga_de_repente': { nome: 'Energia com que a luz some', unidade: 'energia', conta: 'o valor da última chave da curva de energia: depois dela a luz apaga de um quadro para o outro (0 = apagou aos poucos)', naoProva: 'que um corte seco é feio: pode ser a intenção' },
   'clarao.energia_max': { nome: 'Maior energia da luz', unidade: 'energia', conta: 'o maior valor das chaves da curva (os trechos linear e sai_cubica não passam das chaves)', naoProva: 'quanto a luz clareia a cena no jogo (depende do chão, da qualidade e do brilho de tela)' },
   'clarao.duracao_s': { nome: 'Duração da luz', unidade: 's', tempo: 'real', conta: 't da última chave da curva (s de tempo real desde o disparo; não muda com a velocidade do golpe)', naoProva: 'que a duração é a certa para o golpe' },
+  // F2-E3: a peça (peca.js). A grade é a do rastro (1/120 s do clipe) dentro da vida da peça que cabe no clipe.
+  'peca.aparece': { nome: 'Peça que não aparece', unidade: 'problemas', conta: '1 se a fonte não resolve (nome fora do catálogo, mão sem arma), a âncora não resolve, o disparo cai fora do clipe, uma curva tem relógio diferente do da peça, ou a peça tem algo que esta bancada conserva sem desenhar', naoProva: 'que a peça aparece bem: a malha da bancada é um substituto com as medidas nominais' },
+  'peca.sobra': { nome: 'Peça na tela depois do fim do clipe', unidade: 's', tempo: 'clipe_v', conta: 'fim − duração do clipe, em s do clipe (0 se cabe); fim = disparo + duracao × v ("real_s") ou disparo + duracao × T ("fracao_clipe")', naoProva: 'como fica a emenda com o próximo golpe no jogo' },
+  'peca.atravessa_heroi': { nome: 'Peça dentro do corpo do herói (aproximada)', unidade: 'fração da vida', conta: 'APROXIMADA: amostras da grade em que a lâmina da cópia (base a ponta) ou a esfera nominal da peça do catálogo entra no cilindro do herói (LIMITES_EFEITO.heroi_raio × heroi_altura de pagina/rastro.js, em pé na origem; números do código, não do perfil) ÷ amostras', naoProva: 'que a malha de verdade encosta no corpo: o herói é um cilindro e a peça do catálogo é uma esfera que cobre o miolo vazio; erra para mais em anel, arco e faixa centrados no herói (acusa sem a malha tocar o corpo)' },
+  'peca.salto_no_laco': { nome: 'Curva que salta ao repetir', unidade: 'curvas', conta: 'quantas curvas com "repetir" têm o último valor diferente do primeiro; em angulo e giro só conta a diferença que não é múltipla de 360; no gradiente, a diferença de cor', naoProva: 'que o salto se vê: depende da velocidade e do que a curva controla' },
+  'peca.velocidade_ponta_max': { nome: 'Maior velocidade da ponta da peça', unidade: 'm/s', tempo: 'real', conta: 'maior |Δ ponto| ÷ (Δt do clipe ÷ v) entre amostras vizinhas da grade, em m/s de tempo real; o ponto é a ponta da lâmina na cópia da arma e o pivô na peça do catálogo', naoProva: 'que a velocidade é a certa para o golpe' },
+  'peca.voltas': { nome: 'Voltas da peça em órbita', unidade: 'voltas', conta: 'o ângulo da órbita desenrolado na grade (a soma das diferenças entre amostras vizinhas, cada uma levada para −180 a 180 graus), do início ao fim, ÷ 360', naoProva: 'voltas com mais de meia volta por amostra da grade (1/120 s do clipe) saem contadas a menos' },
+  'peca.giro_voltas': { nome: 'Voltas da peça sobre si', unidade: 'voltas', conta: 'o mesmo com a curva do giro', naoProva: 'o mesmo limite da grade' },
+  'peca.passa_na_camera': { nome: 'Peça entre a câmera e o herói (aproximada)', unidade: 'fração da vida', conta: 'APROXIMADA: amostras da grade em que a esfera nominal da peça (na cópia da arma, a esfera que tem a lâmina por diâmetro) corta o trecho da câmera do jogo ao peito do herói ÷ amostras; a câmera é a de Game.cs com o herói no rumo de base da bancada (peca.js CAMERA_DO_JOGO)', naoProva: 'o que tapa o herói no jogo: lá a câmera não gira com o herói e o rumo muda; a esfera nominal cobre o miolo vazio de anel, arco e faixa e erra para mais' },
+  'peca.escala_arma': { nome: 'Tamanho da arma copiada', unidade: 'm por unidade da malha', conta: 'k = a média dos comprimentos das 3 colunas de mão × pegada, em m do jogo; a evidência traz as 3 colunas e a diferença entre a maior e a menor (0 = escala uniforme)', naoProva: 'que a cópia tem o tamanho da arma na mão no jogo (lá vale o nó da arma do CompositionRig)' },
   'efeito.soma_particulas': { nome: 'Soma das partículas', unidade: 'partículas', conta: 'soma das quantidades das rajadas ligadas contra o teto do desenho da bancada', naoProva: 'nada sobre o jogo: o teto é da bancada' },
   'artistico.efeito': { nome: 'Beleza e leitura do efeito', unidade: '', conta: 'só o olho do Diretor (aprovar, reprovar, nota em texto); a aparência final só no jogo', naoProva: '—' },
 };
@@ -69,7 +82,7 @@ export const METRICAS_EFEITO = {
  */
 export function medirEfeitos(ctx, comp, op = {}) {
   const medidas = [], velocidade = velocidadeDe(ctx);
-  const avisos = [...diagnosticar(ctx, comp, medidas), ...diagnosticarRajadas(ctx, comp, medidas), ...diagnosticarClaroes(ctx, comp, medidas)];
+  const avisos = [...diagnosticar(ctx, comp, medidas), ...diagnosticarRajadas(ctx, comp, medidas), ...diagnosticarClaroes(ctx, comp, medidas), ...diagnosticarPecas(ctx, comp, medidas)];
   if (op.rastroNoJogo) for (const x of conferirNoJogoHoje(op.rastroNoJogo, comp)) {
     if (x.aviso) avisos.push(x.aviso);
     medidas.push({ metrica: 'rastro.no_jogo_hoje', valor: x.valor, evidencia: x.evidencia, velocidade });

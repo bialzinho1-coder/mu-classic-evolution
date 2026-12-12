@@ -93,7 +93,7 @@ try {
   confere('medido igual ao esperado: tudo dentro, só 1 artístico e as chaves "não comparado"', r0.contagem.fora === 0 && r0.contagem.dentro === r0.registros.length - 2 && nArt === 1 && r0.contagem.nao_comparadas === 1 && r0.contagem.sem_valor === 0, JSON.stringify(r0.contagem));
   confere('sem chaves.json: registro "não comparado: chaves do clipe importado"', r0.registros.some((r) => r.metrica === 'godot.chaves' && r.estado === 'não comparado' && /chaves_do_clipe\.gd/.test(r.sugestao)));
   // as do clarão (F2-E2) só aparecem com clarão na composição: testes/validar_f2e1e2.mjs
-  confere('todas as métricas do catálogo aparecem (fora as de chaves e as do clarão, que esta composição não tem)', Object.keys(CG.METRICAS_GODOT).filter((k) => !/chaves|clarao/.test(k)).every((k) => r0.registros.some((r) => r.metrica === k)) && !r0.registros.some((r) => /clarao/.test(r.metrica)));
+  confere('todas as métricas do catálogo aparecem (fora as de chaves, as do clarão e as da peça, que esta composição não tem)', Object.keys(CG.METRICAS_GODOT).filter((k) => !/chaves|clarao|peca/.test(k)).every((k) => r0.registros.some((r) => r.metrica === k)) && !r0.registros.some((r) => /clarao|peca/.test(r.metrica)));
   confere('esperado traz o sha256 da composição e os lados', esp.composicao_sha256 === ped.composicao_sha256 && esp.lados.trilhas.rastro_dir === 'direita' && esp.lados.trilhas.rajada_esq === 'esquerda' && esp.lados.ancoras.alvo_peito === null);
   confere('registro no formato da bancada', r0.registros.every((r) => ['metrica', 'valor', 'esperado', 'tolerancia', 'gravidade', 'classe', 'evidencia', 'sugestao', 'origem', 'estado'].every((c) => c in r)));
   confere('sem nota agregada', !('nota' in r0) && !JSON.stringify(r0.contagem).includes('nota'));

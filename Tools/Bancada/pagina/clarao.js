@@ -50,7 +50,7 @@ export function clarao({ acerto: ac, duracao, atraso_s, em, chaves, velocidade_d
 // ==== na composição montada (contexto de rastro.js) ========================================================================
 /** As chaves da curva de energia de uma trilha "clarao". */
 export const chavesDoClarao = (tr) => tr.energia.valor.chaves;
-/** Os clarões que esta bancada desenha: ligados, de forma conhecida (sem nada reservado para a F2-E3). */
+/** Os clarões que esta bancada desenha: ligados, de forma conhecida (sem forma reservada: a reservada é conservada no arquivo e ainda não desenhada). */
 export const claroesLigados = (comp) => comp.trilhas.filter((t) => t.bloco === 'clarao' && t.ligado && trilhaConhecida(t));
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 

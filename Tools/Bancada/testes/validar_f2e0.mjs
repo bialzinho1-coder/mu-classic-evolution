@@ -319,6 +319,12 @@ console.log('== C. LIMITES_EFEITO (pagina/rastro.js) × perfis/*.json');
     ['lamina_longe', pg['sincronia.lamina_alvo_no_acerto'].esperado.max, 1, 'ataque_duplo sincronia.lamina_alvo_no_acerto.max (m)'],
     ['clarao_sobra_max', pe['clarao.sobra'].esperado.max, 1, 'efeito_ataque_fisico clarao.sobra.max (s de tempo real)'],
     ['clarao_fim_max', pe['clarao.apaga_de_repente'].esperado.max, 1, 'efeito_ataque_fisico clarao.apaga_de_repente.max (energia)'],
+    // F2-E3: a peça (peca.js)
+    ['peca_sobra_max', pe['peca.sobra'].esperado.max, 1, 'efeito_ataque_fisico peca.sobra.max (s do clipe)'],
+    ['peca_atravessa_max', pe['peca.atravessa_heroi'].esperado.max, 1, 'efeito_ataque_fisico peca.atravessa_heroi.max (fração da vida)'],
+    ['peca_salto_max', pe['peca.salto_no_laco'].esperado.max, 1, 'efeito_ataque_fisico peca.salto_no_laco.max (curvas)'],
+    ['heroi_raio', pe['peca.atravessa_heroi'].parametros.heroi_raio_m, 1, 'efeito_ataque_fisico peca.atravessa_heroi.parametros.heroi_raio_m (m)'],
+    ['heroi_altura', pe['peca.atravessa_heroi'].parametros.heroi_altura_m, 1, 'efeito_ataque_fisico peca.atravessa_heroi.parametros.heroi_altura_m (m)'],
   ];
   for (const [k, noPerfil, fator, onde] of pares)
     confere(`LIMITES_EFEITO.${k} (${Lm[k]}) = ${onde}`, typeof Lm[k] === 'number' && typeof noPerfil === 'number' && perto(Lm[k] * fator, noPerfil, 1e-9), `rastro.js ${Lm[k]} × ${fator} = ${Lm[k] * fator}; perfil ${noPerfil}`);

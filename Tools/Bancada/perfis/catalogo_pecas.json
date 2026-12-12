@@ -1,0 +1,120 @@
+{
+ "formato": "bancada-catalogo-pecas",
+ "versao": 1,
+ "leia": "As malhas que o bloco 'peca' da composicao (formato 1.3) pode usar em fonte.catalogo. So o que o jogo ja fabrica em Client/Scripts/Effects/Vfx.cs: nenhuma malha nova. Cada entrada: nome (o do arquivo da composicao), vfx (a fabrica em Vfx.cs), parametros NA ORDEM dos argumentos da fabrica (nome no arquivo, nome do argumento em Vfx.cs, unidade, faixa de formato e padrao), eixos (como a malha nasce, no espaco dela), material_padrao e materiais permitidos. As faixas sao faixas de FORMATO (o que o arquivo aceita), nao limites de qualidade. A bancada desenha um SUBSTITUTO com as medidas nominais (nao afirma que e a malha do jogo); o Godot usa a fabrica do Vfx.cs.",
+ "sobre_os_padroes": "As fabricas do Vfx.cs nao tem valor padrao para as medidas (so para 'segments', que nao e parametro da peca: vale o padrao da fabrica). O padrao de cada parametro aqui e o que vale quando o arquivo nao traz fonte.parametros: onde ha uma chamada literal no jogo, e a dela (de_onde diz qual); onde nao ha, e proposta da bancada. Nenhum padrao e arte aprovada.",
+ "materiais": {
+  "brilho": { "vfx": "Vfx.Glow()", "o_que": "aditivo (Shaders/vfx_brilho): edgeSoft 0.6, core 0.6, tipBoost 0, os padroes de Vfx.Glow", "por_instancia": ["tint", "fade", "reveal"] },
+  "brilho_frente": { "vfx": "Vfx.Glow(onTop: true)", "o_que": "o mesmo brilho desenhado por cima de tudo (Shaders/vfx_brilho_frente)", "por_instancia": ["tint", "fade", "reveal"] },
+  "sombra": { "vfx": "Vfx.Dark(color, edgeSoft 0.5)", "o_que": "escuro misturado por cima (Shaders/vfx_sombra)", "por_instancia": ["fade", "reveal"], "atencao": "no Vfx.cs de hoje a cor da sombra e do MATERIAL (Vfx.Dark(color)), nao da instancia: o shader vfx_sombra nao tem 'tint'. Ponto em aberto do contrato da F2-E3 (ver LEIA.md)." },
+  "proprio": { "vfx": "(o material da propria arma)", "o_que": "so na copia da arma: a malha com o material dela; a opacidade vai por GeometryInstance3D.Transparency = 1 - opacidade (a conferir na rodada do Godot)", "por_instancia": [] }
+ },
+ "pecas": [
+  {
+   "nome": "esfera",
+   "vfx": "Sphere",
+   "assinatura": "Vfx.Sphere(float radius)",
+   "parametros": [
+    { "nome": "raio", "vfx": "radius", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.25, "de_onde": "uma chamada literal no jogo: Vfx.Sphere(0.25f)" }
+   ],
+   "eixos": "centrada na origem; SphereMesh com Height = 2 x raio",
+   "esfera_nominal": "centro na origem; raio = raio",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  },
+  {
+   "nome": "anel",
+   "vfx": "Ring",
+   "assinatura": "Vfx.Ring(float radius, float width, int segments = 64)",
+   "parametros": [
+    { "nome": "raio", "vfx": "radius", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.5, "de_onde": "uma chamada literal no jogo: Vfx.Ring(0.5f, 0.14f, 48)" },
+    { "nome": "largura", "vfx": "width", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.14, "de_onde": "a mesma chamada" }
+   ],
+   "eixos": "deitado no plano XZ (y = 0), centrado na origem; a largura fica metade para dentro e metade para fora do raio; UV.x atravessa a largura, UV.y da a volta",
+   "esfera_nominal": "centro na origem; raio = raio + largura / 2",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  },
+  {
+   "nome": "faixa",
+   "vfx": "Band",
+   "assinatura": "Vfx.Band(float radius, float height, float degrees, int segments = 24)",
+   "parametros": [
+    { "nome": "raio", "vfx": "radius", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.95, "de_onde": "uma chamada literal no jogo: Vfx.Band(0.95f, 0.2f, 200f)" },
+    { "nome": "altura", "vfx": "height", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.2, "de_onde": "a mesma chamada" },
+    { "nome": "graus", "vfx": "degrees", "unidade": "graus", "maior_que": 0, "ate": 360, "padrao": 200, "de_onde": "a mesma chamada" }
+   ],
+   "eixos": "em pe: a base no plano XZ (y = 0) e o topo em y = altura; o arco vai do angulo 0 (em +X, a cabeca, forte) ate 'graus' no sentido de +Z (a cauda some)",
+   "esfera_nominal": "centro em [0, altura / 2, 0]; raio = hypot(raio, altura / 2)",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  },
+  {
+   "nome": "arco",
+   "vfx": "Arc",
+   "assinatura": "Vfx.Arc(float radius, float width, float degrees, int segments = 24)",
+   "parametros": [
+    { "nome": "raio", "vfx": "radius", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 1, "de_onde": "proposta da bancada (no jogo as medidas vem de uma tabela, nao de uma chamada literal)" },
+    { "nome": "largura", "vfx": "width", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.1, "de_onde": "proposta da bancada" },
+    { "nome": "graus", "vfx": "degrees", "unidade": "graus", "maior_que": 0, "ate": 360, "padrao": 120, "de_onde": "proposta da bancada" }
+   ],
+   "eixos": "deitado no plano XZ (y = 0); do angulo 0 (em +X, a cabeca, forte) ate 'graus' no sentido de +Z (a cauda some); a largura fica metade para dentro e metade para fora do raio",
+   "esfera_nominal": "centro na origem; raio = raio + largura / 2",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  },
+  {
+   "nome": "meia_lua",
+   "vfx": "Crescent",
+   "assinatura": "Vfx.Crescent(float radius, float width, float degrees, int segments = 28)",
+   "parametros": [
+    { "nome": "raio", "vfx": "radius", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 1, "de_onde": "proposta da bancada (no jogo as medidas vem do estilo do golpe, nao de uma chamada literal)" },
+    { "nome": "largura", "vfx": "width", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.3, "de_onde": "proposta da bancada" },
+    { "nome": "graus", "vfx": "degrees", "unidade": "graus", "maior_que": 0, "ate": 360, "padrao": 120, "de_onde": "proposta da bancada" }
+   ],
+   "eixos": "deitada no plano XZ (y = 0); do angulo 0 (a cauda, em +X) ate 'graus' no sentido de +Z (a cabeca); o fio fica no raio e a largura cresce para DENTRO (grossa no meio, fina nas pontas); UV.y vai de 0 na cauda a 1 na cabeca",
+   "esfera_nominal": "centro na origem; raio = raio",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  },
+  {
+   "nome": "lanca",
+   "vfx": "Lance",
+   "assinatura": "Vfx.Lance(float length, float width)",
+   "parametros": [
+    { "nome": "comprimento", "vfx": "length", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 1.6, "de_onde": "proposta da bancada (no jogo o comprimento e calculado ate o alvo)" },
+    { "nome": "largura", "vfx": "width", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.09, "de_onde": "uma chamada literal no jogo: Vfx.Lance(length, 0.09f)" }
+   ],
+   "eixos": "ao longo de +X: a cauda em x = 0 e a ponta em x = comprimento; secao em losango, a largura em Z e 0,55 da largura em Y; mais larga a 72% do comprimento; UV.y vai da cauda a ponta",
+   "esfera_nominal": "centro em [comprimento / 2, 0, 0]; raio = hypot(comprimento / 2, largura / 2)",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  },
+  {
+   "nome": "lamina",
+   "vfx": "Blade",
+   "assinatura": "Vfx.Blade(float length, float width)",
+   "parametros": [
+    { "nome": "comprimento", "vfx": "length", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 1, "de_onde": "uma chamada literal no jogo: Vfx.Blade(1f, 0.6f)" },
+    { "nome": "largura", "vfx": "width", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.6, "de_onde": "a mesma chamada" }
+   ],
+   "eixos": "deitada no plano XZ (y = 0): o cabo em x = 0 e a ponta em x = comprimento; a largura em Z (a guarda tem a largura inteira, a lamina metade)",
+   "esfera_nominal": "centro em [comprimento / 2, 0, 0]; raio = hypot(comprimento / 2, largura / 2)",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  },
+  {
+   "nome": "risco_chao",
+   "vfx": "GroundStreak",
+   "assinatura": "Vfx.GroundStreak(float length, float width)",
+   "parametros": [
+    { "nome": "comprimento", "vfx": "length", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 1.6, "de_onde": "uma chamada literal no jogo: Vfx.GroundStreak(1.6f, 0.2f)" },
+    { "nome": "largura", "vfx": "width", "unidade": "m do jogo", "maior_que": 0, "ate": 10, "padrao": 0.2, "de_onde": "a mesma chamada" }
+   ],
+   "eixos": "deitado no plano XZ (y = 0): de x = 0 a x = comprimento; a largura em Z, cheia a 60% do comprimento e afinando nas duas pontas; UV.y corre ao longo",
+   "esfera_nominal": "centro em [comprimento / 2, 0, 0]; raio = hypot(comprimento / 2, largura / 2)",
+   "material_padrao": "brilho",
+   "materiais": ["brilho", "brilho_frente", "sombra"]
+  }
+ ]
+}

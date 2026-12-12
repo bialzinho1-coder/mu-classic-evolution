@@ -13,6 +13,8 @@ Duas regras desta entrega:
 
 **Versão.** A `versao_menor` passa a **3 só quando o arquivo usa** bloco `peca`, âncora `heroi`, `repetir` numa curva ou `tempo: "fracao_clipe"`. Arquivo que não usa nada disso continua na versão que tinha, byte a byte. A constante de versão do `Parse` do jogo continua 1.
 
+**Exceção registrada (2026-12-11):** durante a entrega, a sessão principal mandou subir a constante de versão menor do leitor do jogo (`EffectComposition.MinorVersion`) de 1 para **3**, contra a frase acima. Motivo: o leitor passou a ler tudo da 1.2 e da 1.3, e com a constante em 1 todo arquivo 1.2 ou 1.3 levava em `LeftOut` o aviso "versão mais nova que a deste leitor", que já não era verdade. Com 3, o aviso só sai para arquivo acima de 3 (conferido no Godot: 0 avisos nos arquivos do jogo, nos 1.2 e nos 1.3; aviso nos 6 arquivos regravados com `versao_menor` 4). Ler não é desenhar: o jogo continua sem chamar o adaptador do clarão nem o da peça, e o que a tabela entrega ao jogo não mudou. A revisão independente apontou a divergência com o contrato; fica registrada aqui.
+
 **Leitores da 1.2 diante do que é novo:** JS e Python conservam e avisam (bloco, âncora e campo desconhecidos), mas **recusam mais de 8 trilhas**; o C# põe o bloco em `Warnings`, trata a âncora como desconhecida (só a trilha que a usa fica de fora) e ignora `repetir`.
 
 **Leitor novo (1.3):** no C#, `ReadPiece` com valor faltando ou de tipo errado **devolve nulo** e acrescenta uma entrada em `Warnings`; nunca lança. A `AttackTrailTable` anota a peça em `LeftOut`.

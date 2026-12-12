@@ -40,6 +40,21 @@ namespace MUClassicEvolution.Client;
 /// esperado.json do teste de conta, lê pela tabela do jogo (AttackTrailTable.Reload) os arquivos exportados e a versão
 /// 1.2 de cada um (saturar, miolo, habilidade e um clarão a mais) e exige os mesmos rastros, e acende o clarão com e sem
 /// luz. Não monta o herói.
+/// PEÇAS (F2-E3), em <c>pecas</c> de cada quadro, por id: o que o NÓ da peça tem de fato. <c>visivel</c> é a
+/// propriedade Visible; <c>origem</c> e <c>colunas</c> são o GlobalTransform do nó (float32) trazido aos eixos da
+/// composição; <c>opacidade</c>, <c>revelar</c> e <c>tint</c> são os parâmetros por instância "fade", "reveal" e "tint"
+/// lidos de volta (GetInstanceShaderParameter); na peça de sombra o <c>tint</c> é a cor do material dela (o shader da
+/// sombra não tem tint por instância); na cópia da arma com o material "proprio", <c>opacidade</c> é 1 − Transparency
+/// do nó (e <c>transparencia_do_no</c> é a propriedade crua), sem <c>revelar</c> nem <c>tint</c>; <c>ponta</c> é o
+/// GlobalTransform × a ponta da lâmina no espaço da malha; <c>malha_da_arma</c> diz se a Mesh do nó é o mesmo recurso
+/// da arma da mão. Vêm da conta em double: <c>disparo_s</c>, <c>fim_s</c> e <c>u</c>. Sem nó (depois do fim) o quadro
+/// traz só <c>visivel: false</c> e esses três. A peça que não pode aparecer traz só <c>erro</c>. Em <c>pecas</c> só
+/// entram as peças LIGADAS que o leitor leu; as ligadas que ele deixou de fora (mal escritas ou de forma reservada)
+/// vão na raiz, em <c>pecas_recusadas_pelo_leitor</c> (id e motivo); peça desligada não aparece. Os padrões do catálogo
+/// (parâmetro ou material que a composição não escreve) só existem se o roteiro receber o catalogo_pecas.json
+/// (<see cref="UseCatalog"/>): o jogo não lê esse arquivo.
+/// FORMATO 1.3 SEM PEDIDO (<see cref="Format13"/>): o catálogo de peças contra as fábricas do Vfx, o arquivo 1.3 e a
+/// peça mal escrita pela tabela do jogo, a peça no nó (os três materiais), a cópia da arma e a foto da Transparency.
 /// </summary>
 public partial class AjudanteComposicao : Node
 {
@@ -58,6 +73,22 @@ public partial class AjudanteComposicao : Node
     // Do contrato da F2-E2 (energia do clarão no Godot: até 1e-6): a luz guarda a energia em float32, a conta é em double.
     private const double LightTolerance = 1e-6;
     private const string Format12Report = "godot-formato-1-2";
+    // ---- a peça (F2-E3). Todas as tolerâncias daqui são DESTE TESTE (não são regra do jogo nem limite de qualidade); o
+    // arquivo de resultado traz o número medido de cada uma, para quem quiser julgar com outra régua.
+    private const string Format13Report = "godot-formato-1-3", CatalogFormat = "bancada-catalogo-pecas";
+    // m: a origem, a ponta e o cabo que o NÓ tem contra a conta em double (a tolerância de godot.peca_origem do contrato)
+    private const double PlaceTolerance = 0.005;
+    // relativo ao tamanho da peça: cada coluna do GlobalTransform do nó contra a conta (a de godot.peca_escala do contrato)
+    private const double ColumnTolerance = 1e-4;
+    // fade, reveal, tint e Transparency lidos de volta do nó contra a conta (a de godot.peca_opacidade do contrato; float32)
+    private const double NodeTolerance = 1e-5;
+    // A foto da Transparency. Cada pixel: d = |ΔR| + |ΔG| + |ΔB| (bytes, 0 a 765) contra a foto sem a cópia.
+    private const int PixelChange = 12;        // d acima disto na foto com opacidade 1 = "a cópia cobre este pixel"
+    private const int MinFootprint = 150;      // pixels cobertos abaixo disto = a cópia não apareceu (ou ficou de quina)
+    // Nos pixels cobertos: soma de d na foto de opacidade x ÷ soma de d na foto de opacidade 1 (1 = igual à cópia
+    // inteira, 0 = igual à cena sem ela). "Funciona" = com opacidade 0 sobra até GoneAtMost, e com 0,5 fica entre
+    // HalfFrom e HalfTo (o tom da tela não é linear, por isso uma faixa larga em volta de 0,5).
+    private const double GoneAtMost = 0.05, HalfFrom = 0.2, HalfTo = 0.8;
 
     // o pedido
     private int[] _frames = [];
@@ -87,6 +118,9 @@ public partial class AjudanteComposicao : Node
     private readonly Dictionary<string, ComposedBurstView> _bursts = new();
     private readonly Dictionary<string, FlashShot> _flashShots = new();
     private readonly Dictionary<string, ComposedFlashView> _flashes = new();
+    private readonly Dictionary<string, PieceShot> _pieceShots = new();
+    private readonly Dictionary<string, ComposedPieceView> _pieces = new();
+    private readonly Dictionary<string, string> _pieceErrors = new();
     private int _lightsBefore;
     private readonly List<(List<Vector3> Node, List<Vector3> Bone, List<Vector3> Hands)> _proofSteps = new();
     private double[] _proofInstants = [];
@@ -167,6 +201,8 @@ public partial class AjudanteComposicao : Node
             foreach (var s in _c.ShotInstants(burst, _duration, _step)) Want(s);
         foreach (var flash in _c.Flashes)
             foreach (var s in _c.ShotInstants(flash, _duration)) Want(s);
+        foreach (var piece in _c.Pieces)
+            foreach (var s in _c.ShotInstants(piece, _duration)) Want(s);
         // a prova do salto: o mesmo instante duas vezes, com outro no meio (o acerto e 60% do clipe: a lâmina anda entre eles)
         var a = (_c.Impact ?? AnimationRules.ImpactFractionOf(_c.GameName)) * _duration;
         _proofInstants = [a, 0.6 * _duration, a];
@@ -354,6 +390,13 @@ public partial class AjudanteComposicao : Node
             var shot = _flashShots[flash.Id] = _c.Flash(flash, _duration, PoseAt);
             if (shot.Error is null) _end = Math.Max(_end, EffectComposition.FlashEnd(flash, shot, _speed));
         }
+        foreach (var piece in _c.Pieces)
+        {
+            var shot = _pieceShots[piece.Id] = _c.Piece(piece, _duration, PoseAt);
+            if (shot.Error is null) _end = Math.Max(_end, EffectComposition.PieceEnd(piece, shot.S, _duration, _speed));
+        }
+        if (_catalog is null && _c.Pieces.Any(p => p.Catalog is { } name && (p.Material is null || EffectComposition.PieceCatalog[name].Any(n => !p.Parameters.ContainsKey(n)))))
+            _warnings.Add("peças: a composição deixa parâmetro ou material para o padrão do catálogo e o roteiro não recebeu o catalogo_pecas.json (segundo argumento): essas peças saem com erro");
         _lightsBefore = CountLights();
         if (_c.Flashes.Count > 0 && !Vfx.Lights)
             _warnings.Add("clarões: os gráficos estão abaixo do Alto, o Vfx.Flash não cria luz; \"energia\" é a calculada e \"luz\" vem nula");
@@ -370,7 +413,7 @@ public partial class AjudanteComposicao : Node
         var t = CompositionMath.FrameTime(k, _fps, _duration);
         var now = _rig.Snapshot(_c, t);
         var before = PoseAt(t);
-        Dictionary<string, object?> anchors = new(), screen = new(), ribbons = new(), bursts = new(), flashes = new();
+        Dictionary<string, object?> anchors = new(), screen = new(), ribbons = new(), bursts = new(), flashes = new(), pieces = new();
         foreach (var a in _c.Anchors)
         {
             var p = now.Anchors[a.Id];
@@ -438,11 +481,37 @@ public partial class AjudanteComposicao : Node
             };
         }
 
+        foreach (var piece in _c.Pieces)
+        {
+            var shot = _pieceShots[piece.Id];
+            var end = shot.Error is null ? EffectComposition.PieceEnd(piece, shot.S, _duration, _speed) : double.NaN;
+            var view = _pieces.TryGetValue(piece.Id, out var live) && IsInstanceValid(live) && !live.IsQueuedForDeletion() ? live : null;
+            if (view is null && shot.Error is null && !_pieceErrors.ContainsKey(piece.Id) && t <= end)
+            {
+                var (parameters, material) = CatalogDefaults(piece);
+                view = ComposedPieceView.Fire(_scene, piece, shot, _duration, _space, _rig, out var why, _speed, parameters, material);
+                if (view is null) _pieceErrors[piece.Id] = why ?? "a peça não pôde ser criada";
+                else { _pieces[piece.Id] = view; _created++; }
+            }
+            if ((shot.Error ?? _pieceErrors.GetValueOrDefault(piece.Id)) is { } error) { pieces[piece.Id] = new Dictionary<string, object?> { ["erro"] = error }; continue; }
+            // com "seguir", a âncora deste instante (se não resolve agora, vale a do disparo, como na bancada)
+            var shown = view is not null && view.Show(t, piece.Follow ? _c.PieceAnchor(piece, now).P : null, _space);
+            var entry = shown ? MeasurePiece(view!, piece, _space).ToJson() : new Dictionary<string, object?> { ["visivel"] = false };
+            entry["disparo_s"] = shot.S;
+            entry["fim_s"] = end;
+            entry["u"] = CompositionMath.PieceTime(t, shot.S, piece.Clock, _duration, _speed);
+            if (shown) entry["material"] = MaterialName(view!.Material);
+            pieces[piece.Id] = entry;
+        }
+
         while (_frameReports.Count <= index) _frameReports.Add(new());
         _frameReports[index] = new()
         {
             ["k"] = k, ["s"] = t, ["ancoras"] = anchors, ["tela"] = screen, ["fitas"] = ribbons, ["rajadas"] = bursts, ["claroes"] = flashes, ["imagem"] = null,
         };
+        // só as peças LIGADAS que o leitor leu (as desligadas nem chegam aqui: o Parse as pula; as ligadas que ele deixou
+        // de fora, mal escritas ou de forma reservada, vão em "pecas_recusadas_pelo_leitor" na raiz, não em "pecas")
+        if (_c.Pieces.Count > 0) _frameReports[index]["pecas"] = pieces;
         var size2 = GetViewport().GetVisibleRect().Size;
         if (((int)size2.X != _width || (int)size2.Y != _height) && !_warnings.Any(w => w.StartsWith("imagem", StringComparison.Ordinal)))
             _warnings.Add($"imagem: a tela do Godot ficou com {(int)size2.X} × {(int)size2.Y} px e o pedido é {_width} × {_height}; a projeção na tela (tela) está nos px da tela do Godot");
@@ -481,12 +550,13 @@ public partial class AjudanteComposicao : Node
         foreach (var view in _trails.Values.Where(v => IsInstanceValid(v))) view.Show(after, null, _space);
         foreach (var view in _bursts.Values.Where(v => IsInstanceValid(v))) view.Show(after);
         foreach (var view in _flashes.Values.Where(v => IsInstanceValid(v))) view.Show(after);
+        foreach (var view in _pieces.Values.Where(v => IsInstanceValid(v))) view.Show(after);
         return after;
     }
 
     /// <summary>
     /// Quantos nós de efeito de composição ainda existem na árvore inteira (esperado depois do fim: 0): as fitas, as
-    /// rajadas e os clarões compostos, mais as luzes pontuais (OmniLight3D) que a cena não tinha antes dos efeitos
+    /// rajadas, os clarões e as peças compostas (inclusive as cópias da arma), mais as luzes pontuais (OmniLight3D) que a cena não tinha antes dos efeitos
     /// (<c>luzes_a_mais_no_fim</c>: uma luz de clarão que ficou para trás aparece aqui mesmo sem o nó do clarão).
     /// </summary>
     public int CountEffectNodes()
@@ -494,7 +564,7 @@ public partial class AjudanteComposicao : Node
         var count = 0;
         void Walk(Node n)
         {
-            if (n is ComposedTrailMesh or ComposedBurstView or ComposedFlashView && !n.IsQueuedForDeletion()) count++;
+            if (n is ComposedTrailMesh or ComposedBurstView or ComposedFlashView or ComposedPieceView && !n.IsQueuedForDeletion()) count++;
             foreach (var child in n.GetChildren()) Walk(child);
         }
         Walk(GetTree().Root);
@@ -561,6 +631,9 @@ public partial class AjudanteComposicao : Node
             ["luzes_a_mais_no_fim"] = _report.GetValueOrDefault("luzes_a_mais_no_fim"),
             ["nos_de_efeito_criados"] = _created,
             ["claroes_com_luz"] = Vfx.Lights,
+            ["catalogo_pecas"] = _catalog is null ? null : new Dictionary<string, object?> { ["sha256"] = _catalogSha, ["pecas"] = _catalog.Count },
+            ["pecas_com_erro"] = _pieceErrors.Count == 0 ? null : _pieceErrors,
+            ["pecas_recusadas_pelo_leitor"] = _c.RefusedPieces.Count == 0 ? null : _c.RefusedPieces.ToDictionary(p => p.Id, p => p.Reason),
             ["qualidade_dos_graficos"] = GraphicsSettings.Level.Name,
             ["modelo_carregado_por"] = _loadedBy,
             ["armas_carregadas_por"] = new Dictionary<string, object?> { ["direita"] = LoadedBy(_c.RightWeapon), ["esquerda"] = LoadedBy(_c.LeftWeapon) },
@@ -654,8 +727,9 @@ public partial class AjudanteComposicao : Node
             System.IO.File.WriteAllText(System.IO.Path.Combine(dir12, file), text12, utf8);
             var (old, now) = (EffectComposition.Parse(text), EffectComposition.Parse(text12));
             var oldOk = old.Skill is null && old.Flashes.Count == 0 && old.Trails.All(t => !t.Saturate && t.Core == TrailDef.DefaultCore);
+            // desde a F2-E3 o leitor conhece até a versão menor 3: o arquivo 1.2 não leva mais o aviso de versão mais nova
             var nowOk = now.Skill == TestSkill && now.Flashes.Count == 1 && now.Trails.Count == old.Trails.Count && now.Trails.All(t => t.Saturate && t.Core == TestCore)
-                && now.Bursts.Count == old.Bursts.Count;
+                && now.Bursts.Count == old.Bursts.Count && !now.Warnings.Any(IsVersionWarning) && !old.Warnings.Any(IsVersionWarning);
             readOk &= oldOk && nowOk;
             read.Add(new Dictionary<string, object?>
             {
@@ -664,7 +738,7 @@ public partial class AjudanteComposicao : Node
                 ["no_1_2"] = new Dictionary<string, object?> { ["habilidade"] = now.Skill, ["rastros"] = now.Trails.Count, ["saturar"] = now.Trails.Select(t => t.Saturate).ToArray(), ["miolo"] = now.Trails.Select(t => t.Core).ToArray(), ["claroes"] = now.Flashes.Count, ["avisos"] = now.Warnings },
             });
         }
-        Line("leitor da composicao no 1.2", readOk, $"{sources.Count} arquivos: habilidade {TestSkill}, saturar e miolo {R(TestCore)} em cada rastro e 1 clarao lidos de volta; no 1.1, os padroes (sem habilidade, sem saturar, miolo {R(TrailDef.DefaultCore)}, sem clarao)");
+        Line("leitor da composicao no 1.2", readOk, $"{sources.Count} arquivos: habilidade {TestSkill}, saturar e miolo {R(TestCore)} em cada rastro e 1 clarao lidos de volta, sem aviso de versao mais nova; no 1.1, os padroes (sem habilidade, sem saturar, miolo {R(TrailDef.DefaultCore)}, sem clarao)");
 
         (Dictionary<string, string[]> Trails, List<string> Notes, List<string> LeftOut) Table(string folder)
         {
@@ -704,7 +778,7 @@ public partial class AjudanteComposicao : Node
         var first = sources.First();
         var reserved = new List<object?>();
         var reservedOk = true;
-        foreach (var variant in new[] { "seguir", "tempo", "contato", "forma" })
+        foreach (var variant in new[] { "seguir", "tempo", "contato", "forma", "alcance_infinito" })
         {
             string? error = null;
             EffectComposition? c = null;
@@ -716,8 +790,8 @@ public partial class AjudanteComposicao : Node
             reserved.Add(new Dictionary<string, object?> { ["caso"] = variant, ["ok"] = ok, ["erro"] = error, ["claroes"] = c?.Flashes.Count, ["avisos"] = warned });
         }
         _format12["claroes_reservados"] = reserved;
-        Line("clarao de forma reservada (seguir true, tempo fracao_clipe, onde por contato, forma de trecho desconhecida)", reservedOk,
-            $"4 casos em {first.Key}: lidos sem erro, 0 claroes desenhaveis, 1 aviso cada");
+        Line("clarao de forma reservada (seguir true, tempo fracao_clipe, onde por contato, forma de trecho desconhecida) ou com numero nao finito", reservedOk,
+            $"{reserved.Count} casos em {first.Key}: lidos sem erro, 0 claroes desenhaveis, 1 aviso cada");
 
         // (c) o clarão com e sem luz
         _holder = new Node3D { Name = "Formato12" };
@@ -820,7 +894,8 @@ public partial class AjudanteComposicao : Node
     /// A composição regravada como arquivo 1.2 de teste: versao_menor 2, habilidade, saturar e miolo em cada rastro e um
     /// clarão a mais, preso ao acerto (ou a 50% do clipe, se não há acerto) na âncora da ponta do primeiro rastro.
     /// <paramref name="variant"/> troca uma coisa do clarão por uma forma reservada: "seguir" (seguir: true), "tempo"
-    /// (curva em "fracao_clipe"), "contato" (onde por contato) ou "forma" (trecho de forma desconhecida).
+    /// (curva em "fracao_clipe"), "contato" (onde por contato) ou "forma" (trecho de forma desconhecida); e
+    /// "alcance_infinito" escreve o alcance como 1e400, que o leitor lê como infinito.
     /// </summary>
     private static string Derive12(string text, string variant = "")
     {
@@ -846,9 +921,758 @@ public partial class AjudanteComposicao : Node
         {
             ["id"] = "clarao_teste", ["bloco"] = "clarao", ["ligado"] = true, ["no_jogo_hoje"] = false,
             ["quando"] = hit is null ? new JsonObject { ["em"] = Val(0.5) } : new JsonObject { ["evento"] = (string?)hit["id"], ["atraso_s"] = Val(0) },
-            ["onde"] = place, ["cor"] = Val("#ffd9a0"), ["alcance"] = Val(4), ["energia"] = Val(curve),
+            ["onde"] = place, ["cor"] = Val("#ffd9a0"), ["alcance"] = variant == "alcance_infinito" ? Val(Huge) : Val(4), ["energia"] = Val(curve),
         });
-        return c.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        return c.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace('"' + Huge + '"', "1e400");
+    }
+
+    // ---- 6. a peça (F2-E3): o catálogo, a medida no nó e o formato 1.3 sem pedido ----------------------------------------------
+
+    /// <summary>Uma entrada do catálogo de peças da bancada (perfis/catalogo_pecas.json): só o que o desenho precisa.</summary>
+    private sealed record CatalogEntry(string Name, string Factory, string[] Parameters, Dictionary<string, double> Defaults, string DefaultMaterial, string[] Materials);
+
+    private List<CatalogEntry>? _catalog;
+    private string _catalogSha = "";
+
+    /// <summary>
+    /// Lê o catálogo de peças da bancada, para os padrões que a composição não escreve (parâmetro da malha e material).
+    /// O jogo não lê esse arquivo: sem esta chamada, a peça que depende de um padrão sai com <c>erro</c> no medido.
+    /// Devolve { ok, erro, pecas }.
+    /// </summary>
+    public Godot.Collections.Dictionary UseCatalog(string path) => Guard(() =>
+    {
+        _catalog = ReadCatalog(path, out _catalogSha);
+        return new Godot.Collections.Dictionary { ["ok"] = true, ["pecas"] = _catalog.Count };
+    });
+
+    private static List<CatalogEntry> ReadCatalog(string path, out string sha)
+    {
+        using var doc = JsonDocument.Parse(ReadText(path, out sha));
+        var r = doc.RootElement;
+        if (Str(r, "formato") != CatalogFormat || Int(r, "versao") != ContractVersion)
+            throw new InvalidOperationException($"catálogo de peças: esperava o formato \"{CatalogFormat}\", versao {ContractVersion}");
+        if (!r.TryGetProperty("pecas", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0)
+            throw new InvalidOperationException("catálogo de peças: falta a lista \"pecas\"");
+        var entries = new List<CatalogEntry>();
+        foreach (var e in list.EnumerateArray())
+        {
+            var names = new List<string>();
+            var defaults = new Dictionary<string, double>();
+            if (e.TryGetProperty("parametros", out var parameters) && parameters.ValueKind == JsonValueKind.Array)
+                foreach (var p in parameters.EnumerateArray())
+                {
+                    names.Add(Str(p, "nome"));
+                    if (p.TryGetProperty("padrao", out var d) && d.ValueKind == JsonValueKind.Number) defaults[Str(p, "nome")] = d.GetDouble();
+                }
+            var materials = e.TryGetProperty("materiais", out var ms) && ms.ValueKind == JsonValueKind.Array
+                ? ms.EnumerateArray().Select(m => m.ValueKind == JsonValueKind.String ? m.GetString() ?? "" : "").ToArray() : [];
+            entries.Add(new CatalogEntry(Str(e, "nome"), Str(e, "vfx"), names.ToArray(), defaults, Str(e, "material_padrao"), materials));
+        }
+        return entries;
+    }
+
+    /// <summary>Os padrões da entrada do catálogo desta peça (nulos sem catálogo lido, ou na cópia da arma).</summary>
+    private (IReadOnlyDictionary<string, double>? Parameters, PieceMaterial? Material) CatalogDefaults(PieceDef piece) =>
+        piece.Catalog is { } name && _catalog?.FirstOrDefault(e => e.Name == name) is { } entry
+            ? (entry.Defaults, EffectComposition.MaterialOf(entry.DefaultMaterial)) : (null, null);
+
+    private static string MaterialName(PieceMaterial material) => material switch
+    {
+        PieceMaterial.Glow => "brilho", PieceMaterial.GlowOnTop => "brilho_frente", PieceMaterial.Dark => "sombra", _ => "proprio",
+    };
+
+    /// <summary>A fábrica de malha do Vfx pelo nome que o catálogo dá em "vfx", com os argumentos na ordem do catálogo; nulo = não conheço.</summary>
+    private static Mesh? Factory(string vfx, float[] p) => (vfx, p.Length) switch
+    {
+        ("Sphere", 1) => Vfx.Sphere(p[0]),
+        ("Ring", 2) => Vfx.Ring(p[0], p[1]),
+        ("Band", 3) => Vfx.Band(p[0], p[1], p[2]),
+        ("Arc", 3) => Vfx.Arc(p[0], p[1], p[2]),
+        ("Crescent", 3) => Vfx.Crescent(p[0], p[1], p[2]),
+        ("Lance", 2) => Vfx.Lance(p[0], p[1]),
+        ("Blade", 2) => Vfx.Blade(p[0], p[1]),
+        ("GroundStreak", 2) => Vfx.GroundStreak(p[0], p[1]),
+        _ => null,
+    };
+
+    /// <summary>
+    /// O que o NÓ de uma peça tem de fato, nos eixos da composição: Visible, o GlobalTransform (origem e as três
+    /// colunas), a opacidade (o "fade" da instância, ou 1 − Transparency com o material próprio), o "reveal" e o "tint"
+    /// da instância (na sombra, a cor do material da peça), a ponta da lâmina levada pelo GlobalTransform e se a Mesh é o
+    /// mesmo recurso da arma da mão. Tudo float32 lido do nó, nada da conta.
+    /// </summary>
+    private sealed record PieceNode(bool Visible, Vec3 Origin, Vec3[] Columns, double Opacity, double? Reveal, double[]? Tint, Vec3? Tip, bool? WeaponMesh, double? Transparency)
+    {
+        public Dictionary<string, object?> ToJson()
+        {
+            var d = new Dictionary<string, object?>
+            {
+                ["visivel"] = Visible, ["origem"] = Origin.ToArray(), ["colunas"] = Columns.Select(c => c.ToArray()).ToArray(), ["opacidade"] = Opacity,
+            };
+            if (Reveal is { } reveal) d["revelar"] = reveal;
+            if (Tint is not null) d["tint"] = Tint;
+            if (Tip is { } tip) d["ponta"] = tip.ToArray();
+            if (WeaponMesh is { } same) d["malha_da_arma"] = same;
+            if (Transparency is { } transparency) d["transparencia_do_no"] = transparency;
+            return d;
+        }
+    }
+
+    private PieceNode MeasurePiece(ComposedPieceView view, PieceDef piece, CompositionSpace space)
+    {
+        var g = view.GlobalTransform;
+        Vec3[] columns = [space.DirectionFromWorld(g.Basis.X), space.DirectionFromWorld(g.Basis.Y), space.DirectionFromWorld(g.Basis.Z)];
+        var own = view.Material == PieceMaterial.Own;
+        double opacity;
+        double? reveal = null;
+        double[]? tint = null;
+        if (own) opacity = 1 - (double)view.Transparency;
+        else
+        {
+            opacity = view.GetInstanceShaderParameter("fade").AsSingle();
+            reveal = view.GetInstanceShaderParameter("reveal").AsSingle();
+            var color = view.MaterialColor ?? view.GetInstanceShaderParameter("tint").AsColor();
+            tint = [color.R, color.G, color.B, color.A];
+        }
+        bool? sameMesh = view.IsWeaponCopy
+            ? view.Mesh is { } mesh && _rig.WeaponMesh(piece.WeaponRight) is { } weapon && mesh.GetInstanceId() == weapon.GetInstanceId()
+            : null;
+        return new PieceNode(view.Visible, space.FromWorld(g.Origin), columns, opacity, reveal, tint,
+            view.TipLocal is { } tip ? space.FromWorld(g * tip) : null, sameMesh, own ? view.Transparency : null);
+    }
+
+    /// <summary>
+    /// O nó contra a conta do último Show (<see cref="ComposedPieceView.State"/>): as maiores diferenças de lugar (m),
+    /// de coluna (relativa ao tamanho da peça) e de opacidade, revelar e tint; e se tudo cabe nas tolerâncias deste teste.
+    /// </summary>
+    private (bool Ok, Dictionary<string, object?> Json) NodeAgainstState(ComposedPieceView view, PieceDef piece, CompositionSpace space)
+    {
+        var (s, n) = (view.State, MeasurePiece(view, piece, space));
+        Vec3[] want = [s.Basis.X, s.Basis.Y, s.Basis.Z];
+        var size = Math.Max((want[0].Length + want[1].Length + want[2].Length) / 3, 1e-9);
+        var place = n.Origin.DistanceTo(s.Origin);
+        var column = Enumerable.Range(0, 3).Max(i => n.Columns[i].DistanceTo(want[i])) / size;
+        var opacity = Math.Abs(n.Opacity - s.Opacity);
+        var reveal = n.Reveal is { } r ? Math.Abs(r - s.Reveal) : 0;
+        var tint = n.Tint is { } c ? new[] { Math.Abs(c[0] - s.Tint.X), Math.Abs(c[1] - s.Tint.Y), Math.Abs(c[2] - s.Tint.Z), Math.Abs(c[3] - 1) }.Max() : 0;
+        var ok = n.Visible == s.Alive && place <= PlaceTolerance && column <= ColumnTolerance && opacity <= NodeTolerance && reveal <= NodeTolerance && tint <= NodeTolerance;
+        var json = n.ToJson();
+        json["material"] = MaterialName(view.Material);
+        json["u"] = s.U;
+        json["conta"] = new Dictionary<string, object?>
+        {
+            ["viva"] = s.Alive, ["origem"] = s.Origin.ToArray(), ["colunas"] = want.Select(w => w.ToArray()).ToArray(), ["opacidade"] = s.Opacity, ["revelar"] = s.Reveal,
+            ["tint"] = new[] { s.Tint.X, s.Tint.Y, s.Tint.Z, 1 },
+        };
+        json["diferencas"] = new Dictionary<string, object?>
+        {
+            ["origem_m"] = place, ["coluna_relativa"] = column, ["opacidade"] = opacity, ["revelar"] = reveal, ["tint"] = tint,
+        };
+        json["ok"] = ok;
+        return (ok, json);
+    }
+
+    private readonly Dictionary<string, object?> _format13 = new();
+    private readonly List<string> _format13Lines = new();
+    private bool _format13Ok = true;
+    private bool _sceneReady;
+    private ComposedPieceView? _copy;
+    private PieceDef? _copyPiece;
+    private readonly Dictionary<string, (int Width, int Height, byte[] Rgb)> _photos = new();
+    private readonly List<object?> _photoNodes = new();
+
+    /// <summary>As fotos da Transparency: o nome, o instante (s do clipe; a cópia nasce em 0 e dura 1 s de tempo real) e a opacidade que a curva dá aí.</summary>
+    private static readonly (string Name, double T, double Opacity)[] PhotoPlan =
+        [("sem_a_copia", -0.1, double.NaN), ("opacidade_1", 0, 1), ("opacidade_0_5", 0.5, 0.5), ("opacidade_0", 1, 0)];
+
+    /// <summary>As formas de escrever mal a peça do catálogo dos arquivos 1.3 de teste (<see cref="Derive13"/>): nenhuma pode ser erro de leitura.</summary>
+    private static readonly string[] BadPieces =
+    [
+        "sem_duracao", "duracao_texto", "duracao_zero", "fonte_texto", "fonte_dupla", "catalogo_desconhecido", "parametro_desconhecido", "parametro_texto",
+        "proprio_no_catalogo", "material_desconhecido", "relogio_desconhecido", "relogio_da_curva", "laco_sem_periodo", "repetir_texto", "forma_desconhecida",
+        "chaves_texto", "chaves_fora_de_ordem", "cor_errada", "eixo_desconhecido", "base_curta", "sem_quando", "onde_sem_ancora", "esconder_original",
+        // número que não é finito (1e400, que o leitor lê como infinito), em cada lugar onde a peça lê número
+        "em_infinito", "atraso_infinito", "duracao_infinita", "pivo_infinito", "base_infinita", "parametro_infinito", "chave_tempo_infinito", "chave_valor_infinito",
+        "cor_tempo_infinito",
+    ];
+
+    /// <summary>Marca que o <see cref="Derive12"/> e o <see cref="Derive13"/> trocam por 1e400 no texto do arquivo (número que o JSON aceita e o leitor lê como infinito).</summary>
+    private const string Huge = "__1e400__";
+
+    /// <summary>É o aviso do leitor de que o arquivo tem versão menor acima da que ele conhece?</summary>
+    private static bool IsVersionWarning(string text) => text.Contains("é mais nova que a deste leitor", StringComparison.Ordinal);
+
+    private void Line13(string what, bool ok, string detail)
+    {
+        _format13Ok &= ok;
+        _format13Lines.Add($"{what}: {detail}: {(ok ? "ok" : "FALHA")}");
+    }
+
+    private static string R13(double x) => x.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// O formato 1.3 dentro do Godot, sem pedido da bancada. Primeira parte (sem quadro de espera): o catálogo, o leitor
+    /// e a tabela do jogo; no fim monta a cena com o herói e a arma do primeiro arquivo do jogo, para a segunda parte.
+    /// (a) CATÁLOGO: os nomes de <paramref name="catalogPath"/> são os do adaptador (EffectComposition.PieceCatalog),
+    ///     com os mesmos parâmetros na mesma ordem; cada nome, com os padrões do catálogo, dá a MESMA malha guardada que a
+    ///     fábrica do Vfx que o catálogo aponta (com os argumentos nessa ordem), com caixa e triângulos (anotados); sem
+    ///     os padrões, é recusada com motivo; e os materiais da entrada são nomes que o adaptador conhece.
+    /// (b) ARQUIVO 1.3 × O DO JOGO: cada composição exportada do jogo é copiada para <c>composicoes_do_jogo</c> e
+    ///     regravada em <c>composicoes_1_3</c> com versao_menor 3, uma âncora "heroi" e duas peças (um anel do catálogo e
+    ///     a cópia da arma direita), dentro de <paramref name="outDir"/>. Pela tabela do jogo (AttackTrailTable.Reload) os
+    ///     rastros têm de sair iguais, sem "composição inválida", com as duas peças anotadas em LeftOut.
+    ///     Nenhum arquivo do jogo nem o 1.3 leva o aviso de versão menor mais nova; os mesmos arquivos com versao_menor 4
+    ///     (<c>composicoes_versao_menor_4</c>) levam, com os rastros iguais.
+    /// (c) PEÇA MAL ESCRITA: em <c>composicoes_1_3_peca_mal_escrita</c> cada arquivo leva a peça do catálogo escrita de
+    ///     um jeito errado (<see cref="BadPieces"/>): os rastros têm de sair iguais, sem "composição inválida", com a peça
+    ///     nos avisos; e todas as formas, uma a uma no primeiro arquivo, são lidas sem erro. No fim a tabela volta para a
+    ///     pasta do jogo.
+    /// Devolve { ok, erro }. O roteiro espera alguns quadros e chama <see cref="Format13Fire"/>.
+    /// </summary>
+    public Godot.Collections.Dictionary Format13(string catalogPath, string outDir) => Guard(() =>
+    {
+        // (a) o catálogo
+        _catalog = ReadCatalog(catalogPath, out _catalogSha);
+        var known = EffectComposition.PieceCatalog;
+        var (onlyCatalog, onlyAdapter) = (_catalog.Select(e => e.Name).Except(known.Keys).ToList(), known.Keys.Except(_catalog.Select(e => e.Name)).ToList());
+        Line13("catalogo de pecas x adaptador", onlyCatalog.Count == 0 && onlyAdapter.Count == 0 && _catalog.Select(e => e.Name).Distinct().Count() == _catalog.Count,
+            $"{_catalog.Count} nomes no catalogo, {known.Count} no adaptador, so no catalogo [{string.Join(", ", onlyCatalog)}], so no adaptador [{string.Join(", ", onlyAdapter)}]");
+        var meshes = new List<object?>();
+        var none = new Dictionary<string, double>();
+        foreach (var entry in _catalog)
+        {
+            var sameParameters = known.TryGetValue(entry.Name, out var wanted) && wanted.SequenceEqual(entry.Parameters) && entry.Parameters.All(entry.Defaults.ContainsKey);
+            string? error = null;
+            var mesh = sameParameters ? ComposedPieceView.CatalogMesh(entry.Name, none, entry.Defaults, out error) : null;
+            var direct = sameParameters ? Factory(entry.Factory, entry.Parameters.Select(p => (float)entry.Defaults[p]).ToArray()) : null;
+            var sameMesh = mesh is not null && direct is not null && mesh.GetInstanceId() == direct.GetInstanceId();
+            var box = mesh?.GetAabb();
+            var triangles = mesh is null ? 0 : mesh.GetFaces().Length / 3;
+            var solid = box is { } b && b.Size.Length() > 0 && float.IsFinite(b.Size.Length()) && triangles > 0;
+            string? refusal = null;
+            var refused = !sameParameters || (ComposedPieceView.CatalogMesh(entry.Name, none, null, out refusal) is null && refusal is not null);
+            var materials = EffectComposition.MaterialOf(entry.DefaultMaterial) is { } standard && standard != PieceMaterial.Own && entry.Materials.Contains(entry.DefaultMaterial)
+                && entry.Materials.All(m => EffectComposition.MaterialOf(m) is { } named && named != PieceMaterial.Own);
+            var ok = sameParameters && sameMesh && solid && refused && materials;
+            var arguments = string.Join(", ", entry.Parameters.Select(p => entry.Defaults.TryGetValue(p, out var v) ? $"{p} {R13(v)}" : $"{p} SEM PADRAO"));
+            meshes.Add(new Dictionary<string, object?>
+            {
+                ["nome"] = entry.Name, ["vfx"] = entry.Factory, ["parametros"] = entry.Parameters, ["padroes"] = entry.Defaults, ["ok"] = ok,
+                ["parametros_iguais_aos_do_adaptador"] = sameParameters, ["parametros_do_adaptador"] = wanted, ["erro"] = error,
+                ["mesma_malha_da_fabrica_do_vfx"] = sameMesh, ["triangulos"] = triangles,
+                ["caixa"] = box is { } a ? new Dictionary<string, object?>
+                {
+                    ["de"] = new[] { (double)a.Position.X, a.Position.Y, a.Position.Z }, ["ate"] = new[] { (double)a.End.X, a.End.Y, a.End.Z },
+                    ["tamanho"] = new[] { (double)a.Size.X, a.Size.Y, a.Size.Z },
+                } : null,
+                ["sem_os_padroes"] = refusal, ["material_padrao"] = entry.DefaultMaterial, ["materiais"] = entry.Materials, ["materiais_conhecidos"] = materials,
+            });
+            Line13($"peca do catalogo \"{entry.Name}\"", ok,
+                $"Vfx.{entry.Factory}({arguments}): {(sameParameters ? "parametros na ordem do adaptador" : "PARAMETROS DIFERENTES DOS DO ADAPTADOR")}, "
+                + $"{(sameMesh ? "a mesma malha da fabrica" : "NAO E A MALHA DA FABRICA")}, "
+                + (box is { } x ? $"caixa de ({R13(x.Position.X)}, {R13(x.Position.Y)}, {R13(x.Position.Z)}) a ({R13(x.End.X)}, {R13(x.End.Y)}, {R13(x.End.Z)}) m, {triangles} triangulos" : $"SEM MALHA ({error})")
+                + $", material padrao {entry.DefaultMaterial}{(materials ? "" : " (MATERIAL QUE O ADAPTADOR NAO CONHECE)")}, sem os padroes {(refused ? "e recusada com motivo" : "NAO E RECUSADA")}");
+        }
+        _format13["catalogo"] = new Dictionary<string, object?> { ["sha256"] = _catalogSha, ["so_no_catalogo"] = onlyCatalog, ["so_no_adaptador"] = onlyAdapter, ["pecas"] = meshes };
+
+        // (b) o arquivo 1.3 contra o do jogo, e (c) a peça mal escrita, pela tabela do jogo
+        string Sub(string name)
+        {
+            var dir = System.IO.Path.Combine(outDir, name).Replace('\\', '/');
+            System.IO.Directory.CreateDirectory(dir);
+            return dir;
+        }
+        var (dirGame, dir13, dirBad) = (Sub("composicoes_do_jogo"), Sub("composicoes_1_3"), Sub("composicoes_1_3_peca_mal_escrita"));
+        var sources = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        using (var dir = DirAccess.Open(AttackTrailTable.Folder))
+        {
+            if (dir is null) throw new InvalidOperationException($"não abri a pasta das composições do jogo ({AttackTrailTable.Folder})");
+            foreach (var file in dir.GetFiles().Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase)))
+                sources[file] = Godot.FileAccess.GetFileAsString(AttackTrailTable.Folder + "/" + file);
+        }
+        if (sources.Count == 0) throw new InvalidOperationException($"a pasta das composições do jogo está vazia ({AttackTrailTable.Folder})");
+        var utf8 = new UTF8Encoding(false);
+        var read = new List<object?>();
+        var readOk = true;
+        var badOf = new Dictionary<string, string>();
+        foreach (var (file, text) in sources)
+        {
+            var (text13, bad) = (Derive13(text), BadPieces[badOf.Count % BadPieces.Length]);
+            badOf[file] = bad;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dirGame, file), text, utf8);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir13, file), text13, utf8);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dirBad, file), Derive13(text, bad), utf8);
+            var (old, now) = (EffectComposition.Parse(text), EffectComposition.Parse(text13));
+            var ring = now.Pieces.FirstOrDefault(p => p.Id == "peca_teste");
+            var sword = now.Pieces.FirstOrDefault(p => p.Id == "peca_arma_teste");
+            var hero = now.Anchor("heroi_teste");
+            var ringOk = ring is { Catalog: "anel", Clock: PieceClock.ClipFraction, Follow: true, Duration: 0.6, Material: PieceMaterial.Glow, SpinAxis: 1, IsWeapon: false }
+                && ring.Parameters.Count == 2 && ring.Parameters["raio"] == 0.6 && ring.Parameters["largura"] == 0.12 && ring.BaseDegrees == new Vec3(90, 0, 0)
+                && ring.Angle.Repeat && ring.Spin.Repeat && !ring.Radius.Repeat && ring.Spin.Keys.Count == 2 && ring.Color.Red.Count == 3 && !ring.Color.Repeat;
+            var swordOk = sword is { IsWeapon: true, WeaponRight: true, Clock: PieceClock.RealSeconds, Follow: false, Duration: 1, Material: PieceMaterial.Own, Pivot: 0 }
+                && sword.Opacity.Keys.Count == 2;
+            var heroOk = hero is { Kind: AnchorKind.Hero, Problem: null } && hero.Offset == new Vec3(0, 0.2, 0);
+            var restOk = old.Pieces.Count == 0 && now.Pieces.Count == 2 && now.Trails.Count == old.Trails.Count && now.Bursts.Count == old.Bursts.Count && now.Flashes.Count == old.Flashes.Count
+                && !now.Warnings.Any(IsVersionWarning) && !old.Warnings.Any(IsVersionWarning);
+            readOk &= ringOk && swordOk && heroOk && restOk;
+            read.Add(new Dictionary<string, object?>
+            {
+                ["arquivo"] = file, ["ok"] = ringOk && swordOk && heroOk && restOk, ["peca_do_catalogo_lida"] = ringOk, ["copia_da_arma_lida"] = swordOk, ["ancora_heroi_lida"] = heroOk,
+                ["pecas_no_do_jogo"] = old.Pieces.Count, ["pecas_no_1_3"] = now.Pieces.Select(p => p.Id).ToArray(), ["rastros"] = now.Trails.Count, ["avisos_no_1_3"] = now.Warnings,
+            });
+        }
+        Line13("leitor da composicao no 1.3", readOk,
+            $"{sources.Count} arquivos: a ancora heroi, o anel do catalogo (relogio fracao_clipe, seguir, laco, gradiente) e a copia da arma direita (material proprio) lidos de volta, sem aviso de versao mais nova; no do jogo, nenhuma peca");
+
+        (Dictionary<string, string[]> Trails, List<string> Notes, List<string> LeftOut) Table(string folder)
+        {
+            AttackTrailTable.Reload(folder);
+            var trails = AttackTrailTable.Clips.Keys.OrderBy(k => k, StringComparer.Ordinal).ToDictionary(k => k, k => (AttackTrailTable.For(k) ?? []).Select(Describe).ToArray());
+            return (trails, AttackTrailTable.LastNotes.ToList(), AttackTrailTable.LeftOut.ToList());
+        }
+        List<string> Differences(Dictionary<string, string[]> a, Dictionary<string, string[]> b, string nameB)
+        {
+            var differences = new List<string>();
+            foreach (var clip in a.Keys.Union(b.Keys).OrderBy(k => k, StringComparer.Ordinal))
+            {
+                var (x, y) = (a.GetValueOrDefault(clip), b.GetValueOrDefault(clip));
+                if (x is null || y is null) differences.Add($"{clip}: só {(x is null ? "no " + nameB : "no do jogo")}");
+                else if (!x.SequenceEqual(y)) differences.Add($"{clip}: do jogo = [{string.Join(" | ", x)}]; {nameB} = [{string.Join(" | ", y)}]");
+            }
+            return differences;
+        }
+        try
+        {
+            var (game, t13, bad) = (Table(dirGame), Table(dir13), Table(dirBad));
+            var count = game.Trails.Values.Sum(v => v.Length);
+            int Invalid(List<string> notes) => notes.Count(n => n.Contains("composição inválida", StringComparison.Ordinal));
+
+            // o aviso de versão mais nova: nenhum arquivo do jogo nem o 1.3 o leva em LeftOut; a mesma pasta com versao_menor 4 leva em todos, com os rastros iguais
+            var dirNewer = Sub("composicoes_versao_menor_4");
+            foreach (var (file, text) in sources) System.IO.File.WriteAllText(System.IO.Path.Combine(dirNewer, file), Derive13(text, "versao_4"), utf8);
+            var newer = Table(dirNewer);
+            var diffNewer = Differences(game.Trails, newer.Trails, "versao_menor 4");
+            var (quiet, loud) = (game.LeftOut.Concat(t13.LeftOut).Count(IsVersionWarning), newer.LeftOut.Count(l => l.Contains($"versao_menor 4 é mais nova que a deste leitor ({EffectComposition.MinorVersion})", StringComparison.Ordinal)));
+            _format13["aviso_de_versao_menor"] = new Dictionary<string, object?>
+            {
+                ["versao_menor_do_leitor"] = EffectComposition.MinorVersion, ["avisos_no_jogo_e_no_1_3"] = quiet, ["arquivos_com_aviso_na_versao_4"] = loud, ["de"] = sources.Count,
+                ["diferencas_na_versao_4"] = diffNewer, ["de_fora_na_versao_4"] = newer.LeftOut,
+            };
+            Line13("aviso de versao menor mais nova", quiet == 0 && loud == sources.Count && diffNewer.Count == 0 && Invalid(newer.Notes) == 0,
+                $"o leitor conhece ate a {EffectComposition.MinorVersion}: {quiet} aviso(s) nos arquivos do jogo e nos 1.3; com versao_menor 4, aviso em {loud} de {sources.Count} arquivos, "
+                + $"{diffNewer.Count} rastros diferentes, {Invalid(newer.Notes)} \"composicao invalida\"");
+
+            var diff13 = Differences(game.Trails, t13.Trails, "1.3");
+            var noted = t13.LeftOut.Count(l => l.Contains("2 peça(s) ligada(s) (peca_teste, peca_arma_teste)", StringComparison.Ordinal));
+            var sameNotes13 = game.Notes.SequenceEqual(t13.Notes);
+            Line13("arquivo 1.3 x o do jogo pela tabela do jogo", diff13.Count == 0 && Invalid(t13.Notes) == 0 && sameNotes13 && noted == sources.Count && count > 0 && game.Trails.Count == sources.Count,
+                $"{sources.Count} arquivos, {t13.Trails.Count} clipes, {t13.Trails.Values.Sum(v => v.Length)} rastros, {diff13.Count} diferentes, {Invalid(t13.Notes)} \"composicao invalida\", "
+                + $"avisos {(sameNotes13 ? "iguais" : "DIFERENTES")}, as 2 pecas anotadas em LeftOut em {noted} de {sources.Count} arquivos");
+
+            var diffBad = Differences(game.Trails, bad.Trails, "1.3 com a peça mal escrita");
+            var warned = bad.LeftOut.Count(l => l.Contains("peça peca_teste: ", StringComparison.Ordinal) && l.Contains("1 peça(s) ligada(s) (peca_arma_teste)", StringComparison.Ordinal));
+            var sameNotesBad = game.Notes.SequenceEqual(bad.Notes);
+            Line13("peca mal escrita nao tira o rastro do clipe (pela tabela do jogo)", diffBad.Count == 0 && Invalid(bad.Notes) == 0 && sameNotesBad && warned == sources.Count && count > 0,
+                $"{sources.Count} arquivos ({string.Join(", ", badOf.Values)}), {bad.Trails.Values.Sum(v => v.Length)} rastros, {diffBad.Count} diferentes, {Invalid(bad.Notes)} \"composicao invalida\", "
+                + $"avisos {(sameNotesBad ? "iguais" : "DIFERENTES")}, a peca ruim nos avisos e a boa anotada em {warned} de {sources.Count} arquivos");
+            _format13["arquivo_1_3_x_o_do_jogo"] = new Dictionary<string, object?>
+            {
+                ["pasta_do_jogo"] = AttackTrailTable.Folder, ["arquivos"] = sources.Keys.ToArray(), ["clipes"] = game.Trails.Count, ["rastros"] = count,
+                ["diferencas_no_1_3"] = diff13, ["diferencas_com_a_peca_mal_escrita"] = diffBad, ["forma_errada_de_cada_arquivo"] = badOf,
+                ["avisos_do_jogo"] = game.Notes, ["avisos_1_3"] = t13.Notes, ["avisos_com_a_peca_mal_escrita"] = bad.Notes,
+                ["de_fora_do_jogo"] = game.LeftOut, ["de_fora_1_3"] = t13.LeftOut, ["de_fora_com_a_peca_mal_escrita"] = bad.LeftOut,
+                ["rastros_do_jogo"] = game.Trails, ["leitor"] = read,
+            };
+        }
+        finally
+        {
+            AttackTrailTable.Reload(null); // a tabela volta para a pasta do jogo
+        }
+
+        // todas as formas de escrever mal, uma a uma, no primeiro arquivo: lidas sem erro, a peça fora, um aviso, os rastros lá
+        var first = sources.First();
+        var firstTrails = EffectComposition.Parse(first.Value).Trails.Count;
+        var cases = new List<object?>();
+        var casesOk = 0;
+        foreach (var variant in BadPieces)
+        {
+            string? error = null;
+            EffectComposition? c = null;
+            try { c = EffectComposition.Parse(Derive13(first.Value, variant)); }
+            catch (Exception e) { error = $"{e.GetType().Name}: {e.Message}"; }
+            var warned = c?.Warnings.Where(w => w.StartsWith("peça peca_teste: ", StringComparison.Ordinal)).ToList() ?? [];
+            var ok = c is not null && c.Pieces.Count == 1 && c.Pieces[0].Id == "peca_arma_teste" && warned.Count == 1 && c.Trails.Count == firstTrails;
+            if (ok) casesOk++;
+            cases.Add(new Dictionary<string, object?> { ["caso"] = variant, ["ok"] = ok, ["erro"] = error, ["pecas"] = c?.Pieces.Select(p => p.Id).ToArray(), ["rastros"] = c?.Trails.Count, ["avisos"] = warned });
+        }
+        _format13["pecas_mal_escritas"] = cases;
+        Line13($"peca mal escrita, {BadPieces.Length} formas", casesOk == BadPieces.Length,
+            $"{casesOk} de {BadPieces.Length} em {first.Key} lidas sem erro, com a peca de fora, 1 aviso e os {firstTrails} rastro(s) do arquivo");
+
+        // a âncora "heroi" mal escrita e o esconder_original: false também não são erro
+        string? anchorError = null;
+        EffectComposition? crooked = null, kept = null, endless = null;
+        try
+        {
+            crooked = EffectComposition.Parse(Derive13(first.Value, "ancora_torta"));
+            endless = EffectComposition.Parse(Derive13(first.Value, "ancora_infinita"));
+            kept = EffectComposition.Parse(Derive13(first.Value, "esconder_original_falso"));
+        }
+        catch (Exception e) { anchorError = $"{e.GetType().Name}: {e.Message}"; }
+        var crookedOk = crooked is not null && crooked.Trails.Count == firstTrails && crooked.Anchor("heroi_teste") is { Kind: AnchorKind.Hero, Problem: not null, Offset: null }
+            && endless is not null && endless.Trails.Count == firstTrails && endless.Anchor("heroi_teste") is { Kind: AnchorKind.Hero, Problem: not null, Offset: null };
+        var keptOk = kept is not null && kept.Pieces.Count == 2 && !kept.Warnings.Any(w => w.StartsWith("peça ", StringComparison.Ordinal));
+        _format13["ancora_heroi_mal_escrita"] = new Dictionary<string, object?> { ["ok"] = crookedOk, ["erro"] = anchorError, ["problema"] = crooked?.Anchor("heroi_teste")?.Problem };
+        Line13("ancora heroi com o deslocamento mal escrito ou nao finito e esconder_original false", crookedOk && keptOk,
+            $"{(crookedOk ? "a ancora (texto no lugar dos numeros, e 1e400) e lida com o problema anotado, sem erro de leitura" : "A ANCORA DERRUBOU A LEITURA OU FICOU SEM O PROBLEMA")}; "
+            + $"{(keptOk ? "esconder_original false e lido como peca normal" : "ESCONDER_ORIGINAL FALSE NAO FOI LIDO COMO PECA NORMAL")}{(anchorError is null ? "" : " (" + anchorError + ")")}");
+
+        // a cena para a segunda parte: o herói com a arma do primeiro arquivo; a câmera olha a cópia de lado e de cima
+        try
+        {
+            _c = EffectComposition.Parse(Derive13(first.Value));
+            (_cameraAt, _cameraTarget, _fov) = (new Vec3(3.3, 1.5, -1.8), new Vec3(1.5, 0.8, 0), 45);
+            BuildScene();
+            // sem sombra projetada: a foto compara só a cópia, não a sombra dela no chão
+            foreach (var light in _scene.GetChildren().OfType<DirectionalLight3D>()) light.ShadowEnabled = false;
+            _sceneReady = true;
+        }
+        catch (Exception e)
+        {
+            Line13("cena com o heroi e a arma", false, $"nao montei a cena ({e.Message}): a peca no no, a copia da arma e a Transparency NAO foram conferidas");
+        }
+        return new Godot.Collections.Dictionary { ["ok"] = true };
+    });
+
+    /// <summary>
+    /// Segunda parte do formato 1.3, com a cena já montada e alguns quadros passados (a pose do herói assentou):
+    /// (d) A PEÇA NO NÓ: o anel do arquivo 1.3 armado com cada material (brilho, brilho_frente, sombra), a 1,8×, com a
+    ///     âncora do herói: o GlobalTransform, o fade, o reveal e o tint (na sombra, a cor do material) lidos de volta
+    ///     batem com a conta; depois do fim o nó sai.
+    /// (e) O QUE NÃO PODE APARECER: velocidade que não serve é recusada; parâmetro ou material que faltam sem os padrões
+    ///     do catálogo, mão sem arma e disparo com erro devolvem nulo com motivo; nenhum deixa nó.
+    /// (f) A CÓPIA DA ARMA: a Mesh do nó é o mesmo recurso da arma da mão, sem material por cima; o cabo fica no ponto da
+    ///     órbita, a lâmina no +Y da peça e o comprimento é k × o da malha. Fica na cena para as fotos.
+    /// Devolve { ok, erro, fotos } (quantas fotos o roteiro tira: <see cref="Format13Pose"/> e <see cref="Format13Photo"/>).
+    /// </summary>
+    public Godot.Collections.Dictionary Format13Fire() => Guard(() =>
+    {
+        if (!_sceneReady) return new Godot.Collections.Dictionary { ["ok"] = true, ["fotos"] = 0 };
+        var pose = _rig.Snapshot(_c, 0);
+        var ring = _c.Pieces.First(p => p.Id == "peca_teste");
+        var sword = _c.Pieces.First(p => p.Id == "peca_arma_teste");
+        if (_c.PieceAnchor(ring, pose).P is not { } anchor)
+        {
+            Line13("peca no no", false, "a ancora heroi nao resolveu na cena: a peca no no, a copia da arma e a Transparency NAO foram conferidas");
+            return new Godot.Collections.Dictionary { ["ok"] = true, ["fotos"] = 0 };
+        }
+
+        // (d) a peça do catálogo no nó, com cada material
+        const double speed = 1.8;
+        var shot = new PieceShot(0.1 * _duration, anchor);
+        var onNode = new List<object?>();
+        foreach (var material in new[] { PieceMaterial.Glow, PieceMaterial.GlowOnTop, PieceMaterial.Dark })
+        {
+            var piece = ring with { Material = material };
+            var view = ComposedPieceView.Fire(_scene, piece, shot, _duration, _space, _rig, out var error, speed);
+            if (view is null) { Line13($"peca do catalogo no no, material {MaterialName(material)}", false, $"nao foi criada ({error})"); continue; }
+            var t = shot.S + 0.31 * _duration; // relógio fracao_clipe: u = 0,31, depois de uma volta do ângulo e três do giro
+            var alive = view.Show(t, anchor, _space);
+            var (ok, json) = NodeAgainstState(view, piece, _space);
+            var named = view.Material == material && (material == PieceMaterial.Dark
+                ? view.MaterialOverride is ShaderMaterial dark && dark != Vfx.Dark(Colors.Black) && dark.Shader == Vfx.Dark(Colors.Black).Shader
+                : view.MaterialOverride == Vfx.Glow(onTop: material == PieceMaterial.GlowOnTop));
+            var end = view.End;
+            var gone = !view.Show(end + 0.1) && view.IsQueuedForDeletion();
+            var d = (Dictionary<string, object?>)json["diferencas"]!;
+            json["t"] = t;
+            json["fim_s"] = end;
+            json["material_do_vfx"] = named;
+            json["saiu_depois_do_fim"] = gone;
+            onNode.Add(json);
+            Line13($"peca do catalogo no no, material {MaterialName(material)}", alive && ok && named && gone,
+                $"origem a {R13((double)d["origem_m"]!)} m da conta, colunas a {R13((double)d["coluna_relativa"]!)} (relativo), opacidade a {R13((double)d["opacidade"]!)}, "
+                + $"revelar a {R13((double)d["revelar"]!)}, tint a {R13((double)d["tint"]!)} ({(material == PieceMaterial.Dark ? "a cor do material da peca: a sombra nao tem tint por instancia" : "por instancia")}), "
+                + $"{(named ? "material do Vfx" : "MATERIAL QUE NAO E O DO VFX")}; depois do fim {(gone ? "o no sai" : "O NO FICA")}");
+        }
+        _format13["peca_no_no"] = new Dictionary<string, object?>
+        {
+            ["velocidade_do_golpe"] = speed, ["tolerancia_do_lugar_m"] = PlaceTolerance, ["tolerancia_da_coluna_relativa"] = ColumnTolerance, ["tolerancia_dos_parametros"] = NodeTolerance, ["casos"] = onNode,
+        };
+
+        // (e) o que não pode aparecer não deixa nó
+        var children = _scene.GetChildCount();
+        var refusedSpeeds = 0;
+        foreach (var bad in new[] { 0.0, -1.0, double.NaN, double.PositiveInfinity })
+        {
+            try { ComposedPieceView.Fire(_scene, ring, shot, _duration, _space, _rig, out _, bad); }
+            catch (ArgumentOutOfRangeException) { refusedSpeeds++; }
+        }
+        var cannot = new List<(string What, PieceDef Piece, PieceShot Shot)>
+        {
+            ("parametro que falta, sem os padroes do catalogo", ring with { Parameters = new Dictionary<string, double> { ["raio"] = 0.6 } }, shot),
+            ("material que falta, sem o padrao do catalogo", ring with { Material = null }, shot),
+            ("disparo com erro", ring, new PieceShot(double.NaN, Vec3.Zero, "o evento de teste não existe")),
+        };
+        if (!_rig.HasWeapon(false)) cannot.Add(("copia da arma da mao esquerda, que esta vazia", sword with { WeaponRight = false }, shot));
+        var reasons = new List<object?>();
+        var refusedPieces = 0;
+        foreach (var (what, piece, at) in cannot)
+        {
+            var view = ComposedPieceView.Fire(_scene, piece, at, _duration, _space, _rig, out var error);
+            if (view is null && error is not null) refusedPieces++;
+            reasons.Add(new Dictionary<string, object?> { ["caso"] = what, ["recusada"] = view is null, ["motivo"] = error });
+        }
+        var noOrphan = _scene.GetChildCount() == children;
+        _format13["peca_que_nao_pode_aparecer"] = new Dictionary<string, object?> { ["velocidades_recusadas"] = refusedSpeeds, ["de"] = 4, ["casos"] = reasons, ["sem_no_solto"] = noOrphan };
+        Line13("peca que nao pode aparecer", refusedSpeeds == 4 && refusedPieces == cannot.Count && noOrphan,
+            $"{refusedSpeeds} de 4 velocidades que nao servem recusadas; {refusedPieces} de {cannot.Count} pecas devolvidas nulas com motivo ({string.Join("; ", cannot.Select(c => c.What))}); "
+            + (noOrphan ? "nenhum no criado" : "FICOU NO SOLTO"));
+
+        // (f) a cópia da arma
+        _copyPiece = sword;
+        var swordShot = new PieceShot(0, anchor);
+        _copy = ComposedPieceView.Fire(_scene, sword, swordShot, _duration, _space, _rig, out var why);
+        if (_copy is null)
+        {
+            Line13("copia da arma", false, $"nao foi criada ({why}): a Transparency NAO foi conferida");
+            return new Godot.Collections.Dictionary { ["ok"] = true, ["fotos"] = 0 };
+        }
+        _copy.Show(0);
+        var (nodeOk, copyJson) = NodeAgainstState(_copy, sword, _space);
+        var node = MeasurePiece(_copy, sword, _space);
+        var (grip, tip) = _rig.BladeAxis(true)!.Value;
+        var g = _copy.GlobalTransform;
+        var (gripAt, tipAt) = (_space.FromWorld(g * grip), _space.FromWorld(g * tip));
+        var wantGrip = anchor + new Vec3(1.5, 0, 0); // raio 1,5, altura 0, ângulo 0, pivô 0: o cabo fica no ponto da órbita
+        var k = _rig.WeaponScale(true) ?? double.NaN;
+        var meshLength = CompositionSpace.Wide(tip).DistanceTo(CompositionSpace.Wide(grip));
+        var copyLength = tipAt.DistanceTo(gripAt);
+        var lengthGap = Math.Abs(copyLength - k * meshLength) / Math.Max(k * meshLength, 1e-9);
+        var up = copyLength > 0 ? (tipAt.Y - gripAt.Y) / copyLength : double.NaN;
+        var hand = _rig.BladeWorld(true, false) is { } inHand ? (double)inHand.Grip.DistanceTo(inHand.Tip) : double.NaN;
+        var columns = _rig.WeaponColumns(true);
+        var plain = _copy.MaterialOverride is null && _copy.MaterialOverlay is null
+            && Enumerable.Range(0, _copy.GetSurfaceOverrideMaterialCount()).All(i => _copy.GetSurfaceOverrideMaterial(i) is null);
+        var copyOk = nodeOk && node.WeaponMesh == true && plain && gripAt.DistanceTo(wantGrip) <= PlaceTolerance && lengthGap <= ColumnTolerance && up >= 1 - ColumnTolerance
+            && node.Transparency == 0 && _copy.Material == PieceMaterial.Own;
+        copyJson["cabo"] = gripAt.ToArray();
+        copyJson["cabo_esperado"] = wantGrip.ToArray();
+        copyJson["k"] = Number(k);
+        copyJson["colunas_do_no_da_arma"] = columns is { } c3 ? new[] { c3.X, c3.Y, c3.Z } : null;
+        copyJson["comprimento_da_lamina_na_malha"] = meshLength;
+        copyJson["comprimento_da_lamina_da_copia_m"] = copyLength;
+        copyJson["comprimento_contra_k_vezes_a_malha_relativo"] = Number(lengthGap);
+        copyJson["comprimento_da_lamina_da_arma_da_mao_m"] = Number(hand);
+        copyJson["copia_sobre_a_arma_da_mao"] = Number(copyLength / hand);
+        copyJson["lamina_no_mais_y_da_peca"] = Number(up);
+        copyJson["sem_material_por_cima"] = plain;
+        copyJson["ok"] = copyOk;
+        _format13["copia_da_arma"] = copyJson;
+        Line13("copia da arma: malha, lugar, quadro e tamanho", copyOk,
+            $"{(node.WeaponMesh == true ? "a Mesh do no e o mesmo recurso da arma da mao" : "A MESH NAO E A DA ARMA DA MAO")}, {(plain ? "sem material por cima" : "COM MATERIAL POR CIMA")}, "
+            + $"cabo a {R13(gripAt.DistanceTo(wantGrip))} m do ponto da orbita, lamina no +Y da peca (cosseno {R13(up)}), comprimento {R13(copyLength)} m = k {R13(k)} x a malha "
+            + $"(diferenca relativa {R13(lengthGap)}); a arma da mao mede {R13(hand)} m (a copia e {R13(copyLength / hand)} x ela; medida, nao entra no veredito)");
+        return new Godot.Collections.Dictionary { ["ok"] = true, ["fotos"] = PhotoPlan.Length };
+    });
+
+    /// <summary>Leva a cópia da arma ao instante da foto i e devolve o nome da foto (o roteiro espera e fotografa).</summary>
+    public string Format13Pose(int index)
+    {
+        var (name, t, opacity) = PhotoPlan[index];
+        if (_copy is null || !IsInstanceValid(_copy)) return name;
+        _copy.Show(t);
+        _photoNodes.Add(new Dictionary<string, object?>
+        {
+            ["foto"] = name, ["t"] = t, ["opacidade_da_curva"] = Number(opacity), ["visivel"] = _copy.Visible, ["transparencia_do_no"] = (double)_copy.Transparency,
+            ["ok"] = double.IsNaN(opacity) ? !_copy.Visible : _copy.Visible && Math.Abs(1 - _copy.Transparency - opacity) <= NodeTolerance,
+        });
+        return name;
+    }
+
+    /// <summary>Guarda a foto i (nulo = o Godot não deu imagem: sem tela).</summary>
+    public void Format13Photo(int index, Image? image)
+    {
+        if (image is null || image.IsEmpty()) return;
+        image.Convert(Image.Format.Rgb8);
+        _photos[PhotoPlan[index].Name] = (image.GetWidth(), image.GetHeight(), image.GetData());
+    }
+
+    /// <summary>Leva a cópia da arma para depois do fim: ela tem de sair da cena sozinha. O roteiro espera e chama <see cref="Format13Close"/>.</summary>
+    public void Format13Finish()
+    {
+        if (_copy is not null && IsInstanceValid(_copy)) _copy.Show(_copy.End + 0.1);
+    }
+
+    /// <summary>
+    /// Fecha o formato 1.3: (g) A TRANSPARENCY, pelas fotos: nos pixels que a cópia cobre com opacidade 1, quanto da
+    /// diferença contra a cena sem a cópia sobra com opacidade 0,5 e com 0 (ver <see cref="PixelChange"/>,
+    /// <see cref="MinFootprint"/>, <see cref="GoneAtMost"/>, <see cref="HalfFrom"/>); e o que a propriedade Transparency do
+    /// nó tinha em cada foto. (h) NENHUM NÓ NO FIM. Devolve { ok, tudo_ok, linhas, texto } com o arquivo de resultado
+    /// (formato "godot-formato-1-3", versão 1).
+    /// </summary>
+    public Godot.Collections.Dictionary Format13Close() => Guard(() =>
+    {
+        if (_copy is not null)
+        {
+            var nodesOk = _photoNodes.Count == PhotoPlan.Length && _photoNodes.All(n => n is Dictionary<string, object?> d && d["ok"] is true);
+            var transparency = new Dictionary<string, object?>
+            {
+                ["no"] = _photoNodes, ["fotos"] = PhotoPlan.Where(p => _photos.ContainsKey(p.Name)).Select(p => $"formato_1_3_{p.Name}.png").ToArray(),
+                ["pixel_muda_acima_de"] = PixelChange, ["minimo_de_pixels_cobertos"] = MinFootprint, ["some_ate"] = GoneAtMost, ["meio_de"] = HalfFrom, ["meio_ate"] = HalfTo,
+            };
+            _format13["transparency"] = transparency;
+            var missing = PhotoPlan.Where(p => !_photos.ContainsKey(p.Name)).Select(p => p.Name).ToList();
+            if (missing.Count > 0)
+                Line13("Transparency na copia da arma", false, $"sem imagem de {string.Join(", ", missing)} (o Godot nao deu a tela: rode com janela, sem --headless); no no, a propriedade {(nodesOk ? "acompanha" : "NAO acompanha")} 1 - opacidade");
+            else
+            {
+                var (none, full, half, zero) = (_photos["sem_a_copia"], _photos["opacidade_1"], _photos["opacidade_0_5"], _photos["opacidade_0"]);
+                var sameSize = new[] { full, half, zero }.All(p => p.Width == none.Width && p.Height == none.Height && p.Rgb.Length == none.Rgb.Length);
+                long covered = 0, sumFull = 0, sumHalf = 0, sumZero = 0, leftover = 0;
+                if (sameSize)
+                    for (var i = 0; i + 2 < none.Rgb.Length; i += 3)
+                    {
+                        int Gap(byte[] photo) => Math.Abs(photo[i] - none.Rgb[i]) + Math.Abs(photo[i + 1] - none.Rgb[i + 1]) + Math.Abs(photo[i + 2] - none.Rgb[i + 2]);
+                        var (dFull, dZero) = (Gap(full.Rgb), Gap(zero.Rgb));
+                        if (dZero > PixelChange) leftover++;
+                        if (dFull <= PixelChange) continue;
+                        covered++;
+                        sumFull += dFull;
+                        sumHalf += Gap(half.Rgb);
+                        sumZero += dZero;
+                    }
+                var (leftHalf, leftZero) = (sumFull > 0 ? (double)sumHalf / sumFull : double.NaN, sumFull > 0 ? (double)sumZero / sumFull : double.NaN);
+                var seen = sameSize && covered >= MinFootprint;
+                var works = seen && leftZero <= GoneAtMost && leftHalf >= HalfFrom && leftHalf <= HalfTo;
+                transparency["tela_px"] = new[] { none.Width, none.Height };
+                transparency["pixels_cobertos_pela_copia"] = covered;
+                transparency["sobra_com_opacidade_0_5"] = Number(leftHalf);
+                transparency["sobra_com_opacidade_0"] = Number(leftZero);
+                transparency["pixels_que_ainda_mudam_com_opacidade_0"] = leftover;
+                transparency["funciona"] = works;
+                Line13("Transparency na copia da arma", works && nodesOk,
+                    !sameSize ? "as fotos sairam com tamanhos diferentes"
+                    : !seen ? $"a copia cobre so {covered} pixels com opacidade 1 (minimo {MinFootprint}): nao apareceu na foto, nada a concluir"
+                    : $"a copia cobre {covered} pixels; da diferenca contra a cena sem ela sobra {R13(leftHalf)} com opacidade 0,5 (esperado de {R13(HalfFrom)} a {R13(HalfTo)}) e {R13(leftZero)} com opacidade 0 "
+                        + $"(esperado ate {R13(GoneAtMost)}); {leftover} pixels ainda mudam com opacidade 0; no no, a propriedade {(nodesOk ? "acompanha" : "NAO acompanha")} 1 - opacidade: "
+                        + (works ? "a Transparency apaga a copia com o material proprio" : "A TRANSPARENCY NAO APAGA A COPIA COMO O CONTRATO SUPOE"));
+            }
+        }
+        var left = CountEffectNodes();
+        Line13("nos de efeito no fim", left == 0, $"{left}");
+        var body = new Dictionary<string, object?>
+        {
+            ["formato"] = Format13Report, ["versao"] = ContractVersion, ["ok"] = _format13Ok,
+            ["unidades"] = "m do jogo nos eixos da composição (+X frente do herói, +Y cima, +Z direita); caixa da malha no espaço da malha; cores de 0 a 1; t em s do clipe",
+        };
+        foreach (var (key, value) in _format13) body[key] = value;
+        body["nos_de_efeito_no_fim"] = left;
+        body["qualidade_dos_graficos"] = GraphicsSettings.Level.Name;
+        body["versao_godot"] = Engine.GetVersionInfo()["string"].AsString();
+        body["linhas"] = _format13Lines;
+        return new Godot.Collections.Dictionary
+        {
+            ["ok"] = true, ["tudo_ok"] = _format13Ok, ["linhas"] = new Godot.Collections.Array<string>(_format13Lines),
+            ["texto"] = JsonSerializer.Serialize(body, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }),
+        };
+    });
+
+    /// <summary>
+    /// A composição regravada como arquivo 1.3 de teste: versao_menor 3, a âncora "heroi_teste" (0,2 m acima do chão) e
+    /// duas peças presas ao acerto (ou a 50% do clipe): "peca_teste", um anel do catálogo com o relógio "fracao_clipe",
+    /// seguir, laço no ângulo e no giro, gradiente e todos os campos escritos; e "peca_arma_teste", a cópia da arma
+    /// direita em "real_s", parada a 1,5 m na frente do herói, que apaga em 1 s (material omitido = "proprio").
+    /// NÃO É EFEITO DE HABILIDADE NENHUMA: são valores de teste, nunca gravados no jogo nem na bancada.
+    /// <paramref name="variant"/> escreve mal a peça do catálogo (um nome de <see cref="BadPieces"/>), ou "ancora_torta"
+    /// (o deslocamento da âncora vira texto), "ancora_infinita" (o deslocamento com 1e400), "esconder_original_falso",
+    /// ou "versao_4" (o mesmo arquivo com versao_menor 4, acima do que o leitor conhece).
+    /// </summary>
+    private static string Derive13(string text, string variant = "")
+    {
+        static JsonObject Val(JsonNode? v) => new() { ["valor"] = v, ["origem"] = "teste" };
+        static JsonObject Curve(bool repeat, params JsonArray[] keys)
+        {
+            var curve = new JsonObject { ["chaves"] = new JsonArray(keys) };
+            if (repeat) curve["repetir"] = true;
+            return Val(curve);
+        }
+        var c = JsonNode.Parse(text)!.AsObject();
+        c["versao_menor"] = variant == "versao_4" ? 4 : 3;
+        c["ancoras"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "heroi_teste", ["tipo"] = "heroi",
+            ["deslocamento"] = variant == "ancora_torta" ? "no peito" : variant == "ancora_infinita" ? new JsonArray(0, Huge, 0) : new JsonArray(0, 0.2, 0),
+        });
+        var hit = c["eventos"]?.AsArray().FirstOrDefault(e => (string?)e!["tipo"] == "acerto");
+        JsonObject When() => hit is null ? new JsonObject { ["em"] = Val(0.5) } : new JsonObject { ["evento"] = (string?)hit["id"], ["atraso_s"] = Val(0) };
+        var ring = new JsonObject
+        {
+            ["id"] = "peca_teste", ["bloco"] = "peca", ["ligado"] = true, ["no_jogo_hoje"] = false,
+            ["fonte"] = new JsonObject { ["catalogo"] = "anel", ["parametros"] = new JsonObject { ["raio"] = Val(0.6), ["largura"] = Val(0.12) } },
+            ["quando"] = When(), ["duracao"] = Val(0.6), ["tempo"] = "fracao_clipe",
+            ["onde"] = new JsonObject { ["ancora"] = "heroi_teste", ["seguir"] = Val(true) },
+            ["raio"] = Curve(false, new JsonArray(0, 0.2), new JsonArray(0.6, 0.9)),
+            ["altura"] = Curve(false, new JsonArray(0, 0.7)),
+            ["angulo"] = Curve(true, new JsonArray(0, 0), new JsonArray(0.2, 360)),
+            ["base"] = Val(new JsonArray(90, 0, 0)), ["eixo_do_giro"] = Val("y"),
+            ["giro"] = Curve(true, new JsonArray(0, 0), new JsonArray(0.1, 360)),
+            ["escala"] = Curve(false, new JsonArray(0, 0.5, "sai_cubica"), new JsonArray(0.6, 1.5)),
+            ["opacidade"] = Curve(false, new JsonArray(0, 1), new JsonArray(0.6, 0)),
+            ["material"] = Val("brilho"),
+            ["cor"] = Curve(false, new JsonArray(0, "#ffffff"), new JsonArray(0.3, "#ffb040", "sai_cubica"), new JsonArray(0.6, "#ff4010")),
+            ["forca"] = Curve(false, new JsonArray(0, 2)),
+            ["revelar"] = Curve(false, new JsonArray(0, 2)),
+        };
+        JsonObject Inner(string key) => ring[key]!["valor"]!.AsObject();
+        switch (variant)
+        {
+            case "sem_duracao": ring.Remove("duracao"); break;
+            case "duracao_texto": ring["duracao"] = Val("meio segundo"); break;
+            case "duracao_zero": ring["duracao"] = Val(0); break;
+            case "fonte_texto": ring["fonte"] = "anel"; break;
+            case "fonte_dupla": ring["fonte"]!["arma"] = "direita"; break;
+            case "catalogo_desconhecido": ring["fonte"]!["catalogo"] = "estrela"; break;
+            case "parametro_desconhecido": ring["fonte"]!["parametros"]!["graus"] = Val(90); break;
+            case "parametro_texto": ring["fonte"]!["parametros"]!["raio"] = Val("largo"); break;
+            case "proprio_no_catalogo": ring["material"] = Val("proprio"); break;
+            case "material_desconhecido": ring["material"] = Val("vidro"); break;
+            case "relogio_desconhecido": ring["tempo"] = "quadros"; break;
+            case "relogio_da_curva": Inner("giro")["tempo"] = "real_s"; break;
+            case "laco_sem_periodo": ring["giro"] = Curve(true, new JsonArray(0, 90)); break;
+            case "repetir_texto": Inner("giro")["repetir"] = "sim"; break;
+            case "forma_desconhecida": ring["escala"] = Curve(false, new JsonArray(0, 0.5, "entra_cubica"), new JsonArray(0.6, 1.5)); break;
+            case "chaves_texto": Inner("raio")["chaves"] = "0"; break;
+            case "chaves_fora_de_ordem": ring["raio"] = Curve(false, new JsonArray(0.6, 0.9), new JsonArray(0, 0.2)); break;
+            case "cor_errada": ring["cor"] = Curve(false, new JsonArray(0, "#12")); break;
+            case "eixo_desconhecido": ring["eixo_do_giro"] = Val("w"); break;
+            case "base_curta": ring["base"] = Val(new JsonArray(90, 0)); break;
+            case "sem_quando": ring.Remove("quando"); break;
+            case "onde_sem_ancora": ring["onde"] = new JsonObject { ["contato"] = "direita" }; break;
+            case "esconder_original": ring["esconder_original"] = Val(true); break;
+            case "em_infinito": ring["quando"] = new JsonObject { ["em"] = Val(Huge) }; break;
+            case "atraso_infinito": ring["quando"] = new JsonObject { ["evento"] = (string?)hit?["id"] ?? "acerto", ["atraso_s"] = Val(Huge) }; break;
+            case "duracao_infinita": ring["duracao"] = Val(Huge); break;
+            case "pivo_infinito": ring["fonte"] = new JsonObject { ["arma"] = "direita", ["pivo"] = Val(Huge) }; break;
+            case "base_infinita": ring["base"] = Val(new JsonArray(90, Huge, 0)); break;
+            case "parametro_infinito": ring["fonte"]!["parametros"]!["raio"] = Val(Huge); break;
+            case "chave_tempo_infinito": ring["raio"] = Curve(false, new JsonArray(0, 0.2), new JsonArray(Huge, 0.9)); break;
+            case "chave_valor_infinito": ring["raio"] = Curve(false, new JsonArray(0, Huge)); break;
+            case "cor_tempo_infinito": ring["cor"] = Curve(false, new JsonArray(0, "#ffffff"), new JsonArray(Huge, "#ff4010")); break;
+            case "esconder_original_falso": ring["esconder_original"] = Val(false); break;
+        }
+        var trilhas = c["trilhas"]!.AsArray();
+        trilhas.Add(ring);
+        trilhas.Add(new JsonObject
+        {
+            ["id"] = "peca_arma_teste", ["bloco"] = "peca", ["ligado"] = true, ["no_jogo_hoje"] = false,
+            ["fonte"] = new JsonObject { ["arma"] = "direita", ["pivo"] = Val(0) },
+            ["quando"] = new JsonObject { ["em"] = Val(0) }, ["duracao"] = Val(1), ["tempo"] = "real_s",
+            ["onde"] = new JsonObject { ["ancora"] = "heroi_teste" },
+            ["raio"] = Curve(false, new JsonArray(0, 1.5)),
+            ["opacidade"] = Curve(false, new JsonArray(0, 1), new JsonArray(1, 0)),
+        });
+        return c.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace('"' + Huge + '"', "1e400");
     }
 
     // ---- miudezas ------------------------------------------------------------------------------------------------------------

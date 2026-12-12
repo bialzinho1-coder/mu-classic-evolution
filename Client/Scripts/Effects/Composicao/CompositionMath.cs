@@ -3,8 +3,9 @@ using System.Collections.Generic;
 
 namespace MUClassicEvolution.Client.Effects.Composicao;
 
-// Espelho de Tools/Bancada/pagina/rajada.js, rastro.js, alvo.js, tempo.js e, desde a F2-E2, curvas.js e clarao.js (a
-// CURVA de chaves e o clarão). Mudou aqui ou lá, rode os dois:
+// Espelho de Tools/Bancada/pagina/rajada.js, rastro.js, alvo.js, tempo.js, desde a F2-E2 curvas.js e clarao.js (a
+// CURVA de chaves e o clarão) e, desde a F2-E3, peca.js (o relógio da peça, o laço da curva, o gradiente, a
+// transformação da peça e o quadro canônico da arma). Mudou aqui ou lá, rode os dois:
 //  - o teste permanente desta conta, que não precisa do Godot: Tools/Efeitos/TesteComposicao (o comando está no cabeçalho
 //    de Program.cs; os números da bancada ficam em esperado.json, regravado por gerar_esperado.mjs);
 //  - `node Tools/Bancada/cli.mjs comparar-godot`, depois de medir de novo no Godot (Tools/Efeitos/composicao_godot.gd).
@@ -46,6 +47,38 @@ public readonly record struct Vec3(double X, double Y, double Z)
 
     public double[] ToArray() => [X, Y, Z];
 }
+
+/// <summary>
+/// Matriz 3×3 em double, guardada por COLUNAS (X, Y, Z = para onde vão os três eixos). É a parte linear da transformação
+/// da peça (F2-E3): giro e escala, nos eixos da composição.
+/// </summary>
+public readonly record struct Mat3(Vec3 X, Vec3 Y, Vec3 Z)
+{
+    public static readonly Mat3 Identity = new(new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1));
+
+    /// <summary>A matriz escrita por linhas, como no contrato (<c>[[a,b,c],[d,e,f],[g,h,i]]</c>).</summary>
+    public static Mat3 FromRows(Vec3 r0, Vec3 r1, Vec3 r2) => new(new Vec3(r0.X, r1.X, r2.X), new Vec3(r0.Y, r1.Y, r2.Y), new Vec3(r0.Z, r1.Z, r2.Z));
+
+    /// <summary>A linha i (0, 1 ou 2).</summary>
+    public Vec3 Row(int i) => i switch { 0 => new Vec3(X.X, Y.X, Z.X), 1 => new Vec3(X.Y, Y.Y, Z.Y), _ => new Vec3(X.Z, Y.Z, Z.Z) };
+
+    public static Vec3 operator *(Mat3 m, Vec3 v) => m.X * v.X + m.Y * v.Y + m.Z * v.Z;
+    public static Mat3 operator *(Mat3 a, Mat3 b) => new(a * b.X, a * b.Y, a * b.Z);
+    public static Mat3 operator *(Mat3 m, double k) => new(m.X * k, m.Y * k, m.Z * k);
+}
+
+/// <summary>O relógio de uma peça: s de tempo real desde o disparo ("real_s") ou fração do clipe desde o disparo ("fracao_clipe").</summary>
+public enum PieceClock { RealSeconds, ClipFraction }
+
+/// <summary>
+/// O quadro canônico da arma (<see cref="CompositionMath.BladeFrame"/>): <c>Axis</c> = o eixo da lâmina no espaço da
+/// malha (0 = X, 1 = Y, 2 = Z), <c>Sense</c> = 1 se a ponta está no lado positivo dele e −1 se no negativo, <c>Pc</c> =
+/// a matriz que leva a lâmina para o +Y da peça, <c>Pivot</c> = o ponto da lâmina em torno do qual a cópia gira (espaço da malha).
+/// </summary>
+public readonly record struct WeaponFrame(int Axis, int Sense, Mat3 Pc, Vec3 Pivot);
+
+/// <summary>O que a transformação da peça precisa da arma: <c>K</c> = o tamanho dela no mundo do herói, mais <c>Pc</c> e <c>Pivot</c> do <see cref="WeaponFrame"/>.</summary>
+public readonly record struct WeaponFit(double K, Mat3 Pc, Vec3 Pivot);
 
 /// <summary>Sorteio com semente (mulberry32, inteiros de 32 bits sem sinal): a mesma sequência do <c>sorteio</c> do rajada.js.</summary>
 public sealed class Mulberry32(uint seed)
@@ -290,6 +323,154 @@ public static class CompositionMath
     /// <summary>s do clipe em que o clarão acaba: disparo + T da última chave·v (o <see cref="BurstEnd"/> com essa vida).</summary>
     public static double FlashEnd(IReadOnlyList<CurveKey> keys, double shot, double strikeSpeed = DefaultStrikeSpeed) =>
         BurstEnd(shot, keys[keys.Count - 1].T, strikeSpeed);
+
+    // ---- peça (peca.js; contrato da F2-E3, seção 2) --------------------------------------------------------------------
+
+    /// <summary>O relógio pelo nome do formato ("real_s" ou "fracao_clipe"); nulo se o nome é outro.</summary>
+    public static PieceClock? ClockOf(string name) => name switch { "real_s" => PieceClock.RealSeconds, "fracao_clipe" => PieceClock.ClipFraction, _ => null };
+
+    /// <summary>
+    /// O tempo da peça em t (s do clipe), no relógio dela. "real_s": u = (t − disparo) ÷ v, s de tempo real (a
+    /// <see cref="Age"/> do clarão). "fracao_clipe": u = (t − disparo) ÷ T, fração do clipe desde o disparo, com T = a
+    /// duração do clipe a 1× (anda com o golpe: não depende de v).
+    /// </summary>
+    public static double PieceTime(double t, double shot, PieceClock clock, double clipDuration, double strikeSpeed = DefaultStrikeSpeed)
+    {
+        strikeSpeed = CheckSpeed(strikeSpeed);
+        return clock == PieceClock.ClipFraction ? (t - shot) / clipDuration : Age(t, shot, strikeSpeed);
+    }
+
+    /// <summary>A peça está viva no tempo u dela? 0 ≤ u ≤ duração (as duas pontas contam).</summary>
+    public static bool PieceAlive(double u, double duration) => u >= 0 && u <= duration;
+
+    /// <summary>s do clipe em que a peça acaba: disparo + duração·v ("real_s") ou disparo + duração·T ("fracao_clipe").</summary>
+    public static double PieceEnd(double shot, double duration, PieceClock clock, double clipDuration, double strikeSpeed = DefaultStrikeSpeed)
+    {
+        strikeSpeed = CheckSpeed(strikeSpeed);
+        return clock == PieceClock.ClipFraction ? shot + duration * clipDuration : BurstEnd(shot, duration, strikeSpeed);
+    }
+
+    /// <summary>
+    /// O laço de uma curva com <c>repetir</c>: com P = tₙ − t₀, se u &gt; tₙ então k = floor((u − t₀) ÷ P) e u' = u − k·P;
+    /// senão u' = u. Devolve u'. Antes da primeira chave não há laço para trás. P tem de ser maior que 0 (quem lê a
+    /// composição confere): depois da última chave, o laço sem período é recusado, como no <c>uNoLaco</c> do curvas.js.
+    /// </summary>
+    public static double LoopTime(IReadOnlyList<CurveKey> keys, double u)
+    {
+        if (keys.Count == 0) throw new ArgumentException("a curva pede pelo menos uma chave", nameof(keys));
+        var (first, last) = (keys[0].T, keys[keys.Count - 1].T);
+        if (!(u > last)) return u;
+        var period = last - first;
+        if (!(period > 0)) throw new ArgumentException("a curva com repetir pede período maior que 0 (pelo menos duas chaves)", nameof(keys));
+        var k = Math.Floor((u - first) / period);
+        return u - k * period;
+    }
+
+    /// <summary>A curva de chaves com ou sem laço: com <paramref name="repeat"/>, a <see cref="Curve(IReadOnlyList{CurveKey}, double)"/> no tempo do <see cref="LoopTime"/>.</summary>
+    public static double Curve(IReadOnlyList<CurveKey> keys, double u, bool repeat) => Curve(keys, repeat ? LoopTime(keys, u) : u);
+
+    /// <summary>Um canal de "#rrggbb" (0 = rr, 1 = gg, 2 = bb) em 0–1: byte ÷ 255. Nulo se o texto não é uma cor assim.</summary>
+    public static Vec3? HexColor(string? hex)
+    {
+        if (hex is null || hex.Length != 7 || hex[0] != '#') return null;
+        for (var i = 1; i < 7; i++) if (!Uri.IsHexDigit(hex[i])) return null;
+        var rgb = Convert.ToInt32(hex.Substring(1), 16);
+        return new Vec3(((rgb >> 16) & 255) / 255.0, ((rgb >> 8) & 255) / 255.0, (rgb & 255) / 255.0);
+    }
+
+    /// <summary>
+    /// O gradiente em u: a curva aplicada a cada canal (as três listas têm os mesmos instantes e formas; os valores são
+    /// o r, o g e o b de cada chave, de 0 a 1), com o mesmo laço.
+    /// </summary>
+    public static Vec3 Gradient(IReadOnlyList<CurveKey> red, IReadOnlyList<CurveKey> green, IReadOnlyList<CurveKey> blue, double u, bool repeat) =>
+        new(Curve(red, u, repeat), Curve(green, u, repeat), Curve(blue, u, repeat));
+
+    /// <summary>Graus em radianos: graus·π ÷ 180.</summary>
+    public static double Radians(double degrees) => degrees * Math.PI / 180;
+
+    /// <summary>Giro em torno de X, em graus: linhas [[1,0,0],[0,c,−s],[0,s,c]].</summary>
+    public static Mat3 RotX(double degrees)
+    {
+        var (c, s) = (Math.Cos(Radians(degrees)), Math.Sin(Radians(degrees)));
+        return Mat3.FromRows(new Vec3(1, 0, 0), new Vec3(0, c, -s), new Vec3(0, s, c));
+    }
+
+    /// <summary>Giro em torno de Y, em graus: linhas [[c,0,s],[0,1,0],[−s,0,c]].</summary>
+    public static Mat3 RotY(double degrees)
+    {
+        var (c, s) = (Math.Cos(Radians(degrees)), Math.Sin(Radians(degrees)));
+        return Mat3.FromRows(new Vec3(c, 0, s), new Vec3(0, 1, 0), new Vec3(-s, 0, c));
+    }
+
+    /// <summary>Giro em torno de Z, em graus: linhas [[c,−s,0],[s,c,0],[0,0,1]].</summary>
+    public static Mat3 RotZ(double degrees)
+    {
+        var (c, s) = (Math.Cos(Radians(degrees)), Math.Sin(Radians(degrees)));
+        return Mat3.FromRows(new Vec3(c, -s, 0), new Vec3(s, c, 0), new Vec3(0, 0, 1));
+    }
+
+    /// <summary>Giro em torno do eixo de número <paramref name="axis"/> (0 = X, 1 = Y, 2 = Z), em graus.</summary>
+    public static Mat3 Rot(int axis, double degrees) => axis switch
+    {
+        0 => RotX(degrees), 1 => RotY(degrees), 2 => RotZ(degrees),
+        _ => throw new ArgumentOutOfRangeException(nameof(axis), axis, "o eixo é 0 (X), 1 (Y) ou 2 (Z)"),
+    };
+
+    /// <summary>O número do eixo pelo nome do formato ("x", "y", "z"); nulo se o nome é outro.</summary>
+    public static int? AxisOf(string name) => name switch { "x" => 0, "y" => 1, "z" => 2, _ => null };
+
+    /// <summary>
+    /// <c>Pc</c>, a permutação cíclica que leva o eixo da lâmina para o +Y da peça conservando a mão direita. Eixo Y:
+    /// identidade. Eixo X: Pc·q = [q_z, q_x, q_y]. Eixo Z: Pc·q = [q_y, q_z, q_x]. Com a ponta no sentido negativo do
+    /// eixo (<paramref name="sense"/> −1), depois da permutação vem meia-volta em torno de X' ([x, −y, −z]), para a ponta
+    /// ficar em +Y'.
+    /// </summary>
+    public static Mat3 BladeCanon(int axis, int sense)
+    {
+        var (r0, r1, r2) = axis switch
+        {
+            0 => (new Vec3(0, 0, 1), new Vec3(1, 0, 0), new Vec3(0, 1, 0)),
+            1 => (new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1)),
+            2 => (new Vec3(0, 1, 0), new Vec3(0, 0, 1), new Vec3(1, 0, 0)),
+            _ => throw new ArgumentOutOfRangeException(nameof(axis), axis, "o eixo é 0 (X), 1 (Y) ou 2 (Z)"),
+        };
+        return sense < 0 ? Mat3.FromRows(r0, Vec3.Zero - r1, Vec3.Zero - r2) : Mat3.FromRows(r0, r1, r2);
+    }
+
+    /// <summary>
+    /// O quadro canônico da arma a partir da lâmina no espaço da malha (base e ponta, como o WeaponTrail.BladeAxis e o
+    /// <c>eixoDaLamina</c> do ancoras.js as dão). O eixo é o de maior |ponta − base|, com o desempate do jogo (Y, depois
+    /// X, depois Z); o sentido é o sinal dessa diferença; pivô = base + (ponta − base)·<paramref name="pivot"/>
+    /// (0 = base, 1 = ponta).
+    /// </summary>
+    public static WeaponFrame BladeFrame(Vec3 grip, Vec3 tip, double pivot)
+    {
+        var d = tip - grip;
+        var (ax, ay, az) = (Math.Abs(d.X), Math.Abs(d.Y), Math.Abs(d.Z));
+        var axis = ay >= ax && ay >= az ? 1 : ax >= az ? 0 : 2;
+        var sense = (axis == 0 ? d.X : axis == 1 ? d.Y : d.Z) < 0 ? -1 : 1;
+        return new WeaponFrame(axis, sense, BladeCanon(axis, sense), grip + d * pivot);
+    }
+
+    /// <summary>
+    /// A transformação da peça nos eixos da composição (m do jogo), com os valores das curvas já avaliados no instante
+    /// (m e graus). θ = ângulo, r = raio, h = altura: p = [r·cos θ, h, r·sin θ] e R_o = Ry(−θ) (leva +X para a direção
+    /// radial); R_base = Ry(ry)·Rx(rx)·Rz(rz), com <paramref name="baseDegrees"/> = (rx, ry, rz); R_giro em torno do
+    /// eixo <paramref name="spinAxis"/> da peça; s = escala. Um ponto q da malha vai para
+    ///   catálogo: A + p + R_o·R_base·R_giro·(s·q);
+    ///   arma:     A + p + R_o·R_base·R_giro·(s·k·Pc·(q − pivô)).
+    /// Devolve a origem (M·0) e a parte linear (as três colunas, com a escala).
+    /// </summary>
+    public static (Vec3 Origin, Mat3 Basis) PieceTransform(Vec3 anchor, double radius, double height, double angle, Vec3 baseDegrees,
+        int spinAxis, double spin, double scale, WeaponFit? weapon = null)
+    {
+        var theta = Radians(angle);
+        var p = new Vec3(radius * Math.Cos(theta), height, radius * Math.Sin(theta));
+        var turn = RotY(-angle) * (RotY(baseDegrees.Y) * RotX(baseDegrees.X) * RotZ(baseDegrees.Z)) * Rot(spinAxis, spin);
+        if (weapon is not { } w) return (anchor + p, turn * scale);
+        var linear = turn * (scale * w.K) * w.Pc;
+        return (anchor + p + linear * (Vec3.Zero - w.Pivot), linear);
+    }
 
     // ---- rajada (rajada.js) --------------------------------------------------------------------------------------------
 

@@ -8,9 +8,11 @@
 // F2-E1: a cor da fita vem de cores.js corDaFita (saturar, força e miolo: branco só para o lado da ponta, como o material
 // do jogo). F2-E2: o MARCADOR do clarão, uma esfera do raio do alcance no ponto do disparo, na cor da luz, com a
 // opacidade proporcional à energia. É um marcador: a bancada não ilumina a cena e não imita a luz do jogo.
+// F2-E3: as peças (vfx_pecas.js): o substituto de cada malha do catálogo e o clone da arma montada, com a matriz de peca.js.
 
 import { MAX_DESENHO } from './rajada.js';
 import { corDaFita } from './cores.js';
+import { criarDesenhoPecas } from './vfx_pecas.js';
 
 /** O marcador do clarão: opacidade = energia × por_energia, presa a "max" (para a esfera não esconder o golpe). */
 export const MARCADOR_DO_CLARAO = { por_energia: 0.12, max: 0.5 };
@@ -167,6 +169,9 @@ export function criarDesenhoVfx(THREE, pai) {
     });
   }
 
-  function esconder() { for (const m of fitas.values()) m.visible = false; pontos.visible = false; boneco.visible = false; cubo.count = 0; for (const m of luzes) m.visible = false; }
-  return { grupo, poeFitas, poeAncoras, poeAlvo, poeParticulas, poeClaroes, naTela, esconder };
+  // ---- peças (F2-E3): vfx_pecas.js ------------------------------------------------------------------------------------------
+  const pecas = criarDesenhoPecas(THREE, grupo);
+
+  function esconder() { for (const m of fitas.values()) m.visible = false; pontos.visible = false; boneco.visible = false; cubo.count = 0; for (const m of luzes) m.visible = false; pecas.esconder(); }
+  return { grupo, poeFitas, poeAncoras, poeAlvo, poeParticulas, poeClaroes, poePecas: pecas.poe, pecasDesenhadas: pecas.estado, naTela, esconder };
 }

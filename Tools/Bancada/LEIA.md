@@ -572,7 +572,7 @@ O cálculo **não vê**: a chave que desliga o rastro do ataque (`MU_RASTRO_ATAQ
 
 ### Bloco `clarao` (F2-E2)
 
-Só a **luz** (um `OmniLight3D` no jogo: cor, alcance, energia no tempo, sem sombra). A esfera que brilha do "halo" é peça (fica para a F2-E3) e o brilho de tela é opção de gráficos, fora do formato. No jogo a luz só existe nas qualidades Alto e Ultra.
+Só a **luz** (um `OmniLight3D` no jogo: cor, alcance, energia no tempo, sem sombra). A esfera que brilha do "halo" é peça (o bloco `peca` do formato 1.3) e o brilho de tela é opção de gráficos, fora do formato. No jogo a luz só existe nas qualidades Alto e Ultra.
 
 | Campo | Tipo | Unidade | Faixa de formato | Sem o campo |
 |---|---|---|---|---|
@@ -591,7 +591,7 @@ As faixas acima são **faixas de formato** (o que o arquivo aceita), não limite
 - terceiro elemento, opcional: a forma do trecho que **começa** naquela chave: `"linear"` (padrão) ou `"sai_cubica"` (sai depressa e chega devagar: `1 − (1 − x)³`).
 - `tempo` ausente = `"real_s"`.
 
-**Reservado para a F2-E3** (o arquivo aceita, conserva ao regravar, **não desenha** a trilha e avisa): `onde.seguir: true` (a luz seguir a âncora), `onde: { contato }` (o ponto de contato da lâmina), `tempo: "fracao_clipe"` na curva. Só citado aqui, sem leitura nenhuma: o campo `repetir` da curva (laço) e a âncora de tipo `heroi`. Forma de trecho com outro nome também é conservada e não desenhada.
+**Formas reservadas do clarão** (o arquivo aceita, conserva ao regravar, **não desenha** a trilha e avisa "forma reservada: conservada no arquivo e ainda não desenhada"): `onde.seguir: true` (a luz seguir a âncora), `onde: { contato }` (o ponto de contato da lâmina), `tempo: "fracao_clipe"` na curva. O campo `repetir` da curva do clarão continua desconhecido (conservado, com aviso); o laço, o relógio `fracao_clipe` e a âncora `heroi` existem na peça (formato 1.3). Forma de trecho com outro nome também é conservada e não desenhada.
 
 **As contas** (`pagina/curvas.js` e `pagina/clarao.js`, sem tela; o adaptador em C# repete em `CompositionMath.cs`), com `v` = a velocidade do golpe:
 1. `curva(chaves, u)`: `u ≤ t₀` dá `v₀`; `u ≥ tₙ` dá `vₙ`; senão o trecho `i` com `tᵢ ≤ u < tᵢ₊₁`, `x = (u − tᵢ) ÷ (tᵢ₊₁ − tᵢ)`, `f = x` (linear) ou `f = 1 − (1 − x)·(1 − x)·(1 − x)` (o produto nessa ordem, sem potência) e o resultado `vᵢ + (vᵢ₊₁ − vᵢ)·f`;
@@ -643,7 +643,7 @@ Exemplos de hoje: `--habilidade 902 --direita 903` → `SkillThrust_903`, janela
 - **Marcador na cena:** uma esfera translúcida no ponto do disparo, com o raio = `alcance`, a cor do clarão e a opacidade `min(0,5; energia × 0,12)`, visível só enquanto aceso. É um **marcador** de onde, quando e quanto: a bancada não ilumina a cena, e como a luz clareia o chão e o herói só se vê no jogo.
 - **Linha do tempo:** uma linha por clarão, do disparo ao fim (`disparo + t da última chave × velocidade do golpe`).
 - `window.bancada.estado()` traz `claroes: [{ id, ligado, erro, disparo_s, ponto, alcance, aceso, energia }]` do quadro na tela.
-- Clarão com algo reservado para a F2-E3 aparece na lista com o aviso e não é desenhado nem medido.
+- Clarão com forma reservada aparece na lista com o aviso e não é desenhado nem medido.
 
 ### Registros do clarão (`medir --composicao`, perfil `efeito_ataque_fisico`)
 
@@ -672,6 +672,159 @@ Teste: `node testes/validar_f2e1e2.mjs` (123 conferências: contas à mão, tabe
 
 **Limites do texto dos avisos do clarão:** `LIMITES_EFEITO.atraso_max`, `clarao_sobra_max` e `clarao_fim_max` (`pagina/rastro.js`), cada um amarrado ao número do perfil pelo `validar_f2e0.mjs` (parte C). São propostas configuráveis, como os demais.
 
+## Formato 1.3: bloco `peca` (F2-E3)
+
+**O que é.** Uma entrega de FERRAMENTA: a composição passa a saber descrever uma **peça**, isto é, uma malha que gira sobre si, orbita um centro, muda de escala e apaga por curvas. A fonte da malha é uma entrada do **catálogo** (as que o `Vfx.cs` do jogo já fabrica) ou a **cópia da arma equipada** (direita ou esquerda). Nada muda no jogo, nada aqui é arte aprovada e nenhum efeito de habilidade foi criado: cada golpe do Dark Knight vem depois, um por um, com a referência do Diretor. O contrato de trabalho é `Documentation/Reports/2026-12-10_bancada_expansao/CONTRATO_F2_E3.md`.
+
+**Versão.** A `versao_menor` passa a 3 **só quando o arquivo usa** um bloco `peca`, uma âncora `heroi`, o campo `repetir` numa curva ou o relógio `fracao_clipe` (no `tempo` de uma peça ou de uma curva). Arquivo que não usa nada disso continua na versão que tinha, byte a byte. **Teto de trilhas: 16** (era 8), na página e no servidor. No clarão nada mudou: `repetir` na curva dele continua campo desconhecido (conservado, com aviso; não muda nada porque a luz acaba na última chave) e `fracao_clipe` continua reservado.
+
+### O bloco `peca`
+
+Uma trilha com `bloco: "peca"`. Todo valor é `{ valor, origem }`; os campos de curva guardam em `valor` uma CURVA do formato 1.2 com mais um campo, `repetir`. As faixas são **faixas de formato** (o que o arquivo aceita), não limites de qualidade.
+
+| Campo | Tipo | Unidade | Faixa de formato | Sem o campo |
+|---|---|---|---|---|
+| `id`, `bloco: "peca"`, `ligado`, `no_jogo_hoje`, `nota` | os de toda trilha | — | os de sempre | `nota` é opcional |
+| `fonte` | `{ catalogo: nome, parametros? }` ou `{ arma: "direita" \| "esquerda", pivo? }` | — | nome de `perfis/catalogo_pecas.json`; lado conhecido | obrigatório |
+| `fonte.parametros` | `{ nome: { valor, origem } }` (só com `catalogo`) | a de cada parâmetro da entrada | a da entrada (mais de 0 e até o teto dela) | o validador aceita; **ao normalizar e ao gravar a bancada escreve todos**, o que falta com o padrão da entrada e origem "proposta" |
+| `fonte.pivo` | `{ valor, origem }` (só com `arma`) | fração da lâmina | 0 (base) a 1 (ponta) | 0 |
+| `quando` | `{ evento, atraso_s }` ou `{ em }` (a forma do clarão) | como no clarão | −2 a 2; −1 a 2 | obrigatório |
+| `duracao` | `{ valor, origem }` | no relógio da peça | `real_s`: mais de 0 e até 10; `fracao_clipe`: mais de 0 e até 2 | obrigatório |
+| `tempo` | `"real_s"` ou `"fracao_clipe"` (texto direto, na raiz da peça) | — | — | `"real_s"` |
+| `onde` | `{ ancora: id, seguir? }` | — | âncora que existe | obrigatório |
+| `onde.seguir` | `{ valor: true/false, origem }` | — | — | `false`: centro preso no instante do disparo |
+| `raio`, `altura` | `{ valor: CURVA, origem }` | m do jogo | −10 a 10 | 0 |
+| `angulo` | `{ valor: CURVA, origem }` | graus em volta do eixo vertical do herói; 0 = frente (+X); positivo vai para a direita (+Z) | −36000 a 36000 | 0 |
+| `base` | `{ valor: [rx, ry, rz], origem }` | graus, ordem **YXZ** | cada um de −360 a 360 | `[0, 0, 0]` |
+| `eixo_do_giro` | `{ valor: "x" \| "y" \| "z", origem }` | eixo da peça, depois da `base` | — | `"y"` |
+| `giro` | `{ valor: CURVA, origem }` | graus | −36000 a 36000 | 0 |
+| `escala` | `{ valor: CURVA, origem }` | fator (1 = o tamanho do catálogo, ou o da arma na mão) | 0 a 10 | 1 |
+| `opacidade` | `{ valor: CURVA, origem }` | 0 a 1 | 0 a 1 | 1 |
+| `material` | `{ valor: "brilho" \| "brilho_frente" \| "sombra" \| "proprio", origem }` | — | `proprio` só com `arma`; no catálogo, um dos `materiais` da entrada | o validador aceita; **ao normalizar e ao gravar a bancada escreve sempre**: no catálogo o `material_padrao` da entrada, na arma `proprio`, origem "proposta" |
+| `cor` | `{ valor: GRADIENTE, origem }` | — | **não pode existir** com `proprio` | `#ffffff` |
+| `forca` | `{ valor: CURVA, origem }` | brilho (multiplica a cor) | 0 a 4; **não pode existir** com `proprio` | 1 |
+| `revelar` | `{ valor: CURVA, origem }` | o `reveal` do shader de brilho (2 = inteira) | 0 a 2 | 2 |
+| `esconder_original` | `{ valor: true/false, origem }` | — | **reservado** | — |
+
+**A CURVA da peça:** `{ "tempo"?: relógio, "chaves": [[t, v], [t, v, "sai_cubica"], …], "repetir"?: true/false }`. De 1 a 32 chaves, `t` estritamente crescente, de 0 a 5 no relógio `real_s` e de 0 a 2 no `fracao_clipe`. **O GRADIENTE** tem a mesma forma, com a cor no lugar do número: `chaves: [[t, "#rrggbb", forma?], …]`.
+
+**O arquivo é completo sozinho.** O jogo **não lê** `perfis/catalogo_pecas.json`. Por isso `normalizar` (página e servidor, `completarPeca` / `completar_peca`, o mesmo texto nos dois) e `gravar_revisao` (mesmo chamado direto) escrevem **sempre**, na peça do catálogo, `fonte.parametros` com **todos** os parâmetros da entrada, na ordem dos argumentos da fábrica, e `material`; na cópia da arma, `material: "proprio"`. O que o arquivo já diz fica como está; o que falta entra com o padrão do catálogo e origem "proposta". O validador continua aceitando o arquivo sem eles (a normalização completa). Do lado do jogo, o adaptador **recusa, com o motivo e sem lançar exceção**, a peça de catálogo que chegar sem parâmetros ou sem material: ele não tem de onde tirar o padrão. **Nenhum padrão do catálogo é arte aprovada**: é só o valor que vale quando ninguém escolheu outro. Peça de nome fora do catálogo (conservada) fica como veio: não há entrada de onde completar.
+
+**A peça tem um relógio só.** O `tempo` da peça vale para a `duracao` e para o `t` das chaves de todas as curvas dela. O `tempo` de uma curva ou do gradiente, quando escrito, tem de ser igual ao da peça: diferente é **erro de formato**.
+- `"real_s"`: segundos de tempo real desde o disparo, como o clarão; não escala com a velocidade do golpe.
+- `"fracao_clipe"`: fração do clipe **desde o disparo**; anda com o golpe (no tempo real dura `duração do clipe ÷ v`). É a arma que gira presa ao movimento do corpo.
+
+**`repetir: true`** = laço: depois da última chave a curva recomeça; o período é `t da última − t da primeira` e tem de ser maior que 0 (pelo menos duas chaves). Antes da primeira chave não há laço para trás.
+
+**Âncora nova** `{ id, tipo: "heroi", deslocamento? }`: a origem do espaço da composição, isto é, o **chão sob a raiz do herói, altura 0**, com os eixos do herói. Não depende de osso, não balança. O `deslocamento` é `[x, y, z]` em m do jogo (até 5), nos eixos do herói. As âncoras dos outros tipos dão só o **ponto**: a orientação da peça usa sempre os eixos do herói, nunca o giro do osso.
+
+**O que é conservado, não desenhado, com aviso** (a peça fica no arquivo e não entra no desenho; no registro conta como `peca.aparece`): nome fora do catálogo, lado da arma, relógio, eixo do giro ou material de nome desconhecido, forma de trecho desconhecida numa curva, forma desconhecida de `fonte`, `quando` ou `onde`, e `esconder_original: true` (reservado: tirar a arma da mão enquanto a cópia gira é decisão do Diretor, na hora do golpe). `esconder_original: false` não muda nada. `revelar` com material `proprio` é conservado e avisado: o material da arma não tem esse parâmetro.
+
+**Erros de formato** (o arquivo é recusado): `fonte` com `catalogo` e `arma` juntos; `pivo` com `catalogo`; `parametros` com `arma`; parâmetro fora da faixa da entrada; `duracao` fora da faixa do relógio; curva com relógio diferente do da peça; `t` fora da faixa do relógio ou fora de ordem; `repetir` que não é `true`/`false`, ou `true` com uma chave só; `material: "proprio"` numa peça do catálogo; material que a entrada do catálogo não permite; `cor` ou `forca` com material `proprio`; mais de 16 trilhas.
+
+### As contas (`pagina/peca.js` e `pagina/curvas.js`; o adaptador repete em `CompositionMath.cs`)
+
+Com `v` = a velocidade do golpe e `T` = a duração do clipe a 1×:
+
+1. **Disparo** (s do clipe): a regra do clarão, `acerto × T + atraso_s`, ou `em × T`.
+2. **Tempo da peça:** `u = (t − disparo) ÷ v` (`real_s`) ou `u = (t − disparo) ÷ T` (`fracao_clipe`). **Viva** se `0 ≤ u ≤ duracao`. **Fim** (s do clipe): `disparo + duracao × v` (`real_s`) ou `disparo + duracao × T` (`fracao_clipe`).
+3. **Laço** (curva com `repetir`; `P = tₙ − t₀`): se `u > tₙ`, `k = floor((u − t₀) ÷ P)` e `u' = u − k·P`; senão `u' = u`. Depois vale a `curva(chaves, u')` do formato 1.2.
+4. **Gradiente:** a mesma curva em cada canal (r, g, b de 0 a 1, lidos do `#rrggbb` como `byte ÷ 255`), com as mesmas chaves, formas e laço.
+5. **Rotações** (radianos = graus × π ÷ 180; matrizes em linhas): `Ry(a) = [[c,0,s],[0,1,0],[−s,0,c]]`, `Rx(a) = [[1,0,0],[0,c,−s],[0,s,c]]`, `Rz(a) = [[c,−s,0],[s,c,0],[0,0,1]]`; `R_base = Ry(ry)·Rx(rx)·Rz(rz)`; `R_giro` = a rotação de `giro(u)` em volta do `eixo_do_giro`.
+6. **Órbita:** `θ = angulo(u)`, `r = raio(u)`, `h = altura(u)`; `p = [r·cos θ, h, r·sin θ]`; `R_o = Ry(−θ)` (leva o +X da peça para a direção radial). Com raio 0 o ângulo é o rumo da peça.
+7. **Transformação** de um ponto `q` da malha, em m do jogo nos eixos da composição, com `s = escala(u)` e `A` = o ponto da âncora (no instante `t` com `seguir`; no instante do disparo sem):
+   - catálogo: `M·q = A + p + R_o·R_base·R_giro·(s·q)`;
+   - arma: `M·q = A + p + R_o·R_base·R_giro·(s·k·Pc·(q − pivô))`.
+8. **Quadro canônico da arma** `Pc`: leva o eixo da lâmina (o de `WeaponTrail.BladeAxis` e de `ancoras.js eixoDaLamina`) para o +Y da peça, conservando a mão direita. Lâmina em Y: identidade. Em X: `Pc·q = [q_z, q_x, q_y]`. Em Z: `Pc·q = [q_y, q_z, q_x]`. Com a ponta no sentido negativo do eixo, depois da permutação vem um giro de 180° em volta de X' (`[x, −y, −z]`). `pivô = base + (ponta − base) × pivo`, no espaço da malha da arma. `k` = o tamanho da arma no mundo do herói: a média dos comprimentos das 3 colunas de `mão × pegada`, em m do jogo por unidade da malha (inclui o 1,8 do herói e a pegada).
+
+Na bancada o herói não sai do lugar: o espaço da composição é o da tela. No jogo o adaptador leva tudo para o mundo com o espaço do herói do instante (`seguir`) ou congelado no disparo.
+
+### Catálogo de peças (`perfis/catalogo_pecas.json`)
+
+`formato: "bancada-catalogo-pecas"`, `versao: 1`. Uma fonte só: o servidor (`composicoes.py`), a página e o Node (`pagina/catalogo.js`) e o roteiro do Godot leem o mesmo arquivo. Cada entrada de `pecas`: `nome`, `vfx` (a fábrica em `Vfx.cs`), `assinatura`, `parametros` **na ordem dos argumentos da fábrica** (`nome` no arquivo da composição, `vfx` = o nome do argumento, `unidade`, `maior_que`, `ate`, `padrao`, `de_onde`), `eixos` (como a malha nasce), `esfera_nominal`, `material_padrao` e `materiais`.
+
+| Nome | Fábrica em `Vfx.cs` | Parâmetros (padrão) | Como nasce |
+|---|---|---|---|
+| `esfera` | `Sphere(radius)` | `raio` (0,25) | centrada na origem |
+| `anel` | `Ring(radius, width)` | `raio` (0,5), `largura` (0,14) | deitado no plano XZ, centrado |
+| `faixa` | `Band(radius, height, degrees)` | `raio` (0,95), `altura` (0,2), `graus` (200) | em pé, de y = 0 a y = altura; do ângulo 0 (+X) até `graus` para +Z |
+| `arco` | `Arc(radius, width, degrees)` | `raio` (1), `largura` (0,1), `graus` (120) | deitado no XZ; do ângulo 0 (+X) até `graus` para +Z |
+| `meia_lua` | `Crescent(radius, width, degrees)` | `raio` (1), `largura` (0,3), `graus` (120) | deitada no XZ; o fio no raio, a largura para dentro |
+| `lanca` | `Lance(length, width)` | `comprimento` (1,6), `largura` (0,09) | ao longo de +X, da cauda (x = 0) à ponta |
+| `lamina` | `Blade(length, width)` | `comprimento` (1), `largura` (0,6) | deitada no XZ, do cabo (x = 0) à ponta |
+| `risco_chao` | `GroundStreak(length, width)` | `comprimento` (1,6), `largura` (0,2) | deitado no XZ, de x = 0 a x = comprimento |
+
+As fábricas do `Vfx.cs` **não têm padrão para as medidas** (só para `segments`, que não é parâmetro da peça). O padrão de cada parâmetro é o de uma chamada literal que existe no jogo quando há uma (o campo `de_onde` diz qual) e proposta da bancada quando não há; nenhum é arte aprovada. Materiais: `brilho` = `Vfx.Glow()`, `brilho_frente` = `Vfx.Glow(onTop: true)`, `sombra` = `Vfx.Dark`. Hélice, catavento, estrela, pedra, chama, fenda e as primitivas antigas ficam de fora.
+
+**Como cada lado desenha.** A bancada desenha um **substituto** com as medidas nominais (`pagina/vfx_pecas.js`): ela não afirma que é a malha do jogo. A cópia da arma é outro `clone()` do objeto da arma já montada. O Godot usa a fábrica do `Vfx.cs` e, na cópia, o mesmo recurso de malha da arma.
+
+### Na página (F2-E3)
+
+- **"+ peça"** (ao lado de "+ clarão"): uma lista com a cópia de cada arma montada e as 8 entradas do catálogo. Cria a âncora `heroi` se a composição ainda não tem. A peça nasce **neutra**: no acerto, parada 0,8 m à frente do herói e a 1,0 m de altura, 0,3 s de tempo real, sem órbita nem giro, tudo "proposta" e `no_jogo_hoje: false` (`composicao.js pecaPadrao`). Não é o efeito de habilidade nenhuma.
+- **Painel da peça:** ligado, relógio, duração, evento ou "solto" com a fração, atraso, âncora, "seguir", o pivô (cópia da arma) ou os parâmetros da entrada (catálogo), `base` (`rx ry rz`), eixo do giro, material e as nove curvas (raio, altura, ângulo, giro, escala, opacidade, cor, força, revelar), cada uma com a caixa "repetir". A curva é texto, como a do clarão: `t v [forma]` separados por ponto e vírgula (`0 0; 0,3 360`); a cor é `t #rrggbb [forma]`. Campo de curva vazio tira a curva do arquivo (vale o "sem o campo" da tabela). Trocar o relógio troca o da peça e o das curvas que o escrevem. Texto que não fecha, ou valor que o validador recusa, não muda nada e o motivo aparece.
+- **Linha do tempo:** uma barra por peça, do disparo ao fim (`fim` da conta 2, na velocidade do golpe da tela).
+- **Desenho** (`pagina/vfx_pecas.js`): a peça do catálogo é um **substituto** com as mesmas divisões e medidas da fábrica do `Vfx.cs` (triângulos soltos, alfa por vértice), com a cor = gradiente × força e a opacidade da curva; `revelar` corta por vértice. É uma aproximação: os shaders do jogo (borda macia, miolo, frente do `reveal`) **não** são imitados. A cópia da arma é um `clone` do objeto da arma já montada, com os materiais clonados para receber a opacidade. A matriz do nó é a da conta 7 dividida por 1,8 (m do jogo → espaço do modelo).
+- `window.bancada.estado()` traz `pecas: [{ id, ligado, fonte, parametros, disparo_s, fim_s, erro, material, escala_da_arma, visivel, u, origem, colunas, opacidade, tint, revelar, ponta, pivo, desenhada }]` do quadro na tela.
+- Peça conservada (ver "O que é conservado") aparece na lista com o aviso e não é desenhada.
+
+### Registros da peça (`medir --composicao`, perfil `efeito_ataque_fisico`)
+
+Por peça ligada. A grade é a de sempre (1/120 s do clipe), só nos instantes em que a peça está viva.
+
+| Métrica | Conta | Classe | Referência |
+|---|---|---|---|
+| `peca.aparece` | 1 se a fonte não resolve (nome fora do catálogo, mão sem arma), a âncora não resolve, o disparo cai fora do clipe, ou a peça é das conservadas | erro objetivo (contrato) | 0 |
+| `peca.sobra` | `fim − T`, em s do clipe na velocidade do contexto (0 se cabe); `fim` da conta 2 | aviso técnico, provisório | 0 (proposta: `LIMITES_EFEITO.peca_sobra_max`) |
+| `peca.atravessa_heroi` | **aproximada:** fração da vida em que a lâmina da cópia (trecho da base à ponta) ou a esfera nominal da peça do catálogo entra no cilindro do herói (raio 0,30 m, altura 1,8 m, eixo na origem da composição) | aviso técnico, provisório | 0 (proposta: `peca_atravessa_max`); o cilindro é número do código (`heroi_raio`, `heroi_altura`), também proposta |
+| `peca.salto_no_laco` | quantas curvas com `repetir` terminam num valor diferente do primeiro (nos ângulos: diferença que não é múltipla de 360; na cor: qualquer canal) | aviso técnico, provisório | 0 (proposta: `peca_salto_max`) |
+| `peca.velocidade_ponta_max` | maior `|Δ ponto| ÷ (Δt do clipe ÷ v)` entre amostras vizinhas, em m/s reais; o ponto é a ponta da lâmina na cópia e o pivô na peça do catálogo | medida | sem referência |
+| `peca.voltas` | o ângulo da órbita desenrolado na grade (cada diferença levada para −180 a 180), do início ao fim, ÷ 360 | medida | sem referência |
+| `peca.giro_voltas` | o mesmo com o giro | medida | sem referência |
+| `peca.passa_na_camera` | **aproximada:** fração da vida em que a esfera nominal corta o trecho câmera do jogo → peito do herói (`CAMERA_DO_JOGO` = o `CameraOffset` do `Game.cs` nos eixos da composição; peito a 0,72 × 1,8 m) | medida | sem referência |
+| `peca.escala_arma` | `k` (só na cópia da arma); a evidência traz as 3 colunas e a diferença entre a maior e a menor | medida | sem referência |
+
+Os três limites e o cilindro do herói estão em `LIMITES_EFEITO` (`pagina/rastro.js`), cada um com o par no perfil, amarrados um ao outro pelo `validar_f2e0.mjs` parte C. **O que se configura no perfil é a tolerância** (`esperado.max` de cada métrica: é ela que decide dentro ou fora no registro). **O cilindro do herói é do código:** a conta usa `LIMITES_EFEITO.heroi_raio` e `heroi_altura`; `metricas['peca.atravessa_heroi'].parametros` só espelha esses dois números para o teste amarrar, e mudar `parametros` no perfil **não muda a medida**. O texto dos avisos da página usa `LIMITES_EFEITO`. São **propostas**, não limites universais. O perfil continua na versão 2 (o acréscimo está em `acrescimos`): composição sem peça dá os mesmos registros, byte a byte. A **esfera nominal** de cada entrada (centro e raio que contêm a malha com as medidas dadas, vezes a escala) está no catálogo e em `peca.js esferaNominal`; é folgada por construção (na `lamina` o vértice mais distante fica a 85% do raio; nas outras, a 98% ou mais) e é **cheia**: cobre o miolo vazio. Por isso `atravessa_heroi` e `passa_na_camera` de peça do catálogo são medidas **aproximadas** que erram para mais, nunca para menos, e dão **aviso falso em peça vazada centrada no herói**: anel, arco e faixa em volta dele acusam sem a malha tocar o corpo (o anel de teste, com 0,53 m de raio interno, dá 100% contra um cilindro de 0,30 m). A conta fica assim porque o contrato pede a esfera nominal; o registro continua aviso técnico provisório, e o texto dele diz que é aproximado. `voltas` com mais de meia volta por amostra da grade sai contada a menos. Nenhum destes números diz se a peça está bonita, se a órbita "lê" ou se a velocidade é a certa: isso é avaliação do Diretor (`artistico.efeito`).
+
+### Peça no contrato bancada × Godot
+
+- **Pedido:** não muda (`formato` e `versao` iguais). O ajudante do Godot recebe o catálogo como segundo argumento do roteiro.
+- **Esperado:** quando a composição tem peça ligada e conhecida, cada quadro ganha, entre `rajadas` (ou `claroes`) e `imagem`,
+  `pecas: { id: { visivel, origem: [x, y, z], colunas: [[x, y, z], [x, y, z], [x, y, z]], opacidade, revelar?, tint?: [r, g, b, a], ponta?: [x, y, z], malha_da_arma?: true } }` ou `{ id: { erro } }`.
+  `origem` e `colunas` são a transformação da conta 7 (m do jogo, eixos da composição; as três colunas da parte linear, com a escala); `revelar` e `tint` (= gradiente × força, alfa 1) só existem fora do material `proprio`; `ponta` (a ponta da lâmina transformada) e `malha_da_arma: true` só na cópia da arma. O esperado traz a forma completa em **todos** os quadros (as curvas valem fora da vida); `visivel` diz se a peça está viva. Composição sem peça não tem a chave. Peça conservada não entra em `pecas`.
+- `fim_s` passa a contar o fim da peça, e os nós da peça contam em `nos_de_efeito_no_fim` (tem de ser 0).
+- **Comparação** (`pagina/comparar_godot.js`; tolerâncias em `perfis/tolerancias_godot.json`, todas "proposta"). Compara o que o **nó** tem, não a conta repetida:
+
+| Métrica | Conta | Tolerância | Classe |
+|---|---|---|---|
+| `godot.peca_visivel` | `visivel` igual, quadro a quadro | igual | erro objetivo |
+| `godot.peca_malha_da_arma` | na cópia, o nó usa o recurso de malha da arma (`true`); em peça do catálogo o campo não pode vir `true` | igual | erro objetivo |
+| `godot.peca_origem` | distância entre as origens | 0,005 m | aviso técnico |
+| `godot.peca_giro` | ângulo entre as bases normalizadas: `acos((soma dos produtos escalares das colunas normalizadas − 1) ÷ 2)` | 0,5° | aviso técnico |
+| `godot.peca_escala` | maior `|‖coluna medida‖ − ‖coluna esperada‖| ÷ ‖coluna esperada‖` (coluna esperada nula: a diferença absoluta) | 0,0001 | aviso técnico |
+| `godot.peca_ponta` | distância entre as pontas (só na cópia) | 0,005 m | aviso técnico |
+| `godot.peca_opacidade`, `godot.peca_revelar`, `godot.peca_tint` | maior diferença absoluta (no `tint`, entre os quatro canais) | 0,00001 | aviso técnico |
+
+  Origem, giro, escala, ponta, opacidade, revelar e tint só são comparados nos quadros em que o **esperado** diz `visivel: true`; nos outros o medido pode trazer só `{ visivel: false }` (o nó não existe). Num quadro visível, campo que falta no medido conta como **falta** (fora), não passa. Medido sem `pecas`, ou com `{ erro }` onde o esperado desenha, também. **Peça a mais:** cada id que o medido traz em `pecas` e o esperado não tem naquele quadro conta como `godot.peca_visivel` fora (erro objetivo), com o id e o quadro na evidência; vale também para a composição sem peça. Uma exceção só: a peça a mais que vem como `{ erro }` (a forma do contrato para a peça que o lado não desenha) fica "não comparada", à vista: o jogo diz que não a desenhou, o que concorda com o esperado não a ter. Quadro em que a escala esperada é 0 não entra no giro. Campos a mais no medido (o jogo manda `material`, `disparo_s`, `fim_s`, `u` e, com `proprio`, `transparencia_do_no`) não são comparados.
+- **Contas puras no adaptador:** `Tools/Efeitos/TesteComposicao/esperado.json` ganhou os grupos `peca_tempo`, `curvas_repetir`, `gradiente`, `peca_transformacao` e `arma_quadro` (listas de `{ entrada, saida }`) e `contrato_f2_e3`; os grupos que já existiam não mudaram. `curvas_repetir` tem casos com a primeira chave fora do zero e `u` quase no fim de uma volta, que separam `floor((u − t₀) ÷ P)` de `floor(u ÷ P)`.
+
+### Onde o contrato da F2-E3 não fecha (registrado, sem mudar o formato)
+
+1. **Padrões do catálogo.** As fábricas do `Vfx.cs` não têm padrão para as medidas; os do catálogo vêm de uma chamada literal do jogo ou são proposta. Por isso o arquivo gravado traz sempre os parâmetros (ver "O arquivo é completo sozinho").
+2. **`tint` com `sombra`.** O `vfx_sombra.gdshader` não tem `tint` por instância: a cor é do material. No jogo a peça `sombra` ganha um material próprio e o `tint` medido é a cor posta nele.
+3. **`peca.aparece` por relógio de curva diferente do da peça** só existe fora do validador: no arquivo isso é erro de formato, então o registro nunca chega a acontecer numa composição gravada.
+4. **`revelar` com `proprio`** não está definido: aceito, conservado e avisado (o material da arma não tem o parâmetro).
+5. **`esconder_original`**: `true` é tratado como peça conservada e não desenhada; `false` não tem efeito.
+6. **Clarão:** `repetir` e `fracao_clipe` na curva dele continuam como na 1.2 (aviso e reservado), mas o arquivo que os usa passa à versão menor 3.
+7. **Quadros invisíveis:** o medido pode trazer só `visivel`.
+8. **Materiais por entrada:** hoje todas as entradas aceitam `brilho`, `brilho_frente` e `sombra`; "material que a entrada não permite" é recusado pelo validador, mas não há entrada que restrinja para servir de caso de teste.
+9. **Teto de trilhas:** os 16 valem para a composição inteira, qualquer bloco.
+10. **`peca.sobra` na régua do clipe:** o contrato pede `fim − T` em s do clipe; com o relógio `real_s` esse número cresce com a velocidade do golpe (a peça ocupa mais clipe). O registro diz a régua no campo `tempo`. Em s reais seria `(fim − T) ÷ v`.
+11. **Versão menor do leitor do jogo.** O §0 do contrato diz que a constante de versão do `Parse` do jogo continua 1. Por decisão da sessão principal ela **subiu de 1 para 3** nesta entrega: o leitor agora lê tudo da 1.2 e da 1.3, e o aviso "versão mais nova que a deste leitor" só deve sair quando for verdade (arquivo acima de 3). O contrato recebe a nota de exceção pela sessão principal; a bancada não lê essa constante.
+12. **`peca.atravessa_heroi` e `peca.passa_na_camera` pela esfera nominal** são aproximadas e erram para mais em peça vazada centrada no herói (ver "Registros da peça"). A conta não mudou porque o contrato pede a esfera nominal.
+13. **Peça a mais no medido** não estava no contrato: a comparação a conta como `godot.peca_visivel` fora (ver "Peça no contrato bancada × Godot").
+
+Teste: `node testes/validar_f2e3.mjs` (contas à mão e por uma conta à parte, catálogo contra o `Vfx.cs`, formato nos dois validadores, registros, esperado e comparação, editor sem navegador) e os casos "v1.3:" de `testes/casos_composicao.json`, lidos pelos dois validadores.
+
 ## O que a bancada NÃO faz
 
 - Não cria nem corrige animação; não grava nada no modelo.
@@ -690,5 +843,5 @@ Teste: `node testes/validar_f2e1e2.mjs` (123 conferências: contas à mão, tabe
 - Esqueleto, pesos e deformação: a deformação mede arestas (esticar/encolher), não mede volume perdido, malha atravessando malha nem dobra torta com arestas de tamanho certo. Os limites são provisórios. A pintura troca o material da malha só na bancada; desligar devolve o original.
 - Soco (clipes `AttackFist`, `AttackFist2`): a montagem dá a postura "Punho" com as duas mãos vazias e "Escudo" com escudo e a direita vazia, como o jogo. O soco não tem lâmina e por isso não entra na tabela de `alcance` nem na regressão do pico; com o escudo, o `AttackFist` é medido pelo `medir --clipe AttackFist --esquerda <escudo>` (o `alcance` e o `chaves-heroi` usam uma montagem por clipe: a do "Punho").
 - Arma guardada (cidade): a camada "Cidade" de `aparencia.json` está traduzida só na conta (`montagem.js clipesDaPostura(…, cidade)`, com teste). A tela não tem o estado "arma guardada": faltam os encaixes das costas (`costas_*` de `hero_knight.pegadas.json`, `HeroGearView.PlaceOnBack`) e desligar as medidas de mão no cabo enquanto a arma está nas costas. Os clipes que a camada usa (IdleFist, WalkFist, RunFist) são vistos e medidos com as mãos vazias.
-- Efeitos: rastro, alvo de treinamento, rajada de impacto e o acerto (o formato não tem outros blocos). No jogo, só o rastro sai da composição (habilidades pela janela à mão; ataque normal pelo arquivo exportado); a rajada e o alvo são só da bancada. O rastro da bancada mostra tempo, posição e duração; a aparência (brilho, miolo branco, cor saturada, brilho de tela) é a do jogo e não é imitada. O herói não sai do lugar na bancada; no jogo o rastro fica no mundo.
+- Efeitos: rastro, alvo de treinamento, rajada de impacto, clarão, peça e o acerto (o formato não tem outros blocos). A peça (F2-E3) é desenhada por um substituto, sem os shaders do jogo; como ela fica de fato só se vê no jogo. No jogo, só o rastro sai da composição (habilidades pela janela à mão; ataque normal pelo arquivo exportado); a rajada e o alvo são só da bancada. O rastro da bancada mostra tempo, posição e duração; a aparência (brilho, miolo branco, cor saturada, brilho de tela) é a do jogo e não é imitada. O herói não sai do lugar na bancada; no jogo o rastro fica no mundo.
 - `saida/` fica fora do git (referência, tabelas e capturas). `aprovacoes.json` e `referencias.json` vão para o git. O histórico das composições (`composicoes/historico/`) e a trava `composicoes/.trava` são locais: a volta só existe nesta máquina.

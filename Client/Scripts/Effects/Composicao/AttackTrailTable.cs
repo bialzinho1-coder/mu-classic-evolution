@@ -168,6 +168,8 @@ internal static class AttackTrailTable
         // F2-E1/E2: o leitor já entende o clarão e o rastro saturado, mas o jogo não os desenha; continuam anotados aqui
         if (c.Flashes.Count > 0) parts.Add($"{c.Flashes.Count} clarão(ões) ligado(s) ({string.Join(", ", c.Flashes.Select(f => f.Id))})");
         if (c.Trails.Any(t => t.Saturate || t.Core != TrailDef.DefaultCore)) parts.Add("saturar e miolo dos rastros (o jogo desenha sem eles)");
+        // F2-E3: a peça (malha do catálogo ou cópia da arma) também fica só anotada; a mal escrita vem nos avisos do leitor, logo abaixo
+        if (c.Pieces.Count > 0) parts.Add($"{c.Pieces.Count} peça(s) ligada(s) ({string.Join(", ", c.Pieces.Select(p => p.Id))})");
         if (c.Target is not null) parts.Add("o alvo de treino");
         parts.AddRange(c.Warnings);
         return parts.Count == 0 ? "" : string.Join("; ", parts) + ": de fora, daqui só saem rastros";

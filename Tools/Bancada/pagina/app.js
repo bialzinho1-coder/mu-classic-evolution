@@ -792,6 +792,8 @@ async function partida() {
     estado: () => ({ h: E.h, indice: E.indice, m: E.m, atual: E.atual, ids: { direita: E.direita, esquerda: E.esquerda },
       duracao: E.duracao, n: E.n, t: E.t, quadro: E.quadro, armadura: E.armaduraCom, modelo: E.modelo }),
     eixos: () => E.eixos,
+    // F2-E3: a arma montada naquela mão, como está na cena (a peça "cópia da arma" clona este objeto)
+    objetoDaArma: (lado) => ((lado === 'esquerda' ? E.maoEsq : E.maoDir)?.children[0] ?? null),
     irParaFracao: (f) => { pausa(); irPara(Math.round(f * E.duracao * FPS)); },
     aplicarComposicao: (obj) => bancada.aplicarComposicao(obj),
     aoMudar: () => { if (Gp) Gp.aoMontar().catch(falha); },
@@ -913,7 +915,7 @@ const estadoAgora = () => ({
   modelo: E.modelo, clipe: E.atual?.clipe ?? null, nome: E.atual?.nome ?? null, postura: E.m?.postura ?? '',
   armas: { direita: E.direita, esquerda: E.esquerda }, armadura: E.armaduraCom, quadro: E.quadro, quadros: E.n,
   t: E.t, duracao: E.duracao, fracao: E.duracao ? E.t / E.duracao : 0, tocando: E.tocando, vel: E.vel,
-  composicao: F?.atual()?.nome ?? null, ...(F ? F.resumo() : { alvo: null, rajadas: [], claroes: [] }),
+  composicao: F?.atual()?.nome ?? null, ...(F ? F.resumo() : { alvo: null, rajadas: [], claroes: [], pecas: [] }),
   velocidade_do_golpe: F ? F.velocidadeDoGolpe() : 1,     // a das contas dos efeitos (tempo.js); "vel" é só a lente de reprodução
 });
 const bancada = {

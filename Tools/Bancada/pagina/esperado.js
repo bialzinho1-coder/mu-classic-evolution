@@ -10,6 +10,8 @@
 // F2-E2: composição com clarão ligado ganha, em cada quadro, "claroes": { id: { disparo_s, p, aceso, energia } } (ou
 // { erro }), e o fim_s passa a contar a luz. Composição sem clarão: o esperado sai igual ao de antes, sem o campo (campo
 // novo e opcional; o contrato segue na versão 1). O pedido não muda: o Godot lê o clarão do arquivo da composição.
+// F2-E3: composição com peça ligada ganha, em cada quadro, "pecas": { id: { visivel, origem, colunas, opacidade, revelar?,
+// tint?, ponta?, malha_da_arma? } } (ou { erro }), e o fim_s passa a contar o fim da peça. Sem peça ligada: nada muda.
 
 import { posicao, ESCALA } from './ancoras.js';
 import { poseEm, fita, PASSO } from './rastro.js';
@@ -18,6 +20,7 @@ import { acerto, trilhaConhecida } from './composicao.js';
 import { vistaDoLado, projetar } from './vista.js';
 import { velocidadeDe, paraClipe } from './tempo.js';
 import { disparoDoClarao, claraoEm, chavesDoClarao, fimDoClarao } from './clarao.js';
+import { pecasLigadas, prepararPeca, pecaEm } from './peca.js';
 
 export const FORMATO_PEDIDO = 'bancada-pedido-godot';
 export const FORMATO_ESPERADO = 'bancada-esperado';
@@ -51,6 +54,8 @@ export function fimDosEfeitos(ctx, comp) {
   for (const t of ligadas(comp, 'rastro')) f = Math.max(f, t.fim.valor * ctx.duracao + paraClipe(t.persistencia.valor, v));
   for (const t of ligadas(comp, 'rajada')) { const d = disparo(ctx, comp, t); if (!d.erro) f = Math.max(f, d.s + paraClipe(t.vida.valor, v)); }
   for (const t of ligadas(comp, 'clarao')) { const d = disparoDoClarao(ctx, comp, t); if (!d.erro) f = Math.max(f, fimDoClarao(chavesDoClarao(t), d.s, v)); }
+  // F2-E3: a peça some em disparo + duracao × v ("real_s") ou disparo + duracao × T ("fracao_clipe") (peca.js fimDaPeca)
+  for (const t of pecasLigadas(comp)) { const d = prepararPeca(ctx, comp, t); if (!d.erro) f = Math.max(f, d.fim); }
   return f;
 }
 
@@ -66,6 +71,8 @@ function ladosDe(comp, disparos) {
   for (const t of ligadas(comp, 'rastro')) trilhas[t.id] = ancoras[t.ate] ?? ancoras[t.de] ?? null;
   for (const [id, { d }] of disparos) trilhas[id] = d.lado ?? null;
   for (const t of ligadas(comp, 'clarao')) trilhas[t.id] = ancoras[t.onde.ancora] ?? null;
+  // a peça: o braço que move o ponto dela (a âncora); a cópia da arma presa ao herói não depende de braço nenhum
+  for (const t of pecasLigadas(comp)) trilhas[t.id] = ancoras[t.onde.ancora] ?? null;
   return { ancoras, trilhas };
 }
 
@@ -89,6 +96,11 @@ export function pedido(comp, { arquivo, saida, quadros = QUADROS_PADRAO, fps, ar
  * claroes (só quando a composição tem clarão ligado): { id: { disparo_s (s do clipe), p (m do jogo, o ponto da âncora no
  * disparo, parado no mundo), aceso (0 ≤ idade ≤ t da última chave), energia (a curva na idade real; 0 apagado) } | { erro } }.
  * nos_de_efeito_no_fim continua 0: as luzes dos clarões contam como nós de efeito.
+ * pecas (só quando a composição tem peça ligada): { id: { visivel (0 ≤ u ≤ duracao), origem (M·0, m do jogo), colunas (as
+ * três colunas da parte linear de M, com a escala), opacidade, revelar e tint ([r, g, b, 1] = gradiente × forca; os dois não
+ * existem com material "proprio"), ponta (só na cópia da arma: M × a ponta da lâmina) e malha_da_arma (true, só na cópia) }
+ * | { erro } }. Os números saem em todos os quadros (as curvas valem fora da vida: seguram a primeira e a última chave);
+ * a comparação só olha origem, colunas e o resto nos quadros em que a peça está visível. Os nós das peças contam no fim.
  * ctx: rastro.js contexto do clipe montado com as armas; ped: o pedido (quadros, fps, camera).
  */
 export function esperado(ctx, comp, ped) {
@@ -96,6 +108,7 @@ export function esperado(ctx, comp, ped) {
   const rastros = ligadas(comp, 'rastro'), rajadas = ligadas(comp, 'rajada');
   const disparos = new Map(rajadas.map((t) => { const d = disparo(ctx, comp, t); return [t.id, { d, nasc: d.erro ? null : nascimentos(t, d.dir), t }]; }));
   const luzes = ligadas(comp, 'clarao').map((t) => ({ t, d: disparoDoClarao(ctx, comp, t) }));
+  const pecas = pecasLigadas(comp).map((t) => ({ t, d: prepararPeca(ctx, comp, t) }));
   const eixo = (lado) => (ctx.armas?.[lado] ? { base: [...ctx.armas[lado].eixo.base], ponta: [...ctx.armas[lado].eixo.ponta] } : null);
   const quadros = ped.quadros.map((k) => {
     const s = instanteDoQuadro(k, ped.fps, T), w = poseEm(ctx, s);
@@ -114,16 +127,29 @@ export function esperado(ctx, comp, ped) {
       const ps = particulas(d, t, s, nasc);
       raj[id] = { disparo_s: d.s, p: [...d.p], dir: [...d.dir], vivas: ps.length, particulas: ps.map((x) => [x.p[0], x.p[1], x.p[2], x.tam]) };
     }
-    const q = { k, s, ancoras, tela, fitas, rajadas: raj, imagem: null };
+    // "claroes" e "pecas" entram depois de "rajadas" e antes de "imagem"; composição sem clarão e sem peça não ganha campo
+    const q = { k, s, ancoras, tela, fitas, rajadas: raj };
     if (luzes.length) {
-      // depois de "rajadas" e antes de "imagem"; composição sem clarão não ganha o campo
       const cl = {};
       for (const { t, d } of luzes) {
         const x = claraoEm(d, t, s);
         cl[t.id] = x ? { disparo_s: d.s, p: [...d.p], aceso: x.aceso, energia: x.energia } : { erro: d.erro };
       }
-      return { k, s, ancoras, tela, fitas, rajadas: raj, claroes: cl, imagem: null };
+      q.claroes = cl;
     }
+    if (pecas.length) {
+      const pc = {};
+      for (const { t, d } of pecas) {
+        const x = pecaEm(ctx, comp, t, d, s);
+        if (!x) { pc[t.id] = { erro: d.erro }; continue; }
+        const o = { visivel: x.visivel, origem: [...x.origem], colunas: x.colunas.map((c) => [...c]), opacidade: x.opacidade };
+        if ('revelar' in x) { o.revelar = x.revelar; o.tint = [...x.tint]; }
+        if (d.arma) { o.ponta = [...x.ponta]; o.malha_da_arma = true; }
+        pc[t.id] = o;
+      }
+      q.pecas = pc;
+    }
+    q.imagem = null;
     return q;
   });
   return {

@@ -5,7 +5,8 @@
 // da arma, no espaço da arma, no meio da caixa nos outros dois eixos, a ponta no lado positivo.
 // As contas devolvem pontos no espaço do modelo (o do .glb, ~1 m de altura); m do jogo = modelo × ESCALA.
 // Rodada 6: "alvo" (base, centro, peito ou cabeça do boneco de treino, alvo.js) e "mundo" (ponto fixo em m do jogo);
-// as duas não seguem o herói.
+// as duas não seguem o herói. F2-E3: "heroi" (a origem do espaço da composição: o chão sob a raiz do herói, altura 0,
+// com os eixos do herói; o deslocamento é em m do jogo nesses eixos).
 
 import { mul, apply, fromRows } from './glb.js';
 import { pontoDoAlvo } from './alvo.js';
@@ -79,6 +80,8 @@ export function posicao(a, sk, world, armas, alvo) {
   const dv = desconhecidoNaAncora(a);
   if (dv) return { p: null, erro: `${dv} (conservada, não resolvida)` };
   if (a.tipo === 'mundo') return { p: a.posicao.map((x) => x / ESCALA) };
+  // F2-E3: o chão sob a raiz do herói (altura 0), com os eixos do herói; não depende de osso, não balança
+  if (a.tipo === 'heroi') return { p: desl ?? [0, 0, 0] };
   if (a.tipo === 'alvo') {
     if (!alvo || alvo.tipo !== 'boneco') return { p: null, erro: 'a composição não tem alvo' };
     const p = pontoDoAlvo(alvo, a.ponto).map((x) => x / ESCALA);

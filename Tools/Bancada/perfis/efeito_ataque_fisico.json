@@ -6,6 +6,7 @@
   "2": "F2-E0 (2026-12-11): nenhum limite mudou e nenhuma medida ganhou valor esperado. O registro passou a trazer a velocidade do golpe de cada medida e a medida sem referência rastro.no_jogo_hoje (ver sem_referencia)"
  },
  "acrescimos": {
+  "F2-E3 (2026-12-11)": "entraram as medidas da peça (peca.aparece, peca.sobra, peca.atravessa_heroi, peca.salto_no_laco; e, sem referência, peca.velocidade_ponta_max, peca.voltas, peca.giro_voltas, peca.passa_na_camera e peca.escala_arma). A versão continua 2 pelo mesmo motivo do clarão: nenhum limite que já existia mudou e composição sem peça dá exatamente os mesmos registros e o mesmo estado",
   "F2-E2 (2026-12-11)": "entraram as medidas do clarão (clarao.dispara, clarao.atraso, clarao.sobra, clarao.apaga_de_repente; clarao.energia_max e clarao.duracao_s sem referência). A versão continua 2: nenhum limite que já existia mudou e composição sem clarão dá exatamente os mesmos registros e o mesmo estado; antes desta data a bancada não media clarão"
  },
  "perfil": "efeito_ataque_fisico",
@@ -130,6 +131,31 @@
    "provisorio": true,
    "sugestao": "terminar a curva com uma chave de valor 0, ou subir a tolerância deste perfil se o corte seco é a intenção"
   },
+  "peca.aparece": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "erro objetivo",
+   "fonte": "contrato da composição (F2-E3): a fonte da peça resolve (nome do catálogo, arma na mão), a âncora existe e resolve, o disparo cai dentro do clipe e todas as curvas usam o relógio da peça (peca.js prepararPeca)",
+   "provisorio": false,
+   "sugestao": "apontar para um nome do catálogo ou montar a arma daquele lado, corrigir a âncora, trazer o disparo para dentro do clipe, ou tirar o que a bancada conserva sem desenhar"
+  },
+  "peca.sobra": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (F2-E3): a peça não deve continuar na tela depois do fim do clipe; sem pausa o próximo golpe começaria com ela (LIMITES_EFEITO.peca_sobra_max)",
+   "provisorio": true,
+   "sugestao": "encurtar a duracao da peça ou disparar mais cedo; se a sobra é a intenção, subir a tolerância deste perfil"
+  },
+  "peca.atravessa_heroi": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "parametros": { "heroi_raio_m": 0.3, "heroi_altura_m": 1.8 },
+   "fonte": "proposta da bancada (F2-E3): a lâmina da cópia (ou a esfera nominal da peça do catálogo) não deve entrar no corpo do herói. O corpo é um cilindro em pé na origem cujo raio e altura são números do CÓDIGO (pagina/rastro.js, LIMITES_EFEITO.heroi_raio e heroi_altura, também propostos): 'parametros' só ESPELHA esses dois números (o validar_f2e0.mjs, parte C, amarra um ao outro) e mudar 'parametros' aqui NÃO muda a medida. O que se configura neste perfil é a tolerância (esperado.max, o par de LIMITES_EFEITO.peca_atravessa_max). A medida é APROXIMADA: a peça do catálogo conta pela esfera nominal, que cobre o miolo vazio e por isso erra para mais em anel, arco e faixa centrados no herói (acusa sem a malha tocar o corpo)",
+   "provisorio": true,
+   "sugestao": "aumentar o raio da órbita, subir a altura, ou mudar a base para a lâmina apontar para fora; se a peça nasce no corpo de propósito (um clarão no peito), subir a tolerância deste perfil"
+  },
+  "peca.salto_no_laco": {
+   "esperado": { "max": 0 }, "tolerancia": 0, "classe": "aviso técnico",
+   "fonte": "proposta da bancada (F2-E3): a curva com 'repetir' termina no valor em que começou (nos ângulos, a menos de voltas inteiras), para o laço não dar um tranco (LIMITES_EFEITO.peca_salto_max)",
+   "provisorio": true,
+   "sugestao": "fazer a última chave valer o mesmo que a primeira (ou, nos ângulos, a primeira mais voltas inteiras)"
+  },
   "efeito.soma_particulas": {
    "esperado": { "max": 1024 }, "tolerancia": 0, "classe": "aviso técnico",
    "fonte": "teto do desenho da bancada: rajada.js MAX_DESENHO = 1024 partículas vivas (vfx.js corta o resto); não é um limite do jogo",
@@ -143,5 +169,5 @@
    "provisorio": true
   }
  },
- "sem_referencia": "clarão (F2-E2): clarao.energia_max (o maior valor da curva) e clarao.duracao_s (o t da última chave) saem como medida, sem valor esperado: quanto a luz deve brilhar e durar é do Diretor, e a faixa do formato (energia até 16, 5 s) não é limite de qualidade. alvo: o instante em que cada lâmina avança mais e passa mais perto (texto 'toque', informativo); rajada que nasce dentro do corpo e quanto tempo as partículas levam para sair (informativo). A lâmina ao alvo no acerto está no registro do golpe (sincronia.lamina_alvo_no_acerto, perfis/ataque_duplo.json), não aqui, para não contar duas vezes. rastro.no_jogo_hoje (F2-E0): 1 quando o campo no_jogo_hoje gravado no rastro difere do que o jogo faz hoje, calculado do código do jogo (composicao.js rastroNoJogoHoje); é um campo de registro vencido, não uma medida do efeito: fica como medida sem referência (não conta como dentro nem fora e não muda o estado técnico da composição) e aparece como informação na tela e no medir."
+ "sem_referencia": "peça (F2-E3): peca.velocidade_ponta_max, peca.voltas, peca.giro_voltas, peca.passa_na_camera e peca.escala_arma saem como medida, sem valor esperado: quantas voltas, a que velocidade e por onde a peça passa é do Diretor, golpe a golpe. clarão (F2-E2): clarao.energia_max (o maior valor da curva) e clarao.duracao_s (o t da última chave) saem como medida, sem valor esperado: quanto a luz deve brilhar e durar é do Diretor, e a faixa do formato (energia até 16, 5 s) não é limite de qualidade. alvo: o instante em que cada lâmina avança mais e passa mais perto (texto 'toque', informativo); rajada que nasce dentro do corpo e quanto tempo as partículas levam para sair (informativo). A lâmina ao alvo no acerto está no registro do golpe (sincronia.lamina_alvo_no_acerto, perfis/ataque_duplo.json), não aqui, para não contar duas vezes. rastro.no_jogo_hoje (F2-E0): 1 quando o campo no_jogo_hoje gravado no rastro difere do que o jogo faz hoje, calculado do código do jogo (composicao.js rastroNoJogoHoje); é um campo de registro vencido, não uma medida do efeito: fica como medida sem referência (não conta como dentro nem fora e não muda o estado técnico da composição) e aparece como informação na tela e no medir."
 }

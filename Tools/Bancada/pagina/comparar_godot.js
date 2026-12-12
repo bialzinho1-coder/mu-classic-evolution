@@ -41,12 +41,22 @@ export const METRICAS_GODOT = {
   'godot.clarao_ponto': ['clarao_ponto', 'Ponto do clarão', 'a âncora no instante do disparo; depois a luz fica parada no mundo (não segue o herói); com luz no quadro, a pior entre a conta do adaptador e a posição do OmniLight3D'],
   'godot.clarao_aceso': ['clarao_aceso', 'Clarão aceso ou apagado', 'aceso se 0 ≤ idade ≤ t da última chave, com idade = (s − disparo) ÷ velocidade do golpe (s reais)'],
   'godot.clarao_energia': ['clarao_energia', 'Energia da luz do clarão', 'a curva na idade real (trecho linear ou sai_cubica: 1 − (1 − x)·(1 − x)·(1 − x)) quando aceso; 0 quando apagado; com luz no quadro, a pior entre a conta do adaptador (double) e a energia do OmniLight3D (float32)'],
-  'godot.nos_no_fim': ['nos_no_fim', 'Nós de efeito depois do fim', 'o adaptador não libera os nós que criou (as luzes dos clarões contam)'],
+  // F2-E3: só aparecem quando o esperado traz "pecas" (composição com peça ligada). O medido é o que o NÓ tem de fato.
+  'godot.peca_visivel': ['peca_visivel', 'Peça visível ou não', 'visível se 0 ≤ u ≤ duracao, com u = (s − disparo) ÷ velocidade do golpe ("real_s") ou (s − disparo) ÷ duração do clipe ("fracao_clipe"); peça que o medido traz e o esperado não tem conta como diferente'],
+  'godot.peca_malha_da_arma': ['peca_malha_da_arma', 'A cópia usa a malha da arma', 'a Mesh do nó da cópia tem de ser o mesmo recurso da arma do CompositionRig (e peça do catálogo não pode ser a arma)'],
+  'godot.peca_origem': ['peca_origem', 'Origem da peça (M·0)', 'A + [r·cos θ, h, r·sin θ]; na cópia da arma, menos a parte linear × pivô; conferir a âncora e os eixos (+X frente, +Z direita)'],
+  'godot.peca_giro': ['peca_giro', 'Orientação da peça', 'R = Ry(−θ) · Ry(ry)·Rx(rx)·Rz(rz) · giro no eixo_do_giro (graus; ordem YXZ da base); na cópia, × a permutação Pc da lâmina'],
+  'godot.peca_escala': ['peca_escala', 'Tamanho da peça (comprimento das colunas)', 'a curva de escala; na cópia da arma, × k (a média dos comprimentos das colunas de mão × pegada, em m do jogo)'],
+  'godot.peca_ponta': ['peca_ponta', 'Ponta da lâmina da cópia', 'GlobalTransform × a ponta da arma no espaço da malha; conferir o pivô e o eixo da lâmina'],
+  'godot.peca_opacidade': ['peca_opacidade', 'Opacidade da peça', 'a curva de opacidade em u (o parâmetro "fade" da instância, ou 1 − Transparency com material "proprio")'],
+  'godot.peca_revelar': ['peca_revelar', 'Revelar da peça', 'a curva de revelar em u (o parâmetro "reveal" da instância); sem a curva vale 2'],
+  'godot.peca_tint': ['peca_tint', 'Cor da peça (tint)', 'o gradiente em u (por canal, byte ÷ 255) × forca, com alfa 1 (o parâmetro "tint" da instância)'],
+  'godot.nos_no_fim': ['nos_no_fim', 'Nós de efeito depois do fim', 'o adaptador não libera os nós que criou (as luzes dos clarões e os nós das peças, inclusive as cópias da arma, contam)'],
   'godot.chaves_retiradas': ['chaves_retiradas', 'Chaves do clipe que faltam no Godot (total)', SUGESTAO_CHAVES],
   'godot.chaves_do_osso': ['chaves_do_osso', 'Chaves que faltam no Godot, por osso', SUGESTAO_CHAVES],
 };
 /** As métricas de posição que dependem da pose do braço: a sugestão aponta a chave retirada mais perto (se houver). */
-const DA_POSE = new Set(['godot.ancora', 'godot.tela', 'godot.fita_amostras', 'godot.fita_ponto', 'godot.fita_s', 'godot.fita_alfa', 'godot.rajada_instante', 'godot.rajada_ponto', 'godot.rajada_direcao', 'godot.particulas_vivas', 'godot.particula_posicao', 'godot.clarao_ponto']);
+const DA_POSE = new Set(['godot.ancora', 'godot.tela', 'godot.fita_amostras', 'godot.fita_ponto', 'godot.fita_s', 'godot.fita_alfa', 'godot.rajada_instante', 'godot.rajada_ponto', 'godot.rajada_direcao', 'godot.particulas_vivas', 'godot.particula_posicao', 'godot.clarao_ponto', 'godot.peca_origem', 'godot.peca_giro', 'godot.peca_ponta']);
 
 /**
  * O medido é da MESMA geração do esperado? Composição (nome, revisão, sha256 dos bytes) e clipe. null ou o texto do erro.
@@ -87,6 +97,33 @@ export function confereTolerancias(t) {
 
 const ehNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const ehV3 = (v) => Array.isArray(v) && v.length >= 3 && ehNum(v[0]) && ehNum(v[1]) && ehNum(v[2]);
+const ehM3 = (m) => Array.isArray(m) && m.length === 3 && m.every(ehV3);
+const norma = (v) => Math.hypot(v[0], v[1], v[2]);
+/**
+ * O ângulo (graus) entre duas orientações dadas pelas três COLUNAS de cada parte linear: acos((traço(Rb·Rgᵀ) − 1) ÷ 2), com
+ * as colunas normalizadas; o traço de Rb·Rgᵀ é a soma dos produtos escalares das colunas de mesmo índice. null se alguma
+ * coluna tem comprimento 0 (escala 0: não há orientação para comparar) ou se o medido não tem a forma.
+ */
+export function giroEntre(colE, colM) {
+  if (!ehM3(colE) || !ehM3(colM)) return null;
+  let tr = 0;
+  for (let k = 0; k < 3; k++) {
+    const a = norma(colE[k]), b = norma(colM[k]);
+    if (!(a > 0) || !(b > 0)) return null;
+    tr += (colE[k][0] * colM[k][0] + colE[k][1] * colM[k][1] + colE[k][2] * colM[k][2]) / (a * b);
+  }
+  return Math.acos(Math.min(1, Math.max(-1, (tr - 1) / 2))) * 180 / Math.PI;
+}
+/**
+ * A maior diferença RELATIVA de comprimento entre as colunas: max |‖g‖ − ‖b‖| ÷ ‖b‖. Coluna esperada de comprimento 0
+ * (escala 0): vale a diferença absoluta (o comprimento medido). null se o medido não tem a forma.
+ */
+export function escalaEntre(colE, colM) {
+  if (!ehM3(colE) || !ehM3(colM)) return null;
+  let pior = 0;
+  for (let k = 0; k < 3; k++) { const a = norma(colE[k]), b = norma(colM[k]); pior = Math.max(pior, a > 0 ? Math.abs(b - a) / a : b); }
+  return pior;
+}
 const dist = (a, b) => (ehV3(a) && ehV3(b) ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) : null);
 const dif = (a, b) => (ehNum(a) && ehNum(b) ? Math.abs(a - b) : null);
 const angulo = (a, b) => {
@@ -209,6 +246,49 @@ export function comparar(esp, med, tol, extra = {}) {
         ev({ ...cl, medido: cm.energia ?? null, esperado: ce.energia, energia_da_luz: luz ? luz.energia ?? null : null,
           ...(faltaLuz ? { nota: 'a rodada tem luz (claroes_com_luz), mas neste quadro o clarão devia estar aceso e não há luz no medido' }
             : !luz && ce.aceso ? { nota: 'sem luz neste quadro (qualidade sem luz, ou medido sem o campo "luz"): só a conta foi comparada' } : {}) }));
+    }
+  }
+  // F2-E3: as peças. visivel e malha_da_arma são igualdade; origem, giro, escala, ponta,
+  // opacidade, revelar e tint só são comparados nos quadros em que o esperado diz "visível" (fora da vida o nó pode nem
+  // existir, e o medido pode trazer só { visivel: false }).
+  for (const qe of esp.quadros) {
+    const qm = porK.get(qe.k);
+    if (!qm) continue;
+    const ev = (extra) => ({ quadro: qe.k, s: qe.s, ...extra });
+    for (const [id, pe] of Object.entries(qe.pecas || {})) {
+      const pm = qm.pecas?.[id];
+      if (pe?.erro) { if (pm?.erro) naoComparado('godot.peca_visivel', id, pe.erro, pm.erro); else pior('godot.peca_visivel', id, null, ev({ trilha: id, nota: `o esperado não desenha (${pe.erro}); o medido sim` })); continue; }
+      if (!pm || pm.erro) { pior('godot.peca_visivel', id, null, ev({ trilha: id, nota: pm?.erro ? `o Godot deu erro: ${pm.erro}` : 'faltou no medido' })); continue; }
+      const pc = { trilha: id };
+      pior('godot.peca_visivel', id, typeof pm.visivel === 'boolean' ? (pm.visivel === pe.visivel ? 0 : 1) : null, ev({ ...pc, medido: pm.visivel ?? null, esperado: pe.visivel }));
+      if (!pe.visivel) continue;
+      // a cópia tem de ser a malha da arma (campo obrigatório no medido); peça do catálogo não pode dizer que é
+      const copia = pe.malha_da_arma === true;
+      pior('godot.peca_malha_da_arma', id, copia ? (typeof pm.malha_da_arma === 'boolean' ? (pm.malha_da_arma ? 0 : 1) : null) : pm.malha_da_arma === true ? 1 : 0,
+        ev({ ...pc, medido: pm.malha_da_arma ?? null, esperado: copia }));
+      pior('godot.peca_origem', id, dist(pe.origem, pm.origem), ev({ ...pc, medido: pm.origem ?? null, esperado: pe.origem }));
+      const g = giroEntre(pe.colunas, pm.colunas);
+      // escala 0 no esperado: não há orientação; o giro não entra neste quadro (a escala entra)
+      if (g !== null || !ehM3(pm.colunas)) pior('godot.peca_giro', id, g, ev({ ...pc, medido: pm.colunas ?? null, esperado: pe.colunas }));
+      pior('godot.peca_escala', id, escalaEntre(pe.colunas, pm.colunas), ev({ ...pc, medido: pm.colunas ?? null, esperado: pe.colunas }));
+      if (pe.ponta) pior('godot.peca_ponta', id, dist(pe.ponta, pm.ponta), ev({ ...pc, medido: pm.ponta ?? null, esperado: pe.ponta }));
+      pior('godot.peca_opacidade', id, dif(pm.opacidade, pe.opacidade), ev({ ...pc, medido: pm.opacidade ?? null, esperado: pe.opacidade }));
+      if ('revelar' in pe) pior('godot.peca_revelar', id, dif(pm.revelar, pe.revelar), ev({ ...pc, medido: pm.revelar ?? null, esperado: pe.revelar }));
+      if (Array.isArray(pe.tint)) {
+        const tm = pm.tint, ok = Array.isArray(tm) && tm.length === 4 && tm.every(ehNum);
+        pior('godot.peca_tint', id, ok ? Math.max(...pe.tint.map((x, i) => Math.abs(x - tm[i]))) : null, ev({ ...pc, medido: tm ?? null, esperado: pe.tint }));
+      }
+    }
+    // Peça A MAIS: o medido traz uma peça que o esperado não tem naquele quadro (o jogo desenhou o que a composição não
+    // pede). Conta como godot.peca_visivel fora (erro objetivo), com o id e o quadro. Vale também para a composição sem
+    // peça nenhuma. Uma exceção só: a peça a mais que vem como { erro } (o contrato, seção 5: o lado que não desenha a peça
+    // manda { erro }); aí o jogo diz que NÃO a desenhou, o que concorda com o esperado não a ter (a bancada não põe em
+    // "pecas" a peça conservada nem a desligada), e ela fica "não comparada", à vista.
+    const pecasDoMedido = qm.pecas && typeof qm.pecas === 'object' && !Array.isArray(qm.pecas) ? qm.pecas : {};
+    for (const [id, pm] of Object.entries(pecasDoMedido)) {
+      if (qe.pecas && Object.hasOwn(qe.pecas, id)) continue;
+      if (pm && typeof pm === 'object' && typeof pm.erro === 'string') { naoComparado('godot.peca_visivel', id, 'o esperado não tem esta peça (a bancada não a desenha: conservada no arquivo ou desligada)', pm.erro); continue; }
+      pior('godot.peca_visivel', id, 1, ev({ trilha: id, medido: pm?.visivel ?? null, esperado: null, nota: `peça a mais: "${id}" está no medido e não existe no esperado (a composição não pede esta peça)` }));
     }
   }
   const kRuins = (med.quadros || []).filter((q) => !(q && Number.isInteger(q.k))).map((q) => (q && 'k' in q ? q.k : null));

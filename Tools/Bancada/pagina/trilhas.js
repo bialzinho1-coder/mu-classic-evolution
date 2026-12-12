@@ -18,6 +18,7 @@ import { medirEfeitos } from './efeitos_registro.js';
 import { criarDesenhoVfx } from './vfx.js';
 import { disparoDoClarao, claraoEm, chavesDoClarao } from './clarao.js';
 import { duracaoDaCurva } from './curvas.js';
+import { prepararPeca, pecaEm, parametrosDa } from './peca.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = Ed.esc;
@@ -84,7 +85,8 @@ export function criarEfeitos(A) {
   function manual(o, valor) { o.valor = valor; o.origem = 'manual'; delete o.ciclo; }
   const rastros = () => S.comp.trilhas.filter((t) => t.bloco === 'rastro');      // os blocos desconhecidos não se desenham
   const rajadas = () => S.comp.trilhas.filter((t) => t.bloco === 'rajada' && C.trilhaConhecida(t));   // valor desconhecido: conservada
-  const claroes = () => S.comp.trilhas.filter((t) => t.bloco === 'clarao' && C.trilhaConhecida(t));   // reservado da F2-E3: conservado
+  const claroes = () => S.comp.trilhas.filter((t) => t.bloco === 'clarao' && C.trilhaConhecida(t));   // forma reservada: conservada, não desenhada
+  const pecas = () => S.comp.trilhas.filter((t) => t.bloco === 'peca' && C.trilhaConhecida(t));       // F2-E3; valor desconhecido: conservada
   const trilha = (id) => S.comp.trilhas.find((t) => t.id === id);
   /**
    * O padrão da composição ativa: o do clipe na tela (S.regra) ou, se a composição diz a habilidade, o rastro que o jogo
@@ -106,6 +108,7 @@ export function criarEfeitos(A) {
         S.disp.set(rj.id, { d, nasc: d.erro ? [] : nascimentos(rj, d.dir) });
       }
       for (const cl of claroes()) S.disp.set(cl.id, { d: disparoDoClarao(S.ctx, S.comp, cl) });
+      for (const pc of pecas()) S.disp.set(pc.id, { d: prepararPeca(S.ctx, S.comp, pc) });
       S.dispVersao = S.versao;
     }
     return S.disp;
@@ -119,6 +122,17 @@ export function criarEfeitos(A) {
   function claroesEm(t) {
     const D = disparos();
     return claroes().filter((cl) => cl.ligado).map((cl) => claraoEm(D.get(cl.id)?.d, cl, t)).filter(Boolean);
+  }
+  /** as peças ligadas e VISÍVEIS no instante t, prontas para o desenho (vfx_pecas.js poe); a conta é de peca.js pecaEm */
+  function pecasEm(t) {
+    const D = disparos(), out = [];
+    for (const pc of pecas()) {
+      const d = D.get(pc.id)?.d, x = pc.ligado && d ? pecaEm(S.ctx, S.comp, pc, d, t) : null;
+      if (!x || !x.visivel) continue;
+      out.push({ id: pc.id, material: d.material, origem: x.origem, colunas: x.colunas, opacidade: x.opacidade, tint: x.tint, revelar: x.revelar,
+        ...(d.arma ? { arma: { objeto: A.objetoDaArma ? A.objetoDaArma(d.arma.lado) : null } } : { catalogo: { nome: d.catalogo.entrada.nome, par: d.catalogo.par } }) });
+    }
+    return out;
   }
   /** o padrão desta trilha é todo "regra" (o jogo faz hoje) ou tem "proposta"? */
   function rotuloVolta(id) {
@@ -142,7 +156,8 @@ export function criarEfeitos(A) {
       vfx.poeAlvo(S.comp.alvo, ESCALA);
       vfx.poeParticulas(particulasEm(e.t), ESCALA);
       vfx.poeClaroes(claroesEm(e.t), ESCALA);
-    } else { vfx.poeFitas([], () => null); vfx.poeAlvo(null); vfx.poeParticulas([], ESCALA); vfx.poeClaroes([], ESCALA); }
+      vfx.poePecas(pecasEm(e.t), ESCALA);
+    } else { vfx.poeFitas([], () => null); vfx.poeAlvo(null); vfx.poeParticulas([], ESCALA); vfx.poeClaroes([], ESCALA); vfx.poePecas([], ESCALA); }
     if (fonteAnc && S.ctx) {
       const r = resolver(fonteAnc, S.ctx.sk, poseEm(S.ctx, e.t), S.armas);
       S.ancPos = Object.entries(r).map(([id, x]) => ({ id, p: x.p, erro: x.erro }));
@@ -199,6 +214,18 @@ export function criarEfeitos(A) {
         `<div class="vida${passa ? ' passa' : ''}" style="left:${x0}%;width:${Math.max(0, x1 - x0)}%;background:${cor}33;border-color:${cor}"></div>` +
         `<div class="marca alca" data-k="disparo" title="instante do clarão (arraste: solta do acerto)" style="left:${x0}%;background:${cor}"></div><div class="cabeca"></div>` +
         (preso ? '' : `<button class="volta" data-prender="${esc(cl.id)}" title="o clarão volta a seguir o acerto">prender ao acerto</button>`) + '</div>');
+    }
+    for (const pc of pecas()) {
+      // a barra vai do disparo ao fim da peça no tempo do CLIPE: duracao × v ("real_s") ou duracao × T ("fracao_clipe")
+      const s = instante(S.comp, pc, T) ?? 0, relogio = pc.tempo ?? C.PECA_SEM_CAMPO.tempo;
+      const f = s / T, w = (relogio === 'fracao_clipe' ? pc.duracao.valor * T : paraClipe(pc.duracao.valor, S.velocidade)) / T, preso = !!pc.quando.evento;
+      const x0 = xDe(Math.max(0, Math.min(1, f))), x1 = xDe(Math.min(1, f + w)), passa = f + w > 1;
+      const cor = pc.cor?.valor?.chaves?.[0]?.[1] ?? ('arma' in pc.fonte ? '#c8c8c8' : C.PECA_SEM_CAMPO.cor);
+      linhas.push(`<div class="trilha${pc.ligado ? '' : ' desligada'}" data-id="${esc(pc.id)}" title="peça: o marcador é o instante em que ela aparece (arraste para soltar do acerto); a barra é a duração (${relogio === 'fracao_clipe' ? 'fração do clipe: anda com o golpe' : 's reais: não anda com a velocidade do golpe'})">` +
+        `<span class="rot">${esc(pc.id)}${pc.no_jogo_hoje ? '' : ' (proposta)'}${preso ? '' : ' · solta'}</span>` +
+        `<div class="vida${passa ? ' passa' : ''}" style="left:${x0}%;width:${Math.max(0, x1 - x0)}%;background:${cor}33;border-color:${cor}"></div>` +
+        `<div class="marca alca" data-k="disparo" title="instante da peça (arraste: solta do acerto)" style="left:${x0}%;background:${cor}"></div><div class="cabeca"></div>` +
+        (preso ? '' : `<button class="volta" data-prender="${esc(pc.id)}" title="a peça volta a seguir o acerto">prender ao acerto</button>`) + '</div>');
     }
     const ac = C.acerto(S.comp);
     if (ac) linhas.push(`<div class="trilha" data-id="acerto"><span class="rot">acerto${ac.em.origem === 'manual' ? ' · manual' : ''}</span>` +
@@ -291,16 +318,26 @@ export function criarEfeitos(A) {
       rastros().map((t) => Ed.htmlRastro(t, S.comp, rotuloVolta(t.id), noJogo(t))).join('') +
       rajadas().map((t) => Ed.htmlRajada(t, S.comp, '↺ voltar para o padrão')).join('') +
       claroes().map((t) => Ed.htmlClarao(t, S.comp, '↺ voltar para o padrão')).join('') +
+      pecas().map((t) => Ed.htmlPeca(t, S.comp)).join('') +
       desconhecidas.map((t) => `<p class="nota-pequena">Trilha ${esc(t.id)}: ${C.BLOCOS.includes(t.bloco) ? esc(C.desconhecidoNaTrilha(t)) : `bloco "${esc(t.bloco)}" desconhecido`} nesta bancada; conservada no arquivo, não desenhada.</p>`).join('') +
-      Ed.htmlAcerto(S.comp) + Ed.htmlAdicionar();
+      Ed.htmlAcerto(S.comp) + Ed.htmlAdicionar(S.armas);
     atualizaCampos();
   }
   function atualizaCampos() {
     if (!S.comp) return;
+    // F2-E3: os campos próprios da peça (texto, caixa e lista); atraso e "aparece em" seguem pelo caminho de sempre
+    for (const inp of painel.querySelectorAll('input[data-t], select[data-t]')) {
+      const { t, k } = inp.dataset, tr = t === 'alvo' || t === 'acerto' ? null : trilha(t);
+      if (tr?.bloco !== 'peca' || ['ligado', 'atraso', 'solto', 'onde_ancora'].includes(k)) continue;
+      const x = Ed.valorDoCampoDaPeca(tr, k);
+      if (inp.type === 'checkbox') inp.checked = x === true;
+      else if (inp !== document.activeElement && x !== null) inp.value = x;
+    }
     for (const inp of painel.querySelectorAll('input[data-t]')) {
       if (inp === document.activeElement && inp.type === 'number') continue;
       const { t, k } = inp.dataset;
       if (k === 'ligado') { inp.checked = !!(t === 'alvo' ? S.comp.alvo?.ligado : trilha(t)?.ligado); continue; }
+      if (t !== 'alvo' && t !== 'acerto' && trilha(t)?.bloco === 'peca' && !['atraso', 'solto'].includes(k)) continue;
       const o = Ed.objetoDo(S.comp, t, k);
       // v1.2: sem o campo no arquivo, o editor mostra o que vale (saturar false, miolo 0,3)
       if (k === 'saturar') { inp.checked = o ? !!o.valor : C.RASTRO_SEM_CAMPO.saturar; continue; }
@@ -330,6 +367,13 @@ export function criarEfeitos(A) {
     const { t, k } = inp.dataset;
     if (!S.comp || !t) return;
     if (k === 'ligado') return tenta(() => { (t === 'alvo' ? S.comp.alvo : trilha(t)).ligado = inp.checked; });
+    // F2-E3: a peça (editores.js aplicarCampoDaPeca); trocar o relógio ou o material refaz o painel (rótulos e opções)
+    if (t !== 'alvo' && t !== 'acerto' && trilha(t)?.bloco === 'peca' && !['atraso', 'solto', 'onde_ancora'].includes(k)) {
+      let erro = null;
+      tenta(() => { erro = Ed.aplicarCampoDaPeca(trilha(t), k, inp.type === 'checkbox' ? inp.checked : inp.value); }, k === 'relogio' || k === 'material');
+      if (erro) { msg('Peça: ' + erro + '.'); atualizaCampos(); }
+      return;
+    }
     // v1.2: saturar e miolo podem não existir no arquivo; mexer neles cria o campo (e o arquivo passa a 1.2 ao gravar)
     if (k === 'saturar') return tenta(() => { trilha(t).saturar = { valor: inp.checked, origem: 'manual' }; });
     if (k === 'miolo' && !trilha(t)?.miolo) {
@@ -394,6 +438,19 @@ export function criarEfeitos(A) {
       return tenta(() => {
         for (const id of [r.de, r.ate]) if (!C.ancora(S.comp, id)) S.comp.ancoras.push(copia(C.ancora(S.regra, id)));
         S.comp.trilhas.push({ ...copia(r), id: idLivre(`rastro_${s}`) });
+      }, true);
+    }
+    if (bloco === 'peca') {
+      // presa ao herói (âncora "heroi": o chão sob a raiz); sem ela, cria. A fonte é a escolhida na lista ao lado do botão
+      const escolha = $('ef-nova-peca')?.value || '', i = escolha.indexOf(':'), tipo = escolha.slice(0, i), x = escolha.slice(i + 1);
+      if (tipo !== 'arma' && tipo !== 'catalogo') return msg('Escolha de onde vem a peça.');
+      if (tipo === 'arma' && !S.armas?.[x]) return msg(`Não há arma na mão ${x} para copiar.`);
+      return tenta(() => {
+        let anc = S.comp.ancoras.find((a) => a.tipo === 'heroi');
+        if (!anc) { anc = { id: idLivre('heroi'), tipo: 'heroi' }; S.comp.ancoras.push(anc); }
+        const ac = C.acerto(S.comp);
+        S.comp.trilhas.push(C.pecaPadrao(idLivre(tipo === 'arma' ? 'peca_arma' : 'peca_' + x), tipo === 'arma' ? { arma: x } : { catalogo: x }, anc.id, ac?.id ?? 'acerto', ac ? null : 0.5,
+          'Proposta: o jogo não lê peça de composição. Parada à frente do herói; raio, ângulo, giro e o resto são curvas no relógio da peça.'));
       }, true);
     }
     if (bloco === 'clarao') return tenta(() => {
@@ -522,7 +579,7 @@ export function criarEfeitos(A) {
     ativar(c) { S.comp = C.normalizar(c); mudou(true); },
     /** o alvo e as rajadas para estado(): o alvo e, por rajada, o disparo e quantas partículas estão vivas agora */
     resumo() {
-      if (!S.comp) return { alvo: null, rajadas: [], claroes: [] };
+      if (!S.comp) return { alvo: null, rajadas: [], claroes: [], pecas: [] };
       const a = S.comp.alvo, D = ativo() ? disparos() : null, t = A.estado().t;
       return {
         alvo: a?.tipo === 'boneco' ? { ligado: a.ligado, distancia: a.distancia.valor, lateral: a.lateral.valor, altura: a.altura.valor, raio: a.raio.valor } : null,
@@ -536,6 +593,15 @@ export function criarEfeitos(A) {
           const d = D?.get(cl.id)?.d, agora = d && cl.ligado ? claraoEm(d, cl, t) : null;
           return { id: cl.id, ligado: cl.ligado, disparo_s: d?.s ?? null, erro: d?.erro ?? null, ponto: d?.p ?? null, alcance: cl.alcance.valor,
             aceso: agora ? agora.aceso : false, energia: agora ? agora.energia : 0 };
+        }),
+        // F2-E3: por peça, o disparo, o fim e como ela está agora (a conta de peca.js) e o que a página desenhou
+        pecas: pecas().map((pc) => {
+          const d = D?.get(pc.id)?.d, agora = d && pc.ligado ? pecaEm(S.ctx, S.comp, pc, d, t) : null;
+          return { id: pc.id, ligado: pc.ligado, fonte: 'arma' in pc.fonte ? 'arma:' + pc.fonte.arma : 'catalogo:' + pc.fonte.catalogo, parametros: 'arma' in pc.fonte ? null : parametrosDa(pc),
+            disparo_s: d?.s ?? null, fim_s: d?.fim ?? null, erro: d?.erro ?? null, material: d?.material ?? null, escala_da_arma: d?.arma?.k ?? null,
+            visivel: agora ? agora.visivel : false, u: agora ? agora.u : null, origem: agora ? agora.origem : null, colunas: agora ? agora.colunas : null,
+            opacidade: agora ? agora.opacidade : null, tint: agora?.tint ?? null, revelar: agora?.revelar ?? null, ponta: agora?.ponta ?? null, pivo: agora ? agora.pivo : null,
+            desenhada: vfx.pecasDesenhadas().find((n) => n.id === pc.id) ?? null };
         }),
       };
     },

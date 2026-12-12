@@ -22,16 +22,21 @@
 // v1.2 (F2-E1 e F2-E2; LEIA.md, "Formato 1.2"): no rastro, "saturar" e "miolo" (opcionais); na raiz, "habilidade"
 // (opcional); o bloco "clarao" (a luz: quando, onde, cor, alcance e a energia numa CURVA em s de tempo real). A
 // versao_menor do arquivo só passa a 2 quando ele usa uma dessas coisas: arquivo 1.0 ou 1.1 regravado continua igual.
-// Reservado para a F2-E3 (aceito, conservado, não desenhado, com aviso): onde.seguir true, onde.contato e a curva com
-// tempo "fracao_clipe" no clarão.
+// Formas reservadas do clarão (aceitas, conservadas no arquivo e ainda não desenhadas, com aviso): onde.seguir true,
+// onde.contato e a curva com tempo "fracao_clipe".
+// v1.3 (F2-E3; LEIA.md, "Formato 1.3"): o bloco "peca" (uma malha do catálogo ou a cópia da arma equipada, que orbita,
+// gira, muda de escala e apaga por curvas), a âncora "heroi" (o chão sob a raiz do herói), "repetir" numa curva (laço) e o
+// relógio "fracao_clipe". A versao_menor só passa a 3 quando o arquivo usa uma dessas coisas. Teto de trilhas: 16.
+// No clarão nada mudou: "repetir" continua campo desconhecido e "fracao_clipe" continua reservado (conservados).
 
 import { impactoDe, rastroDe, nomeDoTempo, origemDoClipe } from './montagem.js';
-import { FORMAS, TEMPOS, TEMPOS_RESERVADOS, FAIXA_DA_CURVA } from './curvas.js';
+import { FORMAS, TEMPOS, TEMPOS_RESERVADOS, FAIXA_DA_CURVA, RELOGIOS, FAIXA_DA_FRACAO } from './curvas.js';
 import { rgbParaHex } from './cores.js';
+import { CATALOGO } from './catalogo.js';
 
 export const FORMATO = 'bancada-composicao';
 export const VERSAO = 1;
-export const VERSAO_MENOR = 2;
+export const VERSAO_MENOR = 3;
 export const UNIDADES = {
   tempo: 'fracao do clipe (0 a 1); escala com a velocidade do golpe',
   persistencia: 's de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe',
@@ -45,6 +50,11 @@ export const UNIDADES_CLARAO = {
   curva: 'chaves [t, v, forma?]: t em s de tempo real desde o disparo; NAO escala com a velocidade do golpe; forma do trecho que comeca na chave: linear (padrao) ou sai_cubica',
   energia: 'energia da luz do clarao (light_energy do OmniLight3D do jogo); alcance em m do jogo',
 };
+/** As unidades que só entram no arquivo que tem um bloco "peca" (depois das do clarão, se houver). */
+export const UNIDADES_PECA = {
+  peca: 'raio e altura em m do jogo; angulo, giro e base em graus (angulo: em volta do eixo vertical do heroi, 0 = frente (+X), positivo vai para a direita (+Z); base: [rx, ry, rz] na ordem YXZ); escala: fator; opacidade de 0 a 1',
+  relogio_da_peca: 'o campo tempo da peca vale para duracao e para o t das chaves de todas as curvas dela: real_s = s de tempo real desde o disparo (NAO escala com a velocidade do golpe); fracao_clipe = fracao do clipe desde o disparo (escala com o golpe)',
+};
 // textos curtos e ASCII simples (contam igual no JavaScript e no Python); texto livre conta pontos de código
 export const NOME_VALIDO = /^[A-Za-z0-9_-]{1,60}$/;
 const ID_VALIDO = /^[A-Za-z0-9_]{1,40}$/;
@@ -53,8 +63,8 @@ const POSTURA_VALIDA = /^[A-Za-z0-9_]{0,20}$/;
 const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
 export const DISPOSITIVOS = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;     // nomes que o Windows não deixa virar arquivo
 export const ORIGENS = ['regra', 'proposta', 'manual', 'ajuste_do_ciclo'];   // ajuste_do_ciclo: rodada 8 (cli.mjs ciclo), com { ciclo: { revisao, rodada, correcao } } ao lado
-export const BLOCOS = ['rastro', 'rajada', 'clarao'];  // os outros são conservados, não desenhados
-export const TIPOS_ANCORA = ['osso', 'mao', 'arma', 'alvo', 'mundo'];
+export const BLOCOS = ['rastro', 'rajada', 'clarao', 'peca'];  // os outros são conservados, não desenhados
+export const TIPOS_ANCORA = ['osso', 'mao', 'arma', 'alvo', 'mundo', 'heroi'];
 export const PONTOS_ALVO = ['base', 'centro', 'peito', 'cabeca'];
 export const TIPOS_ALVO = ['boneco'];
 export const DIRECOES = ['normal_do_alvo', 'contra_a_lamina', 'para_cima'];
@@ -62,19 +72,36 @@ export const EVENTOS = ['acerto'];
 export const LADOS = ['direita', 'esquerda'];
 const PONTOS_ARMA = ['base', 'ponta', 'lamina'];
 export const MAIOR_INTEIRO = 9007199254740991;           // 2^53 − 1: o maior inteiro exato no JavaScript (e no double)
-export const MAX = { ancoras: 16, trilhas: 8, eventos: 8, texto: 400, particulas: 512, semente: 2147483647, revisao: 1000000000, habilidade: 999999 };
+export const MAX = { ancoras: 16, trilhas: 16, eventos: 8, texto: 400, particulas: 512, semente: 2147483647, revisao: 1000000000, habilidade: 999999 };
 /**
  * Faixas de FORMATO da v1.2 (o que o arquivo aceita; NÃO são limites de qualidade): miolo = o hint_range de core_white
  * no shader vfx_brilho; alcance em m do jogo; energia = cada valor da curva. O que vale quando o rastro não traz o campo.
  */
 export const FAIXA_V12 = { miolo: [0, 2], alcance_max: 20, energia: [0, 16] };
 export const RASTRO_SEM_CAMPO = { saturar: false, miolo: 0.3 };
-const CAMPOS = {
+/**
+ * Faixas de FORMATO da v1.3 (o bloco "peca"; NÃO são limites de qualidade). duracao: no relógio da peça (s reais ou
+ * fração do clipe). Cada curva: [mínimo, máximo] do valor das chaves. base: cada ângulo em graus.
+ */
+export const FAIXA_V13 = { duracao: { real_s: 10, fracao_clipe: 2 }, pivo: [0, 1], base: 360,
+  curvas: { raio: [-10, 10], altura: [-10, 10], angulo: [-36000, 36000], giro: [-36000, 36000], escala: [0, 10], opacidade: [0, 1], forca: [0, 4], revelar: [0, 2] } };
+/** O que vale quando a peça não traz o campo: o relógio, o pivô da arma, a base e o eixo do giro; e o valor de cada curva. */
+export const PECA_SEM_CAMPO = { tempo: 'real_s', pivo: 0, base: [0, 0, 0], eixo_do_giro: 'y', cor: '#ffffff' };
+export const CURVAS_DA_PECA = { raio: 0, altura: 0, angulo: 0, giro: 0, escala: 1, opacidade: 1, forca: 1, revelar: 2 };
+export const MATERIAIS = ['brilho', 'brilho_frente', 'sombra', 'proprio'];
+export const EIXOS = ['x', 'y', 'z'];
+/** A entrada do catálogo de peças (perfis/catalogo_pecas.json) com esse nome, ou null. */
+export const entradaDoCatalogo = (nome) => CATALOGO.pecas.find((p) => p.nome === nome) || null;
+export const NOMES_DO_CATALOGO = CATALOGO.pecas.map((p) => p.nome);
+export const CAMPOS = {
   raiz: ['formato', 'versao', 'versao_menor', 'nome', 'clipe', 'nome_no_jogo', 'habilidade', 'postura', 'armas', 'armadura', 'unidades', 'alvo', 'ancoras', 'trilhas', 'eventos', 'nota', 'revisao'],
   alvo: ['tipo', 'ligado', 'distancia', 'lateral', 'altura', 'raio'],
   armas: ['direita', 'esquerda'],
   osso: ['id', 'tipo', 'osso', 'deslocamento'], mao: ['id', 'tipo', 'mao', 'deslocamento'], arma: ['id', 'tipo', 'arma', 'ponto', 'fracao', 'deslocamento'],
-  alvo_ancora: ['id', 'tipo', 'ponto', 'deslocamento'], mundo: ['id', 'tipo', 'posicao'],
+  alvo_ancora: ['id', 'tipo', 'ponto', 'deslocamento'], mundo: ['id', 'tipo', 'posicao'], heroi: ['id', 'tipo', 'deslocamento'],
+  peca: ['id', 'bloco', 'ligado', 'no_jogo_hoje', 'fonte', 'quando', 'duracao', 'tempo', 'onde', 'raio', 'altura', 'angulo', 'base', 'eixo_do_giro', 'giro', 'escala',
+    'opacidade', 'material', 'cor', 'forca', 'revelar', 'esconder_original', 'nota'],
+  fonte_catalogo: ['catalogo', 'parametros'], fonte_arma: ['arma', 'pivo'], onde_peca: ['ancora', 'seguir'], curva_peca: ['tempo', 'chaves', 'repetir'],
   rastro: ['id', 'bloco', 'de', 'ate', 'ligado', 'no_jogo_hoje', 'inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca', 'saturar', 'miolo', 'nota'],
   clarao: ['id', 'bloco', 'ligado', 'no_jogo_hoje', 'quando', 'onde', 'cor', 'alcance', 'energia', 'nota'],
   onde_clarao: ['ancora', 'seguir', 'contato'],
@@ -89,6 +116,9 @@ const CAMPOS = {
 const VALORES_RASTRO = ['inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca'];
 const VALORES_RASTRO_V12 = ['saturar', 'miolo'];            // opcionais: sem eles vale RASTRO_SEM_CAMPO
 export const VALORES_CLARAO = ['cor', 'alcance', 'energia'];
+/** Os { valor, origem } da peça: os simples, e os que guardam uma CURVA (o gradiente "cor" tem a mesma forma, com cor no lugar do número). */
+export const VALORES_PECA = ['duracao', 'base', 'eixo_do_giro', 'material', 'esconder_original'];
+export const CURVAS_PECA = ['raio', 'altura', 'angulo', 'giro', 'escala', 'opacidade', 'cor', 'forca', 'revelar'];
 export const VALORES_RAJADA = ['quantidade', 'vida', 'direcao', 'abertura', 'velocidade_min', 'velocidade_max', 'gravidade', 'tamanho_min', 'tamanho_max',
   'tamanho_fim', 'cor_inicio', 'cor_fim', 'opacidade_inicio', 'opacidade_fim', 'semente'];
 const VALORES_ALVO = ['distancia', 'lateral', 'altura', 'raio'];
@@ -220,6 +250,21 @@ export function claraoPadrao(id, ancora, evento = 'acerto', em = null, nota) {
     quando: em === null ? { evento, atraso_s: v(0, 'proposta') } : { em: v(em, 'manual') }, onde: { ancora },
     cor: v(CLARAO_PADRAO.cor, 'proposta'), alcance: v(CLARAO_PADRAO.alcance, 'proposta'),
     energia: v({ tempo: 'real_s', chaves: CLARAO_PADRAO.chaves.map((k) => [...k]) }, 'proposta') };
+  if (nota) r.nota = nota;
+  return r;
+}
+
+/** O padrão de uma peça nova (F2-E3), todo "proposta": parada à frente do herói, sem órbita e sem giro. */
+export const PECA_PADRAO = { duracao: 0.3, raio: 0.8, altura: 1.0 };
+/**
+ * Uma peça nova: fonte = { catalogo: nome } ou { arma: lado }; presa ao evento (ou solta em "em", fração do clipe); âncora
+ * no herói. Só o que não é o valor "sem campo": duração, raio e altura (para a peça não nascer dentro do corpo).
+ */
+export function pecaPadrao(id, fonte, ancora, evento = 'acerto', em = null, nota) {
+  const r = { id, bloco: 'peca', ligado: true, no_jogo_hoje: false, fonte: JSON.parse(JSON.stringify(fonte)),
+    quando: em === null ? { evento, atraso_s: v(0, 'proposta') } : { em: v(em, 'manual') },
+    duracao: v(PECA_PADRAO.duracao, 'proposta'), tempo: 'real_s', onde: { ancora },
+    raio: v({ chaves: [[0, PECA_PADRAO.raio]] }, 'proposta'), altura: v({ chaves: [[0, PECA_PADRAO.altura]] }, 'proposta') };
   if (nota) r.nota = nota;
   return r;
 }
@@ -415,6 +460,7 @@ export function validar(c) {
     else if (a.tipo === 'mao') fechado(a.mao, LADOS, `${onde}.mao: "direita" ou "esquerda"`);
     else if (a.tipo === 'alvo') fechado(a.ponto, PONTOS_ALVO, `${onde}.ponto: "base", "centro", "peito" ou "cabeca"`);
     else if (a.tipo === 'mundo') ok(Array.isArray(a.posicao) && a.posicao.length === 3 && a.posicao.every((x) => ehNum(x) && Math.abs(x) <= 50), `${onde}.posicao: [x, y, z] em m do jogo (até 50)`);
+    else if (a.tipo === 'heroi') { /* o chão sob a raiz do herói: só o deslocamento opcional, já conferido */ }
     else {
       fechado(a.arma, LADOS, `${onde}.arma: "direita" ou "esquerda"`);
       if (fechado(a.ponto, PONTOS_ARMA, `${onde}.ponto: "base", "ponta" ou "lamina"`) && a.ponto === 'lamina')
@@ -432,6 +478,7 @@ export function validar(c) {
     if ('nota' in t) ok(typeof t.nota === 'string' && tamanho(t.nota) <= MAX.texto, `${onde}.nota: texto até ${MAX.texto}`);
     if (t.bloco === 'rajada') return validarRajada(t, onde);
     if (t.bloco === 'clarao') return validarClarao(t, onde);
+    if (t.bloco === 'peca') return validarPeca(t, onde);
     for (const k of ['de', 'ate']) ok(typeof t[k] === 'string' && anc.has(t[k]), `${onde}.${k}: âncora que não existe`);
     valor(t.inicio, `${onde}.inicio`, fr, 'fração do clipe (número)');
     valor(t.fim, `${onde}.fim`, fr, 'fração do clipe (número)');
@@ -468,7 +515,7 @@ export function validar(c) {
   function validarClarao(t, onde) {
     const w = t.onde;
     validarQuando(t.quando, onde);
-    // { ancora, seguir? }; "contato" é reservado para a F2-E3 (conservado, não desenhado); os dois juntos: erro
+    // { ancora, seguir? }; "contato" é forma reservada (conservada no arquivo e ainda não desenhada); os dois juntos: erro
     if (ok(ehObj(w) && !('ancora' in w && 'contato' in w), `${onde}.onde: { ancora, seguir? } (contato: reservado, sozinho)`)) {
       if ('ancora' in w) ok(typeof w.ancora === 'string' && anc.has(w.ancora), `${onde}.onde.ancora: âncora que não existe`);
       else if ('contato' in w) fechado(w.contato, LADOS, `${onde}.onde.contato: "direita" ou "esquerda" (reservado)`);
@@ -477,6 +524,71 @@ export function validar(c) {
     valor(t.cor, `${onde}.cor`, (x) => ehTexto(x, COR_VALIDA), '"#rrggbb"');
     valor(t.alcance, `${onde}.alcance`, (x) => ehNum(x) && x > 0 && x <= FAIXA_V12.alcance_max, `m do jogo, mais de 0 e até ${FAIXA_V12.alcance_max}`);
     if (valor(t.energia, `${onde}.energia`, ehObj, 'uma curva { tempo?, chaves }')) validarCurva(t.energia.valor, `${onde}.energia.valor`, FAIXA_V12.energia[0], FAIXA_V12.energia[1]);
+  }
+  /**
+   * Uma CURVA da peça: { tempo?, chaves, repetir? }. O "tempo", quando escrito, tem de ser o relógio da peça. O t das
+   * chaves vai de 0 a 5 ("real_s") ou de 0 a 2 ("fracao_clipe"). chave: confere o valor da chave (número na faixa, ou cor).
+   */
+  function validarCurvaDaPeca(cv, onde, relogio, chave, msgValor) {
+    const F = FAIXA_DA_CURVA, tmax = relogio === 'fracao_clipe' ? FAIXA_DA_FRACAO.t_max : F.t_max;
+    if ('tempo' in cv) ok(cv.tempo === relogio, `${onde}.tempo: tem de ser o relógio da peça ("${relogio}"): a peça tem um relógio só`);
+    if ('repetir' in cv) ok(typeof cv.repetir === 'boolean', `${onde}.repetir: true ou false`);
+    if (!ok(Array.isArray(cv.chaves) && cv.chaves.length >= F.chaves_min && cv.chaves.length <= F.chaves_max, `${onde}.chaves: lista de ${F.chaves_min} a ${F.chaves_max} chaves [t, valor] ou [t, valor, forma]`)) return;
+    let antes = null, inteira = true;
+    cv.chaves.forEach((k, i) => {
+      if (!ok(Array.isArray(k) && (k.length === 2 || k.length === 3) && ehNum(k[0]) && k[0] >= 0 && k[0] <= tmax && chave(k[1]),
+        `${onde}.chaves[${i}]: [t, valor] ou [t, valor, forma], t de 0 a ${tmax} no relógio da peça, valor ${msgValor}`)) { antes = null; inteira = false; return; }
+      if (k.length === 3) fechado(k[2], FORMAS, `${onde}.chaves[${i}]: forma "linear" ou "sai_cubica" (outro nome simples é conservado e não desenhado)`);
+      if (antes !== null) ok(k[0] > antes, `${onde}.chaves[${i}]: o t de cada chave tem de ser maior que o da anterior`);
+      antes = k[0];
+    });
+    if (inteira && cv.repetir === true) ok(cv.chaves.length >= 2, `${onde}.repetir: o laço pede pelo menos duas chaves (período maior que 0)`);
+  }
+  function validarPeca(t, onde) {
+    const f = t.fonte, w = t.onde;
+    let entrada = null, arma = false;
+    // { catalogo, parametros? } ou { arma, pivo? }; as duas formas juntas: erro; nenhuma: conservada, não desenhada
+    if (ok(ehObj(f) && !('catalogo' in f && 'arma' in f), `${onde}.fonte: { catalogo, parametros? } ou { arma, pivo? }`)) {
+      if ('catalogo' in f) {
+        ok(!('pivo' in f), `${onde}.fonte.pivo: só com arma`);
+        if (fechado(f.catalogo, NOMES_DO_CATALOGO, `${onde}.fonte.catalogo: nome do catálogo de peças (${NOMES_DO_CATALOGO.join(', ')}; outro nome simples é conservado e não desenhado)`)) entrada = entradaDoCatalogo(f.catalogo);
+        if ('parametros' in f && ok(ehObj(f.parametros), `${onde}.fonte.parametros: objeto { nome: { valor, origem } }`) && entrada)
+          for (const p of entrada.parametros) if (p.nome in f.parametros)
+            valor(f.parametros[p.nome], `${onde}.fonte.parametros.${p.nome}`, (x) => ehNum(x) && x > p.maior_que && x <= p.ate, `${p.unidade}, mais de ${p.maior_que} e até ${p.ate}`);
+      } else if ('arma' in f) {
+        arma = true;
+        ok(!('parametros' in f), `${onde}.fonte.parametros: só com catalogo`);
+        fechado(f.arma, LADOS, `${onde}.fonte.arma: "direita" ou "esquerda"`);
+        if ('pivo' in f) valor(f.pivo, `${onde}.fonte.pivo`, entre(FAIXA_V13.pivo[0], FAIXA_V13.pivo[1]), 'fração da lâmina, de 0 (base) a 1 (ponta)');
+      }
+    }
+    validarQuando(t.quando, onde);
+    let relogio = PECA_SEM_CAMPO.tempo;
+    if ('tempo' in t) { if (ok(typeof t.tempo === 'string' && (RELOGIOS.includes(t.tempo) || ehNome(t.tempo)), `${onde}.tempo: "real_s" ou "fracao_clipe" (outro nome simples é conservado e não desenhado)`)) relogio = t.tempo; }
+    const dmax = FAIXA_V13.duracao[relogio] ?? FAIXA_V13.duracao.real_s;
+    valor(t.duracao, `${onde}.duracao`, (x) => ehNum(x) && x > 0 && x <= dmax, `no relógio da peça, mais de 0 e até ${dmax}`);
+    if (ok(ehObj(w), `${onde}.onde: { ancora, seguir? }`)) {
+      if ('ancora' in w) ok(typeof w.ancora === 'string' && anc.has(w.ancora), `${onde}.onde.ancora: âncora que não existe`);
+      if ('seguir' in w) valor(w.seguir, `${onde}.onde.seguir`, (x) => typeof x === 'boolean', 'true ou false');
+    }
+    if ('base' in t) valor(t.base, `${onde}.base`, (x) => Array.isArray(x) && x.length === 3 && x.every((y) => ehNum(y) && Math.abs(y) <= FAIXA_V13.base), `[rx, ry, rz] em graus, cada um de -${FAIXA_V13.base} a ${FAIXA_V13.base}`);
+    if ('eixo_do_giro' in t) valor(t.eixo_do_giro, `${onde}.eixo_do_giro`, (x) => EIXOS.includes(x) || ehNome(x), '"x", "y" ou "z"');
+    let material = arma ? 'proprio' : entrada ? entrada.material_padrao : null;
+    if ('material' in t && valor(t.material, `${onde}.material`, (x) => MATERIAIS.includes(x) || ehNome(x), '"brilho", "brilho_frente", "sombra" ou "proprio"')) {
+      material = t.material.valor;
+      if (material === 'proprio') ok(arma || !ehObj(f) || !('catalogo' in f), `${onde}.material: "proprio" só com a cópia da arma`);
+      else if (entrada && MATERIAIS.includes(material)) ok(entrada.materiais.includes(material), `${onde}.material: "${material}" não é material da peça "${entrada.nome}" no catálogo`);
+    }
+    for (const k of Object.keys(FAIXA_V13.curvas)) if (k in t) {
+      const [a, b] = FAIXA_V13.curvas[k];
+      if (k === 'forca') ok(material !== 'proprio', `${onde}.forca: não pode existir com material "proprio"`);
+      if (valor(t[k], `${onde}.${k}`, ehObj, 'uma curva { tempo?, chaves, repetir? }')) validarCurvaDaPeca(t[k].valor, `${onde}.${k}.valor`, relogio, entre(a, b), `de ${a} a ${b}`);
+    }
+    if ('cor' in t) {
+      ok(material !== 'proprio', `${onde}.cor: não pode existir com material "proprio"`);
+      if (valor(t.cor, `${onde}.cor`, ehObj, 'um gradiente { tempo?, chaves: [[t, "#rrggbb", forma?]], repetir? }')) validarCurvaDaPeca(t.cor.valor, `${onde}.cor.valor`, relogio, (x) => ehTexto(x, COR_VALIDA), '"#rrggbb"');
+    }
+    if ('esconder_original' in t) valor(t.esconder_original, `${onde}.esconder_original`, (x) => typeof x === 'boolean', 'true ou false (reservado)');
   }
   function validarRajada(t, onde) {
     const w = t.onde;
@@ -553,6 +665,27 @@ export function avisosDoFormato(c) {
       extras(t.energia.valor, CAMPOS.curva, `clarão ${t.id}.energia.valor`);
       continue;
     }
+    if (t.bloco === 'peca') {
+      const dv = desconhecidoNaTrilha(t);
+      if (dv) out.push(`peça "${t.id}": ${dv}; conservada, não desenhada`);
+      extras(t, CAMPOS.peca, `peça ${t.id}`);
+      extras(t.quando, CAMPOS.quando, `peça ${t.id}.quando`);
+      for (const k of ['atraso_s', 'em']) if (t.quando[k]) extras(t.quando[k], CAMPOS.valor, `peça ${t.id}.quando.${k}`);
+      extras(t.onde, CAMPOS.onde_peca, `peça ${t.id}.onde`);
+      if (t.onde.seguir) extras(t.onde.seguir, CAMPOS.valor, `peça ${t.id}.onde.seguir`);
+      if ('catalogo' in t.fonte) {
+        extras(t.fonte, CAMPOS.fonte_catalogo, `peça ${t.id}.fonte`);
+        const e = entradaDoCatalogo(t.fonte.catalogo);
+        if (e && t.fonte.parametros) {
+          extras(t.fonte.parametros, e.parametros.map((p) => p.nome), `peça ${t.id}.fonte.parametros`);
+          for (const p of e.parametros) if (t.fonte.parametros[p.nome]) extras(t.fonte.parametros[p.nome], CAMPOS.valor, `peça ${t.id}.fonte.parametros.${p.nome}`);
+        }
+      } else if ('arma' in t.fonte) { extras(t.fonte, CAMPOS.fonte_arma, `peça ${t.id}.fonte`); if (t.fonte.pivo) extras(t.fonte.pivo, CAMPOS.valor, `peça ${t.id}.fonte.pivo`); }
+      for (const k of VALORES_PECA) if (k in t) extras(t[k], CAMPOS.valor, `peça ${t.id}.${k}`);
+      for (const k of CURVAS_PECA) if (k in t) { extras(t[k], CAMPOS.valor, `peça ${t.id}.${k}`); extras(t[k].valor, CAMPOS.curva_peca, `peça ${t.id}.${k}.valor`); }
+      if (!dv && 'revelar' in t && materialDaPeca(t) === 'proprio') out.push(`peça "${t.id}": "revelar" não tem efeito com material "proprio" (o material da arma não tem esse parâmetro); o campo é conservado`);
+      continue;
+    }
     if (t.bloco === 'rajada') {
       const dv = desconhecidoNaTrilha(t);
       if (dv) out.push(`rajada "${t.id}": ${dv}; conservada, não desenhada`);
@@ -587,16 +720,33 @@ export function desconhecidoNaAncora(a) {
 }
 /**
  * O que impede esta bancada de desenhar uma trilha de bloco conhecido, em texto, ou null. Rajada: direção, lado do
- * contato, forma do quando/onde desconhecidos. Clarão: o mesmo "quando", mais o que está RESERVADO para a F2-E3
+ * contato, forma do quando/onde desconhecidos. Clarão: o mesmo "quando", mais as formas RESERVADAS
  * (onde.contato, onde.seguir true, tempo "fracao_clipe") e forma de trecho ou relógio de curva desconhecidos.
  */
 export function desconhecidoNaTrilha(t) {
+  if (t.bloco === 'peca') {
+    const q = t.quando, w = t.onde, f = t.fonte;
+    if (!('catalogo' in f) && !('arma' in f)) return `forma da "fonte" desconhecida (${Object.keys(f).join(', ') || 'vazia'})`;
+    if ('catalogo' in f && !entradaDoCatalogo(f.catalogo)) return `"${f.catalogo}" não está no catálogo de peças`;
+    if ('arma' in f && !LADOS.includes(f.arma)) return `arma "${f.arma}" desconhecida`;
+    if (!('evento' in q) && !('em' in q)) return `forma do "quando" desconhecida (${Object.keys(q).join(', ') || 'vazia'})`;
+    if (!('ancora' in w)) return `forma do "onde" desconhecida (${Object.keys(w).join(', ') || 'vazia'})`;
+    if ('tempo' in t && !RELOGIOS.includes(t.tempo)) return `relógio "${t.tempo}" desconhecido`;
+    if (t.eixo_do_giro && !EIXOS.includes(t.eixo_do_giro.valor)) return `eixo do giro "${t.eixo_do_giro.valor}" desconhecido`;
+    if (t.material && !MATERIAIS.includes(t.material.valor)) return `material "${t.material.valor}" desconhecido`;
+    for (const k of CURVAS_PECA) if (k in t) {
+      const forma = t[k].valor.chaves.find((x) => x.length === 3 && !FORMAS.includes(x[2]));
+      if (forma) return `forma de trecho "${forma[2]}" desconhecida na curva "${k}"`;
+    }
+    if (t.esconder_original?.valor === true) return '"esconder_original: true" está reservado (tirar a arma da mão enquanto a cópia gira é decisão do Diretor, na hora do golpe)';
+    return null;
+  }
   if (t.bloco === 'clarao') {
     const q = t.quando, w = t.onde, cv = t.energia.valor;
     if (!('evento' in q) && !('em' in q)) return `forma do "quando" desconhecida (${Object.keys(q).join(', ') || 'vazia'})`;
-    if (!('ancora' in w)) return 'contato' in w ? '"onde.contato" está reservado para a F2-E3 (o clarão desta versão só nasce numa âncora)' : `forma do "onde" desconhecida (${Object.keys(w).join(', ') || 'vazia'})`;
-    if (w.seguir?.valor === true) return '"onde.seguir: true" está reservado para a F2-E3 (nesta versão a luz fica parada no ponto do disparo)';
-    if ('tempo' in cv && !TEMPOS.includes(cv.tempo)) return TEMPOS_RESERVADOS.includes(cv.tempo) ? `o relógio "${cv.tempo}" da curva está reservado para a F2-E3 (nesta versão só "real_s")` : `relógio "${cv.tempo}" da curva desconhecido`;
+    if (!('ancora' in w)) return 'contato' in w ? '"onde.contato" é forma reservada: conservada no arquivo e ainda não desenhada (o clarão só nasce numa âncora)' : `forma do "onde" desconhecida (${Object.keys(w).join(', ') || 'vazia'})`;
+    if (w.seguir?.valor === true) return '"onde.seguir: true" é forma reservada: conservada no arquivo e ainda não desenhada (a luz fica parada no ponto do disparo)';
+    if ('tempo' in cv && !TEMPOS.includes(cv.tempo)) return TEMPOS_RESERVADOS.includes(cv.tempo) ? `o relógio "${cv.tempo}" na curva do clarão é forma reservada: conservada no arquivo e ainda não desenhada (a luz só usa "real_s")` : `relógio "${cv.tempo}" da curva desconhecido`;
     const forma = cv.chaves.find((k) => k.length === 3 && !FORMAS.includes(k[2]));
     return forma ? `forma de trecho "${forma[2]}" desconhecida na curva` : null;
   }
@@ -608,6 +758,8 @@ export function desconhecidoNaTrilha(t) {
   if (typeof d === 'string' && !DIRECOES.includes(d)) return `direção "${d}" desconhecida`;
   return null;
 }
+/** O material da peça: o do arquivo; sem o campo, "proprio" na cópia da arma e o material_padrao da entrada do catálogo. */
+export const materialDaPeca = (t) => t.material?.valor ?? ('arma' in t.fonte ? 'proprio' : entradaDoCatalogo(t.fonte.catalogo)?.material_padrao ?? null);
 /** A trilha é desenhada por esta bancada? (bloco conhecido e nenhum valor desconhecido) */
 export const trilhaConhecida = (t) => BLOCOS.includes(t.bloco) && !desconhecidoNaTrilha(t);
 /** Todos os { valor, origem } das partes conhecidas: [[onde, objeto]]. */
@@ -626,6 +778,30 @@ function valoresComOrigem(c) {
  * Cópia normalizada: os campos conhecidos na ordem do formato e, depois, os desconhecidos como vieram (nada se perde).
  * Itens de bloco ou tipo desconhecido vão inteiros. É o que se grava e o que a ida e volta compara.
  */
+/**
+ * A peça COMPLETA SOZINHA (F2-E3): o jogo não lê o catálogo da bancada, então o arquivo gravado traz sempre
+ *   - na peça do catálogo, fonte.parametros com TODOS os parâmetros da entrada (o que falta entra com o padrão do
+ *     catálogo, origem "proposta") e material (o material_padrao da entrada, origem "proposta");
+ *   - na cópia da arma, material "proprio" (origem "proposta").
+ * O que o arquivo já diz fica como está. Nome fora do catálogo (peça conservada): nada a completar. Devolve outra trilha.
+ * Nenhum padrão do catálogo é arte aprovada: é só o valor que vale quando ninguém escolheu outro.
+ */
+export function completarPeca(t) {
+  const f = t.fonte, proposta = (valor) => ({ valor, origem: 'proposta' });
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return t;
+  // os campos na ordem do formato (os desconhecidos depois, como vieram): o material novo não vai para o fim
+  const naOrdem = (o) => Object.fromEntries([...CAMPOS.peca.filter((k) => k in o), ...Object.keys(o).filter((k) => !CAMPOS.peca.includes(k))].map((k) => [k, o[k]]));
+  if ('catalogo' in f) {
+    const e = entradaDoCatalogo(f.catalogo);
+    if (!e) return t;
+    const p = f.parametros && typeof f.parametros === 'object' && !Array.isArray(f.parametros) ? f.parametros : {}, nomes = e.parametros.map((x) => x.nome);
+    const par = { ...Object.fromEntries(e.parametros.map((x) => [x.nome, p[x.nome] ?? proposta(x.padrao)])), ...Object.fromEntries(Object.entries(p).filter(([k]) => !nomes.includes(k))) };
+    const fonte = Object.fromEntries([...CAMPOS.fonte_catalogo, ...Object.keys(f).filter((k) => !CAMPOS.fonte_catalogo.includes(k))].filter((k) => k in f || k === 'parametros').map((k) => [k, k === 'parametros' ? par : f[k]]));
+    return naOrdem({ ...t, fonte, ...('material' in t ? {} : { material: proposta(e.material_padrao) }) });
+  }
+  return 'arma' in f && !('material' in t) ? naOrdem({ ...t, material: proposta('proprio') }) : t;
+}
+
 export function normalizar(c) {
   const cp = (x) => JSON.parse(JSON.stringify(x));
   const ordena = (o, campos, conserta = {}) => {
@@ -637,6 +813,11 @@ export function normalizar(c) {
   const val = (o) => ordena(o, CAMPOS.valor);
   const int = (x) => (x === null ? null : Math.round(x));
   const quando = (q) => ordena(q, CAMPOS.quando, { atraso_s: val, em: val });
+  const curvaDaPeca = (o) => ({ ...val(o), valor: ordena(o.valor, CAMPOS.curva_peca) });
+  const fonte = (f) => ('catalogo' in f ? ordena(f, CAMPOS.fonte_catalogo, { parametros: (p) => {
+    const e = entradaDoCatalogo(f.catalogo);
+    return e ? ordena(p, e.parametros.map((x) => x.nome), Object.fromEntries(e.parametros.map((x) => [x.nome, val]))) : cp(p);
+  } }) : 'arma' in f ? ordena(f, CAMPOS.fonte_arma, { pivo: val }) : cp(f));
   const out = ordena(c, CAMPOS.raiz, {
     habilidade: int,
     armas: (a) => ordena(a, CAMPOS.armas, { direita: int, esquerda: int }),
@@ -647,6 +828,10 @@ export function normalizar(c) {
       : t.bloco === 'clarao' ? ordena(t, CAMPOS.clarao, {
         quando, onde: (w) => ordena(w, CAMPOS.onde_clarao, { seguir: val }), cor: val, alcance: val,
         energia: (o) => ({ ...val(o), valor: ordena(o.valor, CAMPOS.curva) }),
+      })
+      : t.bloco === 'peca' ? ordena(completarPeca(t), CAMPOS.peca, {
+        fonte, quando, onde: (w) => ordena(w, CAMPOS.onde_peca, { seguir: val }),
+        ...Object.fromEntries(VALORES_PECA.map((k) => [k, val])), ...Object.fromEntries(CURVAS_PECA.map((k) => [k, curvaDaPeca])),
       })
       : t.bloco === 'rajada' ? ordena(t, CAMPOS.rajada, {
         quando, onde: (w) => ordena(w, CAMPOS.onde, { desde: val }),
@@ -661,7 +846,14 @@ export function normalizar(c) {
     const fora = Object.fromEntries(Object.entries(out.unidades).filter(([k]) => !(k in UNIDADES) && !(k in UNIDADES_CLARAO)));
     out.unidades = { ...UNIDADES, ...UNIDADES_CLARAO, ...fora };
   }
-  if (usaV12(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 2);
+  // as da peça, do mesmo jeito: só no arquivo que tem uma peça (depois das do clarão, antes das desconhecidas)
+  if (out.trilhas.some((t) => t.bloco === 'peca')) {
+    const temClarao = out.trilhas.some((t) => t.bloco === 'clarao');
+    const fora = Object.fromEntries(Object.entries(out.unidades).filter(([k]) => !(k in UNIDADES) && !(k in UNIDADES_CLARAO) && !(k in UNIDADES_PECA)));
+    out.unidades = { ...UNIDADES, ...(temClarao ? UNIDADES_CLARAO : {}), ...UNIDADES_PECA, ...fora };
+  }
+  if (usaV13(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 3);
+  else if (usaV12(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 2);
   else if (usaV11(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 1);
   return ordena(out, CAMPOS.raiz);
 }
@@ -673,6 +865,12 @@ const usaV11 = (c) => 'alvo' in c || c.ancoras.some((a) => a.tipo === 'alvo' || 
  * gravada é pelo menos 2. Sem nada disso o arquivo continua na versão que tinha.
  */
 export const usaV12 = (c) => 'habilidade' in c || c.trilhas.some((t) => t.bloco === 'clarao' || (t.bloco === 'rastro' && VALORES_RASTRO_V12.some((k) => k in t)));
+/**
+ * A composição usa algo da v1.3? Bloco "peca", âncora "heroi", o campo "repetir" numa curva ou o relógio "fracao_clipe"
+ * (em qualquer curva de clarão ou de peça, ou no "tempo" da peça). Então a versao_menor gravada é pelo menos 3.
+ */
+export const usaV13 = (c) => c.ancoras.some((a) => a.tipo === 'heroi') || c.trilhas.some((t) => t.bloco === 'peca' || (t.bloco === 'clarao' && curvaNova(t.energia?.valor)));
+const curvaNova = (cv) => ehObj(cv) && ('repetir' in cv || cv.tempo === 'fracao_clipe');
 /** Texto JSON (o mesmo que o servidor grava: 1 espaço de recuo, chaves na ordem do formato). */
 export const paraTexto = (c) => JSON.stringify(normalizar(c), null, 1);
 /** Lê um texto JSON e confere. Devolve { composicao, erros, avisos }. */

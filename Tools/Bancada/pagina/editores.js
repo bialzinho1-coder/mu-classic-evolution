@@ -3,7 +3,8 @@
 // Cada campo é <input|select data-t="id da trilha | alvo | acerto" data-k="chave">, com a origem do valor ao lado.
 
 import * as C from './composicao.js';
-import { FORMAS, FAIXA_DA_CURVA } from './curvas.js';
+import { FORMAS, FAIXA_DA_CURVA, RELOGIOS } from './curvas.js';
+import { CATALOGO } from './catalogo.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PCT = ['inicio', 'fim', 'em', 'solto'];          // fração do clipe, na tela em %
@@ -16,6 +17,12 @@ export function objetoDo(comp, tid, k) {
   const t = comp.trilhas.find((x) => x.id === tid);
   if (!t) return null;
   if (t.bloco === 'clarao' && k === 'desde') return null;
+  if (t.bloco === 'peca') {
+    if (k === 'pivo') return t.fonte?.pivo ?? null;
+    if (k === 'seguir') return t.onde?.seguir ?? null;
+    if (k.startsWith('par:')) return t.fonte?.parametros?.[k.slice(4)] ?? null;
+    if (k.startsWith('curva:') || k.startsWith('repetir:')) return t[k.slice(k.indexOf(':') + 1)] ?? null;
+  }
   if (k === 'desde') return t.bloco === 'rajada' ? t.onde?.desde ?? null : C.ancora(comp, t.de)?.fracao ?? null;
   if (k === 'atraso') return t.quando?.atraso_s ?? null;
   if (k === 'solto') return t.quando?.em ?? null;
@@ -56,6 +63,123 @@ export function textoParaCurva(texto) {
   }
   return out;
 }
+
+// ---- o GRADIENTE num campo de texto: "t #rrggbb; t #rrggbb; …" ------------------------------------------------------------
+export const gradienteParaTexto = (chaves) => chaves.map((k) => `${numTexto(k[0])} ${k[1]}${k.length === 3 && k[2] !== 'linear' ? ' ' + k[2] : ''}`).join('; ');
+export function textoParaGradiente(texto) {
+  const partes = String(texto).split(';').map((p) => p.trim()).filter(Boolean);
+  if (!partes.length || partes.length > FAIXA_DA_CURVA.chaves_max) return null;
+  const out = [];
+  for (const p of partes) {
+    const x = p.split(/\s+/), t = Number((x[0] ?? '').replace(',', '.'));
+    if (x.length < 2 || x.length > 3 || !Number.isFinite(t) || !/^#[0-9a-fA-F]{6}$/.test(x[1]) || (x.length === 3 && !FORMAS.includes(x[2]))) return null;
+    out.push(x.length === 3 ? [t, x[1].toLowerCase(), x[2]] : [t, x[1].toLowerCase()]);
+  }
+  return out;
+}
+
+// ---- a PEÇA (F2-E3): o que cada campo do painel mostra e o que ele muda na trilha -----------------------------------------
+/** As curvas da peça no painel: [campo, rótulo, o que vale sem o campo]. "cor" é o gradiente. */
+export const CURVAS_NO_PAINEL = [
+  ['raio', 'Raio da órbita (m)'], ['altura', 'Altura (m)'], ['angulo', 'Ângulo da órbita (graus; 0 = frente, + = para a direita)'],
+  ['giro', 'Giro sobre si (graus)'], ['escala', 'Escala (×)'], ['opacidade', 'Opacidade (0 a 1)'], ['forca', 'Força (0 a 4)'], ['revelar', 'Revelar (0 a 2; 2 = inteira)'], ['cor', 'Cor (gradiente)'],
+];
+/** O valor que o campo k mostra para a peça tr: texto, número em texto ou true/false. */
+export function valorDoCampoDaPeca(tr, k) {
+  if (k === 'duracao') return String(tr.duracao.valor);
+  if (k === 'relogio') return tr.tempo ?? C.PECA_SEM_CAMPO.tempo;
+  if (k === 'seguir') return tr.onde.seguir?.valor === true;
+  if (k === 'pivo') return String(tr.fonte.pivo?.valor ?? C.PECA_SEM_CAMPO.pivo);
+  if (k === 'base') return (tr.base?.valor ?? C.PECA_SEM_CAMPO.base).map(numTexto).join(' ');
+  if (k === 'eixo_do_giro') return tr.eixo_do_giro?.valor ?? C.PECA_SEM_CAMPO.eixo_do_giro;
+  if (k === 'material') return tr.material?.valor ?? '';
+  if (k.startsWith('par:')) { const n = k.slice(4), e = C.entradaDoCatalogo(tr.fonte.catalogo); return String(tr.fonte.parametros?.[n]?.valor ?? e?.parametros.find((p) => p.nome === n)?.padrao ?? ''); }
+  if (k.startsWith('repetir:')) return tr[k.slice(8)]?.valor?.repetir === true;
+  if (k.startsWith('curva:')) { const cv = tr[k.slice(6)]?.valor; return cv ? (k === 'curva:cor' ? gradienteParaTexto : curvaParaTexto)(cv.chaves) : ''; }
+  return null;
+}
+/**
+ * Aplica o campo k na peça tr (muda o objeto). x: o texto do campo ou true/false. Devolve null ou o texto do que não deu
+ * para ler (as faixas, a ordem das chaves e o que não combina com o material ficam com composicao.js validar).
+ */
+export function aplicarCampoDaPeca(tr, k, x) {
+  const man = (valor) => ({ valor, origem: 'manual' });
+  const numero = (t) => { const n = Number(String(t).replace(',', '.')); return String(t).trim() === '' || !Number.isFinite(n) ? null : n; };
+  if (k === 'duracao' || k === 'pivo' || k.startsWith('par:')) {
+    const n = numero(x);
+    if (n === null) return 'escreva um número';
+    if (k === 'duracao') tr.duracao = man(n);
+    else if (k === 'pivo') tr.fonte = { ...tr.fonte, pivo: man(n) };
+    else tr.fonte = { ...tr.fonte, parametros: { ...(tr.fonte.parametros || {}), [k.slice(4)]: man(n) } };
+    return null;
+  }
+  if (k === 'relogio') {
+    // a peça tem um relógio só: as curvas que escrevem o tempo passam a dizer o novo
+    tr.tempo = x;
+    for (const [c] of CURVAS_NO_PAINEL) if (tr[c]?.valor && 'tempo' in tr[c].valor) tr[c].valor.tempo = x;
+    return null;
+  }
+  if (k === 'seguir') { tr.onde = { ...tr.onde, seguir: man(x === true) }; return null; }
+  if (k === 'base') {
+    const p = String(x).trim().split(/[\s;]+/).map(numero);
+    if (p.length !== 3 || p.includes(null)) return 'base: três ângulos em graus, "rx ry rz"';
+    tr.base = man(p);
+    return null;
+  }
+  if (k === 'eixo_do_giro') { tr.eixo_do_giro = man(x); return null; }
+  if (k === 'material') { if (x === '') delete tr.material; else tr.material = man(x); return null; }
+  if (k.startsWith('repetir:')) {
+    const c = k.slice(8);
+    if (!tr[c]?.valor) return 'escreva a curva antes de marcar "repetir"';
+    if (x === true) tr[c].valor.repetir = true; else delete tr[c].valor.repetir;
+    tr[c].origem = 'manual'; delete tr[c].ciclo;
+    return null;
+  }
+  if (k.startsWith('curva:')) {
+    const c = k.slice(6);
+    if (String(x).trim() === '') { delete tr[c]; return null; }          // campo vazio: a curva sai e vale o "sem campo"
+    const chaves = (c === 'cor' ? textoParaGradiente : textoParaCurva)(x);
+    if (!chaves) return c === 'cor' ? 'cor: "tempo #rrggbb" separados por ponto e vírgula, por exemplo "0 #ffffff; 0,3 #4099ff"' : 'curva: "tempo valor" separados por ponto e vírgula, por exemplo "0 0; 0,3 360" (forma opcional: sai_cubica)';
+    tr[c] = { valor: { ...(tr[c]?.valor || {}), chaves }, origem: 'manual' };
+    return null;
+  }
+  return 'campo desconhecido';
+}
+/** O bloco da peça no painel. */
+export function htmlPeca(t, comp) {
+  const preso = !!t.quando.evento, arma = 'arma' in t.fonte, ent = arma ? null : C.entradaDoCatalogo(t.fonte.catalogo);
+  const relogio = t.tempo ?? C.PECA_SEM_CAMPO.tempo, un = relogio === 'fracao_clipe' ? 'fração do clipe' : 's reais';
+  const sel = (k, ops, rot) => `<label class="efc">${rot} <select data-t="${esc(t.id)}" data-k="${k}">${ops.map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('')}</select><small data-o="${esc(t.id)}|${k}"></small></label>`;
+  const txt = (k, rot, tam = 22, dica = '') => `<label class="efc" title="${esc(dica)}">${rot} <input data-t="${esc(t.id)}" data-k="${k}" type="text" size="${tam}" spellcheck="false"><small data-o="${esc(t.id)}|${k}"></small></label>`;
+  const mats = arma ? C.MATERIAIS : (ent?.materiais ?? []);
+  return `<fieldset class="eft">${legenda(t, `<small>peça · ${arma ? 'cópia da arma ' + esc(t.fonte.arma) : 'catálogo: ' + esc(t.fonte.catalogo)}</small>`)}` +
+    `<p class="nota-pequena">${t.no_jogo_hoje ? 'O arquivo diz que o jogo desenha esta peça hoje.' : '<b>Pelo arquivo, o jogo hoje não desenha esta peça (proposta).</b>'} Não é calculado. ` +
+    (arma ? 'A cópia é a malha da arma montada, com o material dela.' : 'Aqui a malha é um substituto com as medidas do catálogo: sem a borda, o miolo e o brilho dos shaders do jogo.') + '</p>' +
+    (preso
+      ? `<p class="nota-pequena">Presa ao evento <b>${esc(t.quando.evento)}</b>.</p>` + campo(t.id, 'atraso', 'Atraso depois do evento (ms do clipe a 1×)', 'number', 'step="1" min="-2000" max="2000"') +
+        `<button class="volta" data-soltar="${esc(t.id)}">soltar do acerto</button>`
+      : campo(t.id, 'solto', 'Aparece em (% do clipe)', 'number', 'step="0.5" min="-100" max="200"') + `<button class="volta" data-prender="${esc(t.id)}">prender ao acerto</button>`) +
+    sel('relogio', RELOGIOS.map((r) => [r, r === 'real_s' ? 'tempo real (s; não anda com a velocidade do golpe)' : 'fração do clipe (anda com o golpe)']), 'Relógio da peça') +
+    txt('duracao', `Duração (${un})`, 6) +
+    `<label class="efc">Onde <select data-t="${esc(t.id)}" data-k="onde_ancora">${opcoesAncora(t, comp)}</select></label>` +
+    `<label class="efc" title="desligado: a peça fica presa ao ponto em que a âncora estava no disparo; ligado: acompanha a âncora"><input type="checkbox" data-t="${esc(t.id)}" data-k="seguir"> Seguir a âncora<small data-o="${esc(t.id)}|seguir"></small></label>` +
+    (arma ? txt('pivo', 'Pivô na lâmina (0 base, 1 ponta)', 6)
+      : (ent?.parametros ?? []).map((p) => txt('par:' + p.nome, `${esc(p.nome)} (${esc(p.unidade)})`, 6, `padrão ${p.padrao}: ${p.de_onde}`)).join('')) +
+    txt('base', 'Base (graus: rx ry rz)', 12, 'a orientação de partida da peça, na ordem Y, X, Z') +
+    sel('eixo_do_giro', C.EIXOS.map((x) => [x, x]), 'Eixo do giro') +
+    sel('material', [['', arma ? 'o da arma (proprio)' : `padrão do catálogo (${ent?.material_padrao ?? '–'})`], ...mats.map((m) => [m, m])], 'Material') +
+    CURVAS_NO_PAINEL.map(([c, rot]) => {
+      const vale = c === 'cor' ? C.PECA_SEM_CAMPO.cor : C.CURVAS_DA_PECA[c];
+      return `<label class="efc" title="uma chave por ponto e vírgula: o tempo no relógio da peça (${un}) e o valor; forma opcional do trecho (sai_cubica). Vazio: vale ${vale}">${rot} <input data-t="${esc(t.id)}" data-k="curva:${c}" type="text" size="20" spellcheck="false" placeholder="vale ${vale}">` +
+        `<label title="depois da última chave a curva recomeça da primeira"><input type="checkbox" data-t="${esc(t.id)}" data-k="repetir:${c}"> repetir</label><small data-o="${esc(t.id)}|curva:${c}"></small></label>`;
+    }).join('') +
+    `<p class="nota-pequena">Curvas: "tempo valor; tempo valor" no relógio da peça (${un}). Com material "proprio" não há cor nem força, e "revelar" não tem efeito.</p>` +
+    (t.nota ? `<p class="nota-pequena">${esc(t.nota)}</p>` : '') + '</fieldset>';
+}
+/** As opções de "+ peça": a cópia de cada arma montada e as entradas do catálogo. */
+export const opcoesDePeca = (armas) => [
+  ...['direita', 'esquerda'].filter((l) => armas?.[l]).map((l) => [`arma:${l}`, `cópia da arma ${l}`]),
+  ...CATALOGO.pecas.map((p) => [`catalogo:${p.nome}`, `catálogo: ${p.nome}`])];
 
 const campo = (tid, k, rot, tipo, extra = '') =>
   `<label class="efc">${rot} <input data-t="${esc(tid)}" data-k="${k}" type="${tipo}" ${extra}><small data-o="${esc(tid)}|${k}"></small></label>`;
@@ -131,7 +255,7 @@ export function htmlRajada(t, comp, rotuloVolta) {
     `<button class="volta" data-volta="${esc(t.id)}">${rotuloVolta}</button>` +
     (t.nota ? `<p class="nota-pequena">${esc(t.nota)}</p>` : '') + '</fieldset>';
 }
-/** opções do "onde" do clarão: só as âncoras da composição (o contato da lâmina é reservado para a F2-E3) */
+/** opções do "onde" do clarão: só as âncoras da composição (o contato da lâmina é forma reservada: conservada no arquivo e ainda não desenhada) */
 const opcoesAncora = (t, comp) => comp.ancoras.map((a) => `<option value="${esc(a.id)}"${a.id === t.onde.ancora ? ' selected' : ''}>âncora ${esc(a.id)}</option>`).join('');
 /**
  * O clarão (F2-E2): só a luz. Quando (preso ao acerto com atraso, ou solto), onde (âncora; a luz fica parada no ponto do
@@ -169,4 +293,5 @@ export function htmlAlvo(comp) {
 export const htmlAcerto = (comp) => (C.acerto(comp)
   ? `<fieldset class="eft"><legend>Acerto</legend>${campo('acerto', 'em', 'Em (% do clipe)', 'number', 'step="0.5" min="-100" max="200"')}<button class="volta" data-volta="acerto">↺ voltar para a regra</button></fieldset>`
   : '');
-export const htmlAdicionar = () => `<div class="linha-ef"><button data-novo="rastro">+ rastro</button><button data-novo="rajada">+ rajada</button><button data-novo="clarao" title="a luz de um clarão no acerto (proposta: o ataque normal do jogo não acende luz)">+ clarão</button></div>`;
+export const htmlAdicionar = (armas = null) => `<div class="linha-ef"><button data-novo="rastro">+ rastro</button><button data-novo="rajada">+ rajada</button><button data-novo="clarao" title="a luz de um clarão no acerto (proposta: o ataque normal do jogo não acende luz)">+ clarão</button></div>` +
+  `<div class="linha-ef"><select id="ef-nova-peca" title="de onde vem a malha da peça">${opcoesDePeca(armas).map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('')}</select><button data-novo="peca" title="uma peça de malha presa ao herói (proposta: o jogo não lê peça de composição)">+ peça</button></div>`;

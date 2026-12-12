@@ -27,9 +27,16 @@ namespace MUClassicEvolution.Client.Effects.Composicao;
 // Só a parte de cima deste arquivo (até a marca da ponte) é conta em double.
 //
 // VERSÃO MENOR 2 (F2-E1 e F2-E2): este leitor já lê, quando o arquivo os traz, os campos saturar e miolo do rastro,
-// habilidade na raiz e o bloco "clarao" (só a luz). A constante da versão menor continua 1 e o aviso de "versão menor
-// mais nova" continua saindo: ela só sobe quando o C# souber desenhar tudo da 2. NADA DISSO CHEGA AO JOGO: o
-// AttackTrailTable não usa saturar, miolo nem o clarão; quem os lê de volta é só o ajudante de teste.
+// habilidade na raiz e o bloco "clarao" (só a luz). NADA DISSO CHEGA AO JOGO: o AttackTrailTable não usa saturar,
+// miolo nem o clarão; quem os lê de volta é só o ajudante de teste.
+//
+// VERSÃO MENOR 3 (F2-E3): este leitor lê também o bloco "peca" (uma malha do catálogo do Vfx ou a cópia da arma de uma
+// mão, que orbita, gira, muda de escala e apaga por curvas) e a âncora "heroi" (o chão sob o herói, com os eixos dele).
+// UMA PEÇA MAL ESCRITA NUNCA É ERRO DE LEITURA: vira uma entrada em Warnings e fica de fora, porque o que o jogo não
+// desenha não pode derrubar o rastro que ele desenha. (A rajada e o clarão mal escritos continuam sendo erro.)
+// O jogo não desenha peça nenhuma: o AttackTrailTable só a anota em LeftOut.
+// A VERSÃO MENOR QUE ESTE LEITOR CONHECE É A 3 (EffectComposition.MinorVersion): o aviso "versao_menor N é mais nova que
+// a deste leitor" só sai para arquivo acima de 3. Conhecer não é desenhar no jogo: do arquivo, o jogo só usa os rastros.
 //
 // TEMPO (F2-E0): janela do rastro, acerto e "em" da rajada são fração do clipe; atraso_s é s do clipe a 1×;
 // persistência do rastro e vida das partículas são s de TEMPO REAL. As contas daqui que usam persistência ou vida recebem
@@ -38,10 +45,11 @@ namespace MUClassicEvolution.Client.Effects.Composicao;
 /// <summary>A composição não pôde ser lida (formato, versão ou um campo usado).</summary>
 public sealed class CompositionException(string message) : Exception(message);
 
-public enum AnchorKind { Bone, Hand, Weapon, Target, World, Unknown }
+public enum AnchorKind { Bone, Hand, Weapon, Target, World, Hero, Unknown }
 
 /// <summary>
-/// Uma âncora: ponto preso a um osso, à mão, à arma (fração da lâmina: 0 = base, 1 = ponta), ao alvo ou ao mundo.
+/// Uma âncora: ponto preso a um osso, à mão, à arma (fração da lâmina: 0 = base, 1 = ponta), ao alvo, ao mundo ou ao
+/// herói (F2-E3: a origem dos eixos da composição, o chão sob a raiz dele, mais o deslocamento nos eixos dele).
 /// <see cref="Problem"/> preenchido = valor que este leitor não conhece: a âncora é conservada mas não resolve.
 /// </summary>
 public sealed record AnchorDef(string Id, AnchorKind Kind)
@@ -148,6 +156,82 @@ public sealed record FlashDef(string Id)
 /// <summary>Onde e quando um clarão dispara: instante (s do clipe) e ponto (eixos da composição); ou o erro.</summary>
 public sealed record FlashShot(double S, Vec3 P, string? Error = null);
 
+/// <summary>Uma CURVA de um campo da peça: as chaves e se ela recomeça depois da última (<c>repetir</c>).</summary>
+public sealed record CurveDef(IReadOnlyList<CurveKey> Keys, bool Repeat = false)
+{
+    /// <summary>A curva que vale sempre o mesmo número (o campo que o arquivo não traz).</summary>
+    public static CurveDef Constant(double value) => new([new CurveKey(0, value)]);
+
+    public double At(double u) => CompositionMath.Curve(Keys, u, Repeat);
+}
+
+/// <summary>Um GRADIENTE de cor: as mesmas chaves para os três canais (r, g, b de 0 a 1), com as mesmas formas e o mesmo laço.</summary>
+public sealed record GradientDef(IReadOnlyList<CurveKey> Red, IReadOnlyList<CurveKey> Green, IReadOnlyList<CurveKey> Blue, bool Repeat = false)
+{
+    /// <summary>Branco o tempo todo (a peça sem o campo <c>cor</c>).</summary>
+    public static GradientDef White { get; } = new([new CurveKey(0, 1)], [new CurveKey(0, 1)], [new CurveKey(0, 1)]);
+
+    public Vec3 At(double u) => CompositionMath.Gradient(Red, Green, Blue, u, Repeat);
+}
+
+/// <summary>O material de uma peça: brilho (Vfx.Glow), brilho por cima de tudo, sombra (Vfx.Dark) ou o próprio da arma.</summary>
+public enum PieceMaterial { Glow, GlowOnTop, Dark, Own }
+
+/// <summary>
+/// Peça (F2-E3): uma malha do catálogo (as que o Vfx já fabrica) ou a cópia da arma de uma mão, que nasce no disparo,
+/// orbita a âncora (raio, altura, ângulo), tem uma orientação de base (graus, ordem YXZ), gira sobre um eixo dela, muda
+/// de escala e apaga, tudo por curvas num relógio só (<see cref="Clock"/>): s de tempo real ou fração do clipe, sempre
+/// desde o disparo. A orientação usa os eixos do herói, nunca o giro do osso; a âncora só dá o ponto.
+/// <see cref="Catalog"/> nulo = a fonte é a arma da mão <see cref="WeaponRight"/>. <see cref="Material"/> nulo = o
+/// material padrão da entrada do catálogo, que este leitor não conhece (quem desenha tem de dizer).
+/// </summary>
+public sealed record PieceDef(string Id)
+{
+    public string? Catalog { get; init; }
+    public bool WeaponRight { get; init; } = true;
+    /// <summary>Os parâmetros da malha do catálogo que o arquivo traz (os que faltam valem o padrão da entrada do catálogo).</summary>
+    public IReadOnlyDictionary<string, double> Parameters { get; init; } = new Dictionary<string, double>();
+    /// <summary>Com a arma: o ponto da lâmina em torno do qual a cópia gira (0 = base, 1 = ponta).</summary>
+    public double Pivot { get; init; }
+    public double? AtFraction { get; init; }
+    public string EventId { get; init; } = "";
+    public double DelaySeconds { get; init; }
+    /// <summary>Quanto a peça dura, no relógio dela (s de tempo real, ou fração do clipe).</summary>
+    public double Duration { get; init; }
+    public PieceClock Clock { get; init; }
+    public string AnchorId { get; init; } = "";
+    /// <summary>Verdadeiro: o centro e os eixos acompanham o herói; falso: ficam presos no instante do disparo.</summary>
+    public bool Follow { get; init; }
+    public CurveDef Radius { get; init; } = CurveDef.Constant(0);
+    public CurveDef Height { get; init; } = CurveDef.Constant(0);
+    public CurveDef Angle { get; init; } = CurveDef.Constant(0);
+    /// <summary>A orientação de base em graus: (rx, ry, rz), aplicada na ordem YXZ.</summary>
+    public Vec3 BaseDegrees { get; init; }
+    /// <summary>O eixo da peça em torno do qual ela gira, depois da base: 0 = X, 1 = Y, 2 = Z.</summary>
+    public int SpinAxis { get; init; } = 1;
+    public CurveDef Spin { get; init; } = CurveDef.Constant(0);
+    public CurveDef Scale { get; init; } = CurveDef.Constant(1);
+    public CurveDef Opacity { get; init; } = CurveDef.Constant(1);
+    public PieceMaterial? Material { get; init; }
+    public GradientDef Color { get; init; } = GradientDef.White;
+    public CurveDef Power { get; init; } = CurveDef.Constant(1);
+    public CurveDef Reveal { get; init; } = CurveDef.Constant(2);
+
+    public bool IsWeapon => Catalog is null;
+
+    /// <summary>O instante do disparo em s do clipe (a regra da rajada e do clarão); nulo se o evento não existe.</summary>
+    public double? ShotTime(EffectComposition c, double duration) => c.ShotTime(AtFraction, EventId, DelaySeconds, duration);
+}
+
+/// <summary>Onde e quando uma peça dispara: instante (s do clipe) e a âncora nesse instante (eixos da composição); ou o erro.</summary>
+public sealed record PieceShot(double S, Vec3 P, string? Error = null);
+
+/// <summary>
+/// A peça num instante: o tempo dela (<c>U</c>), se está viva, a transformação nos eixos da composição (origem = M·0 e
+/// as três colunas da parte linear, com a escala), a opacidade, o revelar e a cor do gradiente × a força.
+/// </summary>
+public readonly record struct PieceState(double U, bool Alive, Vec3 Origin, Mat3 Basis, double Opacity, double Reveal, Vec3 Tint);
+
 /// <summary>
 /// O herói num instante do clipe, já nos eixos da composição: cada âncora (nulo = não resolve) e a lâmina de cada mão
 /// (do cabo, fração 0, à ponta).
@@ -163,6 +247,11 @@ public sealed class EffectComposition
 {
     public const string Format = "bancada-composicao";
     public const int Version = 1;
+    /// <summary>
+    /// A versão menor mais alta que este leitor conhece (1.3: saturar, miolo, habilidade, clarão, peça e âncora "heroi").
+    /// Arquivo acima disto é lido com o aviso de versão mais nova, e o que o leitor não conhece fica de fora.
+    /// </summary>
+    public const int MinorVersion = 3;
     /// <summary>Teto de partículas por rajada (composicao.js <c>MAX.particulas</c>).</summary>
     public const int MaxParticles = 512;
     /// <summary>
@@ -196,6 +285,13 @@ public sealed class EffectComposition
     /// ataque normal ou uma habilidade ganha clarão é decisão do Diretor.
     /// </summary>
     public IReadOnlyList<FlashDef> Flashes { get; private init; } = [];
+    /// <summary>
+    /// As peças ligadas e bem escritas (F2-E3). NO JOGO NINGUÉM AS DESENHA: é ferramenta da bancada; a peça mal escrita
+    /// ou de forma reservada não entra aqui, só em <see cref="Warnings"/>.
+    /// </summary>
+    public IReadOnlyList<PieceDef> Pieces { get; private init; } = [];
+    /// <summary>As peças ligadas que este leitor deixou de fora (mal escritas ou de forma reservada), com o motivo de cada uma.</summary>
+    public IReadOnlyList<(string Id, string Reason)> RefusedPieces { get; private init; } = [];
     /// <summary>
     /// <c>habilidade</c> (F2-E1): o número da habilidade de que esta composição é o golpe; nulo = golpe sem habilidade (ou
     /// arquivo anterior ao campo). Só informação: o jogo não lê isto.
@@ -239,8 +335,8 @@ public sealed class EffectComposition
             if (!root.TryGetProperty("versao", out var version) || version.ValueKind != JsonValueKind.Number || version.GetDouble() != Version)
                 throw new CompositionException($"versão principal não suportada: este leitor lê a versao {Version}");
             var warnings = new List<string>();
-            if (root.TryGetProperty("versao_menor", out var minor) && minor.ValueKind == JsonValueKind.Number && minor.GetDouble() > 1)
-                warnings.Add($"versao_menor {minor.GetDouble()} é mais nova que a deste leitor (1): o que ele não conhece fica de fora");
+            if (root.TryGetProperty("versao_menor", out var minor) && minor.ValueKind == JsonValueKind.Number && minor.GetDouble() > MinorVersion)
+                warnings.Add($"versao_menor {minor.GetDouble()} é mais nova que a deste leitor ({MinorVersion}): o que ele não conhece fica de fora");
 
             var clip = Text(root, "clipe");
             if (clip.Length == 0) throw new CompositionException("falta o clipe");
@@ -254,6 +350,8 @@ public sealed class EffectComposition
             var trails = new List<TrailDef>();
             var bursts = new List<BurstDef>();
             var flashes = new List<FlashDef>();
+            var pieces = new List<PieceDef>();
+            var refused = new List<(string Id, string Reason)>();
             foreach (var t in Items(root, "trilhas"))
             {
                 var id = Text(t, "id");
@@ -269,6 +367,14 @@ public sealed class EffectComposition
                         if (ReadFlash(t, id, out var reserved) is { } flash) flashes.Add(flash);
                         else warnings.Add($"clarão {id}: {reserved} (conservado pela bancada, não desenhado)");
                         break;
+                    case "peca":
+                        if (ReadPiece(t, id, out var wrong) is { } piece) pieces.Add(piece);
+                        else
+                        {
+                            refused.Add((id, wrong ?? "mal escrita"));
+                            warnings.Add($"peça {id}: {wrong} (não desenhada)");
+                        }
+                        break;
                     default: warnings.Add($"trilha {id}: bloco \"{Text(t, "bloco")}\" desconhecido, não desenhado"); break;
                 }
             }
@@ -279,7 +385,7 @@ public sealed class EffectComposition
                 GameName = Text(root, "nome_no_jogo") is { Length: > 0 } game ? game : clip,
                 Revision = root.TryGetProperty("revisao", out var rev) && rev.ValueKind == JsonValueKind.Number ? (int)Math.Round(rev.GetDouble()) : 1,
                 RightWeapon = Id(weapons, "direita"), LeftWeapon = Id(weapons, "esquerda"),
-                Target = ReadTarget(root), Anchors = anchors, Trails = trails, Bursts = bursts, Flashes = flashes, Events = events, Warnings = warnings,
+                Target = ReadTarget(root), Anchors = anchors, Trails = trails, Bursts = bursts, Flashes = flashes, Pieces = pieces, RefusedPieces = refused, Events = events, Warnings = warnings,
                 Skill = ReadSkill(root),
             };
         }
@@ -296,6 +402,15 @@ public sealed class EffectComposition
     {
         var id = Text(a, "id");
         var where = "âncora " + id;
+        // a âncora "heroi" (F2-E3) só serve à peça: como a peça, mal escrita não é erro de leitura, só não resolve
+        if (Text(a, "tipo") == "heroi")
+        {
+            var given = a.TryGetProperty("deslocamento", out var h);
+            var shift = given && h.ValueKind == JsonValueKind.Array && h.GetArrayLength() == 3
+                && h.EnumerateArray().All(x => x.ValueKind == JsonValueKind.Number && double.IsFinite(x.GetDouble())) // 1e400 é lido como infinito
+                ? new Vec3(h[0].GetDouble(), h[1].GetDouble(), h[2].GetDouble()) : (Vec3?)null;
+            return new AnchorDef(id, AnchorKind.Hero) { Offset = shift, Problem = given && shift is null ? "deslocamento: esperava três números finitos" : null };
+        }
         var offset = a.TryGetProperty("deslocamento", out var d) ? Triple(d, where + ": deslocamento") : (Vec3?)null;
         switch (Text(a, "tipo"))
         {
@@ -353,8 +468,9 @@ public sealed class EffectComposition
 
     /// <summary>
     /// O clarão, ou nulo com o motivo se usa uma forma que este leitor não desenha: "quando" ou "onde" de outra forma
-    /// (<c>contato</c> fica reservado), <c>seguir: true</c> e <c>tempo</c> diferente de "real_s" (reservados para a
-    /// F2-E3) e forma de trecho desconhecida. Nesses casos sai aviso, sem erro. Falta ou tipo errado num campo lido: erro.
+    /// (<c>contato</c> fica reservado), <c>seguir: true</c> e <c>tempo</c> diferente de "real_s" (formas reservadas:
+    /// lidas e ainda não desenhadas), forma de trecho desconhecida e número que não é finito (1e400 é lido como
+    /// infinito). Nesses casos sai aviso, sem erro. Falta ou tipo errado num campo lido: erro.
     /// </summary>
     private static FlashDef? ReadFlash(JsonElement t, string id, out string? problem)
     {
@@ -366,23 +482,221 @@ public sealed class EffectComposition
         var anchor = Text(place, "ancora");
         if (!hasAt && !hasEvent) problem = "forma do \"quando\" desconhecida";
         else if (anchor.Length == 0) problem = place.TryGetProperty("contato", out _) ? "\"onde\" por contato é reservado" : "forma do \"onde\" desconhecida";
-        else if (place.TryGetProperty("seguir", out _) && Flag(place, "seguir", where)) problem = "seguir: true é reservado para a F2-E3";
+        else if (place.TryGetProperty("seguir", out _) && Flag(place, "seguir", where)) problem = "seguir: true é forma reservada: lida e ainda não desenhada";
 
         if (!t.TryGetProperty("energia", out var energy) || energy.ValueKind != JsonValueKind.Object
             || !energy.TryGetProperty("valor", out var curve) || curve.ValueKind != JsonValueKind.Object)
             throw new CompositionException(where + ": falta a curva energia.valor");
         if (curve.TryGetProperty("tempo", out var time) && !(time.ValueKind == JsonValueKind.String && time.GetString() == "real_s"))
-            problem ??= $"tempo \"{(time.ValueKind == JsonValueKind.String ? time.GetString() : time.GetRawText())}\" da curva é reservado para a F2-E3 (este leitor só conta \"real_s\")";
+            problem ??= $"tempo \"{(time.ValueKind == JsonValueKind.String ? time.GetString() : time.GetRawText())}\" da curva é forma reservada: lida e ainda não desenhada (este leitor só conta \"real_s\")";
         var keys = ReadKeys(curve, where + ": energia", ref problem);
         if (problem is not null) return null;
 
         var color = Rgb(t, "cor", where);
-        return new FlashDef(id)
+        var flash = new FlashDef(id)
         {
             AtFraction = hasAt ? Value(when, "em", where) : null,
             EventId = hasAt ? "" : Text(when, "evento"),
             DelaySeconds = hasAt ? 0 : Value(when, "atraso_s", where),
             AnchorId = anchor, Color = color, Range = Value(t, "alcance", where), Energy = keys,
+        };
+        // número que não é finito (1e400 é lido como infinito): o fim do clarão ficaria infinito e a luz nunca sairia
+        if (double.IsFinite(flash.AtFraction ?? 0) && double.IsFinite(flash.DelaySeconds) && double.IsFinite(flash.Range) && keys.All(k => double.IsFinite(k.T) && double.IsFinite(k.V)))
+            return flash;
+        problem = "tem um número que não é finito";
+        return null;
+    }
+
+    /// <summary>
+    /// Os nomes do catálogo de peças que este adaptador sabe fabricar (as fábricas de malha do Vfx que já existem no
+    /// jogo) e os parâmetros de cada uma, na ordem da fábrica. Os VALORES padrão e o material padrão de cada entrada
+    /// estão só no catálogo da bancada (Tools/Bancada/perfis/catalogo_pecas.json), que o jogo não lê.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string[]> PieceCatalog { get; } = new Dictionary<string, string[]>
+    {
+        ["esfera"] = ["raio"],
+        ["anel"] = ["raio", "largura"],
+        ["faixa"] = ["raio", "altura", "graus"],
+        ["arco"] = ["raio", "largura", "graus"],
+        ["meia_lua"] = ["raio", "largura", "graus"],
+        ["lanca"] = ["comprimento", "largura"],
+        ["lamina"] = ["comprimento", "largura"],
+        ["risco_chao"] = ["comprimento", "largura"],
+    };
+
+    /// <summary>O material pelo nome do formato; nulo se o nome é outro.</summary>
+    public static PieceMaterial? MaterialOf(string name) => name switch
+    {
+        "brilho" => PieceMaterial.Glow, "brilho_frente" => PieceMaterial.GlowOnTop, "sombra" => PieceMaterial.Dark, "proprio" => PieceMaterial.Own, _ => null,
+    };
+
+    /// <summary>
+    /// A peça, ou nulo com o motivo. NUNCA LANÇA: valor faltando, de tipo errado, número que não é finito (1e400 é lido
+    /// como infinito: o fim da peça ficaria infinito e o nó nunca sairia), nome desconhecido (catálogo, lado,
+    /// material, eixo, relógio, forma de trecho), curva com relógio diferente do da peça, laço sem período, combinação
+    /// que o formato não aceita (<c>proprio</c> fora da arma; <c>cor</c> ou <c>forca</c> com <c>proprio</c>) e
+    /// <c>esconder_original: true</c> (reservado: é decisão do Diretor) devolvem nulo, e o motivo vira aviso. As faixas
+    /// de formato dos números não são conferidas aqui (quem valida é a bancada), só o que a conta exige.
+    /// </summary>
+    private static PieceDef? ReadPiece(JsonElement t, string id, out string? problem)
+    {
+        var where = "peça " + id;
+        try
+        {
+            return ReadPieceOrThrow(t, id, where, out problem);
+        }
+        catch (Exception e) when (e is CompositionException or InvalidOperationException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
+        {
+            problem = e is not CompositionException ? "valor de tipo errado: " + e.Message
+                : e.Message.StartsWith(where + ": ", StringComparison.Ordinal) ? e.Message[(where.Length + 2)..] : e.Message;
+            return null;
+        }
+    }
+
+    private static PieceDef? ReadPieceOrThrow(JsonElement t, string id, string where, out string? problem)
+    {
+        problem = null;
+        // todo número da peça passa por aqui: o que não é finito recusa a peça, com o nome do campo
+        double Finite(double x, string what) => double.IsFinite(x) ? x : throw new CompositionException($"{where}: {what} não é um número finito");
+        var clockName = t.TryGetProperty("tempo", out var tempo) ? (tempo.ValueKind == JsonValueKind.String ? tempo.GetString() ?? "" : tempo.GetRawText()) : "real_s";
+        if (CompositionMath.ClockOf(clockName) is not { } clock) { problem = $"relógio \"{clockName}\" desconhecido"; return null; }
+
+        // a fonte: uma malha do catálogo ou a arma de uma mão
+        if (!t.TryGetProperty("fonte", out var source) || source.ValueKind != JsonValueKind.Object) throw new CompositionException(where + ": falta a fonte");
+        bool fromCatalog = source.TryGetProperty("catalogo", out _), fromWeapon = source.TryGetProperty("arma", out _);
+        if (fromCatalog == fromWeapon) { problem = "a fonte tem de ser { catalogo } ou { arma }, uma das duas"; return null; }
+        var parameters = new Dictionary<string, double>();
+        var pivot = 0.0;
+        if (fromCatalog)
+        {
+            var name = Text(source, "catalogo");
+            if (!PieceCatalog.TryGetValue(name, out var known)) { problem = $"peça do catálogo \"{name}\" desconhecida"; return null; }
+            if (source.TryGetProperty("parametros", out var given))
+            {
+                if (given.ValueKind != JsonValueKind.Object) throw new CompositionException(where + ": fonte.parametros tem de ser um objeto");
+                foreach (var p in given.EnumerateObject())
+                {
+                    if (Array.IndexOf(known, p.Name) < 0) { problem = $"a peça \"{name}\" do catálogo não tem o parâmetro \"{p.Name}\""; return null; }
+                    // o número direto ou { valor, origem }
+                    var number = p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("valor", out var inner) ? inner : p.Value;
+                    if (number.ValueKind != JsonValueKind.Number) throw new CompositionException($"{where}: falta o número fonte.parametros.{p.Name}");
+                    parameters[p.Name] = Finite(number.GetDouble(), "fonte.parametros." + p.Name);
+                }
+            }
+        }
+        else
+        {
+            if (Side(Text(source, "arma"), "arma") is { } side) { problem = side; return null; }
+            if (source.TryGetProperty("pivo", out _)) pivot = Finite(Value(source, "pivo", where + ": fonte"), "fonte.pivo");
+        }
+
+        // quando e onde: as formas do clarão
+        var when = t.TryGetProperty("quando", out var q) && q.ValueKind == JsonValueKind.Object ? q : throw new CompositionException(where + ": falta o quando");
+        var place = t.TryGetProperty("onde", out var o) && o.ValueKind == JsonValueKind.Object ? o : throw new CompositionException(where + ": falta o onde");
+        bool hasAt = when.TryGetProperty("em", out _), hasEvent = when.TryGetProperty("evento", out _);
+        if (!hasAt && !hasEvent) { problem = "forma do \"quando\" desconhecida"; return null; }
+        var anchor = Text(place, "ancora");
+        if (anchor.Length == 0) { problem = "forma do \"onde\" desconhecida (a peça pede { ancora })"; return null; }
+        if (t.TryGetProperty("esconder_original", out _) && Flag(t, "esconder_original", where))
+        {
+            problem = "esconder_original: true é reservado (tirar a arma da mão é decisão do Diretor)";
+            return null;
+        }
+        var duration = Value(t, "duracao", where);
+        if (!(duration > 0) || !double.IsFinite(duration)) { problem = "a duracao tem de ser um número finito maior que 0"; return null; }
+
+        // o material: sem o campo, a arma usa o próprio e o catálogo usa o padrão da entrada (que só a bancada conhece)
+        PieceMaterial? material = fromWeapon ? PieceMaterial.Own : null;
+        if (t.TryGetProperty("material", out var m))
+        {
+            var name = m.ValueKind == JsonValueKind.Object ? Text(m, "valor") : "";
+            if (MaterialOf(name) is not { } named) { problem = $"material \"{name}\" desconhecido"; return null; }
+            material = named;
+        }
+        if (material == PieceMaterial.Own)
+        {
+            if (fromCatalog) { problem = "o material \"proprio\" só existe com a arma"; return null; }
+            foreach (var key in new[] { "cor", "forca" })
+                if (t.TryGetProperty(key, out _)) { problem = $"\"{key}\" não pode existir com o material \"proprio\""; return null; }
+        }
+
+        var axis = 1;
+        if (t.TryGetProperty("eixo_do_giro", out var spinAxis))
+        {
+            var name = spinAxis.ValueKind == JsonValueKind.Object ? Text(spinAxis, "valor") : "";
+            if (CompositionMath.AxisOf(name) is not { } known) { problem = $"eixo_do_giro \"{name}\" desconhecido"; return null; }
+            axis = known;
+        }
+        var turned = Vec3.Zero;
+        if (t.TryGetProperty("base", out var b))
+            turned = b.ValueKind == JsonValueKind.Object && b.TryGetProperty("valor", out var angles) ? Triple(angles, where + ": base.valor") : throw new CompositionException(where + ": falta base.valor");
+        Finite(turned.X + turned.Y + turned.Z, "base");
+
+        CurveDef Curve(string key, double missing)
+        {
+            if (!t.TryGetProperty(key, out var field)) return CurveDef.Constant(missing);
+            var curve = CurveBody(field, key);
+            string? wrong = null;
+            var keys = ReadKeys(curve, where + ": " + key, ref wrong);
+            if (wrong is not null) throw new CompositionException($"{where}: {key}: {wrong}");
+            foreach (var k in keys) Finite(k.T + k.V, "uma chave de " + key);
+            return new CurveDef(keys, Repeats(curve, key, keys[0].T, keys[^1].T));
+        }
+        // a curva de um campo: { valor: { tempo?, chaves, repetir? }, origem } (ou as chaves direto no campo); o relógio escrito tem de ser o da peça
+        JsonElement CurveBody(JsonElement field, string key)
+        {
+            var curve = field.ValueKind == JsonValueKind.Object && field.TryGetProperty("valor", out var inner) ? inner : field;
+            if (curve.ValueKind != JsonValueKind.Object) throw new CompositionException($"{where}: falta a curva {key}.valor");
+            if (curve.TryGetProperty("tempo", out var own) && !(own.ValueKind == JsonValueKind.String && own.GetString() == clockName))
+                throw new CompositionException($"{where}: a curva {key} tem relógio diferente do da peça (\"{clockName}\")");
+            return curve;
+        }
+        bool Repeats(JsonElement curve, string key, double first, double last)
+        {
+            if (!curve.TryGetProperty("repetir", out var repeat) || repeat.ValueKind == JsonValueKind.False) return false;
+            if (repeat.ValueKind != JsonValueKind.True) throw new CompositionException($"{where}: {key}.repetir tem de ser true ou false");
+            if (!(last - first > 0)) throw new CompositionException($"{where}: {key} com repetir pede duas chaves ou mais (o período tem de ser maior que 0)");
+            return true;
+        }
+
+        var color = GradientDef.White;
+        if (t.TryGetProperty("cor", out var tint))
+        {
+            var curve = CurveBody(tint, "cor");
+            if (!curve.TryGetProperty("chaves", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0)
+                throw new CompositionException(where + ": cor: falta a lista chaves (pelo menos uma chave [t, \"#rrggbb\"])");
+            List<CurveKey> red = new(), green = new(), blue = new();
+            foreach (var k in list.EnumerateArray())
+            {
+                if (k.ValueKind != JsonValueKind.Array || k.GetArrayLength() is not (2 or 3) || k[0].ValueKind != JsonValueKind.Number || k[1].ValueKind != JsonValueKind.String
+                    || (k.GetArrayLength() == 3 && k[2].ValueKind != JsonValueKind.String) || CompositionMath.HexColor(k[1].GetString()) is not { } rgb)
+                    throw new CompositionException(where + ": cor: cada chave é [t, \"#rrggbb\"] ou [t, \"#rrggbb\", forma]");
+                var shape = (k.GetArrayLength() == 3 ? k[2].GetString() : "linear") switch
+                {
+                    "linear" => CurveShape.Linear, "sai_cubica" => CurveShape.EaseOutCubic,
+                    var other => throw new CompositionException($"{where}: cor: forma de trecho \"{other}\" desconhecida"),
+                };
+                var at = Finite(k[0].GetDouble(), "o instante de uma chave de cor");
+                if (red.Count > 0 && !(at > red[^1].T)) throw new CompositionException(where + ": cor: os instantes das chaves têm de crescer");
+                red.Add(new CurveKey(at, rgb.X, shape));
+                green.Add(new CurveKey(at, rgb.Y, shape));
+                blue.Add(new CurveKey(at, rgb.Z, shape));
+            }
+            color = new GradientDef(red, green, blue, Repeats(curve, "cor", red[0].T, red[^1].T));
+        }
+
+        return new PieceDef(id)
+        {
+            Catalog = fromCatalog ? Text(source, "catalogo") : null, WeaponRight = !fromWeapon || Text(source, "arma") == "direita",
+            Parameters = parameters, Pivot = pivot,
+            AtFraction = hasAt ? Finite(Value(when, "em", where), "quando.em") : null,
+            EventId = hasAt ? "" : Text(when, "evento"),
+            DelaySeconds = hasAt ? 0 : Finite(Value(when, "atraso_s", where), "quando.atraso_s"),
+            Duration = duration, Clock = clock, AnchorId = anchor,
+            Follow = place.TryGetProperty("seguir", out _) && Flag(place, "seguir", where),
+            Radius = Curve("raio", 0), Height = Curve("altura", 0), Angle = Curve("angulo", 0),
+            BaseDegrees = turned, SpinAxis = axis, Spin = Curve("giro", 0), Scale = Curve("escala", 1), Opacity = Curve("opacidade", 1),
+            Material = material, Color = color, Power = Curve("forca", 1), Reveal = Curve("revelar", 2),
         };
     }
 
@@ -535,6 +849,52 @@ public sealed class EffectComposition
     /// </summary>
     public static double TrailEnd(TrailDef trail, double duration, double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
         Math.Min(duration, trail.End * duration) + CompositionMath.ToClip(trail.Keep, strikeSpeed);
+
+    /// <summary>O instante do clipe em que a peça acaba: disparo + duração·v (relógio real) ou disparo + duração·T (fração do clipe).</summary>
+    public static double PieceEnd(PieceDef piece, double shot, double clipDuration, double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
+        CompositionMath.PieceEnd(shot, piece.Duration, piece.Clock, clipDuration, strikeSpeed);
+
+    /// <summary>
+    /// A peça em t (s do clipe): o tempo dela, se está viva, e a transformação, a opacidade, o revelar e a cor × força
+    /// tirados das curvas nesse tempo. <paramref name="anchor"/>: a âncora nos eixos da composição (a do disparo, ou a
+    /// de agora com <c>seguir</c>). <paramref name="weapon"/>: o tamanho, o quadro e o pivô da arma, quando a fonte é a arma.
+    /// Fora da vida a conta continua definida (as curvas seguram a primeira e a última chave); quem desenha esconde.
+    /// </summary>
+    public static PieceState PieceAt(PieceDef piece, double shot, double t, double clipDuration, Vec3 anchor, WeaponFit? weapon = null,
+        double strikeSpeed = CompositionMath.DefaultStrikeSpeed)
+    {
+        var u = CompositionMath.PieceTime(t, shot, piece.Clock, clipDuration, strikeSpeed);
+        var (origin, basis) = CompositionMath.PieceTransform(anchor, piece.Radius.At(u), piece.Height.At(u), piece.Angle.At(u), piece.BaseDegrees,
+            piece.SpinAxis, piece.Spin.At(u), piece.Scale.At(u), weapon);
+        return new PieceState(u, CompositionMath.PieceAlive(u, piece.Duration), origin, basis, piece.Opacity.At(u), piece.Reveal.At(u), piece.Color.At(u) * piece.Power.At(u));
+    }
+
+    /// <summary>Em que instante do clipe o disparo desta peça precisa da pose (para quem amostra antes de calcular).</summary>
+    public IEnumerable<double> ShotInstants(PieceDef piece, double duration)
+    {
+        if (piece.ShotTime(this, duration) is { } s) yield return Math.Clamp(s, 0, duration);
+    }
+
+    /// <summary>A âncora da peça numa pose (nos eixos da composição), ou o motivo de não resolver.</summary>
+    public (Vec3? P, string? Error) PieceAnchor(PieceDef piece, PoseSample pose)
+    {
+        var anchor = Anchor(piece.AnchorId);
+        if (anchor is null) return (null, "âncora que não existe");
+        if (anchor is { Kind: AnchorKind.Target } && Target is not null && LiveTarget is null) return (null, $"a âncora {anchor.Id} está no alvo: pede o alvo ligado");
+        return pose.Anchors.GetValueOrDefault(anchor.Id) is { } p ? (p, null) : (null, anchor.Problem ?? $"a âncora {anchor.Id} não resolve");
+    }
+
+    /// <summary>
+    /// Onde e quando a peça dispara: o instante da regra do clarão e a âncora nesse instante (preso ao clipe). Sem
+    /// <c>seguir</c> o centro fica aí; com <c>seguir</c> quem desenha passa a âncora de cada instante
+    /// (<see cref="PieceAnchor"/>). <paramref name="poseAt"/> recebe o instante já preso ao clipe.
+    /// </summary>
+    public PieceShot Piece(PieceDef piece, double duration, Func<double, PoseSample> poseAt)
+    {
+        if (piece.ShotTime(this, duration) is not { } shot) return new PieceShot(double.NaN, Vec3.Zero, $"o evento {piece.EventId} não existe");
+        var (p, error) = PieceAnchor(piece, poseAt(Math.Clamp(shot, 0, duration)));
+        return p is { } at ? new PieceShot(shot, at) : new PieceShot(shot, Vec3.Zero, error);
+    }
 
     /// <summary>O instante do clipe em que o clarão acaba: disparo + T da última chave·v (as chaves são tempo real).</summary>
     public static double FlashEnd(FlashDef flash, FlashShot shot, double strikeSpeed = CompositionMath.DefaultStrikeSpeed) =>
@@ -699,6 +1059,46 @@ public sealed class CompositionRig
     /// <summary>A lâmina no espaço da arma (base e ponta), como o <see cref="WeaponTrail.BladeAxis"/> devolve; nulo sem arma.</summary>
     public (Vector3 Grip, Vector3 Tip)? BladeAxis(bool right) => (right ? _right : _left) is { } h ? (h.Grip, h.Tip) : null;
 
+    private readonly double[]?[] _weaponColumns = new double[]?[2];
+
+    /// <summary>
+    /// A malha da arma dessa mão, para a cópia da peça (F2-E3): o MESMO recurso que o nó da arma usa, sem copiar
+    /// geometria (é como o jogo já divide a malha entre a mão e as costas). Nulo sem arma, ou se o nó da arma não é um
+    /// MeshInstance3D com a malha direto nele.
+    /// </summary>
+    public Mesh? WeaponMesh(bool right) => (right ? _right : _left)?.Weapon is MeshInstance3D { Mesh: { } mesh } ? mesh : null;
+
+    /// <summary>
+    /// Os comprimentos das três colunas do giro global do nó da arma (inclui a escala do herói e a da pegada), medidos
+    /// uma vez, na primeira consulta com a arma dentro da cena. Nulo sem arma (ou fora da cena).
+    /// </summary>
+    public (double X, double Y, double Z)? WeaponColumns(bool right)
+    {
+        var slot = right ? 0 : 1;
+        if (_weaponColumns[slot] is null)
+        {
+            if ((right ? _right : _left) is not { } h || !h.Weapon.IsInsideTree()) return null;
+            var b = h.Weapon.GlobalTransform.Basis;
+            _weaponColumns[slot] = [CompositionSpace.Wide(b.X).Length, CompositionSpace.Wide(b.Y).Length, CompositionSpace.Wide(b.Z).Length];
+        }
+        var c = _weaponColumns[slot]!;
+        return (c[0], c[1], c[2]);
+    }
+
+    /// <summary><c>k</c>, o tamanho da arma no mundo do herói: a média dos três comprimentos de <see cref="WeaponColumns"/>.</summary>
+    public double? WeaponScale(bool right) => WeaponColumns(right) is { } c ? (c.X + c.Y + c.Z) / 3 : null;
+
+    /// <summary>
+    /// O que a transformação da peça precisa da arma dessa mão: <c>k</c>, o quadro canônico (a lâmina para o +Y da peça)
+    /// e o pivô na fração <paramref name="pivot"/> da lâmina (0 = base, 1 = ponta). Nulo sem arma.
+    /// </summary>
+    public WeaponFit? WeaponFit(bool right, double pivot)
+    {
+        if (BladeAxis(right) is not { } blade || WeaponScale(right) is not { } k) return null;
+        var frame = CompositionMath.BladeFrame(CompositionSpace.Wide(blade.Grip), CompositionSpace.Wide(blade.Tip), pivot);
+        return new WeaponFit(k, frame.Pc, frame.Pivot);
+    }
+
     /// <summary>O osso em que a arma está presa tem leitura direta (para o caminho de reserva)?</summary>
     public bool CanUseBones(bool right) => (right ? _right : _left) is { Bone: >= 0 } && Skeleton is not null;
 
@@ -757,6 +1157,8 @@ public sealed class CompositionRig
         {
             case AnchorKind.World:
                 return anchor.Position;
+            case AnchorKind.Hero:
+                return anchor.Offset ?? Vec3.Zero; // a origem dos eixos da composição; o deslocamento já está nos eixos do herói
             case AnchorKind.Target:
                 if (target is null || CompositionMath.TargetHeight(anchor.TargetPoint) is not { } height) return null;
                 return CompositionMath.TargetPoint(target.Body, height) + (anchor.Offset ?? Vec3.Zero); // o alvo não gira

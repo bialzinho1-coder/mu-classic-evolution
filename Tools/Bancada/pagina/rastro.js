@@ -31,6 +31,12 @@ export const LIMITES_EFEITO = {
   // F2-E2: clarão (clarao.js); os dois têm par em perfis/efeito_ataque_fisico.json (clarao.sobra e clarao.apaga_de_repente)
   clarao_sobra_max: 0,     // s de tempo real: luz acesa mais que isto depois do fim do clipe (amarelo)
   clarao_fim_max: 0,       // energia: curva que termina acima disto = a luz some de um quadro para o outro (amarelo)
+  // F2-E3: peça (peca.js); cada um tem par em perfis/efeito_ataque_fisico.json (peca.sobra, peca.atravessa_heroi, peca.salto_no_laco)
+  peca_sobra_max: 0,       // s do clipe: peça ainda na tela mais que isto depois do fim do clipe (amarelo)
+  peca_atravessa_max: 0,   // fração da vida: a peça entra no cilindro do herói mais que isto (amarelo)
+  peca_salto_max: 0,       // curvas: mais que isto de curvas com "repetir" que dão salto no laço (amarelo)
+  heroi_raio: 0.30,        // m: o raio do cilindro do herói na medida "atravessa o herói" (proposta)
+  heroi_altura: 1.8,       // m: a altura desse cilindro (a do herói na escala do jogo)
   motivo: 'Propostos pela bancada (rodadas 5 e 6). Nenhum vem do jogo; ajustar quando o Diretor julgar os primeiros golpes.',
 };
 

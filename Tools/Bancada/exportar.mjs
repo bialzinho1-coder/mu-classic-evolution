@@ -111,9 +111,10 @@ export function criar(indice, spec, op = {}) {
  */
 export function oJogoIgnora(comp) {
   const tr = comp.trilhas || [], ligadas = (b) => tr.filter((t) => t.bloco === b && t.ligado !== false);
-  const out = [], rj = ligadas('rajada'), cl = ligadas('clarao');
+  const out = [], rj = ligadas('rajada'), cl = ligadas('clarao'), pc = ligadas('peca');
   if (rj.length) out.push(`${rj.length} rajada(s) ligada(s) (${rj.map((t) => t.id).join(', ')})`);
   if (cl.length) out.push(`${cl.length} clarão(ões) ligado(s) (${cl.map((t) => t.id).join(', ')})`);
+  if (pc.length) out.push(`${pc.length} peça(s) ligada(s) (${pc.map((t) => t.id).join(', ')})`);
   if (tr.some((t) => t.bloco === 'rastro' && ('saturar' in t || 'miolo' in t))) out.push('saturar e miolo dos rastros (o jogo desenha o rastro do ataque sem eles)');
   if (comp.alvo) out.push('o alvo de treino');
   return out;

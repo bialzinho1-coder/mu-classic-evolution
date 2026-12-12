@@ -6204,5 +6204,3737 @@
    "Tools/Bancada/pagina/cores.js",
    "Tools/Bancada/pagina/tempo.js"
   ]
+ },
+ "peca_tempo": [
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.2060000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": -0.05882352941176469,
+    "viva": false,
+    "fim_s": 0.5110000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.2560000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.5110000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.3835000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.15,
+    "viva": true,
+    "fim_s": 0.5110000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.5110000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.3000000000000001,
+    "viva": false,
+    "fim_s": 0.5110000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.5610000038146974
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.3588235294117648,
+    "viva": false,
+    "fim_s": 0.5110000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1,
+    "t": 0.2060000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": -0.04999999999999999,
+    "viva": false,
+    "fim_s": 0.5560000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1,
+    "t": 0.2560000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.5560000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1,
+    "t": 0.40600000381469725
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.14999999999999997,
+    "viva": true,
+    "fim_s": 0.5560000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1,
+    "t": 0.5560000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.3,
+    "viva": true,
+    "fim_s": 0.5560000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1,
+    "t": 0.6060000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.35000000000000003,
+    "viva": false,
+    "fim_s": 0.5560000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.2060000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": -0.02777777777777777,
+    "viva": false,
+    "fim_s": 0.7960000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.2560000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.7960000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.5260000038146972
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.14999999999999997,
+    "viva": true,
+    "fim_s": 0.7960000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.7960000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.3,
+    "viva": true,
+    "fim_s": 0.7960000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, presa ao acerto: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0,
+    "relogio": "real_s",
+    "duracao_peca": 0.3,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.8460000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2560000038146973,
+    "u": 0.32777777777777783,
+    "viva": false,
+    "fim_s": 0.7960000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.16600000381469726
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": -0.058823529411764726,
+    "viva": false,
+    "fim_s": 0.5985000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.21600000381469728
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.5985000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.4072500038146972
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.22499999999999995,
+    "viva": true,
+    "fim_s": 0.5985000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.5985000038146973
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.44999999999999996,
+    "viva": true,
+    "fim_s": 0.5985000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.6485000038146973
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.5088235294117647,
+    "viva": false,
+    "fim_s": 0.5985000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1,
+    "t": 0.16600000381469726
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": -0.05000000000000002,
+    "viva": false,
+    "fim_s": 0.6660000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1,
+    "t": 0.21600000381469728
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.6660000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1,
+    "t": 0.4410000038146973
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.225,
+    "viva": true,
+    "fim_s": 0.6660000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1,
+    "t": 0.6660000038146973
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.44999999999999996,
+    "viva": true,
+    "fim_s": 0.6660000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1,
+    "t": 0.7160000038146973
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.5,
+    "viva": false,
+    "fim_s": 0.6660000038146973
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.16600000381469726
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": -0.027777777777777787,
+    "viva": false,
+    "fim_s": 1.0260000038146972
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.21600000381469728
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0,
+    "viva": true,
+    "fim_s": 1.0260000038146972
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.6210000038146972
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.22499999999999995,
+    "viva": true,
+    "fim_s": 1.0260000038146972
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1.8,
+    "t": 1.0260000038146972
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.44999999999999996,
+    "viva": true,
+    "fim_s": 1.0260000038146972
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, atraso negativo: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": -0.04,
+    "relogio": "real_s",
+    "duracao_peca": 0.45,
+    "velocidade_do_golpe": 1.8,
+    "t": 1.0760000038146973
+   },
+   "saida": {
+    "disparo_s": 0.21600000381469728,
+    "u": 0.47777777777777775,
+    "viva": false,
+    "fim_s": 1.0260000038146972
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.07000000178813934
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": -0.06249999906867744,
+    "viva": false,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.12000000178813934
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.34800000518560403
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.2849999999999999,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.5760000085830688
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.5699999999999998,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.6260000085830688
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.6324999990686775,
+    "viva": false,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1,
+    "t": 0.07000000178813934
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": -0.06249999906867744,
+    "viva": false,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1,
+    "t": 0.12000000178813934
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1,
+    "t": 0.34800000518560403
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.2849999999999999,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1,
+    "t": 0.5760000085830688
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.5699999999999998,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1,
+    "t": 0.6260000085830688
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.6324999990686775,
+    "viva": false,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.07000000178813934
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": -0.06249999906867744,
+    "viva": false,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.12000000178813934
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.34800000518560403
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.2849999999999999,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.5760000085830688
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.5699999999999998,
+    "viva": true,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, solta (\"em\"): depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "em": 0.15,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.57,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.6260000085830688
+   },
+   "saida": {
+    "disparo_s": 0.12000000178813934,
+    "u": 0.6324999990686775,
+    "viva": false,
+    "fim_s": 0.5760000085830688
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.22600000381469731
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": -0.062499999068677425,
+    "viva": false,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.2760000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 0,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 0.85,
+    "t": 0.7760000112652778
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 0.625,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 0.85,
+    "t": 1.2760000187158584
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 1.25,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 0.85,
+    "t": 1.3260000187158585
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 1.3124999990686774,
+    "viva": false,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1,
+    "t": 0.22600000381469731
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": -0.062499999068677425,
+    "viva": false,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1,
+    "t": 0.2760000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 0,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1,
+    "t": 0.7760000112652778
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 0.625,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1,
+    "t": 1.2760000187158584
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 1.25,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1,
+    "t": 1.3260000187158585
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 1.3124999990686774,
+    "viva": false,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: antes do disparo",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.22600000381469731
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": -0.062499999068677425,
+    "viva": false,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no disparo (u = 0: viva)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.2760000038146973
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 0,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no meio da vida",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.7760000112652778
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 0.625,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1.8,
+    "t": 1.2760000187158584
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 1.25,
+    "viva": true,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, presa ao acerto, passa do fim do clipe: depois do fim",
+    "acerto": 0.32,
+    "duracao_clipe": 0.800000011920929,
+    "atraso_s": 0.02,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 1.25,
+    "velocidade_do_golpe": 1.8,
+    "t": 1.3260000187158585
+   },
+   "saida": {
+    "disparo_s": 0.2760000038146973,
+    "u": 1.3124999990686774,
+    "viva": false,
+    "fim_s": 1.2760000187158584
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, no fim exato a 1× (0,25 + 0,5 = 0,75): viva, u = duração",
+    "acerto": 0,
+    "duracao_clipe": 1,
+    "em": 0.25,
+    "relogio": "real_s",
+    "duracao_peca": 0.5,
+    "velocidade_do_golpe": 1,
+    "t": 0.75
+   },
+   "saida": {
+    "disparo_s": 0.25,
+    "u": 0.5,
+    "viva": true,
+    "fim_s": 0.75
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, no fim exato a 1× (0,125 + 0,5 × 0,5 = 0,375): viva, u = duração",
+    "acerto": 0,
+    "duracao_clipe": 0.5,
+    "em": 0.25,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.5,
+    "velocidade_do_golpe": 1,
+    "t": 0.375
+   },
+   "saida": {
+    "disparo_s": 0.125,
+    "u": 0.5,
+    "viva": true,
+    "fim_s": 0.375
+   }
+  },
+  {
+   "entrada": {
+    "nome": "fracao_clipe, o mesmo instante a 1,8× (o relógio não usa a velocidade): viva, u = duração",
+    "acerto": 0,
+    "duracao_clipe": 0.5,
+    "em": 0.25,
+    "relogio": "fracao_clipe",
+    "duracao_peca": 0.5,
+    "velocidade_do_golpe": 1.8,
+    "t": 0.375
+   },
+   "saida": {
+    "disparo_s": 0.125,
+    "u": 0.5,
+    "viva": true,
+    "fim_s": 0.375
+   }
+  },
+  {
+   "entrada": {
+    "nome": "real_s, o mesmo instante do primeiro a 2× (u = 0,25: no meio)",
+    "acerto": 0,
+    "duracao_clipe": 1,
+    "em": 0.25,
+    "relogio": "real_s",
+    "duracao_peca": 0.5,
+    "velocidade_do_golpe": 2,
+    "t": 0.75
+   },
+   "saida": {
+    "disparo_s": 0.25,
+    "u": 0.25,
+    "viva": true,
+    "fim_s": 1.25
+   }
+  }
+ ],
+ "curvas_repetir": [
+  {
+   "entrada": {
+    "nome": "uma volta por período (0 a 360): u negativo (antes da primeira chave: a primeira, sem laço para trás)",
+    "chaves": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      360
+     ]
+    ],
+    "u": -0.5
+   },
+   "saida": {
+    "v": 0
+   }
+  },
+  {
+   "entrada": {
+    "nome": "uma volta por período (0 a 360): dentro",
+    "chaves": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      360
+     ]
+    ],
+    "u": 0.25
+   },
+   "saida": {
+    "v": 90
+   }
+  },
+  {
+   "entrada": {
+    "nome": "uma volta por período (0 a 360): na última chave (u = t_n: ainda vale a última)",
+    "chaves": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      360
+     ]
+    ],
+    "u": 1
+   },
+   "saida": {
+    "v": 360
+   }
+  },
+  {
+   "entrada": {
+    "nome": "uma volta por período (0 a 360): logo depois da última chave",
+    "chaves": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      360
+     ]
+    ],
+    "u": 1.0625
+   },
+   "saida": {
+    "v": 22.5
+   }
+  },
+  {
+   "entrada": {
+    "nome": "uma volta por período (0 a 360): 1 período e meio",
+    "chaves": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      360
+     ]
+    ],
+    "u": 1.5
+   },
+   "saida": {
+    "v": 180
+   }
+  },
+  {
+   "entrada": {
+    "nome": "uma volta por período (0 a 360): 2 períodos (u = t_0 + 2P: recomeça da primeira)",
+    "chaves": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      360
+     ]
+    ],
+    "u": 2
+   },
+   "saida": {
+    "v": 0
+   }
+  },
+  {
+   "entrada": {
+    "nome": "uma volta por período (0 a 360): 3,5 períodos",
+    "chaves": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      360
+     ]
+    ],
+    "u": 3.5
+   },
+   "saida": {
+    "v": 180
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: u negativo",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": -1
+   },
+   "saida": {
+    "v": 1
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: antes da primeira chave",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": 0.125
+   },
+   "saida": {
+    "v": 1
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: dentro, no trecho sai_cubica",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": 0.5
+   },
+   "saida": {
+    "v": 2.75
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: na última chave",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": 1.25
+   },
+   "saida": {
+    "v": 1
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: 1 período depois de t_0 mais um quarto",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": 1.5
+   },
+   "saida": {
+    "v": 2.75
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: 2 períodos depois de t_0 (cai em t_0)",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": 2.25
+   },
+   "saida": {
+    "v": 1
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: 3,5 períodos depois de t_0",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": 3.75
+   },
+   "saida": {
+    "v": 3
+   }
+  },
+  {
+   "entrada": {
+    "nome": "período 0,5: dentro",
+    "chaves": [
+     [
+      0,
+      0.2
+     ],
+     [
+      0.125,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ],
+    "u": 0.0625
+   },
+   "saida": {
+    "v": 0.6000000000000001
+   }
+  },
+  {
+   "entrada": {
+    "nome": "período 0,5: 1 período (cai em t_0)",
+    "chaves": [
+     [
+      0,
+      0.2
+     ],
+     [
+      0.125,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ],
+    "u": 0.5
+   },
+   "saida": {
+    "v": 0.2
+   }
+  },
+  {
+   "entrada": {
+    "nome": "período 0,5: 2 períodos",
+    "chaves": [
+     [
+      0,
+      0.2
+     ],
+     [
+      0.125,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ],
+    "u": 1
+   },
+   "saida": {
+    "v": 0.2
+   }
+  },
+  {
+   "entrada": {
+    "nome": "período 0,5: 3,5 períodos",
+    "chaves": [
+     [
+      0,
+      0.2
+     ],
+     [
+      0.125,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ],
+    "u": 1.75
+   },
+   "saida": {
+    "v": 0.4370370370370371
+   }
+  },
+  {
+   "entrada": {
+    "nome": "período 0,5: um número que não é redondo",
+    "chaves": [
+     [
+      0,
+      0.2
+     ],
+     [
+      0.125,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ],
+    "u": 1.2345678
+   },
+   "saida": {
+    "v": 0.48369847666492904
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 0,5: quase no fim da 2ª volta (k = floor((u − t_0) ÷ P) = 1; floor(u ÷ P) daria 2)",
+    "chaves": [
+     [
+      0.25,
+      10
+     ],
+     [
+      0.75,
+      30
+     ]
+    ],
+    "u": 1.125
+   },
+   "saida": {
+    "v": 25
+   }
+  },
+  {
+   "entrada": {
+    "nome": "t_0 = 0,25 e período 1, com sai_cubica: quase no fim da 2ª volta (k = floor((u − t_0) ÷ P) = 1; floor(u ÷ P) daria 2)",
+    "chaves": [
+     [
+      0.25,
+      1,
+      "sai_cubica"
+     ],
+     [
+      0.75,
+      3
+     ],
+     [
+      1.25,
+      1
+     ]
+    ],
+    "u": 2.125
+   },
+   "saida": {
+    "v": 1.5
+   }
+  }
+ ],
+ "gradiente": [
+  {
+   "entrada": {
+    "nome": "uma chave só",
+    "chaves": [
+     [
+      0.1,
+      "#73bfff"
+     ]
+    ],
+    "repetir": false,
+    "u": 3
+   },
+   "saida": {
+    "rgb": [
+     0.45098039215686275,
+     0.7490196078431373,
+     1
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "antes da primeira chave",
+    "chaves": [
+     [
+      0,
+      "#ffffff"
+     ],
+     [
+      0.2,
+      "#ffb833",
+      "sai_cubica"
+     ],
+     [
+      0.6,
+      "#ff2a00"
+     ],
+     [
+      1,
+      "#200000"
+     ]
+    ],
+    "repetir": false,
+    "u": -0.2
+   },
+   "saida": {
+    "rgb": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "numa chave",
+    "chaves": [
+     [
+      0,
+      "#ffffff"
+     ],
+     [
+      0.2,
+      "#ffb833",
+      "sai_cubica"
+     ],
+     [
+      0.6,
+      "#ff2a00"
+     ],
+     [
+      1,
+      "#200000"
+     ]
+    ],
+    "repetir": false,
+    "u": 0.2
+   },
+   "saida": {
+    "rgb": [
+     1,
+     0.7215686274509804,
+     0.2
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "trecho linear",
+    "chaves": [
+     [
+      0,
+      "#ffffff"
+     ],
+     [
+      0.2,
+      "#ffb833",
+      "sai_cubica"
+     ],
+     [
+      0.6,
+      "#ff2a00"
+     ],
+     [
+      1,
+      "#200000"
+     ]
+    ],
+    "repetir": false,
+    "u": 0.1
+   },
+   "saida": {
+    "rgb": [
+     1,
+     0.8607843137254902,
+     0.6
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "trecho sai_cubica",
+    "chaves": [
+     [
+      0,
+      "#ffffff"
+     ],
+     [
+      0.2,
+      "#ffb833",
+      "sai_cubica"
+     ],
+     [
+      0.6,
+      "#ff2a00"
+     ],
+     [
+      1,
+      "#200000"
+     ]
+    ],
+    "repetir": false,
+    "u": 0.3
+   },
+   "saida": {
+    "rgb": [
+     1,
+     0.39963235294117644,
+     0.084375
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "último trecho",
+    "chaves": [
+     [
+      0,
+      "#ffffff"
+     ],
+     [
+      0.2,
+      "#ffb833",
+      "sai_cubica"
+     ],
+     [
+      0.6,
+      "#ff2a00"
+     ],
+     [
+      1,
+      "#200000"
+     ]
+    ],
+    "repetir": false,
+    "u": 0.9
+   },
+   "saida": {
+    "rgb": [
+     0.3441176470588234,
+     0.04117647058823527,
+     0
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "depois da última chave, sem laço (fica a última cor)",
+    "chaves": [
+     [
+      0,
+      "#ffffff"
+     ],
+     [
+      0.2,
+      "#ffb833",
+      "sai_cubica"
+     ],
+     [
+      0.6,
+      "#ff2a00"
+     ],
+     [
+      1,
+      "#200000"
+     ]
+    ],
+    "repetir": false,
+    "u": 1.7
+   },
+   "saida": {
+    "rgb": [
+     0.12549019607843137,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "depois da última chave, com laço (recomeça)",
+    "chaves": [
+     [
+      0,
+      "#ffffff"
+     ],
+     [
+      0.2,
+      "#ffb833",
+      "sai_cubica"
+     ],
+     [
+      0.6,
+      "#ff2a00"
+     ],
+     [
+      1,
+      "#200000"
+     ]
+    ],
+    "repetir": true,
+    "u": 1.7
+   },
+   "saida": {
+    "rgb": [
+     0.781372549019608,
+     0.12352941176470589,
+     0
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "laço: dentro",
+    "chaves": [
+     [
+      0,
+      "#4099ff"
+     ],
+     [
+      0.5,
+      "#ffffff"
+     ],
+     [
+      1,
+      "#4099ff"
+     ]
+    ],
+    "repetir": true,
+    "u": 0.25
+   },
+   "saida": {
+    "rgb": [
+     0.6254901960784314,
+     0.8,
+     1
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "laço: 2 períodos",
+    "chaves": [
+     [
+      0,
+      "#4099ff"
+     ],
+     [
+      0.5,
+      "#ffffff"
+     ],
+     [
+      1,
+      "#4099ff"
+     ]
+    ],
+    "repetir": true,
+    "u": 2
+   },
+   "saida": {
+    "rgb": [
+     0.25098039215686274,
+     0.6,
+     1
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "laço: 3,5 períodos",
+    "chaves": [
+     [
+      0,
+      "#4099ff"
+     ],
+     [
+      0.5,
+      "#ffffff"
+     ],
+     [
+      1,
+      "#4099ff"
+     ]
+    ],
+    "repetir": true,
+    "u": 3.5
+   },
+   "saida": {
+    "rgb": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "laço: u negativo",
+    "chaves": [
+     [
+      0,
+      "#4099ff"
+     ],
+     [
+      0.5,
+      "#ffffff"
+     ],
+     [
+      1,
+      "#4099ff"
+     ]
+    ],
+    "repetir": true,
+    "u": -1
+   },
+   "saida": {
+    "rgb": [
+     0.25098039215686274,
+     0.6,
+     1
+    ]
+   }
+  }
+ ],
+ "peca_transformacao": [
+  {
+   "entrada": {
+    "nome": "tudo no padrão (identidade na âncora)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "só a âncora",
+    "ancora": [
+     0.4,
+     1.1,
+     -0.3
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0.4,
+     1.1,
+     -0.3
+    ],
+    "colunas": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "órbita: raio 1,2 a 0 grau (na frente)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 1.2,
+    "altura": 0.9,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     1.2,
+     0.9,
+     0
+    ],
+    "colunas": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "órbita: 90 graus (à direita, +Z)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 1.2,
+    "altura": 0.9,
+    "angulo": 90,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     7.347880794884119e-17,
+     0.9,
+     1.2
+    ],
+    "colunas": [
+     [
+      6.123233995736766e-17,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      -1,
+      0,
+      6.123233995736766e-17
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "órbita: 215,5 graus",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0.85,
+    "altura": 1.05,
+    "angulo": 215.5,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     -0.6919981906028714,
+     1.05,
+     -0.4935975123542988
+    ],
+    "colunas": [
+     [
+      -0.8141155183563192,
+      0,
+      -0.5807029557109398
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0.5807029557109398,
+      0,
+      -0.8141155183563192
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "órbita: ângulo negativo e mais de uma volta (−765 graus)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0.85,
+    "altura": 1.05,
+    "angulo": -765,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0.6010407640085651,
+     1.05,
+     -0.6010407640085657
+    ],
+    "colunas": [
+     [
+      0.7071067811865472,
+      0,
+      -0.7071067811865478
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0.7071067811865478,
+      0,
+      0.7071067811865472
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "raio 0: o ângulo é o rumo da peça",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 37,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      0.7986355100472928,
+      0,
+      0.6018150231520483
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      -0.6018150231520483,
+      0,
+      0.7986355100472928
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "raio negativo",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": -0.6,
+    "altura": 0,
+    "angulo": 20,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     -0.563815572471545,
+     0,
+     -0.20521208599540122
+    ],
+    "colunas": [
+     [
+      0.9396926207859084,
+      0,
+      0.3420201433256687
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      -0.3420201433256687,
+      0,
+      0.9396926207859084
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "base só em X",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     30,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0.8660254037844387,
+      0.49999999999999994
+     ],
+     [
+      0,
+      -0.49999999999999994,
+      0.8660254037844387
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "base só em Y",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     40,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      0.766044443118978,
+      0,
+      -0.6427876096865393
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0.6427876096865393,
+      0,
+      0.766044443118978
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "base só em Z",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     50
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      0.6427876096865394,
+      0.766044443118978,
+      0
+     ],
+     [
+      -0.766044443118978,
+      0.6427876096865394,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "base nos três (ordem YXZ: a ordem importa)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     30,
+     40,
+     50
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      0.738605814759156,
+      0.6634139481689384,
+      -0.11976386674980227
+     ],
+     [
+      -0.3802361332501978,
+      0.5566703992264195,
+      0.7386058147591559
+     ],
+     [
+      0.5566703992264194,
+      -0.49999999999999994,
+      0.6634139481689384
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "base negativa nos três",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     -75,
+     200,
+     -10
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      -0.9827840478115183,
+      -0.044943455527547777,
+      0.17920826200945836
+     ],
+     [
+      0.16217117515399251,
+      0.25488700224417876,
+      0.9532749477648875
+     ],
+     [
+      -0.08852132690137685,
+      0.9659258262890683,
+      -0.24321034680169396
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "giro em volta de y",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 70,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      0.3420201433256688,
+      0,
+      -0.9396926207859083
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0.9396926207859083,
+      0,
+      0.3420201433256688
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "giro em volta de x",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "x",
+    "giro": 70,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0.3420201433256688,
+      0.9396926207859083
+     ],
+     [
+      0,
+      -0.9396926207859083,
+      0.3420201433256688
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "giro em volta de z",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "z",
+    "giro": 70,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      0.3420201433256688,
+      0.9396926207859083,
+      0
+     ],
+     [
+      -0.9396926207859083,
+      0.3420201433256688,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "giro depois da base (o eixo do giro é o da peça já inclinada)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     90,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 45,
+    "escala": 1
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      0.7071067811865476,
+      0.7071067811865475,
+      -4.329780281177466e-17
+     ],
+     [
+      0,
+      6.123233995736766e-17,
+      1
+     ],
+     [
+      0.7071067811865475,
+      -0.7071067811865476,
+      4.329780281177467e-17
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "escala 2,5",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     10,
+     20,
+     30
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 2.5
+   },
+   "saida": {
+    "origem": [
+     0,
+     0,
+     0
+    ],
+    "colunas": [
+     [
+      2.1087331716407904,
+      1.23100969126526,
+      -0.5365254428568912
+     ],
+     [
+      -1.0460301110418315,
+      2.1321713298811082,
+      0.7808113900468159
+     ],
+     [
+      0.8420602220836628,
+      -0.4341204441673258,
+      2.3135414459958086
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "escala 0 (as colunas zeram)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 1,
+    "altura": 0,
+    "angulo": 30,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 0
+   },
+   "saida": {
+    "origem": [
+     0.8660254037844387,
+     0,
+     0.49999999999999994
+    ],
+    "colunas": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "tudo junto, peça do catálogo",
+    "ancora": [
+     0.1,
+     0.05,
+     -0.2
+    ],
+    "raio": 1.1,
+    "altura": 0.95,
+    "angulo": 128.25,
+    "base": [
+     15,
+     -30,
+     80
+    ],
+    "eixo_do_giro": "z",
+    "giro": 1234.5,
+    "escala": 0.7
+   },
+   "saida": {
+    "origem": [
+     -0.5810033442408176,
+     1,
+     0.6638486239688193
+    ],
+    "colunas": [
+     [
+      0.4322094643418214,
+      -0.5504626433341565,
+      -0.013632946377395747
+     ],
+     [
+      -0.49032522360800523,
+      -0.3926411876265155,
+      0.30889168469384076
+     ],
+     [
+      -0.25055169930997373,
+      -0.18117333157176452,
+      -0.6280127943760955
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "arma, lâmina em +Y, no padrão (a origem desconta o pivô)",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0,
+    "altura": 0,
+    "angulo": 0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "eixo_do_giro": "y",
+    "giro": 0,
+    "escala": 1,
+    "arma": {
+     "k": 1.7999999523162842,
+     "eixo_da_lamina": "y",
+     "sentido": 1,
+     "pivo": [
+      0.0123,
+      0.1,
+      -0.004
+     ]
+    }
+   },
+   "saida": {
+    "origem": [
+     -0.022139999413490295,
+     -0.17999999523162843,
+     0.007199999809265137
+    ],
+    "colunas": [
+     [
+      1.7999999523162842,
+      0,
+      0
+     ],
+     [
+      0,
+      1.7999999523162842,
+      0
+     ],
+     [
+      0,
+      0,
+      1.7999999523162842
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "arma, lâmina em +Y, em órbita deitada para fora",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 1,
+    "altura": 1,
+    "angulo": 60,
+    "base": [
+     0,
+     0,
+     -90
+    ],
+    "eixo_do_giro": "y",
+    "giro": 300,
+    "escala": 1,
+    "arma": {
+     "k": 1.7999999523162842,
+     "eixo_da_lamina": "y",
+     "sentido": 1,
+     "pivo": [
+      0.0123,
+      0.1,
+      -0.004
+     ]
+    }
+   },
+   "saida": {
+    "origem": [
+     0.4234873105732702,
+     1.0173053824488119,
+     0.7023539342191593
+    ],
+    "colunas": [
+     [
+      -1.349999964237213,
+      -0.8999999761581423,
+      0.7794228427583403
+     ],
+     [
+      0.8999999761581423,
+      1.1021820900347629e-16,
+      1.5588456855166801
+     ],
+     [
+      -0.7794228427583403,
+      1.5588456855166801,
+      0.44999998807907116
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "arma, lâmina em +X",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 1,
+    "altura": 1,
+    "angulo": 60,
+    "base": [
+     0,
+     0,
+     -90
+    ],
+    "eixo_do_giro": "y",
+    "giro": 300,
+    "escala": 1,
+    "arma": {
+     "k": 1.8,
+     "eixo_da_lamina": "x",
+     "sentido": 1,
+     "pivo": [
+      0.35,
+      0.01,
+      -0.02
+     ]
+    }
+   },
+   "saida": {
+    "origem": [
+     0.16579422863406001,
+     0.96641154273188,
+     0.3315178566683622
+    ],
+    "colunas": [
+     [
+      0.9000000000000002,
+      1.1021821192326179e-16,
+      1.5588457268119895
+     ],
+     [
+      -0.779422863405995,
+      1.5588457268119895,
+      0.4500000000000001
+     ],
+     [
+      -1.3499999999999999,
+      -0.9000000000000002,
+      0.779422863405995
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "arma, lâmina em −X",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 1,
+    "altura": 1,
+    "angulo": 60,
+    "base": [
+     0,
+     0,
+     -90
+    ],
+    "eixo_do_giro": "y",
+    "giro": 300,
+    "escala": 1,
+    "arma": {
+     "k": 1.8,
+     "eixo_da_lamina": "x",
+     "sentido": -1,
+     "pivo": [
+      -0.35,
+      0.01,
+      -0.02
+     ]
+    }
+   },
+   "saida": {
+    "origem": [
+     0.15020577136594015,
+     0.9975884572681198,
+     0.3405178566683621
+    ],
+    "colunas": [
+     [
+      -0.9000000000000002,
+      -1.1021821192326179e-16,
+      -1.5588457268119895
+     ],
+     [
+      0.779422863405995,
+      -1.5588457268119895,
+      -0.4500000000000001
+     ],
+     [
+      -1.3499999999999999,
+      -0.9000000000000002,
+      0.779422863405995
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "arma, lâmina em −Y",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0.5,
+    "altura": 1.2,
+    "angulo": -45,
+    "base": [
+     20,
+     0,
+     0
+    ],
+    "eixo_do_giro": "x",
+    "giro": 90,
+    "escala": 1,
+    "arma": {
+     "k": 0.9,
+     "eixo_da_lamina": "y",
+     "sentido": -1,
+     "pivo": [
+      0,
+      -0.4,
+      0
+     ]
+    }
+   },
+   "saida": {
+    "origem": [
+     0.11434670181335088,
+     1.3231272515972408,
+     -0.5927600793731966
+    ],
+    "colunas": [
+     [
+      0.6363961030678928,
+      0,
+      -0.6363961030678927
+     ],
+     [
+      -0.5980167219498073,
+      0.3078181289931018,
+      -0.5980167219498073
+     ],
+     [
+      0.21766028638317766,
+      0.8457233587073176,
+      0.21766028638317772
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "arma, lâmina em +Z",
+    "ancora": [
+     0,
+     0,
+     0
+    ],
+    "raio": 0.5,
+    "altura": 1.2,
+    "angulo": -45,
+    "base": [
+     20,
+     0,
+     0
+    ],
+    "eixo_do_giro": "x",
+    "giro": 90,
+    "escala": 1,
+    "arma": {
+     "k": 0.9,
+     "eixo_da_lamina": "z",
+     "sentido": 1,
+     "pivo": [
+      0.02,
+      0,
+      0.4
+     ]
+    }
+   },
+   "saida": {
+    "origem": [
+     0.11869990754101445,
+     1.3400417187713871,
+     -0.588406873645533
+    ],
+    "colunas": [
+     [
+      -0.21766028638317766,
+      -0.8457233587073176,
+      -0.21766028638317772
+     ],
+     [
+      0.6363961030678928,
+      0,
+      -0.6363961030678927
+     ],
+     [
+      0.5980167219498073,
+      -0.3078181289931018,
+      0.5980167219498073
+     ]
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "arma, lâmina em −Z, com escala e âncora",
+    "ancora": [
+     0.2,
+     0,
+     0.1
+    ],
+    "raio": 0.9,
+    "altura": 1.3,
+    "angulo": 400,
+    "base": [
+     -10,
+     25,
+     170
+    ],
+    "eixo_do_giro": "y",
+    "giro": -1000,
+    "escala": 1.5,
+    "arma": {
+     "k": 2.1,
+     "eixo_da_lamina": "z",
+     "sentido": -1,
+     "pivo": [
+      0.02,
+      0.03,
+      -0.4
+     ]
+    }
+   },
+   "saida": {
+    "origem": [
+     1.0869880710897435,
+     2.547870211110252,
+     0.6129806459265795
+    ],
+    "colunas": [
+     [
+      3.066129607715576,
+      -0.6254820621749022,
+      0.36072346553468687
+     ],
+     [
+      0.2746386158836192,
+      -0.44514062572105934,
+      -3.1062716323589914
+     ],
+     [
+      0.6677745572837083,
+      3.0550158777378056,
+      -0.37875470612845424
+     ]
+    ]
+   }
+  }
+ ],
+ "arma_quadro": [
+  {
+   "entrada": {
+    "nome": "lâmina em +Y (a identidade)",
+    "base": [
+     0.01,
+     0.1,
+     -0.02
+    ],
+    "ponta": [
+     0.01,
+     1.3,
+     -0.02
+    ],
+    "pivo": 0
+   },
+   "saida": {
+    "eixo_da_lamina": "y",
+    "sentido": 1,
+    "pc": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "pivo": [
+     0.01,
+     0.1,
+     -0.02
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "lâmina em −Y",
+    "base": [
+     0.01,
+     -0.1,
+     -0.02
+    ],
+    "ponta": [
+     0.01,
+     -1.3,
+     -0.02
+    ],
+    "pivo": 0.25
+   },
+   "saida": {
+    "eixo_da_lamina": "y",
+    "sentido": -1,
+    "pc": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      -1
+     ]
+    ],
+    "pivo": [
+     0.01,
+     -0.4,
+     -0.02
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "lâmina em +X",
+    "base": [
+     0.1,
+     0.01,
+     -0.02
+    ],
+    "ponta": [
+     1.3,
+     0.01,
+     -0.02
+    ],
+    "pivo": 0.5
+   },
+   "saida": {
+    "eixo_da_lamina": "x",
+    "sentido": 1,
+    "pc": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "pivo": [
+     0.7,
+     0.01,
+     -0.02
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "lâmina em −X",
+    "base": [
+     -0.1,
+     0.01,
+     -0.02
+    ],
+    "ponta": [
+     -1.3,
+     0.01,
+     -0.02
+    ],
+    "pivo": 1
+   },
+   "saida": {
+    "eixo_da_lamina": "x",
+    "sentido": -1,
+    "pc": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      -1,
+      0,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ]
+    ],
+    "pivo": [
+     -1.3,
+     0.01,
+     -0.02
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "lâmina em +Z",
+    "base": [
+     0.01,
+     -0.02,
+     0.1
+    ],
+    "ponta": [
+     0.01,
+     -0.02,
+     1.3
+    ],
+    "pivo": 0.35
+   },
+   "saida": {
+    "eixo_da_lamina": "z",
+    "sentido": 1,
+    "pc": [
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0
+     ]
+    ],
+    "pivo": [
+     0.01,
+     -0.02,
+     0.52
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "lâmina em −Z",
+    "base": [
+     0.01,
+     -0.02,
+     -0.1
+    ],
+    "ponta": [
+     0.01,
+     -0.02,
+     -1.3
+    ],
+    "pivo": 0.125
+   },
+   "saida": {
+    "eixo_da_lamina": "z",
+    "sentido": -1,
+    "pc": [
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "pivo": [
+     0.01,
+     -0.02,
+     -0.25
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "lâmina inclinada: vale o eixo em que a ponta mais se afasta (aqui X)",
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "ponta": [
+     0.9,
+     0.3,
+     -0.2
+    ],
+    "pivo": 0.5
+   },
+   "saida": {
+    "eixo_da_lamina": "x",
+    "sentido": 1,
+    "pc": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "pivo": [
+     0.45,
+     0.15,
+     -0.1
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "empate entre Y e X: vale Y (a ordem do BladeAxis)",
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "ponta": [
+     1,
+     1,
+     0.5
+    ],
+    "pivo": 0
+   },
+   "saida": {
+    "eixo_da_lamina": "y",
+    "sentido": 1,
+    "pc": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "pivo": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "empate entre X e Z: vale X",
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "ponta": [
+     -1,
+     0.5,
+     1
+    ],
+    "pivo": 0
+   },
+   "saida": {
+    "eixo_da_lamina": "x",
+    "sentido": -1,
+    "pc": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      -1,
+      0,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ]
+    ],
+    "pivo": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "entrada": {
+    "nome": "a lâmina padrão do WeaponTrail quando a malha não tem caixa (0; 0,1; 0 a 0; 1; 0)",
+    "base": [
+     0,
+     0.1,
+     0
+    ],
+    "ponta": [
+     0,
+     1,
+     0
+    ],
+    "pivo": 0.75
+   },
+   "saida": {
+    "eixo_da_lamina": "y",
+    "sentido": 1,
+    "pc": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "pivo": [
+     0,
+     0.775,
+     0
+    ]
+   }
+  }
+ ],
+ "contrato_f2_e3": {
+  "leia": "Grupos do formato 1.3 da composicao (F2-E3, o bloco \"peca\"), cada um uma lista de { entrada, saida }. peca_tempo: disparo_s = em * duracao_clipe, ou acerto * duracao_clipe + atraso_s (cada caso traz \"em\" OU \"atraso_s\"); u = (t - disparo_s) / velocidade_do_golpe no relogio \"real_s\", ou (t - disparo_s) / duracao_clipe no relogio \"fracao_clipe\"; viva = 0 <= u <= duracao_peca; fim_s = disparo_s + duracao_peca * velocidade_do_golpe (\"real_s\") ou disparo_s + duracao_peca * duracao_clipe (\"fracao_clipe\"). curvas_repetir: a curva COM laco. Com P = t_n - t_0: se u > t_n, k = floor((u - t_0) / P) e u2 = u - k * P; senao u2 = u; saida.v = a curva do grupo \"curvas\" em u2. gradiente: a mesma conta em cada canal; chaves [t, \"#rrggbb\", forma?], canal = byte / 255; \"repetir\" liga o laco; saida.rgb = [r, g, b] de 0 a 1. peca_transformacao (valores ja avaliados no instante; graus * pi / 180 = radianos): p = [raio * cos(angulo), altura, raio * sin(angulo)]; Ry(a) = [[c,0,s],[0,1,0],[-s,0,c]], Rx(a) = [[1,0,0],[0,c,-s],[0,s,c]], Rz(a) = [[c,-s,0],[s,c,0],[0,0,1]] (linhas); R = Ry(-angulo) * (Ry(ry) * Rx(rx) * Rz(rz)) * R_eixo_do_giro(giro), com base = [rx, ry, rz]; sem \"arma\": L = R * escala e origem = ancora + p; com \"arma\": L = R * (escala * k) * Pc e origem = ancora + p - L * pivo, com Pc do grupo arma_quadro para o eixo e o sentido dados; saida.origem = M * 0 e saida.colunas = as tres COLUNAS de L (cada uma [x, y, z]). arma_quadro: eixo_da_lamina = o eixo em que |ponta - base| e maior (empate: y, depois x, depois z); sentido = -1 se ponta < base nesse eixo, senao 1; pc = as tres LINHAS da matriz: y: identidade; x: Pc * q = [q_z, q_x, q_y]; z: Pc * q = [q_y, q_z, q_x]; com sentido -1, a segunda e a terceira linhas trocam de sinal (giro de 180 graus em volta de X); saida.pivo = base + (ponta - base) * pivo.",
+  "rigor": "peca_tempo, curvas_repetir, gradiente e arma_quadro: iguais (somas, produtos e floor na ordem escrita). peca_transformacao: ate 1e-12 (seno e cosseno).",
+  "unidades": {
+   "peca_tempo.acerto": "fracao do clipe",
+   "peca_tempo.duracao_clipe": "s do clipe a 1x",
+   "peca_tempo.atraso_s": "s do clipe a 1x",
+   "peca_tempo.em": "fracao do clipe",
+   "peca_tempo.relogio": "\"real_s\" ou \"fracao_clipe\"",
+   "peca_tempo.duracao_peca": "no relogio da peca: s de tempo real, ou fracao do clipe",
+   "peca_tempo.velocidade_do_golpe": "fator maior que 0",
+   "peca_tempo.t": "s do clipe",
+   "peca_tempo.saida.disparo_s": "s do clipe",
+   "peca_tempo.saida.u": "no relogio da peca",
+   "peca_tempo.saida.fim_s": "s do clipe",
+   "curvas_repetir.chaves": "[t, v, forma?] como no grupo curvas; u na mesma unidade de t",
+   "gradiente.chaves": "[t, \"#rrggbb\", forma?]",
+   "gradiente.saida.rgb": "[r, g, b], cada um de 0 a 1",
+   "peca_transformacao.ancora": "[x, y, z] em m do jogo, eixos da composicao (+X frente do heroi, +Y alto, +Z direita)",
+   "peca_transformacao.raio": "m do jogo",
+   "peca_transformacao.altura": "m do jogo",
+   "peca_transformacao.angulo": "graus (0 = frente, positivo vai para a direita)",
+   "peca_transformacao.base": "[rx, ry, rz] em graus",
+   "peca_transformacao.giro": "graus",
+   "peca_transformacao.escala": "fator",
+   "peca_transformacao.arma.k": "m do jogo por unidade da malha da arma",
+   "peca_transformacao.arma.pivo": "[x, y, z] no espaco da malha da arma",
+   "arma_quadro.base": "[x, y, z] no espaco da malha da arma",
+   "arma_quadro.ponta": "idem",
+   "arma_quadro.pivo": "fracao da lamina, 0 (base) a 1 (ponta)",
+   "arma_quadro.saida.pivo": "[x, y, z] no espaco da malha da arma"
+  },
+  "fontes": [
+   "Tools/Bancada/pagina/peca.js",
+   "Tools/Bancada/pagina/curvas.js",
+   "Tools/Bancada/pagina/tempo.js"
+  ]
  }
 }

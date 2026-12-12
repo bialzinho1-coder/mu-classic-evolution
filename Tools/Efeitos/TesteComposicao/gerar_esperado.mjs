@@ -17,6 +17,10 @@
 // como estavam (as chaves novas entram depois de "com_velocidade"). "curvas" e "clarao" são para o teste em C#
 // (CompositionMath.Curve, FlashLit, FlashEnergy, FlashEnd); "cor_viva" é para a rodada no Godot (contra o
 // WeaponTrail.Vivid do jogo, até 1e-6): o Program.cs não lê esse grupo.
+//
+// F2-E3 (formato 1.3, o bloco "peca"): cinco grupos NOVOS depois de "contrato_f2_e1_e2", cada um uma lista de
+// { entrada, saida }: "peca_tempo", "curvas_repetir", "gradiente", "peca_transformacao" e "arma_quadro", e a chave
+// "contrato_f2_e3" com as contas e as unidades. Os grupos de antes continuam com o mesmo texto.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +32,8 @@ import { instanteDoQuadro } from '../../Bancada/pagina/esperado.js';
 import { curva } from '../../Bancada/pagina/curvas.js';
 import * as Cl from '../../Bancada/pagina/clarao.js';
 import { corViva } from '../../Bancada/pagina/cores.js';
+import { curvaEm, gradiente } from '../../Bancada/pagina/curvas.js';
+import * as Pc from '../../Bancada/pagina/peca.js';
 
 const v = (x) => ({ valor: x });
 const unit = (d) => { const l = Math.hypot(d[0], d[1], d[2]); return d.map((x) => x / l); };
@@ -293,6 +299,149 @@ const contratoF2 = {
   fontes: ['Tools/Bancada/pagina/curvas.js', 'Tools/Bancada/pagina/clarao.js', 'Tools/Bancada/pagina/cores.js', 'Tools/Bancada/pagina/tempo.js'],
 };
 
+// ---- F2-E3: o bloco "peca" (peca.js e curvas.js) -------------------------------------------------------------------------------
+// peca_tempo: os dois relógios, as três velocidades; t antes, no disparo, no meio, no fim calculado e depois.
+const pecaDe = (base) => VEL_PECA.flatMap((vel) => {
+  const z = Pc.pecaTempo({ ...base, velocidade_do_golpe: vel, t: 0 });
+  return [
+    { nome: 'antes do disparo', t: z.disparo_s - 0.05 },
+    { nome: 'no disparo (u = 0: viva)', t: z.disparo_s },
+    { nome: 'no meio da vida', t: z.disparo_s + (z.fim_s - z.disparo_s) / 2 },
+    { nome: 'no fim calculado (u pode passar da duração pelo arredondamento: a saída diz)', t: z.fim_s },
+    { nome: 'depois do fim', t: z.fim_s + 0.05 },
+  ].map((c) => ({ ...base, nome: `${base.nome}: ${c.nome}`, velocidade_do_golpe: vel, t: c.t }));
+});
+const VEL_PECA = [0.85, 1, 1.8];
+const pecaTempo = [
+  ...pecaDe({ nome: 'real_s, presa ao acerto', acerto: 0.32, duracao_clipe: T, atraso_s: 0, relogio: 'real_s', duracao_peca: 0.3 }),
+  ...pecaDe({ nome: 'real_s, atraso negativo', acerto: 0.32, duracao_clipe: T, atraso_s: -0.04, relogio: 'real_s', duracao_peca: 0.45 }),
+  ...pecaDe({ nome: 'fracao_clipe, solta ("em")', acerto: 0.32, duracao_clipe: T, em: 0.15, relogio: 'fracao_clipe', duracao_peca: 0.57 }),
+  ...pecaDe({ nome: 'fracao_clipe, presa ao acerto, passa do fim do clipe', acerto: 0.32, duracao_clipe: T, atraso_s: 0.02, relogio: 'fracao_clipe', duracao_peca: 1.25 }),
+  // números exatos em binário: a 1× o fim cai em cima da duração e conta como viva
+  { nome: 'real_s, no fim exato a 1× (0,25 + 0,5 = 0,75): viva, u = duração', acerto: 0, duracao_clipe: 1, em: 0.25, relogio: 'real_s', duracao_peca: 0.5, velocidade_do_golpe: 1, t: 0.75 },
+  { nome: 'fracao_clipe, no fim exato a 1× (0,125 + 0,5 × 0,5 = 0,375): viva, u = duração', acerto: 0, duracao_clipe: 0.5, em: 0.25, relogio: 'fracao_clipe', duracao_peca: 0.5, velocidade_do_golpe: 1, t: 0.375 },
+  { nome: 'fracao_clipe, o mesmo instante a 1,8× (o relógio não usa a velocidade): viva, u = duração', acerto: 0, duracao_clipe: 0.5, em: 0.25, relogio: 'fracao_clipe', duracao_peca: 0.5, velocidade_do_golpe: 1.8, t: 0.375 },
+  { nome: 'real_s, o mesmo instante do primeiro a 2× (u = 0,25: no meio)', acerto: 0, duracao_clipe: 1, em: 0.25, relogio: 'real_s', duracao_peca: 0.5, velocidade_do_golpe: 2, t: 0.75 },
+].map((entrada) => ({ entrada, saida: Pc.pecaTempo(entrada) }));
+
+// curvas_repetir: todas com laço. u negativo, dentro, na última chave (ainda não repete), e em 1, 2 e 3,5 períodos.
+const VOLTA = [[0, 0], [1, 360]];
+const ONDA = [[0.25, 1, 'sai_cubica'], [0.75, 3], [1.25, 1]];        // t0 diferente de 0; período 1
+const DENTE = [[0, 0.2], [0.125, 1, 'sai_cubica'], [0.5, 0.2]];        // período 0,5
+const DEGRAU = [[0.25, 10], [0.75, 30]];                              // t0 diferente de 0; período 0,5
+const curvasRepetir = [
+  ...[['u negativo (antes da primeira chave: a primeira, sem laço para trás)', -0.5], ['dentro', 0.25], ['na última chave (u = t_n: ainda vale a última)', 1],
+    ['logo depois da última chave', 1.0625], ['1 período e meio', 1.5], ['2 períodos (u = t_0 + 2P: recomeça da primeira)', 2], ['3,5 períodos', 3.5]]
+    .map(([nome, u]) => ({ nome: `uma volta por período (0 a 360): ${nome}`, chaves: VOLTA, u })),
+  ...[['u negativo', -1], ['antes da primeira chave', 0.125], ['dentro, no trecho sai_cubica', 0.5], ['na última chave', 1.25], ['1 período depois de t_0 mais um quarto', 1.5],
+    ['2 períodos depois de t_0 (cai em t_0)', 2.25], ['3,5 períodos depois de t_0', 3.75]]
+    .map(([nome, u]) => ({ nome: `t_0 = 0,25 e período 1, com sai_cubica: ${nome}`, chaves: ONDA, u })),
+  ...[['dentro', 0.0625], ['1 período (cai em t_0)', 0.5], ['2 períodos', 1], ['3,5 períodos', 1.75], ['um número que não é redondo', 1.2345678]]
+    .map(([nome, u]) => ({ nome: `período 0,5: ${nome}`, chaves: DENTE, u })),
+  // Acrescentados no FIM (os de cima não mudam): os casos que separam floor((u − t_0) ÷ P) de floor(u ÷ P). A primeira chave
+  // fica fora do zero e u cai quase no fim de uma volta, onde as duas contas dão voltas diferentes. Tudo exato em binário.
+  //   DEGRAU, u = 1,125: (1,125 − 0,25) ÷ 0,5 = 1,75 → k = 1, u' = 0,625, v = 10 + 20 × 0,375 ÷ 0,5 = 25 (com floor(u ÷ P) = 2
+  //   daria u' = 0,125, antes da primeira chave: 10).
+  //   ONDA, u = 2,125: (2,125 − 0,25) ÷ 1 = 1,875 → k = 1, u' = 1,125, v = 3 − 2 × 0,375 ÷ 0,5 = 1,5 (com floor(u ÷ P) = 2 daria
+  //   u' = 0,125: 1).
+  { nome: 't_0 = 0,25 e período 0,5: quase no fim da 2ª volta (k = floor((u − t_0) ÷ P) = 1; floor(u ÷ P) daria 2)', chaves: DEGRAU, u: 1.125 },
+  { nome: 't_0 = 0,25 e período 1, com sai_cubica: quase no fim da 2ª volta (k = floor((u − t_0) ÷ P) = 1; floor(u ÷ P) daria 2)', chaves: ONDA, u: 2.125 },
+].map((entrada) => ({ entrada, saida: { v: curvaEm(entrada.chaves, entrada.u, true) } }));
+
+// gradiente: a curva em cada canal (byte ÷ 255), com as mesmas chaves, formas e laço.
+const FOGO = [[0, '#ffffff'], [0.2, '#ffb833', 'sai_cubica'], [0.6, '#ff2a00'], [1, '#200000']];
+const PISCA = [[0, '#4099ff'], [0.5, '#ffffff'], [1, '#4099ff']];
+const gradienteCasos = [
+  { nome: 'uma chave só', chaves: [[0.1, '#73bfff']], repetir: false, u: 3 },
+  { nome: 'antes da primeira chave', chaves: FOGO, repetir: false, u: -0.2 },
+  { nome: 'numa chave', chaves: FOGO, repetir: false, u: 0.2 },
+  { nome: 'trecho linear', chaves: FOGO, repetir: false, u: 0.1 },
+  { nome: 'trecho sai_cubica', chaves: FOGO, repetir: false, u: 0.3 },
+  { nome: 'último trecho', chaves: FOGO, repetir: false, u: 0.9 },
+  { nome: 'depois da última chave, sem laço (fica a última cor)', chaves: FOGO, repetir: false, u: 1.7 },
+  { nome: 'depois da última chave, com laço (recomeça)', chaves: FOGO, repetir: true, u: 1.7 },
+  { nome: 'laço: dentro', chaves: PISCA, repetir: true, u: 0.25 },
+  { nome: 'laço: 2 períodos', chaves: PISCA, repetir: true, u: 2 },
+  { nome: 'laço: 3,5 períodos', chaves: PISCA, repetir: true, u: 3.5 },
+  { nome: 'laço: u negativo', chaves: PISCA, repetir: true, u: -1 },
+].map((entrada) => ({ entrada, saida: { rgb: gradiente(entrada.chaves, entrada.u, entrada.repetir) } }));
+
+// peca_transformacao: os valores já avaliados no instante (m e graus) → origem (M·0) e as três colunas da parte linear.
+const semArma = { ancora: [0, 0, 0], raio: 0, altura: 0, angulo: 0, base: [0, 0, 0], eixo_do_giro: 'y', giro: 0, escala: 1 };
+const ARMA_Y = { k: 1.7999999523162842, eixo_da_lamina: 'y', sentido: 1, pivo: [0.0123, 0.1, -0.004] };
+const pecaTransformacao = [
+  { nome: 'tudo no padrão (identidade na âncora)', ...semArma },
+  { nome: 'só a âncora', ...semArma, ancora: [0.4, 1.1, -0.3] },
+  { nome: 'órbita: raio 1,2 a 0 grau (na frente)', ...semArma, raio: 1.2, altura: 0.9 },
+  { nome: 'órbita: 90 graus (à direita, +Z)', ...semArma, raio: 1.2, altura: 0.9, angulo: 90 },
+  { nome: 'órbita: 215,5 graus', ...semArma, raio: 0.85, altura: 1.05, angulo: 215.5 },
+  { nome: 'órbita: ângulo negativo e mais de uma volta (−765 graus)', ...semArma, raio: 0.85, altura: 1.05, angulo: -765 },
+  { nome: 'raio 0: o ângulo é o rumo da peça', ...semArma, angulo: 37 },
+  { nome: 'raio negativo', ...semArma, raio: -0.6, angulo: 20 },
+  { nome: 'base só em X', ...semArma, base: [30, 0, 0] },
+  { nome: 'base só em Y', ...semArma, base: [0, 40, 0] },
+  { nome: 'base só em Z', ...semArma, base: [0, 0, 50] },
+  { nome: 'base nos três (ordem YXZ: a ordem importa)', ...semArma, base: [30, 40, 50] },
+  { nome: 'base negativa nos três', ...semArma, base: [-75, 200, -10] },
+  { nome: 'giro em volta de y', ...semArma, giro: 70 },
+  { nome: 'giro em volta de x', ...semArma, eixo_do_giro: 'x', giro: 70 },
+  { nome: 'giro em volta de z', ...semArma, eixo_do_giro: 'z', giro: 70 },
+  { nome: 'giro depois da base (o eixo do giro é o da peça já inclinada)', ...semArma, base: [90, 0, 0], eixo_do_giro: 'y', giro: 45 },
+  { nome: 'escala 2,5', ...semArma, escala: 2.5, base: [10, 20, 30] },
+  { nome: 'escala 0 (as colunas zeram)', ...semArma, escala: 0, raio: 1, angulo: 30 },
+  { nome: 'tudo junto, peça do catálogo', ancora: [0.1, 0.05, -0.2], raio: 1.1, altura: 0.95, angulo: 128.25, base: [15, -30, 80], eixo_do_giro: 'z', giro: 1234.5, escala: 0.7 },
+  { nome: 'arma, lâmina em +Y, no padrão (a origem desconta o pivô)', ...semArma, arma: ARMA_Y },
+  { nome: 'arma, lâmina em +Y, em órbita deitada para fora', ...semArma, raio: 1, altura: 1, angulo: 60, base: [0, 0, -90], giro: 300, arma: ARMA_Y },
+  { nome: 'arma, lâmina em +X', ...semArma, raio: 1, altura: 1, angulo: 60, base: [0, 0, -90], giro: 300, arma: { k: 1.8, eixo_da_lamina: 'x', sentido: 1, pivo: [0.35, 0.01, -0.02] } },
+  { nome: 'arma, lâmina em −X', ...semArma, raio: 1, altura: 1, angulo: 60, base: [0, 0, -90], giro: 300, arma: { k: 1.8, eixo_da_lamina: 'x', sentido: -1, pivo: [-0.35, 0.01, -0.02] } },
+  { nome: 'arma, lâmina em −Y', ...semArma, raio: 0.5, altura: 1.2, angulo: -45, base: [20, 0, 0], eixo_do_giro: 'x', giro: 90, arma: { k: 0.9, eixo_da_lamina: 'y', sentido: -1, pivo: [0, -0.4, 0] } },
+  { nome: 'arma, lâmina em +Z', ...semArma, raio: 0.5, altura: 1.2, angulo: -45, base: [20, 0, 0], eixo_do_giro: 'x', giro: 90, arma: { k: 0.9, eixo_da_lamina: 'z', sentido: 1, pivo: [0.02, 0, 0.4] } },
+  { nome: 'arma, lâmina em −Z, com escala e âncora', ancora: [0.2, 0, 0.1], raio: 0.9, altura: 1.3, angulo: 400, base: [-10, 25, 170], eixo_do_giro: 'y', giro: -1000, escala: 1.5, arma: { k: 2.1, eixo_da_lamina: 'z', sentido: -1, pivo: [0.02, 0.03, -0.4] } },
+].map((entrada) => ({ entrada, saida: Pc.transformacao(entrada) }));
+
+// arma_quadro: a lâmina (base e ponta no espaço da malha) → o eixo, o sentido, Pc (as três LINHAS) e o pivô.
+const semMenosZero = (m) => m.map((l) => l.map((x) => x + 0));          // −0 vira 0 (o JSON escreveria "0" do mesmo jeito)
+const armaQuadro = [
+  { nome: 'lâmina em +Y (a identidade)', base: [0.01, 0.1, -0.02], ponta: [0.01, 1.3, -0.02], pivo: 0 },
+  { nome: 'lâmina em −Y', base: [0.01, -0.1, -0.02], ponta: [0.01, -1.3, -0.02], pivo: 0.25 },
+  { nome: 'lâmina em +X', base: [0.1, 0.01, -0.02], ponta: [1.3, 0.01, -0.02], pivo: 0.5 },
+  { nome: 'lâmina em −X', base: [-0.1, 0.01, -0.02], ponta: [-1.3, 0.01, -0.02], pivo: 1 },
+  { nome: 'lâmina em +Z', base: [0.01, -0.02, 0.1], ponta: [0.01, -0.02, 1.3], pivo: 0.35 },
+  { nome: 'lâmina em −Z', base: [0.01, -0.02, -0.1], ponta: [0.01, -0.02, -1.3], pivo: 0.125 },
+  { nome: 'lâmina inclinada: vale o eixo em que a ponta mais se afasta (aqui X)', base: [0, 0, 0], ponta: [0.9, 0.3, -0.2], pivo: 0.5 },
+  { nome: 'empate entre Y e X: vale Y (a ordem do BladeAxis)', base: [0, 0, 0], ponta: [1, 1, 0.5], pivo: 0 },
+  { nome: 'empate entre X e Z: vale X', base: [0, 0, 0], ponta: [-1, 0.5, 1], pivo: 0 },
+  { nome: 'a lâmina padrão do WeaponTrail quando a malha não tem caixa (0; 0,1; 0 a 0; 1; 0)', base: [0, 0.1, 0], ponta: [0, 1, 0], pivo: 0.75 },
+].map((entrada) => { const q = Pc.quadroDaArma(entrada.base, entrada.ponta, entrada.pivo); return { entrada, saida: { eixo_da_lamina: q.eixo_da_lamina, sentido: q.sentido, pc: semMenosZero(q.pc), pivo: q.pivo } }; });
+
+const contratoF3 = {
+  leia: 'Grupos do formato 1.3 da composicao (F2-E3, o bloco "peca"), cada um uma lista de { entrada, saida }. '
+    + 'peca_tempo: disparo_s = em * duracao_clipe, ou acerto * duracao_clipe + atraso_s (cada caso traz "em" OU "atraso_s"); u = (t - disparo_s) / velocidade_do_golpe no relogio "real_s", '
+    + 'ou (t - disparo_s) / duracao_clipe no relogio "fracao_clipe"; viva = 0 <= u <= duracao_peca; fim_s = disparo_s + duracao_peca * velocidade_do_golpe ("real_s") ou disparo_s + duracao_peca * duracao_clipe ("fracao_clipe"). '
+    + 'curvas_repetir: a curva COM laco. Com P = t_n - t_0: se u > t_n, k = floor((u - t_0) / P) e u2 = u - k * P; senao u2 = u; saida.v = a curva do grupo "curvas" em u2. '
+    + 'gradiente: a mesma conta em cada canal; chaves [t, "#rrggbb", forma?], canal = byte / 255; "repetir" liga o laco; saida.rgb = [r, g, b] de 0 a 1. '
+    + 'peca_transformacao (valores ja avaliados no instante; graus * pi / 180 = radianos): p = [raio * cos(angulo), altura, raio * sin(angulo)]; '
+    + 'Ry(a) = [[c,0,s],[0,1,0],[-s,0,c]], Rx(a) = [[1,0,0],[0,c,-s],[0,s,c]], Rz(a) = [[c,-s,0],[s,c,0],[0,0,1]] (linhas); R = Ry(-angulo) * (Ry(ry) * Rx(rx) * Rz(rz)) * R_eixo_do_giro(giro), com base = [rx, ry, rz]; '
+    + 'sem "arma": L = R * escala e origem = ancora + p; com "arma": L = R * (escala * k) * Pc e origem = ancora + p - L * pivo, com Pc do grupo arma_quadro para o eixo e o sentido dados; '
+    + 'saida.origem = M * 0 e saida.colunas = as tres COLUNAS de L (cada uma [x, y, z]). '
+    + 'arma_quadro: eixo_da_lamina = o eixo em que |ponta - base| e maior (empate: y, depois x, depois z); sentido = -1 se ponta < base nesse eixo, senao 1; '
+    + 'pc = as tres LINHAS da matriz: y: identidade; x: Pc * q = [q_z, q_x, q_y]; z: Pc * q = [q_y, q_z, q_x]; com sentido -1, a segunda e a terceira linhas trocam de sinal (giro de 180 graus em volta de X); '
+    + 'saida.pivo = base + (ponta - base) * pivo.',
+  rigor: 'peca_tempo, curvas_repetir, gradiente e arma_quadro: iguais (somas, produtos e floor na ordem escrita). peca_transformacao: ate 1e-12 (seno e cosseno).',
+  unidades: {
+    'peca_tempo.acerto': 'fracao do clipe', 'peca_tempo.duracao_clipe': 's do clipe a 1x', 'peca_tempo.atraso_s': 's do clipe a 1x', 'peca_tempo.em': 'fracao do clipe',
+    'peca_tempo.relogio': '"real_s" ou "fracao_clipe"', 'peca_tempo.duracao_peca': 'no relogio da peca: s de tempo real, ou fracao do clipe', 'peca_tempo.velocidade_do_golpe': 'fator maior que 0',
+    'peca_tempo.t': 's do clipe', 'peca_tempo.saida.disparo_s': 's do clipe', 'peca_tempo.saida.u': 'no relogio da peca', 'peca_tempo.saida.fim_s': 's do clipe',
+    'curvas_repetir.chaves': '[t, v, forma?] como no grupo curvas; u na mesma unidade de t',
+    'gradiente.chaves': '[t, "#rrggbb", forma?]', 'gradiente.saida.rgb': '[r, g, b], cada um de 0 a 1',
+    'peca_transformacao.ancora': '[x, y, z] em m do jogo, eixos da composicao (+X frente do heroi, +Y alto, +Z direita)', 'peca_transformacao.raio': 'm do jogo', 'peca_transformacao.altura': 'm do jogo',
+    'peca_transformacao.angulo': 'graus (0 = frente, positivo vai para a direita)', 'peca_transformacao.base': '[rx, ry, rz] em graus', 'peca_transformacao.giro': 'graus', 'peca_transformacao.escala': 'fator',
+    'peca_transformacao.arma.k': 'm do jogo por unidade da malha da arma', 'peca_transformacao.arma.pivo': '[x, y, z] no espaco da malha da arma',
+    'arma_quadro.base': '[x, y, z] no espaco da malha da arma', 'arma_quadro.ponta': 'idem', 'arma_quadro.pivo': 'fracao da lamina, 0 (base) a 1 (ponta)', 'arma_quadro.saida.pivo': '[x, y, z] no espaco da malha da arma',
+  },
+  fontes: ['Tools/Bancada/pagina/peca.js', 'Tools/Bancada/pagina/curvas.js', 'Tools/Bancada/pagina/tempo.js'],
+};
+
 const esperado = {
   formato: 'teste-composicao-esperado',
   versao: 1,
@@ -307,6 +456,8 @@ const esperado = {
   com_velocidade: comVelocidade,
   curvas, clarao, cor_viva: corVivaCasos,
   contrato_f2_e1_e2: contratoF2,
+  peca_tempo: pecaTempo, curvas_repetir: curvasRepetir, gradiente: gradienteCasos, peca_transformacao: pecaTransformacao, arma_quadro: armaQuadro,
+  contrato_f2_e3: contratoF3,
 };
 
 const arquivo = fileURLToPath(new URL('./esperado.json', import.meta.url));
@@ -320,4 +471,5 @@ writeFileSync(arquivo, texto);
 console.log(`gravei esperado.json: ${sorteio.length} sementes, ${nascimentos.length} nascimentos, ${particulas.length} instantes de partículas, ` +
   `${instantes.length} grades, ${fita.length} fitas, ${superficie.length} pontos e ${contato.length} lâminas contra o alvo, ${quadros.length} quadros` +
   `; com velocidade do golpe (${VELOCIDADES.join(' e ')}): ${particulasV.length} instantes de partículas, ${instantesV.length} grades, ${fitaV.length} fitas` +
-  `; formato 1.2: ${curvas.length} curvas, ${clarao.length} instantes de clarão, ${corVivaCasos.length} cores vivas`);
+  `; formato 1.2: ${curvas.length} curvas, ${clarao.length} instantes de clarão, ${corVivaCasos.length} cores vivas` +
+  `; formato 1.3: ${pecaTempo.length} instantes de peça, ${curvasRepetir.length} curvas com laço, ${gradienteCasos.length} gradientes, ${pecaTransformacao.length} transformações, ${armaQuadro.length} quadros da arma`);
