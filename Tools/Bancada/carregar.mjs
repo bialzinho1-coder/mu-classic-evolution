@@ -138,3 +138,8 @@ export const hoje = () => new Date().toISOString().slice(0, 10);
 export const COMPOSICOES = path.join(AQUI, 'composicoes');
 /** Onde o JOGO lê as composições exportadas (um arquivo por clipe real): o único lugar com este caminho (regra da #207). */
 export const COMPOSICOES_DO_JOGO = path.join(RAIZ, 'Client', 'Assets', 'Efeitos', 'Composicoes');
+/**
+ * Onde o JOGO lê o efeito composto de uma HABILIDADE (F2-E5; um arquivo por habilidade, <id>.json; o jogo só o usa com a
+ * chave MU_HABILIDADE_COMPOSTA ligada). O único lugar com este caminho; só a exportação (exportar.mjs) grava aqui.
+ */
+export const HABILIDADES_DO_JOGO = path.join(RAIZ, 'Client', 'Assets', 'Efeitos', 'Habilidades');

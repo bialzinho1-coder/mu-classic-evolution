@@ -20,7 +20,7 @@ AQUI = Path(__file__).resolve().parent
 PASTA = AQUI / "composicoes"
 FORMATO = "bancada-composicao"
 VERSAO = 1
-VERSAO_MENOR = 3
+VERSAO_MENOR = 4
 UNIDADES = {
     "tempo": "fracao do clipe (0 a 1); escala com a velocidade do golpe",
     "persistencia": "s de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe",
@@ -66,7 +66,7 @@ CAMPOS = {
     "arma": ["id", "tipo", "arma", "ponto", "fracao", "deslocamento"],
     "alvo_ancora": ["id", "tipo", "ponto", "deslocamento"], "mundo": ["id", "tipo", "posicao"], "heroi": ["id", "tipo", "deslocamento"],
     "peca": ["id", "bloco", "ligado", "no_jogo_hoje", "fonte", "quando", "duracao", "tempo", "onde", "raio", "altura", "angulo", "base",
-             "eixo_do_giro", "giro", "escala", "opacidade", "material", "cor", "forca", "revelar", "esconder_original", "nota"],
+             "eixo_do_giro", "giro", "escala", "opacidade", "material", "material_parametros", "cor", "forca", "revelar", "esconder_original", "nota"],
     "fonte_catalogo": ["catalogo", "parametros"], "fonte_arma": ["arma", "pivo"], "onde_peca": ["ancora", "seguir"],
     "curva_peca": ["tempo", "chaves", "repetir"],
     "rajada": ["id", "bloco", "ligado", "no_jogo_hoje", "quando", "onde", "quantidade", "vida", "direcao", "abertura", "velocidade_min",
@@ -92,6 +92,13 @@ UNIDADES_PECA = {
     "peca": "raio e altura em m do jogo; angulo, giro e base em graus (angulo: em volta do eixo vertical do heroi, 0 = frente (+X), positivo vai para a direita (+Z); base: [rx, ry, rz] na ordem YXZ); escala: fator; opacidade de 0 a 1",
     "relogio_da_peca": "o campo tempo da peca vale para duracao e para o t das chaves de todas as curvas dela: real_s = s de tempo real desde o disparo (NAO escala com a velocidade do golpe); fracao_clipe = fracao do clipe desde o disparo (escala com o golpe)",
 }
+# ---- v1.4 (F2-E5): "material_parametros" na peca. As mesmas regras e os mesmos padroes de pagina/composicao.js. ----
+UNIDADES_MATERIAL = {
+    "material_parametros": "borda, miolo e ponta do material da peca, cada um de 0 a 1 (edge_soft, core_white e tip_boost do shader do jogo; na sombra so a borda); o que falta vale o padrao do material: brilho e brilho_frente 0,6; 0,6; 0; sombra borda 0,5",
+}
+PARAMETROS_DO_MATERIAL = ("borda", "miolo", "ponta")
+MATERIAL_PADRAO = {"brilho": {"borda": 0.6, "miolo": 0.6, "ponta": 0}, "brilho_frente": {"borda": 0.6, "miolo": 0.6, "ponta": 0}, "sombra": {"borda": 0.5}}
+FAIXA_V14 = {"material_parametros": (0, 1)}
 RELOGIOS = ("real_s", "fracao_clipe")
 FAIXA_DA_FRACAO = {"t_min": 0, "t_max": 2}
 FAIXA_V13 = {"duracao": {"real_s": 10, "fracao_clipe": 2}, "pivo": (0, 1), "base": 360,
@@ -394,6 +401,21 @@ def validar(c):
                 ok(arma or not _obj(f) or "catalogo" not in f, '%s.material: "proprio" so com a copia da arma' % onde)
             elif entrada and material in MATERIAIS:
                 ok(material in entrada["materiais"], '%s.material: "%s" nao e material da peca "%s" no catalogo' % (onde, material, entrada["nome"]))
+        # v1.4: { borda?, miolo?, ponta? }, cada um { valor, origem } de 0 a 1; na sombra so a borda; nunca com "proprio"
+        if "material_parametros" in t:
+            mp = t["material_parametros"]
+            a, b = FAIXA_V14["material_parametros"]
+            ok(material != "proprio", '%s.material_parametros: nao pode existir com material "proprio" (o material da arma nao tem esses parametros)' % onde)
+            if ok(_obj(mp), "%s.material_parametros: objeto { borda?, miolo?, ponta? }, cada um { valor, origem }" % onde):
+                # chave desconhecida e ERRO (nao e conservada): o leitor do jogo recusa a peca por ela, e com a peca a composicao inteira
+                for k in mp:
+                    ok(k in PARAMETROS_DO_MATERIAL, "%s.material_parametros.%s: parametro desconhecido (so borda, miolo e ponta)" % (onde, k))
+                for k in PARAMETROS_DO_MATERIAL:
+                    if k not in mp:
+                        continue
+                    if material == "sombra":
+                        ok(k == "borda", '%s.material_parametros.%s: a "sombra" so tem "borda"' % (onde, k))
+                    valor(mp[k], "%s.material_parametros.%s" % (onde, k), entre(a, b), "de %s a %s" % (a, b))
         for k, (a, b) in FAIXA_V13["curvas"].items():
             if k not in t:
                 continue
@@ -576,6 +598,7 @@ def normalizar(c):
     vp = {"fonte": fonte, "quando": quando, "onde": lambda w: ordena(w, CAMPOS["onde_peca"], {"seguir": val})}
     vp.update({k: val for k in VALORES_PECA})
     vp.update({k: curva_da_peca for k in CURVAS_PECA})
+    vp["material_parametros"] = lambda mp: ordena(mp, PARAMETROS_DO_MATERIAL, {k: val for k in PARAMETROS_DO_MATERIAL})
 
     def trilha(t):
         if t.get("bloco") == "rastro":
@@ -608,13 +631,28 @@ def normalizar(c):
         fora = {k: x for k, x in out["unidades"].items() if k not in UNIDADES and k not in UNIDADES_CLARAO and k not in UNIDADES_PECA}
         base = dict(UNIDADES, **UNIDADES_CLARAO) if tem_clarao else dict(UNIDADES)
         out["unidades"] = dict(dict(base, **UNIDADES_PECA), **fora)
-    if usa_v13(out):
+    # a do material, do mesmo jeito: so no arquivo em que alguma peca traz material_parametros (depois das da peca)
+    if usa_v14(out):
+        tem_clarao = any(t.get("bloco") == "clarao" for t in out["trilhas"])
+        fora = {k: x for k, x in out["unidades"].items()
+                if k not in UNIDADES and k not in UNIDADES_CLARAO and k not in UNIDADES_PECA and k not in UNIDADES_MATERIAL}
+        base = dict(UNIDADES, **UNIDADES_CLARAO) if tem_clarao else dict(UNIDADES)
+        out["unidades"] = dict(dict(dict(base, **UNIDADES_PECA), **UNIDADES_MATERIAL), **fora)
+    if usa_v14(out):
+        out["versao_menor"] = max(out.get("versao_menor", 0), 4)
+    elif usa_v13(out):
         out["versao_menor"] = max(out.get("versao_menor", 0), 3)
     elif usa_v12(out):
         out["versao_menor"] = max(out.get("versao_menor", 0), 2)
     elif usa_v11(out):
         out["versao_menor"] = max(out.get("versao_menor", 0), 1)
     return ordena(out, CAMPOS["raiz"])
+
+
+def usa_v14(c):
+    """Usa algo da v1.4 (alguma peca com "material_parametros")? Entao a versao_menor gravada e pelo menos 4. A mesma
+    regra de composicao.js usaV14."""
+    return any(isinstance(t, dict) and t.get("bloco") == "peca" and "material_parametros" in t for t in c["trilhas"])
 
 
 def usa_v13(c):
@@ -1068,7 +1106,9 @@ def gravar_revisao(nome, c, substituir=False, motivo=None, aprov=None, autorizad
         if isinstance(c.get("trilhas"), list) and isinstance(c.get("ancoras"), list):
             # a peca gravada e completa sozinha (parametros do catalogo e material), mesmo num roteiro que chame direto
             c["trilhas"] = [completar_peca(t) if isinstance(t, dict) and t.get("bloco") == "peca" else t for t in c["trilhas"]]
-            if usa_v13(c):
+            if usa_v14(c):
+                c["versao_menor"] = max(c.get("versao_menor", 0), 4)
+            elif usa_v13(c):
                 c["versao_menor"] = max(c.get("versao_menor", 0), 3)
             elif usa_v12(c):
                 c["versao_menor"] = max(c.get("versao_menor", 0), 2)

@@ -231,3 +231,4 @@
 | 219 | Bancada, Fase 2, Entregas 1 e 2 (F2-E1 e F2-E2): o rastro de habilidade e o clarão passam a caber na composição (formato 1.2) | ✅ Aprovado | 256 |  |
 | 220 | Bancada, Fase 2, Entrega 3 (F2-E3): o bloco peça entra na composição (formato 1.3), com a cópia da arma equipada | ✅ Aprovado | 257 |  |
 | 221 | Bancada, Fase 2, Entrega 4 (F2-E4): a Estocada (902) escrita como composição e comparada em números com o efeito real, como prova de ferramenta | ✅ Aprovado | 258 |  |
+| 222 | Bancada, Fase 2, Entrega 5 (F2-E5): a habilidade composta entra no jogo atrás de uma chave, desligada por padrão | ✅ Aprovado | 259 |  |

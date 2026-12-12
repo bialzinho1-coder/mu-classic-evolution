@@ -72,6 +72,8 @@ Todos os limites de `LIMITES_EFEITO` são declarados "propostos pela bancada (ro
 
 **Um efeito que já existe, escrito e medido (F2-E4, #221).** A Estocada atual foi escrita como composição (rastro, clarão, faíscas e nove peças) e comparada em números com o efeito real rodando no Godot. Serviu para provar a ferramenta e para listar o que o formato ainda não descreve (onze lacunas, com medida). **Não é a Estocada nova**: pelo rumo da #217 ela será refeita com a referência do Diretor, e o que ele vê na imagem lado a lado não é pedido de aprovação.
 
+**Uma habilidade composta pode entrar no jogo (F2-E5, #222).** Existe agora o caminho completo: compor na bancada, medir, exportar e ver desenhado no jogo no lugar do efeito de sempre, atrás da chave `MU_HABILIDADE_COMPOSTA` (desligada por padrão). Foi provado com a Estocada atual, só para mostrar que o caminho funciona. **Não é a Estocada nova**: pelo rumo da #217 cada golpe será criado com a referência do Diretor, e o BK usa pouquíssimo efeito, a própria arma como efeito.
+
 ## 5. Áreas para a próxima leva
 
 | Área | Achado curto | Marca |

@@ -28,6 +28,12 @@
 // gira, muda de escala e apaga por curvas), a âncora "heroi" (o chão sob a raiz do herói), "repetir" numa curva (laço) e o
 // relógio "fracao_clipe". A versao_menor só passa a 3 quando o arquivo usa uma dessas coisas. Teto de trilhas: 16.
 // No clarão nada mudou: "repetir" continua campo desconhecido e "fracao_clipe" continua reservado (conservados).
+// v1.4 (F2-E5; LEIA.md, "Formato 1.4"): na peça, "material_parametros" (opcional, irmão de "material"):
+// { borda?, miolo?, ponta? }, cada um { valor, origem } de 0 a 1. São os três números do material do jogo (edge_soft,
+// core_white e tip_boost do Vfx.Glow; na "sombra" só a borda, a do Vfx.Dark). O que falta vale o padrão do material
+// (MATERIAL_PADRAO). Com material "proprio" o campo é recusado. A versao_menor só passa a 4 quando o arquivo usa o campo.
+// Chave desconhecida dentro de material_parametros é ERRO (o único desconhecido do formato que não é conservado): o
+// leitor do jogo recusa a peça por ela e, com a peça, a composição inteira da habilidade.
 
 import { impactoDe, rastroDe, nomeDoTempo, origemDoClipe } from './montagem.js';
 import { FORMAS, TEMPOS, TEMPOS_RESERVADOS, FAIXA_DA_CURVA, RELOGIOS, FAIXA_DA_FRACAO } from './curvas.js';
@@ -36,7 +42,7 @@ import { CATALOGO } from './catalogo.js';
 
 export const FORMATO = 'bancada-composicao';
 export const VERSAO = 1;
-export const VERSAO_MENOR = 3;
+export const VERSAO_MENOR = 4;
 export const UNIDADES = {
   tempo: 'fracao do clipe (0 a 1); escala com a velocidade do golpe',
   persistencia: 's de tempo real (como o keep do WeaponTrail); NAO escala com a velocidade do golpe',
@@ -54,6 +60,10 @@ export const UNIDADES_CLARAO = {
 export const UNIDADES_PECA = {
   peca: 'raio e altura em m do jogo; angulo, giro e base em graus (angulo: em volta do eixo vertical do heroi, 0 = frente (+X), positivo vai para a direita (+Z); base: [rx, ry, rz] na ordem YXZ); escala: fator; opacidade de 0 a 1',
   relogio_da_peca: 'o campo tempo da peca vale para duracao e para o t das chaves de todas as curvas dela: real_s = s de tempo real desde o disparo (NAO escala com a velocidade do golpe); fracao_clipe = fracao do clipe desde o disparo (escala com o golpe)',
+};
+/** A unidade que só entra no arquivo em que alguma peça traz "material_parametros" (depois das da peça). */
+export const UNIDADES_MATERIAL = {
+  material_parametros: 'borda, miolo e ponta do material da peca, cada um de 0 a 1 (edge_soft, core_white e tip_boost do shader do jogo; na sombra so a borda); o que falta vale o padrao do material: brilho e brilho_frente 0,6; 0,6; 0; sombra borda 0,5',
 };
 // textos curtos e ASCII simples (contam igual no JavaScript e no Python); texto livre conta pontos de código
 export const NOME_VALIDO = /^[A-Za-z0-9_-]{1,60}$/;
@@ -89,6 +99,14 @@ export const FAIXA_V13 = { duracao: { real_s: 10, fracao_clipe: 2 }, pivo: [0, 1
 export const PECA_SEM_CAMPO = { tempo: 'real_s', pivo: 0, base: [0, 0, 0], eixo_do_giro: 'y', cor: '#ffffff' };
 export const CURVAS_DA_PECA = { raio: 0, altura: 0, angulo: 0, giro: 0, escala: 1, opacidade: 1, forca: 1, revelar: 2 };
 export const MATERIAIS = ['brilho', 'brilho_frente', 'sombra', 'proprio'];
+/**
+ * v1.4: os parâmetros do material da peça, na ordem do formato, e o que cada material tem. MATERIAL_PADRAO é o que vale
+ * sem o campo: os padrões das fábricas do jogo (Vfx.cs: Glow(edgeSoft 0,6; core 0,6; tipBoost 0) e Dark(borda 0,5)), que
+ * são os que o adaptador já usava. O material "proprio" (o da arma) não tem nenhum. Faixa de FORMATO: 0 a 1.
+ */
+export const PARAMETROS_DO_MATERIAL = ['borda', 'miolo', 'ponta'];
+export const MATERIAL_PADRAO = { brilho: { borda: 0.6, miolo: 0.6, ponta: 0 }, brilho_frente: { borda: 0.6, miolo: 0.6, ponta: 0 }, sombra: { borda: 0.5 } };
+export const FAIXA_V14 = { material_parametros: [0, 1] };
 export const EIXOS = ['x', 'y', 'z'];
 /** A entrada do catálogo de peças (perfis/catalogo_pecas.json) com esse nome, ou null. */
 export const entradaDoCatalogo = (nome) => CATALOGO.pecas.find((p) => p.nome === nome) || null;
@@ -100,7 +118,7 @@ export const CAMPOS = {
   osso: ['id', 'tipo', 'osso', 'deslocamento'], mao: ['id', 'tipo', 'mao', 'deslocamento'], arma: ['id', 'tipo', 'arma', 'ponto', 'fracao', 'deslocamento'],
   alvo_ancora: ['id', 'tipo', 'ponto', 'deslocamento'], mundo: ['id', 'tipo', 'posicao'], heroi: ['id', 'tipo', 'deslocamento'],
   peca: ['id', 'bloco', 'ligado', 'no_jogo_hoje', 'fonte', 'quando', 'duracao', 'tempo', 'onde', 'raio', 'altura', 'angulo', 'base', 'eixo_do_giro', 'giro', 'escala',
-    'opacidade', 'material', 'cor', 'forca', 'revelar', 'esconder_original', 'nota'],
+    'opacidade', 'material', 'material_parametros', 'cor', 'forca', 'revelar', 'esconder_original', 'nota'],
   fonte_catalogo: ['catalogo', 'parametros'], fonte_arma: ['arma', 'pivo'], onde_peca: ['ancora', 'seguir'], curva_peca: ['tempo', 'chaves', 'repetir'],
   rastro: ['id', 'bloco', 'de', 'ate', 'ligado', 'no_jogo_hoje', 'inicio', 'fim', 'persistencia', 'cor', 'opacidade', 'forca', 'saturar', 'miolo', 'nota'],
   clarao: ['id', 'bloco', 'ligado', 'no_jogo_hoje', 'quando', 'onde', 'cor', 'alcance', 'energia', 'nota'],
@@ -579,6 +597,19 @@ export function validar(c) {
       if (material === 'proprio') ok(arma || !ehObj(f) || !('catalogo' in f), `${onde}.material: "proprio" só com a cópia da arma`);
       else if (entrada && MATERIAIS.includes(material)) ok(entrada.materiais.includes(material), `${onde}.material: "${material}" não é material da peça "${entrada.nome}" no catálogo`);
     }
+    // v1.4: { borda?, miolo?, ponta? }, cada um { valor, origem } de 0 a 1; na sombra só a borda; nunca com "proprio"
+    if ('material_parametros' in t) {
+      const mp = t.material_parametros, [a, b] = FAIXA_V14.material_parametros;
+      ok(material !== 'proprio', `${onde}.material_parametros: não pode existir com material "proprio" (o material da arma não tem esses parâmetros)`);
+      if (ok(ehObj(mp), `${onde}.material_parametros: objeto { borda?, miolo?, ponta? }, cada um { valor, origem }`)) {
+        // chave desconhecida é ERRO (não é conservada): o leitor do jogo recusa a peça por ela, e com a peça a composição inteira
+        for (const k of Object.keys(mp)) ok(PARAMETROS_DO_MATERIAL.includes(k), `${onde}.material_parametros.${k}: parâmetro desconhecido (só borda, miolo e ponta)`);
+        for (const k of PARAMETROS_DO_MATERIAL) if (k in mp) {
+          if (material === 'sombra') ok(k === 'borda', `${onde}.material_parametros.${k}: a "sombra" só tem "borda"`);
+          valor(mp[k], `${onde}.material_parametros.${k}`, entre(a, b), `de ${a} a ${b}`);
+        }
+      }
+    }
     for (const k of Object.keys(FAIXA_V13.curvas)) if (k in t) {
       const [a, b] = FAIXA_V13.curvas[k];
       if (k === 'forca') ok(material !== 'proprio', `${onde}.forca: não pode existir com material "proprio"`);
@@ -682,6 +713,9 @@ export function avisosDoFormato(c) {
         }
       } else if ('arma' in t.fonte) { extras(t.fonte, CAMPOS.fonte_arma, `peça ${t.id}.fonte`); if (t.fonte.pivo) extras(t.fonte.pivo, CAMPOS.valor, `peça ${t.id}.fonte.pivo`); }
       for (const k of VALORES_PECA) if (k in t) extras(t[k], CAMPOS.valor, `peça ${t.id}.${k}`);
+      if ('material_parametros' in t) {   // chave desconhecida aqui é erro do validador, não aviso
+        for (const k of PARAMETROS_DO_MATERIAL) if (k in t.material_parametros) extras(t.material_parametros[k], CAMPOS.valor, `peça ${t.id}.material_parametros.${k}`);
+      }
       for (const k of CURVAS_PECA) if (k in t) { extras(t[k], CAMPOS.valor, `peça ${t.id}.${k}`); extras(t[k].valor, CAMPOS.curva_peca, `peça ${t.id}.${k}.valor`); }
       if (!dv && 'revelar' in t && materialDaPeca(t) === 'proprio') out.push(`peça "${t.id}": "revelar" não tem efeito com material "proprio" (o material da arma não tem esse parâmetro); o campo é conservado`);
       continue;
@@ -760,6 +794,16 @@ export function desconhecidoNaTrilha(t) {
 }
 /** O material da peça: o do arquivo; sem o campo, "proprio" na cópia da arma e o material_padrao da entrada do catálogo. */
 export const materialDaPeca = (t) => t.material?.valor ?? ('arma' in t.fonte ? 'proprio' : entradaDoCatalogo(t.fonte.catalogo)?.material_padrao ?? null);
+/**
+ * v1.4: os parâmetros do material da peça, resolvidos: { borda, miolo, ponta } no brilho e no brilho_frente, { borda } na
+ * sombra, null no "proprio" ou em material desconhecido. O que o arquivo traz em material_parametros; o que falta, o padrão.
+ */
+export function parametrosDoMaterial(t) {
+  const padrao = MATERIAL_PADRAO[materialDaPeca(t)];
+  if (!padrao) return null;
+  const mp = ehObj(t.material_parametros) ? t.material_parametros : {};
+  return Object.fromEntries(Object.keys(padrao).map((k) => [k, typeof mp[k]?.valor === 'number' ? mp[k].valor : padrao[k]]));
+}
 /** A trilha é desenhada por esta bancada? (bloco conhecido e nenhum valor desconhecido) */
 export const trilhaConhecida = (t) => BLOCOS.includes(t.bloco) && !desconhecidoNaTrilha(t);
 /** Todos os { valor, origem } das partes conhecidas: [[onde, objeto]]. */
@@ -832,6 +876,7 @@ export function normalizar(c) {
       : t.bloco === 'peca' ? ordena(completarPeca(t), CAMPOS.peca, {
         fonte, quando, onde: (w) => ordena(w, CAMPOS.onde_peca, { seguir: val }),
         ...Object.fromEntries(VALORES_PECA.map((k) => [k, val])), ...Object.fromEntries(CURVAS_PECA.map((k) => [k, curvaDaPeca])),
+        material_parametros: (mp) => ordena(mp, PARAMETROS_DO_MATERIAL, Object.fromEntries(PARAMETROS_DO_MATERIAL.map((k) => [k, val]))),
       })
       : t.bloco === 'rajada' ? ordena(t, CAMPOS.rajada, {
         quando, onde: (w) => ordena(w, CAMPOS.onde, { desde: val }),
@@ -852,7 +897,14 @@ export function normalizar(c) {
     const fora = Object.fromEntries(Object.entries(out.unidades).filter(([k]) => !(k in UNIDADES) && !(k in UNIDADES_CLARAO) && !(k in UNIDADES_PECA)));
     out.unidades = { ...UNIDADES, ...(temClarao ? UNIDADES_CLARAO : {}), ...UNIDADES_PECA, ...fora };
   }
-  if (usaV13(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 3);
+  // a do material, do mesmo jeito: só no arquivo em que alguma peça traz material_parametros (depois das da peça)
+  if (usaV14(out)) {
+    const temClarao = out.trilhas.some((t) => t.bloco === 'clarao');
+    const fora = Object.fromEntries(Object.entries(out.unidades).filter(([k]) => !(k in UNIDADES) && !(k in UNIDADES_CLARAO) && !(k in UNIDADES_PECA) && !(k in UNIDADES_MATERIAL)));
+    out.unidades = { ...UNIDADES, ...(temClarao ? UNIDADES_CLARAO : {}), ...UNIDADES_PECA, ...UNIDADES_MATERIAL, ...fora };
+  }
+  if (usaV14(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 4);
+  else if (usaV13(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 3);
   else if (usaV12(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 2);
   else if (usaV11(out)) out.versao_menor = Math.max(out.versao_menor ?? 0, 1);
   return ordena(out, CAMPOS.raiz);
@@ -871,6 +923,8 @@ export const usaV12 = (c) => 'habilidade' in c || c.trilhas.some((t) => t.bloco 
  */
 export const usaV13 = (c) => c.ancoras.some((a) => a.tipo === 'heroi') || c.trilhas.some((t) => t.bloco === 'peca' || (t.bloco === 'clarao' && curvaNova(t.energia?.valor)));
 const curvaNova = (cv) => ehObj(cv) && ('repetir' in cv || cv.tempo === 'fracao_clipe');
+/** A composição usa algo da v1.4? Alguma peça com "material_parametros". Então a versao_menor gravada é pelo menos 4. */
+export const usaV14 = (c) => c.trilhas.some((t) => t.bloco === 'peca' && 'material_parametros' in t);
 /** Texto JSON (o mesmo que o servidor grava: 1 espaço de recuo, chaves na ordem do formato). */
 export const paraTexto = (c) => JSON.stringify(normalizar(c), null, 1);
 /** Lê um texto JSON e confere. Devolve { composicao, erros, avisos }. */

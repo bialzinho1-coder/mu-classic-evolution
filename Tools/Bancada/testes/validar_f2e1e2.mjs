@@ -169,7 +169,7 @@ try {
 
   // ==== C. formato ===========================================================================================================
   console.log('== C. formato 1.2: versão menor, reservados, página × servidor');
-  confere('a bancada lê a versão menor 2 (hoje vai até a 3: F2-E3) e o bloco clarao', C.VERSAO_MENOR >= 2 && C.BLOCOS.includes('clarao'));
+  confere('a bancada lê a versão menor 2 (hoje vai até a 4: F2-E3 e F2-E5) e o bloco clarao', C.VERSAO_MENOR >= 2 && C.BLOCOS.includes('clarao'));
   // as provas de ferramenta ("Prova_*.json", da F2-E4 em diante) são da 1.3 de propósito e têm o teste delas (validar_f2e4.mjs)
   const nomes6 = readdirSync(PASTA_BANCADA).filter((f) => f.endsWith('.json') && !f.startsWith('Prova_')).map((f) => f.slice(0, -5));
   let iguais = 0, menores = [];

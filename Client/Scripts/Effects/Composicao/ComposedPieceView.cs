@@ -28,8 +28,13 @@ namespace MUClassicEvolution.Client.Effects.Composicao;
 /// PADRÕES DO CATÁLOGO: o jogo não lê o catálogo da bancada, e a bancada grava sempre <c>fonte.parametros</c> completos
 /// e <c>material</c> na peça de catálogo. A peça que chega sem um deles não aparece: <see cref="Fire"/> devolve nulo e
 /// o motivo diz qual parâmetro (ou que o material) falta. Só o ajudante de teste passa padrões, lidos do catálogo.
-/// NINGUÉM NO JOGO DESENHA ESTA PEÇA: só o ajudante de teste (Tools/Efeitos/AjudanteComposicao.cs). Nenhuma habilidade
-/// a usa; ligar uma peça num golpe é mudança de jogo.
+/// PARÂMETROS DO MATERIAL (formato 1.4, <c>material_parametros</c>): a borda, o miolo e a ponta que a peça traz vão para
+/// o <see cref="Vfx.Glow"/> (que guarda um material por combinação: nenhum material novo por golpe); na sombra, a borda
+/// vai para o <c>edge_soft</c> do material próprio da peça. O que a peça não traz vale o padrão de sempre
+/// (<see cref="DefaultEdge"/>, <see cref="DefaultCore"/>, <see cref="DefaultTip"/>; na sombra, a borda do Vfx.Dark).
+/// QUEM DESENHA ESTA PEÇA: o ajudante de teste (Tools/Efeitos/AjudanteComposicao.cs) e, no jogo, só o
+/// <see cref="ComposedSkillEffect"/>, atrás da chave MU_HABILIDADE_COMPOSTA, que nasce desligada (F2-E5). Ligar uma peça
+/// num golpe para o jogador é mudança de jogo: decisão do Diretor.
 /// </summary>
 public partial class ComposedPieceView : MeshInstance3D
 {
@@ -39,6 +44,19 @@ public partial class ComposedPieceView : MeshInstance3D
     private double _clipDuration;
     private WeaponFit? _fit;
     private ShaderMaterial? _dark;
+
+    /// <summary>
+    /// A borda, o miolo e a ponta do brilho quando a peça não os traz: os padrões do <see cref="Vfx.Glow"/> (Vfx.cs), que
+    /// são os do contrato do formato 1.4 (0,6; 0,6; 0). Mudou lá, mude aqui: o modo --formato-1.3 do ajudante confere que
+    /// a peça sem parâmetros sai com o MESMO material guardado do Vfx.Glow().
+    /// </summary>
+    public const double DefaultEdge = 0.6, DefaultCore = 0.6, DefaultTip = 0;
+
+    /// <summary>O brilho da peça: o de sempre se ela não traz parâmetro nenhum; senão o do Vfx com os dela (e o padrão no que falta).</summary>
+    private static ShaderMaterial Glow(PieceDef piece, bool onTop) =>
+        piece is { MaterialEdge: null, MaterialCore: null, MaterialTip: null }
+            ? Vfx.Glow(onTop: onTop)
+            : Vfx.Glow((float)(piece.MaterialEdge ?? DefaultEdge), (float)(piece.MaterialCore ?? DefaultCore), (float)(piece.MaterialTip ?? DefaultTip), onTop);
 
     public string PieceId => _piece.Id;
 
@@ -160,12 +178,14 @@ public partial class ComposedPieceView : MeshInstance3D
         };
         switch (material)
         {
-            case PieceMaterial.Glow: view.MaterialOverride = Vfx.Glow(); break;
-            case PieceMaterial.GlowOnTop: view.MaterialOverride = Vfx.Glow(onTop: true); break;
+            case PieceMaterial.Glow: view.MaterialOverride = Glow(piece, onTop: false); break;
+            case PieceMaterial.GlowOnTop: view.MaterialOverride = Glow(piece, onTop: true); break;
             case PieceMaterial.Dark:
-                // o mesmo shader do Vfx.Dark, num material só desta peça: a cor dele é do material, e aqui ela muda no tempo
-                view._dark = new ShaderMaterial { Shader = Vfx.Dark(Colors.Black).Shader };
-                view._dark.SetShaderParameter("edge_soft", Vfx.Dark(Colors.Black).GetShaderParameter("edge_soft"));
+                // o mesmo shader do Vfx.Dark, num material só desta peça: a cor dele é do material, e aqui ela muda no tempo.
+                // A borda: a da peça (material_parametros.borda), ou a de sempre do Vfx.Dark. Miolo e ponta não existem na sombra.
+                var standard = Vfx.Dark(Colors.Black);
+                view._dark = new ShaderMaterial { Shader = standard.Shader };
+                view._dark.SetShaderParameter("edge_soft", piece.MaterialEdge is { } soft ? Variant.From((float)soft) : standard.GetShaderParameter("edge_soft"));
                 view.MaterialOverride = view._dark;
                 break;
         }

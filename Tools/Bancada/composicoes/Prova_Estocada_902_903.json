@@ -1,7 +1,7 @@
 {
  "formato": "bancada-composicao",
  "versao": 1,
- "versao_menor": 3,
+ "versao_menor": 4,
  "nome": "Prova_Estocada_902_903",
  "clipe": "SkillThrust",
  "nome_no_jogo": "SkillThrust",
@@ -22,7 +22,8 @@
   "curva": "chaves [t, v, forma?]: t em s de tempo real desde o disparo; NAO escala com a velocidade do golpe; forma do trecho que comeca na chave: linear (padrao) ou sai_cubica",
   "energia": "energia da luz do clarao (light_energy do OmniLight3D do jogo); alcance em m do jogo",
   "peca": "raio e altura em m do jogo; angulo, giro e base em graus (angulo: em volta do eixo vertical do heroi, 0 = frente (+X), positivo vai para a direita (+Z); base: [rx, ry, rz] na ordem YXZ); escala: fator; opacidade de 0 a 1",
-  "relogio_da_peca": "o campo tempo da peca vale para duracao e para o t das chaves de todas as curvas dela: real_s = s de tempo real desde o disparo (NAO escala com a velocidade do golpe); fracao_clipe = fracao do clipe desde o disparo (escala com o golpe)"
+  "relogio_da_peca": "o campo tempo da peca vale para duracao e para o t das chaves de todas as curvas dela: real_s = s de tempo real desde o disparo (NAO escala com a velocidade do golpe); fracao_clipe = fracao do clipe desde o disparo (escala com o golpe)",
+  "material_parametros": "borda, miolo e ponta do material da peca, cada um de 0 a 1 (edge_soft, core_white e tip_boost do shader do jogo; na sombra so a borda); o que falta vale o padrao do material: brilho e brilho_frente 0,6; 0,6; 0; sombra borda 0,5"
  },
  "alvo": {
   "tipo": "boneco",
@@ -73,27 +74,30 @@
   },
   {
    "id": "lanca_cauda",
-   "tipo": "heroi",
+   "tipo": "alvo",
+   "ponto": "base",
    "deslocamento": [
-    0.95,
+    -1.05,
     1.15,
     0.15
    ]
   },
   {
    "id": "lanca_xray_cauda",
-   "tipo": "heroi",
+   "tipo": "alvo",
+   "ponto": "base",
    "deslocamento": [
-    1,
+    -1,
     1.15,
     0.15
    ]
   },
   {
    "id": "sulco",
-   "tipo": "heroi",
+   "tipo": "alvo",
+   "ponto": "base",
    "deslocamento": [
-    0.85,
+    -1.15,
     0,
     0
    ]
@@ -358,6 +362,20 @@
     "valor": "brilho",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.4,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.5,
+     "origem": "regra"
+    },
+    "ponta": {
+     "valor": 0.9,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -389,7 +407,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Lança: WeaponStrikeVfx.cs:128-135 (ponta 2,15; cauda 0,95; comprimento 1,2; largura 0,42; altura 1,15; 0,15 para a direita) e :299-304 (revelar, opacidade, escala). Vida :109. Lacunas L1 (Glow 0,4; 0,5; 0,9), L6 e L8 (o degrau do revelar em 0,05 s virou rampa de 1 µs)."
+   "nota": "Lança: WeaponStrikeVfx.cs:128-135 (ponta 0,15 além do alvo; cauda 1,05 antes dele; comprimento 1,2; largura 0,42; altura 1,15; 0,15 para a direita; Glow 0,4; 0,5; 0,9) e :299-304 (revelar, opacidade, escala). Vida :109. L1 fechada (material_parametros) e L6 fechada para alcance a partir de 1,45 m (âncora no alvo). Lacuna L8 (o degrau do revelar em 0,05 s virou rampa de 1 µs)."
   },
   {
    "id": "lanca_xray",
@@ -466,6 +484,20 @@
     "valor": "brilho_frente",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.4,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.5,
+     "origem": "regra"
+    },
+    "ponta": {
+     "valor": 0.9,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -497,7 +529,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Raio-x da lança: Vfx.cs:143-156 (filho \"Xray\", 0,05 adiante, alfa × 0,25 de WeaponStrikeVfx.cs:83). Lacuna L2: o comprimento é snapped(1,15; 0,1), que em float32 fica na fronteira entre 1,1 e 1,2 (proposta 1,2 até a medida no Godot), e o filho herda a escala do pai (o 0,05 cresce até 0,054)."
+   "nota": "Raio-x da lança: Vfx.cs:143-156 (filho \"Xray\", 0,05 adiante, alfa × 0,25 de WeaponStrikeVfx.cs:83; o material é o do pai, por cima de tudo, :151). Lacuna L2: o comprimento é snapped(1,15; 0,1), que em float32 fica na fronteira entre 1,1 e 1,2 (1,2 na medida do Godot), e o filho herda a escala do pai (o 0,05 cresce até 0,054)."
   },
   {
    "id": "pulso",
@@ -579,6 +611,20 @@
     "valor": "brilho",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.8,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.6,
+     "origem": "regra"
+    },
+    "ponta": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -590,7 +636,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Pulso: WeaponStrikeVfx.cs:138-140 (anel 0,26 × 0,09 a 0,35 antes do acerto, de pé; nasce em 0,05 × 0,7 ÷ 1,2 s) e :307-313 (escala 0,5 a 2,2 e opacidade em 0,2 s). Lacunas L1, L3 (32 segmentos no jogo), L6 e L7 (o atraso aqui anda com o clipe; no jogo é tempo real)."
+   "nota": "Pulso: WeaponStrikeVfx.cs:138-140 (anel 0,26 × 0,09 a 0,35 antes do acerto, de pé; Glow 0,8; 0,6; 0; nasce em 0,05 × 0,7 ÷ 1,2 s) e :307-313 (escala 0,5 a 2,2 e opacidade em 0,2 s). L1 fechada (material_parametros); L6 fechada para alcance a partir de 1,45 m. Lacunas L3 (32 segmentos no jogo) e L7 (o atraso aqui anda com o clipe; no jogo é tempo real)."
   },
   {
    "id": "pulso_xray",
@@ -672,6 +718,20 @@
     "valor": "brilho_frente",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.8,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.6,
+     "origem": "regra"
+    },
+    "ponta": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -683,7 +743,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Raio-x do pulso: Vfx.cs:143-156 (filho \"Xray\" no mesmo lugar, alfa × 0,25 de WeaponStrikeVfx.cs:83); as curvas são as do pulso (Vfx.cs:159-170). Lacunas L1, L3, L6, L7 e L9."
+   "nota": "Raio-x do pulso: Vfx.cs:143-156 (filho \"Xray\" no mesmo lugar, alfa × 0,25 de WeaponStrikeVfx.cs:83; o material é o do pai, por cima de tudo); as curvas são as do pulso (Vfx.cs:159-170). Lacunas L3, L7 e L9."
   },
   {
    "id": "sulco_escuro",
@@ -756,6 +816,12 @@
     "valor": "sombra",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.6,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -787,7 +853,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Sulco escuro: WeaponStrikeVfx.cs:143-145 (de 0,85 à frente, comprimento 1,25, largura 0,34, altura 0,03; Dark (0,06; 0,05; 0,04; 0,55)) e :322-326 (revelar; opacidade até 0,36 s). Lacunas L1 (borda 0,6), L4 (SortingOffset −1, :362), L6, L8 e L9 (o alfa 0,55 da cor está na opacidade)."
+   "nota": "Sulco escuro: WeaponStrikeVfx.cs:143-145 (começa 1,15 antes do alvo, comprimento 1,25, largura 0,34, altura 0,03; Dark (0,06; 0,05; 0,04; 0,55) com borda 0,6) e :322-326 (revelar; opacidade até 0,36 s). L1 fechada (material_parametros); L6 fechada para alcance a partir de 1,45 m. Lacunas L4 (SortingOffset −1, :362), L8 e L9 (o alfa 0,55 da cor está na opacidade)."
   },
   {
    "id": "sulco_luz",
@@ -860,6 +926,16 @@
     "valor": "brilho",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.7,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.6,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -891,7 +967,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Sulco de luz: WeaponStrikeVfx.cs:147 (comprimento 1,25, largura 0,12, altura 0,04, cor do estilo com alfa 0,8, Glow 0,7; 0,6) e :322-326. Lacunas L1, L6, L8 e L9 (o alfa 0,8 da cor está na opacidade)."
+   "nota": "Sulco de luz: WeaponStrikeVfx.cs:147 (comprimento 1,25, largura 0,12, altura 0,04, cor do estilo com alfa 0,8, Glow 0,7; 0,6; a ponta é o padrão do Glow, 0) e :322-326. L1 fechada (material_parametros); L6 fechada para alcance a partir de 1,45 m. Lacunas L8 e L9 (o alfa 0,8 da cor está na opacidade)."
   },
   {
    "id": "marca",
@@ -977,6 +1053,20 @@
     "valor": "brilho",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.8,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.8,
+     "origem": "regra"
+    },
+    "ponta": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -988,7 +1078,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Marca: WeaponStrikeVfx.cs:153-155 (anel 0,22 × 0,06 no ponto do acerto, de pé, cor do estilo a 30% do branco; escala 0,6 a 1,8 em 0,2 s) e :316 (opacidade 1 − Ramp(t; 0,06; 0,24)). Lacunas L1 (Glow 0,8; 0,8; 0) e L3."
+   "nota": "Marca: WeaponStrikeVfx.cs:153-155 (anel 0,22 × 0,06 no ponto do acerto, de pé, cor do estilo a 30% do branco; Glow 0,8; 0,8; 0; escala 0,6 a 1,8 em 0,2 s) e :316 (opacidade 1 − Ramp(t; 0,06; 0,24)). L1 fechada (material_parametros). Lacuna L3."
   },
   {
    "id": "marca_xray",
@@ -1074,6 +1164,20 @@
     "valor": "brilho_frente",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0.8,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.8,
+     "origem": "regra"
+    },
+    "ponta": {
+     "valor": 0,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -1085,7 +1189,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Raio-x da marca: Vfx.cs:143-156 (filho \"Xray\" no mesmo lugar, alfa × 0,25 de WeaponStrikeVfx.cs:83). Lacunas L1, L3 e L9."
+   "nota": "Raio-x da marca: Vfx.cs:143-156 (filho \"Xray\" no mesmo lugar, alfa × 0,25 de WeaponStrikeVfx.cs:83; o material é o do pai, por cima de tudo). Lacunas L3 e L9."
   },
   {
    "id": "halo",
@@ -1159,6 +1263,16 @@
     "valor": "brilho",
     "origem": "regra"
    },
+   "material_parametros": {
+    "borda": {
+     "valor": 0,
+     "origem": "regra"
+    },
+    "miolo": {
+     "valor": 0.6,
+     "origem": "regra"
+    }
+   },
    "cor": {
     "valor": {
      "chaves": [
@@ -1170,7 +1284,7 @@
     },
     "origem": "regra"
    },
-   "nota": "Halo: WeaponStrikeVfx.cs:258 (esfera de raio 0,15 no ponto do acerto, cor do estilo a 30% do branco com alfa 0,8, Glow 0; 0,6) e :318-319 (escala 0,5 a 1,1 em 0,12 s; opacidade 1 − Ramp(t; 0,02; 0,12)). Lacunas L1 e L9 (o alfa 0,8 da cor está na opacidade)."
+   "nota": "Halo: WeaponStrikeVfx.cs:258 (esfera de raio 0,15 no ponto do acerto, cor do estilo a 30% do branco com alfa 0,8, Glow 0; 0,6; a ponta é o padrão do Glow, 0) e :318-319 (escala 0,5 a 1,1 em 0,12 s; opacidade 1 − Ramp(t; 0,02; 0,12)). L1 fechada (material_parametros). Lacunas L9 (o alfa 0,8 da cor está na opacidade) e L11 (a esfera fica nos eixos do mundo)."
   }
  ],
  "eventos": [
@@ -1183,6 +1297,6 @@
    }
   }
  ],
- "nota": "prova de ferramenta, F2-E4; não é arte nem efeito aprovado (#217). Descreve a Estocada feita à mão (WeaponStrikeVfx.cs, estilo Lunge) para alvo a 2,0 m, golpe a 1×, gráficos no Alto. O que o formato 1.3 não descreve são as lacunas L1 a L10 do LEIA.md.",
- "revisao": 2
+ "nota": "prova de ferramenta (F2-E4 e F2-E5): L1 fechada (material_parametros); L2 a L12 abertas (LEIA.md; a L6 só fecha para lança, sulco e pulso, alcance a partir de 1,45 m); exportada para o jogo atrás de MU_HABILIDADE_COMPOSTA, desligada; prova do caminho, não é arte nem efeito aprovado (#217). O raio-x da lança só é o do jogo com o alvo a 2,0 m (L2): no jogo começa a 1,0 m do herói e encurta.",
+ "revisao": 4
 }

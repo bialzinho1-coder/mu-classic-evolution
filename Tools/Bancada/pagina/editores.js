@@ -21,6 +21,7 @@ export function objetoDo(comp, tid, k) {
     if (k === 'pivo') return t.fonte?.pivo ?? null;
     if (k === 'seguir') return t.onde?.seguir ?? null;
     if (k.startsWith('par:')) return t.fonte?.parametros?.[k.slice(4)] ?? null;
+    if (k.startsWith('mat:')) return t.material_parametros?.[k.slice(4)] ?? null;
     if (k.startsWith('curva:') || k.startsWith('repetir:')) return t[k.slice(k.indexOf(':') + 1)] ?? null;
   }
   if (k === 'desde') return t.bloco === 'rajada' ? t.onde?.desde ?? null : C.ancora(comp, t.de)?.fracao ?? null;
@@ -93,6 +94,8 @@ export function valorDoCampoDaPeca(tr, k) {
   if (k === 'base') return (tr.base?.valor ?? C.PECA_SEM_CAMPO.base).map(numTexto).join(' ');
   if (k === 'eixo_do_giro') return tr.eixo_do_giro?.valor ?? C.PECA_SEM_CAMPO.eixo_do_giro;
   if (k === 'material') return tr.material?.valor ?? '';
+  // v1.4: campo vazio = o arquivo não traz o parâmetro (vale o padrão do material, que o campo mostra em cinza)
+  if (k.startsWith('mat:')) { const x = tr.material_parametros?.[k.slice(4)]?.valor; return x === undefined ? '' : String(x); }
   if (k.startsWith('par:')) { const n = k.slice(4), e = C.entradaDoCatalogo(tr.fonte.catalogo); return String(tr.fonte.parametros?.[n]?.valor ?? e?.parametros.find((p) => p.nome === n)?.padrao ?? ''); }
   if (k.startsWith('repetir:')) return tr[k.slice(8)]?.valor?.repetir === true;
   if (k.startsWith('curva:')) { const cv = tr[k.slice(6)]?.valor; return cv ? (k === 'curva:cor' ? gradienteParaTexto : curvaParaTexto)(cv.chaves) : ''; }
@@ -127,7 +130,27 @@ export function aplicarCampoDaPeca(tr, k, x) {
     return null;
   }
   if (k === 'eixo_do_giro') { tr.eixo_do_giro = man(x); return null; }
-  if (k === 'material') { if (x === '') delete tr.material; else tr.material = man(x); return null; }
+  if (k === 'material') {
+    if (x === '') delete tr.material; else tr.material = man(x);
+    // v1.4: os parâmetros que o material novo não tem saem junto (a sombra só tem borda; o "proprio" não tem nenhum)
+    const tem = Object.keys(C.MATERIAL_PADRAO[C.materialDaPeca(tr)] ?? {});
+    if (tr.material_parametros && typeof tr.material_parametros === 'object') {
+      for (const n of C.PARAMETROS_DO_MATERIAL) if (!tem.includes(n)) delete tr.material_parametros[n];
+      if (!tem.length || !Object.keys(tr.material_parametros).length) delete tr.material_parametros;
+    }
+    return null;
+  }
+  if (k.startsWith('mat:')) {
+    const n = k.slice(4);
+    if (String(x).trim() === '') {                                         // campo vazio: o parâmetro sai e vale o padrão
+      if (tr.material_parametros) { delete tr.material_parametros[n]; if (!Object.keys(tr.material_parametros).length) delete tr.material_parametros; }
+      return null;
+    }
+    const v = numero(x);
+    if (v === null) return 'escreva um número de 0 a 1 (vazio: o padrão do material)';
+    tr.material_parametros = { ...(tr.material_parametros || {}), [n]: man(v) };
+    return null;
+  }
   if (k.startsWith('repetir:')) {
     const c = k.slice(8);
     if (!tr[c]?.valor) return 'escreva a curva antes de marcar "repetir"';
@@ -168,6 +191,7 @@ export function htmlPeca(t, comp) {
     txt('base', 'Base (graus: rx ry rz)', 12, 'a orientação de partida da peça, na ordem Y, X, Z') +
     sel('eixo_do_giro', C.EIXOS.map((x) => [x, x]), 'Eixo do giro') +
     sel('material', [['', arma ? 'o da arma (proprio)' : `padrão do catálogo (${ent?.material_padrao ?? '–'})`], ...mats.map((m) => [m, m])], 'Material') +
+    htmlParametrosDoMaterial(t) +
     CURVAS_NO_PAINEL.map(([c, rot]) => {
       const vale = c === 'cor' ? C.PECA_SEM_CAMPO.cor : C.CURVAS_DA_PECA[c];
       return `<label class="efc" title="uma chave por ponto e vírgula: o tempo no relógio da peça (${un}) e o valor; forma opcional do trecho (sai_cubica). Vazio: vale ${vale}">${rot} <input data-t="${esc(t.id)}" data-k="curva:${c}" type="text" size="20" spellcheck="false" placeholder="vale ${vale}">` +
@@ -175,6 +199,18 @@ export function htmlPeca(t, comp) {
     }).join('') +
     `<p class="nota-pequena">Curvas: "tempo valor; tempo valor" no relógio da peça (${un}). Com material "proprio" não há cor nem força, e "revelar" não tem efeito.</p>` +
     (t.nota ? `<p class="nota-pequena">${esc(t.nota)}</p>` : '') + '</fieldset>';
+}
+/**
+ * v1.4: os campos de material_parametros da peça (os que o material dela tem: borda, miolo e ponta no brilho; só a borda
+ * na sombra; nenhum no "proprio"). Vazio = o arquivo não traz o parâmetro e vale o padrão, mostrado em cinza no campo.
+ */
+export const ROTULOS_DO_MATERIAL = { borda: 'Borda (0 a 1; edge_soft do jogo)', miolo: 'Miolo branco (0 a 1; core_white do jogo)', ponta: 'Ponta (0 a 1; tip_boost do jogo)' };
+export function htmlParametrosDoMaterial(t) {
+  const padrao = C.MATERIAL_PADRAO[C.materialDaPeca(t)];
+  if (!padrao) return '';
+  return Object.keys(padrao).map((n) => `<label class="efc" title="vazio: vale o padrão do material (${String(padrao[n]).replace('.', ',')})">${ROTULOS_DO_MATERIAL[n]} ` +
+    `<input data-t="${esc(t.id)}" data-k="mat:${n}" type="text" size="6" spellcheck="false" placeholder="${String(padrao[n]).replace('.', ',')}"><small data-o="${esc(t.id)}|mat:${n}"></small></label>`).join('') +
+    '<p class="nota-pequena">Borda, miolo e ponta valem no jogo e na comparação com o Godot. Aqui a página não os desenha (o substituto não tem os shaders do jogo).</p>';
 }
 /** As opções de "+ peça": a cópia de cada arma montada e as entradas do catálogo. */
 export const opcoesDePeca = (armas) => [

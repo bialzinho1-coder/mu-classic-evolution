@@ -40,15 +40,18 @@ extends SceneTree
 ##     catalogo aponta (a caixa e os triangulos de cada uma ficam anotados);
 ##   - o arquivo 1.3 contra o do jogo: cada composicao exportada do jogo e a versao 1.3 dela (versao_menor 3, a ancora
 ##     "heroi", um anel do catalogo e a copia da arma), lidas pela tabela do jogo, dao os mesmos rastros, com as pecas
-##     anotadas de fora e sem aviso de versao mais nova (o leitor conhece ate a versao_menor 3; com 4 o aviso sai); e
+##     anotadas de fora e sem aviso de versao mais nova (o leitor conhece ate a versao_menor 4; com 5 o aviso sai); e
 ##     com a peca escrita de um jeito errado o rastro do clipe continua la;
+##   - material_parametros (formato 1.4, F2-E5): borda, miolo e ponta lidos de volta do arquivo; o que nao vale para o
+##     material (com "proprio"; miolo na sombra) sai com aviso e a peca fica; mal escrito, a peca e recusada sem erro;
+##     e no no os tres chegam ao material (lidos de volta do MaterialOverride), nos tres materiais;
 ##   - a peca no no (brilho, brilho_frente, sombra): transformacao, fade, reveal e tint lidos de volta batem com a conta;
 ##   - a copia da arma: a mesma Mesh da arma da mao, no lugar, no quadro e no tamanho da conta;
 ##   - a Transparency na copia da arma: quatro fotos (sem a copia, opacidade 1, 0,5 e 0) e quanto da copia sobra em cada;
 ##   - depois do fim nenhum no de efeito sobrando.
 ## Saida: uma linha por conferencia terminando em "ok" ou "FALHA", <pasta de saida>/formato_1_3.json (formato
 ## "godot-formato-1-3", versao 1), as fotos formato_1_3_<nome>.png e as pastas composicoes_do_jogo, composicoes_1_3 e
-## composicoes_1_3_peca_mal_escrita ao lado (e composicoes_versao_menor_4). Codigo de saida 0 = tudo ok. Nada disso e efeito de habilidade: sao valores
+## composicoes_1_3_peca_mal_escrita ao lado (e composicoes_versao_menor_mais_nova). Codigo de saida 0 = tudo ok. Nada disso e efeito de habilidade: sao valores
 ## de teste, que nunca sao gravados no jogo nem na bancada.
 ##
 ## QUARTO USO (F2-E4, a Estocada feita a mao como prova de ferramenta). COM JANELA, nunca --headless (tira fotos):

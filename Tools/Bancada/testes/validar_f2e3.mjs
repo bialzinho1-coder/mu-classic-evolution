@@ -308,7 +308,8 @@ try {
   const orbita = com([pecaCat(), pecaArma()]);
   {
     const consts = K8.py('print(json.dumps({"vm": K.VERSAO_MENOR, "trilhas": K.MAX["trilhas"], "blocos": list(K.BLOCOS), "tipos": list(K.TIPOS_ANCORA), "relogios": list(K.RELOGIOS), "materiais": list(K.MATERIAIS), "eixos": list(K.EIXOS), "nomes": list(K.NOMES_DO_CATALOGO), "faixa": K.FAIXA_V13, "campos": K.CAMPOS["peca"], "unidades": K.UNIDADES_PECA}))', {});
-    confere('página e servidor leem a versão menor 3, com teto de 16 trilhas, o bloco "peca" e a âncora "heroi"', C.VERSAO_MENOR === 3 && consts.vm === 3 && C.MAX.trilhas === 16 && consts.trilhas === 16 && C.BLOCOS.includes('peca') && igual(consts.blocos, C.BLOCOS) && C.TIPOS_ANCORA.includes('heroi') && igual(consts.tipos, C.TIPOS_ANCORA));
+    // (a F2-E5 levou a versão menor a 4, com material_parametros na peça: validar_f2e5.mjs; aqui basta ler a 3, e os dois lados iguais)
+    confere('página e servidor leem a versão menor 3 (hoje vão até a 4: F2-E5), com teto de 16 trilhas, o bloco "peca" e a âncora "heroi"', C.VERSAO_MENOR >= 3 && consts.vm === C.VERSAO_MENOR && C.MAX.trilhas === 16 && consts.trilhas === 16 && C.BLOCOS.includes('peca') && igual(consts.blocos, C.BLOCOS) && C.TIPOS_ANCORA.includes('heroi') && igual(consts.tipos, C.TIPOS_ANCORA));
     confere('página e servidor: os mesmos relógios, materiais, eixos, nomes do catálogo (lidos do mesmo arquivo), faixas, ordem dos campos da peça e textos das unidades',
       igual(consts.relogios, Cv.RELOGIOS) && igual(consts.materiais, C.MATERIAIS) && igual(consts.eixos, C.EIXOS) && igual(consts.nomes, C.NOMES_DO_CATALOGO) && igual(consts.nomes, CATALOGO.pecas.map((p) => p.nome)) &&
       igual(consts.faixa, copia(C.FAIXA_V13)) && igual(consts.campos, C.CAMPOS.peca) && igual(consts.unidades, C.UNIDADES_PECA));

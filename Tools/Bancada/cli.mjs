@@ -32,6 +32,9 @@
 //       (F2-E1: o rastro que o jogo liga na habilidade, com os valores lidos dos .cs; o clipe sai da habilidade)
 //        (composição padrão do golpe com a janela pela regra da execução da arma; nunca por cima)
 //   node Tools/Bancada/cli.mjs exportar --composicao N [--substituir] [--destino <pasta>] [--json]
+//   node Tools/Bancada/cli.mjs exportar --composicao N --habilidade [--substituir] [--destino <pasta>] [--json]
+//       (F2-E5: o efeito composto da habilidade → Client/Assets/Efeitos/Habilidades/<id>.json, que o jogo só usa com
+//        MU_HABILIDADE_COMPOSTA=1; sem --habilidade a composição de habilidade continua recusada)
 //        (recusa com erro objetivo; grava Client/Assets/Efeitos/Composicoes/<clipe>.json; --destino: só para teste)
 //
 // Sai com código 0 quando mediu (medir não falha por medida fora: isso é informação), 1 em erro de uso ou de leitura
@@ -170,6 +173,8 @@ function args(argv) {
     if (!a.startsWith('--')) { o._.push(a); continue; }
     const k = a.slice(2);
     if (['json', 'substituir', 'aplicar'].includes(k)) o[k] = true;
+    // F2-E5: --habilidade sem valor (exportar --habilidade): vale true; com valor continua o id (criar-composicao --habilidade 902)
+    else if (k === 'habilidade' && (i + 1 >= argv.length || argv[i + 1].startsWith('--'))) o[k] = true;
     else { if (i + 1 >= argv.length) throw new Error(`falta o valor de ${a}`); o[k] = argv[++i]; }
   }
   return o;
@@ -189,8 +194,8 @@ function principal(argv) {
   const indice = L.lerIndice();
   if (cmd === 'godot-pedido') return godotPedidoCli(indice, o);
   if (cmd === 'criar-composicao') {
-    const hab = o.habilidade === undefined ? null : Number(o.habilidade);
-    if (hab !== null && (!Number.isInteger(hab) || hab < 1)) throw new Error(`--habilidade: id inteiro da habilidade (${o.habilidade})`);
+    const hab = o.habilidade === undefined ? null : o.habilidade === true ? NaN : Number(o.habilidade);
+    if (hab !== null && (!Number.isInteger(hab) || hab < 1)) throw new Error(`--habilidade: id inteiro da habilidade (${o.habilidade === true ? 'faltou o id' : o.habilidade})`);
     if (hab === null && !o.clipe) throw new Error('--clipe ou --habilidade é obrigatório');
     const r = EX.criar(indice, { clipe: o.clipe ?? null, direita: idArma(o.direita), esquerda: idArma(o.esquerda), habilidade: hab }, opP);
     const jan = Object.entries(r.janelas.janelas).map(([l, j]) => `${l} ${j.inicio}–${j.fim} (${(j.inicio_s * 1000).toFixed(0)}–${(j.fim_s * 1000).toFixed(0)} ms)`).join('; ');
@@ -200,10 +205,18 @@ function principal(argv) {
   }
   if (cmd === 'exportar') {
     if (!o.composicao) throw new Error('--composicao é obrigatório');
-    const r = EX.exportar(indice, o.composicao, { ...opP, substituir: !!o.substituir, destino: o.destino });
+    // F2-E5: --habilidade (sozinho, ou com o id para conferir) exporta o efeito composto da habilidade para a pasta dela
+    let hab;
+    if (o.habilidade !== undefined && o.habilidade !== true) {
+      hab = Number(o.habilidade);
+      if (!Number.isInteger(hab) || hab < 1) throw new Error(`--habilidade: sozinho, ou com o id inteiro da habilidade (${o.habilidade})`);
+    } else hab = o.habilidade;
+    const r = EX.exportar(indice, o.composicao, { ...opP, substituir: !!o.substituir, destino: o.destino, habilidade: hab });
     console.log(o.json ? JSON.stringify({ ok: true, ...r }, null, 1)
       : `Exportada: ${r.composicao} (revisão ${r.revisao}) → ${r.arquivo}${r.substituiu ? ' (por cima)' : ''} · ${r.bytes} bytes · sha256 ${r.sha256} · ${P.textoContagem ? P.textoContagem(r.contagem) : JSON.stringify(r.contagem)}`
-        + (r.o_jogo_ignora.length ? `
+        + (r.habilidade !== undefined
+          ? `\nEfeito composto da habilidade ${r.habilidade} (${r.clipe_no_jogo}): o jogo só o usa com MU_HABILIDADE_COMPOSTA=1.${r.o_jogo_ignora.length ? ` O jogo não usa deste arquivo: ${r.o_jogo_ignora.join('; ')}.` : ''}\nA exportação não garante que o jogo aceite o arquivo (o leitor do jogo não roda aqui): o teste no jogo é que prova.`
+          : r.o_jogo_ignora.length ? `
 O jogo de hoje lê deste arquivo só os rastros; ficam de fora: ${r.o_jogo_ignora.join('; ')}.` : ''));
     return 0;
   }
@@ -326,6 +339,9 @@ function compararAMaoCli(o) {
     console.log(`${n} ${c.lados[0]} × ${c.lados[1]}: ${c.texto_contagem}`);
     for (const x of c.registros.filter((y) => y.estado === 'fora')) console.log(`  [fora] ${x.classe} · ${x.nome}${x.id ? ' · ' + x.id : ''}: ${typeof x.valor === 'number' ? x.valor.toPrecision(4) : '–'} (tolerância ${x.tolerancia ?? '–'} ${x.unidade})${x.evidencia?.quadro !== undefined ? ` · quadro ${x.evidencia.quadro}` : ''}${x.evidencia?.nota ? ' · ' + x.evidencia.nota : ''}`);
     if (n !== 'C1') for (const x of c.registros.filter((y) => y.lacuna)) console.log(`  [lacuna ${x.lacuna}] ${x.nome}${x.id ? ' · ' + x.id : ''}: ${typeof x.valor === 'number' ? x.valor.toPrecision(4) + ' ' + x.unidade : 'sem número'}`);
+    // F2-E5: de onde veio o material do lado da composição (o nó do composto, a composição, ou os padrões do material)
+    if (n === 'C2' && R.material_do_lado_composto) console.log(`  material do lado composto: ${R.material_do_lado_composto.texto}`);
+    if (n === 'C3' && R.material_do_lado_da_bancada) console.log(`  material do lado da bancada: ${R.material_do_lado_da_bancada.texto}`);
   }
   console.log(`Gravado: ${r.arquivos.json}
          ${r.arquivos.md}`);

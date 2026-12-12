@@ -619,7 +619,7 @@ O ponto da luz é a âncora **no instante do disparo** e fica parado no mundo (n
 node Tools/Bancada/cli.mjs criar-composicao --habilidade 902 --direita 903 [--pasta <dir>] [--json]
 ```
 
-Grava a composição padrão **da habilidade**: o clipe que o jogo toca nela (na postura da arma), um rastro só (a mão direita, como `StartSkillTrail`), sem alvo e sem rajada, raiz com `habilidade` e `versao_menor: 2`, todo valor com origem "regra". Com `--json` devolve também a composição gravada (`composicao`). Nunca grava por cima (como o `--clipe`). **O `exportar` recusa composição de habilidade** (campo `habilidade` na raiz): o jogo só lê da pasta dele o rastro do ataque normal (`AttackTrailTable`), então um `SkillThrust.json` lá não mudaria nada e passaria a constar entre os exportados; fica recusado até a entrega que ligar a habilidade no jogo. Numa composição de ataque com clarão, rajada, alvo ou `saturar`/`miolo`, o `exportar` grava e **diz o que o jogo de hoje ignora** (`o_jogo_ignora`, os mesmos itens que o `AttackTrailTable` anota em `LeftOut`).
+Grava a composição padrão **da habilidade**: o clipe que o jogo toca nela (na postura da arma), um rastro só (a mão direita, como `StartSkillTrail`), sem alvo e sem rajada, raiz com `habilidade` e `versao_menor: 2`, todo valor com origem "regra". Com `--json` devolve também a composição gravada (`composicao`). Nunca grava por cima (como o `--clipe`). **O `exportar` sem `--habilidade` recusa composição de habilidade** (campo `habilidade` na raiz): da pasta dos rastros o jogo só lê o rastro do ataque normal (`AttackTrailTable`), então um `SkillThrust.json` lá não mudaria nada e passaria a constar entre os exportados. O efeito composto de uma habilidade tem a pasta dele e vai para lá com `exportar --habilidade` (F2-E5, ver "Formato 1.4 e F2-E5"). Numa composição de ataque com clarão, rajada, alvo ou `saturar`/`miolo`, o `exportar` grava e **diz o que o jogo de hoje ignora** (`o_jogo_ignora`, os mesmos itens que o `AttackTrailTable` anota em `LeftOut`).
 
 | Valor | De onde vem |
 |---|---|
@@ -701,6 +701,7 @@ Uma trilha com `bloco: "peca"`. Todo valor é `{ valor, origem }`; os campos de 
 | `escala` | `{ valor: CURVA, origem }` | fator (1 = o tamanho do catálogo, ou o da arma na mão) | 0 a 10 | 1 |
 | `opacidade` | `{ valor: CURVA, origem }` | 0 a 1 | 0 a 1 | 1 |
 | `material` | `{ valor: "brilho" \| "brilho_frente" \| "sombra" \| "proprio", origem }` | — | `proprio` só com `arma`; no catálogo, um dos `materiais` da entrada | o validador aceita; **ao normalizar e ao gravar a bancada escreve sempre**: no catálogo o `material_padrao` da entrada, na arma `proprio`, origem "proposta" |
+| `material_parametros` | `{ borda?, miolo?, ponta? }`, cada um `{ valor, origem }` (formato 1.4, F2-E5) | 0 a 1 | na `sombra` só `borda`; **não pode existir** com `proprio` | os padrões do material: 0,6; 0,6; 0 (na `sombra`, borda 0,5). Ver "Formato 1.4 e F2-E5" |
 | `cor` | `{ valor: GRADIENTE, origem }` | — | **não pode existir** com `proprio` | `#ffffff` |
 | `forca` | `{ valor: CURVA, origem }` | brilho (multiplica a cor) | 0 a 4; **não pode existir** com `proprio` | 1 |
 | `revelar` | `{ valor: CURVA, origem }` | o `reveal` do shader de brilho (2 = inteira) | 0 a 2 | 2 |
@@ -827,9 +828,11 @@ Teste: `node testes/validar_f2e3.mjs` (contas à mão e por uma conta à parte, 
 
 ## F2-E4: a Estocada (902) como prova de ferramenta
 
-**O que é.** `composicoes/Prova_Estocada_902_903.json` descreve, no formato 1.3, o efeito que o jogo já faz à mão para a Estocada (`Client/Scripts/Effects/WeaponStrikeVfx.cs`, estilo `Lunge`), com alvo a 2,0 m, golpe a 1× e gráficos no Alto. Serve para medir se a ferramenta (formato, bancada, adaptador) consegue reproduzir em números um efeito que existe. **Não é arte nem efeito aprovado (#217): reproduzir em números não é aprovação**, e o jogo continua usando o efeito feito à mão (nada chama o adaptador). As seis composições de ataque e as seis exportadas não mudaram.
+**O que é.** `composicoes/Prova_Estocada_902_903.json` descreve o efeito que o jogo já faz à mão para a Estocada (`Client/Scripts/Effects/WeaponStrikeVfx.cs`, estilo `Lunge`), com alvo a 2,0 m, golpe a 1× e gráficos no Alto. Serve para medir se a ferramenta (formato, bancada, adaptador) consegue reproduzir em números um efeito que existe. **Não é arte nem efeito aprovado (#217): reproduzir em números não é aprovação**, e o jogo continua usando o efeito feito à mão (na F2-E4 nada chamava o adaptador; a F2-E5 o liga atrás de uma chave que nasce desligada). As seis composições de ataque e as seis exportadas não mudaram.
 
-**A composição.** Versão menor 3, 12 trilhas (o teto é 16). Os 12 ids são interface fechada com o ajudante do Godot:
+**Esta seção conta a F2-E4 (a composição na revisão 2, formato 1.3).** A F2-E5 regravou a prova (revisão 3, formato 1.4): a lança e os sulcos passaram a seguir o alvo e cada peça ganhou `material_parametros`. O que mudou está em "Formato 1.4 e F2-E5", mais abaixo; onde esta seção diz L1 ou L6 como lacuna aberta, vale o que está lá.
+
+**A composição.** Versão menor 3 na F2-E4 (4 desde a F2-E5), 12 trilhas (o teto é 16). Os 12 ids são interface fechada com o ajudante do Godot:
 
 | Id | Bloco | O que é no jogo | De onde vêm os números |
 |---|---|---|---|
@@ -838,11 +841,11 @@ Teste: `node testes/validar_f2e3.mjs` (contas à mão e por uma conta à parte, 
 | `faiscas` | rajada | 8 faíscas, vida 0,3, direção (−1; 0,5; 0), abertura 45, velocidade 4 a 7, gravidade 5 | `:50, :136, :261-269` |
 | `lanca`, `lanca_xray` | peça `lanca` {1,2; 0,42} | a lança e o raio-x dela (opacidade × 0,25, material `brilho_frente`, 0,05 m adiante) | `:128-135, :299-304`; `Vfx.cs:143-156` |
 | `pulso`, `pulso_xray` | peça `anel` {0,26; 0,09} | o anel 0,35 m antes do acerto, de pé, que nasce 0,029167 s depois do acerto | `:138-140, :307-313` |
-| `sulco_escuro`, `sulco_luz` | peça `risco_chao` {1,25; 0,34} e {1,25; 0,12} | os dois riscos no chão, de 0,85 m à frente do herói | `:143-147, :322-326` |
+| `sulco_escuro`, `sulco_luz` | peça `risco_chao` {1,25; 0,34} e {1,25; 0,12} | os dois riscos no chão, de 0,85 m à frente do herói com o alvo a 2,0 m (1,15 m antes do alvo) | `:143-147, :322-326` |
 | `marca`, `marca_xray` | peça `anel` {0,22; 0,06} | o anel do acerto | `:153-155, :316` |
 | `halo` | peça `esfera` {0,15} | a esfera do acerto | `:258, :318-319` |
 
-Todas as peças usam o relógio `real_s`, `seguir: false`, disparo no `acerto` e a vida do efeito (0,40 s). Cada valor que vem do código do jogo tem a origem "regra" e a nota da trilha cita arquivo e linha; são "proposta": o comprimento do `lanca_xray` (até a medida no Godot, ver L2), o tamanho e a semente das faíscas (a rajada não tem a malha `Streak` nem o sorteio do Godot, ver L5), a altura e o raio do alvo. Âncoras: as quatro do `criar-composicao`, mais `lanca_cauda` e `lanca_xray_cauda` (herói), `sulco` (herói), `alvo_golpe` e `alvo_pulso` (alvo). O anel de pé usa `base [−90, 0, −90]`, que é a `Basis(direita, frente, cima)` do jogo.
+Todas as peças usam o relógio `real_s`, `seguir: false`, disparo no `acerto` e a vida do efeito (0,40 s). Cada valor que vem do código do jogo tem a origem "regra" e a nota da trilha cita arquivo e linha; são "proposta": o comprimento do `lanca_xray` (até a medida no Godot, ver L2), o tamanho e a semente das faíscas (a rajada não tem a malha `Streak` nem o sorteio do Godot, ver L5), a altura e o raio do alvo. Âncoras: as quatro do `criar-composicao`, mais `lanca_cauda`, `lanca_xray_cauda` e `sulco` (do herói na F2-E4; do alvo desde a F2-E5), `alvo_golpe` e `alvo_pulso` (alvo). O anel de pé usa `base [−90, 0, −90]`, que é a `Basis(direita, frente, cima)` do jogo.
 
 `medir --composicao Prova_Estocada_902_903`: 0 erro objetivo; `peca.aparece` dentro nas 9 peças; 57 dentro, 1 fora, 79 medidas, 2 artísticos. O "fora" é o aviso técnico `rajada.longe_da_lamina` (0,43 m contra 0,30): é um fato do efeito do jogo (as faíscas nascem no peito do alvo, e a Estocada passa a ponta 0,15 m do alvo), não um defeito da prova.
 
@@ -894,7 +897,7 @@ O `shader` pode vir como caminho, com ou sem o prefixo (`res://…/vfx_brilho_fr
 | `a_mao.peca_revelar` | diferença do revelar | 0,00001 |
 | `a_mao.peca_malha` | maior diferença entre os 6 números da caixa `[canto mínimo, tamanho]`; a caixa do catálogo da bancada entra com a espessura que o Godot dá à malha plana (ver "A rodada real") | 0,000001 m |
 | `a_mao.peca_vertices` | diferença do número de vértices | 0 |
-| `a_mao.peca_material` | 1 se o tipo é outro; senão a maior diferença entre os parâmetros e os padrões do catálogo (`MATERIAL_DO_CATALOGO`) | 0,000001 |
+| `a_mao.peca_material` | 1 se o tipo é outro; senão a maior diferença entre os parâmetros (`edge_soft`, `core_white`, `tip_boost`) dos dois lados. Desde a F2-E5: lado da bancada, os `material_parametros` da composição; lado composto, os do **nó** (o `material` do `medido.json`); sem isso, os padrões do material | 0,000001 |
 | `a_mao.luz_aceso`, `luz_energia`, `luz_alcance`, `luz_ponto`, `luz_cor` | acesa = `aceso` e energia > 0 (luz com energia 0 não ilumina); energia só onde os dois lados têm a luz acesa | igual · 0,00001 · 0 · 0,005 m · 0,0025 |
 | `a_mao.faiscas_quantidade`, `_vida`, `_direcao`, `_abertura`, `_velocidade`, `_gravidade` | a configuração da rajada contra a das partículas | 0 · 0,000001 s · 0,01° · 0,0001° · 0,00001 · 0,00001 |
 | `a_mao.faiscas_sem_par` | o amortecimento e a malha das partículas, que a rajada não tem | medida (L5) |
@@ -903,27 +906,31 @@ Origem, giro, escala, alfa, cor, revelar, malha, vértices e material só são c
 
 **Classes.** Por (métrica, id): se algum quadro está fora **sem** lacuna que o explique, o registro sai "fora" (aviso técnico; erro objetivo só nas três de cima) e vira um **achado** numerado (A1, A2…); senão, se algum quadro está fora **explicado** por lacuna, sai como **medida sem referência** com o número da lacuna, sem julgamento; senão "dentro". Os vértices da esfera contra o substituto da bancada (C3) saem como medida sem lacuna: a esfera do jogo é uma `SphereMesh` com índice e o substituto é de triângulos soltos; na C2, contra a malha que o adaptador monta, são comparados como os outros.
 
-### Lacunas do formato 1.3 (L1 a L11) e a regra de cada uma
+### Lacunas do formato (L1 a L12) e a regra de cada uma
 
-Uma lacuna é uma diferença **prevista** entre o efeito do jogo e o que o formato 1.3 consegue descrever. Para um "fora" sair como medida, a regra da lacuna tem de valer **para aquela grandeza, naquela peça, naquele quadro** (`REGRAS_DE_LACUNA`); um fora qualquer não serve.
+Uma lacuna é uma diferença **prevista** entre o efeito do jogo e o que o formato consegue descrever (a tabela nasceu com o formato 1.3; a F2-E5 fechou a L1 e a L6 e trouxe a L12). Para um "fora" sair como medida, a regra da lacuna tem de valer **para aquela grandeza, naquela peça, naquele quadro** (`REGRAS_DE_LACUNA`); um fora qualquer não serve.
 
 | Lacuna | O que é | Regra (grandeza · peças · condição) |
 |---|---|---|
-| L1 | os parâmetros do material por peça (edge, core e tip do `Glow`; a borda do `Dark`) | `a_mao.peca_material` · todas · o **tipo** é o mesmo nos dois lados (tipo trocado continua fora) |
-| L2 | o filho do raio-x herda a escala do pai (os 0,05 m crescem até 0,054) e o comprimento da malha do raio-x é arredondado pelo jogo | `a_mao.peca_origem` · as `_xray` com o pai visível · tirando `(escala do pai no feito à mão − 1) × (origem do raio-x − origem do pai, no lado A)`, o resto cabe na tolerância · e `a_mao.peca_malha` · as `_xray` de `lanca` · a caixa é a da mesma lança com 0,1 m a mais ou a menos |
+| L1 | os parâmetros do material por peça (edge, core e tip do `Glow`; a borda do `Dark`). **Fechada pelo formato 1.4** (`material_parametros`): só continua lacuna na peça que não traz o campo | `a_mao.peca_material` · as peças **sem** `material_parametros` na composição · o **tipo** é o mesmo nos dois lados (tipo trocado continua fora). Com o campo escrito, material diferente é achado, não lacuna |
+| L2 | o filho do raio-x herda a escala do pai (os 0,05 m crescem até 0,054) e o comprimento da malha do raio-x é arredondado pelo jogo. **Fora de 2,0 m** o raio-x da lança começa noutro ponto e não encurta (limitação à vista com a chave ligada: ver "A prova regravada"); isso não tem número aqui, as comparações são a 2,0 m | `a_mao.peca_origem` · as `_xray` com o pai visível · tirando `(escala do pai no feito à mão − 1) × (origem do raio-x − origem do pai, no lado A)`, o resto cabe na tolerância · e `a_mao.peca_malha` · as `_xray` de `lanca` · a caixa é a da mesma lança com 0,1 m a mais ou a menos |
 | L3 | o anel do jogo tem 32 fatias; o catálogo, 64 | `a_mao.peca_vertices` · as de `anel` · o feito à mão tem os vértices de 32 fatias (192, 6 por fatia), o lado da composição os de 64 (384), **e** a caixa da malha é igual; outro número de fatias (48, por exemplo) sai fora. A evidência traz as fatias dos dois lados |
 | L4 | `SortingOffset −1` do sulco escuro | sem número: o medido não o lê |
 | L5 | faíscas: o sorteio do Godot, o amortecimento, a malha `Streak`, a rampa de 3 cores | `a_mao.faiscas_sem_par` sai sempre como medida, com o amortecimento e a malha na evidência |
-| L6 | comprimento da lança, instante do pulso e sulco dependem da distância do alvo | sem número: as comparações são de uma distância só (2,0 m) |
+| L6 | comprimento da lança, instante do pulso e sulco dependem da distância do alvo. **Fechada para a lança, o sulco e o pulso, com alcance a partir de 1,45 m** (F2-E5: âncoras no alvo); **não para o raio-x da lança** (L2); abaixo disso o feito à mão encurta a lança e a composta não | sem número: as comparações são de uma distância só (2,0 m) |
 | L7 | o `atraso_s` do pulso é contado no clipe; no jogo é tempo real | sem número: as comparações são a 1×, onde os dois coincidem |
 | L8 | o degrau do revelar (1,05 → 2) em 0,05 s | `a_mao.peca_revelar` · as peças com duas chaves do revelar a 0,00001 s ou menos · o quadro cai **dentro** do degrau |
 | L9 | o alfa da cor dobrado na opacidade | `a_mao.peca_fade_cru` · todas · o alfa efetivo é igual dentro da tolerância |
 | L10 | o rastro nasce no `Game`, não no efeito | sem número: o medido feito à mão não lê o rastro |
 | L11 | peça sem orientação própria fica nos eixos do **mundo**, não nos do herói (na Estocada, só o halo, que é esfera: sem efeito visível). Achada na rodada real | `a_mao.peca_giro` · as de `esfera` (na Estocada, só o `halo`) · as duas coisas, dentro da tolerância de orientação: no feito à mão a orientação é a da raiz do efeito (`efeito.colunas` do medido) **e** no lado da composição a peça está nos eixos do herói (sem giro). A peça composta girada sai fora. A evidência traz os dois giros |
 
-`comparacao_a_mao.json` traz `lacunas`: as onze, com as regras, quantos registros cada comparação marcou com ela e, nas quatro sem número, o porquê.
+| L12 | alvo em outro nível: o alvo da composição não tem altura de centro; o feito à mão usa o desnível real entre o herói e o alvo (contrato da F2-E5) | sem número: as comparações são em chão plano |
+
+`comparacao_a_mao.json` traz `lacunas`: as doze, com as regras, quantos registros cada comparação marcou com ela e, nas cinco sem número, o porquê.
 
 ### A rodada real no Godot (2026-12-11)
+
+(A rodada da F2-E4, com a composição na revisão 2. A da F2-E5 pede o pedido novo: ver "Formato 1.4 e F2-E5".)
 
 Godot 4.7.2, os 25 quadros do clipe, alvo a 2,0 m, 1×, gráficos no Alto; o efeito feito à mão ficou vivo em 12 quadros (8 a 19), as 8 posições foram mapeadas e o raio-x da lança deu 1,2 m. Resultado do `comparar-a-mao`:
 
@@ -945,9 +952,9 @@ A primeira passada da rodada deu 1 fora na C2 e 11 na C3. Nenhum era diferença 
 
 ### O que nenhuma das três comparações prova
 
-A aparência (material, raio-x, partícula em voo: só o Diretor); outra distância de alvo; outra velocidade do golpe; que o jogo chame o adaptador (não chama); que o efeito esteja aprovado.
+A aparência (material, raio-x, partícula em voo: só o Diretor); outra distância de alvo; outra velocidade do golpe; que o jogo toque o efeito composto (essa é a prova da chave `MU_HABILIDADE_COMPOSTA`, no teste dentro do jogo); alvo em outro nível (L12) e alcance menor que 1,45 m; que o efeito esteja aprovado.
 
-**O material do lado composto, na C2.** O `medido.json` do modo composto traz só o **nome** do material de cada peça; os parâmetros desse lado vêm das constantes do catálogo (`MATERIAL_DO_CATALOGO`), não do nó que o adaptador montou. A grandeza `a_mao.peca_material` mede, na prática, "catálogo × jogo" nas duas comparações: se o adaptador criasse um material com outros parâmetros, a C2 não veria.
+**O material do lado composto, na C2.** Na F2-E4 o `medido.json` do modo composto trazia só o **nome** do material de cada peça, e os parâmetros desse lado vinham dos padrões do material (`MATERIAL_DO_CATALOGO`), não do nó: a grandeza media "padrões × jogo". Desde a F2-E5 o medido do composto traz o material **lido do nó** e a C2 compara nó com nó; quando não traz (medido antigo), continua valendo o padrão, e a saída diz em quais peças (`material_do_lado_composto`, e a linha "Material do lado composto" no texto).
 
 **As fotos da rodada.** As `a_mao_q*.png` e a `folha_a_mao.png` saem **sem faíscas** (o relógio do efeito fica parado para medir; no jogo elas existem) e **sem rastro** (L10: o rastro nasce no `Game`, não no efeito). Quem comparar as folhas a olho vê uma diferença que não é do efeito.
 
@@ -964,10 +971,133 @@ A aparência (material, raio-x, partícula em voo: só o Diretor); outra distân
 9. **Âncoras do `criar-composicao`.** A prova conserva as quatro (inclui `mao_dir` e `mao_esq`, que nenhuma trilha dela usa), para o rastro ser igual ao gerado.
 10. **L4, L6, L7 e L10** não têm número em nenhuma das três comparações.
 11. **L11** não estava no contrato: entrou depois da rodada real, por decisão da sessão principal.
-    **A `nota` da composição está vencida nesse ponto:** ela diz "lacunas L1 a L10" e já são L1 a L11. Não foi regravada de propósito: o sha256 do arquivo está preso ao pedido e à rodada real no Godot. Será acertada na próxima regravação, que pede novo pedido e nova rodada (F2-E5).
+    Na revisão 2 a `nota` da composição dizia "lacunas L1 a L10"; foi acertada nas regravações da F2-E5 (revisão 4: "L1 fechada (material_parametros); L2 a L12 abertas").
 12. **Espessura da caixa plana no Godot:** não é lacuna (o formato não tem nada a descrever); é um ajuste da comparação com a caixa do catálogo, com o número medido na rodada. Se outra versão do Godot guardar a caixa de outro jeito, a C3 acusa (fora) e o número tem de ser medido de novo.
 
 Teste: `node testes/validar_f2e4.mjs`.
+
+## Formato 1.4 e F2-E5: o caminho bancada → jogo para o efeito de uma habilidade
+
+A F2-E5 liga o efeito composto de uma habilidade dentro do jogo **atrás de uma chave que nasce desligada** (`MU_HABILIDADE_COMPOSTA=1`). O lado da bancada tem quatro partes: o formato 1.4, a prova regravada, a exportação da habilidade e a comparação com o material lido do nó. Continua **prova do caminho, não arte** (#217): nada aqui aprova efeito.
+
+### `material_parametros` (formato 1.4)
+
+Campo novo e opcional da **peça**, irmão de `material` (que continua um texto):
+
+```json
+"material": { "valor": "brilho", "origem": "regra" },
+"material_parametros": {
+  "borda": { "valor": 0.4, "origem": "regra" },
+  "miolo": { "valor": 0.5, "origem": "regra" },
+  "ponta": { "valor": 0.9, "origem": "regra" }
+}
+```
+
+| Parâmetro | No shader do jogo | Faixa | Padrão (o que vale sem ele) |
+|---|---|---|---|
+| `borda` | `edge_soft` (o 1º do `Vfx.Glow`; o 2º do `Vfx.Dark`) | 0 a 1 | 0,6 no `brilho` e no `brilho_frente`; 0,5 na `sombra` |
+| `miolo` | `core_white` (o 2º do `Vfx.Glow`) | 0 a 1 | 0,6 |
+| `ponta` | `tip_boost` (o 3º do `Vfx.Glow`) | 0 a 1 | 0 |
+
+- Cada parâmetro é opcional e tem a forma `{ valor, origem }` do resto da peça. O que falta vale o padrão do material (`composicao.js MATERIAL_PADRAO`, os padrões das fábricas de `Vfx.cs`; o teste lê o `.cs`). O normalizador **não** completa o que falta: o arquivo só diz o que alguém escreveu.
+- Na `sombra` só existe `borda`: `miolo` ou `ponta` é erro. Com material `proprio` (o da arma) o campo inteiro é erro.
+- Valor fora de 0 a 1, número puro no lugar de `{ valor, origem }`, o campo que não é objeto ou **chave desconhecida dentro do campo** (qualquer nome que não seja `borda`, `miolo` ou `ponta`): erro, nos dois validadores. É o único lugar do formato em que o desconhecido não é conservado: o leitor do jogo recusa a peça por essa chave (`EffectComposition.ReadPiece`) e, com a peça, a composição inteira da habilidade (`SkillEffectTable.Unfit`); sairia o efeito feito à mão, com um aviso só no log. Chave a mais **dentro** de um parâmetro (ao lado de `valor` e `origem`) continua conservada, com aviso.
+- **Versão menor:** o arquivo que usa o campo (mesmo vazio, `{}`) é gravado com `versao_menor: 4` e ganha a unidade `material_parametros`; o que não usa continua na versão que tinha. Os seis arquivos de ataque não mudam.
+- Validar e normalizar são iguais em `pagina/composicao.js` e `composicoes.py`; os casos estão em `testes/casos_composicao.json` ("v1.4:").
+- `composicao.js parametrosDoMaterial(trilha)` devolve os parâmetros resolvidos (`{ borda, miolo, ponta }`, `{ borda }` na sombra, `null` no `proprio`).
+
+**Na página.** O painel da peça mostra, depois de "Material", os campos que o material tem (três no brilho, só a borda na sombra, nenhum no `proprio`). Campo vazio = o arquivo não traz o parâmetro; o padrão aparece em cinza. Trocar o material tira os parâmetros que o novo não tem. **A página não desenha borda, miolo nem ponta:** a malha da peça aqui é um substituto sem os shaders do jogo (`vfx_pecas.js DESENHO_DO_MATERIAL` só escolhe mistura aditiva e "por cima de tudo"). Imitar os três pediria reescrever os shaders do jogo em three.js e conferi-los contra o Godot; não foi feito. Os parâmetros valem no jogo e na comparação com o Godot.
+
+### A prova regravada (revisões 3 e 4)
+
+`composicoes/Prova_Estocada_902_903.json` foi regravada duas vezes, pelo caminho normal (validar, normalizar, `gravar_revisao`; as revisões 2 e 3 estão em `composicoes/historico/Prova_Estocada_902_903/` e o registro de alterações tem cada passagem campo a campo). A revisão 3 fez os itens 1 e 2; a revisão 4 mudou só a nota (item 3):
+
+1. **Três âncoras passaram do herói para o alvo** (tipo `alvo`, ponto `base`, deslocamento nos eixos do herói): `lanca_cauda` [−1,05; 1,15; 0,15], `lanca_xray_cauda` [−1,00; 1,15; 0,15], `sulco` [−1,15; 0; 0]. Com o alvo de treino a 2,0 m os pontos são os de antes. Pelo código do efeito (`WeaponStrikeVfx.cs:128-147`), para alcance a partir de 1,45 m a cauda da lança fica 1,05 m antes do alvo, o sulco começa 1,15 m antes, o comprimento (1,2), o sulco (1,25) e o atraso do pulso (0,029167 s) não mudam: a lança e o sulco passam a acompanhar o alvo, e a **L6 fecha para alcance a partir de 1,45 m**.
+2. **`material_parametros` nas 9 peças**, com os números do código (origem "regra"): lança 0,4; 0,5; 0,9 · pulso 0,8; 0,6; 0 · marca 0,8; 0,8; 0 · sulco de luz 0,7; 0,6 (a ponta fica no padrão) · halo 0; 0,6 (idem) · sulco escuro borda 0,6. Cada raio-x tem os do pai (`Vfx.XrayPiece` cria o filho com `Glow(edgeSoft, core, tipBoost, onTop: true)`, `Vfx.cs:151`). A **L1 fecha**.
+3. **A nota** da raiz. Na revisão 3 dizia "lacunas L1 a L12", o que estava errado (a L1 fechou). A **revisão 4 mudou só a nota**: a composição das duas é igual em todo o resto, e o `medir` dá os mesmos 139 registros, com os mesmos estados e valores. A nota de hoje: "L1 fechada (material_parametros); L2 a L12 abertas (a L6 só fecha para lança, sulco e pulso, alcance a partir de 1,45 m); exportada para o jogo atrás de MU_HABILIDADE_COMPOSTA, desligada; prova do caminho, não é arte nem efeito aprovado (#217). O raio-x da lança só é o do jogo com o alvo a 2,0 m (L2): no jogo começa a 1,0 m do herói e encurta." As notas das trilhas dizem L1 e L6 fechadas.
+
+O resto (curvas, cores, parâmetros das malhas, tempos, rastro, luz, faíscas, alvo) é o da revisão 2, valor por valor. O `medir` dá os mesmos 139 registros (57 dentro, 1 fora, 79 medidas, 2 artísticos; o "fora" é o mesmo `rajada.longe_da_lamina`).
+
+**Os pontos a 2,0 m.** O esperado dos 25 quadros da revisão 2 e o de hoje têm a mesma estrutura; 100 números diferem, todos pelo mesmo motivo: `2,0 + (−1,15)` no double dá `0,8500000000000002` e não `0,85` (o X do sulco: a âncora, as duas peças e o ponto na tela, em cada quadro). É 2,2e-16 m; em float32, a conta do Godot, a diferença é zero. Nenhum outro ponto muda.
+
+**Limitação à vista com a chave ligada: o raio-x da lança fora de 2,0 m (classe L2).** No jogo o raio-x da lança começa a `XrayFrom` (1,0 m) do **herói**, não a uma distância fixa do alvo, e a malha dele encurta (`Vfx.XrayPiece`, `skip`). A âncora `lanca_xray_cauda` (1,00 m antes do alvo) só coincide com o jogo com o alvo a 2,0 m. A prova e as três comparações são a 2,0 m, onde a diferença não aparece; **com `MU_HABILIDADE_COMPOSTA=1` ela aparece na tela a qualquer outra distância:**
+
+| Alvo a | Raio-x composto começa a | No jogo começa a | Comprimento no jogo (o composto tem sempre 1,2) |
+|---|---|---|---|
+| 1,45 m | 0,45 m do herói | 1,00 m | 0,6 |
+| 1,6 m | 0,60 m | 1,00 m | 0,8 |
+| 2,0 m | 1,00 m | 1,00 m | 1,2 |
+| 3,0 m | 2,00 m | 1,95 m | 1,2 |
+| 5,0 m | 4,00 m | 3,95 m | 1,2 |
+
+Com o alvo a menos de 2,0 m o raio-x composto começa mais perto do herói do que o jogo deixa e não encurta: a 1,6 m ele começa a 0,60 m do herói, com 1,2 m; o do jogo começa a 1,00 m, com 0,8 m (a regra do jogo existe para o raio-x não riscar as costas do herói visto de costas). Com o alvo a mais de 2,05 m ele começa 0,05 m depois do que o jogo faz e passa 5 cm da ponta. É a **L2** (raio-x), que continua lacuna: o formato não tem "começa a X do herói, mas termina no alvo". **"A L6 fecha a partir de 1,45 m" vale para a lança, o sulco e o pulso, não para o raio-x da lança.** Os números estão conferidos em `testes/validar_f2e5.mjs` contra as contas de `WeaponStrikeVfx.cs`; o teste dentro do jogo mede a cauda e a ponta do raio-x dos dois lados a cada distância.
+
+**Ficam como lacuna:** L2, L3, L4, L5, L7, L8, L9, L10, L11 e a nova **L12** (alvo em outro nível). **Limitação:** alcance menor que 1,45 m (o feito à mão encurta a lança e segura o sulco; a composta poria a cauda atrás do que o jogo deixa).
+
+### Exportar o efeito de uma habilidade
+
+    node Tools/Bancada/cli.mjs exportar --composicao Prova_Estocada_902_903 --habilidade [--substituir] [--destino <pasta>] [--json]
+
+Grava `Client/Assets/Efeitos/Habilidades/<id da habilidade>.json` (o caminho está só em `carregar.mjs HABILIDADES_DO_JOGO`; o jogo lê `res://Assets/Efeitos/Habilidades/<id>.json` e só usa o arquivo com `MU_HABILIDADE_COMPOSTA=1`). O arquivo é a composição como está gravada mais `origem_bancada` (`composicao`, `revisao`, `sha256` do arquivo de origem, `exportado_em`, `habilidade`, `clipe_no_jogo`, `contagem`). **Ninguém escreve esse arquivo à mão.**
+
+- `--habilidade` vai sozinho (o id é o da composição) ou com o id, que então tem de ser o dela.
+- **Sem `--habilidade` a composição de habilidade continua recusada** (a pasta dos rastros de ataque só recebe ataque normal).
+- Exige: `habilidade` inteira na raiz; o evento de acerto; o clipe igual ao que a habilidade toca com as armas da composição (`AnimationRules.SkillClip`, lido dos `.cs`); ao menos uma peça, rajada ou clarão ligado (o jogo ignora os rastros: uma composição só de rastro deixaria a habilidade sem efeito nenhum com a chave ligada); e nada do que faria o jogo recusar a composição inteira (a lista abaixo).
+- Como na exportação de ataque: mede e recusa com erro objetivo; arquivo que existe só com `--substituir`.
+- O resultado traz `o_jogo_ignora` (`exportar.mjs oJogoIgnoraHabilidade`): as trilhas `rastro` (o rastro da habilidade continua o do jogo, `StartSkillTrail`), a `distancia` e a `lateral` do alvo de treino (no jogo valem as do alvo real; a altura e o raio continuam os da composição) e trilhas de bloco desconhecido.
+
+**O que a exportação confere contra o jogo, e o que não consegue conferir.** O jogo aceita o efeito composto **inteiro ou não aceita** (`SkillEffectTable.Unfit`): uma peça, rajada ou clarão ligado que o leitor dele deixa de fora derruba a composição, e a habilidade sai com o efeito feito à mão, com um aviso só no log. O validador da bancada **conserva** formas que esse leitor recusa (o desconhecido e o reservado); por isso o `exportar --habilidade` passa também por `exportar.mjs oJogoRecusaria` e recusa, dizendo a trilha, o motivo e a regra:
+
+| Regra do jogo (`SkillEffectTable.cs`, `EffectComposition.cs`) | A exportação confere? | Como |
+|---|---|---|
+| o nome do arquivo é o número da habilidade | sim | o arquivo é sempre `<habilidade da composição>.json` |
+| `habilidade` da raiz igual ao nome do arquivo, inteira de 1 a 999999 | sim | o validador e `conferirHabilidade` |
+| tem evento de acerto | sim | `conferirHabilidade`; regra `acerto` |
+| o acerto é uma fração de 0 a 1 | sim | regra `acerto_fora` (o validador aceita de −1 a 2) |
+| o jogo tem a habilidade (`SkillCatalog.Templates`) e ela tem clipe (`AnimationRules.SkillClip`) | sim, pelo texto dos `.cs` | a tabela das habilidades que a bancada lê do código (`habilidadeDe`) |
+| `nome_no_jogo` (sem ele, `clipe`) igual ao clipe que o jogo pede | sim | regra `clipe`; e o `clipe` tem de ser o que toca por trás desse nome com as armas da composição |
+| peça ligada recusada pelo `ReadPiece`: fonte sem `catalogo` nem `arma`, nome fora do catálogo, arma, `quando` ou `onde` de forma desconhecida, relógio, eixo do giro ou material desconhecido, forma de trecho desconhecida numa curva, `esconder_original: true` | sim | regra `peca` (`composicao.js desconhecidoNaTrilha`) |
+| peça ligada com nome em `fonte.parametros` que a peça do catálogo não tem | sim | regra `parametro` (o validador conserva) |
+| peça ligada com chave desconhecida em `material_parametros` | sim | erro do validador (e regra `material`) |
+| peça ligada mal escrita no resto (falta campo, tipo errado, número fora da faixa ou que não é finito, `proprio` fora da arma, `cor` ou `forca` com `proprio`, chaves de curva fora de ordem, `repetir` com uma chave só, relógio da curva diferente do da peça) | sim | erro do validador: a composição inválida nem é lida |
+| rajada ligada recusada pelo `ReadBurst`: `quando` ou `onde` de forma desconhecida, lado do contato ou direção desconhecidos | sim | regra `rajada` |
+| clarão ligado recusado pelo `ReadFlash`: `quando` ou `onde` de forma desconhecida, `onde.contato`, `onde.seguir: true`, relógio da curva que não é `real_s`, forma de trecho desconhecida | sim | regra `clarao` |
+| nenhuma peça, rajada ou clarão ligado | sim | `conferirHabilidade`; regra `vazio` |
+| erro de leitura (o `Parse` lança e a composição é inválida) no que o validador conserva sem olhar por dentro: evento de tipo desconhecido com `em` que não é `{ valor: número }`; âncora de tipo desconhecido com `deslocamento` que não é `[x, y, z]` | sim | regra `leitura` |
+| os nomes que o leitor conhece (catálogo de peças e parâmetros, materiais, relógios, eixos, formas de trecho, direções) e a versão menor que ele lê | no teste, não na hora de exportar | `validar_f2e5.mjs` abre os `.cs` e compara com as listas da bancada |
+| âncora que não resolve (tipo, lado ou ponto desconhecido; osso que não existe; arma que o golpe não tem) | não é recusa do jogo: ele aceita a composição e a trilha não aparece | o `medir` recusa (`efeito.ancoras_resolvem`, erro objetivo), com o esqueleto e as armas da bancada |
+
+Trilha **desligada** não é lida pelo jogo e não conta: forma reservada numa trilha desligada não impede a exportação. Trilha de bloco desconhecido também não recusa (o jogo só avisa); ela aparece em `o_jogo_ignora`.
+
+**O que a exportação NÃO consegue conferir:** (1) o leitor do jogo **não roda aqui**: as regras acima foram lidas do código e o teste confere que o texto continua lá, não que o leitor faz o que o texto diz; (2) o que o leitor do jogo recusar por um motivo que não está nessa lista (uma regra nova, ou diferença de leitura de número entre o JSON do jogo e o da bancada); (3) o que só existe com o jogo rodando: o osso no esqueleto do jogo, a arma na mão, o alvo real, o arquivo dentro do pacote do jogo; (4) que a chave esteja ligada e o efeito apareça. **A exportação não garante que o jogo aceite o arquivo: o teste no jogo é que prova** (o comando diz isso ao gravar). Com a chave ligada, o log do jogo lista o que foi aceito e o que foi recusado.
+
+**O teste dentro do jogo** (`Tools/Efeitos/habilidade_composta_jogo.gd`, da sessão principal; a bancada não o roda): roda o golpe a **1,25×**, a velocidade real da Estocada no herói do teste; **nenhuma outra velocidade foi exercitada**. A árvore de referência do efeito feito à mão é o `WeaponStrikeVfx.Play` **chamado direto na mesma rodada**, não uma árvore gravada antes.
+
+Hoje a pasta tem um arquivo só, `902.json` (a prova, revisão 4).
+
+### A comparação com o material lido do nó
+
+No `comparar-a-mao`:
+
+- **C2 (composto × feito à mão):** o material do lado composto vem do **nó** que o adaptador montou, quando o `medido.json` traz, por peça, `material: { shader, edge_soft, core_white, tip_boost, cor? }` (a mesma forma do `medido_a_mao.json`). Medido que traz só o nome (a forma antiga): valem os padrões do material, e a saída diz em quais peças.
+- **C3 (bancada × feito à mão):** o lado da bancada usa os `material_parametros` da composição (o que falta, o padrão).
+- **L1:** onde os parâmetros batem, `a_mao.peca_material` sai **"dentro"**. A regra da L1 só explica a peça cuja composição não traz `material_parametros`; com o campo escrito, material diferente é **achado** (fora, aviso técnico), não lacuna.
+- A saída diz de onde veio o material de cada lado: `material_do_lado_composto` e `material_do_lado_da_bancada` no JSON (`{ no, composicao, catalogo, texto }`), uma linha em cada no texto do comando e no `.md`.
+- A C1 não mudou (o esperado não traz os parâmetros do material; as 34 tolerâncias antigas são as mesmas).
+
+A rodada real da F2-E5a (2026-12-12, rodada pela sessão principal com a revisão 3) deu os números que o ensaio previa: C1 111 dentro, 0 fora; C2 104 dentro, 0 fora, 12 medidas (L3 nos 4 anéis, L9 em 6 peças, L11 no halo, L5 nas faíscas); C3 103 dentro, 0 fora, 13 medidas (as mesmas e os vértices da esfera). São os números da F2-E4 com as 9 da L1 passando a "dentro". A revisão 4 mudou só a nota: o pedido e o esperado novos têm os mesmos números (só a revisão e o sha256 mudam), e a rodada com ela é refeita pela sessão principal.
+
+### Onde o contrato da F2-E5 não fecha (registrado, sem mudar o formato)
+
+1. **O raio-x da lança fora de 2,0 m** (a tabela acima): a seção 3 do contrato dizia que a L6 fecha para alcance a partir de 1,45 m; vale para a lança, o sulco e o pulso, não para o raio-x da lança, que no jogo é contado a partir do herói. Fica na L2, como limitação à vista com a chave ligada (a correção do texto do contrato é da sessão principal).
+2. **"Pontos idênticos a 2,0 m":** idênticos em float32 (o Godot); no double da bancada o X do sulco difere por 2,2e-16 m.
+3. **`ponta` do sulco de luz e do halo:** o contrato diz "padrão"; a prova não escreve a chave (vale 0, o padrão do `Vfx.Glow`), e por isso o arquivo exercita os dois caminhos do leitor (parâmetro escrito e parâmetro ausente).
+4. **Chave desconhecida em `material_parametros`:** na primeira entrega a bancada conservava com aviso, e o jogo recusava a composição inteira. Corrigido depois da revisão independente: é erro nos dois validadores, e a exportação recusa o que o jogo recusaria (a tabela de "Exportar o efeito de uma habilidade").
+5. **Composição só de rastro com `--habilidade`:** o contrato não fala; a exportação recusa (não haveria o que desenhar).
+6. **L1 com o campo escrito:** o contrato diz que a L1 "sai dentro onde os parâmetros batem"; onde **não** batem e o campo está escrito, a comparação dá achado, não lacuna.
+7. **L6 e L12** não têm número nas três comparações (uma distância só, chão plano).
+
+Teste: `node testes/validar_f2e5.mjs` (formato, painel, a prova, as distâncias, a exportação) e `node testes/validar_f2e4.mjs` (as comparações).
 
 ## O que a bancada NÃO faz
 

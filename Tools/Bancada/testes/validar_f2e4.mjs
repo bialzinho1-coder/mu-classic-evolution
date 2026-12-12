@@ -2,19 +2,21 @@
 //
 //   node Tools/Bancada/testes/validar_f2e4.mjs
 //
-// A composição composicoes/Prova_Estocada_902_903.json descreve, no formato 1.3, o efeito que o jogo já faz à mão em
+// A composição composicoes/Prova_Estocada_902_903.json descreve, no formato 1.4 (1.3 na F2-E4; a F2-E5 a regravou com as
+// âncoras da lança e do sulco no alvo e com material_parametros: ver validar_f2e5.mjs), o efeito que o jogo já faz à mão em
 // Client/Scripts/Effects/WeaponStrikeVfx.cs (estilo Lunge), para alvo a 2,0 m, golpe a 1× e gráficos no Alto. Não é arte
 // nem efeito aprovado: reproduzir em números não é aprovação.
 //
 // A. O CÓDIGO DO JOGO: cada número usado aqui está ESCRITO neste teste, com o arquivo e a linha do .cs; o teste abre o .cs
 //    e confere que a linha ainda diz aquilo (se o jogo mudar, falha aqui, e não em silêncio).
-// B. A COMPOSIÇÃO contra esses números: 12 trilhas com os 12 ids do contrato, versão menor 3, âncoras, valores e origens.
+// B. A COMPOSIÇÃO contra esses números: 12 trilhas com os 12 ids do contrato, versão menor 4, âncoras, valores e origens.
 // C. O RASTRO igual ao que o criar-composicao --habilidade 902 --direita 903 gera (o comando de verdade, em pasta temporária).
 // D. MEDIR: 0 erro objetivo; "peca.aparece" dentro nas 9 peças.
 // E. O PEDIDO com todos os quadros do clipe (--quadros todos); o padrão não muda.
 // F. AS COMPARAÇÕES com o feito à mão (C2 e C3), com um medido FABRICADO aqui pelas contas do jogo (Ramp, EaseOut, Lerp em
 //    float32, escritas neste teste: não usa as curvas da composição): igual; fora explicado por lacuna; fora sem lacuna;
 //    mapeamento errado, quadro faltando e sha diferente (os únicos erros objetivos).
+//    F2-E5: o material do lado composto vem do NÓ (medido.json) e a L1 sai "dentro"; sem material_parametros continua lacuna.
 // G. O COMANDO comparar-a-mao: grava comparacao_a_mao.json e .md com C1, C2 e C3, sem nota agregada.
 // H. AS TOLERÂNCIAS do bloco "a_mao": todas "proposta", com motivo; as 34 de antes continuam lá.
 // Tudo o que este teste grava vai para pasta temporária: as pastas de composições são conferidas antes e depois.
@@ -106,7 +108,10 @@ try {
   confere('Vfx.cs:42 e :59 os padrões dos materiais (Glow 0,6; 0,6; 0 e Dark borda 0,5) são os de MATERIAL_DO_CATALOGO; :313 o anel tem 64 fatias por padrão, as do catálogo (FATIAS.anel)',
     cs(VF, 42, 'Glow(float edgeSoft = 0.6f, float core = 0.6f, float tipBoost = 0f, bool onTop = false)') && cs(VF, 59, 'Dark(Color color, float edgeSoft = 0.5f)') && cs(VF, 313, 'int segments = 64') &&
     igual(CG.MATERIAL_DO_CATALOGO, { brilho: { edge_soft: 0.6, core_white: 0.6, tip_boost: 0 }, brilho_frente: { edge_soft: 0.6, core_white: 0.6, tip_boost: 0 }, sombra: { edge_soft: 0.5 } }) && VP.FATIAS.anel === 64);
-  confere('Game.Skills.cs:995 a janela do rastro da Estocada: 0,18 a 0,40 do clipe', cs(GS, 995, '"SkillThrust" => (0.18f, 0.40f)'));
+  // (o Game.Skills.cs muda de tamanho a cada entrega do cliente: a linha é procurada pelo texto, dentro do TrailWindow)
+  const linhasGS = readFileSync(path.join(RAIZ, GS), 'utf8').split(/\r?\n/), iTW = linhasGS.findIndex((l) => /\bTrailWindow\(string clip\)/.test(l));
+  const iJanela = iTW < 0 ? -1 : linhasGS.findIndex((l, i) => i > iTW && i < iTW + 30 && semEspaco(l).includes(semEspaco('"SkillThrust" => (0.18f, 0.40f)')));
+  confere(`Game.Skills.cs (TrailWindow${iJanela >= 0 ? ', linha ' + (iJanela + 1) : ''}) a janela do rastro da Estocada: 0,18 a 0,40 do clipe`, iJanela >= 0);
 
   // as contas do jogo para alvo a 2,0 m, refeitas aqui com os números de cima (float32, como o C#)
   const f32 = Math.fround;
@@ -132,15 +137,20 @@ try {
   const tr = Object.fromEntries(comp.trilhas.map((t) => [t.id, t])), an = Object.fromEntries(comp.ancoras.map((a) => [a.id, a]));
   const PECAS = IDS.slice(3);
   confere('a composição existe, é válida e está normalizada (gravar de novo não muda nada)', C.validar(bruto).length === 0 && igual(C.normalizar(bruto), bruto) && igual(K8.py('print(json.dumps(K.normalizar(d["c"])))', { c: bruto }), bruto));
-  confere('formato 1.3: versão 1, versão menor 3; habilidade 902; arma 903 na direita e nada na esquerda; clipe SkillThrust',
-    bruto.versao === 1 && bruto.versao_menor === 3 && bruto.habilidade === 902 && bruto.armas.direita === 903 && bruto.armas.esquerda === null && bruto.clipe === 'SkillThrust' && bruto.nome === NOME);
+  confere('formato 1.4 (F2-E5: material_parametros): versão 1, versão menor 4; habilidade 902; arma 903 na direita e nada na esquerda; clipe SkillThrust',
+    bruto.versao === 1 && bruto.versao_menor === 4 && bruto.habilidade === 902 && bruto.armas.direita === 903 && bruto.armas.esquerda === null && bruto.clipe === 'SkillThrust' && bruto.nome === NOME);
   confere('12 trilhas (teto 16) com os 12 ids do contrato, nessa ordem: 1 rastro, 1 clarão, 1 rajada e 9 peças, todas ligadas',
     igual(bruto.trilhas.map((t) => t.id), IDS) && bruto.trilhas.length <= C.MAX.trilhas && igual(bruto.trilhas.map((t) => t.bloco), ['rastro', 'clarao', 'rajada', ...PECAS.map(() => 'peca')]) && bruto.trilhas.every((t) => t.ligado === true));
-  confere('a nota diz o que é: "prova de ferramenta, F2-E4; não é arte nem efeito aprovado (#217)"', typeof bruto.nota === 'string' && bruto.nota.startsWith('prova de ferramenta, F2-E4; não é arte nem efeito aprovado (#217)'));
+  confere('a nota diz o que é (revisão 4): prova de ferramenta; L1 fechada (material_parametros); L2 a L12 abertas; o raio-x da lança só é o do jogo com o alvo a 2,0 m (L2); exportada para o jogo atrás de MU_HABILIDADE_COMPOSTA, desligada; prova do caminho, não é arte (#217)',
+    typeof bruto.nota === 'string' && bruto.nota.startsWith('prova de ferramenta') && ['L1 fechada (material_parametros)', 'L2 a L12 abertas', 'O raio-x da lança só é o do jogo com o alvo a 2,0 m (L2)', 'exportada para o jogo atrás de MU_HABILIDADE_COMPOSTA, desligada', 'prova do caminho, não é arte', '(#217)'].every((t) => bruto.nota.includes(t)) &&
+    !/L1 a L10|L1 a L11|L1 a L12/.test(bruto.nota) && [...bruto.nota].length <= C.MAX.texto);
   confere('alvo boneco a 2,0 m, lateral 0 (o contato do golpe: WS:74)', bruto.alvo.tipo === 'boneco' && bruto.alvo.distancia.valor === J.contato && bruto.alvo.lateral.valor === 0);
-  confere('âncoras: cauda da lança [0,95; 1,15; 0,15] (WS:129,131), a do raio-x 0,05 adiante (Vfx.cs:152), o sulco [0,85; 0; 0] (WS:143), o acerto no alvo a 1,0 de altura (WS:59,110) e o pulso 0,35 antes (WS:138)',
-    an.lanca_cauda.tipo === 'heroi' && pertoV(an.lanca_cauda.deslocamento, [cauda, J.altura, 0.15], 1e-6) && an.lanca_xray_cauda.tipo === 'heroi' && pertoV(an.lanca_xray_cauda.deslocamento, [cauda + pular, J.altura, 0.15], 1e-6) &&
-    an.sulco.tipo === 'heroi' && pertoV(an.sulco.deslocamento, [sulcoDe, 0, 0], 1e-6) && an.alvo_golpe.tipo === 'alvo' && an.alvo_golpe.ponto === 'base' && pertoV(an.alvo_golpe.deslocamento, [0, J.alturaDoAcerto, 0]) &&
+  // F2-E5: as três âncoras da lança e do sulco passaram do herói para o ALVO (base), com o deslocamento nos eixos do herói:
+  // a 2,0 m o ponto é o mesmo (alcance + deslocamento), e a outra distância a lança e o sulco acompanham o alvo
+  const noAlvo = (a, ponto) => a.tipo === 'alvo' && a.ponto === 'base' && pertoV(a.deslocamento, [ponto[0] - alcance, ponto[1], ponto[2]], 1e-6);
+  confere('âncoras (no alvo, base): cauda da lança 1,05 antes do alvo = [0,95; 1,15; 0,15] a 2,0 m (WS:129,131), a do raio-x 0,05 adiante (Vfx.cs:152), o sulco 1,15 antes = [0,85; 0; 0] (WS:143), o acerto no alvo a 1,0 de altura (WS:59,110) e o pulso 0,35 antes (WS:138)',
+    noAlvo(an.lanca_cauda, [cauda, J.altura, 0.15]) && igual(an.lanca_cauda.deslocamento, [-1.05, 1.15, 0.15]) && noAlvo(an.lanca_xray_cauda, [cauda + pular, J.altura, 0.15]) && igual(an.lanca_xray_cauda.deslocamento, [-1, 1.15, 0.15]) &&
+    noAlvo(an.sulco, [sulcoDe, 0, 0]) && igual(an.sulco.deslocamento, [-1.15, 0, 0]) && !comp.ancoras.some((a) => a.tipo === 'heroi') && an.alvo_golpe.tipo === 'alvo' && an.alvo_golpe.ponto === 'base' && pertoV(an.alvo_golpe.deslocamento, [0, J.alturaDoAcerto, 0]) &&
     an.alvo_pulso.tipo === 'alvo' && an.alvo_pulso.ponto === 'base' && pertoV(an.alvo_pulso.deslocamento, [-0.35, J.alturaDoAcerto, 0]));
   const hex = (c) => '#' + c.map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
   const aoBranco = (c, k) => c.map((x) => x + (1 - x) * k);
@@ -191,6 +201,15 @@ try {
   confere('halo: esfera {0,15} no acerto; escala 0,5 → 1,1 (sai_cubica) em 0,12 s; opacidade 0,8 até 0,02 s e 0 em 0,12 s; cor a 30% do branco (WS:258,318-319)',
     comum(tr.halo, 'esfera', { raio: 0.15 }, 'brilho', 'alvo_golpe') && igual(chaves(tr.halo, 'escala'), [[0, 0.5, 'sai_cubica'], [0.12, 1.1]]) && igual(chaves(tr.halo, 'opacidade'), [[0, 0.8], [0.02, 0.8], [0.12, 0]]) &&
     igual(chaves(tr.halo, 'cor'), [[0, CLARO]]) && !('revelar' in tr.halo) && !('base' in tr.halo) && regra(tr.halo.escala, tr.halo.opacidade, tr.halo.cor, tr.halo.material));
+  // F2-E5 (formato 1.4): os parâmetros do material de cada peça são os do código (linhas conferidas na parte A); o raio-x
+  // herda os do pai (Vfx.XrayPiece: Glow(edgeSoft, core, tipBoost, onTop: true)); o que o código deixa no padrão não é escrito
+  const MAT = { lanca: [0.4, 0.5, 0.9], lanca_xray: [0.4, 0.5, 0.9], pulso: [0.8, 0.6, 0], pulso_xray: [0.8, 0.6, 0], marca: [0.8, 0.8, 0], marca_xray: [0.8, 0.8, 0], sulco_luz: [0.7, 0.6], halo: [0, 0.6], sulco_escuro: [0.6] };
+  confere('material_parametros nas 9 peças, tudo "regra": lança 0,4; 0,5; 0,9 · pulso 0,8; 0,6; 0 · marca 0,8; 0,8; 0 · sulco de luz 0,7; 0,6 · halo 0; 0,6 · sulco escuro borda 0,6; cada raio-x igual ao pai; a ponta que o código deixa no padrão não é escrita',
+    PECAS.every((id) => { const mp = tr[id].material_parametros, n = MAT[id]; return !!mp && igual(Object.keys(mp), C.PARAMETROS_DO_MATERIAL.slice(0, n.length)) && Object.values(mp).every((o, i) => o.valor === n[i] && o.origem === 'regra'); }) &&
+    igual(Object.keys(MAT).sort(), [...PECAS].sort()));
+  confere('os parâmetros resolvidos (o que falta vale o padrão do material): sulco de luz e halo com ponta 0 (Vfx.Glow tipBoost = 0); a sombra só tem borda',
+    igual(C.parametrosDoMaterial(tr.sulco_luz), { borda: 0.7, miolo: 0.6, ponta: 0 }) && igual(C.parametrosDoMaterial(tr.halo), { borda: 0, miolo: 0.6, ponta: 0 }) && igual(C.parametrosDoMaterial(tr.sulco_escuro), { borda: 0.6 }) &&
+    igual(C.parametrosDoMaterial(tr.lanca_xray), C.parametrosDoMaterial(tr.lanca)) && igual(C.parametrosDoMaterial(tr.pulso_xray), C.parametrosDoMaterial(tr.pulso)) && igual(C.parametrosDoMaterial(tr.marca_xray), C.parametrosDoMaterial(tr.marca)));
   confere('a base [−90; 0; −90] (ordem YXZ) é a Basis(direita, frente, cima) do anel do jogo: X da malha → direita (+Z), Y → frente (+X), Z → cima (+Y) (WS:139,154)',
     (() => { const R = Pe.rotBase(ANEL), col = (k) => R.map((l) => l[k]); return pertoV(col(0), [0, 0, 1], 1e-12) && pertoV(col(1), [1, 0, 0], 1e-12) && pertoV(col(2), [0, 1, 0], 1e-12); })());
   confere('cada peça é completa sozinha (todos os parâmetros do catálogo e o material no arquivo) e cada trilha tem a nota com o arquivo e a linha do .cs',
@@ -204,7 +223,7 @@ try {
   confere('criar-composicao --habilidade 902 --direita 903 (em pasta temporária) cria a composição do rastro da habilidade', rc.status === 0 && criada?.trilhas?.length === 1 && criada.habilidade === 902, (rc.stderr || '').trim().split('\n').pop());
   if (criada) {
     const nc = C.normalizar(criada);
-    confere('o rastro_dir da prova é igual, campo a campo, ao que o criar-composicao gera (janela 0,18 a 0,40 de Game.Skills.cs:995, saturado, tudo "regra")',
+    confere('o rastro_dir da prova é igual, campo a campo, ao que o criar-composicao gera (janela 0,18 a 0,40 do TrailWindow de Game.Skills.cs, saturado, tudo "regra")',
       igual(bruto.trilhas[0], nc.trilhas[0]) && v(bruto.trilhas[0].inicio) === 0.18 && v(bruto.trilhas[0].fim) === 0.4 && bruto.trilhas[0].no_jogo_hoje === true);
     confere('as âncoras do rastro, o evento do acerto, o clipe, a postura e as unidades também são os do criar-composicao',
       igual(bruto.ancoras.slice(0, nc.ancoras.length), nc.ancoras) && igual(bruto.eventos, nc.eventos) && bruto.clipe === nc.clipe && bruto.nome_no_jogo === nc.nome_no_jogo && bruto.postura === nc.postura && Object.entries(nc.unidades).every(([k, x]) => bruto.unidades[k] === x));
@@ -294,7 +313,13 @@ try {
       faiscas: { quantidade: J.faiscas, vida: f32(0.3), direcao: dirJogo.map(f32), abertura: 45, vel_min: 4, vel_max: 7, gravidade: 5, gravidade_vetor: [0, -5, 0], amortecimento: [4, 6], malha: { tipo: 'BoxMesh', tamanho: [0.035, 0.42, 0.035] } } };
   }
   /** O medido.json do modo composto que concorda com a bancada (o esperado com a etiqueta do Godot), como em validar_f2e3. */
-  const medidoDe = (e) => { const m = copia(e); m.formato = 'godot-medido'; m.clipe.acerto_regra = m.clipe.acerto_fracao; delete m.fim_s; m.quadros.forEach((q) => { q.imagem = `godot_q${q.k}.png`; for (const id of Object.keys(q.pecas)) if (q.pecas[id].visivel) q.pecas[id].material = tr[id].material.valor; }); return m; };
+  const medidoDe = (e, op = {}) => { const m = copia(e); m.formato = 'godot-medido'; m.clipe.acerto_regra = m.clipe.acerto_fracao; delete m.fim_s; m.quadros.forEach((q) => { q.imagem = `godot_q${q.k}.png`; for (const id of Object.keys(q.pecas)) if (q.pecas[id].visivel) q.pecas[id].material = (op.materialDe ?? materialDoNo)(id); }); return m; };
+  // F2-E5: o adaptador aplica os material_parametros e o medido do composto traz, por peça, o material LIDO DO NÓ na forma do
+  // medido_a_mao.json: { shader, nome, edge_soft, core_white, tip_boost, cor? } (float32; a sombra só tem edge_soft e traz a cor)
+  const materialDoNo = (id) => { const t = tr[id], tipo = t.material.valor, p = C.parametrosDoMaterial(t), n = (x) => (typeof x === 'number' ? f32(x) : null);
+    return { shader: 'vfx_' + tipo, nome: tipo, edge_soft: n(p.borda), core_white: n(p.miolo), tip_boost: n(p.ponta), ...(tipo === 'sombra' ? { cor: c4([0.06, 0.05, 0.04], 1) } : {}) }; };
+  /** A forma ANTIGA (F2-E4): o medido do composto só diz o nome do material; o comparador cai nos padrões do material e diz. */
+  const materialSoNome = (id) => tr[id].material.valor;
   const med = medidoDe(esp);
   const ctx = CG.contextoDaComposicao(comp, { acerto_s: acertoS });
   const roda = (mao, t = tol, e = esp, m = med) => { const B = CG.ladoAMao(mao); return { C2: CG.compararLados(CG.ladoComposto(m, ctx, mao.malhas_da_composicao ?? null), B, t.a_mao, ctx), C3: CG.compararLados(CG.ladoDaBancada(e, ctx), B, t.a_mao, ctx) }; };
@@ -330,8 +355,42 @@ try {
   confere('IGUAL: mapeamento, quadros, sha, condições e nós no fim saem "dentro"; os três primeiros são erro objetivo, os outros dois aviso técnico',
     nasDuas(r0, (c) => ['a_mao.mapeamento', 'a_mao.quadros', 'a_mao.sha'].every((k) => reg(c, k)?.estado === 'dentro' && reg(c, k).classe === 'erro objetivo') && ['a_mao.condicoes', 'a_mao.nos_no_fim'].every((k) => reg(c, k)?.estado === 'dentro' && reg(c, k).classe === 'aviso técnico')));
   const daLacuna = (c, l) => c.registros.filter((r) => (r.lacuna || '').split(', ').includes(l));
-  confere('IGUAL, lacuna L1: o material das 9 peças sai como medida sem referência com "L1" (o tipo é o mesmo; os parâmetros do Glow e a borda do Dark são outros), nunca como fora',
-    nasDuas(r0, (c) => PECAS.every((id) => { const r = reg(c, 'a_mao.peca_material', id); return r?.classe === 'medida' && r.estado === 'sem referência' && r.lacuna === 'L1' && r.gravidade === null && r.valor > 0; }) && daLacuna(c, 'L1').length === 9));
+  confere('IGUAL, L1 FECHADA (F2-E5): o material das 9 peças sai "dentro" nas duas comparações (os material_parametros da composição, e os do nó do composto, são os do feito à mão a menos do float32); nenhum registro na L1',
+    nasDuas(r0, (c) => PECAS.every((id) => { const r = reg(c, 'a_mao.peca_material', id); return r?.estado === 'dentro' && r.classe === 'aviso técnico' && !r.lacuna && r.valor < 1e-7; }) && daLacuna(c, 'L1').length === 0));
+  confere('de onde vem o material de cada lado: na C2 do NÓ do composto (as 9 peças); na C3 dos material_parametros da composição',
+    (() => { const mc = CG.materialDoLado(CG.ladoComposto(med, ctx, null)), mb = CG.materialDoLado(CG.ladoDaBancada(esp, ctx));
+      return igual(mc.no, [...PECAS].sort()) && mc.catalogo.length === 0 && mc.composicao.length === 0 && igual(mb.composicao, [...PECAS].sort()) && mb.no.length === 0 && mb.catalogo.length === 0; })());
+  // a composição SEM material_parametros (como a revisão 2, formato 1.3): a L1 continua lacuna, com os números da rodada real da F2-E4
+  const compSem = copia(comp); compSem.trilhas.forEach((t) => { delete t.material_parametros; });
+  const ctxSem = CG.contextoDaComposicao(compSem, { acerto_s: acertoS });
+  const rSem = (() => { const mao = fabricaAMao(), B = CG.ladoAMao(mao), m = medidoDe(esp, { materialDe: materialSoNome });
+    return { C2: CG.compararLados(CG.ladoComposto(m, ctxSem, mao.malhas_da_composicao), B, tol.a_mao, ctxSem), C3: CG.compararLados(CG.ladoDaBancada(esp, ctxSem), B, tol.a_mao, ctxSem) }; })();
+  confere('SEM material_parametros na composição (formato 1.3) a L1 continua lacuna: as 9 peças saem como medida "L1", nunca como fora, e a contagem é a da rodada real da F2-E4 (95 e 21 na C2; 94 e 22 na C3)',
+    nasDuas(rSem, (c) => PECAS.every((id) => { const r = reg(c, 'a_mao.peca_material', id); return r?.classe === 'medida' && r.estado === 'sem referência' && r.lacuna === 'L1' && r.gravidade === null && r.valor > 0; }) && daLacuna(c, 'L1').length === 9 && c.contagem.fora === 0) &&
+    rSem.C2.contagem.dentro === 95 && rSem.C2.contagem.medidas === 21 && rSem.C3.contagem.dentro === 94 && rSem.C3.contagem.medidas === 22, JSON.stringify([rSem.C2.contagem, rSem.C3.contagem]));
+  // a composição COM material_parametros e o medido do composto na forma antiga (só o nome): o lado composto cai nos padrões
+  // do material, e a diferença para o feito à mão é ACHADO (o formato tem onde escrever: não é mais lacuna)
+  const rVelho = roda(fabricaAMao(), tol, esp, medidoDe(esp, { materialDe: materialSoNome }));
+  confere('medido do composto SEM o material do nó (forma antiga): na C2 as 9 peças caem nos padrões do material, e o que difere do feito à mão sai FORA (aviso técnico, sem lacuna: achado); a C3 não muda',
+    PECAS.every((id) => { const r = reg(rVelho.C2, 'a_mao.peca_material', id); return r?.estado === 'fora' && r.classe === 'aviso técnico' && !r.lacuna; }) && rVelho.C2.achados.length === 9 && daLacuna(rVelho.C2, 'L1').length === 0 &&
+    rVelho.C3.contagem.fora === 0 && igual(CG.materialDoLado(CG.ladoComposto(medidoDe(esp, { materialDe: materialSoNome }), ctx, null)).catalogo, [...PECAS].sort()), JSON.stringify(rVelho.C2.contagem));
+  confere('SEM LACUNA: o nó do composto com outra borda na lança (0,6 no lugar de 0,4): a_mao.peca_material fora só na C2 (achado), e só na lança; a C3 continua dentro',
+    (() => { const m = medidoDe(esp, { materialDe: (id) => (id === 'lanca' ? { ...materialDoNo(id), edge_soft: f32(0.6) } : materialDoNo(id)) }), r = roda(fabricaAMao(), tol, esp, m), x = reg(r.C2, 'a_mao.peca_material', 'lanca');
+      return x?.estado === 'fora' && x.classe === 'aviso técnico' && !x.lacuna && perto(x.valor, 0.2, 1e-6) && r.C2.achados.length === 1 && reg(r.C2, 'a_mao.peca_material', 'pulso').estado === 'dentro' && r.C3.contagem.fora === 0; })());
+  confere('SEM LACUNA: os três parâmetros contam, um a um: o nó do composto com outra PONTA na lança (0 no lugar de 0,9) sai fora por 0,9; com outro MIOLO na marca (0,6 no lugar de 0,8) sai fora por 0,2; as outras peças continuam dentro',
+    (() => { const troca = (peca, campo, x) => roda(fabricaAMao(), tol, esp, medidoDe(esp, { materialDe: (id) => (id === peca ? { ...materialDoNo(id), [campo]: f32(x) } : materialDoNo(id)) })).C2;
+      const a = troca('lanca', 'tip_boost', 0), b = troca('marca', 'core_white', 0.6), ra = reg(a, 'a_mao.peca_material', 'lanca'), rb = reg(b, 'a_mao.peca_material', 'marca');
+      return ra?.estado === 'fora' && !ra.lacuna && perto(ra.valor, 0.9, 1e-6) && a.achados.length === 1 && rb?.estado === 'fora' && !rb.lacuna && perto(rb.valor, 0.2, 1e-6) && b.achados.length === 1 && reg(b, 'a_mao.peca_material', 'lanca').estado === 'dentro'; })());
+  confere('parâmetro que falta de um lado (o nó do composto sem tip_boost na lança, que o feito à mão tem): conta como falta (fora), não como igual',
+    (() => { const m = medidoDe(esp, { materialDe: (id) => (id === 'lanca' ? { ...materialDoNo(id), tip_boost: null } : materialDoNo(id)) }), x = reg(roda(fabricaAMao(), tol, esp, m).C2, 'a_mao.peca_material', 'lanca');
+      return x?.estado === 'fora' && x.valor === null && x.evidencia?.faltou > 0; })());
+  confere('SEM LACUNA: o nó do composto com OUTRO shader na marca (brilho_frente no lugar de brilho): a_mao.peca_material = 1, fora, na C2',
+    (() => { const m = medidoDe(esp, { materialDe: (id) => (id === 'marca' ? { ...materialDoNo(id), shader: 'vfx_brilho_frente', nome: 'brilho_frente' } : materialDoNo(id)) }), x = reg(roda(fabricaAMao(), tol, esp, m).C2, 'a_mao.peca_material', 'marca');
+      return x?.estado === 'fora' && x.valor === 1 && !x.lacuna; })());
+  confere('a sombra: o nó traz edge_soft e os outros dois nulos dos dois lados: compara só a borda (dentro); a borda no padrão 0,5 no nó do composto sai fora (0,1)',
+    reg(r0.C2, 'a_mao.peca_material', 'sulco_escuro').estado === 'dentro' &&
+    (() => { const m = medidoDe(esp, { materialDe: (id) => (id === 'sulco_escuro' ? { ...materialDoNo(id), edge_soft: f32(0.5) } : materialDoNo(id)) }), x = reg(roda(fabricaAMao(), tol, esp, m).C2, 'a_mao.peca_material', 'sulco_escuro');
+      return x?.estado === 'fora' && perto(x.valor, 0.1, 1e-6) && !x.lacuna; })());
   confere('IGUAL, lacuna L3: os vértices dos 4 anéis (192 no jogo, 384 no catálogo) saem como medida "L3"; lança e sulcos têm os mesmos vértices (dentro)',
     nasDuas(r0, (c) => ['pulso', 'pulso_xray', 'marca', 'marca_xray'].every((id) => { const r = reg(c, 'a_mao.peca_vertices', id); return r?.classe === 'medida' && r.lacuna === 'L3' && r.valor === 192; }) &&
       ['lanca', 'lanca_xray', 'sulco_escuro', 'sulco_luz'].every((id) => reg(c, 'a_mao.peca_vertices', id)?.estado === 'dentro') && daLacuna(c, 'L3').length === 4));
@@ -384,8 +443,8 @@ try {
     (() => { const m = fabricaAMao(); delete m.malhas_da_composicao; const c = roda(m).C2; return c.contagem.fora === 0 && reg(c, 'a_mao.peca_malha', 'marca').estado === 'dentro' && reg(c, 'a_mao.peca_vertices', 'marca').lacuna === 'L3'; })());
   confere('IGUAL, lacuna L2: com a tolerância de 5 mm o raio-x da lança sai dentro (o filho anda no máximo 0,05 × 0,08 = 4 mm), e o valor medido é esse',
     nasDuas(r0, (c) => { const r = reg(c, 'a_mao.peca_origem', 'lanca_xray'); return r.estado === 'dentro' && r.valor > 0.003 && r.valor <= 0.004 + 1e-6; }) && nasDuas(r0, (c) => reg(c, 'a_mao.peca_origem', 'lanca').valor < 1e-6));
-  confere('IGUAL: a contagem não soma lacuna como "dentro" nem como "fora" (95 dentro e 21 medidas sem referência na C2; 94 e 22 na C3: os números da rodada real) e não há nota agregada',
-    r0.C2.contagem.medidas === 21 && r0.C3.contagem.medidas === 22 && r0.C2.contagem.dentro === 95 && r0.C3.contagem.dentro === 94 && nasDuas(r0, (c) => /Sem nota agregada\.$/.test(c.texto_contagem) && !('nota' in c) && !('pontuacao' in c)), JSON.stringify([r0.C2.contagem, r0.C3.contagem]));
+  confere('IGUAL: a contagem não soma lacuna como "dentro" nem como "fora" (104 dentro e 12 medidas sem referência na C2; 103 e 13 na C3: os números da rodada real da F2-E4, com as 9 da L1 passando a "dentro") e não há nota agregada',
+    r0.C2.contagem.medidas === 12 && r0.C3.contagem.medidas === 13 && r0.C2.contagem.dentro === 104 && r0.C3.contagem.dentro === 103 && nasDuas(r0, (c) => /Sem nota agregada\.$/.test(c.texto_contagem) && !('nota' in c) && !('pontuacao' in c)), JSON.stringify([r0.C2.contagem, r0.C3.contagem]));
 
   // ---- caso 2: fora explicado por lacuna
   const maoCurta = fabricaAMao({ raioX: 1.1 }), r2 = roda(maoCurta);
@@ -469,9 +528,10 @@ try {
   confere('em todas as rodadas de cima, só mapeamento, quadros e sha têm a classe "erro objetivo"; lacuna é sempre "medida"; nenhum registro tem nota ou pontuação',
     todos.every((r) => (r.classe === 'erro objetivo') === CG.ERROS_OBJETIVOS_A_MAO.includes(r.metrica)) && todos.filter((r) => r.lacuna).every((r) => r.classe === 'medida' && r.estado === 'sem referência' && r.gravidade === null) &&
     igual([...CG.ERROS_OBJETIVOS_A_MAO].sort(), ['a_mao.mapeamento', 'a_mao.quadros', 'a_mao.sha']) && todos.every((r) => !('nota' in r) && !('pontuacao' in r)));
-  confere('as regras das lacunas estão escritas por grandeza e por peça: cada uma tem lacuna, métrica, peças, o texto da regra e a condição; as lacunas vão de L1 a L11; L4, L6, L7 e L10 dizem por que não têm número',
-    igual(Object.keys(CG.LACUNAS), ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11']) && CG.REGRAS_DE_LACUNA.every((r) => r.lacuna in CG.LACUNAS && r.metrica in CG.METRICAS_A_MAO && typeof r.pecas === 'string' && typeof r.regra === 'string' && typeof r.vale === 'function') &&
-    igual([...new Set(CG.REGRAS_DE_LACUNA.map((r) => r.lacuna))], ['L1', 'L2', 'L3', 'L8', 'L9', 'L11']) && Object.entries(CG.LACUNAS).every(([id, l]) => (l.medida === null) === (id in CG.LACUNA_SEM_NUMERO)) && igual(Object.keys(CG.LACUNA_SEM_NUMERO), ['L4', 'L6', 'L7', 'L10']));
+  confere('as regras das lacunas estão escritas por grandeza e por peça: cada uma tem lacuna, métrica, peças, o texto da regra e a condição; as lacunas vão de L1 a L12; L4, L6, L7, L10 e L12 dizem por que não têm número',
+    igual(Object.keys(CG.LACUNAS), ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12']) && CG.REGRAS_DE_LACUNA.every((r) => r.lacuna in CG.LACUNAS && r.metrica in CG.METRICAS_A_MAO && typeof r.pecas === 'string' && typeof r.regra === 'string' && typeof r.vale === 'function') &&
+    igual([...new Set(CG.REGRAS_DE_LACUNA.map((r) => r.lacuna))], ['L1', 'L2', 'L3', 'L8', 'L9', 'L11']) && Object.entries(CG.LACUNAS).every(([id, l]) => (l.medida === null) === (id in CG.LACUNA_SEM_NUMERO)) && igual(Object.keys(CG.LACUNA_SEM_NUMERO), ['L4', 'L6', 'L7', 'L10', 'L12']) &&
+    /material_parametros/.test(CG.LACUNAS.L1.o_que) && /1,45 m/.test(CG.LACUNAS.L6.o_que) && /não para o raio-x da lança \(L2\)/.test(CG.LACUNAS.L6.o_que) && /Fora de 2,0 m o raio-x da lança/.test(CG.LACUNAS.L2.o_que) && /outro nível/.test(CG.LACUNAS.L12.o_que));
   confere('medido_a_mao.json de outro formato, de outra versão ou sem "ok": recusado com o motivo; com ok: false é aceito (vira o erro de mapeamento)',
     /formato/.test(CG.confereMedidoAMao({ formato: 'godot-medido', versao: 1, ok: true, quadros: [] }) || '') && /versão/.test(CG.confereMedidoAMao({ formato: 'godot-medido-a-mao', versao: 2, ok: true, quadros: [] }) || '') &&
     /"ok"/.test(CG.confereMedidoAMao({ formato: 'godot-medido-a-mao', versao: 1 }) || '') && /quadros/.test(CG.confereMedidoAMao({ formato: 'godot-medido-a-mao', versao: 1, ok: true }) || '') &&
@@ -491,12 +551,13 @@ try {
       igual(noDisco.C2.registros, copia(r0.C2.registros)) && igual(noDisco.C3.registros, copia(r0.C3.registros)) && noDisco.C1.contagem.fora === 0 && noDisco.C1.registros.some((r) => r.metrica === 'godot.peca_origem') && igual(noDisco.C1.lados, ['bancada', 'composto no Godot']));
     confere('sem nota agregada: no arquivo não há contagem nem nota fora de C1, C2 e C3 (cada comparação tem a sua), e o texto diz isso',
       !('contagem' in noDisco) && !('texto_contagem' in noDisco) && !('nota' in noDisco) && !('pontuacao' in noDisco) && /Sem nota agregada/.test(md) && !/nota final|pontuação/i.test(md));
-    confere('as lacunas L1 a L11 vão listadas com o que cada comparação registrou (L1: 9 e 9; L3: 4 e 4; L9: 6 e 6; L5: 1 e 1; L11: 1 e 1; L2 e L8: 0) e as sem número dizem por quê',
-      igual(noDisco.lacunas.map((l) => l.id), Object.keys(CG.LACUNAS)) && igual(noDisco.lacunas.map((l) => [l.registros.C2, l.registros.C3]), [[9, 9], [0, 0], [4, 4], [0, 0], [1, 1], [0, 0], [0, 0], [0, 0], [6, 6], [0, 0], [1, 1]]) &&
+    confere('as lacunas L1 a L12 vão listadas com o que cada comparação registrou (L1: 0 e 0, fechada; L3: 4 e 4; L9: 6 e 6; L5: 1 e 1; L11: 1 e 1; L2 e L8: 0) e as sem número dizem por quê',
+      igual(noDisco.lacunas.map((l) => l.id), Object.keys(CG.LACUNAS)) && igual(noDisco.lacunas.map((l) => [l.registros.C2, l.registros.C3]), [[0, 0], [0, 0], [4, 4], [0, 0], [1, 1], [0, 0], [0, 0], [0, 0], [6, 6], [0, 0], [1, 1], [0, 0]]) &&
       noDisco.lacunas.filter((l) => l.medida === null).every((l) => typeof l.sem_numero === 'string') && noDisco.lacunas.find((l) => l.id === 'L2').regras.length === 2);
-    confere('o texto tem as três seções (C1, C2, C3), a tabela das lacunas e o que nenhuma das três prova (inclui o material do lado composto, que vem do catálogo e não do nó, e as fotos do feito à mão, sem faíscas e sem rastro)',
-      ['## C1: bancada × composto no Godot', '## C2: composto no Godot × feito à mão no Godot', '## C3: bancada × feito à mão no Godot', '## Lacunas do formato 1.3', '## O que nenhuma das três prova', 'Nenhum fora sem lacuna.'].every((t) => md.includes(t)) && noDisco.nao_prova.length === 7 &&
-      noDisco.nao_prova.some((t) => /MATERIAL_DO_CATALOGO/.test(t) && md.includes(t)) && noDisco.nao_prova.some((t) => /sem faíscas/.test(t) && /sem rastro/.test(t) && md.includes(t)));
+    confere('o texto tem as três seções (C1, C2, C3), de onde veio o material de cada lado (C2: do nó; C3: da composição), a tabela das lacunas e o que nenhuma das três prova (a chave do jogo, a L12 e o alcance menor que 1,45 m, e as fotos do feito à mão, sem faíscas e sem rastro)',
+      ['## C1: bancada × composto no Godot', '## C2: composto no Godot × feito à mão no Godot', '## C3: bancada × feito à mão no Godot', '## Lacunas do formato (contrato da F2-E4, seção 3; F2-E5, seção 3)', '## O que nenhuma das três prova', 'Nenhum fora sem lacuna.', 'Material do lado composto (C2): 9 peça(s) com o nó que o adaptador montou no Godot', 'Material do lado da bancada (C3): 9 peça(s) com os material_parametros da composição'].every((t) => md.includes(t)) &&
+      noDisco.nao_prova.length === 7 && !noDisco.nao_prova.some((t) => /MATERIAL_DO_CATALOGO/.test(t)) && igual(noDisco.material_do_lado_composto.no, [...PECAS].sort()) && noDisco.material_do_lado_composto.catalogo.length === 0 &&
+      noDisco.nao_prova.some((t) => /MU_HABILIDADE_COMPOSTA/.test(t) && md.includes(t)) && noDisco.nao_prova.some((t) => /L12/.test(t) && /1,45 m/.test(t) && md.includes(t)) && noDisco.nao_prova.some((t) => /sem faíscas/.test(t) && /sem rastro/.test(t) && md.includes(t)));
     confere('o arquivo diz de onde veio a caixa da malha do lado composto (a malha que o adaptador monta, quando o medido feito à mão a traz)', /adaptador/.test(noDisco.caixa_da_malha_do_lado_composto));
   }
   const maoRuim = fabricaAMao(); quadroDe(maoRuim, 10).pecas.lanca.origem[2] += 0.02;

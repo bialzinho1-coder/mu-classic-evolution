@@ -55,6 +55,11 @@ namespace MUClassicEvolution.Client;
 /// (<see cref="UseCatalog"/>): o jogo não lê esse arquivo.
 /// FORMATO 1.3 SEM PEDIDO (<see cref="Format13"/>): o catálogo de peças contra as fábricas do Vfx, o arquivo 1.3 e a
 /// peça mal escrita pela tabela do jogo, a peça no nó (os três materiais), a cópia da arma e a foto da Transparency.
+/// Desde a F2-E5 confere também o <c>material_parametros</c> do formato 1.4: lido de volta, o que não vale para o
+/// material, e os três parâmetros no material do nó.
+/// MATERIAL NO MEDIDO (F2-E5): em cada peça composta visível, <c>material</c> é o que o NÓ tem ({ shader, nome,
+/// edge_soft, core_white, tip_boost, cor? } lidos do MaterialOverride), na forma do medido do efeito feito à mão; até a
+/// F2-E4 era só o nome.
 /// FEITO À MÃO (F2-E4, <see cref="AMao"/>): com o herói do pedido montado, chama o efeito REAL do jogo
 /// (WeaponStrikeVfx.Play com o estilo Lunge, a Estocada), tira o relógio do nó, mapeia os filhos da raiz para os ids da
 /// composição de prova (conferindo tipo, malha e material de cada posição) e, em cada quadro do pedido, chama o Tick da
@@ -507,7 +512,8 @@ public partial class AjudanteComposicao : Node
             entry["disparo_s"] = shot.S;
             entry["fim_s"] = end;
             entry["u"] = CompositionMath.PieceTime(t, shot.S, piece.Clock, _duration, _speed);
-            if (shown) entry["material"] = MaterialName(view!.Material);
+            // F2-E5: o material como o NÓ o tem (o shader e os parâmetros lidos do MaterialOverride), na forma do medido_a_mao.json
+            if (shown) entry["material"] = PieceMaterialJson(view!);
             pieces[piece.Id] = entry;
         }
 
@@ -1065,6 +1071,7 @@ public partial class AjudanteComposicao : Node
         var ok = n.Visible == s.Alive && place <= PlaceTolerance && column <= ColumnTolerance && opacity <= NodeTolerance && reveal <= NodeTolerance && tint <= NodeTolerance;
         var json = n.ToJson();
         json["material"] = MaterialName(view.Material);
+        json["material_do_no"] = PieceMaterialJson(view);
         json["u"] = s.U;
         json["conta"] = new Dictionary<string, object?>
         {
@@ -1101,10 +1108,18 @@ public partial class AjudanteComposicao : Node
         // número que não é finito (1e400, que o leitor lê como infinito), em cada lugar onde a peça lê número
         "em_infinito", "atraso_infinito", "duracao_infinita", "pivo_infinito", "base_infinita", "parametro_infinito", "chave_tempo_infinito", "chave_valor_infinito",
         "cor_tempo_infinito",
+        // F2-E5, material_parametros (formato 1.4): o que não é objeto, chave que não existe e valor fora de 0 a 1, texto ou 1e400
+        "mp_nao_objeto", "mp_chave_desconhecida", "mp_borda_negativa", "mp_miolo_acima_de_1", "mp_ponta_texto", "mp_borda_infinita",
     ];
 
     /// <summary>Marca que o <see cref="Derive12"/> e o <see cref="Derive13"/> trocam por 1e400 no texto do arquivo (número que o JSON aceita e o leitor lê como infinito).</summary>
     private const string Huge = "__1e400__";
+
+    /// <summary>A primeira versão menor que o leitor NÃO conhece (o arquivo de teste que tem de levar o aviso de versão mais nova).</summary>
+    private const int NewerMinor = EffectComposition.MinorVersion + 1;
+
+    /// <summary>Os valores de teste do <c>material_parametros</c> (formato 1.4): borda, miolo e ponta. Não são de efeito nenhum.</summary>
+    private const double MpEdge = 0.4, MpCore = 0.5, MpTip = 0.9;
 
     /// <summary>É o aviso do leitor de que o arquivo tem versão menor acima da que ele conhece?</summary>
     private static bool IsVersionWarning(string text) => text.Contains("é mais nova que a deste leitor", StringComparison.Ordinal);
@@ -1128,8 +1143,10 @@ public partial class AjudanteComposicao : Node
     ///     regravada em <c>composicoes_1_3</c> com versao_menor 3, uma âncora "heroi" e duas peças (um anel do catálogo e
     ///     a cópia da arma direita), dentro de <paramref name="outDir"/>. Pela tabela do jogo (AttackTrailTable.Reload) os
     ///     rastros têm de sair iguais, sem "composição inválida", com as duas peças anotadas em LeftOut.
-    ///     Nenhum arquivo do jogo nem o 1.3 leva o aviso de versão menor mais nova; os mesmos arquivos com versao_menor 4
-    ///     (<c>composicoes_versao_menor_4</c>) levam, com os rastros iguais.
+    ///     Nenhum arquivo do jogo nem o 1.3 leva o aviso de versão menor mais nova; os mesmos arquivos com a versao_menor
+    ///     seguinte à que o leitor conhece (<c>composicoes_versao_menor_mais_nova</c>) levam, com os rastros iguais.
+    ///     MATERIAL_PARAMETROS (formato 1.4, F2-E5): o anel com <c>material_parametros</c> (número direto e { valor })
+    ///     é lido de volta sem aviso; com o material "proprio" e na sombra, o que não vale sai com aviso e a peça fica.
     /// (c) PEÇA MAL ESCRITA: em <c>composicoes_1_3_peca_mal_escrita</c> cada arquivo leva a peça do catálogo escrita de
     ///     um jeito errado (<see cref="BadPieces"/>): os rastros têm de sair iguais, sem "composição inválida", com a peça
     ///     nos avisos; e todas as formas, uma a uma no primeiro arquivo, são lidas sem erro. No fim a tabela volta para a
@@ -1254,19 +1271,21 @@ public partial class AjudanteComposicao : Node
             var count = game.Trails.Values.Sum(v => v.Length);
             int Invalid(List<string> notes) => notes.Count(n => n.Contains("composição inválida", StringComparison.Ordinal));
 
-            // o aviso de versão mais nova: nenhum arquivo do jogo nem o 1.3 o leva em LeftOut; a mesma pasta com versao_menor 4 leva em todos, com os rastros iguais
-            var dirNewer = Sub("composicoes_versao_menor_4");
-            foreach (var (file, text) in sources) System.IO.File.WriteAllText(System.IO.Path.Combine(dirNewer, file), Derive13(text, "versao_4"), utf8);
+            // o aviso de versão mais nova: nenhum arquivo do jogo nem o 1.3 o leva em LeftOut; a mesma pasta com a versao_menor
+            // seguinte à do leitor (F2-E5: o leitor passou a conhecer a 4, então a 5) leva em todos, com os rastros iguais
+            var dirNewer = Sub("composicoes_versao_menor_mais_nova");
+            foreach (var (file, text) in sources) System.IO.File.WriteAllText(System.IO.Path.Combine(dirNewer, file), Derive13(text, "versao_mais_nova"), utf8);
             var newer = Table(dirNewer);
-            var diffNewer = Differences(game.Trails, newer.Trails, "versao_menor 4");
-            var (quiet, loud) = (game.LeftOut.Concat(t13.LeftOut).Count(IsVersionWarning), newer.LeftOut.Count(l => l.Contains($"versao_menor 4 é mais nova que a deste leitor ({EffectComposition.MinorVersion})", StringComparison.Ordinal)));
+            var diffNewer = Differences(game.Trails, newer.Trails, $"versao_menor {NewerMinor}");
+            var (quiet, loud) = (game.LeftOut.Concat(t13.LeftOut).Count(IsVersionWarning), newer.LeftOut.Count(l => l.Contains($"versao_menor {NewerMinor} é mais nova que a deste leitor ({EffectComposition.MinorVersion})", StringComparison.Ordinal)));
             _format13["aviso_de_versao_menor"] = new Dictionary<string, object?>
             {
-                ["versao_menor_do_leitor"] = EffectComposition.MinorVersion, ["avisos_no_jogo_e_no_1_3"] = quiet, ["arquivos_com_aviso_na_versao_4"] = loud, ["de"] = sources.Count,
-                ["diferencas_na_versao_4"] = diffNewer, ["de_fora_na_versao_4"] = newer.LeftOut,
+                ["versao_menor_do_leitor"] = EffectComposition.MinorVersion, ["versao_menor_mais_nova"] = NewerMinor, ["avisos_no_jogo_e_no_1_3"] = quiet,
+                ["arquivos_com_aviso_na_versao_mais_nova"] = loud, ["de"] = sources.Count,
+                ["diferencas_na_versao_mais_nova"] = diffNewer, ["de_fora_na_versao_mais_nova"] = newer.LeftOut,
             };
             Line13("aviso de versao menor mais nova", quiet == 0 && loud == sources.Count && diffNewer.Count == 0 && Invalid(newer.Notes) == 0,
-                $"o leitor conhece ate a {EffectComposition.MinorVersion}: {quiet} aviso(s) nos arquivos do jogo e nos 1.3; com versao_menor 4, aviso em {loud} de {sources.Count} arquivos, "
+                $"o leitor conhece ate a {EffectComposition.MinorVersion}: {quiet} aviso(s) nos arquivos do jogo e nos 1.3; com versao_menor {NewerMinor}, aviso em {loud} de {sources.Count} arquivos, "
                 + $"{diffNewer.Count} rastros diferentes, {Invalid(newer.Notes)} \"composicao invalida\"");
 
             var diff13 = Differences(game.Trails, t13.Trails, "1.3");
@@ -1333,6 +1352,50 @@ public partial class AjudanteComposicao : Node
         Line13("ancora heroi com o deslocamento mal escrito ou nao finito e esconder_original false", crookedOk && keptOk,
             $"{(crookedOk ? "a ancora (texto no lugar dos numeros, e 1e400) e lida com o problema anotado, sem erro de leitura" : "A ANCORA DERRUBOU A LEITURA OU FICOU SEM O PROBLEMA")}; "
             + $"{(keptOk ? "esconder_original false e lido como peca normal" : "ESCONDER_ORIGINAL FALSE NAO FOI LIDO COMO PECA NORMAL")}{(anchorError is null ? "" : " (" + anchorError + ")")}");
+
+        // F2-E5, formato 1.4: material_parametros lido de volta (número direto e { valor }), sem aviso; sem o campo, nulos
+        string? tunedError = null;
+        EffectComposition? tuned = null, plain = null, onSword = null, onDark = null;
+        try
+        {
+            tuned = EffectComposition.Parse(Derive13(first.Value, "material_parametros"));
+            plain = EffectComposition.Parse(Derive13(first.Value));
+            onSword = EffectComposition.Parse(Derive13(first.Value, "mp_proprio"));
+            onDark = EffectComposition.Parse(Derive13(first.Value, "mp_sombra"));
+        }
+        catch (Exception e) { tunedError = $"{e.GetType().Name}: {e.Message}"; }
+        var tunedRing = tuned?.Pieces.FirstOrDefault(p => p.Id == "peca_teste");
+        var plainRing = plain?.Pieces.FirstOrDefault(p => p.Id == "peca_teste");
+        var tunedOk = tuned is not null && tuned.Pieces.Count == 2 && tuned.Trails.Count == firstTrails && tuned.Warnings.Count == (plain?.Warnings.Count ?? -1) && !tuned.Warnings.Any(IsVersionWarning)
+            && tunedRing is { MaterialEdge: MpEdge, MaterialCore: MpCore, MaterialTip: MpTip, Material: PieceMaterial.Glow }
+            && plainRing is { MaterialEdge: null, MaterialCore: null, MaterialTip: null };
+        _format13["material_parametros_lido"] = new Dictionary<string, object?>
+        {
+            ["ok"] = tunedOk, ["erro"] = tunedError, ["versao_menor_do_arquivo"] = 4, ["borda"] = tunedRing?.MaterialEdge, ["miolo"] = tunedRing?.MaterialCore, ["ponta"] = tunedRing?.MaterialTip,
+            ["avisos"] = tuned?.Warnings, ["sem_o_campo"] = new[] { plainRing?.MaterialEdge, plainRing?.MaterialCore, plainRing?.MaterialTip },
+        };
+        Line13("leitor: material_parametros (formato 1.4)", tunedOk,
+            tunedError is not null ? $"A LEITURA FALHOU ({tunedError})"
+            : $"arquivo com versao_menor 4, sem aviso de versao mais nova: borda {R13(tunedRing?.MaterialEdge ?? double.NaN)} ({{ valor }}), miolo {R13(tunedRing?.MaterialCore ?? double.NaN)} (numero direto), "
+                + $"ponta {R13(tunedRing?.MaterialTip ?? double.NaN)} ({{ valor }}) lidos de volta (esperado {R13(MpEdge)}, {R13(MpCore)}, {R13(MpTip)}); sem o campo, os tres ficam nulos (o padrao de sempre)");
+
+        // com o material "proprio" e na sombra: o que não vale sai com aviso e a peça fica
+        var swordNote = onSword?.Warnings.Where(w => w.StartsWith("peça peca_arma_teste: ", StringComparison.Ordinal)).ToList() ?? [];
+        var darkNote = onDark?.Warnings.Where(w => w.StartsWith("peça peca_teste: ", StringComparison.Ordinal)).ToList() ?? [];
+        var swordPiece = onSword?.Pieces.FirstOrDefault(p => p.Id == "peca_arma_teste");
+        var darkPiece = onDark?.Pieces.FirstOrDefault(p => p.Id == "peca_teste");
+        var ownOk = onSword is not null && onSword.Pieces.Count == 2 && onSword.RefusedPieces.Count == 0 && swordNote.Count == 1
+            && swordPiece is { Material: PieceMaterial.Own, MaterialEdge: null, MaterialCore: null, MaterialTip: null };
+        var shadeOk = onDark is not null && onDark.Pieces.Count == 2 && onDark.RefusedPieces.Count == 0 && darkNote.Count == 1
+            && darkPiece is { Material: PieceMaterial.Dark, MaterialEdge: MpEdge, MaterialCore: null, MaterialTip: null };
+        _format13["material_parametros_que_nao_vale"] = new Dictionary<string, object?>
+        {
+            ["ok"] = ownOk && shadeOk, ["erro"] = tunedError, ["com_proprio"] = new Dictionary<string, object?> { ["ok"] = ownOk, ["avisos"] = swordNote, ["pecas"] = onSword?.Pieces.Select(p => p.Id).ToArray() },
+            ["na_sombra"] = new Dictionary<string, object?> { ["ok"] = shadeOk, ["avisos"] = darkNote, ["borda"] = darkPiece?.MaterialEdge, ["miolo"] = darkPiece?.MaterialCore, ["pecas"] = onDark?.Pieces.Select(p => p.Id).ToArray() },
+        };
+        Line13("material_parametros que nao vale para o material (proprio; miolo na sombra)", ownOk && shadeOk,
+            $"{(ownOk ? "com \"proprio\": 1 aviso, a copia da arma fica e os tres parametros ficam nulos" : "COM \"PROPRIO\" A PECA SAIU, OU NAO HOUVE 1 AVISO, OU O PARAMETRO FICOU")}; "
+            + $"{(shadeOk ? $"na sombra: 1 aviso, a peca fica com a borda {R13(MpEdge)} e sem miolo" : "NA SOMBRA A PECA SAIU, OU NAO HOUVE 1 AVISO, OU A BORDA NAO FICOU")}");
 
         // a cena para a segunda parte: o herói com a arma do primeiro arquivo; a câmera olha a cópia de lado e de cima
         try
@@ -1406,6 +1469,53 @@ public partial class AjudanteComposicao : Node
         {
             ["velocidade_do_golpe"] = speed, ["tolerancia_do_lugar_m"] = PlaceTolerance, ["tolerancia_da_coluna_relativa"] = ColumnTolerance, ["tolerancia_dos_parametros"] = NodeTolerance, ["casos"] = onNode,
         };
+
+        // (d2) F2-E5, formato 1.4: material_parametros chega ao material do NÓ (lido de volta do MaterialOverride)
+        var tunedNodes = new List<object?>();
+        foreach (var material in new[] { PieceMaterial.Glow, PieceMaterial.GlowOnTop, PieceMaterial.Dark })
+        {
+            var dark = material == PieceMaterial.Dark;
+            var piece = ring with { Material = material, MaterialEdge = MpEdge, MaterialCore = dark ? null : MpCore, MaterialTip = dark ? null : MpTip };
+            var what = $"material_parametros no no, material {MaterialName(material)}";
+            var view = ComposedPieceView.Fire(_scene, piece, shot, _duration, _space, _rig, out var error, speed);
+            if (view is null) { Line13(what, false, $"nao foi criada ({error})"); continue; }
+            view.Show(shot.S + 0.31 * _duration, anchor, _space);
+            var read = PieceMaterialJson(view);
+            double Read(string key) => read.GetValueOrDefault(key) is double x ? x : double.NaN;
+            var (gotEdge, gotCore, gotTip) = (Read("edge_soft"), Read("core_white"), Read("tip_boost"));
+            // float32 de volta: o material guarda (float)valor; a comparação é com esse mesmo float
+            var edgeOk = gotEdge == (float)MpEdge;
+            bool resource, values, untouched;
+            string detail;
+            if (dark)
+            {
+                var standard = Vfx.Dark(Colors.Black);
+                resource = view.MaterialOverride is ShaderMaterial own && own != standard && own.Shader == standard.Shader;
+                values = edgeOk && double.IsNaN(gotCore) && double.IsNaN(gotTip);
+                // o material guardado do Vfx.Dark não pode ter sido mexido pela peça
+                untouched = standard.GetShaderParameter("edge_soft").AsDouble() != (float)MpEdge;
+                detail = $"edge_soft {R13(gotEdge)} lido do material proprio da peca (esperado {R13((float)MpEdge)}); o shader da sombra nao tem miolo nem ponta; "
+                    + $"{(resource ? "material so da peca, com o shader do Vfx.Dark" : "NAO E UM MATERIAL SO DA PECA COM O SHADER DO VFX.DARK")}; "
+                    + $"{(untouched ? "o Vfx.Dark guardado continua com a borda dele" : "O VFX.DARK GUARDADO FOI MEXIDO")}";
+            }
+            else
+            {
+                var onTop = material == PieceMaterial.GlowOnTop;
+                resource = view.MaterialOverride == Vfx.Glow((float)MpEdge, (float)MpCore, (float)MpTip, onTop);
+                values = edgeOk && gotCore == (float)MpCore && gotTip == (float)MpTip;
+                untouched = view.MaterialOverride != Vfx.Glow(onTop: onTop);
+                detail = $"edge_soft {R13(gotEdge)}, core_white {R13(gotCore)}, tip_boost {R13(gotTip)} lidos do material do no (esperado {R13((float)MpEdge)}, {R13((float)MpCore)}, {R13((float)MpTip)}); "
+                    + $"{(resource ? "e o material guardado do Vfx.Glow com esses parametros" : "NAO E O MATERIAL GUARDADO DO VFX.GLOW COM ESSES PARAMETROS")}; "
+                    + $"{(untouched ? "nao e o Vfx.Glow padrao" : "E O VFX.GLOW PADRAO")}";
+            }
+            var gone = !view.Show(view.End + 0.1) && view.IsQueuedForDeletion();
+            read["esperado"] = dark ? new[] { (double)(float)MpEdge } : new[] { (double)(float)MpEdge, (float)MpCore, (float)MpTip };
+            read["pedido"] = MaterialName(material);
+            read["ok"] = resource && values && untouched && gone;
+            tunedNodes.Add(read);
+            Line13(what, resource && values && untouched && gone, detail + $"; depois do fim {(gone ? "o no sai" : "O NO FICA")}");
+        }
+        _format13["material_parametros_no_no"] = tunedNodes;
 
         // (e) o que não pode aparecer não deixa nó
         var children = _scene.GetChildCount();
@@ -1593,7 +1703,11 @@ public partial class AjudanteComposicao : Node
     /// NÃO É EFEITO DE HABILIDADE NENHUMA: são valores de teste, nunca gravados no jogo nem na bancada.
     /// <paramref name="variant"/> escreve mal a peça do catálogo (um nome de <see cref="BadPieces"/>), ou "ancora_torta"
     /// (o deslocamento da âncora vira texto), "ancora_infinita" (o deslocamento com 1e400), "esconder_original_falso",
-    /// ou "versao_4" (o mesmo arquivo com versao_menor 4, acima do que o leitor conhece).
+    /// "versao_mais_nova" (o mesmo arquivo com a versao_menor seguinte à que o leitor conhece), ou, do formato 1.4
+    /// (versao_menor 4): "material_parametros" (o anel com borda { valor }, miolo número direto e ponta { valor }),
+    /// "mp_proprio" (a cópia da arma com material_parametros: não vale, sai com aviso e a peça fica), "mp_sombra" (o anel
+    /// de sombra com borda e miolo: o miolo não vale, sai com aviso e a peça fica com a borda) e as formas mal escritas
+    /// "mp_..." de <see cref="BadPieces"/>.
     /// </summary>
     private static string Derive13(string text, string variant = "")
     {
@@ -1605,7 +1719,7 @@ public partial class AjudanteComposicao : Node
             return Val(curve);
         }
         var c = JsonNode.Parse(text)!.AsObject();
-        c["versao_menor"] = variant == "versao_4" ? 4 : 3;
+        c["versao_menor"] = variant == "versao_mais_nova" ? NewerMinor : variant == "material_parametros" || variant.StartsWith("mp_", StringComparison.Ordinal) ? 4 : 3;
         c["ancoras"]!.AsArray().Add(new JsonObject
         {
             ["id"] = "heroi_teste", ["tipo"] = "heroi",
@@ -1667,6 +1781,17 @@ public partial class AjudanteComposicao : Node
             case "chave_valor_infinito": ring["raio"] = Curve(false, new JsonArray(0, Huge)); break;
             case "cor_tempo_infinito": ring["cor"] = Curve(false, new JsonArray(0, "#ffffff"), new JsonArray(Huge, "#ff4010")); break;
             case "esconder_original_falso": ring["esconder_original"] = Val(false); break;
+            case "material_parametros": ring["material_parametros"] = new JsonObject { ["borda"] = Val(MpEdge), ["miolo"] = MpCore, ["ponta"] = Val(MpTip) }; break;
+            case "mp_sombra":
+                ring["material"] = Val("sombra");
+                ring["material_parametros"] = new JsonObject { ["borda"] = Val(MpEdge), ["miolo"] = Val(MpCore) };
+                break;
+            case "mp_nao_objeto": ring["material_parametros"] = "macio"; break;
+            case "mp_chave_desconhecida": ring["material_parametros"] = new JsonObject { ["borda"] = Val(MpEdge), ["brilho"] = Val(0.5) }; break;
+            case "mp_borda_negativa": ring["material_parametros"] = new JsonObject { ["borda"] = Val(-0.1) }; break;
+            case "mp_miolo_acima_de_1": ring["material_parametros"] = new JsonObject { ["miolo"] = 1.5 }; break;
+            case "mp_ponta_texto": ring["material_parametros"] = new JsonObject { ["ponta"] = Val("acesa") }; break;
+            case "mp_borda_infinita": ring["material_parametros"] = new JsonObject { ["borda"] = Val(Huge) }; break;
         }
         var trilhas = c["trilhas"]!.AsArray();
         trilhas.Add(ring);
@@ -1679,6 +1804,7 @@ public partial class AjudanteComposicao : Node
             ["raio"] = Curve(false, new JsonArray(0, 1.5)),
             ["opacidade"] = Curve(false, new JsonArray(0, 1), new JsonArray(1, 0)),
         });
+        if (variant == "mp_proprio") trilhas[^1]!["material_parametros"] = new JsonObject { ["borda"] = Val(MpEdge) };
         return c.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace('"' + Huge + '"', "1e400");
     }
 
@@ -1773,6 +1899,18 @@ public partial class AjudanteComposicao : Node
             ["edge_soft"] = F("edge_soft"), ["core_white"] = F("core_white"), ["tip_boost"] = F("tip_boost"),
         };
         if (m.GetShaderParameter("color") is { VariantType: Variant.Type.Color } color) d["cor"] = Rgba(color.AsColor());
+        return d;
+    }
+
+    /// <summary>
+    /// O material de uma peça COMPOSTA como o nó o tem (F2-E5): o <see cref="MaterialJson"/> do MaterialOverride que o
+    /// adaptador pôs, na mesma forma do medido do efeito feito à mão ({ shader, nome, edge_soft, core_white, tip_boost,
+    /// cor? }). Com o material "proprio" não há material por cima: shader nulo e nome "proprio".
+    /// </summary>
+    private static Dictionary<string, object?> PieceMaterialJson(ComposedPieceView view)
+    {
+        var d = MaterialJson(view.MaterialOverride);
+        if (view.Material == PieceMaterial.Own && view.MaterialOverride is null) d["nome"] = "proprio";
         return d;
     }
 

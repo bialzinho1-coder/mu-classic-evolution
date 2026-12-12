@@ -910,7 +910,10 @@ public partial class Game
         }
         if (StrikeStyleOf(s.SkillId) is { } strike) // VFX lote 1: forma do golpe pela direção do herói + impacto no alvo
         {
-            WeaponStrikeVfx.Play(this, _player.GlobalPosition, HeroForward, target, strike, -_camera.GlobalTransform.Basis.Z);
+            // F2-E5: chave MU_HABILIDADE_COMPOSTA, DESLIGADA por padrão. Desligada, TryPlay devolve falso sem ler disco nem
+            // criar nó (a chave é lida do ambiente e da linha de comando uma vez, na primeira chamada; depois é um booleano)
+            if (!SkillEffectTable.TryPlay(this, s.SkillId, _model, _anim, target))
+                WeaponStrikeVfx.Play(this, _player.GlobalPosition, HeroForward, target, strike, -_camera.GlobalTransform.Basis.Z);
             return;
         }
         if (ShowClassSkillEffect(s, target)) return;

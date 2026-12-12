@@ -158,18 +158,27 @@ export function compararAMao(pastaTxt, op = {}) {
   const c1 = CG.comparar(esp, med, tol, { chaves: chavesDaPasta(pasta, esp.clipe?.nome) });
   const B = CG.ladoAMao(mao);
   const malhas = mao.malhas_da_composicao && typeof mao.malhas_da_composicao === 'object' ? mao.malhas_da_composicao : null;
-  const c2 = CG.compararLados(CG.ladoComposto(med, ctx, malhas), B, tol.a_mao, ctx);
-  const c3 = CG.compararLados(CG.ladoDaBancada(esp, ctx), B, tol.a_mao, ctx);
+  const ladoC = CG.ladoComposto(med, ctx, malhas), ladoB = CG.ladoDaBancada(esp, ctx);
+  const c2 = CG.compararLados(ladoC, B, tol.a_mao, ctx);
+  const c3 = CG.compararLados(ladoB, B, tol.a_mao, ctx);
+  // F2-E5: de onde veio o material de cada lado da composição, dito na saída (nó, composição ou padrões do material)
+  const materialDe = (lado) => {
+    const m = CG.materialDoLado(lado), partes = Object.entries(m).filter(([, ids]) => ids.length).map(([de, ids]) => `${ids.length} peça(s) com ${CG.MATERIAL_DE[de]} (${ids.join(', ')})`);
+    return { ...m, texto: partes.length ? partes.join('; ') + '.' : 'nenhuma peça com material.' };
+  };
   const corpo = { formato: CG.FORMATO_COMPARACAO_A_MAO, versao: CG.VERSAO_COMPARACAO_A_MAO, ok: true, composicao: esp.composicao, composicao_revisao: esp.composicao_revisao,
     composicao_sha256: esp.composicao_sha256, tolerancias: { formato: tol.formato, versao: tol.versao, bloco: 'a_mao' },
     condicoes: { alvo_m: ctx.alvo_m, velocidade_do_golpe: 1, qualidade: 'Alto', feito_a_mao: B.declarado },
     caixa_da_malha_do_lado_composto: malhas ? 'a da malha que o adaptador monta no Godot (malhas_da_composicao do medido_a_mao.json)' : 'a do catálogo da bancada (o medido_a_mao.json não traz malhas_da_composicao)',
+    material_do_lado_composto: materialDe(ladoC), material_do_lado_da_bancada: materialDe(ladoB),
     C1: { lados: ['bancada', 'composto no Godot'], contagem: c1.contagem, texto_contagem: c1.texto_contagem, registros: c1.registros },
     C2: c2, C3: c3,
     lacunas: CG.lacunasDasComparacoes({ C2: c2, C3: c3 }),
     nao_prova: ['a aparência (material, raio-x, partícula em voo): só o Diretor', 'outra distância de alvo (vale para a da composição)', 'outra velocidade do golpe (vale a 1×)',
-      'que o jogo chame o adaptador (não chama: o efeito do jogo continua o feito à mão)', 'que o efeito esteja aprovado: reproduzir em números não é aprovação',
-      'os parâmetros do material que o adaptador montou: na C2 o material do lado composto vem das constantes do catálogo (MATERIAL_DO_CATALOGO), não do nó; a grandeza mede "catálogo × jogo"',
+      'que o jogo toque o efeito composto (essa é a prova da chave MU_HABILIDADE_COMPOSTA, no teste dentro do jogo; sem a chave o efeito do jogo continua o feito à mão)', 'que o efeito esteja aprovado: reproduzir em números não é aprovação',
+      ...(CG.materialDoLado(ladoC).catalogo.length
+        ? ['os parâmetros do material que o adaptador montou, nas peças em que o medido.json não traz o material lido do nó: aí o material do lado composto na C2 vem dos padrões do material (MATERIAL_DO_CATALOGO), e a grandeza mede "padrões × jogo"'] : []),
+      'alvo em outro nível (L12) e alcance menor que 1,45 m (o feito à mão encurta a lança; a composta não)',
       'as fotos do feito à mão (a_mao_q*.png, folha_a_mao.png) saem sem faíscas (o relógio do efeito fica parado para medir; no jogo elas existem) e sem rastro (L10): a diferença a olho entre as folhas não é do efeito'] };
   const arquivos = { json: path.join(pasta, 'comparacao_a_mao.json'), md: path.join(pasta, 'comparacao_a_mao.md') };
   escreve(arquivos.json, corpo);

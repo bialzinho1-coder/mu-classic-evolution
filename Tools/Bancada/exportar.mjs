@@ -13,7 +13,12 @@
 //
 // F2-E1: criar com --habilidade descreve o rastro que o jogo JÁ liga numa habilidade (composicaoDaHabilidade). Aí nada
 // é medido nem proposto: clipe, janela, cor, alfa, saturar, miolo e força vêm da tabela que o servidor da bancada lê dos
-// .cs do jogo (servir.py habilidades()), todos com origem "regra". É ferramenta: o jogo não lê composição de habilidade.
+// .cs do jogo (servir.py habilidades()), todos com origem "regra".
+//
+// F2-E5: exportar com habilidade: true (cli: exportar --composicao N --habilidade) leva a composição de uma HABILIDADE para
+// Client/Assets/Efeitos/Habilidades/<id da habilidade>.json (carregar.mjs HABILIDADES_DO_JOGO), o arquivo que o jogo lê
+// atrás da chave MU_HABILIDADE_COMPOSTA (desligada por padrão). Sem isso a composição de habilidade continua recusada: a
+// pasta dos rastros de ataque só recebe ataque normal. O que o jogo não usa desse arquivo: oJogoIgnoraHabilidade.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -120,32 +125,135 @@ export function oJogoIgnora(comp) {
   return out;
 }
 
+/**
+ * F2-E5: o que a composição de HABILIDADE traz e o jogo não usa ao tocar o efeito composto (contrato da F2-E5, seção 4):
+ * as trilhas "rastro" (o rastro da habilidade continua o do jogo, StartSkillTrail), a distância e a lateral do alvo de
+ * treino (trocadas pelas do alvo real; a altura e o raio continuam os da composição) e as trilhas de bloco desconhecido.
+ * Textos para avisar na exportação; lista vazia = o jogo usa tudo.
+ */
+export function oJogoIgnoraHabilidade(comp) {
+  const tr = comp.trilhas || [], out = [], num = (x) => String(x).replace('.', ',');
+  const ra = tr.filter((t) => t.bloco === 'rastro'), de = tr.filter((t) => !C.BLOCOS.includes(t.bloco));
+  if (ra.length) out.push(`${ra.length} rastro(s) (${ra.map((t) => t.id).join(', ')}): na habilidade o rastro continua o do jogo (StartSkillTrail)`);
+  if (comp.alvo) out.push(`a distância e a lateral do alvo de treino (${num(comp.alvo.distancia?.valor)} m; ${num(comp.alvo.lateral?.valor)} m): no jogo valem as do alvo real (a altura e o raio continuam os da composição)`);
+  if (de.length) out.push(`${de.length} trilha(s) de bloco desconhecido (${de.map((t) => `${t.id}: ${t.bloco}`).join(', ')})`);
+  return out;
+}
+
 /** O arquivo do jogo de uma composição: <destino>/<clipe real>.json. */
 export const arquivoDoJogo = (clipe, destino = L.COMPOSICOES_DO_JOGO) => path.join(destino, `${clipe}.json`);
+/** F2-E5: o arquivo do jogo do efeito composto de uma habilidade: <destino>/<id da habilidade>.json. */
+export const arquivoDaHabilidade = (habilidade, destino = L.HABILIDADES_DO_JOGO) => path.join(destino, `${habilidade}.json`);
+
+/**
+ * F2-E5 (correção da revisão): o que faria o jogo RECUSAR INTEIRA esta composição como efeito de habilidade, olhando só o
+ * arquivo. O jogo aceita o efeito composto inteiro ou não aceita (SkillEffectTable.Unfit): uma peça, rajada ou clarão
+ * LIGADO que o leitor dele deixa de fora (EffectComposition.ReadPiece, ReadBurst, ReadFlash) derruba a composição, e a
+ * habilidade sai com o efeito feito à mão, com um aviso só no log. O validador da bancada CONSERVA formas que esse
+ * leitor recusa (o desconhecido e o reservado); aqui elas viram recusa da exportação. Regra por regra (LEIA.md, "O que a
+ * exportação confere"):
+ *   acerto         Unfit: não tem evento "acerto" com a fração "em"
+ *   acerto_fora    Unfit: o acerto fora de 0 a 1 (o validador aceita de -1 a 2)
+ *   clipe          Unfit: "nome_no_jogo" (sem ele, "clipe") diferente do clipe que o jogo pede para a habilidade
+ *   peca           Unfit pelo ReadPiece: forma desconhecida ou reservada (composicao.js desconhecidoNaTrilha: fonte, nome do
+ *                  catálogo, arma, quando, onde, relógio, eixo do giro, material, forma de trecho, esconder_original: true)
+ *   parametro      Unfit pelo ReadPiece: nome em fonte.parametros que a peça do catálogo não tem (o validador conserva)
+ *   material       Unfit pelo ReadPiece: nome em material_parametros que não é borda, miolo nem ponta (o validador já recusa)
+ *   rajada, clarao Unfit pelo ReadBurst e pelo ReadFlash: forma desconhecida ou reservada (desconhecidoNaTrilha: quando,
+ *                  onde, lado do contato, direção; no clarão também onde.contato, onde.seguir true, relógio e forma de trecho)
+ *   vazio          Unfit: nenhuma peça, rajada ou clarão ligado
+ *   leitura        o Parse lança (composição inválida) no que o validador conserva sem olhar por dentro: evento de tipo
+ *                  desconhecido com "em" que não é { valor: número }; âncora de tipo desconhecido com "deslocamento" que
+ *                  não é [x, y, z]
+ * clipeNoJogo: o clipe que o jogo pede para a habilidade (AnimationRules.SkillClip). Devolve [{ regra, onde, motivo }];
+ * lista vazia NÃO garante que o jogo aceite (não roda o leitor do jogo): o teste no jogo é que prova.
+ */
+export function oJogoRecusaria(comp, clipeNoJogo) {
+  const out = [], rec = (regra, onde, motivo) => out.push({ regra, onde, motivo });
+  const tr = Array.isArray(comp.trilhas) ? comp.trilhas : [], ehObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const ev = (comp.eventos || []).find((e) => e?.tipo === 'acerto'), em = ev?.em?.valor;
+  if (!ev || typeof em !== 'number') rec('acerto', 'eventos', 'não tem o evento de acerto com a fração "em"');
+  else if (!(em >= 0 && em <= 1)) rec('acerto_fora', `evento ${ev.id}`, `o acerto (${em}) tem de ser uma fração do clipe, de 0 a 1`);
+  const nome = typeof comp.nome_no_jogo === 'string' && comp.nome_no_jogo ? comp.nome_no_jogo : comp.clipe;
+  if (nome !== clipeNoJogo) rec('clipe', 'nome_no_jogo', `"${nome}" não é o clipe que o jogo pede para a habilidade ("${clipeNoJogo}")`);
+  const ligadas = tr.filter((t) => ehObj(t) && t.ligado === true);
+  for (const t of ligadas) {
+    if (!['peca', 'rajada', 'clarao'].includes(t.bloco)) continue;
+    const nomeDoBloco = t.bloco === 'peca' ? 'peça' : t.bloco === 'clarao' ? 'clarão' : 'rajada';
+    const d = C.desconhecidoNaTrilha(t);
+    if (d) { rec(t.bloco, `${nomeDoBloco} ${t.id}`, d); continue; }
+    if (t.bloco !== 'peca') continue;
+    const entrada = 'catalogo' in t.fonte ? C.entradaDoCatalogo(t.fonte.catalogo) : null;
+    if (entrada && ehObj(t.fonte.parametros))
+      for (const k of Object.keys(t.fonte.parametros)) if (!entrada.parametros.some((p) => p.nome === k))
+        rec('parametro', `peça ${t.id}`, `a peça "${entrada.nome}" do catálogo não tem o parâmetro "${k}" (fonte.parametros)`);
+    if (ehObj(t.material_parametros))
+      for (const k of Object.keys(t.material_parametros)) if (!C.PARAMETROS_DO_MATERIAL.includes(k))
+        rec('material', `peça ${t.id}`, `material_parametros não tem o parâmetro "${k}" (só borda, miolo e ponta)`);
+  }
+  if (!ligadas.some((t) => ['peca', 'rajada', 'clarao'].includes(t.bloco))) rec('vazio', 'trilhas', 'não tem peça, rajada nem clarão ligado: não haveria efeito no golpe');
+  for (const e of comp.eventos || []) if (ehObj(e) && ehObj(e.em) && typeof e.em.valor !== 'number')
+    rec('leitura', `evento ${e.id}`, 'o "em" não é { valor: número } (evento de tipo que a bancada conserva; o leitor do jogo lê o "em" de todo evento)');
+  for (const a of comp.ancoras || []) if (ehObj(a) && a.tipo !== 'heroi' && 'deslocamento' in a
+    && !(Array.isArray(a.deslocamento) && a.deslocamento.length === 3 && a.deslocamento.every((x) => typeof x === 'number')))
+    rec('leitura', `âncora ${a.id}`, 'o "deslocamento" não é [x, y, z] (âncora de tipo que a bancada conserva; o leitor do jogo lê o deslocamento de toda âncora)');
+  return out;
+}
+
+/**
+ * F2-E5: confere que a composição pode ser o efeito composto da habilidade dela e devolve a habilidade lida do jogo.
+ * Exige: "habilidade" inteira; o evento de acerto; o clipe igual ao que toca por trás do clipe que o jogo pede para essa
+ * habilidade (AnimationRules.SkillClip, lido dos .cs) na postura das armas da composição; ao menos uma trilha ligada que
+ * o jogo desenhe (peça, rajada ou clarão: os rastros ele ignora); e nada do que faria o jogo recusar a composição inteira
+ * (oJogoRecusaria). op.habilidade pode trazer o id esperado (tem de bater). Passar aqui NÃO garante que o jogo aceite o
+ * arquivo: o leitor do jogo não roda aqui; o teste no jogo é que prova.
+ */
+export function conferirHabilidade(indice, comp, esperada = true) {
+  const id = comp.habilidade;
+  if (!Number.isInteger(id)) throw new Error(`a composição ${comp.nome} não é de habilidade (sem o campo "habilidade"): exporte sem --habilidade (o rastro do ataque normal)`);
+  if (esperada !== true && esperada !== id) throw new Error(`--habilidade ${esperada}: a composição ${comp.nome} é da habilidade ${id}`);
+  if (!C.acerto(comp)) throw new Error(`a composição ${comp.nome} não tem o evento de acerto: o jogo dispara o efeito da habilidade no acerto; não exportada`);
+  const h = C.habilidadeDe(indice, id);
+  const m = montar(indice, comp.armas?.direita ?? null, comp.armas?.esquerda ?? null);
+  const real = clipesDaPostura(indice.aparencia, m.postura, indice.clipes.map((x) => x.nome)).find((x) => x.nome === h.clipe)?.clipe;
+  if (!real) throw new Error(`o modelo do herói não tem o clipe ${h.clipe} da habilidade ${id}; não exportada`);
+  if (comp.clipe !== real) throw new Error(`a composição ${comp.nome} é do clipe ${comp.clipe}, e a habilidade ${id} toca ${real} com estas armas (${h.clipe} no jogo); não exportada`);
+  const desenha = (comp.trilhas || []).filter((t) => ['peca', 'rajada', 'clarao'].includes(t.bloco) && t.ligado !== false);
+  if (!desenha.length) throw new Error(`a composição ${comp.nome} não tem peça, rajada nem clarão ligados: o jogo ignora os rastros da habilidade e não teria o que desenhar; não exportada`);
+  const recusas = oJogoRecusaria(comp, h.clipe);
+  if (recusas.length) throw new Error(`o jogo recusaria a composição ${comp.nome} inteira (SkillEffectTable: Unfit ou erro de leitura) e a habilidade ${id} sairia com o efeito feito à mão: ${recusas.map((r) => `${r.onde}: ${r.motivo} [${r.regra}]`).join('; ')}; não exportada`);
+  return h;
+}
 
 /**
  * Exporta. Mede a composição (golpe + efeitos, como medir --composicao) e recusa se houver erro objetivo; grava
  * <destino>/<clipe>.json com a composição como está (formato bancada-composicao v1.1) mais "origem_bancada" (nome,
  * revisão, sha256 do arquivo de origem, data): campo que o EffectComposition.Parse não lê. Existe e não é substituir: recusa.
+ * op.habilidade (F2-E5; true ou o id): a composição é o efeito composto de uma habilidade (conferirHabilidade) e o
+ * arquivo é <destino>/<id da habilidade>.json, com destino padrão HABILIDADES_DO_JOGO; o resto é igual.
  */
 export function exportar(indice, nome, op = {}) {
-  const destino = op.destino ? path.resolve(op.destino) : L.COMPOSICOES_DO_JOGO;
+  const daHabilidade = op.habilidade !== undefined && op.habilidade !== null && op.habilidade !== false;
+  const destino = op.destino ? path.resolve(op.destino) : daHabilidade ? L.HABILIDADES_DO_JOGO : L.COMPOSICOES_DO_JOGO;
   const comp = K8.lerComposicao(nome, op);
-  // O jogo só lê desta pasta o rastro dos clipes de ataque normal (AttackTrailTable): um arquivo de habilidade não mudaria
-  // nada no jogo e passaria a constar entre os exportados. Fica recusado até a entrega que liga a habilidade no jogo.
-  if (comp.habilidade !== undefined && comp.habilidade !== null)
-    throw new Error(`a composição ${comp.nome} é de habilidade (${comp.habilidade}): o jogo ainda não lê composição de habilidade (só o rastro do ataque normal); não exportada`);
+  // Da pasta dos rastros o jogo só lê o rastro dos clipes de ataque normal (AttackTrailTable): um arquivo de habilidade
+  // ali não mudaria nada no jogo e passaria a constar entre os exportados. O efeito composto de uma habilidade tem a
+  // pasta dele (F2-E5), e só vai para lá quando o pedido diz habilidade.
+  if (!daHabilidade && comp.habilidade !== undefined && comp.habilidade !== null)
+    throw new Error(`a composição ${comp.nome} é de habilidade (${comp.habilidade}): a pasta dos rastros de ataque só recebe ataque normal; para o efeito composto da habilidade mande --habilidade (Client/Assets/Efeitos/Habilidades/${comp.habilidade}.json); não exportada`);
+  const hab = daHabilidade ? conferirHabilidade(indice, comp, op.habilidade) : null;
   const origem = path.join(op.pasta ? path.resolve(op.pasta) : L.COMPOSICOES, `${comp.nome}.json`);
   const bytes = readFileSync(origem);
   const m = K8.medirComposicao(indice, comp, 'jogo');
   const erros = m.registros.filter((r) => r.classe === 'erro objetivo' && r.estado === 'fora');
   if (erros.length) throw new Error(`a composição ${comp.nome} tem ${erros.length} erro(s) objetivo(s) (perfis/efeito_ataque_fisico.json): ${erros.map((r) => `${r.metrica}${r.id ? ' ' + r.id : ''}`).join(', ')}; não exportada`);
-  const alvo = arquivoDoJogo(comp.clipe, destino);
+  const alvo = hab ? arquivoDaHabilidade(hab.id, destino) : arquivoDoJogo(comp.clipe, destino);
   const existia = existsSync(alvo);
-  if (existia && !op.substituir) throw new Error(`já existe ${alvo}: mande --substituir para gravar por cima (um arquivo por clipe: ${comp.clipe})`);
+  if (existia && !op.substituir) throw new Error(`já existe ${alvo}: mande --substituir para gravar por cima (${hab ? `um arquivo por habilidade: ${hab.id}` : `um arquivo por clipe: ${comp.clipe}`})`);
   const sai = { ...comp, origem_bancada: {
     nota: 'De onde veio este arquivo (a bancada grava; o jogo não lê este campo).',
     composicao: comp.nome, revisao: comp.revisao ?? 1, sha256: createHash('sha256').update(bytes).digest('hex'), exportado_em: L.hoje(),
+    ...(hab ? { habilidade: hab.id, clipe_no_jogo: hab.clipe } : {}),
     contagem: m.contagem,
   } };
   mkdirSync(destino, { recursive: true });
@@ -153,5 +261,6 @@ export function exportar(indice, nome, op = {}) {
   writeFileSync(tmp, texto);
   try { renameSync(tmp, alvo); } catch (e) { try { unlinkSync(tmp); } catch { /* nada */ } throw e; }
   return { arquivo: alvo, clipe: comp.clipe, composicao: comp.nome, revisao: comp.revisao ?? 1, bytes: Buffer.byteLength(texto),
-    sha256: createHash('sha256').update(texto).digest('hex'), contagem: m.contagem, substituiu: existia, o_jogo_ignora: oJogoIgnora(comp) };
+    sha256: createHash('sha256').update(texto).digest('hex'), contagem: m.contagem, substituiu: existia,
+    ...(hab ? { habilidade: hab.id, clipe_no_jogo: hab.clipe } : {}), o_jogo_ignora: hab ? oJogoIgnoraHabilidade(comp) : oJogoIgnora(comp) };
 }

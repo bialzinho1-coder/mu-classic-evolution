@@ -19,6 +19,9 @@ namespace MUClassicEvolution.Client.Effects.Composicao;
 //  - NO JOGO, só a LEITURA: o AttackTrailTable chama EffectComposition.Parse para cada arquivo exportado e tira dele os
 //    RASTROS, que viram parâmetros do WeaponTrail no ataque normal (Game.Skills.cs StartAttackTrails). Nada mais do
 //    arquivo chega à tela: as rajadas e o alvo que a composição traz são lidos por Parse e ficam sem uso no jogo.
+//  - NO JOGO, ATRÁS DA CHAVE MU_HABILIDADE_COMPOSTA (F2-E5, DESLIGADA por padrão): o SkillEffectTable lê
+//    Assets/Efeitos/Habilidades/<id>.json e o ComposedSkillEffect desenha clarões, rajadas e peças no lugar do efeito
+//    feito à mão do golpe. Com a chave desligada nada disto roda.
 //  - SÓ NO TESTE (Tools/Efeitos/AjudanteComposicao.cs): as contas que dependem da pose (Ribbon, Shot...), o desenho
 //    (ComposedTrailMesh, ComposedBurstView) e a ponte com o esqueleto (CompositionSpace, CompositionRig). O que o
 //    ajudante grava no medido.json como fitas e partículas é lido do que foi DESENHADO (os vértices do ComposedTrailMesh
@@ -35,8 +38,13 @@ namespace MUClassicEvolution.Client.Effects.Composicao;
 // UMA PEÇA MAL ESCRITA NUNCA É ERRO DE LEITURA: vira uma entrada em Warnings e fica de fora, porque o que o jogo não
 // desenha não pode derrubar o rastro que ele desenha. (A rajada e o clarão mal escritos continuam sendo erro.)
 // O jogo não desenha peça nenhuma: o AttackTrailTable só a anota em LeftOut.
-// A VERSÃO MENOR QUE ESTE LEITOR CONHECE É A 3 (EffectComposition.MinorVersion): o aviso "versao_menor N é mais nova que
-// a deste leitor" só sai para arquivo acima de 3. Conhecer não é desenhar no jogo: do arquivo, o jogo só usa os rastros.
+//
+// VERSÃO MENOR 4 (F2-E5): campo novo e opcional na peça, irmão de "material": material_parametros { borda, miolo, ponta },
+// cada um de 0 a 1 (os parâmetros edge_soft, core_white e tip_boost do brilho; na sombra só a borda). Ausente = os
+// padrões de sempre. E WithTarget: a cópia da composição com o alvo real do golpe.
+// A VERSÃO MENOR QUE ESTE LEITOR CONHECE É A 4 (EffectComposition.MinorVersion): o aviso "versao_menor N é mais nova que
+// a deste leitor" só sai para arquivo acima de 4. Conhecer não é desenhar no jogo: do arquivo, o ataque normal só usa os
+// rastros, e a habilidade composta fica atrás da chave desligada.
 //
 // TEMPO (F2-E0): janela do rastro, acerto e "em" da rajada são fração do clipe; atraso_s é s do clipe a 1×;
 // persistência do rastro e vida das partículas são s de TEMPO REAL. As contas daqui que usam persistência ou vida recebem
@@ -213,6 +221,14 @@ public sealed record PieceDef(string Id)
     public CurveDef Scale { get; init; } = CurveDef.Constant(1);
     public CurveDef Opacity { get; init; } = CurveDef.Constant(1);
     public PieceMaterial? Material { get; init; }
+    /// <summary>
+    /// <c>material_parametros</c> (formato 1.4): a borda (<c>edge_soft</c>), o miolo (<c>core_white</c>) e a ponta
+    /// (<c>tip_boost</c>) do material, cada um de 0 a 1. Nulo = o arquivo não traz: vale o padrão de sempre do material.
+    /// Na sombra só a borda existe; com o material "proprio" nenhum (o leitor já os zera nesses casos, com aviso).
+    /// </summary>
+    public double? MaterialEdge { get; init; }
+    public double? MaterialCore { get; init; }
+    public double? MaterialTip { get; init; }
     public GradientDef Color { get; init; } = GradientDef.White;
     public CurveDef Power { get; init; } = CurveDef.Constant(1);
     public CurveDef Reveal { get; init; } = CurveDef.Constant(2);
@@ -248,10 +264,11 @@ public sealed class EffectComposition
     public const string Format = "bancada-composicao";
     public const int Version = 1;
     /// <summary>
-    /// A versão menor mais alta que este leitor conhece (1.3: saturar, miolo, habilidade, clarão, peça e âncora "heroi").
-    /// Arquivo acima disto é lido com o aviso de versão mais nova, e o que o leitor não conhece fica de fora.
+    /// A versão menor mais alta que este leitor conhece (1.4: saturar, miolo, habilidade, clarão, peça, âncora "heroi"
+    /// e material_parametros na peça). Arquivo acima disto é lido com o aviso de versão mais nova, e o que o leitor não
+    /// conhece fica de fora.
     /// </summary>
-    public const int MinorVersion = 3;
+    public const int MinorVersion = 4;
     /// <summary>Teto de partículas por rajada (composicao.js <c>MAX.particulas</c>).</summary>
     public const int MaxParticles = 512;
     /// <summary>
@@ -275,26 +292,36 @@ public sealed class EffectComposition
     /// <summary>Só as trilhas ligadas e conhecidas (as outras são da bancada: conservadas lá, não desenhadas aqui).</summary>
     public IReadOnlyList<TrailDef> Trails { get; private init; } = [];
     /// <summary>
-    /// As rajadas ligadas e conhecidas. NO JOGO NINGUÉM AS DISPARA: as que os arquivos exportados trazem são proposta
-    /// que o Diretor ainda não viu no jogo (o <see cref="AttackTrailTable"/> as deixa de fora de propósito e diz quantas
-    /// eram em <c>LeftOut</c>). Ligá-las é mudança de jogo: pede decisão dele, não só um leitor novo.
+    /// As rajadas ligadas e conhecidas. NO ATAQUE NORMAL NINGUÉM AS DISPARA: as que os arquivos exportados trazem são
+    /// proposta que o Diretor ainda não viu no jogo (o <see cref="AttackTrailTable"/> as deixa de fora de propósito e diz
+    /// quantas eram em <c>LeftOut</c>). Ligá-las é mudança de jogo: pede decisão dele, não só um leitor novo. Na
+    /// habilidade composta (F2-E5) quem as dispara é o <see cref="ComposedSkillEffect"/>, só com a chave ligada.
     /// </summary>
     public IReadOnlyList<BurstDef> Bursts { get; private init; } = [];
     /// <summary>
-    /// Os clarões ligados e conhecidos (F2-E2). NO JOGO NINGUÉM OS ACENDE, como as rajadas: é ferramenta da bancada; se o
+    /// Os clarões ligados e conhecidos (F2-E2). NO JOGO NINGUÉM OS ACENDE fora da habilidade composta atrás da chave
+    /// desligada (F2-E5), como as rajadas: é ferramenta da bancada; se o
     /// ataque normal ou uma habilidade ganha clarão é decisão do Diretor.
     /// </summary>
     public IReadOnlyList<FlashDef> Flashes { get; private init; } = [];
     /// <summary>
-    /// As peças ligadas e bem escritas (F2-E3). NO JOGO NINGUÉM AS DESENHA: é ferramenta da bancada; a peça mal escrita
-    /// ou de forma reservada não entra aqui, só em <see cref="Warnings"/>.
+    /// As peças ligadas e bem escritas (F2-E3). NO JOGO NINGUÉM AS DESENHA fora da habilidade composta atrás da chave
+    /// desligada (F2-E5): é ferramenta da bancada; a peça mal escrita ou de forma reservada não entra aqui, só em
+    /// <see cref="Warnings"/> e em <see cref="RefusedPieces"/>.
     /// </summary>
     public IReadOnlyList<PieceDef> Pieces { get; private init; } = [];
     /// <summary>As peças ligadas que este leitor deixou de fora (mal escritas ou de forma reservada), com o motivo de cada uma.</summary>
     public IReadOnlyList<(string Id, string Reason)> RefusedPieces { get; private init; } = [];
     /// <summary>
+    /// As rajadas e os clarões ligados que este leitor deixou de fora por usarem forma reservada (lida e ainda não
+    /// desenhada), com o motivo de cada um. Quem desenha a composição INTEIRA no lugar de outro efeito (a habilidade
+    /// composta) tem de saber que ficou faltando parte; o bloco de nome desconhecido não entra aqui (só em <see cref="Warnings"/>).
+    /// </summary>
+    public IReadOnlyList<(string Id, string Reason)> RefusedBlocks { get; private init; } = [];
+    /// <summary>
     /// <c>habilidade</c> (F2-E1): o número da habilidade de que esta composição é o golpe; nulo = golpe sem habilidade (ou
-    /// arquivo anterior ao campo). Só informação: o jogo não lê isto.
+    /// arquivo anterior ao campo). O ataque normal não lê isto; o <see cref="SkillEffectTable"/> confere que é o número
+    /// do nome do arquivo.
     /// </summary>
     public int? Skill { get; private init; }
     public IReadOnlyList<EventDef> Events { get; private init; } = [];
@@ -305,6 +332,28 @@ public sealed class EffectComposition
     public double? Impact => Events.FirstOrDefault(e => e.Kind == "acerto")?.At;
 
     public AnchorDef? Anchor(string id) => Anchors.FirstOrDefault(a => a.Id == id);
+
+    /// <summary>
+    /// A mesma composição com o alvo em outro lugar (F2-E5: o alvo REAL do golpe no jogo): <paramref name="distance"/> m
+    /// à frente do herói e <paramref name="lateral"/> m à direita, nos eixos dele. A altura, o raio e o ligado continuam
+    /// os da composição. Não é conta nova: as âncoras de alvo seguem saindo de <see cref="CompositionMath.TargetPoint"/>,
+    /// com este corpo. Sem alvo na composição devolve ela mesma (não há o que trocar). Número que não é finito: erro
+    /// (<see cref="ArgumentOutOfRangeException"/>), para nenhuma peça nascer num lugar que não existe.
+    /// Tudo o mais é a mesma lista (as definições não mudam depois de lidas). CAMPO NOVO NA CLASSE: copie-o aqui.
+    /// </summary>
+    public EffectComposition WithTarget(double distance, double lateral)
+    {
+        if (!double.IsFinite(distance)) throw new ArgumentOutOfRangeException(nameof(distance), distance, "a distância do alvo tem de ser um número finito");
+        if (!double.IsFinite(lateral)) throw new ArgumentOutOfRangeException(nameof(lateral), lateral, "a lateral do alvo tem de ser um número finito");
+        if (Target is null) return this;
+        return new EffectComposition
+        {
+            Name = Name, Revision = Revision, Clip = Clip, GameName = GameName, RightWeapon = RightWeapon, LeftWeapon = LeftWeapon,
+            Target = Target with { Distance = distance, Lateral = lateral },
+            Anchors = Anchors, Trails = Trails, Bursts = Bursts, Flashes = Flashes, Pieces = Pieces, RefusedPieces = RefusedPieces,
+            RefusedBlocks = RefusedBlocks, Skill = Skill, Events = Events, Warnings = Warnings,
+        };
+    }
 
     /// <summary>
     /// O disparo de uma rajada ou de um clarão, em s do clipe: "em" (fração do clipe) ou o evento mais o atraso; nulo se o
@@ -352,6 +401,7 @@ public sealed class EffectComposition
             var flashes = new List<FlashDef>();
             var pieces = new List<PieceDef>();
             var refused = new List<(string Id, string Reason)>();
+            List<(string Id, string Reason)>? refusedBlocks = null; // só existe se alguma rajada ou clarão ficar de fora
             foreach (var t in Items(root, "trilhas"))
             {
                 var id = Text(t, "id");
@@ -361,14 +411,26 @@ public sealed class EffectComposition
                     case "rastro": trails.Add(ReadTrail(t, id)); break;
                     case "rajada":
                         if (ReadBurst(t, id, out var problem) is { } burst) bursts.Add(burst);
-                        else warnings.Add($"rajada {id}: {problem} (conservada pela bancada, não desenhada)");
+                        else
+                        {
+                            (refusedBlocks ??= []).Add((id, problem ?? "forma reservada"));
+                            warnings.Add($"rajada {id}: {problem} (conservada pela bancada, não desenhada)");
+                        }
                         break;
                     case "clarao":
                         if (ReadFlash(t, id, out var reserved) is { } flash) flashes.Add(flash);
-                        else warnings.Add($"clarão {id}: {reserved} (conservado pela bancada, não desenhado)");
+                        else
+                        {
+                            (refusedBlocks ??= []).Add((id, reserved ?? "forma reservada"));
+                            warnings.Add($"clarão {id}: {reserved} (conservado pela bancada, não desenhado)");
+                        }
                         break;
                     case "peca":
-                        if (ReadPiece(t, id, out var wrong) is { } piece) pieces.Add(piece);
+                        if (ReadPiece(t, id, out var wrong, out var note) is { } piece)
+                        {
+                            pieces.Add(piece);
+                            if (note is not null) warnings.Add($"peça {id}: {note}"); // a peça é desenhada; só o que o aviso diz ficou de fora
+                        }
                         else
                         {
                             refused.Add((id, wrong ?? "mal escrita"));
@@ -385,7 +447,8 @@ public sealed class EffectComposition
                 GameName = Text(root, "nome_no_jogo") is { Length: > 0 } game ? game : clip,
                 Revision = root.TryGetProperty("revisao", out var rev) && rev.ValueKind == JsonValueKind.Number ? (int)Math.Round(rev.GetDouble()) : 1,
                 RightWeapon = Id(weapons, "direita"), LeftWeapon = Id(weapons, "esquerda"),
-                Target = ReadTarget(root), Anchors = anchors, Trails = trails, Bursts = bursts, Flashes = flashes, Pieces = pieces, RefusedPieces = refused, Events = events, Warnings = warnings,
+                Target = ReadTarget(root), Anchors = anchors, Trails = trails, Bursts = bursts, Flashes = flashes, Pieces = pieces, RefusedPieces = refused, RefusedBlocks = refusedBlocks is null ? [] : refusedBlocks,
+                Events = events, Warnings = warnings,
                 Skill = ReadSkill(root),
             };
         }
@@ -534,16 +597,20 @@ public sealed class EffectComposition
     /// A peça, ou nulo com o motivo. NUNCA LANÇA: valor faltando, de tipo errado, número que não é finito (1e400 é lido
     /// como infinito: o fim da peça ficaria infinito e o nó nunca sairia), nome desconhecido (catálogo, lado,
     /// material, eixo, relógio, forma de trecho), curva com relógio diferente do da peça, laço sem período, combinação
-    /// que o formato não aceita (<c>proprio</c> fora da arma; <c>cor</c> ou <c>forca</c> com <c>proprio</c>) e
+    /// que o formato não aceita (<c>proprio</c> fora da arma; <c>cor</c> ou <c>forca</c> com <c>proprio</c>),
+    /// <c>material_parametros</c> mal escrito (não é objeto, chave desconhecida, valor que não é número finito de 0 a 1) e
     /// <c>esconder_original: true</c> (reservado: é decisão do Diretor) devolvem nulo, e o motivo vira aviso. As faixas
-    /// de formato dos números não são conferidas aqui (quem valida é a bancada), só o que a conta exige.
+    /// de formato dos outros números não são conferidas aqui (quem valida é a bancada), só o que a conta exige.
+    /// <paramref name="note"/>: a peça foi lida e é desenhada, mas uma parte do que o arquivo traz não vale para ela
+    /// (<c>material_parametros</c> com o material "proprio"; miolo ou ponta na sombra): vira aviso, sem tirar a peça.
     /// </summary>
-    private static PieceDef? ReadPiece(JsonElement t, string id, out string? problem)
+    private static PieceDef? ReadPiece(JsonElement t, string id, out string? problem, out string? note)
     {
         var where = "peça " + id;
+        note = null;
         try
         {
-            return ReadPieceOrThrow(t, id, where, out problem);
+            return ReadPieceOrThrow(t, id, where, out problem, out note);
         }
         catch (Exception e) when (e is CompositionException or InvalidOperationException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
         {
@@ -553,9 +620,10 @@ public sealed class EffectComposition
         }
     }
 
-    private static PieceDef? ReadPieceOrThrow(JsonElement t, string id, string where, out string? problem)
+    private static PieceDef? ReadPieceOrThrow(JsonElement t, string id, string where, out string? problem, out string? note)
     {
         problem = null;
+        note = null;
         // todo número da peça passa por aqui: o que não é finito recusa a peça, com o nome do campo
         double Finite(double x, string what) => double.IsFinite(x) ? x : throw new CompositionException($"{where}: {what} não é um número finito");
         var clockName = t.TryGetProperty("tempo", out var tempo) ? (tempo.ValueKind == JsonValueKind.String ? tempo.GetString() ?? "" : tempo.GetRawText()) : "real_s";
@@ -618,6 +686,39 @@ public sealed class EffectComposition
             if (fromCatalog) { problem = "o material \"proprio\" só existe com a arma"; return null; }
             foreach (var key in new[] { "cor", "forca" })
                 if (t.TryGetProperty(key, out _)) { problem = $"\"{key}\" não pode existir com o material \"proprio\""; return null; }
+        }
+
+        // material_parametros (formato 1.4): borda, miolo e ponta, cada um opcional, número direto ou { valor }, de 0 a 1
+        double? edge = null, core = null, tip = null;
+        if (t.TryGetProperty("material_parametros", out var tuned))
+        {
+            if (tuned.ValueKind != JsonValueKind.Object) { problem = "material_parametros tem de ser um objeto { borda, miolo, ponta }"; return null; }
+            foreach (var p in tuned.EnumerateObject())
+            {
+                if (p.Name is not ("borda" or "miolo" or "ponta")) { problem = $"material_parametros não tem o parâmetro \"{p.Name}\" (só borda, miolo e ponta)"; return null; }
+                var number = p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("valor", out var inner) ? inner : p.Value;
+                // fora de 0 a 1, texto, ou número que não é finito (1e400 é lido como infinito; não cabe em 0 a 1): a peça é recusada
+                if (number.ValueKind != JsonValueKind.Number || number.GetDouble() is not (>= 0 and <= 1))
+                {
+                    problem = $"material_parametros.{p.Name} tem de ser um número de 0 a 1";
+                    return null;
+                }
+                var x = number.GetDouble();
+                if (p.Name == "borda") edge = x;
+                else if (p.Name == "miolo") core = x;
+                else tip = x;
+            }
+            // o que não vale para o material da peça fica de fora, com aviso (a peça continua)
+            if (material == PieceMaterial.Own && (edge ?? core ?? tip) is not null)
+            {
+                note = "material_parametros não vale com o material \"proprio\" (a arma aparece como ela é): ignorado";
+                (edge, core, tip) = (null, null, null);
+            }
+            else if (material == PieceMaterial.Dark && (core ?? tip) is not null)
+            {
+                note = "na sombra, de material_parametros só a borda vale: miolo e ponta ignorados";
+                (core, tip) = (null, null);
+            }
         }
 
         var axis = 1;
@@ -696,7 +797,8 @@ public sealed class EffectComposition
             Follow = place.TryGetProperty("seguir", out _) && Flag(place, "seguir", where),
             Radius = Curve("raio", 0), Height = Curve("altura", 0), Angle = Curve("angulo", 0),
             BaseDegrees = turned, SpinAxis = axis, Spin = Curve("giro", 0), Scale = Curve("escala", 1), Opacity = Curve("opacidade", 1),
-            Material = material, Color = color, Power = Curve("forca", 1), Reveal = Curve("revelar", 2),
+            Material = material, MaterialEdge = edge, MaterialCore = core, MaterialTip = tip,
+            Color = color, Power = Curve("forca", 1), Reveal = Curve("revelar", 2),
         };
     }
 
